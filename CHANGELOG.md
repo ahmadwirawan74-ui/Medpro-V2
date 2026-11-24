@@ -1,0 +1,225 @@
+# Riwayat perubahan
+
+## 2.2.0 — 24 November 2026 · Akun & langganan, tema Modern, 37 modul klinis baru
+
+### 🔐 Akun & langganan (login sekali per perangkat)
+- MedPro kini memerlukan **akun yang dibuat admin** (tidak ada pendaftaran mandiri) dan **bukti dokter/mahasiswa kedokteran** yang terverifikasi.
+- **Login cukup sekali per perangkat** (username + kata sandi + token paket bila langganan belum aktif). Sesudahnya lisensi diperbarui otomatis di latar belakang.
+- **Token paket sekali pakai**: Bulanan (30 hari), 6 bulan (182 hari), 1 tahun (365 hari), Seumur hidup. Masa aktif ditambahkan ke sisa langganan.
+- **Token darurat 3 hari** (ikut setiap paket bulanan/6 bulan/1 tahun): bisa dipakai **tanpa internet** saat bencana, sekali pakai, otomatis dilaporkan ke admin saat online kembali.
+- **Maksimal 2 perangkat per akun** (dapat diubah admin per akun). Admin bisa **ban, suspend, cabut perangkat**, atau melepas slot perangkat kapan saja — berlaku pada cek berikutnya.
+- Lisensi **ditandatangani digital (RSA-SHA256)** dan diverifikasi di perangkat → tidak bisa dipalsukan; ID perangkat & lisensi disimpan lokal (tidak ikut tersinkron ke perangkat lain).
+- Saat terkunci, data tetap aman: tombol **Ekspor cadangan data** tetap tersedia.
+- Server memakai **Google Spreadsheet + Apps Script** (gratis, tanpa server sendiri) — alamat server sudah tertanam, pengguna tidak perlu mengatur apa pun. Lihat `PANDUAN-LISENSI.md` dan plugin admin **Money Maker**.
+
+### 🎨 Tema Modern (biru glossy) — Klasik tetap utama
+- Tiga pilihan: **Klasik** (bawaan), **Modern gelap**, **Modern terang**; ganti seketika dari ikon 🎨 di bilah atas atau Pengaturan, tanpa memuat ulang dan tanpa mengubah halaman/data yang terbuka.
+- Kartu kaca bercahaya, tombol pil, angka hasil bercahaya seperti panel instrumen, latar gradien #03195b → #cbe9fd.
+
+### 🛠️ Perbaikan UX & sistem belajar
+- **Leaflet edukasi**: tata letak dihitung dengan ukuran teks sebenarnya — tidak ada lagi teks terpotong/bertumpuk; huruf dikecilkan seperlunya lalu berlanjut ke halaman 2 bila perlu. Kartu minum obat: nama obat dibungkus (tidak dipotong), 4 obat per halaman.
+- **Edukasi obat dipindah** dari kalkulator dosis ke halaman **Obat**: tab baru **"Edukasi & waktu minum"** di setiap obat (sebelum/sesudah/bersama makan, perut kosong, pagi/malam, jeda dengan obat/makanan lain — kurasi untuk ±200 obat oral), cara pakai, cara kerja, efek samping, kontraindikasi, kapan kembali ke dokter, tampilan besar untuk pasien. Panduan cara pakai sediaan (inhaler, tetes mata/telinga, supositoria, insulin pen) di tombol **Panduan cara pakai**.
+- **Kartu saku siap cetak**: ukuran A7 (4 per A4 dengan garis potong), A6 (2 per A4 mendatar), A7/A6 per halaman; huruf lebih besar, tidak pernah terpotong — isi panjang berlanjut ke kartu "(2/2)".
+- **Progres belajar penyakit**: tandai **"Sudah dipelajari"**, panel progres per sistem organ, filter belum/sudah dipelajari; **kuis per penyakit** (kasus, definisi, klinis, penunjang, terapi, rujukan, DD, edukasi, SKDI) — skor ≥ 80% otomatis menandai dipelajari.
+- **Pemeriksaan fisik**: tab baru **"Alur pemeriksaan"** — persiapan alat → posisi pasien → inspeksi → palpasi → perkusi → auskultasi (abdomen: I-A-P-P) → normal vs patologis → interpretasi & red flags → dokumentasi.
+
+### 🩺 37 modul klinis baru
+Gigitan ular & hewan · Interpretasi cairan tubuh · Kalkulator skor (GRACE, TIMI UA/NSTEMI & STEMI, HAS-BLED, CHA₂DS₂-VASc, SOFA, qSOFA, MELD-Na, Glasgow-Blatchford, PESI/sPESI, NIHSS) · Antikoagulan perioperatif · Opioid & paliatif · Ortopedi & fraktur · Neonatologi (ambang fototerapi **AAP 2022** per usia gestasi & faktor risiko) · Endokrin praktis · Nefrologi · HIV & IMS · Gigi & mulut · Radiologi interaktif (+ ASPECTS) · Imunisasi kejar & vaksin dewasa/travel · Skrining kanker · Epidemiologi & KLB (W1 & W2) · Kesehatan kerja · Pendekatan keluhan utama · Vertigo (HINTS, Dix-Hallpike, Epley 3D) · Hematologi · TB kontak & TPT (kalkulator 3HP/3HR/6H) · Hipertensi & risiko KV · Gagal jantung 4 pilar · Asma & PPOK · Luka kronis & kaki diabetik · Berhenti merokok · Kegawatan obstetri · Ginekologi · Urologi (jenis kateter termasuk Coudé) · MTBS & MTBM interaktif · Nutrisi enteral & parenteral · TDM antibiotik (vankomisin, gentamisin, amikasin) · **Simulasi prosedur** (NGT, kateter urin, infus, jahit luka + uji urutan) · **PPI & APD** beranimasi · **Kedokteran keluarga** (genogram interaktif → PNG, Family APGAR, kunjungan rumah, laporan) · **Etika & medikolegal** (generator persetujuan/penolakan, rahasia kedokteran, VeR, UU 17/2023) · **Kasus klinis harian** (streak & XP).
+- Menu disusun ulang menjadi 9 kategori: Gawat darurat · Pasien & dokumen · Belajar & materi · Penyakit dalam & saraf · Bedah, kulit & lainnya · Ibu & anak · Pencegahan & kesmas · Kalkulator & alat · Pribadi & latihan.
+
+## 2.1.1 — 24 November 2026 · Tampilan klasik yang lebih simpel, elektroda EKG 3D & susun menu gizi
+
+### 🧭 Tampilan klasik saja — lebih simpel & mudah dicari
+- **Dihapus:** ruang belajar 3D, tampilan MedPro 2 (rak buku/meja jaga/rel rak), Meja & laci alat medis, dan OSCE virtual. MedPro kini hanya memakai tampilan klasik (pengaturan tampilan di Settings ikut dihapus). Atlas anatomi 3D dan semua materi klinis tetap ada.
+- **Beranda baru:** sapaan singkat → kotak pencarian besar di paling atas (dengan contoh kata kunci) → akses cepat/favorit → menu terakhir dibuka → lanjutkan & pasien CPPT → semua fitur per kategori dengan penjelasan satu baris.
+- **Menu samping bisa dicari** ("Cari menu…" mencocokkan nama, deskripsi, dan sinonim seperti *code blue, bius, tipes, puyer*), grup **★ Favorit**, kategori ber-ikon yang hanya membuka kategori halaman aktif, jumlah menu per kategori.
+- **Cari cepat Ctrl/⌘ K** (atau ikon 🔍 di bilah atas) dari halaman mana pun: menu, penyakit, obat, pemeriksaan fisik, anatomi, lab, EKG, ICD-10, prosedur, algoritma, pasien — navigasi ↑ ↓ Enter.
+- **Bilah atas** di semua ukuran layar: kategori › halaman, tombol cari, ☆ favorit, beranda. Layar sedang tidak lagi menampilkan deretan ikon tanpa nama — memakai menu laci seperti di HP.
+- Nama menu diperjelas: *Dosis obat per BB*, *Racik dosis & puyer*, *Dosis darurat anak*, *Code Blue & algoritma*, *Monitor pasien*, *Rak buku & catatan*.
+
+
+### ⚡ Elektroda EKG & titik prosedur di anatomi 3D
+- Mode baru di atlas 3D (buku "Elektroda EKG & titik prosedur 3D" dan tombol di EKG → Anatomi & 12 sadapan). Titik dihitung dari landmark model (kosta, sternum, klavikula) lalu diproyeksikan ke kulit.
+- 7 tampilan: **EKG 12 sadapan** (V1–V6 + RA/LA/RL/LL, warna IEC), **sisi kanan V3R–V6R**, **posterior V7–V9**, **monitor 5 sadapan** (warna AHA/IEC), **pad defibrilator** (anterolateral & anteroposterior), **suntikan IM** (deltoid, vastus lateralis, ventrogluteal + volume maksimal), dan **titik prosedur darurat** (dekompresi jarum, WSD segitiga aman, perikardiosentesis, krikotiroidotomi, pungsi lumbal, intraoseus).
+
+### 🍽️ Gizi klinis → Susun menu sendiri
+- **Menu harian saya**: susun menu per waktu makan dari 113 bahan/makanan Indonesia (makanan pokok, lauk, sayur, buah, susu, minuman, jajanan & siap saji); nilai gizi tiap item (energi, KH, protein, lemak, serat, natrium), subtotal per waktu makan, total sehari vs target, distribusi makronutrien. Bisa mulai dari 7 template diet, banyak menu tersimpan, duplikat, salin teks.
+- **Makanan buatan saya**: racik makanan/resep dari beberapa bahan, nilai gizi per bahan, total & per porsi; hasilnya bisa dipakai di menu harian.
+- **Daftar bahan & nilai gizi**: daftar lengkap per porsi (cari & filter kategori), tambah bahan sendiri dari label kemasan.
+- **Ekspor PDF** untuk menu harian, makanan buatan, dan daftar bahan (tersimpan di folder MedPro/Gizi).
+
+## 2.1.0 — 24 November 2026 · Ruang belajar 3D, laci alat, OSCE & modul klinis baru
+
+### 🏠 Ruang belajar medis 3D (beranda)
+- Ruangan 3D dengan tiga area: **perpustakaan medis** (rak tangga kayu, buku tegak & tumpuk, keranjang), **meja belajar putih** (pegboard alat, rak atas dengan lampu kuning & jam analog berjalan, alas blueprint biru, monitor ultrawide, laptop, tablet, kursi, 6 laci), dan **lab anatomi** (figur otot & tulang dari model Z-Anatomy di atas pedestal dengan lampu studio).
+- Kamera orbit dengan damping & batas rotasi, zoom roda/pinch/tombol, reset kamera. Arahkan kursor → objek menyala + tooltip; klik → kamera mendekat & panel fitur terbuka; tutup → kamera kembali.
+- HUD mengambang gaya Neo-Braun: profil & level, jam dot-matrix, dok kategori, target belajar harian, streak, **Pomodoro taktil** (layar dot-matrix, kenop putar), akses cepat (CPPT, Code Blue, Monitor, OSCE).
+- Mode belajar (klik kursi): ruangan meredup, kamera ke meja, Pomodoro dimulai. Lampu meja bisa dinyalakan/dimatikan.
+- Rak buku: 16 buku teks rujukan (Harrison, Gray's, Guyton, Robbins, Nelson, Williams, Katzung, dll.) menautkan ke bab MedPro yang setara dan catatan/PDF di vault Anda; pencarian & penanda. Isi buku tidak disalin.
+- Perangkat tanpa WebGL atau *Pengaturan → Ruang belajar 3D* dimatikan → beranda 2D V2.
+
+### 🧰 Meja & 6 laci alat medis
+- Laci Tanda vital, Mata, THT, Neurologi, Pemeriksaan umum, Gawat darurat (42 alat). Setiap alat bisa diputar 360° (model 3D prosedural) dengan penjelasan & langkah pemakaian.
+- **Simulasi "Cara kerja" + "Praktik"**: stetoskop (diafragma vs bel, auskultasi per titik dengan skenario), tensimeter (pompa, katup, jarum manometer, bunyi Korotkoff fase I–V, celah auskultasi, penilaian bacaan), pulse oksimeter (merah/inframerah, layar dot-matrix, keracunan CO & perfusi buruk), termometer (lokasi & batas demam), otoskop (tarik daun telinga dewasa vs anak, gambaran membran timpani), oftalmoskop (funduskopi), palu refleks (lengkung refleks, gradasi 0–4+), garpu tala (Rinne & Weber), BVM (katup satu arah, laju ventilasi), torniket, kanula IV (warna ukuran, sudut & flashback), uji penglihatan warna pseudoisokromatik (plat buatan sendiri).
+
+### 🚪 OSCE virtual
+- 12 stasiun: pemeriksaan umum, kardiovaskular, respirasi, abdomen, neurologi, mata, THT, obsgin, pediatri, gawat darurat, keterampilan bedah, komunikasi & konseling.
+- Pasien 3D di ranjang (klik regio tubuh), anamnesis ketik/klik/mikrofon (bila perangkat mendukung), jawaban pasien bisa dibacakan, pemeriksaan memakai alat dari laci, penunjang, panel penalaran klinis (diagnosis banding), diagnosis, tata laksana, komunikasi.
+- 4 mode (Belajar, Latihan, Ujian, Tantangan), timer dot-matrix, rubrik skor per domain, analitik (domain terlemah), ekspor hasil ke catatan Markdown, dan **bank soal kustom** dari file Markdown di vault. Stasiun gawat darurat tersambung ke simulasi monitor pasien virtual.
+
+### 🩺 Modul klinis baru
+- **Kalkulator dosis & puyer**: ketik sendiri dosis (mg/kg/dosis, mg/kg/hari, mg/kali) & kekuatan sediaan RS/PKM, simpan sediaan fasilitas, tampilan besar untuk pasien; puyer dengan saccharum lactis & format resep dtd/non-dtd; edukasi 14 cara pakai obat (inhaler, tetes mata/telinga, supositoria, insulin pen, dll.).
+- **Gizi klinis & diet**: IMT (Asia-Pasifik, WHO, Kemenkes), BB ideal, BMR/TEE, kalori PERKENI, 12 diet medis lengkap dengan syarat & daftar makanan, 7 menu harian bergambar dengan nilai gizi per item.
+- **Anestesi**: ASA, prediksi jalan napas sulit, puasa, ETT/LMA, RSI & algoritma gagal intubasi, obat induksi/pelumpuh/reversal per BB, regional, dosis maksimal anestesi lokal, cairan & batas perdarahan, nyeri pascaoperasi, Aldrete, 8 kartu krisis (LAST, hipertermia maligna, laringospasme, dll.).
+- **Diagnosis neurologi 3 pilar**: klinis → topis (67 sindrom lesi + pola saraf tepi/NMJ/otot) → etiologis (VITAMIN-C-D) dengan pemeriksaan penunjang dan kesimpulan untuk CPPT.
+- **EKG — anatomi & 12 sadapan**: sistem konduksi, arteri koroner, posisi elektroda V1–V9 & V3R–V4R, peta dinding ↔ sadapan ↔ arteri dengan resiprokal, sistem heksaksial.
+- **Demam tifoid** di Penyakit tropis (gejala per minggu, Widal/Tubex/kultur, antibiotik dewasa & anak per BB, tifoid berat).
+- **Kartu saku** 10 → 33 kartu dengan pencarian instan & sematkan. **Pamflet** baru: gizi buruk & stunting, imunisasi anak, tanda bahaya kehamilan, MPASI.
+
+### 🐞 Perbaikan
+- **Obat obstetri**: tingkat keamanan kehamilan/menyusui kini ditetapkan eksplisit (sebelumnya ditebak dari kata kunci sehingga 11 obat — termasuk metilergometrin — tampil hijau). Data kosong tidak lagi dianggap aman. Ditambah tab **Dosis obstetri** (MgSO₄ dengan konversi sediaan & tetesan, oksitosin drip, uterotonika PPH, tokolitik, kortikosteroid, krisis hipertensi) dan 5 obat baru (terbutalin, atosiban, karboprost, indometasin, progesteron).
+- **Pasien virtual**: tanda vital tidak lagi melampaui batas fisiologis (mis. TD 240/0), syarat "stabil" memakai rentang & harus bertahan, obat yang diulang terlalu cepat dicatat sebagai kesalahan dosis, data kasus tidak termutasi, diagnosis disembunyikan sampai debriefing.
+- **CPPT**: pemeriksaan fisik head-to-toe — setiap bagian normal ditulis lengkap dengan nilainya (tanpa "dalam batas normal"/"DBN"), tombol isi head-to-toe normal, dan 12 template per kasus.
+
+## 2.0.0 — 22 November 2026 · MedPro 2
+
+MedPro kini berbentuk **ruang jaga 3D** — tanpa menu samping.
+
+### 🏛️ Antarmuka baru
+- **Tanpa sidebar.** Masthead editorial ("MedPro. × All In One") berisi judul buku yang sedang dibuka, tombol cari, rak, dan pengaturan.
+- **Meja jaga di beranda**:
+  - **Monitor LCD 3D** dengan tombol fisik di bezel dan parallax mengikuti kursor. Layarnya menampilkan **EKG berjalan** (16 irama, sapuan seperti monitor sungguhan), **monitor tanda vital** pasien CPPT (EKG + pleth, alarm bila abnormal), **hasil lab terakhir + sparkline tren**, **foto toraks** skematis, dan **daftar pasien**.
+  - **Papan klip** pasien jaga dan **catatan tempel** tugas jaga terdekat.
+  - Monitor juga tersedia sebagai halaman layar penuh (**Monitor**).
+- **Rak buku semua menu**: 52 menu menjadi buku di rak gelap per kategori. Punggung buku ditata satu per satu dengan tipografi berbeda (serif miring, kondensasi tebal, mono bernomor, outline, huruf renggang Didone, label perpustakaan, dua warna, tulisan tangan) dan **CODE BLUE** berupa buku neon yang miring. Ketuk → buku berputar menjadi **sampul 3D** (judul, deskripsi, jumlah pasien/tugas); **Buka** → buku ditarik keluar lalu halaman terbuka dengan animasi membuka buku.
+- **Arsip berkas**: tampilan alternatif berupa map bertab warna-warni per kategori; buka map → lembar kertas berlubang berisi daftar berkas bernomor.
+- **Rel rak** di bawah setiap halaman: buku-buku mini dari kategori yang sama + yang baru dibuka, untuk berpindah cepat.
+- **Palet perintah** (Ctrl/⌘ K atau ikon cari): ketik nama menu atau kata kunci (mis. "gizi", "hamil", "bencana").
+- Kepala halaman bergaya editorial (blok warna datar seperti punggung buku) menggantikan gradasi.
+- **Tampilan klasik** (menu samping 1.x) tetap tersedia: *Pengaturan → Tampilan klasik*.
+
+### Catatan
+- Semua fitur & data 1.3 tetap sama; data tersimpan di `data.json` seperti biasa.
+## 1.3.0 — 22 November 2026
+
+Rilis besar kedua: **18 fitur baru** dan konsep tampilan **"Tactile Shelf & Binder"** di dalam MedPro. Semua tetap offline.
+
+### 📚 Rak buku taktil (desain baru)
+- **Rak buku**: materi MedPro (penyakit per sistem SKDI, pemeriksaan fisik, formularium obat, prosedur, algoritma) dan **folder/MOC vault** tampil sebagai punggung buku vertikal di rak gelap. Lebar, tinggi, warna, dan tipografi (serif/sans/mono) bervariasi otomatis; folder vault bisa diatur lewat YAML `spine_color`, `spine_font`, `spine_width`, `spine_icon`, `summary`. Buku aktif miring dengan warna neon.
+- **Pratinjau akordeon 3D**: ketuk punggung buku → buku berputar (rotateY) menjadi sampul berisi ringkasan, statistik, dan isi terbaru; buku di sebelahnya bergeser.
+- **Arsip map bertab**: isi koleksi sebagai tumpukan map kertas tumpang-tindih dengan tab warna-warni; hover/ketuk → map terangkat dan menampilkan kode indeks, tanggal, ringkasan 2 baris. Juga dipakai untuk **daftar pasien CPPT** (tombol "Arsip map").
+- **Mode baca binder dua halaman**: materi penyakit, PF, atau catatan Markdown vault dipaginasi menjadi buku terbuka dengan **animasi balik halaman melengkung**, cincin binder, kertas bergaris. Di meja: **kliping** (obat/PF terkait, tautan & backlink catatan), **polaroid** gambar, dan **catatan tempel** berwarna yang bisa digeser dan diketuk untuk diperbesar.
+- Beranda kini punya **rak belajar** dan aksi cepat Triase bencana & Serah terima QR.
+
+### 🚨 Gawat darurat & bencana
+- **Darurat laut & penyelaman**: ubur-ubur kotak/Physalia, ikan batu/pari/lionfish, bulu babi, siput kerucut & gurita cincin biru, ular laut, luka karang & Vibrio; ciguatera, scombroid, tetrodotoksin/PSP; DCS/AGE (oksigen 100%, evakuasi, waktu aman terbang), barotrauma; tenggelam (Szpilman) & hipotermia; kalkulator lama oksigen tabung & timer rendam air panas.
+- **Triase korban massal**: START, JumpSTART, SALT langkah demi langkah; kartu triase digital (riwayat triase ulang, tindakan, transportasi), papan jumlah korban, grafik kedatangan, pengingat triase ulang, jadikan pasien CPPT, laporan PDF & teks 1 SMS.
+- **USG POCUS**: FAST/eFAST, BLUE, RUSH — jenis probe, posisi & penanda, sketsa gambaran normal/abnormal, interpretasi profil BLUE & jenis syok RUSH, dan **posisi probe di model 3D** (mode klinis "USG").
+- **Pasien virtual**: 6 kasus (anafilaksis, tension pneumotoraks, hipoglikemia, perdarahan pascapersalinan, henti jantung VF, syok dengue) dengan monitor hidup (EKG & pleth bergerak), fisiologi yang berubah per tindakan, debriefing & skor.
+
+### 👶 Pediatri & obstetri
+- **Grafik pertumbuhan bergaya lembar resmi WHO & CDC**: pita judul biru/merah muda, garis z-score (−3…+3) atau persentil berlabel, grid bulan-tahun; lembar per periode (0–6 bl, 0–2, 2–5, 0–5, 5–10/5–19 th; BB/PB, BB/TB), **lingkar kepala** WHO & CDC; lembar otomatis memuat semua riwayat.
+- **Hasil baca grafik otomatis**: status tiap indikator, arah kurva (memotong garis, menjauhi median, kejar tumbuh), kecepatan tumbuh, **N/T (KMS)** dan 2T, kesimpulan & tindak lanjut. **Ekspor PDF** lengkap (identitas, hasil baca, riwayat, semua lembar grafik).
+- **Tata laksana gizi buruk WHO**: penilaian & klasifikasi (rawat inap/jalan), 10 langkah, kalkulator F75/F100/RUTF, ReSoMal & syok, jadwal minum F75 + PDF + pengingat.
+- **Skor Poedji Rochjati (KSPR)** dengan saran penolong & tempat persalinan, PDF; **KB**: kelayakan 7 metode menurut WHO MEC + daftar klien & pengingat suntik/kontrol.
+
+### 📋 Pasien & dokumen
+- **Pemeriksaan fisik terstruktur di CPPT**: pilih sistem, normal terisi otomatis, ketuk temuan abnormal → kalimat O; kirim temuan ke Diagnosis banding; tautan ke materi PF. Hasilnya ikut ke SBAR, surat, rujukan & QR.
+- **Serah terima QR & SMS**: identitas, CPPT, SBAR, lab, rujukan → kode QR terkompresi (otomatis dipecah beberapa QR) atau kode teks/SMS ringkas. Penerima memindai foto/kamera atau menempel kode → pratinjau → **digabung tanpa duplikat** (cocokkan ID/No. RM/nama+tanggal lahir; catatan & lab kembar dilewati; alergi digabung). Plus **cek data pasien ganda** & gabung.
+- **Foto klinis di CPPT**: foto lesi/luka/rontgen/EKG disimpan di vault (diperkecil), galeri per pasien & pembanding sebelum–sesudah.
+- **Visum et repertum**: tandai luka di kulit model 3D (regio & letak otomatis), deskripsi luka terstruktur → kalimat VeR, kesimpulan & kualifikasi luka, PDF Pro Justitia.
+- **Sertifikat kematian**: rantai penyebab (format WHO) + ICD-10, cek kualitas (mekanisme vs penyebab dasar, kode R, interval, kematian tidak wajar), penyebab dasar, PDF, panduan autopsi verbal.
+
+### 🧠 Klinis lain
+- **Kesehatan jiwa**: SRQ-20, PHQ-9, GAD-7, penilaian risiko bunuh diri, psikofarmaka dasar.
+- **Geriatri**: indeks Barthel, Abbreviated Mental Test, 3 pertanyaan jatuh + timer TUG, obat yang perlu dihindari lansia.
+- **Atlas kulit**: 22 efloresensi dengan ilustrasi penampang kulit, diagnosis banding 28 penyakit kulit dari bentuk/susunan/warna/lokasi/gejala.
+- **Alat periksa di layar**: kalibrasi dengan kartu KTP/ATM, kartu visus E & Snellen sesuai jarak (6/60–6/5), kartu baca dekat, Amsler grid interaktif, skrining nada pendengaran (audiogram relatif kiri-kanan), penggaris pupil & penggaris 10 cm.
+- **Leaflet edukasi bergambar** (8 topik) & **kartu minum obat bergambar** (matahari/bulan, jumlah tablet digambar) → PDF siap cetak.
+- **Dengarkan materi**: penyakit, obat, PF, dan mode baca dibacakan suara perangkat (bahasa Indonesia bila tersedia), pemutar mini dengan kecepatan.
+
+### Catatan
+- Pustaka baru: qrcode-generator (MIT) & jsQR (Apache-2.0). Data lingkar kepala dari tabel WHO/CDC (via rcpchgrowth, MIT).
+- Foto klinis disimpan di folder `MedPro/Foto klinis/` di vault Anda — perlakukan sebagai data medis rahasia. Kode QR berisi data terkompresi, bukan terenkripsi.
+
+## 1.2.0 — 22 November 2026
+
+Rilis besar: **23 fitur baru/diperbarui** dan tampilan baru. Semua tetap bekerja tanpa internet.
+
+### 🎨 Desain baru
+- Sistem desain baru: kepala halaman bergradasi, kartu lembut, hasil angka besar, input ramah sentuh, grafik garis, tab tersegmentasi — konsisten di desktop & HP, mode terang & gelap.
+- **Beranda**: tombol **CODE BLUE** besar, aksi cepat (Cek resep, Diagnosis banding, ICD/Fornas), dan **peluncur semua fitur** per kategori. Pencarian universal kini juga mencari kode ICD-10, prosedur, dan algoritma gawat darurat.
+- **Navigasi** dikelompokkan ulang (Gawat darurat · Pasien · Belajar klinis · Spesialistik · Alat klinis · Pribadi & latihan) dan bisa dilipat per kelompok.
+
+### 🫀 Atlas anatomi 3D diperbaiki
+- Model diproses ulang dari Z-Anatomy: **struktur tidak lagi rusak** (urutan segitiga objek cermin diperbaiki, penyederhanaan lebih halus dengan minimal 200 segitiga per struktur, pembuluh & saraf beresolusi 8×3 alih-alih 3×1).
+- Model tertanam naik dari ±1,2 juta menjadi **±1,5 juta segitiga**; **paket HD ±6,9 juta segitiga** (`anat3d-hd.bin`, ±22 MB) bisa diunduh sekali dari halaman Anatomi 3D atau diimpor dari file — dipakai offline setelahnya.
+- **Mode klinis** baru di atlas: 🔥 Luka bakar, 🗺️ Dermatom & nyeri alih, 🧠 Lesi neuro, 🩺 Titik auskultasi.
+
+### 🚨 Gawat darurat
+- **Pencatat Code Blue**: durasi resusitasi, timer siklus RJP 2 menit (bunyi + getar), pengingat epinefrin 3–5 menit, tombol cepat kejut/epinefrin/amiodaron/lidokain/akses/jalan napas/ETCO₂/catatan, H & T, panduan langkah berikutnya, mode anak per BB, riwayat, **PDF** & **masuk CPPT**.
+- **Algoritma interaktif**: BLS, ACLS henti jantung, pasca-ROSC, bradikardia, takikardia, anafilaksis, status epileptikus, KAD/HHS — langkah demi langkah dengan dosis.
+- **Protokol infus kontinu**: insulin drip (saran penyesuaian per jam), nomogram heparin aPTT, koreksi kalium & magnesium, titrasi vasopresor — dengan pengingat cek lab ke Tugas jaga.
+- **Ventilator & oksigen**: setelan awal berbasis PBW, target proteksi paru, tabel PEEP/FiO₂ ARDSNet, penyesuaian dari AGD, FiO₂ alat oksigen, indeks ROX.
+- **Transfusi & hematologi**: PRC/WB, trombosit, FFP, kriopresipitat; kecocokan golongan darah; reaksi transfusi; pembalikan warfarin/heparin/LMWH/DOAC; transfusi masif.
+- **Luka bakar 3D**: oles kulit model → %TBSA (Lund–Browder per usia / rule of nines), Parkland, kriteria rujuk, simpan ke CPPT.
+
+### 🩺 Klinis & spesialistik
+- **Atlas prosedur klinis** (10 tindakan) dengan checklist alat, mode tindakan, PDF, catat ke logbook.
+- **Obstetri**: HPL/UK + koreksi USG (ACOG), partograf digital, ANC 10T, Bishop, TBJ, keamanan obat hamil & menyusui.
+- **Pediatri**: grafik WHO (0–19 th) & CDC 2000 dengan z-score & status gizi, riwayat per anak, imunisasi IDAI 2024, milestone, KPSP.
+- **Penyakit tropis**: malaria, TB (KDT), kusta (MDT), cairan DBD, rabies (VAR/SAR).
+- **Antibiotik empiris** (21 infeksi), dosis ginjal, antibiogram lokal.
+- **Lesi neurologis** (27 sindrom, disorot di otak 3D), **dermatom & 17 pola nyeri alih**, **simulasi auskultasi** (20 bunyi sintetis + kuis).
+- **Diagnosis banding** dari gejala & temuan.
+
+### 📋 Pasien & administrasi
+- **Cek resep pintar**: alergi, duplikasi, dosis maksimal, ginjal (kreatinin dari lab), kehamilan/menyusui, usia, interaksi, status Fornas.
+- **Tren lab** per pasien — grafik & tabel; ringkasan otomatis masuk **SBAR** dan **PDF CPPT**.
+- **Penyakit kronis (Prolanis)**: DM/HT/PGK, eGFR CKD-EPI 2021, status target, jadwal kontrol & lab berkala → Tugas jaga.
+- **ICD-10 WHO 2019** (±12.000 kode, cari bahasa Indonesia), ICD-9-CM tindakan umum, status **Fornas** per obat (bisa dikoreksi).
+- **Surat medis** → PDF: keterangan sakit, rujukan BPJS, keterangan sehat, informed consent, resume medis.
+- **Logbook internsip/koas**, **kontak rujukan & jadwal jaga** (siapa jaga sekarang, kalender, rekap jam, pengingat shift), **kartu saku** PDF.
+
+### Catatan
+- `main.js` ±14 MB (diminifikasi). Data baru tersimpan di `data.json` di bawah kunci `med.x` — tetap lokal & jangan diunggah.
+- Status Fornas dan daftar ICD-9-CM belum lengkap; selalu verifikasi dengan sumber resmi.
+
+## 1.1.0 — 19 November 2026
+
+### 🫀 Atlas anatomi 3D (Z-Anatomy)
+- Anatomi kini **sepenuhnya 3D**, memakai model **Z-Anatomy** (turunan BodyParts3D): 8 lapisan sistem — kulit & regio, otot, tulang, sendi & ligamen, jantung & pembuluh, saraf & indra, organ dalam, limfoid — dengan **±1.800 struktur (3.169 objek 3D)**, menggantikan 13 diagram 2D.
+- Putar, perbesar, geser (mouse & sentuh), tampilan depan/belakang/samping/atas, ketuk dua kali untuk fokus.
+- Ketuk struktur untuk melihat **nama Indonesia/Latin/Inggris**, posisinya dalam hierarki (ketuk grup untuk menyorot semua anggotanya), **definisi Wikipedia**, dan — bila ada — **materi Indonesia**: fungsi, detail, relevansi klinis, penyakit terkait, cara memeriksa.
+- **Sembunyikan, isolasi, tampilkan semua**; **tembus pandang (X-ray)** untuk kulit & otot; **potongan koronal, sagital, aksial** dengan penggeser; warna fungsi otot & lobus otak; label; layar penuh.
+- Preset cepat (Kerangka, Otot, Organ, Saraf, Sirkulasi, Kulit, Semua) dan tab **Materi** (166 materi Indonesia) serta **Daftar** (hierarki Terminologia Anatomica).
+- **Kuis tunjuk 3D** (ketuk struktur yang disebut) dan **Kuis nama 3D** (tebak struktur yang disorot), dengan skor terbaik & koin.
+- **Buat flashcard** dari struktur atau grup (`MedPro/Anatomi/Atlas 3D.md`).
+- 649 nama Indonesia untuk tulang, organ, jantung & pembuluh utama, otak, saraf, indra, dan grup utama; struktur lain memakai nama Latin TA2 versi singkat (M./A./V./N./Lig.).
+- Tautan penyakit ↔ anatomi dan pemeriksaan fisik ↔ anatomi tetap jalan dan kini membuka struktur 3D-nya.
+- Fasia, bursa, selubung tendon, pleura, dan omentum disembunyikan bawaan agar struktur di bawahnya terlihat (bisa ditampilkan lewat pencarian atau tombol 👁️).
+- Model diproses ulang (±6,2 juta → ±1,2 juta segitiga) dan dikompres menjadi ±4,5 MB, dibundel di plugin sehingga tetap **bekerja tanpa internet**.
+
+### Catatan
+- Model Z-Anatomy adalah tubuh **pria dewasa** dan tidak memuat lapisan mikroskopis. Materi reproduksi wanita (8) dan lapisan kulit tetap tersedia sebagai materi teks; topik kulit menampilkan permukaan kulit 3D.
+- Lisensi model & definisi: **CC BY-SA 4.0** (lihat `THIRD_PARTY_NOTICES.md`). Kode plugin tetap MIT.
+- `main.js` kini ±12 MB karena model 3D dibundel.
+
+## 1.0.0 — 18 November 2026
+
+Rilis pertama **MedPro All In One** — fitur Medis dari Flashcard Hafalan kini menjadi plugin sendiri, dengan banyak fitur baru.
+
+### Baru
+- **Anatomi interaktif**: 13 sistem (kulit, otot depan & belakang, tulang, otak & saraf, jantung, paru, saluran cerna, ginjal & saluran kemih, reproduksi wanita & pria, endokrin, mata, telinga) dengan 166 struktur yang bisa diketuk. Setiap struktur punya nama Latin, fungsi, detail, relevansi klinis, penyakit terkait, dan cara memeriksa. Zoom/geser, label, pencarian lintas sistem, **Kuis tunjuk** dan **Kuis nama**, struktur acak, dan tombol **Buat flashcard** (ditulis ke `MedPro/Anatomi/<sistem>.md`).
+- **Anatomi ↔ penyakit ↔ pemeriksaan fisik**: 336 penyakit terhubung ke anatominya. Halaman penyakit dan materi pemeriksaan fisik kini punya bagian **Anatomi terkait**.
+- **22 kalkulator antidot** (sebelumnya hanya N-asetilsistein): nalokson, atropin, pralidoksim, flumazenil, natrium bikarbonat, kalsium, insulin dosis tinggi, glukagon, emulsi lipid, digoxin-Fab, fomepizol/etanol, deferoksamin, vitamin K/protamin/idarusizumab, hidroksokobalamin, metilen biru, dekstrosa/oktreotid, piridoksin, magnesium, dantrolen, levokarnitin, SABU, dan NAC. Dosis dihitung dari berat badan, lengkap dengan peringatan dan tombol salin.
+- **Lab & AGD**: interpretasi gas darah bertahap (gangguan primer & campuran, kompensasi, anion gap terkoreksi albumin, delta ratio, P/F, gradien A-a) dengan 6 contoh kasus; koreksi natrium & kalsium, osmolalitas & osmolal gap, defisit air bebas, tabel Adrogué-Madias, panduan hipo/hiperkalemia, defisit bikarbonat; 82 nilai rujukan yang bisa dicari.
+- **EKG & radiologi**: panduan baca EKG sistematis, galeri 16 irama dengan strip EKG, kuis irama, kalkulator laju jantung, QTc, dan aksis; foto toraks skematis 6 kondisi, panduan ABCDE, kalkulator CTR, dan templat laporan.
+- **Jaga & SBAR**: tugas jaga dengan jam, prioritas, pengingat (notifikasi + bunyi), tunda 30 menit, dan templat; SBAR otomatis dari CPPT (tren tanda vital, terapi, instruksi, tugas tertunda) yang bisa disunting; catatan shift; **PDF serah terima**. Tombol *Tugas jaga* di halaman pasien CPPT.
+- **Beranda baru** dengan pencarian universal (termasuk anatomi, nilai lab, dan irama EKG), pasien aktif, tugas jaga, dan kartu hafalan harian.
+- **Impor dari Flashcard Hafalan** satu ketuk: pasien & catatan CPPT, favorit, catatan pribadi, obat sendiri, identitas dokter, progres pemeriksaan fisik.
+- Pengaturan: identitas dokter, efek suara, folder catatan, cadangan JSON, hapus semua data pasien.
+- Tampilan HP dengan menu laci (☰) dan bilah atas.
+
+### Dibawa dari Flashcard Hafalan
+942 penyakit SKDI, 105 materi pemeriksaan fisik + Mode OSCE, 300 obat, farmakologi, CPPT + PDF, resep + PDF, kalkulator dosis & klinis, cek interaksi, kartu darurat anak, dan kuis obat.

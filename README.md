@@ -1,0 +1,147 @@
+<div align="center">
+
+# 🩺 MedPro All In One
+
+**Plugin Obsidian untuk dokter & mahasiswa kedokteran Indonesia:** penyakit SKDI 2019, **atlas anatomi 3D** (luka bakar, dermatom, lesi neurologis), **Code Blue**, prosedur klinis, obstetri, pediatri, penyakit tropis, ICD-10 & Fornas, CPPT, surat medis, resep pintar, lab, EKG — semua di satu tempat dan **bekerja tanpa internet**.
+
+![versi](https://img.shields.io/github/v/release/ahmadwirawan74-ui/medpro-all-in-one?label=versi)
+![lisensi](https://img.shields.io/badge/lisensi-MIT-green)
+![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.4.0-0d9488)
+
+<img src="docs/screenshots/medpro211-beranda.png" width="760" alt="MedPro: beranda klasik dengan pencarian">
+
+</div>
+
+---
+
+## ✨ Fitur
+
+| Bagian | Isi |
+|---|---|
+| 🔐 **Akun & langganan (2.2)** | Akun dibuat admin + bukti dokter/mahasiswa kedokteran, **login sekali per perangkat**, token paket sekali pakai (bulanan / 6 bulan / 1 tahun / seumur hidup), **token darurat 3 hari tanpa internet**, maks 2 perangkat per akun, ban/suspend dari admin — server gratis di Google Spreadsheet (lihat `PANDUAN-LISENSI.md`) |
+| 🎨 **Tema Klasik & Modern (2.2)** | Klasik (bawaan) atau Modern biru glossy gelap/terang, ganti seketika dari ikon 🎨 |
+| 🧩 **37 modul klinis baru (2.2)** | Skor klinis (GRACE, TIMI, SOFA/qSOFA, MELD-Na, GBS, PESI, NIHSS…), gigitan ular & SABU, cairan tubuh, antikoagulan perioperatif, opioid & paliatif, ortopedi, neonatologi (AAP 2022), endokrin, nefrologi, HIV & IMS, gigi, radiologi, imunisasi kejar, skrining kanker, KLB, kesehatan kerja, keluhan utama, vertigo & Epley 3D, hematologi, TPT, HT & gagal jantung, asma/PPOK, luka & kaki diabetik, berhenti merokok, kegawatan obstetri, ginekologi, urologi, MTBS/MTBM, enteral & parenteral, TDM antibiotik, simulasi prosedur, PPI & APD, kedokteran keluarga (genogram), etika & medikolegal, kasus klinis harian |
+| 🏠 **Beranda** | Pencarian universal (penyakit, obat, anatomi, pemeriksaan, nilai lab, irama EKG, pasien), pasien CPPT aktif, tugas jaga, kartu hafalan harian |
+| 🦠 **Penyakit** | Materi lengkap **942 penyakit** (semua 913 penyakit SKDI 2019 + 29 penyakit THT): definisi, gambaran klinis, diagnosis & pemeriksaan fisik, tata laksana, resep per penyakit, edukasi pasien — kini dengan **anatomi terkait** |
+| 🫀 **Atlas anatomi 3D** | Model 3D **Z-Anatomy** (turunan BodyParts3D): **8 lapisan** (kulit, otot, tulang, sendi & ligamen, jantung & pembuluh, saraf & indra, organ dalam, limfoid), **±1.800 struktur / 3.169 objek 3D**, model 1,5 juta segitiga tertanam + **paket HD 6,9 juta segitiga** (unduh sekali, tetap offline). Putar, perbesar, ketuk, sembunyikan, isolasi, **tembus pandang (X-ray)**, **potongan koronal/sagital/aksial**, warna fungsi otot & lobus otak, hierarki Terminologia Anatomica. Nama Indonesia/Latin, **166 materi Indonesia** (fungsi, klinis, penyakit terkait, cara memeriksa), definisi Wikipedia, **Kuis tunjuk 3D** & **Kuis nama 3D**, buat flashcard |
+| 🔍 **Pemeriksaan fisik** | 105 materi SKDI 2019, 286 keterampilan, latihan ingat-langkah (gaya OSCE), kuis temuan, tautan ke anatomi |
+| 💊 **Obat & farmakologi** | 300 obat (dosis dewasa & anak dicocokkan BNF 85, kontraindikasi, kehamilan, ginjal, edukasi), 38 golongan farmakologi, kuis obat |
+| 📋 **CPPT** | SOAP, tanda vital & tren, diagnosis ICD-10, sisip resep, peringatan alergi, **ekspor PDF** |
+| 🔁 **Jaga & SBAR** | Tugas jaga dengan jam & **pengingat**, prioritas, tunda 30 menit; **SBAR otomatis dari CPPT** (tren tanda vital, terapi, tugas tertunda), catatan shift, **PDF serah terima** |
+| 📝 **Resep** | Format resep Indonesia, dosis anak otomatis dari BB, puyer, **ekspor PDF** |
+| 🧪 **Lab & AGD** | Analisis gas darah bertahap (status pH, gangguan primer & campuran, kompensasi Winter, anion gap terkoreksi albumin, delta ratio, P/F, gradien A-a), koreksi Na/Ca, osmolalitas, defisit air bebas, tabel Adrogué-Madias, kalium, defisit bikarbonat, **82 nilai rujukan** |
+| 📈 **EKG & radiologi** | Panduan baca EKG sistematis, **16 irama** dengan strip EKG, kuis irama, kalkulator laju, **QTc** (Bazett/Fridericia/Framingham) & **aksis**; foto toraks skematis 6 kondisi, panduan ABCDE, CTR, templat laporan |
+| ☠️ **Antidot** | **22 kalkulator antidot**: nalokson, atropin, pralidoksim, flumazenil, bikarbonat, kalsium, insulin dosis tinggi, glukagon, emulsi lipid, digoxin-Fab, fomepizol/etanol, deferoksamin, vitamin K/protamin/idarusizumab, hidroksokobalamin, metilen biru, dekstrosa/oktreotid, piridoksin, magnesium, dantrolen, levokarnitin, serum antibisa ular (SABU), **N-asetilsistein** |
+| 💊 **Dosis, puyer, gizi, anestesi, neuro** | Dosis & sediaan RS/PKM yang bisa diubah, puyer + SL, 12 diet & menu bergambar, modul anestesi, diagnosis neurologi 3 pilar, EKG 12 sadapan, tifoid, dosis obstetri |
+| 📚 **Rak buku taktil** | Materi & folder/MOC vault sebagai **rak buku** (punggung buku bervariasi, YAML `spine_color`/`spine_font`/`spine_width`), **sampul 3D akordeon**, **arsip map bertab**, dan **mode baca binder dua halaman** dengan balik halaman, kliping, polaroid & catatan tempel |
+| 🌊 **Darurat laut & triase bencana** | Ubur-ubur, ikan batu, bulu babi, ular laut, ciguatera, scombroid, dekompresi, tenggelam; triase START/JumpSTART/SALT dengan kartu digital, papan korban & laporan SMS |
+| 🔊 **USG POCUS & pasien virtual** | FAST/eFAST, BLUE, RUSH dengan posisi probe di model 3D; 6 kasus simulasi dengan monitor hidup & debriefing |
+| 📲 **Serah terima QR/SMS** | CPPT, SBAR, lab, rujukan lewat QR/SMS tanpa internet; impor tanpa duplikat; cek pasien ganda; foto klinis di CPPT; PF terstruktur langsung ke CPPT |
+| ⚖️ **Visum & sertifikat kematian** | Peta luka 3D + kalimat VeR otomatis + PDF Pro Justitia; rantai penyebab kematian + ICD-10 + cek kualitas + autopsi verbal |
+| 🧠 **Jiwa, geriatri, kulit, alat periksa** | SRQ-20/PHQ-9/GAD-7 & risiko bunuh diri; Barthel/AMT/TUG; atlas efloresensi & DD kulit; kartu visus, Amsler, nada pendengaran, penggaris pupil di layar |
+| 🖨️ **Leaflet & dengarkan materi** | Leaflet edukasi & kartu minum obat bergambar (PDF); materi dibacakan suara perangkat |
+| 🚨 **Gawat darurat** | **Pencatat Code Blue** (timer RJP 2 menit berbunyi, pengingat epinefrin 3–5 menit, tombol cepat kejut/obat/ROSC, H&T, panduan langkah berikutnya, mode anak per BB) → ekspor PDF & CPPT; **algoritma interaktif** BLS, ACLS, pasca-ROSC, bradikardia, takikardia, anafilaksis, status epileptikus, KAD/HHS |
+| 🖐️ **Prosedur klinis** | 10 tindakan langkah demi langkah (infus, NGT, kateter urin, jahit luka, anestesi lokal, intubasi RSI, pungsi lumbal, WSD, dekompresi jarum, AGD): alat (dicentang), indikasi, kontraindikasi, komplikasi, tabel ukuran/dosis, **mode tindakan**, PDF, catat ke logbook |
+| 🔥 **Luka bakar 3D** | Oles area luka bakar di kulit model 3D → **%TBSA** (Lund–Browder per usia atau rule of nines), cairan **Parkland** per 8 & 16 jam, kriteria rujuk otomatis, simpan ke CPPT |
+| 🗺️ **Dermatom & nyeri alih** | Peta dermatom V1–S5 di kulit 3D, titik kunci ASIA & miotom, **17 pola nyeri alih** organ, kuis dermatom |
+| 🧠 **Lesi neurologis** | Pilih defisit → lokasi lesi (27 sindrom: korteks, kapsula interna, batang otak, serebelum, medula spinalis, saraf perifer) & pembuluh darah **disorot di otak 3D** |
+| 🩺 **Auskultasi** | 20 bunyi jantung & paru **disintesis aplikasi** (tanpa rekaman), fonokardiogram bergerak, titik auskultasi di dada 3D, kuis tebak bunyi |
+| 🤰 **Obstetri** | **Skor Poedji Rochjati**, **KB (WHO MEC)** + pengingat, HPL & usia kehamilan (Naegele + koreksi USG), **partograf digital** (garis waspada/bertindak, peringatan DJJ), ANC 10T, skor Bishop, TBJ, keamanan obat hamil & menyusui |
+| 👶 **Pediatri** | Grafik bergaya **lembar resmi WHO & CDC** + lingkar kepala, **hasil baca otomatis** (arah kurva, N/T KMS) & **PDF**, tata laksana **gizi buruk** (F75/F100/ReSoMal); grafik pertumbuhan **WHO** (BB/U, PB-TB/U, BB/TB, IMT/U, 0–19 th) & **CDC 2000** dengan z-score & status gizi (Permenkes 2/2020), riwayat per anak, jadwal **imunisasi IDAI**, milestone, skrining **KPSP** |
+| 🦟 **Penyakit tropis** | Malaria (DHP + primakuin, artesunat), TB (OAT KDT dewasa & anak), kusta (MDT), cairan DBD per derajat, profilaksis rabies (VAR/SAR) — pedoman Kemenkes |
+| 🛡️ **Antibiotik empiris** | 21 jenis infeksi: pilihan pertama, alternatif, alergi penisilin, durasi; dosis ginjal (CrCl); **antibiogram lokal** yang diisi sendiri |
+| 💧 **Infus, ventilator, transfusi** | Insulin drip KAD, nomogram heparin aPTT, koreksi K & Mg, titrasi vasopresor (+ pengingat lab); setelan ventilator ARDS, FiO₂ alat, indeks ROX, penyesuaian dari AGD; kebutuhan PRC/TC/FFP/kriopresipitat, golongan darah, reaksi transfusi, pembalikan antikoagulan, transfusi masif |
+| 🏷️ **ICD & Fornas** | **ICD-10 WHO** (±12.000 kode) dengan pencarian bahasa Indonesia, ICD-9-CM tindakan umum, status **Formularium Nasional** per obat; kode langsung ke CPPT |
+| ✅ **Cek resep pintar** | Satu panel: alergi, duplikasi, dosis maksimal, ginjal (kreatinin dari lab CPPT), kehamilan/menyusui, usia, interaksi |
+| 🧭 **Diagnosis banding** | Gejala & temuan → kemungkinan penyakit dari database SKDI, dengan tautan materi, penunjang, resep |
+| 📈 **Tren lab & penyakit kronis** | Lab serial per pasien (grafik, abnormal ditandai, masuk SBAR & PDF CPPT); kartu Prolanis DM/HT/PGK dengan target, grafik HbA1c/TD/eGFR, jadwal kontrol |
+| ✉️ **Surat medis** | Keterangan sakit, rujukan BPJS, keterangan sehat, informed consent, resume medis — terisi dari CPPT → PDF |
+| 📒 **Logbook, kontak, kartu saku** | Logbook internsip/koas + PDF portofolio; kontak rujukan & konsulen (siapa jaga sekarang), kalender jaga & pengingat shift; kartu saku PDF siap cetak |
+| 🧮 **Kalkulator** | Kalkulator dosis (mL, tablet, syringe pump, CrCl/eGFR), kalkulator klinis (skor, konversi opioid/steroid), cek interaksi (aturan kurasi + 588 pasangan BNF 85), kartu darurat anak (PALS) |
+
+Tampilan klasik yang sederhana: **pencarian di atas beranda**, menu samping per kategori yang **bisa dicari**, **favorit ☆** & menu terakhir dibuka, serta **cari cepat Ctrl/⌘ K** dari halaman mana pun — nyaman di desktop maupun HP.
+
+<table>
+<tr><td><img src="docs/screenshots/medpro211-menu.png" alt="Menu samping bisa dicari"></td><td><img src="docs/screenshots/medpro211-cari.png" alt="Cari cepat Ctrl K"></td></tr>
+<tr><td><img src="docs/screenshots/medpro211-gizi-menu.png" alt="Susun menu gizi sendiri"></td><td><img src="docs/screenshots/medpro21-ekg.png" alt="EKG 12 sadapan"></td></tr>
+<tr><td><img src="docs/screenshots/medpro211-elektroda.png" alt="Elektroda EKG di model 3D"></td><td><img src="docs/screenshots/medpro2-monitor.png" alt="Monitor tanda vital"></td></tr>
+<tr><td><img src="docs/screenshots/rak-buku.png" alt="Rak buku taktil"></td><td><img src="docs/screenshots/binder.png" alt="Mode baca binder dua halaman"></td></tr>
+<tr><td><img src="docs/screenshots/arsip-map.png" alt="Arsip map bertab"></td><td><img src="docs/screenshots/grafik-who.png" alt="Grafik pertumbuhan bergaya WHO"></td></tr>
+<tr><td><img src="docs/screenshots/triase.png" alt="Triase bencana"></td><td><img src="docs/screenshots/pasien-virtual.png" alt="Pasien virtual"></td></tr>
+<tr><td><img src="docs/screenshots/code-blue.png" alt="Pencatat Code Blue"></td><td><img src="docs/screenshots/algoritma-acls.png" alt="Algoritma ACLS interaktif"></td></tr>
+<tr><td><img src="docs/screenshots/luka-bakar-3d.png" alt="Luka bakar 3D"></td><td><img src="docs/screenshots/dermatom-3d.png" alt="Dermatom 3D"></td></tr>
+<tr><td><img src="docs/screenshots/lesi-neuro-3d.png" alt="Lokalisasi lesi neurologis"></td><td><img src="docs/screenshots/auskultasi.png" alt="Simulasi auskultasi"></td></tr>
+<tr><td><img src="docs/screenshots/prosedur.png" alt="Mode tindakan prosedur"></td><td><img src="docs/screenshots/pediatri-who.png" alt="Grafik pertumbuhan WHO"></td></tr>
+<tr><td><img src="docs/screenshots/partograf.png" alt="Partograf digital"></td><td><img src="docs/screenshots/cek-resep.png" alt="Cek resep pintar"></td></tr>
+<tr><td><img src="docs/screenshots/prolanis.png" alt="Penyakit kronis Prolanis"></td><td><img src="docs/screenshots/icd-fornas.png" alt="ICD-10 & Fornas"></td></tr>
+<tr><td><img src="docs/screenshots/anatomi-3d-organ.png" alt="Atlas 3D: organ dalam"></td><td><img src="docs/screenshots/anatomi-3d-jantung.png" alt="Atlas 3D: jantung"></td></tr>
+<tr><td><img src="docs/screenshots/anatomi-3d-xray.png" alt="Atlas 3D: otot tembus pandang"></td><td><img src="docs/screenshots/anatomi-3d-kuis.png" alt="Atlas 3D: kuis"></td></tr>
+<tr><td><img src="docs/screenshots/penyakit-anatomi.png" alt="Penyakit dengan anatomi terkait"></td><td><img src="docs/screenshots/antidot.png" alt="Kalkulator antidot"></td></tr>
+<tr><td><img src="docs/screenshots/lab-agd.png" alt="Analisis gas darah"></td><td><img src="docs/screenshots/ekg.png" alt="Galeri irama EKG"></td></tr>
+<tr><td><img src="docs/screenshots/foto-toraks.png" alt="Foto toraks"></td><td><img src="docs/screenshots/jaga.png" alt="Tugas jaga"></td></tr>
+<tr><td><img src="docs/screenshots/sbar.png" alt="Serah terima SBAR"></td><td><img src="docs/screenshots/cppt.png" alt="CPPT"></td></tr>
+<tr><td colspan="2"><img src="docs/screenshots/tampilan-hp.png" alt="Tampilan HP"></td></tr>
+</table>
+
+## 📦 Instalasi
+
+### Lewat BRAT
+1. Pasang plugin **BRAT** dari *Settings → Community plugins → Browse*.
+2. Buka *Settings → BRAT → Add Beta plugin*.
+3. Masukkan `ahmadwirawan74-ui/medpro-all-in-one`, lalu aktifkan **MedPro All In One**.
+
+### Model anatomi HD (opsional, ±22 MB)
+BRAT hanya mengunduh 3 file, jadi model HD dikirim terpisah. Di halaman **Anatomi 3D**, ketuk **⬇️ Unduh HD** (sekali saja, butuh internet) — atau unduh `anat3d-hd.bin` dari halaman Releases lalu ketuk **📁 Impor file** (cocok untuk HP tanpa sinyal: salin file lewat kabel/Bluetooth). Setelah itu model HD dipakai offline selamanya.
+
+### Manual
+1. Unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/medpro-all-in-one/releases/latest).
+2. Salin ketiganya ke `<vault>/.obsidian/plugins/medpro-all-in-one/`.
+3. Muat ulang Obsidian, lalu aktifkan plugin di *Settings → Community plugins*.
+
+Buka MedPro lewat ikon 🩺 di ribbon atau perintah **"MedPro All In One: Buka MedPro"**. Setiap bagian juga punya perintah sendiri (mis. *MedPro All In One: Buka Anatomi 3D*).
+
+## 🔄 Pindah dari Flashcard Hafalan
+
+Fitur Medis sebelumnya ada di plugin **Flashcard Hafalan**. Mulai Flashcard Hafalan 23.0.0, semuanya pindah ke MedPro.
+
+Data lama **tidak hilang**. Saat MedPro pertama dibuka, muncul tombol **Impor sekarang** yang menyalin pasien & catatan CPPT, obat favorit, catatan pribadi, identitas dokter, progres pemeriksaan fisik, dan riwayat dari `flashcard-hafalan/data.json`. Impor bisa diulang kapan saja di *Settings → MedPro All In One → Impor dari Flashcard Hafalan* — data digabung tanpa menduplikasi.
+
+## 🔒 Privasi
+
+- Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**) dan tombol **Unduh HD** (opsional). Data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR atau memotret foto klinis; foto disimpan di vault Anda (`MedPro/Foto klinis/`).
+- **Jangan pernah mengunggah `data.json`** ke GitHub atau tempat publik lain, karena berisi data pasien. `.gitignore` di repo ini sudah mengabaikannya.
+- Cadangan JSON (*Settings → MedPro All In One → Cadangkan data*, disimpan di folder `MedPro/`) dan PDF CPPT/resep/serah terima disimpan di vault kamu sendiri — perlakukan sebagai dokumen medis rahasia.
+
+## ⚕️ Penafian
+
+MedPro adalah **alat bantu referensi dan belajar**, bukan pengganti penilaian klinis dokter. Dosis, interaksi, dan interpretasi harus selalu dicocokkan dengan pedoman terkini, label produk, dan kondisi pasien. Diagram anatomi bersifat skematis untuk belajar, bukan atlas presisi.
+
+## 📚 Sumber & lisensi pihak ketiga
+
+Materi medis ditulis ulang dengan bahasa sendiri dari referensi standar (SKDI 2019 KKI, PNPK/PPK Kemenkes, BNF 85, Macleod's Clinical Examination, Bates' Guide, CMDT, Moore *Clinically Oriented Anatomy*, Netter, Snell, Sobotta). Diagram anatomi dan strip EKG digambar sendiri secara prosedural.
+
+**Model 3D anatomi** berasal dari [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) (Gauthier Kervyn, Marcin Zielinski), turunan [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) © The Database Center for Life Science (CC BY-SA 2.1 JP). Model disederhanakan (decimate) dan dikonversi untuk MedPro, lalu **dibagikan ulang dengan lisensi CC BY-SA 4.0** — lihat [`assets/LICENSE-anat3d.md`](assets/LICENSE-anat3d.md). Definisi struktur berasal dari Wikipedia (CC BY-SA). Sebagian kecil model yang diadaptasi Z-Anatomy (ginjal, telinga dalam) berlisensi **NonCommercial**, jadi MedPro tidak boleh dijual.
+
+Ekspor PDF memakai [jsPDF](https://github.com/parallax/jsPDF) (MIT), tampilan 3D memakai [three.js](https://threejs.org) (MIT), dan dekompresi memakai [fflate](https://github.com/101arrowz/fflate) (MIT). Rincian di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dan folder [`licenses/`](licenses/).
+
+## 🛠️ Pengembangan
+
+```bash
+npm install
+./build-css.sh  # gabungkan css/*.css → styles.css
+npm run dev     # build otomatis saat file berubah
+npm run build   # build produksi → main.js
+```
+
+Aset atlas 3D (`assets/anat3d.bin`) dibuat dari model Z-Anatomy oleh pipeline di [`tools/anat3d-pipeline/`](tools/anat3d-pipeline/README.md) (Blender sebagai modul Python). Nama Indonesia dan materi dibuat ulang dengan:
+
+```bash
+python3 tools/anat3d_names.py -w     # nama Indonesia → src/anat3d-names.ts
+python3 tools/anat3d_content.py -w   # materi Indonesia ↔ struktur 3D → src/anat3d-content.ts
+```
+
+**Merilis versi baru:** `npm version patch` (atau `minor`/`major`), lalu `git push && git push --tags`. GitHub Actions membangun plugin dan membuat Release berisi `main.js`, `manifest.json`, dan `styles.css`.
+
+## 📄 Lisensi
+
+Kode plugin berlisensi [MIT](LICENSE). Aset model 3D (`assets/anat3d.bin`, termasuk salinannya yang tertanam di `main.js`) dan daftar nama strukturnya berlisensi [CC BY-SA 4.0](licenses/CC-BY-SA-4.0-legalcode.txt).

@@ -1,0 +1,51 @@
+# Membuat GitHub Release otomatis setiap kali tag versi (mis. 1.0.1) di-push.
+# File yang dilampirkan: main.js, manifest.json, styles.css (format Obsidian & BRAT) + anat3d-hd.bin (model anatomi HD).
+name: Rilis plugin
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Cek versi tag = versi manifest
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          ver=$(node -p "require('./manifest.json').version")
+          if [ "$tag" != "$ver" ]; then
+            echo "::error::Tag ($tag) berbeda dengan versi di manifest.json ($ver)."
+            exit 1
+          fi
+
+      - name: Buat release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          files="main.js manifest.json styles.css"
+          # paket model anatomi HD (opsional, diunduh dari dalam plugin)
+          if [ -f assets/anat3d-hd.bin ]; then files="$files assets/anat3d-hd.bin"; fi
+          gh release create "$tag" \
+            --title="$tag" \
+            --notes="Lihat CHANGELOG.md untuk daftar perubahan. Model anatomi HD: anat3d-hd.bin (unduh dari dalam plugin atau impor manual)." \
+            $files
