@@ -6,6 +6,7 @@
  */
 import { DIS_A, DIS_B, DIS_C, DIS_D } from "./med-dis-base";
 import { DIS_SKDI, SKDI_LINK } from "./med-dis-skdi";
+import { DIS_26 } from "./med-dis-26";
 
 export interface RxItem {
 	/** id obat di database (untuk tautan & interaksi) */
@@ -64,7 +65,7 @@ export const LEVELS: Record<string, { label: string; short: string; color: strin
 	"4": { label: "Tingkat 4", short: "Diagnosis & tata laksana tuntas", color: "#16a34a", desc: "Mendiagnosis dan menatalaksana secara mandiri dan tuntas (4A: kompetensi saat lulus dokter)." },
 };
 
-export const DISEASES: Disease[] = [...DIS_A, ...DIS_B, ...DIS_C, ...DIS_D, ...DIS_SKDI];
+export const DISEASES: Disease[] = [...DIS_A, ...DIS_B, ...DIS_C, ...DIS_D, ...DIS_SKDI, ...DIS_26];
 const BY_ID = new Map(DISEASES.map((d) => [d.id, d]));
 export const diseaseById = (id: string) => BY_ID.get(id);
 /** Materi penyakit untuk baris SKDI ke-i. */

@@ -13,9 +13,10 @@ import { openDisease } from "./medis3";
 import { openPfMat } from "./med-pfui";
 import { cppt, cpptOpenPatient } from "./med-cppt";
 import { drawResults, keyNav, searchAll } from "./nav-search";
+import { corePages, isHidden, prefs, profileOf, profilePicker, topUsed } from "./nav-profile";
 
 let Q = "";
-const DEFAULT_QUICK: Page[] = ["mdarurat", "medcppt", "medpenyakit", "medobat", "medresep", "medcalc", "medlab", "micd"];
+let OPEN_CAT = "";
 
 export function renderMedHome(hub: HubView, el: HTMLElement) {
 	const p = hub.plugin;
@@ -72,30 +73,32 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	draw();
 	if (Q) window.setTimeout(() => inp.focus(), 20);
 
-	// ---- akses cepat (favorit)
+	// ---- profil kerja (sekali) → menu inti
 	const D = hub.navData;
-	const fav = D.favPages.length ? D.favPages : DEFAULT_QUICK;
-	const qh = el.createDiv("mp-h2-sech");
-	qh.createEl("h3", { text: D.favPages.length ? "★ Favorit saya" : "Akses cepat" });
-	qh.createSpan({ cls: "mp-small mp-muted", text: "Ketuk ☆ di bilah atas halaman mana pun untuk menyimpannya di sini" });
-	const qg = el.createDiv("mp-h2-quick");
-	for (const pg of fav) {
-		const mt = PAGES[pg]; if (!mt) continue;
-		const b = qg.createEl("button", { cls: "mp-h2-qt" });
-		b.style.setProperty("--c", mt.color);
-		setIcon(b.createSpan("mp-h2-qt-ic"), mt.icon);
-		b.createSpan({ cls: "mp-h2-qt-t", text: mt.label });
-		b.setAttr("title", mt.desc);
-		b.onclick = () => hub.navigate(pg);
-	}
-
-	// ---- terakhir dibuka
-	const rp = D.recentPages.filter((x) => !fav.includes(x)).slice(0, 6);
-	if (rp.length) {
-		const rr = el.createDiv("mp-h2-recent");
-		rr.createSpan({ cls: "mp-h2-recent-l", text: "🕘 Terakhir dibuka:" });
-		for (const pg of rp) { const mt = PAGES[pg]!; const b = rr.createEl("button", { cls: "mp-h2-chip" }); b.style.setProperty("--c", mt.color); setIcon(b.createSpan("mp-h2-chip-ic"), mt.icon); b.createSpan({ text: mt.label }); b.onclick = () => hub.navigate(pg); }
-	}
+	if (!prefs(hub).profile) profilePicker(hub, el, () => { hub.refreshNav(); hub.renderPage(); });
+	const tiles = (title: string, hint: string, pages: Page[], edit?: () => void) => {
+		const ps = pages.filter((x) => PAGES[x] && !isHidden(hub, x)); if (!ps.length) return;
+		const qh = el.createDiv("mp-h2-sech"); qh.createEl("h3", { text: title });
+		if (edit) { const e = qh.createEl("button", { cls: "mp-h2-edit", text: "Ubah" }); e.onclick = edit; } else qh.createSpan({ cls: "mp-small mp-muted", text: hint });
+		const qg = el.createDiv("mp-h2-quick");
+		for (const pg of ps) {
+			const mt = PAGES[pg]!;
+			const b = qg.createEl("button", { cls: "mp-h2-qt" });
+			b.style.setProperty("--c", mt.color);
+			setIcon(b.createSpan("mp-h2-qt-ic"), mt.icon);
+			b.createSpan({ cls: "mp-h2-qt-t", text: mt.label });
+			b.setAttr("title", mt.desc);
+			b.onclick = () => hub.navigate(pg);
+		}
+	};
+	const prof = profileOf(hub);
+	const core = corePages(hub);
+	tiles(prof ? `${prof.emoji} Menu inti — ${prof.label}` : "⭐ Menu inti", "", core, () => hub.navigate("msetmenu"));
+	const favs = D.favPages.filter((x) => !core.includes(x));
+	if (favs.length) tiles("★ Favorit saya", "Ketuk ☆ di bilah atas halaman mana pun untuk menyimpannya di sini", favs);
+	const used = topUsed(hub, 6, [...core, ...favs]);
+	if (used.length) tiles("🔥 Sering Anda pakai", "Otomatis dari kebiasaan Anda", used);
+	const fav = [...core, ...favs, ...used];
 
 	const cols = el.createDiv("mp-mh-cols mp-h2-cols");
 	// ---- lanjutkan
@@ -129,18 +132,21 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	const ab = cp.createEl("button", { cls: "mp-mh-add", text: "+ Pasien / catatan baru" });
 	ab.onclick = () => hub.navigate("medcppt");
 
-	// ---- semua fitur
+	// ---- semua fitur: kategori ringkas (buka satu per satu)
 	const lh = el.createDiv("mp-h2-sech");
-	lh.createEl("h3", { text: "Semua fitur" });
-	lh.createSpan({ cls: "mp-small mp-muted", text: `${Object.keys(PAGES).length - 1} menu dalam ${NAV.length - 1} kategori` });
-	const launch = el.createDiv("mp-h2-cats");
-	for (const [g, pages] of NAV) {
-		if (!g) continue;
-		const sec = launch.createDiv("mp-h2-cat");
-		sec.createDiv({ cls: "mp-h2-cat-h", text: g });
-		for (const pg of pages) {
-			const mt = PAGES[pg]; if (!mt) continue;
-			const b = sec.createEl("button", { cls: "mp-h2-row" });
+	lh.createEl("h3", { text: "📂 Semua fitur per kategori" });
+	lh.createSpan({ cls: "mp-small mp-muted", text: "Ketuk kategori untuk membuka" });
+	const grid = el.createDiv("mp-h2-catgrid");
+	const panel = el.createDiv("mp-h2-catpanel");
+	const groups = NAV.filter(([g]) => g).map(([g, ps]) => [g, ps.filter((x) => PAGES[x] && !isHidden(hub, x))] as [string, Page[]]).filter(([, ps]) => ps.length);
+	const showCat = (g: string) => {
+		OPEN_CAT = OPEN_CAT === g ? "" : g;
+		grid.querySelectorAll(".mp-h2-cattile").forEach((x) => x.toggleClass("is-on", (x as HTMLElement).dataset.g === OPEN_CAT));
+		panel.empty(); if (!OPEN_CAT) return;
+		const ps = groups.find(([x]) => x === OPEN_CAT)?.[1] ?? [];
+		for (const pg of ps) {
+			const mt = PAGES[pg]!;
+			const b = panel.createEl("button", { cls: "mp-h2-row" });
 			b.style.setProperty("--c", mt.color);
 			setIcon(b.createSpan("mp-h2-row-ic"), mt.icon);
 			const t = b.createDiv("mp-h2-row-t");
@@ -149,7 +155,17 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 			b.setAttr("data-page", pg);
 			b.onclick = () => hub.navigate(pg);
 		}
+	};
+	for (const [g, ps] of groups) {
+		const [emo, ...rest] = g.split(" ");
+		const t = grid.createEl("button", { cls: "mp-h2-cattile" + (OPEN_CAT === g ? " is-on" : ""), attr: { "data-g": g } });
+		t.createDiv({ cls: "mp-h2-cat-emo", text: emo });
+		t.createDiv({ cls: "mp-h2-cat-n", text: rest.join(" ") });
+		t.createDiv({ cls: "mp-h2-cat-c", text: `${ps.length} menu` });
+		t.onclick = () => showCat(g);
 	}
+	if (OPEN_CAT) { const g = OPEN_CAT; OPEN_CAT = ""; showCat(g); }
+	void fav;
 
 	disclaimer(el);
 }

@@ -63,8 +63,46 @@ export async function savePdf(p: FlashcardPlugin, c: PdfCtx, folder: string, bas
 	}
 }
 
-/** Kepala halaman (kop) sederhana dengan garis bawah ganda. */
+// ---------------------------------------------------------------- kop surat & TTD (2.3)
+export interface LhPdf { name: string; sub: string; addr: string; phone: string; email: string; logoL: string; logoR: string; ttd: string; stamp: string; useTtd: boolean; useStamp: boolean; color: string; line: "double" | "single" | "none"; align: "center" | "left"; docTitle: string; nip: string; str: string; docName: string; sip: string }
+let LH: LhPdf | null = null;
+export function setLetterhead(v: LhPdf | null) { LH = v && v.name ? v : null; }
+export const letterheadOn = () => !!LH;
+const imgSize = (c: PdfCtx, src: string, maxW: number, maxH: number): [number, number] => { try { const pr = c.doc.getImageProperties(src); const k = Math.min(maxW / pr.width, maxH / pr.height); return [pr.width * k, pr.height * k]; } catch { return [maxW, maxH]; } };
+const hex = (h: string): [number, number, number] => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return [15, 23, 42]; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+function kopLH(c: PdfCtx, L: LhPdf, title: string, lines: string[], right?: string) {
+	const { doc, W, M } = c; const small = W < 160; const LG = small ? 15 : 21;
+	const y0 = c.y; let xl = M, xr = W - M;
+	if (L.logoL) { const [w, h] = imgSize(c, L.logoL, LG * 1.3, LG); try { doc.addImage(L.logoL, "PNG", M, y0, w, h); } catch { /* */ } xl = M + w + 3; }
+	if (L.logoR) { const [w, h] = imgSize(c, L.logoR, LG * 1.3, LG); try { doc.addImage(L.logoR, "PNG", W - M - w, y0, w, h); } catch { /* */ } xr = W - M - w - 3; }
+	if (L.align === "center" && L.logoL && !L.logoR) xr = W - (xl - M) - M; // simetris
+	const cx = L.align === "center" ? (xl + xr) / 2 : xl; const tw = xr - xl; const al = L.align === "center" ? "center" : "left";
+	let y = y0 + (small ? 4.2 : 5.2);
+	const put = (t: string, size: number, style: "normal" | "bold" | "italic", lh = 0.42) => { doc.setFont("helvetica", style); doc.setFontSize(size); for (const ln of doc.splitTextToSize(pdfSafe(t), tw) as string[]) { doc.text(ln, cx, y, { align: al }); y += size * lh; } };
+	doc.setTextColor(...hex(L.color)); put(L.name, small ? 12 : 15, "bold", 0.46); doc.setTextColor(0);
+	if (L.sub) put(L.sub, small ? 8 : 9.5, "normal");
+	const contact = [L.addr, L.phone && `Telp. ${L.phone}`, L.email].filter(Boolean).join(" · ");
+	if (contact) put(contact, small ? 7 : 8.2, "normal", 0.4);
+	const extra = [title && title !== L.name ? title : "", ...lines.filter((l) => l && l !== L.addr && !l.startsWith("Telp."))].filter(Boolean).join(" · ");
+	if (extra) put(extra, small ? 7 : 8, "italic", 0.4);
+	c.y = Math.max(y - 1.5, y0 + LG) + 2;
+	if (L.line !== "none") { doc.setLineWidth(L.line === "double" ? 0.7 : 0.4); doc.line(M, c.y, W - M, c.y); if (L.line === "double") { doc.setLineWidth(0.2); doc.line(M, c.y + 1, W - M, c.y + 1); } }
+	c.y += 3;
+	if (right) { doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.text(pdfSafe(right), W - M, c.y + 1.5, { align: "right" }); c.y += 4.5; }
+}
+/** Gambar tanda tangan (+ stempel) di kotak x..x+w, mulai yTop, tinggi maks h. Kembalikan true bila ada gambar. */
+export function drawInk(c: PdfCtx, x: number, yTop: number, w: number, h: number): boolean {
+	if (!LH) return false; let any = false;
+	if (LH.useStamp && LH.stamp) { const [sw, sh] = imgSize(c, LH.stamp, h * 1.25, h * 1.25); try { c.doc.addImage(LH.stamp, "PNG", x - sw * 0.25, yTop + (h - sh) / 2, sw, sh); any = true; } catch { /* */ } }
+	if (LH.useTtd && LH.ttd) { const [tw, th] = imgSize(c, LH.ttd, w, h); try { c.doc.addImage(LH.ttd, "PNG", x + (w - tw) / 2, yTop + (h - th), tw, th); any = true; } catch { /* */ } }
+	return any;
+}
+/** Baris tambahan di bawah nama penanda tangan (jabatan, NIP, STR). */
+export const signExtra = () => (LH ? [LH.docTitle, LH.nip && `NIP ${LH.nip}`, LH.str && `STR ${LH.str}`].filter(Boolean).join(" · ") : "");
+
+/** Kepala halaman (kop) sederhana dengan garis bawah ganda — atau kop surat lengkap bila diatur (2.3). */
 export function kop(c: PdfCtx, title: string, lines: string[], right?: string) {
+	if (LH) { kopLH(c, LH, title, lines, right); return; }
 	const { doc, W, M } = c;
 	doc.setFont("helvetica", "bold");
 	doc.setFontSize(13);
@@ -124,6 +162,7 @@ export function rxPdfDoc(o: { doc: DocInfo; pa: RxPatient; lines: RxLine[]; titl
 	}
 	if (c.y > c.H - 42) { doc.addPage(); c.y = M; }
 	c.y = Math.max(c.y + 2, c.H - 40);
+	if (LH && (LH.ttd || LH.stamp)) { drawInk(c, W - M - 34, c.y - 17, 32, 15); }
 	doc.setLineWidth(0.3); doc.line(M, c.y, W - M, c.y); c.y += 2;
 	const kv = (k: string, v: string) => { doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.text(k, M, c.y + 3.5); doc.setFont("helvetica", "normal"); doc.text(pdfSafe(": " + v), M + 15, c.y + 3.5); c.y += 5; };
 	kv("Pro", o.pa.name || "……………………");

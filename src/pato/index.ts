@@ -1,0 +1,21 @@
+/** Dibuat otomatis — daftar berkas peta patofisiologi. */
+import { PATO_BARU26 } from "./p-baru26";
+import { PATO_CONTOH } from "./p-contoh";
+import { PATO_ENDO } from "./p-endo";
+import { PATO_GI1 } from "./p-gi1";
+import { PATO_GI2 } from "./p-gi2";
+import { PATO_GINJAL } from "./p-ginjal";
+import { PATO_HEMATO } from "./p-hemato";
+import { PATO_INDRA1 } from "./p-indra1";
+import { PATO_INDRA2 } from "./p-indra2";
+import { PATO_KARDIO } from "./p-kardio";
+import { PATO_KULIT1 } from "./p-kulit1";
+import { PATO_KULIT2 } from "./p-kulit2";
+import { PATO_MUSK } from "./p-musk";
+import { PATO_PSIK } from "./p-psik";
+import { PATO_REPRO1 } from "./p-repro1";
+import { PATO_REPRO2 } from "./p-repro2";
+import { PATO_RESP1 } from "./p-resp1";
+import { PATO_SARAF1 } from "./p-saraf1";
+import { PATO_SARAF2 } from "./p-saraf2";
+export const PATO_ALL: string[][] = [PATO_BARU26, PATO_CONTOH, PATO_ENDO, PATO_GI1, PATO_GI2, PATO_GINJAL, PATO_HEMATO, PATO_INDRA1, PATO_INDRA2, PATO_KARDIO, PATO_KULIT1, PATO_KULIT2, PATO_MUSK, PATO_PSIK, PATO_REPRO1, PATO_REPRO2, PATO_RESP1, PATO_SARAF1, PATO_SARAF2];

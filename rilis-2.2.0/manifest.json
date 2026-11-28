@@ -1,9 +1,0 @@
-{
-	"id": "medpro-all-in-one",
-	"name": "MedPro All In One",
-	"version": "2.2.0",
-	"minAppVersion": "1.4.0",
-	"description": "MedPro 2 — asisten klinis offline untuk dokter Indonesia: ruang belajar 3D (rak buku, meja dengan 6 laci alat & simulasi, lab anatomi), OSCE virtual 12 stasiun, monitor LCD, penyakit SKDI, anatomi 3D, Code Blue, CPPT, gizi & diet, anestesi, dosis & puyer, dan banyak lagi.",
-	"author": "Ahmad Wirawan",
-	"isDesktopOnly": false
-}

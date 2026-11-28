@@ -1,7 +1,7 @@
 {
   "name": "medpro-all-in-one",
-  "version": "2.2.0",
-  "description": "MedPro All In One: penyakit SKDI, anatomi interaktif, pemeriksaan fisik, obat, CPPT, jaga & SBAR, resep, lab & AGD, EKG, antidot — untuk dokter & mahasiswa kedokteran Indonesia.",
+  "version": "2.5.0",
+  "description": "Penyakit SKDI, anatomi 3D, pemeriksaan fisik, obat, CPPT, SBAR, resep, lab, EKG, antidot, 37 modul klinis & kalkulator skor untuk dokter dan mahasiswa kedokteran. Perlu akun dari admin.",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit && node esbuild.config.mjs production",
@@ -30,6 +30,7 @@
     "fflate": "^0.8.3",
     "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",
+    "lz-string": "^1.5.0",
     "qrcode-generator": "^1.4.4",
     "three": "^0.185.1"
   }

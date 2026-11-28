@@ -3,6 +3,8 @@
  * penyakit SKDI, atlas anatomi 3D, pemeriksaan fisik, obat, CPPT, jaga & SBAR, resep, lab/AGD, EKG, antidot.
  * Semua data pasien disimpan lokal di data plugin (data.json) dan tidak pernah diunggah.
  */
+import { skpReminder } from "./f-pribadi";
+import { syncLetterhead } from "./letterhead";
 import { App, Notice, Plugin, PluginSettingTab, Setting, TFile, normalizePath } from "obsidian";
 import { disposeAnat3D } from "./med-anat";
 import { MedHubView, Page, PAGES, VIEW_TYPE_MEDPRO } from "./hub-view";
@@ -27,6 +29,7 @@ export default class MedProPlugin extends Plugin {
 		const raw = (await this.loadData()) as Partial<MedProData> | null;
 		this.data = { ...DEFAULTS, ...(raw ?? {}), settings: { ...DEFAULTS.settings, ...(raw?.settings ?? {}) } };
 		med(this);
+		syncLetterhead(this);
 		this.data.version = this.manifest.version;
 		this.lic = new LicenseManager(this);
 		await this.lic.init();
@@ -43,7 +46,7 @@ export default class MedProPlugin extends Plugin {
 		this.addCommand({ id: "import-flashcard", name: "Impor data Medis dari Flashcard Hafalan", callback: () => void this.importFromFlashcard(true) });
 		this.addSettingTab(new MedProSettingTab(this.app, this));
 		this.registerInterval(window.setInterval(() => { if (this.lic.ok) checkReminders(this); }, 30000));
-		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) checkReminders(this); });
+		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); } });
 	}
 	onunload() {
 		disposeAnat3D();
@@ -176,12 +179,13 @@ class MedProSettingTab extends PluginSettingTab {
 		el.createDiv({ cls: "setting-item-description", text: `Versi ${p.manifest.version}. Alat bantu referensi klinis — bukan pengganti penilaian dokter.` });
 		licenseSettings(p, el, () => this.display());
 		new Setting(el).setHeading().setName("Identitas dokter (resep, CPPT, SBAR)");
-		const txt = (name: string, val: string, on: (v: string) => void, ph = "") => new Setting(el).setName(name).addText((t) => t.setPlaceholder(ph).setValue(val).onChange((v) => { on(v); p.requestSave(); }));
+		const txt = (name: string, val: string, on: (v: string) => void, ph = "") => new Setting(el).setName(name).addText((t) => t.setPlaceholder(ph).setValue(val).onChange((v) => { on(v); p.requestSave(); syncLetterhead(p); }));
 		txt("Nama dokter", d.name, (v) => (d.name = v), "dr. Nama");
 		txt("No. SIP", d.sip, (v) => (d.sip = v));
 		txt("Alamat praktik", d.addr, (v) => (d.addr = v));
 		txt("Kota", d.city, (v) => (d.city = v));
 		txt("Telepon", d.phone, (v) => (d.phone = v));
+		new Setting(el).setName("Kop surat, logo & tanda tangan").setDesc("Logo klinik/RS, tanda tangan, stempel, dan format nomor surat untuk semua PDF.").addButton((b) => b.setButtonText("Atur").onClick(() => { void p.open("mkop" as Page); }));
 		new Setting(el).setHeading().setName("Tampilan & suara");
 		new Setting(el).setName("Tema").setDesc("Klasik (bawaan) atau Modern biru glossy. Bisa diganti kapan saja dari ikon 🎨 di bilah atas; data & halaman yang terbuka tidak berubah.")
 			.addDropdown((dd) => dd.addOption("classic", "Klasik").addOption("modern-dark", "Modern — gelap").addOption("modern-light", "Modern — terang").setValue(p.data.settings.theme ?? "classic").onChange((v) => p.applyTheme(v as MedProTheme)));

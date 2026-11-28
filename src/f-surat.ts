@@ -7,6 +7,8 @@ import { cppt, CpptNote } from "./med-cppt";
 import { PROCS } from "./f-proc-data";
 import { labSummary } from "./f-labtren";
 import { docName, patientAge, patientById, patientSelect } from "./f-common";
+import { nextNumber } from "./letterhead";
+import { letterheadOn } from "./med-pdf";
 import { backBar, btn, card, grid, isoDay, note, num, pageHead, pdfBuild, PdfBlock, pdfSave, save, seg, select, store, text, tile, toggle } from "./kit";
 import { med } from "./medis";
 
@@ -23,7 +25,6 @@ interface SS { counter: Record<string, number>; last: Record<string, F> }
 const ss = (hub: HubView) => store<SS>(hub, "surat", () => ({ counter: {}, last: {} }));
 const ui = { kind: "" as Kind | "", pid: "", f: {} as F };
 const today = () => new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 export function openSurat(hub: HubView, kind: Kind, pid = "") { ui.kind = kind; ui.pid = pid; ui.f = {}; if (pid) prefill(hub, kind, pid); hub.navigate("msurat"); }
 
@@ -51,13 +52,18 @@ export function renderSurat(hub: HubView, el: HTMLElement) {
 		for (const [k, t, ic, c, sub] of KINDS) tile(g, { icon: ic, title: t, sub, color: c, on: () => { ui.kind = k; ui.f = { ...(ss(hub).last[k] ?? {}) }; hub.renderPage(); } });
 		const d = med(hub.plugin).doc;
 		if (!d?.name) note(el, "Lengkapi identitas dokter (nama, SIP, alamat praktik) di Pengaturan MedPro agar kop dan tanda tangan surat terisi.", "amber");
+		const kc = card(el, { title: "Kop surat, logo & tanda tangan", icon: "stamp", sub: "Atur logo klinik/RS, tanda tangan, stempel, dan format nomor surat" });
+		btn(kc, "Atur kop & TTD", "settings", () => hub.navigate("mkop" as never), "soft");
 		return;
 	}
 	const k = KINDS.find((x) => x[0] === ui.kind)!;
 	backBar(el, "Semua surat", () => { ui.kind = ""; hub.renderPage(); });
 	const act = pageHead(el, { icon: k[2], title: k[1], sub: k[4], color: k[3] });
 	btn(act, "Ekspor PDF", "file-down", () => void exportPdf(hub, ui.kind as Kind), "primary");
+	btn(act, "Kop & TTD", "stamp", () => hub.navigate("mkop" as never), "soft");
 	const f = ui.f;
+	const nc = card(el, { title: "Nomor surat", icon: "hash", sub: "Kosongkan untuk nomor otomatis (format diatur di Kop & TTD)" });
+	text(nc, "", f.nosurat, (v) => (f.nosurat = v), { ph: "Otomatis: " + nextNumber(hub.plugin, "surat-" + ui.kind, { sakit: "SKS", rujukan: "RUJ", sehat: "SKB", consent: "IC", resume: "RM" }[ui.kind as Kind], true) });
 	const pc = card(el, { title: "Pasien", icon: "user" });
 	patientSelect(pc, hub, ui.pid, (v) => { ui.pid = v; if (v) prefill(hub, ui.kind as Kind, v); hub.renderPage(); }, "Isi otomatis dari pasien CPPT");
 	const T = (parent: HTMLElement, key: string, label: string, o: { area?: boolean; ph?: string; type?: string; w?: string; rows?: number } = {}) => text(parent, label, f[key], (v) => (f[key] = v), o);
@@ -126,15 +132,15 @@ export function renderSurat(hub: HubView, el: HTMLElement) {
 }
 
 function nomor(hub: HubView, kind: Kind) {
-	const s = ss(hub); s.counter[kind] = (s.counter[kind] ?? 0) + 1;
 	const code = { sakit: "SKS", rujukan: "RUJ", sehat: "SKB", consent: "IC", resume: "RM" }[kind];
-	const d = new Date(); return `${String(s.counter[kind]).padStart(3, "0")}/${code}/${roman[d.getMonth()]}/${d.getFullYear()}`;
+	if (ui.f.nosurat?.trim()) return ui.f.nosurat.trim();
+	return nextNumber(hub.plugin, "surat-" + kind, code);
 }
 async function exportPdf(hub: HubView, kind: Kind) {
 	const f = ui.f; const s = ss(hub); s.last[kind] = { ...f }; save(hub);
 	const d = med(hub.plugin).doc ?? { name: "", sip: "", addr: "", city: "", phone: "" };
 	const h = cppt(hub).header;
-	const kop = { title: h.faskes || d.addr || "Praktik " + docName(hub), lines: [h.faskes ? h.addr : "", d.phone ? "Telp. " + d.phone : "", h.unit].filter(Boolean), right: "No. " + nomor(hub, kind) };
+	const kop = { title: letterheadOn() ? "" : h.faskes || d.addr || "Praktik " + docName(hub), lines: [h.faskes ? h.addr : "", d.phone ? "Telp. " + d.phone : "", h.unit].filter(Boolean), right: "No. " + nomor(hub, kind) };
 	const sign: PdfBlock = { sign: { city: d.city, name: docName(hub), sub: d.sip ? "SIP " + d.sip : "" } };
 	const id: [string, string][] = [["Nama", f.nama ?? ""], ["Umur / jenis kelamin", [f.umur, f.jk].filter(Boolean).join(" / ")], ["Alamat", f.alamat ?? ""]];
 	if (f.rm) id.push(["No. RM", f.rm]);

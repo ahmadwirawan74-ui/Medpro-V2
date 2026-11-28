@@ -7,6 +7,7 @@ Plugin ini membundel pustaka berikut. Masing-masing tetap berada di bawah lisens
 - **three.js** 0.185.1 (penampil atlas 3D, termasuk `OrbitControls` dari contoh resmi) — MIT — `licenses/LICENSE-three-0.185.1.txt`.
 - **fflate** 0.8.3 (dekompresi aset 3D, kompresi kode QR) — MIT — `licenses/LICENSE-fflate-0.8.3.txt`.
 - **qrcode-generator** 1.4.4 (pembuat kode QR serah terima) — MIT, © Kazuhiko Arase — `licenses/LICENSE-qrcode-generator-1.4.4.txt`. "QR Code" adalah merek dagang terdaftar DENSO WAVE INCORPORATED.
+- **lz-string** 1.5.0 (dekompresi respons PCare BPJS) — MIT, © Pieroxy — `licenses/LICENSE-lz-string-1.5.0.txt`.
 - **jsQR** 1.4.0 (pembaca kode QR dari kamera/foto) — Apache-2.0 — `licenses/LICENSE-jsqr-1.4.0.txt`.
 
 ## Model anatomi 3D — CC BY-SA 4.0

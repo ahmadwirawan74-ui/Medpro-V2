@@ -2,9 +2,9 @@
 
 # 🩺 MedPro All In One
 
-**Plugin Obsidian untuk dokter & mahasiswa kedokteran Indonesia:** penyakit SKDI 2019, **atlas anatomi 3D** (luka bakar, dermatom, lesi neurologis), **Code Blue**, prosedur klinis, obstetri, pediatri, penyakit tropis, ICD-10 & Fornas, CPPT, surat medis, resep pintar, lab, EKG — semua di satu tempat dan **bekerja tanpa internet**.
+**Plugin Obsidian untuk dokter & mahasiswa kedokteran Indonesia:** penyakit dengan label **Standar Kompetensi Dokter 2026**, **atlas anatomi 3D** (luka bakar, dermatom, lesi neurologis), **Code Blue**, prosedur klinis, obstetri, pediatri, penyakit tropis, ICD-10 & Fornas, CPPT, surat medis, resep pintar, lab, EKG — semua di satu tempat dan **bekerja tanpa internet**.
 
-![versi](https://img.shields.io/github/v/release/ahmadwirawan74-ui/medpro-all-in-one?label=versi)
+![versi](https://img.shields.io/github/v/release/ahmadwirawan74-ui/Medpro-V2?label=versi)
 ![lisensi](https://img.shields.io/badge/lisensi-MIT-green)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.4.0-0d9488)
 
@@ -12,19 +12,30 @@
 
 </div>
 
+> **Pemberitahuan (disclosures):**
+> - **Perlu akun** untuk akses penuh — akun dibuat oleh admin MedPro setelah verifikasi STR/SIP/KTM (tidak ada pendaftaran mandiri).
+> - **Perlu langganan berbayar** untuk akses penuh (paket bulanan, 6 bulan, 1 tahun, atau seumur hidup).
+> - **Akses jaringan:** cek lisensi ke server Google Apps Script admin (tanpa data pasien); unduhan model anatomi HD opsional dari GitHub; dan pengiriman ke SATUSEHAT/PCare **hanya** bila Anda mengisi kredensial dan menekan tombol kirim.
+
 ---
 
 ## ✨ Fitur
 
 | Bagian | Isi |
 |---|---|
+| 🏥 **Ekspor RME (2.3)** | FHIR R4 untuk **SATUSEHAT** (cari IHS via NIK, kirim beta), bridging **PCare BPJS** (cek peserta, pendaftaran, kunjungan), CSV untuk eClinic/DoctorTool/SIMKlinik/SIMRS lain |
+| 🖋️ **Kop surat & TTD (2.3)** | Logo klinik/RS, tanda tangan & stempel, format nomor surat — otomatis di semua PDF |
+| 🧠 **Patofisiologi & menu ringkas (2.5)** | Mindmap patofisiologi semua 797 penyakit (ekspor Canvas), atlas & latihan alur, mekanisme tanda klinis & EKG, 30 penyakit baru SKD 2026, profil kerja + mode menu ringkas |
+| 🏠 **Posyandu digital (2.4)** | Timbang dengan koma, BB/TB/LiLA/LK, status gizi Permenkes 2/2020 (BB/U, TB/U stunting, BB/TB wasting), grafik KMS, imunisasi, daftar rujukan, laporan SKDN PDF/CSV |
+| 🧰 **23 alat baru (2.3)** | Merek → generik, harga resep, obat tidak boleh digerus, jadwal obat puasa & WhatsApp, tabung O₂, dermatoskopi, olahraga, usia koreksi, checklist bedah WHO, SPIKES, posyandu SKDN, penjaringan sekolah & BIAS, kesling, mikrobiologi, peta endemis, SKP/SIP, lencana, kartu kasus medsos, layar ruang tunggu, sebelum tidur; kasus harian 71 |
 | 🔐 **Akun & langganan (2.2)** | Akun dibuat admin + bukti dokter/mahasiswa kedokteran, **login sekali per perangkat**, token paket sekali pakai (bulanan / 6 bulan / 1 tahun / seumur hidup), **token darurat 3 hari tanpa internet**, maks 2 perangkat per akun, ban/suspend dari admin — server gratis di Google Spreadsheet (lihat `PANDUAN-LISENSI.md`) |
 | 🎨 **Tema Klasik & Modern (2.2)** | Klasik (bawaan) atau Modern biru glossy gelap/terang, ganti seketika dari ikon 🎨 |
 | 🧩 **37 modul klinis baru (2.2)** | Skor klinis (GRACE, TIMI, SOFA/qSOFA, MELD-Na, GBS, PESI, NIHSS…), gigitan ular & SABU, cairan tubuh, antikoagulan perioperatif, opioid & paliatif, ortopedi, neonatologi (AAP 2022), endokrin, nefrologi, HIV & IMS, gigi, radiologi, imunisasi kejar, skrining kanker, KLB, kesehatan kerja, keluhan utama, vertigo & Epley 3D, hematologi, TPT, HT & gagal jantung, asma/PPOK, luka & kaki diabetik, berhenti merokok, kegawatan obstetri, ginekologi, urologi, MTBS/MTBM, enteral & parenteral, TDM antibiotik, simulasi prosedur, PPI & APD, kedokteran keluarga (genogram), etika & medikolegal, kasus klinis harian |
 | 🏠 **Beranda** | Pencarian universal (penyakit, obat, anatomi, pemeriksaan, nilai lab, irama EKG, pasien), pasien CPPT aktif, tugas jaga, kartu hafalan harian |
-| 🦠 **Penyakit** | Materi lengkap **942 penyakit** (semua 913 penyakit SKDI 2019 + 29 penyakit THT): definisi, gambaran klinis, diagnosis & pemeriksaan fisik, tata laksana, resep per penyakit, edukasi pasien — kini dengan **anatomi terkait** |
+| 🦠 **Penyakit** | Materi lengkap **942 penyakit** (semua 913 penyakit SKDI 2019 + 29 penyakit THT, kini berlabel SKD 2026 *tuntas* / *awal & rujuk*): definisi, gambaran klinis, diagnosis & pemeriksaan fisik, tata laksana, resep per penyakit, edukasi pasien — kini dengan **anatomi terkait** |
 | 🫀 **Atlas anatomi 3D** | Model 3D **Z-Anatomy** (turunan BodyParts3D): **8 lapisan** (kulit, otot, tulang, sendi & ligamen, jantung & pembuluh, saraf & indra, organ dalam, limfoid), **±1.800 struktur / 3.169 objek 3D**, model 1,5 juta segitiga tertanam + **paket HD 6,9 juta segitiga** (unduh sekali, tetap offline). Putar, perbesar, ketuk, sembunyikan, isolasi, **tembus pandang (X-ray)**, **potongan koronal/sagital/aksial**, warna fungsi otot & lobus otak, hierarki Terminologia Anatomica. Nama Indonesia/Latin, **166 materi Indonesia** (fungsi, klinis, penyakit terkait, cara memeriksa), definisi Wikipedia, **Kuis tunjuk 3D** & **Kuis nama 3D**, buat flashcard |
 | 🔍 **Pemeriksaan fisik** | 105 materi SKDI 2019, 286 keterampilan, latihan ingat-langkah (gaya OSCE), kuis temuan, tautan ke anatomi |
+| 🏛️ **Standar Kompetensi Dokter 2026** | Kepkonsil KKI 2183/2026: 505 penyakit per sistem (tuntas / awal & rujuk) tertaut ke materi, 518 keterampilan klinis & 119 prosedur klinis berkode ICD dengan pelacak progres |
 | 💊 **Obat & farmakologi** | 300 obat (dosis dewasa & anak dicocokkan BNF 85, kontraindikasi, kehamilan, ginjal, edukasi), 38 golongan farmakologi, kuis obat |
 | 📋 **CPPT** | SOAP, tanda vital & tren, diagnosis ICD-10, sisip resep, peringatan alergi, **ekspor PDF** |
 | 🔁 **Jaga & SBAR** | Tugas jaga dengan jam & **pengingat**, prioritas, tunda 30 menit; **SBAR otomatis dari CPPT** (tren tanda vital, terapi, tugas tertunda), catatan shift, **PDF serah terima** |
@@ -88,13 +99,13 @@ Tampilan klasik yang sederhana: **pencarian di atas beranda**, menu samping per 
 ### Lewat BRAT
 1. Pasang plugin **BRAT** dari *Settings → Community plugins → Browse*.
 2. Buka *Settings → BRAT → Add Beta plugin*.
-3. Masukkan `ahmadwirawan74-ui/medpro-all-in-one`, lalu aktifkan **MedPro All In One**.
+3. Masukkan `ahmadwirawan74-ui/Medpro-V2`, lalu aktifkan **MedPro All In One**.
 
 ### Model anatomi HD (opsional, ±22 MB)
 BRAT hanya mengunduh 3 file, jadi model HD dikirim terpisah. Di halaman **Anatomi 3D**, ketuk **⬇️ Unduh HD** (sekali saja, butuh internet) — atau unduh `anat3d-hd.bin` dari halaman Releases lalu ketuk **📁 Impor file** (cocok untuk HP tanpa sinyal: salin file lewat kabel/Bluetooth). Setelah itu model HD dipakai offline selamanya.
 
 ### Manual
-1. Unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/medpro-all-in-one/releases/latest).
+1. Unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest).
 2. Salin ketiganya ke `<vault>/.obsidian/plugins/medpro-all-in-one/`.
 3. Muat ulang Obsidian, lalu aktifkan plugin di *Settings → Community plugins*.
 
@@ -108,7 +119,7 @@ Data lama **tidak hilang**. Saat MedPro pertama dibuka, muncul tombol **Impor se
 
 ## 🔒 Privasi
 
-- Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**) dan tombol **Unduh HD** (opsional). Data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR atau memotret foto klinis; foto disimpan di vault Anda (`MedPro/Foto klinis/`).
+- Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**) tombol **Unduh HD** (opsional), dan — **hanya bila Anda mengisi kredensial dan menekan tombol kirim** di halaman Ekspor RME — pengiriman data kunjungan ke **SATUSEHAT Kemenkes** (api-satusehat.kemkes.go.id) atau **PCare BPJS Kesehatan** (apijkn.bpjs-kesehatan.go.id). Selain itu data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR atau memotret foto klinis; foto disimpan di vault Anda (`MedPro/Foto klinis/`).
 - **Jangan pernah mengunggah `data.json`** ke GitHub atau tempat publik lain, karena berisi data pasien. `.gitignore` di repo ini sudah mengabaikannya.
 - Cadangan JSON (*Settings → MedPro All In One → Cadangkan data*, disimpan di folder `MedPro/`) dan PDF CPPT/resep/serah terima disimpan di vault kamu sendiri — perlakukan sebagai dokumen medis rahasia.
 
@@ -118,7 +129,7 @@ MedPro adalah **alat bantu referensi dan belajar**, bukan pengganti penilaian kl
 
 ## 📚 Sumber & lisensi pihak ketiga
 
-Materi medis ditulis ulang dengan bahasa sendiri dari referensi standar (SKDI 2019 KKI, PNPK/PPK Kemenkes, BNF 85, Macleod's Clinical Examination, Bates' Guide, CMDT, Moore *Clinically Oriented Anatomy*, Netter, Snell, Sobotta). Diagram anatomi dan strip EKG digambar sendiri secara prosedural.
+Materi medis ditulis ulang dengan bahasa sendiri dari referensi standar (SKDI 2019 & Standar Kompetensi Dokter 2026 KKI, Porth's Essentials of Pathophysiology, Huppert's Notes, Mechanisms of Clinical Signs, Rook's Dermatology Handbook, Clinical Parasitology, ECG Interpretation, PNPK/PPK Kemenkes, BNF 85, Macleod's Clinical Examination, Bates' Guide, CMDT, Moore *Clinically Oriented Anatomy*, Netter, Snell, Sobotta). Diagram anatomi dan strip EKG digambar sendiri secara prosedural.
 
 **Model 3D anatomi** berasal dari [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) (Gauthier Kervyn, Marcin Zielinski), turunan [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) © The Database Center for Life Science (CC BY-SA 2.1 JP). Model disederhanakan (decimate) dan dikonversi untuk MedPro, lalu **dibagikan ulang dengan lisensi CC BY-SA 4.0** — lihat [`assets/LICENSE-anat3d.md`](assets/LICENSE-anat3d.md). Definisi struktur berasal dari Wikipedia (CC BY-SA). Sebagian kecil model yang diadaptasi Z-Anatomy (ginjal, telinga dalam) berlisensi **NonCommercial**, jadi MedPro tidak boleh dijual.
 

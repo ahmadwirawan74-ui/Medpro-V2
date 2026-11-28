@@ -56,6 +56,35 @@ import { renderLuka, renderGine, renderUro, renderMtbs } from "./f-g5";
 import { renderProsim, renderPpi } from "./f-g6a";
 import { renderKeluarga, renderEtik } from "./f-g6b";
 import { renderKasus } from "./f-g6c";
+import { bumpUsage, corePages, isHidden, prefs, profileOf, topUsed } from "./nav-profile";
+import { renderMenuSettings } from "./nav-profile";
+import { renderTanda } from "./f-pato";
+import { renderPatoAtlas } from "./f-pato";
+import { renderSkd26 } from "./f-skd26";
+import { renderTidur } from "./f-pribadi";
+import { renderKios } from "./f-pribadi";
+import { renderKartu } from "./f-pribadi";
+import { renderLevel } from "./f-pribadi";
+import { renderSkp } from "./f-pribadi";
+import "./f-cases2";
+import { renderEndemis } from "./f-g7b";
+import { renderMikro } from "./f-g7b";
+import { renderKesling } from "./f-g7b";
+import { renderSekolah } from "./f-g7b";
+import { renderPosyandu } from "./f-posyandu";
+import { renderSpikes } from "./f-g7a";
+import { renderBedahWho } from "./f-g7a";
+import { renderKoreksi } from "./f-g7a";
+import { renderOlahraga } from "./f-g7a";
+import { renderDermo } from "./f-g7a";
+import { renderO2 } from "./f-g7a";
+import { renderJadwalWa } from "./f-obat2";
+import { renderPuasa } from "./f-obat2";
+import { renderGerus } from "./f-obat2";
+import { renderHarga } from "./f-obat2";
+import { renderMerek } from "./f-obat2";
+import { renderRme } from "./f-rme";
+import { renderKop } from "./letterhead";
 import { renderDosis } from "./f-dosis";
 import { renderAnestesi } from "./f-anestesi";
 import { renderNeuroDx } from "./f-neurodx";
@@ -68,14 +97,14 @@ export const VIEW_TYPE_MEDPRO = "medpro-all-in-one";
 export type Page = "med" | "medpenyakit" | "medanat" | "medpf" | "medobat" | "medclass" | "medcppt" | "medjaga" | "medresep" | "medlab" | "medekg" | "medcalc" | "medtools" | "medtox" | "medinter" | "medemerg" | "medquiz"
 	| "mdarurat" | "minfus" | "mventilator" | "mtransfusi" | "mcekresep" | "mlabtren" | "mkronis" | "msurat" | "mddx" | "mprosedur" | "mauskultasi"
 	| "mobstetri" | "mpediatri" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
-	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar"
+	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop"
 	| "mgiziklinis" | "mdosis" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus";
 /** Halaman yang membuka atlas 3D pada mode klinis tertentu. */
 const ANAT_MODE: Partial<Record<Page, "bakar" | "dermatom" | "neuro" | "lead">> = { mlukabakar: "bakar", mdermatom: "dermatom", mneuro: "neuro", melektroda: "lead" };
 
 export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: string; color: string }>> = {
 	med: { label: "Beranda", icon: "home", desc: "Cari apa saja: penyakit, obat, anatomi, pemeriksaan fisik, pasien & alat klinis", color: "#0d9488" },
-	medpenyakit: { label: "Penyakit", icon: "stethoscope", desc: "942 penyakit SKDI 2019: definisi hingga tata laksana & resep", color: "#16a34a" },
+	medpenyakit: { label: "Penyakit", icon: "stethoscope", desc: "942 penyakit + label SKD 2026 (tuntas / awal & rujuk): definisi hingga tata laksana & resep", color: "#16a34a" },
 	medanat: { label: "Anatomi 3D", icon: "person-standing", desc: "Atlas anatomi 3D Z-Anatomy: ±1.800 struktur, terhubung ke penyakit & pemeriksaan", color: "#e11d48" },
 	medpf: { label: "Pemeriksaan fisik", icon: "scan-eye", desc: "Materi pemeriksaan fisik lengkap sesuai SKDI 2019: langkah, OSCE & temuan abnormal", color: "#db2777" },
 	medobat: { label: "Obat", icon: "pill", desc: "Database obat: dosis, cara pakai, kontraindikasi, kehamilan, interaksi", color: "#7c3aed" },
@@ -145,7 +174,34 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mppi: { label: "PPI & APD", icon: "shield-check", desc: "Urutan memakai/melepas APD beranimasi, jenis isolasi, kebersihan tangan, bundel infeksi", color: "#0284c7" },
 	mkeluarga: { label: "Kedokteran keluarga", icon: "users", desc: "Genogram interaktif, Family APGAR, kunjungan rumah, laporan pembinaan keluarga", color: "#16a34a" },
 	metik: { label: "Etika & medikolegal", icon: "scale", desc: "Persetujuan/penolakan tindakan, rahasia kedokteran, format visum, ringkasan UU 17/2023", color: "#4f46e5" },
-	mkasus: { label: "Kasus klinis harian", icon: "calendar-check", desc: "1 kasus setiap hari lintas spesialisasi, pembahasan, streak & XP", color: "#ea580c" },
+	mkasus: { label: "Kasus klinis harian", icon: "calendar-check", desc: "71 kasus bergilir: 1 kasus setiap hari lintas spesialisasi, pembahasan, streak & XP", color: "#ea580c" },
+	msetmenu: { label: "Atur menu", icon: "sliders-horizontal", desc: "Pilih profil kerja, sembunyikan menu yang tidak dipakai, mode ringkas", color: "#475569" },
+	mtanda: { label: "Mekanisme tanda klinis", icon: "lightbulb", desc: "Mengapa tanda/gejala muncul: tanda kunci, temuan EKG & mekanisme gejala seluruh penyakit", color: "#0f766e" },
+	mpato: { label: "Atlas patofisiologi", icon: "network", desc: "Mindmap mekanisme semua penyakit + latihan menyusun alur patofisiologi", color: "#7c3aed" },
+	mskd: { label: "Standar Kompetensi Dokter 2026", icon: "landmark", desc: "SKD 2026 (KKI): 505 penyakit tuntas/rujuk, 518 keterampilan & 119 prosedur klinis", color: "#1d4ed8" },
+	mtidur: { label: "Sebelum tidur", icon: "moon", desc: "3 hal yang dipelajari hari ini + 1 pertanyaan kilat", color: "#4338ca" },
+	mkios: { label: "Layar edukasi ruang tunggu", icon: "monitor-play", desc: "Slide edukasi kesehatan berputar otomatis di TV ruang tunggu (layar penuh)", color: "#0891b2" },
+	mkartu: { label: "Kartu kasus media sosial", icon: "image", desc: "Kasus menarik dianonimkan otomatis jadi gambar 1080×1350 untuk Instagram/Threads", color: "#db2777" },
+	mlevel: { label: "Lencana & jenjang karier", icon: "trophy", desc: "Naik level Mahasiswa → Koas → Internsip → Dokter Umum → Konsulen dari aktivitas belajar", color: "#ca8a04" },
+	mskp: { label: "SKP, SIP & STR", icon: "id-card", desc: "Catat SKP, kecukupan SKP untuk perpanjangan SIP, pengingat sebelum SIP/sertifikat habis", color: "#0369a1" },
+	mendemis: { label: "Peta penyakit endemis", icon: "map", desc: "Malaria, DBD, filariasis, kusta, rabies, schistosomiasis per provinsi", color: "#b45309" },
+	mmikro: { label: "Mikrobiologi interaktif", icon: "microscope", desc: "Pewarnaan Gram & bentuk kuman → dugaan bakteri & antibiotik empiris", color: "#7c3aed" },
+	mkesling: { label: "Inspeksi kesehatan lingkungan", icon: "trees", desc: "Rumah sehat, inspeksi sumur, jamban sehat & 5 pilar STBM", color: "#15803d" },
+	msekolah: { label: "Penjaringan anak sekolah & BIAS", icon: "school", desc: "Formulir pemeriksaan murid (IMT/U, TB/U, mata, gigi) + jadwal BIAS", color: "#2563eb" },
+	mposyandu: { label: "Posyandu digital", icon: "home", desc: "Penimbangan, status N/T (KBM), BB/U, rekap SKDN bulanan & CSV", color: "#16a34a" },
+	mspikes: { label: "Kabar buruk & surat empati", icon: "heart-handshake", desc: "SPIKES, kalimat empatik, permintaan maaf terbuka, surat ucapan duka", color: "#be185d" },
+	mbedahwho: { label: "Checklist keselamatan bedah WHO", icon: "shield-check", desc: "Sign in, time out, sign out interaktif → PDF", color: "#0f766e" },
+	mkoreksi: { label: "Usia koreksi bayi prematur", icon: "baby", desc: "Usia kronologis, PMA & usia koreksi untuk tumbuh kembang dan imunisasi", color: "#db2777" },
+	molahraga: { label: "Kedokteran olahraga", icon: "dumbbell", desc: "PAR-Q+, evaluasi pra-partisipasi, resep FITT & zona denyut, cedera olahraga", color: "#ea580c" },
+	mdermo: { label: "Dermatoskopi", icon: "scan-search", desc: "ABCD (Total Dermoscopy Score) & 7-point checklist — lesi jinak vs ganas", color: "#a16207" },
+	mo2: { label: "Durasi tabung oksigen", icon: "cylinder", desc: "Berapa menit tabung O₂ bertahan pada aliran tertentu — transport & rujukan", color: "#0284c7" },
+	mjadwalwa: { label: "Jadwal minum obat → WhatsApp", icon: "alarm-clock", desc: "Jam minum obat, aturan makan & tanda bahaya jadi pesan WA siap kirim", color: "#16a34a" },
+	mpuasa: { label: "Jadwal obat saat puasa", icon: "moon-star", desc: "Atur obat rutin ke sahur, berbuka & malam selama Ramadan + pesan WA", color: "#0f766e" },
+	mgerus: { label: "Obat yang tidak boleh digerus", icon: "ban", desc: "Lepas lambat, salut enterik, kapsul khusus — alternatif untuk NGT & puyer anak", color: "#dc2626" },
+	mharga: { label: "Perkiraan harga resep", icon: "receipt", desc: "Estimasi biaya obat generik per resep; tabel harga bisa disesuaikan apotek/e-katalog", color: "#16a34a" },
+	mmerek: { label: "Nama dagang → generik", icon: "tags", desc: "Ketik merek obat Indonesia → zat aktif, sediaan, dosis & halaman obat", color: "#9333ea" },
+	mrme: { label: "Ekspor RME, SATUSEHAT & PCare", icon: "database", desc: "FHIR SATUSEHAT, bridging PCare BPJS, CSV untuk eClinic/DoctorTool/SIMKlinik", color: "#0e7490" },
+	mkop: { label: "Kop surat & tanda tangan", icon: "stamp", desc: "Logo klinik/RS, tanda tangan & stempel, format nomor surat — otomatis di semua PDF", color: "#4338ca" },
 	melektroda: { label: "Elektroda & titik prosedur 3D", icon: "zap", desc: "Pasang elektroda EKG 12 sadapan, V3R–V9, monitor, pad defibrilator, suntikan IM, dan titik prosedur darurat di model 3D", color: "#dc2626" },
 	mrak: { label: "Rak buku & catatan", icon: "library-big", desc: "Materi & catatan vault sebagai rak buku taktil: sampul 3D, arsip map bertab, baca dua halaman", color: "#a3b800" },
 	mbinder: { label: "Mode baca", icon: "book-open-text", desc: "Buku dua halaman dengan kliping & catatan tempel", color: "#0f766e" },
@@ -166,18 +222,44 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 };
 export const NAV: [string, Page[]][] = [
 	["", ["med"]],
-	["🚨 Gawat darurat", ["mdarurat", "mtriase", "medemerg", "medtox", "mbisa", "minfus", "mventilator", "mtransfusi", "mlukabakar", "mpocus", "mlaut"]],
-	["📋 Pasien & dokumen", ["medcppt", "medjaga", "medresep", "mcekresep", "mqr", "mlabtren", "mkronis", "msurat", "mvisum", "mkematian", "metik"]],
-	["📚 Belajar & materi", ["medpenyakit", "mkasus", "mkeluhan", "mddx", "medobat", "medpf", "medanat", "mprosedur", "mprosim", "mauskultasi", "mvpasien", "mradio", "medclass", "mrak"]],
-	["🫀 Penyakit dalam & saraf", ["mkardio", "mparu", "mendo", "mnefro", "mhemato", "mhiv", "mtropis", "mantibiotik", "mpaliatif", "mneurodx", "mneuro", "mvertigo", "mjiwa"]],
-	["🦴 Bedah, kulit & lainnya", ["mortho", "mluka", "muro", "mgigi", "manestesi", "mdermatom", "mkulit", "mgeriatri", "mgiziklinis"]],
-	["👶 Ibu & anak", ["mobstetri", "mgine", "mpediatri", "mneonat", "mmtbs", "mvaksin"]],
-	["🛡️ Pencegahan & kesmas", ["mskrining", "mepid", "mkerja", "mppi", "mkeluarga"]],
-	["🧮 Kalkulator & alat", ["medcalc", "mskor", "mdosis", "mantikoag", "medlab", "mcairan", "medekg", "melektroda", "mlayar", "medtools", "medinter", "micd", "malat", "mkartusaku", "mleaflet"]],
-	["👤 Pribadi & latihan", ["mlogbook", "mkontak", "medquiz"]],
+	["🚨 Gawat darurat", ["mdarurat", "mtriase", "medemerg", "medtox", "mbisa", "minfus", "mventilator", "mtransfusi", "mlukabakar", "mpocus", "mlaut", "mo2"]],
+	["📋 Pasien, resep & surat", ["medcppt", "medjaga", "medresep", "mcekresep", "msurat", "mqr", "mrme", "mlabtren", "mkronis", "mjadwalwa", "mvisum", "mkematian", "metik", "mkop", "mspikes"]],
+	["🔎 Cari penyakit, obat & diagnosis", ["medpenyakit", "medobat", "mkeluhan", "mddx", "micd", "medinter", "mantibiotik", "mmerek", "mharga", "mgerus", "mpuasa", "medlab", "mskd"]],
+	["🩺 Panduan per bidang", ["mkardio", "mparu", "mendo", "mnefro", "mhemato", "mhiv", "mtropis", "mneurodx", "mneuro", "mvertigo", "mjiwa", "mpaliatif", "mgeriatri", "mgiziklinis", "mortho", "mluka", "muro", "mgigi", "manestesi", "mkulit", "mdermo", "mdermatom", "mbedahwho"]],
+	["👶 Ibu & anak", ["mobstetri", "mgine", "mpediatri", "mneonat", "mmtbs", "mvaksin", "mkoreksi", "mposyandu"]],
+	["🧮 Kalkulator & alat", ["medcalc", "mskor", "mdosis", "mantikoag", "mcairan", "medekg", "melektroda", "mlayar", "medtools", "malat", "mkartusaku", "mleaflet", "mkios"]],
+	["🎓 Belajar & latihan", ["mpato", "mtanda", "mkasus", "medpf", "medanat", "mprosedur", "mprosim", "mauskultasi", "mvpasien", "mradio", "mmikro", "medclass", "mrak", "medquiz", "mtidur"]],
+	["🛡️ Kesmas, karier & pengaturan", ["mskrining", "mepid", "mkerja", "mppi", "mkeluarga", "molahraga", "msekolah", "mkesling", "mendemis", "mlogbook", "mkontak", "mskp", "mlevel", "mkartu", "msetmenu"]],
 ];
 /** Kata kunci tambahan untuk pencarian menu (sinonim, singkatan, istilah awam). */
 export const PAGE_KEYS: Partial<Record<Page, string>> = {
+	msetmenu: "atur menu profil sembunyikan ringkas compact pengaturan tampilan bingung",
+	mtanda: "mekanisme tanda klinis gejala sign semiologi ekg mengapa why",
+	mpato: "patofisiologi mindmap mekanisme alur peta pikiran pathophysiology latihan ukmppd",
+	mskd: "skdi skd 2026 kki standar kompetensi dokter tuntas rujuk keterampilan prosedur ukmppd",
+	mtidur: "sebelum tidur rangkuman harian review malam kuis kilat",
+	mkios: "ruang tunggu tv kios slide edukasi penyuluhan layar",
+	mkartu: "instagram threads medsos kartu kasus gambar share anonim",
+	mlevel: "level xp lencana badge pencapaian gamifikasi karier",
+	mskp: "skp p2kb sip str sertifikat acls atls perpanjangan izin praktik",
+	mendemis: "peta endemis malaria dbd filariasis kusta rabies schistosomiasis internsip daerah",
+	mmikro: "mikrobiologi gram bakteri kokus batang bta ziehl neelsen antibiotik",
+	mkesling: "kesling rumah sehat jamban sumur stbm sanitasi air bersih",
+	msekolah: "uks sekolah penjaringan bias imunisasi murid hpv mr td",
+	mposyandu: "posyandu skdn kms balita penimbangan bgm kbm",
+	mspikes: "spikes kabar buruk empati duka meninggal permintaan maaf komunikasi",
+	mbedahwho: "who surgical safety checklist time out sign in operasi bedah",
+	mkoreksi: "prematur usia koreksi corrected age pma tumbuh kembang bblr",
+	molahraga: "olahraga atlet fitt latihan karvonen parq cedera sprain gegar otak heat stroke",
+	mdermo: "dermoskopi dermatoskop melanoma tahi lalat nevus abcd tds",
+	mo2: "oksigen tabung o2 transport rujukan ambulans durasi psi bar",
+	mjadwalwa: "whatsapp wa jadwal minum obat pengingat pasien tanda bahaya",
+	mpuasa: "ramadan puasa sahur berbuka jadwal obat diabetes",
+	mgerus: "gerus puyer ngt lepas lambat sr xr salut enterik crush racik",
+	mharga: "harga obat biaya resep murah e-katalog het generik",
+	mmerek: "merek dagang paten generik zat aktif brand nama obat",
+	mrme: "rme rekam medis elektronik satusehat fhir pcare bpjs bridging eclinic doctortool simklinik simrs csv ekspor",
+	mkop: "kop surat logo ttd tanda tangan stempel cap nomor surat klinik",
 	mbisa: "ular bisa sabu gigitan anjing kucing 20wbct", mcairan: "pleura lcs liquor asites saag urinalisis sperma", mskor: "grace timi hasbled chads sofa qsofa meld blatchford pesi nihss skor", mantikoag: "warfarin doac rivaroxaban apixaban dabigatran heparin bridging operasi stop",
 	mpaliatif: "morfin opioid fentanil konversi paliatif kanker nyeri", mortho: "fraktur patah tulang ottawa gips bidai kompartemen", mneonat: "bayi baru lahir kuning ikterus bilirubin fototerapi bblr nrp", mendo: "insulin dm ramadan puasa steroid tiroid",
 	mnefro: "aki ginjal kreatinin fena dialisis", mhiv: "hiv pep prep sifilis ims gonore arv", mgigi: "gigi pulpitis abses ludwig", mradio: "ct scan rontgen bno foto fraktur", mvaksin: "imunisasi vaksin kejar susulan dewasa haji umrah travel",
@@ -251,6 +333,8 @@ export class MedHubView extends ItemView {
 	toggleDrawer(open = !this.drawerOpen) { this.drawerOpen = open; this.contentEl.toggleClass("mp-drawer-open", open); }
 
 	private navQ = "";
+	private navAll = false;
+	refreshNav() { this.renderNav(); }
 	private renderNav() {
 		const n = this.navEl;
 		n.empty();
@@ -294,24 +378,41 @@ export class MedHubView extends ItemView {
 				return;
 			}
 			item(list, "med");
-			const D = this.navData;
-			if (D.favPages.length) {
-				list.createDiv({ cls: "mp-nav-group", text: "★ Favorit" });
-				for (const pg of D.favPages) item(list, pg);
+			const D = this.navData; const P = prefs(this);
+			const shown = new Set<Page>();
+			const block = (title: string, pages: Page[]) => { const ps = pages.filter((x) => PAGES[x] && !isHidden(this, x) && !shown.has(x)); if (!ps.length) return; list.createDiv({ cls: "mp-nav-group", text: title }); for (const pg of ps) { item(list, pg); shown.add(pg); } };
+			const prof = profileOf(this);
+			block(prof ? `${prof.emoji} Menu inti` : "⭐ Menu inti", corePages(this));
+			block("★ Favorit", D.favPages);
+			block("🔥 Sering dipakai", topUsed(this, 5));
+			const showAll = !P.compact || this.navAll || NAV.some(([g, ps]) => g && ps.includes(this.page) && !shown.has(this.page) && this.page !== "med");
+			if (!showAll) {
+				const more = list.createEl("button", { cls: "mp-nav-group mp-nav-ghead mp-nav-more" });
+				more.createSpan({ cls: "mp-nav-gname", text: "📂 Semua kategori" });
+				more.createSpan({ cls: "mp-nav-gnum", text: String(Object.keys(PAGES).length - 1) });
+				setIcon(more.createSpan("mp-nav-gchev"), "chevron-down");
+				more.onclick = () => { this.navAll = true; drawList(); };
+			} else {
+				if (P.compact) list.createDiv({ cls: "mp-nav-group", text: "📂 Semua kategori" });
+				for (const [g, pages0] of NAV) {
+					if (!g) continue;
+					const pages = pages0.filter((x) => !isHidden(this, x));
+					if (!pages.length) continue;
+					const here = pages.includes(this.page);
+					const isOpen = here || D.navOpen.includes(g);
+					const gh = list.createEl("button", { cls: "mp-nav-group mp-nav-ghead" + (isOpen ? " is-open" : "") + (here ? " has-active" : "") });
+					gh.createSpan({ cls: "mp-nav-gname", text: g });
+					gh.createSpan({ cls: "mp-nav-gnum", text: String(pages.length) });
+					setIcon(gh.createSpan("mp-nav-gchev"), "chevron-down");
+					gh.onclick = () => { const i = D.navOpen.indexOf(g); if (i >= 0) D.navOpen.splice(i, 1); else D.navOpen.push(g); this.plugin.requestSave(); drawList(); };
+					if (!isOpen) continue;
+					const box = list.createDiv("mp-nav-gbox");
+					for (const pg of pages) item(box, pg);
+				}
 			}
-			for (const [g, pages] of NAV) {
-				if (!g) continue;
-				const here = pages.includes(this.page);
-				const isOpen = here || D.navOpen.includes(g);
-				const gh = list.createEl("button", { cls: "mp-nav-group mp-nav-ghead" + (isOpen ? " is-open" : "") + (here ? " has-active" : "") });
-				gh.createSpan({ cls: "mp-nav-gname", text: g });
-				gh.createSpan({ cls: "mp-nav-gnum", text: String(pages.length) });
-				setIcon(gh.createSpan("mp-nav-gchev"), "chevron-down");
-				gh.onclick = () => { const i = D.navOpen.indexOf(g); if (i >= 0) D.navOpen.splice(i, 1); else D.navOpen.push(g); this.plugin.requestSave(); drawList(); };
-				if (!isOpen) continue;
-				const box = list.createDiv("mp-nav-gbox");
-				for (const pg of pages) item(box, pg);
-			}
+			const am = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" });
+			setIcon(am.createSpan("mp-nav-ic"), "sliders-horizontal"); am.createSpan({ cls: "mp-nav-label", text: "Atur menu & profil" });
+			am.onclick = () => { this.navigate("msetmenu"); this.toggleDrawer(false); };
 		};
 		si.oninput = () => { this.navQ = si.value; drawList(); };
 		si.onkeydown = (e) => {
@@ -343,6 +444,7 @@ export class MedHubView extends ItemView {
 		if (this.page === "mauskultasi" && pg !== "mauskultasi") stopAusk();
 		const am = ANAT_MODE[pg]; if (am) setAnatMode(am); else if (pg === "medanat" && ANAT_MODE[this.page]) setAnatMode("jelajah");
 		if (pg !== this.page) this.history.push(this.page);
+		bumpUsage(this, pg);
 		if (pg !== "med") { const r = this.navData.recentPages; const i = r.indexOf(pg); if (i >= 0) r.splice(i, 1); r.unshift(pg); r.length = Math.min(r.length, 8); }
 		this.page = pg;
 		this.plugin.data.lastPage = pg;
@@ -485,6 +587,33 @@ export class MedHubView extends ItemView {
 			case "mkeluarga": return renderKeluarga(this, page);
 			case "metik": return renderEtik(this, page);
 			case "mkasus": return renderKasus(this, page);
+			case "msetmenu": return renderMenuSettings(this, page);
+			case "mtanda": return renderTanda(this, page);
+			case "mpato": return renderPatoAtlas(this, page);
+			case "mskd": return renderSkd26(this, page);
+			case "mtidur": return renderTidur(this, page);
+			case "mkios": return renderKios(this, page);
+			case "mkartu": return renderKartu(this, page);
+			case "mlevel": return renderLevel(this, page);
+			case "mskp": return renderSkp(this, page);
+			case "mendemis": return renderEndemis(this, page);
+			case "mmikro": return renderMikro(this, page);
+			case "mkesling": return renderKesling(this, page);
+			case "msekolah": return renderSekolah(this, page);
+			case "mposyandu": return renderPosyandu(this, page);
+			case "mspikes": return renderSpikes(this, page);
+			case "mbedahwho": return renderBedahWho(this, page);
+			case "mkoreksi": return renderKoreksi(this, page);
+			case "molahraga": return renderOlahraga(this, page);
+			case "mdermo": return renderDermo(this, page);
+			case "mo2": return renderO2(this, page);
+			case "mjadwalwa": return renderJadwalWa(this, page);
+			case "mpuasa": return renderPuasa(this, page);
+			case "mgerus": return renderGerus(this, page);
+			case "mharga": return renderHarga(this, page);
+			case "mmerek": return renderMerek(this, page);
+			case "mrme": return renderRme(this, page);
+			case "mkop": return renderKop(this, page);
 			case "mdosis": return renderDosis(this, page);
 			case "manestesi": return renderAnestesi(this, page);
 			case "mneurodx": return renderNeuroDx(this, page);

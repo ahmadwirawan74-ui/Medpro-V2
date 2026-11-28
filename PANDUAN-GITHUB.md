@@ -1,13 +1,13 @@
 # 📘 Panduan mengunggah MedPro All In One ke GitHub
 
 Untuk: **Ahmad Wirawan** · akun GitHub: [`ahmadwirawan74-ui`](https://github.com/ahmadwirawan74-ui)
-Alamat repo nanti: **https://github.com/ahmadwirawan74-ui/medpro-all-in-one**
+Alamat repo nanti: **https://github.com/ahmadwirawan74-ui/Medpro-V2**
 
 Nama dan username sudah diisi di semua file (`manifest.json`, `package.json`, `LICENSE`, `README.md`). Tinggal unggah.
 
 > ⚠️ **Jangan pernah mengunggah `data.json`** dari folder plugin di vault. File itu berisi **data pasien** (CPPT, tugas jaga) dan catatan pribadi. Folder ini tidak memuatnya, dan `.gitignore` sudah mengabaikannya.
 
-> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 2.2.0`, lalu langsung ke **Langkah 2** dengan tag `2.2.0`.
+> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 2.3.0`, lalu langsung ke **Langkah 2** dengan tag `2.3.0`.
 
 > 🆕 **Sejak 1.2.0 — file keempat `anat3d-hd.bin`.** Mulai versi ini setiap Release harus berisi **empat file**: `main.js`, `manifest.json`, `styles.css`, **dan `anat3d-hd.bin`** (model anatomi HD, ±22 MB). Tombol **Unduh HD** di plugin mengambil file ini dari Release. Tanpa file ini plugin tetap jalan dengan model standar, hanya tombol Unduh HD yang gagal.
 
@@ -21,12 +21,12 @@ Ada tiga cara. Pilih **satu** saja:
 
 ---
 
-## ⚠️ Mulai 2.2.0: sistem akun & langganan
+## ⚠️ Mulai 2.3.0: sistem akun & langganan
 MedPro 2.2 hanya bisa dipakai setelah login. Sebelum merilis:
 1. Pasang server lisensi di Google Spreadsheet (ikuti **`PANDUAN-LISENSI.md`**, bagian A).
 2. ✅ Alamat server sudah tertanam di `src/license-config.ts` (`LICENSE_ENDPOINT`) — tidak perlu diubah selama Anda memperbarui deployment lewat *Manage deployments → Edit → New version*.
 3. **Jangan pernah** mengunggah `KUNCI-RAHASIA-MEDPRO.txt` atau file `.pem` ke GitHub — `.gitignore` sudah mengabaikannya. `src/license-config.ts` hanya berisi **kunci publik** (aman dibagikan).
-4. Pengguna lama perlu dibuatkan akun + token di Money Maker sebelum memperbarui ke 2.2.0.
+4. Pengguna lama perlu dibuatkan akun + token di Money Maker sebelum memperbarui ke 2.3.0.
 
 ---
 
@@ -45,11 +45,11 @@ MedPro 2.2 hanya bisa dipakai setelah login. Sebelum merilis:
 ## Cara A — GitHub Desktop (disarankan)
 
 1. Unduh dan pasang [GitHub Desktop](https://desktop.github.com), lalu masuk dengan akun `ahmadwirawan74-ui`.
-2. **File → Clone repository** → pilih `ahmadwirawan74-ui/medpro-all-in-one` → tentukan lokasi (mis. `Documents\GitHub`) → **Clone**. Akan terbentuk folder kosong `medpro-all-in-one`.
+2. **File → Clone repository** → pilih `ahmadwirawan74-ui/Medpro-V2` → tentukan lokasi (mis. `Documents\GitHub`) → **Clone**. Akan terbentuk folder kosong `medpro-all-in-one`.
 3. Ekstrak `medpro-all-in-one-untuk-github-v2.1.zip`. Buka folder **`medpro-all-in-one-github`**, pilih **semua isinya** (Ctrl+A / Cmd+A), lalu salin ke folder `medpro-all-in-one` hasil clone tadi.
    - Windows: aktifkan *View → Show → Hidden items* agar `.github`, `.gitignore`, `.npmrc`, `.editorconfig` ikut tersalin.
    - macOS: tekan **Cmd+Shift+.** untuk menampilkan file tersembunyi.
-4. Kembali ke GitHub Desktop. Di kolom kiri akan tampil ±215 file berubah. Di **Summary** tulis `Rilis 2.2.0` → **Commit to main** → **Push origin**.
+4. Kembali ke GitHub Desktop. Di kolom kiri akan tampil ±215 file berubah. Di **Summary** tulis `Rilis 2.3.0` → **Commit to main** → **Push origin**.
 5. Lanjut ke **Langkah 2 — Buat Release**.
 
 ---
@@ -65,7 +65,7 @@ File `assets/anat3d-hd.bin` (±22 MB) masih di bawah batas 25 MB per file di bro
 
 1. Di halaman repo yang masih kosong, klik **uploading an existing file**.
 2. Buka folder `medpro-all-in-one-github`, pilih **semua isinya** (Ctrl+A / Cmd+A), lalu seret ke browser.
-3. Tulis pesan `Rilis 2.2.0` → **Commit changes**.
+3. Tulis pesan `Rilis 2.3.0` → **Commit changes**.
 
 **Periksa file tersembunyi.** Pastikan di halaman repo terlihat `.github`, `.gitignore`, `.npmrc`, dan `.editorconfig`. Yang paling penting adalah `.github`, karena berisi workflow rilis otomatis. Bila ada yang tidak muncul:
 1. **Add file → Create new file**.
@@ -92,13 +92,13 @@ Lalu di folder hasil ekstrak:
 cd medpro-all-in-one-github
 git init -b main
 git add .
-git commit -m "Rilis MedPro All In One 2.2.0"
-git remote add origin https://github.com/ahmadwirawan74-ui/medpro-all-in-one.git
+git commit -m "Rilis MedPro All In One 2.3.0"
+git remote add origin https://github.com/ahmadwirawan74-ui/Medpro-V2.git
 git push -u origin main
 
 # rilis otomatis lewat GitHub Actions
-git tag 2.2.0
-git push origin 2.2.0
+git tag 2.3.0
+git push origin 2.3.0
 ```
 
 Saat diminta *password*, GitHub tidak menerima kata sandi akun. Gunakan **Personal Access Token**: **Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token**, centang `repo` dan `workflow`, salin token, lalu tempel sebagai password.
@@ -113,10 +113,10 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 
 ### Pilihan manual (paling pasti)
 1. Di repo, klik **Releases** (kolom kanan) → **Create a new release**.
-2. **Choose a tag:** ketik `2.2.0` → klik **Create new tag: 2.2.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
-3. **Release title:** `2.2.0`.
-4. **Description:** salin bagian `## 2.2.0` dari `CHANGELOG.md` (opsional).
-5. Di kotak **Attach binaries**, seret **empat file** dari folder `rilis-2.2.0`:
+2. **Choose a tag:** ketik `2.3.0` → klik **Create new tag: 2.3.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
+3. **Release title:** `2.3.0`.
+4. **Description:** salin bagian `## 2.3.0` dari `CHANGELOG.md` (opsional).
+5. Di kotak **Attach binaries**, seret **empat file** dari folder `rilis-2.3.0`:
    - `main.js`
    - `styles.css`
    - `manifest.json`
@@ -124,7 +124,7 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 6. Klik **Publish release**. 🎉
 
 ### Pilihan otomatis (GitHub Actions)
-Bila folder `.github` sudah ada di repo, cukup buat tag `2.2.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, dan `anat3d-hd.bin` (diambil dari `assets/anat3d-hd.bin` di repo).
+Bila folder `.github` sudah ada di repo, cukup buat tag `2.3.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, dan `anat3d-hd.bin` (diambil dari `assets/anat3d-hd.bin` di repo).
 
 > **Actions gagal karena izin?** Buka **Settings → Actions → General → Workflow permissions** → pilih **Read and write permissions** → **Save**, lalu buka tab Actions → workflow yang gagal → **Re-run all jobs**.
 >
@@ -136,10 +136,10 @@ Bila folder `.github` sudah ada di repo, cukup buat tag `2.2.0` (lewat Cara C, a
 
 **Lewat BRAT** (untuk Anda dan teman-teman):
 1. Di Obsidian: **Settings → Community plugins → Browse** → cari **BRAT** → Install → Enable.
-2. **Settings → BRAT → Add Beta plugin** → isi `ahmadwirawan74-ui/medpro-all-in-one` → **Add Plugin**.
+2. **Settings → BRAT → Add Beta plugin** → isi `ahmadwirawan74-ui/Medpro-V2` → **Add Plugin**.
 3. Aktifkan **MedPro All In One**. BRAT juga memperbarui plugin otomatis setiap ada Release baru.
 
-**Manual:** unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/medpro-all-in-one/releases/latest), lalu salin ke `<vault>/.obsidian/plugins/medpro-all-in-one/`.
+**Manual:** unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest), lalu salin ke `<vault>/.obsidian/plugins/medpro-all-in-one/`.
 
 > Data pasien & progres tidak hilang saat memperbarui plugin, karena `data.json` di folder plugin tidak ditimpa.
 
@@ -147,11 +147,11 @@ Bila folder `.github` sudah ada di repo, cukup buat tag `2.2.0` (lewat Cara C, a
 
 ## Cek akhir
 
-- [ ] Repo publik di `github.com/ahmadwirawan74-ui/medpro-all-in-one`
+- [ ] Repo publik di `github.com/ahmadwirawan74-ui/Medpro-V2`
 - [ ] Folder `.github/workflows` terlihat di repo
 - [ ] Tab **Actions** → workflow **Build** hijau ✅
-- [ ] Ada Release `2.2.0` berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`
-- [ ] Lencana versi di README menampilkan `2.2.0` (bisa butuh beberapa menit)
+- [ ] Ada Release `2.3.0` berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`
+- [ ] Lencana versi di README menampilkan `2.3.0` (bisa butuh beberapa menit)
 - [ ] Di plugin: Anatomi 3D → **Unduh HD** berhasil (label berubah menjadi "Model HD")
 - [ ] Plugin terpasang lewat BRAT di vault uji
 - [ ] Tidak ada `data.json` di repo
@@ -165,7 +165,7 @@ Bila folder `.github` sudah ada di repo, cukup buat tag `2.2.0` (lewat Cara C, a
 **Dengan Git & Node.js** (otomatis):
 ```bash
 npm install                 # sekali saja
-npm version patch           # 2.2.0 → 2.2.1  (minor: 2.3.0, major: 3.0.0)
+npm version patch           # 2.3.0 → 2.3.1  (minor: 2.4.0, major: 3.0.0)
 git push && git push --tags # Actions membuat Release otomatis
 ```
 Perintah `npm version` sekaligus memperbarui `manifest.json` dan `versions.json`, membuat commit, dan membuat tag (tanpa huruf `v`, sesuai syarat Obsidian).
@@ -193,7 +193,7 @@ Agar plugin muncul di *Settings → Community plugins → Browse* untuk semua or
      "name": "MedPro All In One",
      "author": "Ahmad Wirawan",
      "description": "Asisten klinis lengkap: penyakit SKDI 2019, atlas anatomi 3D, pemeriksaan fisik & OSCE, database obat, CPPT dengan ekspor PDF, jaga & SBAR, resep, lab & AGD, EKG, dan kalkulator antidot.",
-     "repo": "ahmadwirawan74-ui/medpro-all-in-one"
+     "repo": "ahmadwirawan74-ui/Medpro-V2"
    }
    ```
 4. Buat **Pull Request** dan isi daftar periksa yang muncul. Tim Obsidian meninjau, biasanya dalam beberapa minggu, dan mungkin meminta perbaikan.

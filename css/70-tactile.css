@@ -465,3 +465,11 @@
 .mp .mp-lf-prev + .mp-lf-prev { margin-top: 14px; }
 .mp .mp-lf-prev .mp-lf-page + .mp-lf-page { border-top: 2px dashed var(--mp-line); }
 .mp .mp-lf-page svg { display: block; width: 100%; height: auto; }
+/* 2.3 serah terima */
+.mp .mp-qr-box svg { width: min(520px, 100%); }
+.mp .mp-qr-cap { text-align: center; font-weight: 700; font-size: .95em; margin: -2px 0 6px; }
+.mp .mp-qr-flow { margin: 4px 0 10px; padding-left: 1.4em; font-size: .9em; color: var(--text-muted); }
+.mp .mp-qr-flow li { margin: 2px 0; }
+.mp .mp-qr-wait { white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+.mp .mp-qr-cam:empty { display: none; }
+.mp .mp-qr-log { font-size: .86em; padding: 8px 0; border-bottom: 1px dashed var(--mp-line); white-space: pre-wrap; }

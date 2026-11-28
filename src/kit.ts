@@ -6,7 +6,7 @@
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
-import { footerPages, kop, measure, newPdf, para, PdfCtx, pdfSafe, savePdf } from "./med-pdf";
+import { drawInk, footerPages, kop, measure, newPdf, para, PdfCtx, pdfSafe, savePdf, signExtra } from "./med-pdf";
 
 export type Tone = "" | "red" | "amber" | "green" | "blue" | "violet" | "slate" | "teal";
 
@@ -410,10 +410,12 @@ export function pdfBuild(o: { title: string; kop?: { title: string; lines: strin
 		else if ("sign" in b) {
 			need(34); c.y += 4;
 			const x = W - M - 62;
-			para(c, `${b.sign.city ? b.sign.city + ", " : ""}${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`, x, 62, 9.5);
-			c.y += 22;
+			c.y += para(c, `${b.sign.city ? b.sign.city + ", " : ""}${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`, x, 62, 9.5);
+			drawInk(c, x, c.y + 0.5, 58, 18);
+			c.y += 19.5;
 			c.y += para(c, b.sign.name || "(.................................)", x, 62, 9.5, "bold");
 			if (b.sign.sub) c.y += para(c, b.sign.sub, x, 62, 8.5);
+			const ex = signExtra(); if (ex) c.y += para(c, ex, x, 62, 8);
 		}
 	}
 	footerPages(c, o.footer ?? `MedPro All In One · ${o.title}`);

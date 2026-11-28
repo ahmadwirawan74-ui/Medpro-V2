@@ -1,5 +1,72 @@
 # Riwayat perubahan
 
+## 2.5.0
+
+### Menu ringkas — tidak pusing mencari
+- **Profil kerja** (dipilih sekali di beranda): Dokter puskesmas/klinik, Dokter jaga IGD/bangsal, Mahasiswa/koas, atau Semua fitur. Profil menentukan 12 **Menu inti** di beranda dan menu samping.
+- **Mode ringkas** di menu samping: hanya Menu inti, Favorit, dan **Sering dipakai** (otomatis dari kebiasaan); kategori lengkap di balik "Semua kategori".
+- Kategori ditata ulang menurut tugas (8 kategori): Gawat darurat · Pasien, resep & surat · Cari penyakit, obat & diagnosis · Panduan per bidang · Ibu & anak · Kalkulator & alat · Belajar & latihan · Kesmas, karier & pengaturan.
+- Beranda: daftar panjang semua fitur diganti kotak kategori yang dibuka satu per satu.
+- Halaman baru **Atur menu**: ganti profil, sembunyikan menu yang tidak dipakai (tetap bisa dicari), reset.
+
+### Patofisiologi & materi
+- **Mindmap patofisiologi untuk semua 797 penyakit** (tab baru "Patofisiologi" di setiap penyakit): pemicu → mekanisme berurutan → mengapa tiap gejala muncul → komplikasi → sasaran terapi. Tampilan *alur* (nyaman di HP) dan *peta pikiran* (SVG, bisa diperbesar), ekspor ke **Canvas Obsidian**, salin, atau simpan sebagai catatan.
+- **30 penyakit baru** dari SKD 2026 lengkap dari definisi sampai resep: neuropati diabetik, tremor esensial, sinkop vasovagal, hipotensi ortostatik, kehamilan normal & ANC terpadu, emesis gravidarum, persalinan normal (APN), KB nifas, kecacingan/ISPA/gastroenteritis pada kehamilan, vulvitis, hematoma vulva, gangguan elektrolit, frambusia, skar akne, tinitus, labirinitis, tortikolis, disfungsi pita suara, pneumonia parasit, gangguan stres akut, gangguan waham, gangguan disosiatif, adiksi game, nyeri sendi nonspesifik, keganasan (deteksi dini & rujukan), identifikasi forensik. Semua butir SKD 2026 kini tertaut ke materi.
+- Halaman baru **Atlas patofisiologi** (cari mindmap semua penyakit + *Latihan alur*: susun urutan mekanisme) dan **Mekanisme tanda klinis** (58 tanda kunci & temuan EKG + 2.200+ mekanisme gejala yang bisa dicari).
+- Ringkasan penyakit dan ekspor catatan memakai alur mekanisme yang lebih rinci.
+- Isi ditulis ulang dengan bahasa sendiri; tidak ada teks atau gambar buku yang disalin. Semua diagram digambar sendiri.
+
+## 2.4.0
+
+### Posyandu (ditulis ulang)
+- **Perbaikan:** berat/tinggi kini bisa diketik dengan koma (mis. `9,6`) — sebelumnya isian angka menolak koma di HP berbahasa Indonesia sehingga hasil timbang tidak tersimpan. Isian yang keliru ditandai merah, Enter pindah ke balita berikutnya, dan layar tidak lagi berkedip saat mengetik.
+- Data per kunjungan: BB, PB/TB (koreksi telentang/berdiri ±0,7 cm otomatis), LiLA, lingkar kepala, edema, vitamin A (Februari/Agustus), ASI eksklusif.
+- Data balita lengkap & bisa diedit/dihapus: NIK, alamat/RT, berat lahir, orang tua, KMS/buku KIA. Data lama otomatis dipindahkan.
+- Status gizi Permenkes 2/2020: BB/U, TB/U (stunting), BB/TB (wasting/gizi lebih), LiLA; status N/T/O/B dari KBM; deteksi 2T.
+- Daftar balita yang perlu dirujuk (2T, BB/U < −3 SD, BB/TB < −3 SD, LiLA < 11,5 cm, edema, TB/U < −2 SD).
+- **Grafik KMS** per balita (BB/U dan PB-TB/U dengan garis z-score WHO) + riwayat pengukuran.
+- Pencatatan imunisasi rutin dengan tanggal & penanda Imunisasi Dasar Lengkap.
+- **Laporan bulanan:** SKDN (K/S, D/S, N/D, N/S), rekap status gizi, cakupan ASI & vitamin A, daftar rujukan — PDF berkop, CSV, dan ringkasan siap salin.
+
+### Standar Kompetensi Dokter 2026 (KKI)
+- Halaman baru **Standar Kompetensi Dokter 2026** (Kepkonsil KKI No. HK.01.02/KKI/2183/2026): 505 penyakit per 16 sistem (Tatalaksana tuntas / Tatalaksana awal dan rujuk) tertaut ke materi, 518 keterampilan klinis dan 119 prosedur klinis berkode ICD dengan pelacak “sudah dikuasai”, serta perbandingan dengan SKDI 2012.
+- Materi penyakit: label SKD 2026 di daftar & halaman penyakit, saringan Tuntas / Awal & rujuk / Tidak tercantum. Tingkat SKDI lama tetap tampil sebagai rujukan.
+
+## 2.3.0 — 25 November 2026 · Ekspor RME/SATUSEHAT/PCare, kop surat & TTD, serah terima diperbaiki, 23 alat baru
+
+### 🔧 Perbaikan penting
+- **Serah terima QR/SMS kini benar-benar diterima.** Sebelumnya kolom kosong yang dibuang pengirim membuat pratinjau penerima crash diam-diam sehingga tidak ada data yang masuk. Sekarang data dinormalisasi saat dibaca, kamera tidak mati di tengah pemindaian multi-QR, QR lebih renggang (≤ 320 karakter) dan **berganti otomatis** (penerima cukup mengarahkan kamera), cek **CRC32** per paket, kirim kode via **WhatsApp**, **file .mpx**, tombol **Buka di CPPT** setelah tersimpan, dan **riwayat serah terima**. Diuji ujung-ke-ujung: 4 QR dipindai acak → tersimpan; kirim ulang → duplikat dilewati.
+
+### 🏥 Rekam medis elektronik & BPJS
+- **Ekspor RME, SATUSEHAT & PCare** (halaman baru):
+  - **SATUSEHAT**: FHIR R4 Bundle transaksi (Encounter + statusHistory, Condition ICD-10, Observation tanda vital LOINC/UCUM, AllergyIntolerance, MedicationRequest), cari **IHS pasien/dokter via NIK**, kirim langsung (beta) dengan Client ID/Secret.
+  - **PCare BPJS**: payload pendaftaran & kunjungan terisi otomatis dari CPPT (bisa disunting), **cek peserta**, **muat referensi** (poli, dokter, kesadaran, status pulang), kirim (beta) dengan tanda tangan HMAC-SHA256 & dekripsi respons AES-256 + LZString.
+  - **eClinic / DoctorTool / SIMKlinik / SIMRS lain**: CSV pasien & kunjungan (pemisah ; atau ,, UTF-8 BOM) + FHIR JSON lengkap.
+  - Kredensial API disimpan **hanya di perangkat** (bukan di file data plugin); data dikirim hanya saat tombol kirim ditekan.
+
+### 🖋️ Kop surat, tanda tangan & nomor surat
+- Logo kiri/kanan, nama & identitas klinik/RS, warna, garis kop; **tanda tangan** digambar di layar atau foto (latar putih dihapus otomatis); **stempel**; NIP/STR/jabatan.
+- **Format nomor surat kustom** (token {no3} {kode} {faskes} {blnr} {thn} …) dengan reset tahunan/bulanan; nomor bisa diisi manual per surat.
+- Dipakai otomatis di **semua PDF**: surat medis, resep (TTD di kanan bawah), CPPT, SBAR, visum, sertifikat kematian, checklist bedah, dll.
+
+### 💊 Alat obat
+- **Nama dagang → generik** (± 660 merek Indonesia; merek juga bisa dicari di pencarian obat).
+- **Perkiraan harga resep** (tabel harga generik bisa disesuaikan apotek/e-katalog).
+- **Obat yang tidak boleh digerus** (33 sediaan: lepas lambat, salut enterik, kapsul khusus, berbahaya) + alternatif untuk NGT & puyer anak.
+- **Jadwal obat saat puasa Ramadan** (sahur/berbuka/malam per golongan obat, DM & insulin) + pesan WA.
+- **Jadwal minum obat → WhatsApp** pasien lengkap dengan aturan makan & tanda bahaya.
+
+### 🩺 Modul klinis & kesmas baru
+Durasi tabung oksigen · Dermatoskopi (ABCD/TDS & 7-point) · Kedokteran olahraga (PAR-Q+, FITT & zona Karvonen, cedera, gegar otak, heat stroke) · Usia koreksi bayi prematur · Checklist keselamatan bedah WHO (PDF) · Kabar buruk & surat empati (SPIKES, open disclosure, surat duka) · Posyandu digital (SKDN, status N/T otomatis dari KBM, BB/U z-score, CSV) · Penjaringan anak sekolah & BIAS · Inspeksi kesehatan lingkungan (rumah sehat, sumur, jamban, STBM) · Mikrobiologi interaktif (Gram → kuman → antibiotik empiris) · Peta penyakit endemis Indonesia (malaria, DBD, filariasis, kusta, rabies, schistosomiasis).
+
+### 👤 Pribadi & belajar
+- **SKP, SIP & STR**: catat SKP per ranah, kecukupan SKP per periode, pengingat otomatis saat SIP/sertifikat habis ≤ 60 hari.
+- **Lencana & jenjang karier**: Mahasiswa → Koas → Internsip → Dokter umum → Residen → Spesialis → Konsulen, 12 lencana.
+- **Kartu kasus media sosial** (PNG 1080×1350, anonimisasi otomatis nama/nomor/tanggal/alamat, 3 tema).
+- **Kasus klinis harian: 29 → 71 kasus.**
+- **Layar edukasi ruang tunggu** (16 slide + slide sendiri, layar penuh, otomatis berganti).
+- **Sebelum tidur**: 3 hal yang dipelajari hari ini + 1 pertanyaan kilat + refleksi.
+
 ## 2.2.0 — 24 November 2026 · Akun & langganan, tema Modern, 37 modul klinis baru
 
 ### 🔐 Akun & langganan (login sekali per perangkat)
