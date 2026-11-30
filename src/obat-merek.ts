@@ -4,6 +4,20 @@
  * selalu cocokkan dengan kemasan & brosur. Kombinasi dipetakan ke komponen utamanya dan ditandai "(kombinasi)".
  */
 export const MEREK: Record<string, string[]> = {
+	ranitidin: ["Rantin", "Radin", "Acran", "Hufaxol", "Zantac", "Ranivel"],
+	triamsinolon: ["Kenacort", "Flamicort", "Triamcort", "Trilac", "Kenalog", "Bufacort"],
+	triamsinolontop: ["Kenalog in Orabase", "Ketricin", "Kenacort-A krim"],
+	deksklorfeniramin: ["Polaramine", "Dexchlor", "Polofar", "Celestamine (kombinasi)"],
+	levosetirizin: ["Xyzal", "Uprix", "Lerzin", "Levocet"],
+	ketotifen: ["Zaditen", "Profilas", "Astifen", "Intifen"],
+	bromheksin: ["Bisolvon", "Mucohexin", "Bromifar", "Solvinex"],
+	esomeprazol: ["Nexium", "Esvo", "Ozid", "Esomax"],
+	simetikon: ["Disflatyl", "Polysilane (kombinasi)", "Mylanta (kombinasi)"],
+	sefaleksin: ["Ospexin", "Theralex", "Erphalexin", "Madlexin"],
+	tiamfenikol: ["Thiamycin", "Urfamycin", "Biothicol", "Canicol"],
+	piroksikam: ["Feldene", "Rexicam", "Infeld", "Kifadene"],
+	akarbose: ["Glucobay", "Eclid", "Acrios"],
+	fenofibrat: ["Lipanthyl", "Trolip", "Evothyl", "Fenolip"],
 	paracetamol: ["Panadol", "Sanmol", "Pamol", "Tempra", "Biogesic", "Praxion", "Termorex", "Dumin", "Sumagesic", "Pyrexin", "Fasidol", "Grafadon", "Itamol", "Farmadol", "Naprex", "Pacdin", "Ottopan"],
 	ibuprofen: ["Proris", "Bufect", "Arfen", "Farsifen", "Brufen", "Advil", "Ifen", "Anafen"],
 	mefenamat: ["Ponstan", "Mefinal", "Asmef", "Benostan", "Lapistan", "Opistan", "Pehastan", "Mefinter", "Molasic", "Topgesic", "Teranstan"],

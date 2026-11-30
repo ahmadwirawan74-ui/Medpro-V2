@@ -9,10 +9,10 @@ import { card, note, pageHead } from "./kit";
 
 export interface Profile { id: string; emoji: string; label: string; desc: string; core: Page[] }
 export const PROFILES: Profile[] = [
-	{ id: "fktp", emoji: "🏥", label: "Dokter puskesmas/klinik", desc: "Pasien rawat jalan, resep, surat, BPJS/RME, kesmas", core: ["medcppt", "medresep", "medpenyakit", "medobat", "micd", "msurat", "mkeluhan", "medcalc", "mdosis", "mrme", "mmtbs", "mposyandu"] },
-	{ id: "igd", emoji: "🚑", label: "Dokter jaga IGD/bangsal", desc: "Kegawatdaruratan, skor, infus, antidot, catatan jaga", core: ["mdarurat", "mtriase", "medemerg", "medtox", "medcppt", "medjaga", "mskor", "minfus", "medekg", "medlab", "mqr", "mtransfusi"] },
+	{ id: "fktp", emoji: "🏥", label: "Dokter puskesmas/klinik", desc: "Pasien rawat jalan, resep, surat, BPJS/RME, kesmas", core: ["medcppt", "medresep", "medpenyakit", "medobat", "micd", "msurat", "mkeluhan", "mdosis", "medtools", "mrme", "mmtbs", "mposyandu"] },
+	{ id: "igd", emoji: "🚑", label: "Dokter jaga IGD/bangsal", desc: "Kegawatdaruratan, skor, infus, antidot, catatan jaga", core: ["mdarurat", "mtriase", "medemerg", "medtox", "medcppt", "medjaga", "medtools", "mdosis", "medekg", "medlab", "mqr", "mtransfusi"] },
 	{ id: "koas", emoji: "🎓", label: "Mahasiswa/koas/internsip", desc: "Belajar penyakit, PF/OSCE, patofisiologi, kasus, kuis", core: ["medpenyakit", "mpato", "mtanda", "medpf", "mkasus", "mskd", "medanat", "mprosedur", "mauskultasi", "medquiz", "mlogbook", "medobat"] },
-	{ id: "spesialis", emoji: "🩺", label: "Semua fitur (tanpa penyaringan)", desc: "Tampilkan seluruh menu seperti sebelumnya", core: ["medpenyakit", "medobat", "medcppt", "medresep", "mdarurat", "medcalc", "medlab", "micd"] },
+	{ id: "spesialis", emoji: "🩺", label: "Semua fitur (tanpa penyaringan)", desc: "Tampilkan seluruh menu seperti sebelumnya", core: ["medpenyakit", "medobat", "medcppt", "medresep", "mdarurat", "mdosis", "medlab", "micd"] },
 ];
 interface NavPrefs { profile?: string; hidden?: Page[]; usage?: Partial<Record<Page, number>>; compact?: boolean }
 export function prefs(hub: HubView): Required<NavPrefs> {

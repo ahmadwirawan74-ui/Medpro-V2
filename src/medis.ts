@@ -1,4 +1,5 @@
 import { drugEduTab, renderUseGuides } from "./drug-edu";
+import { addToPuyer, setDosisTab } from "./f-dosis2";
 import { App, Modal, Notice, TFile, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { pregCat } from "./f-preg";
@@ -72,7 +73,7 @@ const FILTERS: [string, string, (d: Drug) => boolean][] = [
 ];
 let openId: string | null = null;
 let tab: "ring" | "edu" | "dosis" | "aman" | "ix" | "note" = "ring";
-const C = { drug: "paracetamol", reg: -1, prep: 0, t: 0.5, conc: 0, sel: false };
+const C = { drug: "paracetamol", reg: -1, prep: -2, t: 0.5, conc: 0, sel: false };
 
 /** Buka halaman detail obat (dipakai juga oleh Cari menu). */
 export function openDrug(hub: HubView, id: string) {
@@ -85,7 +86,8 @@ export function openDrug(hub: HubView, id: string) {
 }
 export function calcDrug(hub: HubView, id: string, regIdx = -1) {
 	C.drug = id; C.reg = regIdx; C.prep = -2; C.t = 0.5; C.conc = 0;
-	hub.navigate("medcalc");
+	setDosisTab(hub, "satu");
+	hub.navigate("mdosis");
 }
 
 // ================================================================ bagian umum
@@ -195,7 +197,7 @@ export function renderMedDrugs(hub: HubView, el: HTMLElement) {
 	ht.createDiv({ cls: "mp-small mp-muted", text: `${all.length} obat · ${all.reduce((a, d) => a + d.regs.length, 0)} regimen dosis · ${CLASSES.length} golongan` });
 	ibtn(head, "shuffle", "Acak", () => openDrug(hub, all[Math.floor(Math.random() * all.length)].id));
 	ibtn(head, "book-open", guides ? "Daftar obat" : "Panduan cara pakai", () => { guides = !guides; hub.renderPage(); });
-	ibtn(head, "calculator", "Kalkulator", () => hub.navigate("medcalc"));
+	ibtn(head, "calculator", "Kalkulator", () => { setDosisTab(hub, "satu"); hub.navigate("mdosis"); });
 	if (guides) { el.createDiv({ cls: "mp-small mp-muted", text: "Panduan cara memakai sediaan obat untuk pasien: waktu minum, inhaler, tetes mata/telinga, supositoria, insulin pen, sirup & puyer. Edukasi per obat ada di tab “Edukasi & waktu minum” pada tiap obat." }); renderUseGuides(hub, el); return; }
 	ibtn(head, "zap", m.inter.length ? `Interaksi (${m.inter.length})` : "Interaksi", () => hub.navigate("medinter"));
 	// pencarian
@@ -293,6 +295,7 @@ function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 	if (gk) { const lk = clsRow.createEl("button", { cls: "mp-md-clslink", text: `${gk.icon} Golongan ${gk.name}` }); lk.onclick = () => openClass(hub, gk.id); }
 	const acts = head.createDiv("mp-md-dhead-acts");
 	btn(acts, { text: "Hitung dosis", icon: "calculator", cls: "mp-btn-primary", onClick: () => calcDrug(hub, d.id) });
+	if (d.preps.some((x) => (x.form === "tab" || x.form === "kap") && x.mg)) btn(acts, { text: "Masukkan ke puyer", icon: "package", onClick: () => { addToPuyer(hub, d.id); hub.navigate("mdosis"); } });
 	const inList = m.inter.includes(d.id);
 	btn(acts, { text: inList ? "Ada di cek interaksi" : "Tambah ke cek interaksi", icon: "zap", onClick: () => { if (!inList) { m.inter.push(d.id); p.requestSave(); new Notice(`${d.name} ditambahkan ke daftar interaksi`); } hub.navigate("medinter"); } });
 	btn(acts, { text: "Buat flashcard", icon: "layers", onClick: () => void makeFlashcards(p, d) });
@@ -484,7 +487,7 @@ export function renderMedCalc(hub: HubView, el: HTMLElement) {
 			pt.wAuto = true;
 			autoW();
 		}
-		C.reg = -1; save(); window.setTimeout(() => hub.renderPage(), 220);
+		C.reg = -1; C.prep = -2; save(); window.setTimeout(() => hub.renderPage(), 220);
 	}, "mp-md-ptseg");
 	const f1 = pc.createDiv("mp-md-row");
 	const wIn = field(f1, "Berat badan", pt.w, (v) => { pt.w = toNum(v); pt.wAuto = false; wHint(); save(); derived(); drawRes(); }, { suffix: "kg" });
@@ -639,7 +642,7 @@ export function renderMedCalc(hub: HubView, el: HTMLElement) {
 			h.createSpan({ cls: "mp-md-card-t", text: isRate(u) ? "Sediaan & kecepatan pompa" : "Sediaan & takaran" });
 			const pg = pv.createDiv("mp-md-prepgrid");
 			const usable = d.preps.map((x, i) => [x, i] as const).filter(([x]) => x.mg || x.mgMl);
-			if (!usable.some(([, i]) => i === C.prep)) { const best = prepFor(d, r); C.prep = best ? d.preps.indexOf(best) : usable[0][1]; }
+			if (!usable.some(([, i]) => i === C.prep)) { const best = prepFor(d, r, pt.type); C.prep = best ? d.preps.indexOf(best) : usable[0][1]; }
 			for (const [pr, i] of usable) {
 				const a = amount(pr, per, u);
 				if (!a) continue;
@@ -692,11 +695,11 @@ export function renderMedCalc(hub: HubView, el: HTMLElement) {
 	if (pt.type === "anak" && pt.w > 0) quickTable(hub, el, pt);
 	disclaimer(el);
 }
-function prepFor(d: Drug, r?: Reg) { return prepOrder(d, r)[0] ?? null; }
+function prepFor(d: Drug, r?: Reg, who: "anak" | "dewasa" = "anak") { return prepOrder(d, r, who)[0] ?? null; }
 /** Urutkan sediaan yang cocok dengan rute regimen (rektal → rektal tube, IV/IM → injeksi, nebul → nebul, oral → cair dulu). */
-function prepOrder(d: Drug, r?: Reg): Prep[] {
+function prepOrder(d: Drug, r?: Reg, who: "anak" | "dewasa" = "anak"): Prep[] {
 	const route = (r?.route ?? "").toLowerCase();
-	const want: Prep["form"][] = r && isRate(r.unit ?? "mg") ? ["inf", "inj"] : /rektal/.test(route) ? ["supp"] : /nebul/.test(route) ? ["neb"] : /iv|im|io|sc|intranasal|bukal/.test(route) && !/oral/.test(route) ? ["inj", "inf"] : ["syr", "drop", "tab", "kap"];
+	const want: Prep["form"][] = r && isRate(r.unit ?? "mg") ? ["inf", "inj"] : /rektal/.test(route) ? ["supp"] : /nebul/.test(route) ? ["neb"] : /iv|im|io|sc|intranasal|bukal/.test(route) && !/oral/.test(route) ? ["inj", "inf"] : who === "dewasa" ? ["tab", "kap", "syr", "drop"] : ["syr", "drop", "tab", "kap"];
 	const ok = d.preps.filter((x) => x.mg || x.mgMl);
 	const score = (x: Prep) => { const i = want.indexOf(x.form); return i < 0 ? 10 : i; };
 	return [...ok].sort((a, b) => score(a) - score(b));
@@ -872,12 +875,15 @@ export function renderMedInter(hub: HubView, el: HTMLElement) {
 }
 
 // ================================================================ 4. KALKULATOR KLINIS
-export function renderMedTools(hub: HubView, el: HTMLElement) {
+export function renderMedTools(hub: HubView, el: HTMLElement, embed = false) {
 	const pt = med(hub.plugin).pt;
-	hero(el, "Kalkulator Klinis", "Antropometri, fungsi ginjal, cairan, tetesan infus, syringe pump, elektrolit, QTc, usia kehamilan, dan GCS.", "📐");
+	if (!embed) hero(el, "Kalkulator Klinis", "Antropometri, fungsi ginjal, cairan, tetesan infus, syringe pump, elektrolit, QTc, usia kehamilan, dan GCS.", "📐");
 	const g = el.createDiv("mp-md-tools");
+	const SKIP = embed ? ["Cairan rumatan & defisit", "Tetesan infus"] : [];
 	const tool = (icon: string, title: string, build: (body: HTMLElement, out: HTMLElement) => () => void) => {
+		if (SKIP.includes(title)) return;
 		const c = g.createDiv("mp-md-tool");
+		c.setAttr("data-k", title.toLowerCase());
 		const h = c.createDiv("mp-md-card-h");
 		h.createSpan({ cls: "mp-md-card-ic", text: icon });
 		h.createSpan({ cls: "mp-md-card-t", text: title });

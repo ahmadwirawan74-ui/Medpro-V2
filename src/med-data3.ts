@@ -732,7 +732,7 @@ export const DRUGS3: Drug[] = [
 		id: "dimenhidrinat", name: "Dimenhidrinat", alias: ["dimenhydrinate", "antimo", "dramamine"], cls: "Antihistamin antiemetik/antivertigo", cat: "neuro", tags: ["sedasi", "antichol"],
 		preps: [tab(50)],
 		ind: ["Vertigo akut (BPPV, neuritis vestibularis, Ménière) — simptomatik ≤ 3 hari", "Mabuk perjalanan", "Mual muntah"],
-		regs: [fx(A, "Vertigo / mabuk perjalanan", "Oral", 50, 3, "tiap 6–8 jam bila perlu (maks 400 mg/hari); mabuk perjalanan 30 menit sebelum berangkat"), tx(C, "Anak 6–12 tahun", "Oral", "25–50 mg tiap 6–8 jam (maks 150 mg/hari); 2–6 tahun 12,5–25 mg (maks 75 mg/hari).")],
+		regs: [fx(A, "Vertigo / mabuk perjalanan", "Oral", 50, 3, "tiap 6–8 jam bila perlu (maks 400 mg/hari); mabuk perjalanan 30 menit sebelum berangkat"), { who: C, label: "Mual / mabuk perjalanan (≥ 2 tahun)", route: "Oral", kind: "age", freq: 3, every: "tiap 6–8 jam bila perlu", minAge: 24, ages: [{ to: 71, dose: 12.5, txt: "2–5 tahun: 12,5–25 mg (maks 75 mg/hari)" }, { to: 143, dose: 25, txt: "6–12 tahun: 25–50 mg (maks 150 mg/hari)" }, { to: 9999, dose: 50, txt: "> 12 tahun: 50 mg" }] }],
 		how: "Jangan lebih dari 3 hari pada vertigo (menghambat kompensasi vestibular).", ci: ["Glaukoma sudut tertutup", "Retensi urin/BPH", "Anak < 2 tahun"],
 		warn: ["Mengantuk — jangan mengemudi"], se: ["Mengantuk", "Mulut kering", "Penglihatan kabur"], preg: "Dapat dipakai jangka pendek.", lact: "Hindari (sedasi bayi).",
 		mech: "Antagonis H1 & antikolinergik sentral (pusat muntah & vestibular).",

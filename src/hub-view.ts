@@ -1,9 +1,11 @@
 /**
  * MedPro All In One — tampilan utama (shell): navigasi samping (laptop) / laci (HP), kepala halaman, dan router.
  */
+import { renderDosisHub, setDosisTab } from "./f-dosis2";
+import { renderKalkulator, setKalkTab } from "./f-kalk";
 import { ItemView, WorkspaceLeaf, setIcon } from "obsidian";
 import type MedProPlugin from "./main";
-import { renderMedCalc, renderMedDrugs, renderMedEmerg, renderMedInter, renderMedTools } from "./medis";
+import { renderMedDrugs, renderMedEmerg, renderMedInter } from "./medis";
 import { renderMedClass, renderMedQuiz, renderMedTox } from "./medis2";
 import { renderMedDisease, renderMedRx } from "./medis3";
 import { renderMedHome } from "./med-home";
@@ -16,7 +18,7 @@ import { renderJaga } from "./med-jaga";
 import { renderEmerg } from "./f-emerg";
 import { renderProc } from "./f-proc";
 import { renderLogbook } from "./f-logbook";
-import { renderInfus, renderTransfusi, renderVent } from "./f-icu";
+import { renderTransfusi, renderVent } from "./f-icu";
 import { renderPed } from "./f-ped";
 import { renderObs } from "./f-obs";
 import { renderTropis } from "./f-tropis";
@@ -48,7 +50,7 @@ import { renderQr } from "./f-qr";
 import { lcdMonitor } from "./f-monitor";
 import { pageHead } from "./kit";
 import { renderGiziKlinis } from "./f-giziklinis";
-import { renderBisa, renderCairan, renderSkor, renderAntikoag, renderPaliatif } from "./f-g1";
+import { renderBisa, renderCairan, renderAntikoag, renderPaliatif } from "./f-g1";
 import { renderOrtho, renderNeonat, renderEndo, renderNefro, renderHiv, renderGigi, renderRadio } from "./f-g2";
 import { renderVaksin, renderSkrining, renderEpid, renderKerja } from "./f-g3";
 import { renderKeluhan, renderVertigo, renderHemato, renderKardio, renderParu } from "./f-g4";
@@ -85,7 +87,6 @@ import { renderHarga } from "./f-obat2";
 import { renderMerek } from "./f-obat2";
 import { renderRme } from "./f-rme";
 import { renderKop } from "./letterhead";
-import { renderDosis } from "./f-dosis";
 import { renderAnestesi } from "./f-anestesi";
 import { renderNeuroDx } from "./f-neurodx";
 import { openQuickSearch } from "./nav-search";
@@ -114,14 +115,12 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	medresep: { label: "Resep", icon: "file-text", desc: "Resep lengkap berdasarkan penyakit, dosis anak otomatis, ekspor PDF", color: "#0891b2" },
 	medlab: { label: "Lab & AGD", icon: "flask-conical", desc: "Nilai rujukan lab, analisis gas darah, anion gap, koreksi elektrolit", color: "#f59e0b" },
 	medekg: { label: "EKG & radiologi", icon: "activity", desc: "Baca EKG sistematis dengan contoh gelombang, kalkulator QTc/aksis, foto toraks", color: "#ef4444" },
-	medcalc: { label: "Dosis obat per BB", icon: "calculator", desc: "Dosis dewasa & anak berdasarkan BB, usia, ginjal; mL & tablet", color: "#0d9488" },
-	medtools: { label: "Kalkulator klinis", icon: "gauge", desc: "CrCl, eGFR, BSA, IMT, cairan, tetesan infus, syringe pump, QTc, GCS, HPL, skor klinis", color: "#6366f1" },
+	medtools: { label: "Kalkulator klinis", icon: "gauge", desc: "Satu halaman: cairan & infus anak/dewasa (rumatan, dehidrasi, syok, DBD, luka bakar, tetesan), ginjal, IMT/BSA, elektrolit, syringe pump, skor klinis, insulin/heparin/kalium drip", color: "#6366f1" },
 	medtox: { label: "Antidot", icon: "skull", desc: "Keracunan & antidot dengan kalkulator dosis tiap antidot", color: "#475569" },
 	medinter: { label: "Interaksi", icon: "zap", desc: "Cek interaksi & duplikasi beberapa obat sekaligus", color: "#f97316" },
 	medemerg: { label: "Dosis darurat anak", icon: "heart-pulse", desc: "Dosis resusitasi & kejang anak berdasarkan berat badan", color: "#dc2626" },
 	medquiz: { label: "Kuis obat", icon: "target", desc: "Kuis farmakologi otomatis dari database obat", color: "#db2777" },
 	mdarurat: { label: "Code Blue & algoritma", icon: "siren", desc: "Pencatat Code Blue (timer RJP & epinefrin) + algoritma ACLS, anafilaksis, kejang, KAD", color: "#dc2626" },
-	minfus: { label: "Protokol infus", icon: "syringe", desc: "Insulin drip, nomogram heparin, koreksi K & Mg, titrasi vasopresor", color: "#0891b2" },
 	mventilator: { label: "Ventilator & O₂", icon: "wind", desc: "Setelan awal ventilator (ARDS), FiO₂ alat oksigen, HFNC & indeks ROX, penyesuaian dari AGD", color: "#0284c7" },
 	mtransfusi: { label: "Transfusi", icon: "droplet", desc: "Kebutuhan PRC/TC/FFP/kriopresipitat, golongan darah, reaksi transfusi, pembalikan antikoagulan", color: "#b91c1c" },
 	mcekresep: { label: "Cek resep pintar", icon: "shield-check", desc: "Alergi, duplikasi, dosis maksimal, ginjal, kehamilan, & interaksi dalam satu panel", color: "#0e7490" },
@@ -142,12 +141,11 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mkartusaku: { label: "Kartu saku", icon: "id-card", desc: "PDF kartu saku: dosis darurat sesuai BB, skor, nilai lab, algoritma singkat", color: "#0f766e" },
 	mlogbook: { label: "Logbook", icon: "notebook-pen", desc: "Logbook internsip/koas: kasus & tindakan, kompetensi, rekap stase, PDF portofolio", color: "#9333ea" },
 	mgiziklinis: { label: "Gizi klinis & diet", icon: "salad", desc: "IMT, kebutuhan energi, 12 diet medis, menu harian bergambar dengan nilai gizi", color: "#16a34a" },
-	mdosis: { label: "Racik dosis & puyer", icon: "calculator", desc: "Dosis & sediaan RS/PKM yang bisa diubah, puyer + SL, edukasi cara pakai obat untuk pasien", color: "#0d9488" },
+	mdosis: { label: "Dosis obat & puyer", icon: "calculator", desc: "Satu halaman: dosis per BB otomatis dari database (mL, tablet, resep), puyer otomatis (tablet & SL dihitung sendiri), dosis manual, TDM", color: "#0d9488" },
 	manestesi: { label: "Anestesi", icon: "syringe", desc: "ASA, jalan napas sulit, ETT/LMA, obat induksi, regional & lokal, cairan, kartu krisis", color: "#475569" },
 	mneurodx: { label: "Diagnosis neurologi", icon: "brain-circuit", desc: "Tiga pilar: klinis → topis → etiologis, dengan alur pemeriksaan", color: "#7c3aed" },
 	mbisa: { label: "Gigitan ular & hewan", icon: "bug", desc: "Identifikasi bisa hemotoksik/neurotoksik, uji 20WBCT, dosis SABU, imobilisasi, tanda bahaya", color: "#b91c1c" },
-	mcairan: { label: "Interpretasi cairan tubuh", icon: "test-tube", desc: "Pleura (kriteria Light), LCS, asites (SAAG & PMN), urinalisis, analisis sperma WHO", color: "#0891b2" },
-	mskor: { label: "Kalkulator skor klinis", icon: "list-ordered", desc: "GRACE, TIMI, HAS-BLED, CHA₂DS₂-VASc, SOFA/qSOFA, MELD-Na, Glasgow-Blatchford, PESI, NIHSS", color: "#4f46e5" },
+	mcairan: { label: "Analisis cairan tubuh (lab)", icon: "test-tube", desc: "Pleura (kriteria Light), LCS, asites (SAAG & PMN), urinalisis, analisis sperma WHO", color: "#0891b2" },
 	mantikoag: { label: "Antikoagulan perioperatif", icon: "droplet", desc: "Kapan stop & mulai lagi warfarin, DOAC, LMWH, antiplatelet; bridging & agen pembalik", color: "#be123c" },
 	mpaliatif: { label: "Opioid & paliatif", icon: "heart-handshake", desc: "Kalkulator morfin ekuivalen & rotasi opioid, tangga analgesik WHO, gejala akhir hayat", color: "#7c3aed" },
 	mortho: { label: "Ortopedi & fraktur", icon: "bone", desc: "Ottawa ankle/knee, Salter-Harris, Gustilo, bidai & gips, sindrom kompartemen", color: "#a16207" },
@@ -222,12 +220,12 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 };
 export const NAV: [string, Page[]][] = [
 	["", ["med"]],
-	["🚨 Gawat darurat", ["mdarurat", "mtriase", "medemerg", "medtox", "mbisa", "minfus", "mventilator", "mtransfusi", "mlukabakar", "mpocus", "mlaut", "mo2"]],
+	["🚨 Gawat darurat", ["mdarurat", "mtriase", "medemerg", "medtox", "mbisa", "mventilator", "mtransfusi", "mlukabakar", "mpocus", "mlaut", "mo2"]],
 	["📋 Pasien, resep & surat", ["medcppt", "medjaga", "medresep", "mcekresep", "msurat", "mqr", "mrme", "mlabtren", "mkronis", "mjadwalwa", "mvisum", "mkematian", "metik", "mkop", "mspikes"]],
-	["🔎 Cari penyakit, obat & diagnosis", ["medpenyakit", "medobat", "mkeluhan", "mddx", "micd", "medinter", "mantibiotik", "mmerek", "mharga", "mgerus", "mpuasa", "medlab", "mskd"]],
+	["🔎 Cari penyakit, obat & diagnosis", ["medpenyakit", "medobat", "mkeluhan", "mddx", "micd", "medinter", "mantibiotik", "mmerek", "mharga", "mgerus", "mpuasa", "medlab", "mcairan", "mskd"]],
 	["🩺 Panduan per bidang", ["mkardio", "mparu", "mendo", "mnefro", "mhemato", "mhiv", "mtropis", "mneurodx", "mneuro", "mvertigo", "mjiwa", "mpaliatif", "mgeriatri", "mgiziklinis", "mortho", "mluka", "muro", "mgigi", "manestesi", "mkulit", "mdermo", "mdermatom", "mbedahwho"]],
 	["👶 Ibu & anak", ["mobstetri", "mgine", "mpediatri", "mneonat", "mmtbs", "mvaksin", "mkoreksi", "mposyandu"]],
-	["🧮 Kalkulator & alat", ["medcalc", "mskor", "mdosis", "mantikoag", "mcairan", "medekg", "melektroda", "mlayar", "medtools", "malat", "mkartusaku", "mleaflet", "mkios"]],
+	["🧮 Kalkulator & alat", ["mdosis", "medtools", "mantikoag", "medekg", "melektroda", "mlayar", "malat", "mkartusaku", "mleaflet", "mkios"]],
 	["🎓 Belajar & latihan", ["mpato", "mtanda", "mkasus", "medpf", "medanat", "mprosedur", "mprosim", "mauskultasi", "mvpasien", "mradio", "mmikro", "medclass", "mrak", "medquiz", "mtidur"]],
 	["🛡️ Kesmas, karier & pengaturan", ["mskrining", "mepid", "mkerja", "mppi", "mkeluarga", "molahraga", "msekolah", "mkesling", "mendemis", "mlogbook", "mkontak", "mskp", "mlevel", "mkartu", "msetmenu"]],
 ];
@@ -271,9 +269,9 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mtriase: "bencana gempa kapal korban massal start salt", mqr: "rujukan konsul serah terima sms qr", mvisum: "forensik luka polisi visum", mkematian: "meninggal jenazah sertifikat kematian",
 	medcppt: "soap pasien rekam medis catatan perkembangan", mjiwa: "depresi cemas bunuh diri psikiatri jiwa", malat: "mata visus snellen amsler telinga pendengaran pupil",
 	mleaflet: "edukasi penyuluhan cetak pamflet leaflet imunisasi stunting mpasi", mgiziklinis: "gizi imt bmi diet kalori menu makanan obesitas nutrisi pdf",
-	mdosis: "puyer racikan dosis sirup tablet sediaan edukasi inhaler", manestesi: "anestesi bius spinal ett intubasi lidokain asa mallampati",
+	mdosis: "dosis obat puyer racikan pulveres sirup tablet sediaan mg kg bb anak sl saccharum lactis resep kalkulator dosis", manestesi: "anestesi bius spinal ett intubasi lidokain asa mallampati",
 	mneurodx: "neurologi topis etiologi stroke lesi", medekg: "jantung irama qtc sadapan lead koroner ekg", melektroda: "elektroda ekg lead v1 v6 defibrilator pad suntik im injeksi wsd dekompresi pungsi lumbal 3d",
-	mtropis: "malaria tb kusta dbd rabies tifoid tipes tropis", medcalc: "kalkulator skor rumus hitung", medobat: "obat dosis farmakologi", medpenyakit: "penyakit skdi materi diagnosis terapi",
+	mtropis: "malaria tb kusta dbd rabies tifoid tipes tropis", medtools: "kalkulator hitung rumus infus cairan tetesan tpm rumatan dehidrasi syok dbd luka bakar parkland skor gcs egfr imt elektrolit insulin heparin kalium", medcalc: "kalkulator skor rumus hitung", medobat: "obat dosis farmakologi", medpenyakit: "penyakit skdi materi diagnosis terapi",
 	medlab: "laboratorium nilai normal lab darah", medresep: "resep obat tulis", mcekresep: "cek resep alergi interaksi dosis", micd: "icd 10 kode bpjs fornas klaim diagnosis",
 	medanat: "anatomi 3d tulang otot organ saraf", medpf: "pemeriksaan fisik skdi langkah", medinter: "interaksi obat", medtox: "keracunan toksikologi antidotum overdosis",
 	minfus: "infus cairan tetesan maintenance", mventilator: "ventilator icu", mtransfusi: "transfusi darah prc", mantibiotik: "antibiotik infeksi", mkartusaku: "kartu saku ringkas",
@@ -441,6 +439,10 @@ export class MedHubView extends ItemView {
 
 	navigate(pg: Page) {
 		if (!this.plugin.lic.ok) { void this.onOpen(); return; }
+		// halaman lama yang sudah digabung
+		if (pg === "medcalc") { setDosisTab(this, "satu"); pg = "mdosis"; }
+		else if (pg === "mskor") { setKalkTab(this, "skor"); pg = "medtools"; }
+		else if (pg === "minfus") { setKalkTab(this, "drip"); pg = "medtools"; }
 		if (this.page === "mauskultasi" && pg !== "mauskultasi") stopAusk();
 		const am = ANAT_MODE[pg]; if (am) setAnatMode(am); else if (pg === "medanat" && ANAT_MODE[this.page]) setAnatMode("jelajah");
 		if (pg !== this.page) this.history.push(this.page);
@@ -517,8 +519,8 @@ export class MedHubView extends ItemView {
 			case "medresep": return renderMedRx(this, page);
 			case "medlab": return renderLab(this, page);
 			case "medekg": return renderEkg(this, page);
-			case "medcalc": return renderMedCalc(this, page);
-			case "medtools": return renderMedTools(this, page);
+			case "medcalc": setDosisTab(this, "satu"); return renderDosisHub(this, page);
+			case "medtools": return renderKalkulator(this, page);
 			case "medtox": return renderMedTox(this, page);
 			case "medinter": return renderMedInter(this, page);
 			case "medemerg": return renderMedEmerg(this, page);
@@ -539,7 +541,7 @@ export class MedHubView extends ItemView {
 			case "mleaflet": return renderLeaflet(this, page);
 			case "mqr": return renderQr(this, page);
 			case "mlayar": { page.addClass("mp-k"); pageHead(page, { icon: "monitor", title: "Monitor", sub: "Layar LCD meja jaga: EKG berjalan, tanda vital pasien CPPT, hasil lab & tren, foto toraks, daftar pasien — tombol di bezel untuk berpindah", color: "#16a34a" }); lcdMonitor(this, page, { big: true }); return; }
-			case "minfus": return renderInfus(this, page);
+			case "minfus": setKalkTab(this, "drip"); return renderKalkulator(this, page);
 			case "mventilator": return renderVent(this, page);
 			case "mtransfusi": return renderTransfusi(this, page);
 			case "mcekresep": return renderRxCheck(this, page);
@@ -559,7 +561,7 @@ export class MedHubView extends ItemView {
 			case "mgiziklinis": return renderGiziKlinis(this, page);
 			case "mbisa": return renderBisa(this, page);
 			case "mcairan": return renderCairan(this, page);
-			case "mskor": return renderSkor(this, page);
+			case "mskor": setKalkTab(this, "skor"); return renderKalkulator(this, page);
 			case "mantikoag": return renderAntikoag(this, page);
 			case "mpaliatif": return renderPaliatif(this, page);
 			case "mortho": return renderOrtho(this, page);
@@ -614,7 +616,7 @@ export class MedHubView extends ItemView {
 			case "mmerek": return renderMerek(this, page);
 			case "mrme": return renderRme(this, page);
 			case "mkop": return renderKop(this, page);
-			case "mdosis": return renderDosis(this, page);
+			case "mdosis": return renderDosisHub(this, page);
 			case "manestesi": return renderAnestesi(this, page);
 			case "mneurodx": return renderNeuroDx(this, page);
 			case "mlogbook": return renderLogbook(this, page);

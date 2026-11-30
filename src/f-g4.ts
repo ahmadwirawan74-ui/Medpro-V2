@@ -44,7 +44,7 @@ const TREES: Record<string, { t: string; n: Record<string, TNode> }> = {
 		start: { q: "Ada red flag (SNOOP)?", d: "Systemic (demam, BB turun, kanker, HIV) · Neurologic deficit/penurunan kesadaran · Onset mendadak (thunderclap) · Older > 50 th onset baru · Pattern berubah/progresif, dipicu Valsalva/posisi, papiledema, hamil/pascapersalinan", o: [["Ya", "red"], ["Tidak", "primer"]] },
 		red: { q: "Red flag mana yang paling menonjol?", o: [["Mendadak, terberat seumur hidup", "sah"], ["Demam + kaku kuduk", "men"], ["Defisit fokal / penurunan kesadaran / papiledema", "sol"], ["> 50 th, nyeri pelipis, klaudikasio rahang, LED tinggi", "ga"], ["Hamil/pascapersalinan + TD tinggi", "pe"]] },
 		sah: { r: "Curiga perdarahan subaraknoid", tone: "red", tx: ["CT kepala segera; bila negatif > 6 jam → pungsi lumbal", "Rujuk bedah saraf"] },
-		men: { r: "Curiga meningitis/ensefalitis", tone: "red", tx: ["Antibiotik empiris + deksametason segera, jangan tunda karena CT", "Lihat Interpretasi cairan tubuh → LCS"] },
+		men: { r: "Curiga meningitis/ensefalitis", tone: "red", tx: ["Antibiotik empiris + deksametason segera, jangan tunda karena CT", "Lihat Analisis cairan tubuh (lab) → LCS"] },
 		sol: { r: "Curiga lesi desak ruang / stroke", tone: "red", tx: ["CT/MRI kepala segera", "Stroke: aktivasi jalur stroke"] },
 		ga: { r: "Curiga arteritis sel raksasa", tone: "amber", tx: ["LED/CRP, mulai prednison 40–60 mg segera (cegah kebutaan)", "Rujuk"] },
 		pe: { r: "Preeklamsia berat / eklamsia", tone: "red", tx: ["MgSO₄ & antihipertensi (menu Obstetri → Dosis obstetri)"] },

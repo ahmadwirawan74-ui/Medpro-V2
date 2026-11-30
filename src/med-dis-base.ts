@@ -190,7 +190,7 @@ export const DIS_A: Disease[] = [
 		komp: ["Perdarahan usus, perforasi usus (minggu ke-3), ensefalopati, miokarditis, hepatitis tifosa, karier kronik."],
 		rujuk: ["Tifoid dengan komplikasi, tidak membaik setelah 3–5 hari terapi, tidak bisa minum, anak dengan dehidrasi/penurunan kesadaran."],
 		pf: ["Demam, bradikardia relatif.", "Lidah kotor (putih di tengah, tepi & ujung hiperemis), tremor lidah.", "Nyeri tekan abdomen, meteorismus, hepatomegali & splenomegali ringan, rose spot di abdomen.", "Tanda perforasi: defans muskular, pekak hati hilang."],
-		pfMod: ["abdomen", "umum"], drugs: ["seftriakson", "azitromisin", "kloramfenikol", "siprofloksasin", "sefiksim", "paracetamol"],
+		pfMod: ["abdomen", "umum"], drugs: ["seftriakson", "azitromisin", "kloramfenikol", "tiamfenikol", "siprofloksasin", "sefiksim", "paracetamol"],
 		rx: [
 			{ label: "Tifoid tanpa komplikasi (dewasa) — rawat jalan", who: "dewasa", items: [
 				{ d: "azitromisin", r: "Azitromisin tab 500 mg No. VIII", s: "S 1 dd tab II hari ke-1, lalu 1 dd tab I (7 hari, habiskan)" },
@@ -650,7 +650,7 @@ export const DIS_C: Disease[] = [
 		komp: ["Ulkus peptikum, perdarahan SCBA, perforasi, stenosis pilorus, kanker lambung (H. pylori kronik)."],
 		rujuk: ["Tanda alarm, perdarahan, curiga ulkus perforasi, gagal terapi empiris."],
 		pf: ["Nyeri tekan epigastrium tanpa defans; tanda vital stabil.", "Tanda alarm: konjungtiva anemis, massa epigastrium, KGB Virchow, melena pada colok dubur."],
-		pfMod: ["abdomen"], drugs: ["omeprazol", "lansoprazol", "famotidin", "antasida", "sukralfat", "domperidon", "amoksisilin", "klaritromisin"],
+		pfMod: ["abdomen"], drugs: ["omeprazol", "lansoprazol", "esomeprazol", "famotidin", "ranitidin", "antasida", "simetikon", "sukralfat", "domperidon", "amoksisilin", "klaritromisin"],
 		rx: [
 			{ label: "Dispepsia tanpa tanda alarm (dewasa)", who: "dewasa", items: [
 				{ d: "omeprazol", r: "Omeprazol caps 20 mg No. XIV", s: "S 1 dd caps I a.c. (pagi)" },

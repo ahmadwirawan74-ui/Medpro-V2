@@ -35,6 +35,7 @@ export function renderDosis(hub: HubView, el: HTMLElement) {
 }
 
 // ------------------------------------------------------------------ hitung dosis
+export function hitungManual(hub: HubView, el: HTMLElement) { el.addClass("mp-k"); hitung(hub, el, ds(hub)); }
 function hitung(hub: HubView, el: HTMLElement, s: DS) {
 	const sv = () => hub.plugin.requestSave();
 	const c = card(el, { title: "Obat & dosis", icon: "pill", sub: "Semua angka bisa diubah — tidak terkunci pada nilai bawaan" });
@@ -93,7 +94,7 @@ function hitung(hub: HubView, el: HTMLElement, s: DS) {
 	upd();
 	note(el, "Hasil adalah perhitungan dari angka yang Anda masukkan. Periksa kembali dosis lazim, dosis maksimal, fungsi ginjal/hati, dan usia pasien.", "amber");
 }
-function patientCard(el: HTMLElement, name: string, how: string, freq: number, when: string, days: number) {
+export function patientCard(el: HTMLElement, name: string, how: string, freq: number, when: string, days: number) {
 	const p = el.createDiv("mp-pt-card");
 	p.createDiv({ cls: "mp-pt-name", text: name });
 	p.createDiv({ cls: "mp-pt-how", text: how });

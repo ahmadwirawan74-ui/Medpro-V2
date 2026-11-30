@@ -93,6 +93,7 @@ export const CATS: { id: string; name: string; icon: string; color: string }[] =
 import { A, C, LACT_OK, PREG_SAFE, drop, fx, inj, kap, kg, kgd, syr, tab, tx } from "./med-helpers";
 import { DRUGS2 } from "./med-data2";
 import { DRUGS3 } from "./med-data3";
+import { DRUGS4 } from "./med-data4";
 import { BNF_TAGS } from "./med-bnf";
 
 // ================================================================ DATA
@@ -795,6 +796,8 @@ const BASE: Drug[] = [
 			fx(A, "Edema serebri (tumor)", "IV", 10, 1, "dosis awal, lalu 4 mg tiap 6 jam"),
 			fx(A, "Pematangan paru janin (24–34 minggu)", "IM", 6, 2, "tiap 12 jam, total 4 dosis"),
 			fx(A, "PONV", "IV", [4, 8], 1, "dosis tunggal saat induksi"),
+			fx(A, "Antiinflamasi / alergi (oral)", "Oral", [0.75, 9], 1, "per hari, dibagi 2–4 dosis", { note: "Mulai dosis efektif terendah, sesingkat mungkin. 0,75 mg deksametason ≈ 5 mg prednison." }),
+			kgd(C, "Antiinflamasi / alergi (oral)", "Oral", [0.08, 0.3], 3, "dibagi 2–4 dosis", { maxDay: 9, dur: "3–5 hari", note: "Lexicomp: 0,08–0,3 mg/kg/hari dibagi tiap 6–12 jam. Bukan untuk batuk-pilek biasa." }),
 			kg(C, "Croup", "Oral / IM / IV", [0.15, 0.6], 1, "dosis tunggal", { max: 10, note: "0,15–0,3 mg/kg cukup pada croup ringan–sedang. Beberapa pedoman memakai maks 12–16 mg." }),
 			kg(C, "Meningitis bakteri", "IV", 0.15, 4, "tiap 6 jam selama 2–4 hari", { max: 10, note: "Mulai sebelum atau bersama dosis antibiotik pertama." }),
 		],
@@ -826,6 +829,8 @@ const BASE: Drug[] = [
 		regs: [
 			fx(A, "Oral (umum)", "Oral", [4, 48], 1, "per hari, dibagi 1–4 dosis sesuai indikasi"),
 			fx(A, "Asma berat", "IV", [40, 80], 1, "per hari (dosis tunggal atau dibagi)"),
+			kgd(C, "Antiinflamasi / alergi (oral)", "Oral", [0.5, 1.7], 3, "dibagi 2–4 dosis", { maxDay: 48, note: "Lexicomp: 0,5–1,7 mg/kg/hari dibagi tiap 6–12 jam; sesingkat mungkin." }),
+			kgd(C, "Eksaserbasi asma (oral)", "Oral", [1, 2], 2, "dibagi 1–2 dosis", { maxDay: 60, dur: "3–5 hari" }),
 			{ who: C, label: "Status asmatikus (PALS)", route: "IV", kind: "steps", steps: [{ dose: 2, max: 60, txt: "Dosis muat" }, { dose: 0.5, max: 15, txt: "Rumatan tiap 6 jam" }] },
 			kg(C, "Terapi pulse (spesialis)", "IV infus 1 jam", 30, 1, "sekali sehari selama 3 hari", { max: 1000 }),
 		],
@@ -1724,7 +1729,7 @@ const EDU: Record<string, string[]> = {
 	sertralin: ["Efek penuh muncul 4–6 minggu; jangan berhenti mendadak.", "Laporkan bila muncul pikiran menyakiti diri."],
 };
 
-export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3].map((d) => ({ ...d, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
+export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4].map((d) => ({ ...d, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
 
 // ================================================================ INTERAKSI
 export type Sev = "kontra" | "mayor" | "moderat" | "minor";

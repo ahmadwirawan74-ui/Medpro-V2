@@ -1,5 +1,25 @@
 # Riwayat perubahan
 
+## 2.6.0
+
+### Dosis obat & puyer — satu halaman
+- Halaman **Dosis obat per BB** dan **Racik dosis & puyer** digabung menjadi **Dosis obat & puyer** dengan 4 tab: *Satu obat* · *Puyer otomatis* · *Dosis manual* · *TDM antibiotik*. Isi BB & usia sekali, dipakai di semua tab.
+- **Puyer otomatis (baru):** pilih obat lewat tombol cepat atau pencarian — dosis per bungkus diambil sendiri dari database sesuai BB/usia (pilihan dosis rendah/tengah/tinggi), kekuatan tablet terbaik dipilih otomatis, jumlah tablet total & pembulatan (½ atau ¼ tablet), **saran jumlah bungkus** agar tablet terbagi pas, saccharum lactis, resep format dtd & jumlah total, etiket, dan tampilan untuk pasien.
+- Pemeriksaan otomatis di puyer: batas dosis per kali & per hari, usia minimal, obat yang tidak boleh digerus (salut enterik/lepas lambat), duplikasi (mis. dua kortikosteroid/dua antihistamin), dan interaksi berat.
+- Tombol **Masukkan ke puyer** di halaman detail obat.
+- *Satu obat*: sediaan cair dipilih otomatis untuk anak dan tablet untuk dewasa.
+
+### Obat baru & perbaikan dosis
+- **14 obat baru:** ranitidin (oral & injeksi, termasuk penyesuaian ginjal dan catatan cemaran NDMA), triamsinolon (tablet, injeksi IM/intralesi/intraartikular), triamsinolon topikal (krim & orabase), deksklorfeniramin, levosetirizin, ketotifen, bromheksin, esomeprazol, simetikon, sefaleksin, tiamfenikol, piroksikam, akarbose, fenofibrat — lengkap dengan nama dagang.
+- Dosis anak oral yang lazim untuk puyer ditambahkan: deksametason (0,08–0,3 mg/kg/hari), metilprednisolon (antiinflamasi & eksaserbasi asma), dimenhidrinat per usia; deksametason dewasa oral.
+- Tautan baru di materi penyakit: tiamfenikol (demam tifoid), ranitidin/esomeprazol/simetikon (dispepsia), triamsinolon orabase (stomatitis).
+
+### Kalkulator klinis — satu halaman
+- **Kalkulator klinis** kini menggabungkan *Cairan & infus* · *Alat hitung* · *Skor klinis* · *Obat drip & koreksi* (dulu halaman terpisah: Kalkulator skor klinis & Protokol infus), dengan kotak pencarian kalkulator.
+- **Kalkulator cairan & infus (baru)** untuk anak dan dewasa berdasarkan BB dan kebutuhan: rumatan (Holliday-Segar; dewasa 25–30 mL/kg), dehidrasi diare (WHO rencana A/B/C, termasuk gizi buruk), syok/resusitasi (sepsis, perdarahan, hipovolemik), **DBD** (WHO: tanda bahaya, syok terkompensasi, syok hipotensif, M+5%, BB ideal), **luka bakar** (ATLS/Parkland, sisa waktu 8 jam pertama). Hasil per tahap: volume, lama, mL/jam, dan **tetes/menit** sesuai set infus (makro 20, 15, mikro 60), plus tombol *Salin instruksi*.
+- "Interpretasi cairan tubuh" diganti nama menjadi **Analisis cairan tubuh (lab)** dan dipindah ke kategori diagnosis supaya tidak tertukar dengan cairan infus.
+- Pintasan, favorit, dan profil lama yang menunjuk halaman yang digabung otomatis diarahkan ke halaman baru.
+
 ## 2.5.0
 
 ### Menu ringkas — tidak pusing mencari
