@@ -11,7 +11,7 @@ const MARK = new THREE.Color(1.0, 0.82, 0.18);
 
 interface SysMesh {
 	id: string; mesh: THREE.Mesh; pick: THREE.Mesh; geo: THREE.BufferGeometry; col: THREE.BufferAttribute;
-	base: Float32Array; idxAll: Uint32Array; objs: AObj[]; hidden: Set<number>; opacity: number; mat: THREE.MeshStandardMaterial;
+	base: Float32Array; idxAll: Uint32Array; objs: AObj[]; hidden: Set<number>; opacity: number; mat: THREE.MeshStandardMaterial; ov: Uint16Array; pos: Float32Array;
 }
 
 export interface ViewerOpts { onPick?: (o: AObj | null, ev: { x: number; y: number }) => void; onHover?: (o: AObj | null) => void; mobile?: boolean }
@@ -56,7 +56,19 @@ export class Atlas3D {
 	/** Lapisan warna tambahan (mode klinis: luka bakar, dermatom, lesi). Dipanggil setelah warna dasar & sorot. */
 	overlay: ((sysId: string, arr: Float32Array, objs: AObj[]) => void) | null = null;
 	/** Penanda titik (mis. titik auskultasi) yang digambar di lapisan label. */
-	pins: { c: [number, number, number]; text: string; color?: string; big?: boolean }[] = [];
+	pins: { c: [number, number, number]; text: string; color?: string; big?: boolean; id?: string; note?: boolean }[] = [];
+	/** 3.0: garis ukur/lintasan di lapisan label. */
+	lines: { a: [number, number, number]; b: [number, number, number]; color?: string; text?: string; dash?: boolean }[] = [];
+	/** 3.0: ketuk pin. */
+	onPin: ((id: string) => void) | null = null;
+	/** 3.0: sorot tembus (selalu terlihat walau tertutup struktur lain). */
+	private glow: THREE.Mesh | null = null;
+	private props = new THREE.Group();
+	private rigs: { obj: THREE.Mesh; hid: AObj[] }[] = [];
+	style: "normal" | "xray" = "normal";
+	/** 3.0: kait animasi per bingkai (fisiologi, ROM, aliran). */
+	onFrame: ((t: number) => void) | null = null;
+	private xmats = new Map<string, THREE.Material>();
 	private ray = new THREE.Raycaster();
 	clip = { axis: "none" as "none" | "x" | "y" | "z", t: 0.5, flip: false };
 	private plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
@@ -90,6 +102,7 @@ export class Atlas3D {
 		const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.6, 1, 1.4); this.camera.add(key);
 		const rim = new THREE.DirectionalLight(0xffffff, 0.45); rim.position.set(-1, 0.3, -1); this.camera.add(rim);
 		this.scene.add(this.camera);
+		this.scene.add(this.props);
 		this.controls = new OrbitControls(this.camera, this.canvas);
 		this.controls.enableDamping = true; this.controls.dampingFactor = 0.12;
 		this.controls.minDistance = 0.08; this.controls.maxDistance = 8;
@@ -129,6 +142,7 @@ export class Atlas3D {
 			this.dirty = true;
 		}
 		if (this.controls.update()) this.dirty = true;
+		if (this.onFrame) { try { this.onFrame(performance.now()); } catch (e) { console.warn(e); this.onFrame = null; } this.dirty = true; }
 		if (this.dirty) { this.dirty = false; this.draw(); }
 	};
 	requestRender() { this.dirty = true; }
@@ -164,13 +178,18 @@ export class Atlas3D {
 		geo.computeVertexNormals();
 		geo.computeBoundingSphere();
 		const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [] });
+		// 3.0: sisi dalam yang terlihat lewat bidang potong diwarnai rata → tampak seperti penampang padat (cap)
+		mat.onBeforeCompile = (sh) => {
+			sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n\tif (!gl_FrontFacing) { gl_FragColor.rgb = vColor.rgb * 0.78 + vec3(0.10, 0.02, 0.03); }");
+		};
 		const mesh = new THREE.Mesh(geo, mat);
 		const pick = new THREE.Mesh(geo, this.pickMat);
 		mesh.renderOrder = id === "9" ? 10 : 0;
-		const sm: SysMesh = { id, mesh, pick, geo, col, base, idxAll: g.idx, objs: s.objs, hidden: new Set(s.objs.map((o, k) => (o.defHidden ? k : -1)).filter((k) => k >= 0)), opacity: 1, mat };
+		const sm: SysMesh = { id, mesh, pick, geo, col, base, idxAll: g.idx, ov: g.objOfVert, pos: g.pos, objs: s.objs, hidden: new Set(s.objs.map((o, k) => (o.defHidden ? k : -1)).filter((k) => k >= 0)), opacity: 1, mat };
 		this.sys.set(id, sm);
 		if (sm.hidden.size) this.rebuildIndex(sm);
 		this.applyClipTo(sm);
+		if (this.style === "xray") window.setTimeout(() => this.setStyle("xray"), 0);
 		return sm;
 	}
 	setVisible(id: string, on: boolean) {
@@ -323,6 +342,7 @@ export class Atlas3D {
 		for (const sm of this.sys.values()) this.applyClipTo(sm);
 		this.pickMat.clippingPlanes = axis === "none" ? [] : [this.plane];
 		this.pickMat.needsUpdate = true;
+		for (const m of this.xmats.values()) { m.clippingPlanes = axis === "none" ? [] : [this.plane]; m.needsUpdate = true; }
 		this.dirty = true;
 	}
 	private applyClipTo(sm: SysMesh) {
@@ -377,7 +397,23 @@ export class Atlas3D {
 			const d = L.createDiv({ cls: "mp-a3-pin" + (pin.big ? " is-big" : "") });
 			d.style.left = (pv.x * 0.5 + 0.5) * rect0.width + "px"; d.style.top = (-pv.y * 0.5 + 0.5) * rect0.height + "px";
 			if (pin.color) d.style.setProperty("--pc", pin.color);
+			if (pin.note) d.addClass("is-note");
 			d.createSpan({ cls: "mp-a3-pin-dot" }); if (pin.text) d.createSpan({ cls: "mp-a3-pin-t", text: pin.text });
+			if (pin.id && this.onPin) { const id = pin.id; d.addClass("is-click"); d.onclick = (e) => { e.stopPropagation(); this.onPin?.(id); }; }
+		}
+		if (this.lines.length) {
+			const NS = "http://www.w3.org/2000/svg";
+			const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "mp-a3-lines"); svg.setAttribute("width", String(rect0.width)); svg.setAttribute("height", String(rect0.height));
+			for (const l of this.lines) {
+				const a = new THREE.Vector3(...l.a).project(this.camera), b = new THREE.Vector3(...l.b).project(this.camera);
+				const ln = document.createElementNS(NS, "line");
+				ln.setAttribute("x1", String((a.x * 0.5 + 0.5) * rect0.width)); ln.setAttribute("y1", String((-a.y * 0.5 + 0.5) * rect0.height));
+				ln.setAttribute("x2", String((b.x * 0.5 + 0.5) * rect0.width)); ln.setAttribute("y2", String((-b.y * 0.5 + 0.5) * rect0.height));
+				ln.setAttribute("stroke", l.color ?? "#fbbf24"); ln.setAttribute("stroke-width", "2.5"); if (l.dash) ln.setAttribute("stroke-dasharray", "6 5");
+				svg.appendChild(ln);
+				if (l.text) { const t = document.createElementNS(NS, "text"); t.setAttribute("x", String(((a.x + b.x) / 2 * 0.5 + 0.5) * rect0.width + 8)); t.setAttribute("y", String((-(a.y + b.y) / 2 * 0.5 + 0.5) * rect0.height)); t.setAttribute("class", "mp-a3-lt"); t.textContent = l.text; svg.appendChild(t); }
+			}
+			L.appendChild(svg);
 		}
 		if (!this.labelOn || this.quiz) return;
 		const items: { o: AObj; sel: boolean }[] = [];
@@ -407,6 +443,132 @@ export class Atlas3D {
 			d.createSpan({ cls: "mp-a3-dot" });
 			d.createSpan({ cls: "mp-a3-ltext", text: this.labelText(o) });
 		}
+	}
+
+	// ================================================================ 3.0
+	/** Bangun mesh dari segitiga sekumpulan objek (posisi asli). */
+	private meshOf(objs: AObj[], mat: THREE.Material): THREE.Mesh | null {
+		const parts: { sm: SysMesh; o: AObj }[] = [];
+		for (const o of objs) { const sm = this.ensureSys(o.sys); if (sm) parts.push({ sm, o }); }
+		if (!parts.length) return null;
+		let nv = 0, ni = 0; for (const { o } of parts) { nv += o.vn; ni += o.tn * 3; }
+		const pos = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+		let vp = 0, ip = 0;
+		for (const { sm, o } of parts) {
+			pos.set(sm.pos.subarray(o.v0 * 3, (o.v0 + o.vn) * 3), vp * 3);
+			const src = sm.idxAll.subarray(o.t0 * 3, (o.t0 + o.tn) * 3);
+			for (let k = 0; k < src.length; k++) idx[ip + k] = src[k] - o.v0 + vp;
+			vp += o.vn; ip += src.length;
+		}
+		const g = new THREE.BufferGeometry();
+		g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
+		return new THREE.Mesh(g, mat);
+	}
+	/** Sorot tembus: objek tetap terlihat (bercahaya) walau tertutup struktur lain. */
+	setGlow(objs: AObj[], color = 0x22d3ee) {
+		if (this.glow) { this.scene.remove(this.glow); this.glow.geometry.dispose(); (this.glow.material as THREE.Material).dispose(); this.glow = null; }
+		if (objs.length) {
+			const m = this.meshOf(objs, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+			if (m) { m.renderOrder = 999; this.glow = m; this.scene.add(m); }
+		}
+		this.dirty = true;
+	}
+	/** Pisahkan objek menjadi mesh tersendiri yang bisa digerakkan (ROM, napas, denyut, pembesaran organ). */
+	rig(objs: AObj[], color?: number): THREE.Mesh | null {
+		const mat = new THREE.MeshStandardMaterial({ color: color ?? 0xd9c7b8, roughness: 0.6, side: THREE.DoubleSide });
+		const m = this.meshOf(objs, mat); if (!m) return null;
+		// warna asli rata-rata dari palet
+		if (color === undefined) { const sm = this.sys.get(objs[0].sys); if (sm) { const v = objs[0].v0; mat.color.setRGB(sm.base[v * 3], sm.base[v * 3 + 1], sm.base[v * 3 + 2]); } }
+		this.hide(objs); this.props.add(m); this.rigs.push({ obj: m, hid: objs }); this.dirty = true;
+		return m;
+	}
+	unrigAll() { for (const r of this.rigs) { this.props.remove(r.obj); r.obj.geometry.dispose(); (r.obj.material as THREE.Material).dispose(); this.show(r.hid); } this.rigs = []; this.dirty = true; }
+	/** Objek tambahan (prosedural: janin, batu, kantong hernia, panah). */
+	addProp(o: THREE.Object3D) { this.props.add(o); this.dirty = true; return o; }
+	clearProps() { this.unrigAll(); for (const c of [...this.props.children]) { this.props.remove(c); (c as THREE.Mesh).geometry?.dispose?.(); } this.dirty = true; }
+	/** Putar mesh terhadap titik poros (dunia) pada sumbu tertentu. */
+	static pivotRotate(m: THREE.Object3D, pivot: THREE.Vector3, axis: THREE.Vector3, angle: number) {
+		m.position.set(0, 0, 0); m.quaternion.identity(); m.updateMatrix();
+		const q = new THREE.Quaternion().setFromAxisAngle(axis.clone().normalize(), angle);
+		const p = pivot.clone(); const off = p.clone().sub(p.clone().applyQuaternion(q));
+		m.quaternion.copy(q); m.position.copy(off);
+	}
+	/** Skala mesh terhadap titik pusat (dunia). */
+	static pivotScale(m: THREE.Object3D, c: THREE.Vector3, s: number | THREE.Vector3) {
+		const v = typeof s === "number" ? new THREE.Vector3(s, s, s) : s;
+		m.quaternion.identity(); m.scale.copy(v); m.position.copy(c.clone().sub(c.clone().multiply(v)));
+	}
+	/** Semua titik tembus sepanjang sinar dari layar (urut dari depan), lintas sistem yang tampak. */
+	raycastAll(x: number, y: number): { o: AObj; p: [number, number, number]; d: number }[] {
+		const rect = this.canvas.getBoundingClientRect();
+		this.ray.setFromCamera(new THREE.Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1), this.camera);
+		const out: { o: AObj; p: [number, number, number]; d: number }[] = [];
+		for (const [id, sm] of this.sys) {
+			if (!this.visible.has(id)) continue;
+			for (const h of this.ray.intersectObject(sm.mesh, false)) {
+				if (!h.face) continue;
+				const o = sm.objs[sm.ov[h.face.a]]; if (!o) continue;
+				if (this.clip.axis !== "none" && this.plane.distanceToPoint(h.point) < 0) continue;
+				out.push({ o, p: [h.point.x, h.point.y, h.point.z], d: h.distance });
+			}
+		}
+		return out.sort((a, b) => a.d - b.d);
+	}
+	/** Titik permukaan pertama di bawah kursor (melewati lapisan transparan). */
+	surfaceAt(x: number, y: number, skipTransparent = true): { o: AObj; p: [number, number, number] } | null {
+		for (const h of this.raycastAll(x, y)) { const sm = this.sys.get(h.o.sys); if (skipTransparent && sm && sm.opacity < 0.55) continue; return h; }
+		return null;
+	}
+	/** Arah pandang kamera (untuk lintasan trauma). */
+	viewDir(): THREE.Vector3 { return this.controls.target.clone().sub(this.camera.position).normalize(); }
+	getCam() { return { p: this.camera.position.toArray() as number[], t: this.controls.target.toArray() as number[] }; }
+	setCam(c: { p: number[]; t: number[] }, animate = true) { this.flyTo(new THREE.Vector3().fromArray(c.t), new THREE.Vector3().fromArray(c.p), animate); }
+	/** Gaya rontgen (pseudo-radiograf dari model 3D): tulang terang, jaringan lunak samar. */
+	setStyle(st: "normal" | "xray") {
+		this.style = st;
+		const I: Record<string, number> = { "1": 0.42, "3": 0.10, "4": 0.035, "5": 0.07, "6": 0.04, "7": 0.05, "8": 0.06, "9": 0.06 };
+		for (const [id, sm] of this.sys) {
+			if (st === "xray") {
+				let m = this.xmats.get(id) as THREE.ShaderMaterial | undefined;
+				if (!m) {
+					m = new THREE.ShaderMaterial({
+						uniforms: { uI: { value: I[id] ?? 0.05 }, uB: { value: id === "1" ? 0.16 : 0.05 } },
+						vertexShader: "#include <clipping_planes_pars_vertex>\nvarying vec3 vN; varying vec3 vV;\nvoid main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;\n#include <clipping_planes_vertex>\n}",
+						fragmentShader: "#include <clipping_planes_pars_fragment>\nuniform float uI; uniform float uB; varying vec3 vN; varying vec3 vV;\nvoid main(){\n#include <clipping_planes_fragment>\nfloat r = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = uI * (uB + (1.0 - uB) * pow(r, 2.2)); gl_FragColor = vec4(vec3(a * 0.92, a * 0.97, a), 1.0); }",
+						blending: THREE.AdditiveBlending, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, clipping: true,
+					});
+					this.xmats.set(id, m);
+				}
+				m.clippingPlanes = this.clip.axis === "none" ? [] : [this.plane];
+				sm.mesh.material = m;
+			} else sm.mesh.material = sm.mat;
+		}
+		this.dirty = true;
+	}
+	/** Gambar PNG dari tampilan sekarang (dengan label/pin/garis bila diminta). */
+	snapshot(withLabels = true, bg = "#0b1220"): string {
+		if (!this.renderer) return "";
+		this.renderer.render(this.scene, this.camera);
+		const src = this.canvas; const W = src.width, H = src.height;
+		const c = document.createElement("canvas"); c.width = W; c.height = H;
+		const g = c.getContext("2d")!; g.fillStyle = bg; g.fillRect(0, 0, W, H); g.drawImage(src, 0, 0);
+		if (withLabels && this.labels) {
+			const r0 = this.canvas.getBoundingClientRect(); const k = W / Math.max(1, r0.width);
+			g.font = `${Math.round(13 * k)}px sans-serif`; g.textBaseline = "middle";
+			const pt = (v: [number, number, number]) => { const q = new THREE.Vector3(...v).project(this.camera); return [(q.x * 0.5 + 0.5) * W, (-q.y * 0.5 + 0.5) * H, q.z] as const; };
+			for (const l of this.lines) { const a = pt(l.a), b = pt(l.b); g.strokeStyle = l.color ?? "#fbbf24"; g.lineWidth = 2.5 * k; g.setLineDash(l.dash ? [6 * k, 5 * k] : []); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); if (l.text) { g.fillStyle = "#fff"; g.fillText(l.text, (a[0] + b[0]) / 2 + 6 * k, (a[1] + b[1]) / 2); } }
+			g.setLineDash([]);
+			this.labels.querySelectorAll<HTMLElement>(".mp-a3-label, .mp-a3-pin").forEach((el) => {
+				const x = parseFloat(el.style.left) * k, y = parseFloat(el.style.top) * k; const t = el.textContent ?? "";
+				if (!isFinite(x) || !t) return;
+				const tw = g.measureText(t).width; const lx = x + 34 * k, ly = y - 22 * k;
+				g.strokeStyle = "#fbbf24"; g.lineWidth = 1.6 * k; g.beginPath(); g.moveTo(x, y); g.lineTo(lx, ly); g.stroke();
+				g.fillStyle = "#fbbf24"; g.beginPath(); g.arc(x, y, 3.5 * k, 0, Math.PI * 2); g.fill();
+				g.fillStyle = "rgba(15,23,42,.88)"; g.fillRect(lx - 4 * k, ly - 11 * k, tw + 10 * k, 22 * k);
+				g.fillStyle = "#f8fafc"; g.fillText(t, lx + 1 * k, ly);
+			});
+		}
+		return c.toDataURL("image/png");
 	}
 
 	dispose() {

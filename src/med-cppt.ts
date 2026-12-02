@@ -4,7 +4,9 @@
  * tanda vital terstruktur, pemilih diagnosis + ICD-10 dari database penyakit, sisip resep (dosis menyesuaikan
  * BB/usia), salin dari catatan sebelumnya, grafik tren tanda vital, ekspor PDF (format formulir CPPT) & Markdown.
  */
-import { Notice, TFile, normalizePath } from "obsidian";
+import { Notice, TFile, normalizePath, setIcon } from "obsidian";
+import { caseStats, followUpCard, isoD, losDays, openLabOcr, patientTodos, wardBoard } from "./cppt-plus";
+import { labTrenFor } from "./f-labtren";
 import type { HubView } from "./hub-view";
 import { newPfState, pfPanel } from "./f-pfcppt";
 import { openQrFor } from "./f-qr";
@@ -25,7 +27,7 @@ import { labSummary } from "./f-labtren";
 export interface CpptVit { td?: string; n?: string; rr?: string; t?: string; spo2?: string; gcs?: string; nyeri?: string; bb?: string; gds?: string }
 export interface CpptDx { name: string; icd: string; id?: string }
 export interface CpptNote { id: string; pid: string; t: number; s: string; o: string; a: string; p: string; instr: string; vit: CpptVit; dx: CpptDx[]; by: string; edited?: number }
-export interface CpptPatient { id: string; name: string; rm: string; sex: "L" | "P" | ""; dob: string; age: string; addr: string; allergy: string; room: string; dpjp: string; created: number; done?: boolean }
+export interface CpptPatient { id: string; name: string; rm: string; sex: "L" | "P" | ""; dob: string; age: string; addr: string; allergy: string; room: string; dpjp: string; created: number; done?: boolean; bed?: string; admit?: string; ctrl?: string; doneAt?: number }
 export interface CpptHeader { faskes: string; unit: string; addr: string }
 export interface CpptState { patients: CpptPatient[]; notes: CpptNote[]; header: CpptHeader }
 type Pending = { s?: string; o?: string; a?: string; p?: string; dx?: CpptDx[] };
@@ -71,7 +73,7 @@ const notesOf = (c: CpptState, pid: string) => c.notes.filter((n) => n.pid === p
 const docName = (hub: HubView) => { const d = med(hub.plugin).doc!; return d.name ? (d.name.toLowerCase().startsWith("dr") ? d.name : `dr. ${d.name}`) : "Dokter"; };
 
 // ---------------------------------------------------------------- state halaman
-const C = { view: "list" as "list" | "patient" | "edit" | "pform", pid: "", nid: "", q: "", filt: "aktif", pending: null as Pending | null, draft: null as CpptNote | null, pfOpen: false, pf: newPfState(), arch: false, archOpen: "" };
+const C = { view: "list" as "list" | "patient" | "edit" | "pform", pid: "", nid: "", q: "", filt: "aktif", pending: null as Pending | null, draft: null as CpptNote | null, pfOpen: false, pf: newPfState(), arch: false, archOpen: "", mode: "daftar" as "daftar" | "ruang" | "arsip" | "stat" };
 
 /** Dipanggil dari penyakit/PF/resep: buka CPPT dengan isian awal. */
 export function cpptPrefill(hub: HubView, pre: Pending) {
@@ -129,13 +131,18 @@ function listView(hub: HubView, el: HTMLElement, c: CpptState) {
 	const inp = box.createEl("input", { type: "text", cls: "mp-md-search-in", attr: { placeholder: "Cari nama, No. RM, ruang, atau diagnosis…" } });
 	inp.value = C.q;
 	chipRow(el, [{ id: "aktif", label: "Aktif", icon: "🟢", n: act }, { id: "selesai", label: "Selesai/pulang", icon: "✅", n: c.patients.length - act }, { id: "semua", label: "Semua", icon: "👥", n: c.patients.length }], C.filt, (v) => { C.filt = v; draw(); }, "mp-cp-filt");
-	const vt = el.createDiv("mp-k-row mp-cp-viewt");
-	const vb = vt.createEl("button", { cls: "mp-k-chip" + (!C.arch ? " is-on" : ""), text: "☰ Daftar" }); vb.onclick = () => { C.arch = false; hub.renderPage(); };
-	const va = vt.createEl("button", { cls: "mp-k-chip" + (C.arch ? " is-on" : ""), text: "🗂️ Arsip map" }); va.onclick = () => { C.arch = true; hub.renderPage(); };
+	if (C.arch && C.mode === "daftar") { C.mode = "arsip"; C.arch = false; }
+	const vt = el.createDiv("mp-cpx-views");
+	for (const [id, ic, l] of [["daftar", "list", "Daftar"], ["ruang", "bed-double", "Visite per ruangan"], ["arsip", "folder-archive", "Arsip map"], ["stat", "bar-chart-3", "Statistik kasus"]] as [typeof C.mode, string, string][]) {
+		const b = vt.createEl("button", { cls: "mp-cpx-view" + (C.mode === id ? " is-on" : ""), attr: { "data-mode": id } }); setIcon(b.createSpan(), ic); b.createSpan({ text: l });
+		b.onclick = () => { C.mode = id; hub.renderPage(); };
+	}
 	const list = el.createDiv("mp-cp-list");
 	const draw = () => {
 		list.empty();
-		if (C.arch) { drawArchive(hub, list, c); return; }
+		if (C.mode === "arsip") { drawArchive(hub, list, c); return; }
+		if (C.mode === "ruang") { wardBoard(hub, list, c, (pid) => { C.pid = pid; C.view = "patient"; hub.renderPage(); }); return; }
+		if (C.mode === "stat") { caseStats(hub, list, c); return; }
 		const q = nrm(C.q);
 		let xs = c.patients.filter((x) => C.filt === "semua" || (C.filt === "aktif" ? !x.done : x.done));
 		const last = (x: CpptPatient) => notesOf(c, x.id)[0];
@@ -215,19 +222,24 @@ function patientForm(hub: HubView, el: HTMLElement, c: CpptState, pt?: CpptPatie
 	field("Tanggal lahir", "dob", "", "date");
 	const ageHint = f.createDiv({ cls: "mp-small mp-muted mp-cp-agehint", text: x.dob ? `Umur: ${ageOf(x)}` : "" });
 	field("Umur (bila tgl lahir tak diketahui)", "age", "mis. 45 tahun");
-	field("Ruang/bed", "room", "Melati 3 / IGD bed 2");
+	field("Ruang / bangsal", "room", "Melati / IGD / ICU");
+	field("No. bed", "bed", "3");
+	if (!pt && !x.admit) x.admit = isoD();
+	field("Tanggal masuk", "admit", "", "date");
 	field("DPJP", "dpjp", "dr. …");
 	field("Alamat", "addr", "opsional", "text", true);
 	field("Alergi", "allergy", "Obat/makanan; kosongkan bila tidak ada", "text", true);
 	const act = el.createDiv("mp-dz-links");
-	btn(act, { text: pt ? "Simpan perubahan" : "Simpan & tulis catatan pertama", icon: "save", cls: "mp-btn-primary mp-cp-savept", onClick: () => {
+	const savePt = () => {
 		if (!x.name.trim()) { new Notice("Nama pasien wajib diisi"); nm.focus(); return; }
 		if (pt) Object.assign(pt, x); else c.patients.push(x);
 		p.requestSave();
 		C.pid = x.id;
 		C.view = pt ? "patient" : "edit"; C.nid = ""; C.draft = null;
-		hub.renderPage();
-	} });
+		hub.renderPage(); new Notice(pt ? "💾 Data pasien disimpan" : "👤 Pasien ditambahkan — tulis catatan SOAP pertama");
+	};
+	btn(act, { text: pt ? "Simpan perubahan" : "Simpan & tulis catatan pertama", icon: "save", cls: "mp-btn-primary mp-cp-savept", onClick: savePt });
+	hub.pageSave = savePt;
 	if (pt) btn(act, { text: "Hapus pasien & semua catatan", icon: "trash", cls: "mp-btn-danger mp-btn-sm", onClick: () => {
 		if (!confirmTwice(act, `hapus-${pt.id}`)) return;
 		c.patients = c.patients.filter((y) => y.id !== pt.id); c.notes = c.notes.filter((n) => n.pid !== pt.id);
@@ -258,10 +270,13 @@ function patientView(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatien
 	ibtn(top, "list-checks", "Tugas jaga", () => jagaForPatient(hub, pt.id), "mp-cp-tojaga");
 	ibtn(top, "qr-code", "QR / SMS", () => openQrFor(hub, pt.id), "mp-cp-qr");
 	ibtn(top, "pencil", "Edit pasien", () => { C.view = "pform"; hub.renderPage(); });
-	ibtn(top, pt.done ? "rotate-ccw" : "check-circle", pt.done ? "Aktifkan lagi" : "Selesai/pulang", () => { pt.done = !pt.done; p.requestSave(); hub.renderPage(); });
+	ibtn(top, "flask-conical", "Grafik lab", () => labTrenFor(hub, pt.id));
+	ibtn(top, pt.done ? "rotate-ccw" : "check-circle", pt.done ? "Aktifkan lagi" : "Selesai/pulang", () => { pt.done = !pt.done; pt.doneAt = pt.done ? Date.now() : undefined; p.requestSave(); if (pt.done) new Notice("✅ Pasien ditandai pulang/selesai — atur jadwal kontrol di bawah agar muncul di kalender"); hub.renderPage(); });
 
-	const { chips } = heroCard(el, { color: pt.sex === "P" ? "#db2777" : "#0ea5e9", emoji: pt.sex === "P" ? "👩" : pt.sex === "L" ? "👨" : "🧑", kicker: [pt.rm ? `No. RM ${pt.rm}` : "", pt.room].filter(Boolean).join(" · ") || "Pasien", title: pt.name, titleCls: "mp-cp-title", sub: [pt.sex === "L" ? "Laki-laki" : pt.sex === "P" ? "Perempuan" : "", ageOf(pt), pt.dob ? `lahir ${fmtD(new Date(pt.dob).getTime())}` : "", pt.dpjp ? `DPJP ${pt.dpjp}` : ""].filter(Boolean).join(" · ") });
+	const { chips } = heroCard(el, { color: pt.sex === "P" ? "#db2777" : "#0ea5e9", emoji: pt.sex === "P" ? "👩" : pt.sex === "L" ? "👨" : "🧑", kicker: [pt.rm ? `No. RM ${pt.rm}` : "", pt.room, pt.bed ? `Bed ${pt.bed}` : ""].filter(Boolean).join(" · ") || "Pasien", title: pt.name, titleCls: "mp-cp-title", sub: [pt.sex === "L" ? "Laki-laki" : pt.sex === "P" ? "Perempuan" : "", ageOf(pt), pt.dob ? `lahir ${fmtD(new Date(pt.dob).getTime())}` : "", pt.dpjp ? `DPJP ${pt.dpjp}` : ""].filter(Boolean).join(" · ") });
 	chips.createSpan({ cls: "mp-mx-pill", text: `📝 ${ns.length} catatan` });
+	chips.createSpan({ cls: "mp-mx-pill", text: `🛏️ Hari rawat ke-${losDays(pt)}` });
+	if (pt.ctrl) chips.createSpan({ cls: "mp-mx-pill", text: `📅 Kontrol ${new Date(pt.ctrl).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}` });
 	if (pt.done) chips.createSpan({ cls: "mp-mx-pill", text: "✅ Selesai" });
 	if (pt.allergy) el.createDiv({ cls: "mp-cp-allergy", text: `⚠ Alergi: ${pt.allergy}` });
 
@@ -269,6 +284,11 @@ function patientView(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatien
 	btn(add, { text: "Catatan SOAP baru", icon: "plus", cls: "mp-btn-primary mp-cp-addnote", onClick: () => { C.view = "edit"; C.nid = ""; C.draft = null; hub.renderPage(); } });
 	if (ns.length) btn(add, { text: "Lanjutkan dari catatan terakhir", icon: "copy-plus", cls: "mp-cp-carry", onClick: () => { C.view = "edit"; C.nid = ""; C.draft = carry(ns[0]); hub.renderPage(); } });
 
+	const ocr = add.createEl("button", { cls: "mp-btn mp-cpx-ocrbtn" }); setIcon(ocr.createSpan(), "camera"); ocr.createSpan({ text: "Foto hasil lab" });
+	ocr.onclick = () => openLabOcr(hub, pt.id, () => hub.renderPage());
+	const two = el.createDiv("mp-cpx-two");
+	patientTodos(hub, two, pt, () => hub.renderPage());
+	followUpCard(hub, two, pt, () => hub.renderPage());
 	if (ns.length >= 2) trends(el, ns);
 	photoSection(hub, el, pt);
 	const tl = el.createDiv("mp-cp-timeline");
@@ -415,6 +435,7 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 		new Notice("💾 Catatan CPPT disimpan");
 	};
 	btn(top, { icon: "save", text: "Simpan", cls: "mp-btn-primary mp-btn-sm mp-cp-save", onClick: save });
+	hub.pageSave = save;
 	if (pt.allergy) el.createDiv({ cls: "mp-cp-allergy", text: `⚠ Alergi: ${pt.allergy}` });
 
 	// waktu & PPA

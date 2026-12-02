@@ -80,18 +80,39 @@ export async function processImage(src: string, max = 600, removeBg = false): Pr
 }
 
 // ------------------------------------------------------------------ UI
-const ui = { padOpen: false };
+const ui = { padOpen: false, edit: null as boolean | null, draft: null as Letterhead | null, dirty: false, resetArm: 0 };
 export function renderKop(hub: HubView, el: HTMLElement) {
-	el.addClass("mp-k");
-	const p = hub.plugin; const L = lh(p); const d = med(p).doc;
+	el.addClass("mp-k", "mp-kop-page");
+	const p = hub.plugin; const L0 = lh(p); const d = med(p).doc;
 	const commit = () => { p.requestSave(); syncLetterhead(p); };
 	pageHead(el, { icon: "stamp", title: "Kop surat & tanda tangan", sub: "Logo, identitas klinik/RS, tanda tangan & stempel, serta format nomor surat — dipakai otomatis di semua PDF MedPro", color: "#4338ca" });
-	const on = card(el, { title: "Status", icon: "toggle-right" });
-	toggle(on, "Gunakan kop surat & tanda tangan ini di semua PDF", L.on, (v) => { L.on = v; commit(); hub.renderPage(); }, "Mati = kop sederhana seperti sebelumnya");
-	if (!d?.name) note(on, "Nama & SIP dokter diambil dari Pengaturan MedPro → Identitas dokter.", "amber");
+	if (ui.edit === null) ui.edit = !L0.name;
+	// ---------- mode lihat
+	if (!ui.edit) {
+		const v = card(el, { title: "Kop surat Anda", icon: "file-badge", right: (h) => { btn(h, "Edit kop surat", "pencil", () => { ui.edit = true; ui.draft = null; hub.renderPage(); }, "primary"); } });
+		toggle(v, "Gunakan kop surat & tanda tangan ini di semua PDF", L0.on, (x) => { L0.on = x; commit(); new Notice(x ? "✅ Kop surat aktif di semua PDF" : "Kop surat dinonaktifkan"); hub.renderPage(); }, "Mati = kop sederhana seperti sebelumnya");
+		preview(v, L0, d?.name ?? "", d?.sip ?? "");
+		const ok = (b: boolean) => (b ? "✓" : "—");
+		const sm = v.createDiv("mp-kop-sum");
+		for (const [k, val] of [["Faskes", L0.name || "—"], ["Alamat", L0.addr || "—"], ["Kontak", [L0.phone, L0.email].filter(Boolean).join(" · ") || "—"], ["Logo", `kiri ${ok(!!L0.logoL)} · kanan ${ok(!!L0.logoR)}`], ["Tanda tangan", `${ok(!!L0.ttd)}${L0.ttd ? (L0.useTtd ? " (dibubuhkan)" : " (tidak dibubuhkan)") : ""}`], ["Stempel", `${ok(!!L0.stamp)}${L0.stamp ? (L0.useStamp ? " (dibubuhkan)" : " (tidak dibubuhkan)") : ""}`], ["Nomor surat", fillNumber(L0.fmt, 7, "SKS", L0)]] as [string, string][]) { const r = sm.createDiv("mp-kop-sr"); r.createSpan({ cls: "mp-kop-sk", text: k }); r.createSpan({ text: val }); }
+		if (!d?.name) note(v, "Nama & SIP dokter diambil dari Pengaturan MedPro → Identitas dokter.", "amber");
+		const nm = card(el, { title: "Nomor urut surat", icon: "hash" });
+		nm.createDiv({ cls: "mp-small mp-muted", text: Object.keys(L0.counters).length ? Object.entries(L0.counters).map(([k, n]) => `${k}: ${n}`).join(" · ") : "Belum ada surat bernomor yang dibuat." });
+		btn(nm, "Atur ulang semua penghitung", "rotate-ccw", () => { if (ui.resetArm && Date.now() - ui.resetArm < 3500) { L0.counters = {}; L0.period = {}; ui.resetArm = 0; commit(); new Notice("Penghitung nomor surat diatur ulang"); hub.renderPage(); } else { ui.resetArm = Date.now(); new Notice("Ketuk sekali lagi untuk mengatur ulang nomor urut semua jenis surat"); } }, "ghost");
+		return;
+	}
+	// ---------- mode edit (draf; baru disimpan saat tombol Simpan)
+	const L: Letterhead = (ui.draft ??= JSON.parse(JSON.stringify(L0)) as Letterhead);
+	const dirty = () => { ui.dirty = true; pvRefresh(); };
+	const bar = el.createDiv("mp-kop-editbar");
+	bar.createSpan({ cls: "mp-kop-editt", text: "✏️ Mode edit — perubahan baru tersimpan setelah menekan Simpan" });
+	const saveAll = () => { Object.assign(L0, JSON.parse(JSON.stringify(L))); L0.on = L0.on || !!L0.name; commit(); ui.edit = false; ui.draft = null; ui.dirty = false; new Notice("💾 Kop surat disimpan"); hub.renderPage(); };
+	btn(bar, "Simpan", "save", saveAll, "primary");
+	hub.pageSave = saveAll;
+	btn(bar, "Batal", "x", () => { ui.draft = null; ui.dirty = false; ui.edit = !L0.name; if (!ui.edit) hub.renderPage(); else { new Notice("Perubahan dibuang"); hub.renderPage(); } }, "ghost");
 
 	const id = card(el, { title: "Identitas fasilitas kesehatan", icon: "building-2" });
-	const T = (parent: HTMLElement, k: keyof Letterhead, label: string, o: { ph?: string; w?: string; area?: boolean; rows?: number } = {}) => text(parent, label, String(L[k] ?? ""), (v) => { (L as unknown as Record<string, unknown>)[k] = v; commit(); }, o);
+	const T = (parent: HTMLElement, k: keyof Letterhead, label: string, o: { ph?: string; w?: string; area?: boolean; rows?: number } = {}) => text(parent, label, String(L[k] ?? ""), (v) => { (L as unknown as Record<string, unknown>)[k] = v; dirty(); }, o);
 	T(id, "name", "Nama klinik / RS / praktik", { ph: "mis. Klinik Pratama Sehat Sentosa" });
 	const r1 = id.createDiv("mp-k-row"); T(r1, "sub", "Baris kedua (opsional)", { ph: "mis. Praktik Dokter Umum · Melayani BPJS" }); T(r1, "code", "Kode/izin faskes", { w: "180px", ph: "mis. KPS atau 0123B456" });
 	T(id, "addr", "Alamat", { ph: "Jl. … No. …, Kel. …, Kec. …, Kota …" });
@@ -100,37 +121,39 @@ export function renderKop(hub: HubView, el: HTMLElement) {
 
 	const lg = card(el, { title: "Logo", icon: "image", sub: "PNG/JPG; logo kiri utama (klinik/RS), logo kanan opsional (pemda/organisasi)" });
 	const lr = lg.createDiv("mp-kop-imgs");
-	imgSlot(lr, "Logo kiri", L.logoL, async (f) => { L.logoL = f ? await processImage(f, 500) : ""; commit(); hub.renderPage(); });
-	imgSlot(lr, "Logo kanan", L.logoR, async (f) => { L.logoR = f ? await processImage(f, 500) : ""; commit(); hub.renderPage(); });
+	imgSlot(lr, "Logo kiri", L.logoL, async (f) => { L.logoL = f ? await processImage(f, 500) : ""; ui.dirty = true; hub.renderPage(); });
+	imgSlot(lr, "Logo kanan", L.logoR, async (f) => { L.logoR = f ? await processImage(f, 500) : ""; ui.dirty = true; hub.renderPage(); });
 	const st = lg.createDiv("mp-k-row");
-	seg(st, [["center", "Tengah"], ["left", "Rata kiri"]], L.align, (v) => { L.align = v; commit(); hub.renderPage(); }, "Posisi teks");
-	seg(st, [["double", "Garis ganda"], ["single", "Garis tunggal"], ["none", "Tanpa garis"]], L.line, (v) => { L.line = v; commit(); hub.renderPage(); }, "Garis bawah kop");
-	const cr = lg.createDiv("mp-k-row"); const ci = cr.createEl("input", { type: "color", cls: "mp-kop-color" }); ci.value = L.color || "#0f172a"; ci.onchange = () => { L.color = ci.value; commit(); hub.renderPage(); }; cr.createSpan({ cls: "mp-k-muted", text: "Warna nama faskes" });
+	seg(st, [["center", "Tengah"], ["left", "Rata kiri"]], L.align, (v) => { L.align = v; dirty(); }, "Posisi teks");
+	seg(st, [["double", "Garis ganda"], ["single", "Garis tunggal"], ["none", "Tanpa garis"]], L.line, (v) => { L.line = v; dirty(); }, "Garis bawah kop");
+	const cr = lg.createDiv("mp-k-row"); const ci = cr.createEl("input", { type: "color", cls: "mp-kop-color" }); ci.value = L.color || "#0f172a"; ci.oninput = () => { L.color = ci.value; dirty(); }; cr.createSpan({ cls: "mp-k-muted", text: "Warna nama faskes" });
 
 	const sg = card(el, { title: "Tanda tangan & stempel", icon: "pen-tool", sub: "Gambar langsung di layar, atau foto tanda tangan di kertas putih (latar dihapus otomatis)" });
 	const sr = sg.createDiv("mp-kop-imgs");
-	imgSlot(sr, "Tanda tangan", L.ttd, async (f) => { L.ttd = f ? await processImage(f, 600, true) : ""; commit(); hub.renderPage(); }, true);
-	imgSlot(sr, "Stempel / cap", L.stamp, async (f) => { L.stamp = f ? await processImage(f, 500, true) : ""; commit(); hub.renderPage(); }, true);
+	imgSlot(sr, "Tanda tangan", L.ttd, async (f) => { L.ttd = f ? await processImage(f, 600, true) : ""; ui.dirty = true; hub.renderPage(); }, true);
+	imgSlot(sr, "Stempel / cap", L.stamp, async (f) => { L.stamp = f ? await processImage(f, 500, true) : ""; ui.dirty = true; hub.renderPage(); }, true);
 	const sb = sg.createDiv("mp-k-row");
 	btn(sb, ui.padOpen ? "Tutup kanvas" : "Gambar tanda tangan di layar", "pen-line", () => { ui.padOpen = !ui.padOpen; hub.renderPage(); }, "soft");
-	if (ui.padOpen) pad(sg, async (url) => { L.ttd = await processImage(url, 600, true); ui.padOpen = false; commit(); new Notice("Tanda tangan disimpan"); hub.renderPage(); });
+	if (ui.padOpen) pad(sg, async (url) => { L.ttd = await processImage(url, 600, true); ui.padOpen = false; ui.dirty = true; new Notice("Tanda tangan dimasukkan — tekan Simpan untuk menyimpan"); hub.renderPage(); });
 	const tg = sg.createDiv("mp-k-row");
-	toggle(tg, "Bubuhkan tanda tangan otomatis di PDF", L.useTtd, (v) => { L.useTtd = v; commit(); });
-	toggle(tg, "Bubuhkan stempel", L.useStamp, (v) => { L.useStamp = v; commit(); });
+	toggle(tg, "Bubuhkan tanda tangan otomatis di PDF", L.useTtd, (v) => { L.useTtd = v; dirty(); });
+	toggle(tg, "Bubuhkan stempel", L.useStamp, (v) => { L.useStamp = v; dirty(); });
 	note(sg, "Tanda tangan gambar bukan tanda tangan elektronik tersertifikasi (TTE). Untuk dokumen yang mensyaratkan TTE/BSrE, ikuti ketentuan fasilitas Anda.", "slate");
 
 	const nm = card(el, { title: "Nomor surat", icon: "hash", sub: "Token: {no} {no3} {no4} {kode} {faskes} {bln} {blnr} {thn} {thn2} {tgl}" });
 	const nr = nm.createDiv("mp-k-row");
 	T(nr, "fmt", "Format", { ph: DEF_LH.fmt });
-	select(nr, "Nomor urut direset", [["tahun", "Setiap tahun"], ["bulan", "Setiap bulan"], ["tidak", "Tidak pernah"]], L.reset, (v) => { L.reset = v; commit(); hub.renderPage(); }, { w: "190px" });
+	select(nr, "Nomor urut direset", [["tahun", "Setiap tahun"], ["bulan", "Setiap bulan"], ["tidak", "Tidak pernah"]], L.reset, (v) => { L.reset = v; dirty(); }, { w: "190px" });
 	const ex = [["SKS", "Surat keterangan sakit"], ["RUJ", "Surat rujukan"], ["SKB", "Keterangan sehat"]] as const;
-	nm.createDiv({ cls: "mp-kop-ex", text: ex.map(([k, t]) => `${t}: ${fillNumber(L.fmt, 7, k, L)}`).join("\n") });
-	const pr = nm.createDiv("mp-k-row");
-	btn(pr, "Atur ulang semua penghitung", "rotate-ccw", () => { if (window.confirm("Mulai lagi nomor urut semua jenis surat dari 1?")) { L.counters = {}; L.period = {}; commit(); hub.renderPage(); } }, "ghost");
-
-	// pratinjau
-	const pv = card(el, { title: "Pratinjau kop", icon: "eye" });
-	preview(pv, L, d?.name ?? "", d?.sip ?? "");
+	const exEl = nm.createDiv({ cls: "mp-kop-ex" });
+	// pratinjau langsung
+	const pv = card(el, { title: "Pratinjau kop (langsung)", icon: "eye" });
+	const pvBox = pv.createDiv();
+	const pvRefresh = () => { pvBox.empty(); preview(pvBox, L, d?.name ?? "", d?.sip ?? ""); exEl.setText(ex.map(([k, t]) => `${t}: ${fillNumber(L.fmt, 7, k, L)}`).join("\n")); };
+	pvRefresh();
+	const foot = el.createDiv("mp-kop-foot");
+	btn(foot, "Simpan kop surat", "save", saveAll, "primary");
+	btn(foot, "Batal", "x", () => { ui.draft = null; ui.dirty = false; ui.edit = !L0.name; hub.renderPage(); }, "ghost");
 }
 
 function imgSlot(parent: HTMLElement, label: string, val: string, on: (dataUrl: string | null) => Promise<void>, sig = false) {

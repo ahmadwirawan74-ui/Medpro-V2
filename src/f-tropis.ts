@@ -52,7 +52,8 @@ function malaria(hub: HubView, el: HTMLElement, s: TS, draw: () => void) {
 		alertBox(el, "amber", "Hamil trimester 1 (pedoman Kemenkes)", [`Kina 10 mg/kg = ${fmtN(10 * w, 0)} mg 3x/hari selama 7 hari`, `+ Klindamisin 10 mg/kg = ${fmtN(10 * w, 0)} mg 2x/hari selama 7 hari`, "WHO 2023: ACT (artemeter-lumefantrin/DHP) juga boleh di trimester 1 bila kina tidak tersedia", "Primakuin DIKONTRAINDIKASIKAN selama kehamilan & menyusui bayi < 6 bulan"]);
 		return;
 	}
-	const band = DHP_BANDS.find(([a, z]) => w >= a && w < z)!;
+	const band = DHP_BANDS.find(([a, z]) => w >= a && w < z);
+	if (!band || !isFinite(w) || w <= 0) { note(el, "Isi berat badan (kg) yang valid untuk menghitung dosis DHP & primakuin.", "slate"); return; }
 	const g = grid(el, 180);
 	result(g, { label: "DHP (DHA 40 mg + piperakuin 320 mg)", value: `${fmtN(band[3], 2)} tablet`, unit: "1x/hari", sub: `Selama 3 hari (hari 0, 1, 2) · berat ${band[2]} · diminum saat perut kosong`, tone: "green", big: true, icon: "pill" });
 	const noPQ = M.preg !== "0" || ageM < 6 || M.sp === "m";

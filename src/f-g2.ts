@@ -78,6 +78,7 @@ const BILI_RF: Record<number, number[]> = { 35: [8.9, 12.2, 14.6, 16.1], 36: [9.
 /** Perkiraan ambang transfusi tukar (dibaca dari kurva AAP 2022; verifikasi dengan BiliTool/PediTools). */
 const EXCH: Record<"no" | "rf", number[]> = { no: [21.5, 24.0, 26.0, 27.0], rf: [19.0, 21.0, 23.0, 24.0] };
 export function biliThreshold(ga: number, h: number, risk: boolean, tab: "photo" | "exch" = "photo"): number {
+	if (!isFinite(ga) || !isFinite(h) || h < 0) return NaN;   // isian kosong/tidak valid saat mengetik
 	const g = Math.max(35, Math.min(risk ? 38 : 40, Math.floor(ga)));
 	const v = tab === "exch" ? EXCH[risk ? "rf" : "no"] : (risk ? BILI_RF : BILI_NO)[g];
 	const H = [24, 48, 72, 96];
@@ -96,6 +97,7 @@ function bili(hub: HubView, el: HTMLElement) {
 		out.empty(); hub.plugin.requestSave();
 		if (s.ga < 35) { alertBox(out, "red", "Usia gestasi < 35 minggu", "Pedoman AAP 2022 tidak berlaku — gunakan ambang prematur NICU setempat (mis. berdasarkan berat lahir)."); return; }
 		const t = biliThreshold(s.ga, s.h, s.rf), ex = biliThreshold(s.ga, s.h, s.rf, "exch");
+		if (!isFinite(t) || !isFinite(s.tsb)) { note(out, "Isi usia gestasi, usia bayi (jam), dan TSB untuk melihat ambang.", "slate"); return; }
 		const tone = s.tsb >= ex - 2 ? "red" : s.tsb >= t ? "amber" : s.tsb >= t - 2 ? "amber" : "green";
 		result(out, { label: `Ambang fototerapi pada ${fmtN(s.h, 0)} jam (${Math.min(s.rf ? 38 : 40, Math.floor(s.ga))}${Math.floor(s.ga) >= (s.rf ? 38 : 40) ? "+" : ""} mgg${s.rf ? ", dengan faktor risiko" : ""})`, value: fmtN(t, 1), unit: "mg/dL", tone, big: true,
 			sub: s.tsb >= ex - 2 ? "TSB dalam 2 mg/dL dari ambang transfusi tukar → ESKALASI: fototerapi intensif, rujuk/ICU neonatus, cek albumin, siapkan transfusi tukar" : s.tsb >= t ? "TSB ≥ ambang → mulai fototerapi" : s.tsb >= t - 2 ? "TSB < 2 mg/dL di bawah ambang → ulang TSB 4–24 jam sesuai selisih & usia" : "Di bawah ambang — pantau sesuai faktor risiko" });

@@ -10,6 +10,7 @@ import { normalizePath, Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { alertBox, btn, card, copy, empty, fmtN, note, pdfBuild, pdfSave, result, seg, select, store, table, tabs, text, toggle } from "./kit";
 import { md } from "./f-ref";
+import { agenda } from "./agenda";
 import { bestChart, gInterp, gTab } from "./f-growth";
 
 // ------------------------------------------------------------------ data
@@ -91,8 +92,26 @@ export function renderPosyandu(hub: HubView, el: HTMLElement) {
 	const s = ps(hub);
 	const head = el.createDiv("mp-ref-head");
 	const hk = card(head, { title: "🏠 Posyandu digital", icon: "home", sub: "Penimbangan, status gizi (BB/U, TB/U, BB/TB, LiLA), KMS, imunisasi & laporan SKDN bulanan" });
-	const r = hk.createDiv("mp-k-row");
-	text(r, "Nama posyandu", s.nama, (v) => { s.nama = v; hub.plugin.requestSave(); }); text(r, "Desa/kelurahan", s.desa, (v) => { s.desa = v; hub.plugin.requestSave(); });
+	const ag = agenda(hub.plugin);
+	if (UIP.idEdit === null) UIP.idEdit = !s.nama;
+	if (!UIP.idEdit) {
+		const v = hk.createDiv("mp-pos-id");
+		const t = v.createDiv("mp-grow"); t.createDiv({ cls: "mp-pos-idn", text: `Posyandu ${s.nama}` });
+		t.createDiv({ cls: "mp-small mp-muted", text: [s.desa, s.kader ? `Kader: ${s.kader}` : "", ag.posDay ? `Jadwal: tanggal ${ag.posDay} tiap bulan` : "Jadwal belum diatur", s.sasaran ? `Sasaran ${s.sasaran} balita` : ""].filter(Boolean).join(" · ") });
+		btn(v, "Edit", "pencil", () => { UIP.idEdit = true; hub.renderPage(); }, "soft");
+	} else {
+		const D = { nama: s.nama, desa: s.desa, kader: s.kader, day: ag.posDay, sasaran: s.sasaran };
+		const r = hk.createDiv("mp-k-row");
+		text(r, "Nama posyandu", D.nama, (v) => (D.nama = v), { ph: "mis. Melati 3" }); text(r, "Desa/kelurahan", D.desa, (v) => (D.desa = v));
+		const r3 = hk.createDiv("mp-k-row");
+		text(r3, "Nama kader/petugas", D.kader, (v) => (D.kader = v));
+		text(r3, "Tanggal posyandu tiap bulan", D.day ? String(D.day) : "", (v) => (D.day = Math.max(0, Math.min(31, Number(v) || 0))), { type: "number", w: "190px", ph: "mis. 12" });
+		text(r3, "Sasaran balita (S)", D.sasaran ? String(D.sasaran) : "", (v) => (D.sasaran = Math.max(0, Number(v) || 0)), { type: "number", w: "160px" });
+		const a = hk.createDiv("mp-k-row");
+		const sv = () => { s.nama = D.nama.trim(); s.desa = D.desa.trim(); s.kader = D.kader.trim(); s.sasaran = D.sasaran; ag.posDay = D.day; hub.plugin.requestSave(); UIP.idEdit = !s.nama; new Notice(`💾 Identitas posyandu disimpan${D.day ? ` — jadwal tanggal ${D.day} masuk kalender` : ""}`); hub.renderPage(); };
+		btn(a, "Simpan", "save", sv, "primary"); hub.pageSave = sv;
+		if (s.nama) btn(a, "Batal", "x", () => { UIP.idEdit = false; hub.renderPage(); }, "ghost");
+	}
 	const r2 = hk.createDiv("mp-k-row");
 	text(r2, "Bulan", s.bulan, (v) => { if (/^\d{4}-\d{2}$/.test(v)) { s.bulan = v; hub.plugin.requestSave(); hub.renderPage(); } }, { type: "month", w: "170px" });
 	btn(r2, "‹", null, () => { s.bulan = prevMonth(s.bulan); hub.renderPage(); }, "ghost");
@@ -104,6 +123,7 @@ export function renderPosyandu(hub: HubView, el: HTMLElement) {
 	timbang(hub, el, s);
 }
 
+const UIP = { idEdit: null as boolean | null };
 const active = (s: PosState, ym: string) => s.list.filter((b) => { const a = ageM(b.dob, atMonth(ym)); return a >= 0 && a <= 60; }).sort((a, b) => a.nama.localeCompare(b.nama));
 
 function decIn(parent: HTMLElement, label: string, val: number | undefined, unit: string, on: (v: number | undefined) => void) {
@@ -146,7 +166,8 @@ function timbang(hub: HubView, el: HTMLElement, s: PosState) {
 		const lk = h.createEl("button", { cls: "mp-pos-open", text: "KMS ›" }); lk.onclick = () => { s.tab = "balita"; s.sel = b.id; hub.renderPage(); };
 		const g = c.createDiv("mp-pos-grid");
 		const box = c.createDiv("mp-pos-chips");
-		const upd = () => { const empty_ = !rec.bb && !rec.tb && !rec.lila && !rec.lk && !rec.vitA && !rec.asi && !rec.edema; if (empty_) delete b.rec[ym]; else b.rec[ym] = rec; hub.plugin.requestSave(); chips(box, b, ym); };
+		const ok = h.createSpan({ cls: "mp-pos-saved" + (b.rec[ym]?.bb ? " is-on" : ""), text: "✓ tersimpan" });
+		const upd = () => { const empty_ = !rec.bb && !rec.tb && !rec.lila && !rec.lk && !rec.vitA && !rec.asi && !rec.edema; if (empty_) delete b.rec[ym]; else b.rec[ym] = rec; hub.plugin.requestSave(); chips(box, b, ym); ok.toggleClass("is-on", !empty_); ok.removeClass("is-flash"); void ok.offsetWidth; ok.addClass("is-flash"); };
 		decIn(g, "BB", rec.bb, "kg", (v) => { rec.bb = v; upd(); });
 		decIn(g, age < 24 ? "PB" : "TB", rec.tb, "cm", (v) => { rec.tb = v; rec.cara ??= age < 24 ? "T" : "B"; upd(); });
 		if (age >= 6) decIn(g, "LiLA", rec.lila, "cm", (v) => { rec.lila = v; upd(); });
@@ -159,6 +180,11 @@ function timbang(hub: HubView, el: HTMLElement, s: PosState) {
 		chips(box, b, ym);
 		if (!Object.keys(rec).length) delete b.rec[ym];
 	}
+	const sb = el.createDiv("mp-pos-savebar");
+	const saveAll = async () => { const a = document.activeElement as HTMLElement | null; if (a && el.contains(a)) { a.dispatchEvent(new Event("change", { bubbles: true })); a.blur(); } await hub.plugin.saveNow(); const n = list.filter((x) => x.rec[ym]?.bb).length; new Notice(`💾 Penimbangan ${ymTxt(ym)} disimpan — ${n}/${list.length} balita ditimbang`); hub.renderPage(); };
+	btn(sb, "Simpan penimbangan", "save", () => void saveAll(), "primary");
+	sb.createSpan({ cls: "mp-small mp-muted", text: "Data juga tersimpan otomatis setiap kolom selesai diisi." });
+	hub.pageSave ??= () => void saveAll();
 	note(el, "Status N/T memakai Kenaikan Berat Minimal (KBM) KMS; BB/U, TB/U, BB/TB memakai z-score WHO (Permenkes 2/2020). Panjang badan diukur telentang < 24 bulan, tinggi berdiri ≥ 24 bulan (koreksi ±0,7 cm otomatis).", "slate");
 }
 

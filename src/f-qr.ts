@@ -15,6 +15,7 @@ import { strFromU8, strToU8, unzlibSync, zlibSync } from "fflate";
 import type { HubView } from "./hub-view";
 import { cppt, cpptOpenPatient, CpptNote, CpptPatient, noteText } from "./med-cppt";
 import { sbarText } from "./med-jaga";
+import { syncPanel } from "./f-sync";
 import { docName } from "./f-common";
 import { nrm } from "./med-ui";
 import { alertBox, btn, card, copy, empty, note, pageHead, seg, store, tabs, text, tgl, toggle, uid } from "./kit";
@@ -46,7 +47,7 @@ export function buildPayload(hub: HubView, pid: string, o: { notes: "last" | "3"
 	const c = cppt(hub); const pt = c.patients.find((x) => x.id === pid); if (!pt) return null;
 	const ns = c.notes.filter((n) => n.pid === pid).sort((a, b) => b.t - a.t);
 	const pick = o.notes === "all" ? ns : o.notes === "3" ? ns.slice(0, 3) : o.notes === "last" ? ns.slice(0, 1) : [];
-	const p: Payload = { v: 1, k: "pt", from: docName(hub), t: Date.now(), dev: devId(hub), p: { id: pt.id, name: pt.name, rm: pt.rm, sex: pt.sex, dob: pt.dob, age: pt.age, addr: pt.addr, allergy: pt.allergy, room: pt.room, dpjp: pt.dpjp, created: pt.created }, n: pick.map((n) => ({ ...n })) };
+	const p: Payload = { v: 1, k: "pt", from: docName(hub), t: Date.now(), dev: devId(hub), p: { id: pt.id, name: pt.name, rm: pt.rm, sex: pt.sex, dob: pt.dob, age: pt.age, addr: pt.addr, allergy: pt.allergy, room: pt.room, bed: pt.bed, admit: pt.admit, dpjp: pt.dpjp, created: pt.created }, n: pick.map((n) => ({ ...n })) };
 	if (o.sbar) p.sbar = sbarText(hub, c, pt);
 	if (o.labs) { const l = labStore(hub).labs[pid]; if (l?.length) p.labs = l.slice(-10); }
 	if (o.ref?.to || o.ref?.why) p.ref = o.ref;
@@ -171,8 +172,8 @@ export function openQrFor(hub: HubView, pid: string) { ui.pid = pid; ui.tab = "k
 export function renderQr(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
 	pageHead(el, { icon: "qr-code", title: "Serah terima QR & SMS", sub: "Kirim identitas, CPPT, SBAR, lab, dan rujukan lewat QR, kode teks (WA/SMS), atau file — penerima menggabungkan tanpa data ganda", color: "#0f766e" });
-	tabs(el, [{ id: "kirim", label: "Kirim", icon: "send" }, { id: "terima", label: "Terima / pindai", icon: "scan" }, { id: "riwayat", label: "Riwayat", icon: "history" }, { id: "ganda", label: "Cek data ganda", icon: "copy-check" }], ui.tab, (id) => { ui.tab = id; if (id !== "terima") stopCam(); hub.renderPage(); });
-	if (ui.tab === "kirim") send(hub, el); else if (ui.tab === "terima") receive(hub, el); else if (ui.tab === "riwayat") history(hub, el); else dupes(hub, el);
+	tabs(el, [{ id: "kirim", label: "Kirim", icon: "send" }, { id: "terima", label: "Terima / pindai", icon: "scan" }, { id: "riwayat", label: "Riwayat", icon: "history" }, { id: "ganda", label: "Cek data ganda", icon: "copy-check" }, { id: "server", label: "Server (Google Sheets)", icon: "cloud" }], ui.tab, (id) => { ui.tab = id; if (id !== "terima") stopCam(); hub.renderPage(); });
+	if (ui.tab === "server") syncPanel(hub, el); else if (ui.tab === "kirim") send(hub, el); else if (ui.tab === "terima") receive(hub, el); else if (ui.tab === "riwayat") history(hub, el); else dupes(hub, el);
 	note(el, "Data pasien bersifat rahasia: tunjukkan QR / kirim kode hanya kepada tenaga kesehatan penerima. Kode berisi data terkompresi (bukan terenkripsi).", "amber");
 }
 
@@ -404,3 +405,6 @@ function dupes(hub: HubView, el: HTMLElement) {
 		btn(r, "Gabung ke B", "git-merge", () => { if (window.confirm(`Pindahkan catatan ${a.name} (A) ke B lalu hapus A?`)) { mergePatients(hub, b, a); hub.renderPage(); } }, "soft");
 	}
 }
+
+/** Buka halaman serah terima pada tab server. */
+export function openSyncTab(hub: HubView) { ui.tab = "server"; hub.navigate("mqr" as never); }

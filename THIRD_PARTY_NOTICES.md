@@ -18,7 +18,7 @@ File `assets/anat3d.bin` (juga tertanam di `main.js`) adalah **karya turunan** d
 - **Definisi** struktur (bahasa Inggris, dipotong): Wikipedia, lewat Z-Anatomy — CC BY-SA 3.0/4.0.
 - **Nama Latin**: Terminologia Anatomica 2 (TA2), daftar dari Z-Anatomy.
 
-Perubahan oleh MedPro: konversi ke koordinat dunia, perbaikan orientasi segitiga objek cermin, kurva pembuluh/saraf diubah menjadi mesh, penyederhanaan poligon (±8,4 juta → ±1,5 juta segitiga untuk model tertanam; ±6,9 juta untuk paket HD `anat3d-hd.bin`), kuantisasi 16-bit, palet warna baru, dan kompresi. Paket HD memakai lisensi yang sama. Aset turunan ini **dibagikan ulang dengan lisensi CC BY-SA 4.0** (teks lengkap: `licenses/CC-BY-SA-4.0-legalcode.txt`). Kode plugin tetap MIT. Pipeline pembuatannya ada di `tools/anat3d-pipeline/`.
+Perubahan oleh MedPro: konversi ke koordinat dunia, perbaikan orientasi segitiga objek cermin, kurva pembuluh/saraf diubah menjadi mesh, penyederhanaan poligon (±8,4 juta → ±1,5 juta segitiga untuk model tertanam; ±6,9 juta untuk model HD `anat3d-hd.bin`, yang sejak 3.0 juga tertanam di `main.js`), kuantisasi 16-bit, palet warna baru, dan kompresi. Paket HD memakai lisensi yang sama. Aset turunan ini **dibagikan ulang dengan lisensi CC BY-SA 4.0** (teks lengkap: `licenses/CC-BY-SA-4.0-legalcode.txt`). Kode plugin tetap MIT. Pipeline pembuatannya ada di `tools/anat3d-pipeline/`.
 
 ## Data klinis lain
 - **WHO Child Growth Standards (2006)** & **WHO Growth Reference 2007** — tabel LMS resmi © World Health Organization (diambil dari berkas xlsx WHO yang dibundel paket npm `who-growth`, ISC), dipakai di `src/f-ped-data.ts` untuk perhitungan z-score non-komersial.
@@ -39,3 +39,13 @@ Foto toraks skematis dan strip EKG digambar sendiri (SVG prosedural). Model anat
 
 ## Font
 Tidak ada font yang dibundel; plugin memakai font antarmuka Obsidian.
+
+## Gambar medis (Wikimedia Commons) — sejak 3.0
+Atlas 3D menampilkan gambar medis asli (foto rontgen, CT/MRI, funduskopi, otoskopi, foto klinis) yang **tidak dibundel** di plugin, tetapi diambil saat dibutuhkan dari [Wikimedia Commons](https://commons.wikimedia.org) lewat API resmi lalu disimpan di folder plugin untuk dipakai offline. Hanya berkas berlisensi bebas yang ditampilkan (domain publik, CC0, CC BY, CC BY-SA); lisensi diperiksa dari metadata Commons setiap kali gambar diambil, dan berkas NonCommercial/NoDerivatives atau yang berasal dari Radiopaedia ditolak. Setiap gambar mencantumkan judul berkas, penulis, lisensi, dan tautan ke halaman sumbernya. Seri CT aksial berdampingan memakai seri domain publik karya Mikael Häggström.
+
+Radiopaedia.org hanya ditautkan (tombol **Buka di Radiopaedia** / **Cari di Radiopaedia**); konten Radiopaedia tidak disalin ke MedPro karena lisensinya (CC BY-NC-SA) tidak mengizinkan penggunaan komersial.
+
+## OCR luring (sejak 3.1)
+- [Tesseract.js](https://github.com/naptha/tesseract.js) dan [tesseract.js-core](https://github.com/naptha/tesseract.js-core) — Apache License 2.0.
+- Model bahasa Inggris `eng.traineddata` (tessdata "best", versi integer) dari [tesseract-ocr/tessdata_best](https://github.com/tesseract-ocr/tessdata_best) melalui paket `@tesseract.js-data/eng` — Apache License 2.0.
+Semuanya dibundel di `main.js` (terkompresi) dan dijalankan di perangkat; foto hasil lab tidak pernah diunggah.

@@ -7,9 +7,9 @@ Nama dan username sudah diisi di semua file (`manifest.json`, `package.json`, `L
 
 > ⚠️ **Jangan pernah mengunggah `data.json`** dari folder plugin di vault. File itu berisi **data pasien** (CPPT, tugas jaga) dan catatan pribadi. Folder ini tidak memuatnya, dan `.gitignore` sudah mengabaikannya.
 
-> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 2.3.0`, lalu langsung ke **Langkah 2** dengan tag `2.3.0`.
+> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 3.1.0`, lalu langsung ke **Langkah 2** dengan tag `3.1.0`.
 
-> 🆕 **Sejak 1.2.0 — file keempat `anat3d-hd.bin`.** Mulai versi ini setiap Release harus berisi **empat file**: `main.js`, `manifest.json`, `styles.css`, **dan `anat3d-hd.bin`** (model anatomi HD, ±22 MB). Tombol **Unduh HD** di plugin mengambil file ini dari Release. Tanpa file ini plugin tetap jalan dengan model standar, hanya tombol Unduh HD yang gagal.
+> 🆕 **Sejak 3.0.0 — kembali ke tiga file.** Model anatomi HD kini **dibundel di dalam `main.js`** (±53 MB), jadi Release cukup berisi `main.js`, `manifest.json`, dan `styles.css`. File `anat3d-hd.bin` tidak perlu dilampirkan lagi (boleh tetap ada di `assets/` karena dipakai saat build). Lampiran Release boleh sampai 2 GB per file, jadi `main.js` 53 MB aman diunggah lewat browser di kotak *Attach binaries*. `main.js` **tidak** diunggah ke isi repo (sudah diabaikan `.gitignore`; dibuat otomatis oleh GitHub Actions).
 
 Ada tiga cara. Pilih **satu** saja:
 
@@ -49,7 +49,7 @@ MedPro 2.2 hanya bisa dipakai setelah login. Sebelum merilis:
 3. Ekstrak `medpro-all-in-one-untuk-github-v2.1.zip`. Buka folder **`medpro-all-in-one-github`**, pilih **semua isinya** (Ctrl+A / Cmd+A), lalu salin ke folder `medpro-all-in-one` hasil clone tadi.
    - Windows: aktifkan *View → Show → Hidden items* agar `.github`, `.gitignore`, `.npmrc`, `.editorconfig` ikut tersalin.
    - macOS: tekan **Cmd+Shift+.** untuk menampilkan file tersembunyi.
-4. Kembali ke GitHub Desktop. Di kolom kiri akan tampil ±215 file berubah. Di **Summary** tulis `Rilis 2.3.0` → **Commit to main** → **Push origin**.
+4. Kembali ke GitHub Desktop. Di kolom kiri akan tampil ±215 file berubah. Di **Summary** tulis `Rilis 3.0.0` → **Commit to main** → **Push origin**.
 5. Lanjut ke **Langkah 2 — Buat Release**.
 
 ---
@@ -65,7 +65,7 @@ File `assets/anat3d-hd.bin` (±22 MB) masih di bawah batas 25 MB per file di bro
 
 1. Di halaman repo yang masih kosong, klik **uploading an existing file**.
 2. Buka folder `medpro-all-in-one-github`, pilih **semua isinya** (Ctrl+A / Cmd+A), lalu seret ke browser.
-3. Tulis pesan `Rilis 2.3.0` → **Commit changes**.
+3. Tulis pesan `Rilis 3.0.0` → **Commit changes**.
 
 **Periksa file tersembunyi.** Pastikan di halaman repo terlihat `.github`, `.gitignore`, `.npmrc`, dan `.editorconfig`. Yang paling penting adalah `.github`, karena berisi workflow rilis otomatis. Bila ada yang tidak muncul:
 1. **Add file → Create new file**.
@@ -92,13 +92,13 @@ Lalu di folder hasil ekstrak:
 cd medpro-all-in-one-github
 git init -b main
 git add .
-git commit -m "Rilis MedPro All In One 2.3.0"
+git commit -m "Rilis MedPro All In One 3.0.0"
 git remote add origin https://github.com/ahmadwirawan74-ui/Medpro-V2.git
 git push -u origin main
 
 # rilis otomatis lewat GitHub Actions
-git tag 2.3.0
-git push origin 2.3.0
+git tag 3.0.0
+git push origin 3.0.0
 ```
 
 Saat diminta *password*, GitHub tidak menerima kata sandi akun. Gunakan **Personal Access Token**: **Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token**, centang `repo` dan `workflow`, salin token, lalu tempel sebagai password.
@@ -113,18 +113,17 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 
 ### Pilihan manual (paling pasti)
 1. Di repo, klik **Releases** (kolom kanan) → **Create a new release**.
-2. **Choose a tag:** ketik `2.3.0` → klik **Create new tag: 2.3.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
-3. **Release title:** `2.3.0`.
-4. **Description:** salin bagian `## 2.3.0` dari `CHANGELOG.md` (opsional).
-5. Di kotak **Attach binaries**, seret **empat file** dari folder `rilis-2.3.0`:
-   - `main.js`
+2. **Choose a tag:** ketik `3.0.0` → klik **Create new tag: 3.0.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
+3. **Release title:** `3.0.0`.
+4. **Description:** salin bagian `## 3.0.0` dari `CHANGELOG.md` (opsional).
+5. Di kotak **Attach binaries**, seret **tiga file** dari folder `rilis-3.1.0`:
+   - `main.js` (±53 MB — tunggu sampai bilah unggahan selesai)
    - `styles.css`
    - `manifest.json`
-   - `anat3d-hd.bin` (model anatomi HD — nama file harus persis)
 6. Klik **Publish release**. 🎉
 
 ### Pilihan otomatis (GitHub Actions)
-Bila folder `.github` sudah ada di repo, cukup buat tag `2.3.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, dan `anat3d-hd.bin` (diambil dari `assets/anat3d-hd.bin` di repo).
+Bila folder `.github` sudah ada di repo, cukup buat tag `3.1.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js` (sudah termasuk model HD), `manifest.json`, dan `styles.css`.
 
 > **Actions gagal karena izin?** Buka **Settings → Actions → General → Workflow permissions** → pilih **Read and write permissions** → **Save**, lalu buka tab Actions → workflow yang gagal → **Re-run all jobs**.
 >
@@ -150,9 +149,9 @@ Bila folder `.github` sudah ada di repo, cukup buat tag `2.3.0` (lewat Cara C, a
 - [ ] Repo publik di `github.com/ahmadwirawan74-ui/Medpro-V2`
 - [ ] Folder `.github/workflows` terlihat di repo
 - [ ] Tab **Actions** → workflow **Build** hijau ✅
-- [ ] Ada Release `2.3.0` berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`
-- [ ] Lencana versi di README menampilkan `2.3.0` (bisa butuh beberapa menit)
-- [ ] Di plugin: Anatomi 3D → **Unduh HD** berhasil (label berubah menjadi "Model HD")
+- [ ] Ada Release `3.1.0` berisi `main.js`, `manifest.json`, `styles.css`
+- [ ] Lencana versi di README menampilkan `3.0.0` (bisa butuh beberapa menit)
+- [ ] Di plugin: Anatomi 3D terbuka dengan tombol **HD / Ringan** di kanan atas (tanpa tombol unduh)
 - [ ] Plugin terpasang lewat BRAT di vault uji
 - [ ] Tidak ada `data.json` di repo
 - [ ] Tidak ada `KUNCI-RAHASIA-MEDPRO.txt` / file `.pem` di repo (kunci rahasia hanya di Apps Script)
@@ -202,7 +201,7 @@ Agar plugin muncul di *Settings → Community plugins → Browse* untuk semua or
 - **Ukuran `main.js` ±15 MB**, karena model anatomi 3D (±6,5 MB terkompresi), ICD-10, materi 942 penyakit, 300 obat, dan pemeriksaan fisik dibundel agar bisa dipakai tanpa internet.
 - **Lisensi model 3D**: aset `assets/anat3d.bin` berlisensi CC BY-SA 4.0 (turunan Z-Anatomy/BodyParts3D) dan sudah dicantumkan di README & `THIRD_PARTY_NOTICES.md`.
 - **Deskripsi bahasa Inggris.** Bila diminta, ganti `description` di `manifest.json` (dan di entri `community-plugins.json`), mis.: *"All-in-one clinical companion for Indonesian doctors and medical students: diseases, interactive anatomy, physical exam, drugs, progress notes with PDF export, handover (SBAR), labs & ABG, ECG, and antidote calculators."*
-- **Akses jaringan** hanya untuk tombol opsional **Unduh HD** (mengambil `anat3d-hd.bin` dari GitHub Release repo ini, lewat `requestUrl`). Data pasien hanya disimpan di `data.json` lokal dan tidak pernah dikirim.
+- **Akses jaringan** untuk cek lisensi dan pengambilan gambar medis berlisensi bebas dari Wikimedia Commons (lewat `requestUrl`, disimpan offline). Data pasien hanya disimpan di `data.json` lokal dan tidak pernah dikirim.
 - Uji di Obsidian desktop **dan** HP sebelum mengajukan.
 
 ---
@@ -222,7 +221,8 @@ Agar plugin muncul di *Settings → Community plugins → Browse* untuk semua or
 | `CHANGELOG.md` | Riwayat perubahan |
 | `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/` | Lisensi kode dan pustaka |
 | `docs/screenshots/` | Gambar untuk README |
-| `assets/` | Model anatomi 3D tertanam (`anat3d.bin`), paket HD (`anat3d-hd.bin`), dan data ICD-10 (`icd.bin`) |
+| `apps-script/` | Kode server serah terima Google Sheets (sama dengan tombol *Salin kode server* di plugin) |
+| `assets/` | Model anatomi 3D ringan (`anat3d.bin`) dan HD (`anat3d-hd.bin`) — keduanya tertanam ke `main.js` saat build — serta data ICD-10 (`icd.bin`) dan mesin OCR luring (`assets/ocr/*.gz`) |
 | `tools/` | Pipeline model 3D Z-Anatomy, generator tabel pertumbuhan WHO/CDC, dan ICD-10 |
 | `css/`, `build-css.sh` | Sumber tampilan; digabung menjadi `styles.css` |
 | `PANDUAN-LISENSI.md` | Pemasangan server akun & langganan (Google Spreadsheet + Apps Script) dan Money Maker |

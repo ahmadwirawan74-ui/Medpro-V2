@@ -1,5 +1,90 @@
 # Riwayat perubahan
 
+## 3.1.0 — Kalender, Pomodoro, CPPT pintar & serah terima tanpa QR
+
+### 📅 Kalender & agenda (baru) + widget "Hari ini" di beranda
+- Tampilan **Bulan · Minggu · Agenda** dengan warna per jenis acara (jaga, kuliah/stase, ujian, pribadi, belajar, kontrol pasien, to-do, Posyandu/BIAS, imunisasi, konsulen jaga) dan saring per jenis.
+- **Sumber otomatis**: shift dari *Kontak & jadwal → Kalender jaga saya* (rekap jam tetap), jadwal kontrol pasien CPPT, to-do/tindak lanjut dari Tugas jaga, **konsulen jaga hari ini** dari jadwal kontak, Posyandu bulanan (tanggal diatur sekali), penanda BIAS Agustus & November.
+- **Hitung mundur ujian** (UKMPPD, OSCE, ujian stase) dengan progres persiapan (materi SKDI dipelajari + jam belajar vs target) dan rencana harian.
+- **Stase**: topik & menu relevan per stase + **kasus harian** untuk dipelajari (bisa langsung buka materi, kuis, atau Pomodoro).
+- **Pengingat pop-up** (dan notifikasi sistem di desktop bila diizinkan): saat mulai, 15 mnt, 1 jam, 3 jam, 1/3/7 hari sebelumnya.
+- **To-do & kebiasaan (habit)** dengan centang 7 hari & rangkaian beruntun.
+- **Rekap akhir bulan** (jaga & jam, pasien baru & SOAP, pomodoro & jam fokus, kartu diulang, kuis, to-do, kebiasaan) — salin, bagikan WA, atau simpan ke catatan logbook — plus **peta aktivitas belajar ala GitHub** & streak.
+- Widget **Hari ini** di beranda: shift, tugas jatuh tempo (centang langsung), konsulen jaga, kontrol pasien, kasus hari ini, progres pomodoro, kebiasaan, strip 7 hari — bisa diciutkan.
+
+### 🍅 Fokus Pomodoro (baru)
+- Preset **25/5, 50/10, 90/20 (deep work)** dan bebas; istirahat panjang tiap N sesi; lanjut otomatis/manual; jeda, lewati, **+5 menit**.
+- Timer **cincin progres** atau **layar LED dot-matrix**, **mode layar penuh** minim distraksi.
+- **Mini-timer melayang** di semua halaman MedPro (bisa diciutkan) + **status bar** Obsidian desktop; timer tetap berjalan saat berpindah menu dan setelah Obsidian dibuka ulang.
+- Suara: bel mulai/selesai, detak jam opsional, musik latar (lo-fi, piano, ambient, hujan, ombak, derau putih/coklat) dengan volume musik & efek terpisah.
+- **Topik sesi** (penyakit SKDI, sistem, stase, anatomi, referat) → waktu tercatat per topik; saran dari ujian terdekat & kasus harian.
+- **Kuis kilat** 3–5 soal setelah sesi fokus, **kartu ulang (Leitner)** saat istirahat, **saran istirahat sehat** beranimasi (20-20-20, peregangan leher, minum, napas 4-7-8, jalan).
+- **Tugas terhubung**: to-do/kebiasaan dicentang otomatis saat sesi selesai.
+- **Mode jaga malam**: tombol "Ada pasien" menjeda tanpa merusak statistik.
+- Target harian & mingguan, statistik 14 hari & per topik.
+
+### 📋 CPPT
+- **Foto hasil lab → OCR luring** (tanpa internet; mesin dibundel) → tabel nilai yang bisa dikoreksi → masuk grafik lab serial dengan tanda tinggi/rendah. Bisa juga tempel teks dari Google Lens/Live Text/PDF.
+- **Visite per ruangan/bed**: kartu per pasien (bed, hari rawat, masalah utama, DPJP, TTV abnormal, alergi, to-do).
+- **Statistik kasus**: per diagnosis, per sistem, **kompetensi SKDI terpenuhi**, rerata lama rawat — salin atau catat semua ke logbook.
+- **To-do per pasien** dengan jam & pengingat (cek lab sore, konsul, foto ulang) dan **jadwal kontrol + pengingat tindak lanjut** (trombosit ulang, antibiotik hari ke-7, ganti kateter) yang masuk kalender.
+- Identitas pasien: **no. bed** & **tanggal masuk**; tanggal pulang tercatat.
+
+### 🔁 Serah terima
+- **Pilih beberapa pasien** sekaligus → salin SBAR, kirim WhatsApp, PDF, atau **kirim ke server**.
+- **Server serah terima Google Sheets** milik sendiri (Apps Script, ±5 menit pasang, kode tersedia di plugin): rekan MedPro tinggal *Ambil serah terima* & gabungkan ke CPPT; rekan tanpa MedPro membuka **tautan halaman baca-saja** yang menyegarkan diri. Kunci ruangan, hapus otomatis setelah N jam.
+
+### 💾 Simpan & edit yang jelas
+- **Bilah simpan melayang** di semua halaman pencatatan: "Ada perubahan · Simpan" → "Tersimpan ✓ jam"; **Ctrl/Cmd+S** juga menyimpan.
+- **Kop surat**: mode lihat (pratinjau + ringkasan) → **Edit** → **Simpan/Batal** (draf, pratinjau langsung).
+- **Posyandu**: identitas dengan Edit/Simpan, tanggal posyandu tiap bulan (masuk kalender), tanda "✓ tersimpan" per balita & tombol **Simpan penimbangan**.
+- Form pasien & catatan CPPT bisa disimpan dari bilah melayang/Ctrl+S.
+
+### Perbaikan bug
+- Kalkulator ambang bilirubin neonatus tidak lagi error saat kolom dikosongkan.
+- Dosis malaria (DHP) tidak lagi error bila berat badan kosong/tidak valid.
+
+## 3.0.0 — Atlas anatomi 3D generasi baru
+
+### Tampilan baru
+- Atlas dirombak total bergaya atlas anatomi profesional: **kanvas gelap imersif**, bilah alat kaca di kiri, **kubus pandang** (depan/belakang/kiri/kanan/atas/bawah), kotak pencarian di atas model, dan panel samping dengan 6 kategori: **Jelajah · Kuis · Klinis · Pencitraan · Animasi · Belajar** (36 mode).
+- Alat: pilih, **kupas** (ketuk untuk menyembunyikan lapis demi lapis), **pin & catatan**, **penggaris 3D** (cm, disesuaikan tinggi badan pasien), isolasi, pudarkan yang lain, tembus pandang, label, warna fungsi, tampilkan semua, reset, **ekspor gambar beranotasi** ke catatan, layar penuh.
+- **Potongan sekali ketuk:** Koronal · Sagital · Aksial + balik sisi; kamera otomatis menghadap bidang potong.
+- **Panel lapisan** dengan opasitas per sistem (penggeser), tombol *Solo*, dan preset (Kerangka, Otot, Organ, Saraf, Sirkulasi, Kulit, Semua).
+- Tata letak HP: model di atas, dok kategori menempel, panel di bawah; tema Klasik, Modern gelap/terang.
+
+### Satu file, tanpa impor
+- Model **HD 6,9 juta segitiga kini dibundel di plugin** — tombol Unduh HD/Impor file dihapus. Tombol **HD / Ringan** di kanan atas untuk berpindah ke model 1,5 juta segitiga di HP lama (juga di Pengaturan).
+
+### Nama & penjelasan
+- **Nama Latin (Terminologia Anatomica) + penjelasan bahasa Indonesia untuk 1.814 dari 1.816 struktur**: deskripsi, letak, fungsi, relevansi klinis; otot dengan origo-insersio-inervasi-aksi; saraf dengan radiks, motorik, sensorik, dan tanda lesi; pembuluh dengan asal-cabang-wilayah; KGB dengan daerah aliran.
+- **Pencarian istilah awam & salah ketik:** "tulang kering" → tibia, "jakun" → kartilago tiroid, "otot betis", "n medianus", "usus buntu", dsb.
+
+### Kuis (diperbaiki & baru)
+- **Kuis tunjuk** kini mengarahkan kamera ke sisi target dan menyingkirkan struktur penghalang, jadi target selalu bisa diketuk (iga, arteri, struktur dalam).
+- **Kuis nama** memakai sorot tembus (target bercahaya walau tertutup).
+- Baru: **Spot test OSCE** (pin bernomor + timer + jawaban ketik, Latin/Indonesia/awam diterima), **Kuis klinis** berbasis kasus (tunjuk saraf/organ/arteri penyebab), **Kuis OIIA otot**.
+
+### Mode klinis baru
+- **Injeksi & prosedur** (IM/SC/IC, akses vena-arteri, CVC, prosedur darurat), **Blok saraf** + kalkulator dosis maksimal anestesi lokal, **Palpasi & PF**, **Nadi & titik tekan/torniket**, **Pemasangan alat** (NGT ukur NEX dari model, kateter pria/wanita, infus, ETT/CVC), **Peta nyeri alih**, **Drainase limfe**, **Trauma tembus** (zona leher I–III, cardiac box, torakoabdominal; lintasan tusukan + struktur yang terkena), **Fraktur** (Colles, Smith, suprakondiler, skafoid, kolum femur, dll.), **ROM sendi** beranimasi, **Jalur saraf & pembuluh** dengan tanda lesi.
+- Mode lama tetap ada di tampilan baru: elektroda EKG, luka bakar 3D, dermatom, lesi neuro, auskultasi, POCUS, visum.
+
+### Pencitraan
+- **Mode rontgen**: pseudo-radiograf langsung dari model 3D (tulang terang, jaringan lunak samar) + panduan baca foto toraks.
+- **CT berdampingan** dengan model (seri CT domain publik, level dicocokkan dengan bidang aksial).
+- **Mata & telinga**: model diperbesar + gambar funduskopi/otoskopi normal dan patologis.
+- **Gambar medis asli** (bukan skematik) dari Wikimedia Commons berlisensi bebas — sumber, penulis, dan lisensi tercantum; diambil sekali lalu tersimpan offline. Setiap struktur & gambar punya tombol **Buka/Cari di Radiopaedia**.
+
+### Animasi
+- **Siklus jantung & konduksi** sinkron dengan EKG, **mekanika napas**, **jalur aliran** (makanan, udara, urin, darah, empedu, LCS) dengan titik penyempitan, **organ normal ⇄ sakit**, **embriologi singkat**, **kehamilan & Leopold** (TFU menurut usia kehamilan, presentasi, TBJ).
+
+### Belajar
+- **Tur terpandu bersuara** bahasa Indonesia, **Edukasi pasien** (bahasa awam, label besar, simpan gambar untuk dibagikan), **Mode AR** (kamera belakang sebagai latar), **pin & sesi belajar** tersimpan dan bisa dibuka lagi.
+
+### Perbaikan lain
+- Kartu lisensi tidak lagi melebar di layar sempit; tombol kondisi aktif di Code Blue terbaca di tema gelap.
+- Ukuran `main.js` ±46 MB karena model HD dibundel.
+
 ## 2.6.0
 
 ### Dosis obat & puyer — satu halaman

@@ -1,177 +1,87 @@
 /**
- * Atlas anatomi 3D MedPro — model Z-Anatomy (turunan BodyParts3D, CC BY-SA 4.0).
- * 8 lapisan sistem, ±4.500 objek 3D yang bisa diputar, diperbesar, diketuk, disembunyikan, diisolasi, dan dipotong.
- * Materi berbahasa Indonesia (fungsi, klinis, penyakit, pemeriksaan fisik) ditautkan ke struktur 3D-nya;
- * struktur lain menampilkan nama Latin TA2 dan definisi Wikipedia (bahasa Inggris).
+ * Atlas anatomi 3D MedPro 3.0 — model Z-Anatomy (turunan BodyParts3D, CC BY-SA 4.0) dengan model HD bawaan (1 file)
+ * dan mode ringan. Tampilan imersif: kanvas gelap, bilah alat, kubus pandang, panel lapisan (opasitas per sistem),
+ * pencarian awam/Latin/salah ketik, kartu info Indonesia, pin & sesi, penggaris, ekspor gambar, serta mode kuis,
+ * klinis, pencitraan, animasi, dan belajar.
  */
-import { Notice, Platform, normalizePath, requestUrl } from "obsidian";
+import { Notice, Platform } from "obsidian";
 import type { HubView } from "./hub-view";
 import { Atlas3D } from "./anat3d-viewer";
-import {
-	AObj, checkSource, cleanEn, definition, groupChain, groupName, groups, hasIdName, isHD, latinOf, nameOf, objects, objsUnder, setSource, systems,
-} from "./anat3d-store";
+import { AObj, cleanEn, groups, isHD, latinFull, latinOf, nameOf, objects, objsUnder, shortName, systems, useHD } from "./anat3d-store";
 import { CLIN_MODES, ClinCtx, ClinMode, clinEnter, clinExit, clinPanel, clinPick } from "./f-clin3d";
 import { AnatTopic, TOPICS } from "./anat3d-content";
-import { DISEASES } from "./med-dis";
-import { PFM } from "./med-pf-skdi";
-import { copyText, disclaimer, med } from "./medis";
-import { openDisease } from "./medis3";
-import { openPfMat } from "./med-pfui";
-import { acc, ibtn, mlist, nrm } from "./med-ui";
-import { play } from "./sound";
-import { btn, confetti } from "./util";
+import { disclaimer, med } from "./medis";
+import { nrm } from "./med-ui";
+import { setIcon } from "obsidian";
+import { CATS, Ctx, Mode, MODES, modeById, regMode } from "./anat3/ctx";
+import { LAYERS, PRESETS, TOPIC_LAYERS, objsForTopic, renderMateri, renderTree, tmeta } from "./anat3/topics";
+import { groupCard3, objCard3, topicCard3 } from "./anat3/info";
+import { T, addPinAt, exportImage, pins, pinsPanel, rulerPanel, rulerTap, syncPins, clearRuler } from "./anat3/tools";
+import { search3 } from "./anat3/search";
+import { registerClin3 } from "./anat3/clin3";
+import { registerQuiz3 } from "./anat3/quiz3";
+import { registerAnim3 } from "./anat3/anim3";
+import { registerCitra3 } from "./anat3/citra3";
+import { registerBelajar3 } from "./anat3/belajar3";
+import { setImgPlugin } from "./anat3/img3";
 
-/** Lapisan sistem (id dari data Z-Anatomy). */
-const LAYERS: { id: string; label: string; icon: string; color: string }[] = [
-	{ id: "9", label: "Kulit", icon: "🧍", color: "#f97316" },
-	{ id: "4", label: "Otot", icon: "💪", color: "#ef4444" },
-	{ id: "1", label: "Tulang", icon: "🦴", color: "#78716c" },
-	{ id: "3", label: "Sendi & ligamen", icon: "🦵", color: "#8b5cf6" },
-	{ id: "5", label: "Jantung & pembuluh", icon: "🫀", color: "#dc2626" },
-	{ id: "7", label: "Saraf & indra", icon: "🧠", color: "#eab308" },
-	{ id: "8", label: "Organ dalam", icon: "🫁", color: "#0ea5e9" },
-	{ id: "6", label: "Limfoid", icon: "🟢", color: "#16a34a" },
-];
-const PRESETS: { label: string; on: string[] }[] = [
-	{ label: "Kerangka", on: ["1"] }, { label: "Otot", on: ["4", "1"] }, { label: "Organ", on: ["8", "5", "1"] },
-	{ label: "Saraf", on: ["7", "1"] }, { label: "Sirkulasi", on: ["5", "8"] }, { label: "Kulit", on: ["9"] }, { label: "Semua", on: ["1", "3", "4", "5", "6", "7", "8"] },
-];
-/** Kelompok topik materi (dari atlas versi 1.0). */
-const TOPIC_META: Record<string, { name: string; icon: string; color: string }> = {
-	kulit: { name: "Kulit (integumen)", icon: "🧴", color: "#f97316" }, otot: { name: "Otot (muskuloskeletal)", icon: "💪", color: "#ef4444" },
-	tulang: { name: "Tulang (skeleton)", icon: "🦴", color: "#64748b" }, saraf: { name: "Otak & saraf pusat", icon: "🧠", color: "#8b5cf6" },
-	jantung: { name: "Jantung", icon: "🫀", color: "#dc2626" }, paru: { name: "Paru & saluran napas", icon: "🫁", color: "#0ea5e9" },
-	cerna: { name: "Saluran cerna & hepatobilier", icon: "🫃", color: "#f59e0b" }, ginjal: { name: "Ginjal & saluran kemih", icon: "🫘", color: "#b45309" },
-	"repro-w": { name: "Reproduksi wanita", icon: "♀️", color: "#db2777" }, "repro-p": { name: "Reproduksi pria", icon: "♂️", color: "#2563eb" },
-	endokrin: { name: "Sistem endokrin", icon: "🦋", color: "#7c3aed" }, mata: { name: "Mata", icon: "👁️", color: "#06b6d4" }, telinga: { name: "Telinga", icon: "👂", color: "#0891b2" },
-};
-/** Lapisan yang sebaiknya tampil untuk tiap kelompok topik. */
-const TOPIC_LAYERS: Record<string, string[]> = {
-	kulit: ["9"], otot: ["4", "1"], tulang: ["1"], saraf: ["7"], jantung: ["5"], paru: ["8", "1"], cerna: ["8"], ginjal: ["8", "5"],
-	"repro-w": ["8"], "repro-p": ["8", "1"], endokrin: ["8", "7"], mata: ["7"], telinga: ["7", "1"],
-};
-
-type Mode = "jelajah" | "tunjuk" | "nama" | ClinMode;
-const isClin = (m: Mode): m is ClinMode => CLIN_MODES.some((x) => x[0] === m);
-type Tab = "info" | "daftar" | "materi";
+type Tab = "info" | "lapisan" | "materi" | "daftar" | "pin" | "ukur";
 const S = {
-	mode: "jelajah" as Mode, tab: "materi" as Tab, layers: ["1", "8", "5"] as string[], sel: -1, group: -1, topic: "", q: "",
-	xray: false, clip: "none" as "none" | "x" | "y" | "z", clipT: 0.5, alt: false, pendingFocus: true, resetHidden: false,
+	mode: "jelajah", tab: "info" as Tab, cat: "jelajah", layers: ["1", "8", "5"] as string[], opac: {} as Record<string, number>,
+	sel: -1, group: -1, topic: "", q: "", xray: false, clip: "none" as "none" | "x" | "y" | "z", clipT: 0.5, clipFlip: false, clipOpen: false,
+	alt: false, pendingFocus: true, resetHidden: false,
 };
 interface AnatState { anatSeen?: Record<string, string[]>; anatBest?: Record<string, number> }
 const st = (hub: HubView) => med(hub.plugin) as ReturnType<typeof med> & AnatState;
 
 let V: Atlas3D | null = null;
-function viewer(): Atlas3D {
-	if (!V) V = new Atlas3D({ mobile: Platform.isMobile });
-	return V;
-}
+let ACTIVE = "";
+function viewer(): Atlas3D { if (!V) V = new Atlas3D({ mobile: Platform.isMobile }); return V; }
 /** Bebaskan konteks WebGL (dipanggil saat plugin dimatikan). */
-export function disposeAnat3D() { V?.dispose(); V = null; }
+export function disposeAnat3D() { V?.dispose(); V = null; ACTIVE = ""; }
 /** Untuk pengujian. */
 export const anatViewer = () => V;
 
-// ---------------------------------------------------------------- model HD (paket unduhan terpisah)
-const HD_FILE = "anat3d-hd.bin";
-let HD_TRIED = false;
-const hdPath = (hub: HubView) => normalizePath(`${hub.plugin.app.vault.configDir}/plugins/${hub.plugin.manifest.id}/${HD_FILE}`);
-export async function hdAvailable(hub: HubView) { try { return await hub.plugin.app.vault.adapter.exists(hdPath(hub)); } catch { return false; } }
-/** Muat paket HD dari folder plugin (bila ada & diaktifkan). Mengembalikan true bila sumber berubah. */
-async function loadHD(hub: HubView): Promise<boolean> {
-	const want = (hub.plugin.data.settings as { anatHD?: boolean }).anatHD !== false;
-	if (!want) { if (isHD()) { disposeAnat3D(); setSource(null); return true; } return false; }
-	if (isHD() || !(await hdAvailable(hub))) return false;
-	const buf = new Uint8Array(await hub.plugin.app.vault.adapter.readBinary(hdPath(hub)));
-	const c = checkSource(buf);
-	if (!c.ok) { new Notice("File model HD rusak: " + c.err); return false; }
-	disposeAnat3D(); setSource(buf);
-	return true;
-}
-async function saveHD(hub: HubView, buf: ArrayBuffer): Promise<boolean> {
-	const c = checkSource(new Uint8Array(buf));
-	if (!c.ok) { new Notice("Bukan file model MedPro yang valid: " + c.err); return false; }
-	await hub.plugin.app.vault.adapter.writeBinary(hdPath(hub), buf);
-	(hub.plugin.data.settings as { anatHD?: boolean }).anatHD = true; hub.plugin.requestSave();
-	disposeAnat3D(); setSource(new Uint8Array(buf)); HD_TRIED = true;
-	new Notice(`✅ Model HD terpasang (${(c.tris ?? 0).toLocaleString("id-ID")} segitiga). Bisa dipakai offline.`);
-	return true;
-}
-export async function downloadHD(hub: HubView, onStatus: (t: string) => void): Promise<boolean> {
-	const repo = "ahmadwirawan74-ui/medpro-all-in-one";
-	const urls = [`https://github.com/${repo}/releases/download/${hub.plugin.manifest.version}/${HD_FILE}`, `https://github.com/${repo}/releases/latest/download/${HD_FILE}`];
-	for (const url of urls) {
-		try {
-			onStatus("Mengunduh model HD (±22 MB)… jangan tutup Obsidian.");
-			const r = await requestUrl({ url, method: "GET", throw: false });
-			if (r.status >= 200 && r.status < 300 && r.arrayBuffer.byteLength > 1e6) return await saveHD(hub, r.arrayBuffer);
-		} catch (e) { console.warn("MedPro HD", url, e); }
+// ---------------------------------------------------------------- registri mode
+let REG = false;
+function registerAll() {
+	if (REG) return; REG = true;
+	regMode({ id: "jelajah", cat: "jelajah", icon: "🔍", label: "Jelajah bebas", desc: "Putar, perbesar, ketuk struktur untuk melihat nama Latin, penjelasan Indonesia, dan relevansi klinisnya.", panel: () => undefined });
+	registerQuiz3();
+	for (const [id, ic, lbl] of CLIN_MODES) {
+		const desc: Record<string, string> = { lead: "Posisi elektroda EKG 12 sadapan, monitor, pad defibrilator, dan titik prosedur darurat.", bakar: "Hitung luas luka bakar langsung di tubuh 3D (%TBSA) beserta resusitasi cairan.", dermatom: "Peta dermatom dan nyeri alih pada kulit.", neuro: "Lokalisasi lesi neurologis dari gejala.", ausk: "Titik auskultasi jantung dan paru.", pocus: "Posisi probe USG POCUS (eFAST, BLUE, RUSH).", visum: "Pencatatan luka untuk visum et repertum." };
+		const cm = id as ClinMode;
+		regMode({ id, cat: "klinis", icon: ic, label: lbl, desc: desc[id] ?? "", enter: (c) => clinEnter(cm, c.v, clinCtx(c)), exit: (c) => clinExit(c.v), panel: (c, el) => clinPanel(cm, c.hub, el, c.v, clinCtx(c)), pick: (c, o, ev) => clinPick(cm, c.hub, c.v, o, ev, () => c.redraw()) });
 	}
-	onStatus("Gagal mengunduh. Periksa koneksi, atau unduh file anat3d-hd.bin dari halaman Releases GitHub lalu pakai tombol Impor file.");
-	return false;
+	registerClin3(); registerCitra3(); registerAnim3(); registerBelajar3();
 }
-export function importHD(hub: HubView, done: () => void) {
-	const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".bin,application/octet-stream";
-	inp.onchange = async () => { const f = inp.files?.[0]; if (!f) return; if (await saveHD(hub, await f.arrayBuffer())) done(); };
-	inp.click();
-}
-export async function removeHD(hub: HubView) {
-	try { if (await hdAvailable(hub)) await hub.plugin.app.vault.adapter.remove(hdPath(hub)); } catch { /* */ }
-	disposeAnat3D(); setSource(null); new Notice("Model HD dihapus; memakai model ringan bawaan.");
-}
-/** Atur mode atlas tanpa navigasi (dipakai hub saat masuk halaman Luka bakar/Dermatom/Lesi neuro). */
-export function setAnatMode(mode: Mode) { if (S.mode !== mode) { if (isClin(S.mode)) V?.overlay && (V.overlay = null); S.mode = mode; S.sel = -1; S.group = -1; S.topic = ""; } }
-/** Buka atlas langsung pada mode klinis (luka bakar, dermatom, lesi neuro, auskultasi). */
-export function openAnatMode(hub: HubView, mode: ClinMode) { S.mode = mode; S.sel = -1; S.group = -1; S.topic = ""; S.pendingFocus = false; if (hub.page === "medanat") hub.renderPage(); else hub.navigate("medanat"); }
+const clinCtx = (c: Ctx): ClinCtx => ({ setLayers: (ls) => c.setLayers(ls), xray: (on) => c.xray(on), redraw: () => c.redraw() });
 
-// ---------------- indeks topik ↔ objek ----------------
-let BASE2T: Map<string, AnatTopic[]> | null = null;
-let GROUP2T: Map<string, AnatTopic[]> | null = null;
-function topicIndex() {
-	if (BASE2T && GROUP2T) return;
-	BASE2T = new Map(); GROUP2T = new Map();
-	for (const t of TOPICS) for (const x of t.t) {
-		if (x.startsWith("g:")) { const a = GROUP2T.get(x.slice(2)) ?? []; a.push(t); GROUP2T.set(x.slice(2), a); }
-		else if (!x.startsWith("sys:")) { const a = BASE2T.get(x) ?? []; a.push(t); BASE2T.set(x, a); }
-	}
-}
-/** Topik materi yang menaungi objek ini (langsung atau lewat grupnya). */
-function topicsFor(o: AObj): AnatTopic[] {
-	topicIndex();
-	const out = [...(BASE2T!.get(o.base) ?? [])];
-	for (const g of groupChain(o.g)) for (const t of GROUP2T!.get(g.name) ?? []) if (!out.includes(t)) out.push(t);
-	if (o.sys === "9" && !out.length) out.push(...TOPICS.filter((t) => t.t.includes("sys:9")).slice(0, 1));
-	return out;
-}
-/** Objek 3D untuk sebuah topik. */
-function objsForTopic(t: AnatTopic): AObj[] {
-	const O = objects(); const G = groups();
-	const out: AObj[] = [];
-	for (const x of t.t) {
-		if (x.startsWith("g:")) { const g = G.find((gg) => gg.name === x.slice(2)); if (g) out.push(...objsUnder(g.i).map((i) => O[i])); }
-		else if (x.startsWith("sys:")) out.push(...O.filter((o) => o.sys === x.slice(4) && !o.defHidden));
-		else out.push(...O.filter((o) => o.base === x));
-	}
-	return t.side ? out.filter((o) => !o.side || o.side === t.side) : out;
-}
-const tmeta = (t: AnatTopic) => TOPIC_META[t.topic] ?? { name: t.topicName, icon: "🫀", color: "#e11d48" };
+/** Atur mode atlas tanpa navigasi (dipakai hub saat masuk halaman Luka bakar/Dermatom/Lesi neuro/Elektroda). */
+export function setAnatMode(mode: string) { if (S.mode !== mode) { S.mode = mode; S.sel = -1; S.group = -1; S.topic = ""; const m = modeById(mode); S.cat = m?.cat ?? "jelajah"; } }
+/** Buka atlas langsung pada mode tertentu. */
+export function openAnatMode(hub: HubView, mode: ClinMode | string) { setAnatMode(mode); S.pendingFocus = false; if (hub.page === "medanat") hub.renderPage(); else hub.navigate("medanat"); }
+/** Buka atlas dengan lapisan tertentu (Lab Anatomi). */
+export function openAnatLayers(hub: HubView, layers: string[]) { setAnatMode("jelajah"); S.layers = [...layers]; S.pendingFocus = true; S.resetHidden = true; if (hub.page === "medanat") hub.renderPage(); else hub.navigate("medanat"); }
 
-// ---------------- API untuk modul lain (bentuk {s, p} dipertahankan) ----------------
+// ---------------------------------------------------------------- API untuk modul lain (bentuk {s, p} dipertahankan)
 type Ref = { s: { id: string; name: string; icon: string; color: string }; p: { id: string; name: string } };
 const ref = (t: AnatTopic): Ref => ({ s: { id: t.topic, ...tmeta(t) }, p: { id: t.id, name: t.name } });
-
 /** Buka atlas pada topik (`part` = id topik) atau objek 3D (`part` = "obj:<nama>"). */
 export function openAnat(hub: HubView, _sys: string, part = "") {
-	S.mode = "jelajah"; S.group = -1; S.sel = -1; S.topic = "";
+	setAnatMode("jelajah"); S.group = -1; S.sel = -1; S.topic = "";
 	if (part.startsWith("obj:")) {
-		const o = objects().find((x) => x.n === part.slice(4));
+		const o = objects().find((x) => x.n === part.slice(4)) ?? objects().find((x) => x.base === part.slice(4));
 		if (o) { S.sel = o.i; S.tab = "info"; if (!S.layers.includes(o.sys)) S.layers = [...S.layers, o.sys]; }
+	} else if (part.startsWith("grp:")) {
+		const gi = groups().findIndex((g) => g.name === part.slice(4)); if (gi >= 0) { S.group = gi; S.tab = "info"; }
 	} else if (part) {
 		const t = TOPICS.find((x) => x.id === part);
 		if (t) {
 			S.topic = t.id; S.tab = "info";
 			const ls = TOPIC_LAYERS[t.topic];
 			if (ls) S.layers = hub.page === "medanat" ? [...new Set([...S.layers, ...ls])] : [...ls];
-			const os = objsForTopic(t); for (const o of os) if (!S.layers.includes(o.sys)) S.layers.push(o.sys);
+			for (const o of objsForTopic(t)) if (!S.layers.includes(o.sys)) S.layers.push(o.sys);
 		}
 	}
 	S.pendingFocus = true; S.resetHidden = true;
@@ -187,270 +97,326 @@ export function anatForPf(id: string): Ref[] {
 	if (!PF2A) { PF2A = new Map(); for (const t of TOPICS) for (const x of t.pf) { const a = PF2A.get(x) ?? []; a.push(ref(t)); PF2A.set(x, a); } }
 	return PF2A.get(id) ?? [];
 }
-let SIDX: { o: AObj; key: string }[] | null = null;
-/** Cari topik materi & struktur 3D (nama Indonesia, Latin, atau Inggris). */
+/** Cari topik materi & struktur 3D (Indonesia, Latin, Inggris, istilah awam, salah ketik). */
 export function anatSearch(q: string): Ref[] {
 	const ws = nrm(q).split(" ").filter(Boolean); if (!ws.length) return [];
 	const out: Ref[] = TOPICS.filter((t) => { const k = nrm(`${t.name} ${t.latin}`); return ws.every((w) => k.includes(w)); }).map(ref);
-	if (!SIDX) {
-		const seen = new Set<string>(); SIDX = [];
-		for (const o of objects()) { if (seen.has(o.base)) continue; seen.add(o.base); SIDX.push({ o, key: nrm(`${nameOf(o.base)} ${latinOf(o.base)} ${cleanEn(o.base)}`) }); }
-	}
 	const lay = new Map(LAYERS.map((l) => [l.id, l]));
-	for (const { o, key } of SIDX) {
+	for (const h of search3(q, 40)) {
 		if (out.length >= 40) break;
-		if (ws.every((w) => key.includes(w))) { const l = lay.get(o.sys)!; out.push({ s: { id: o.sys, name: `3D · ${l.label}`, icon: l.icon, color: l.color }, p: { id: "obj:" + o.n, name: nameOf(o.base) } }); }
+		if (h.group !== undefined) { out.push({ s: { id: "grp", name: "3D · Kelompok", icon: "🌳", color: "#64748b" }, p: { id: "grp:" + h.base.slice(2), name: h.name } }); continue; }
+		const l = lay.get(h.o.sys)!; out.push({ s: { id: h.o.sys, name: `3D · ${l.label}`, icon: l.icon, color: l.color }, p: { id: "obj:" + h.o.n, name: nameOf(h.o.base) } });
 	}
 	return out;
 }
 export const anatStats = () => ({ objects: objects().length, bases: new Set(objects().map((o) => o.base)).size, topics: TOPICS.length });
 export const anatTopics = () => TOPICS;
 
-// ---------------- halaman ----------------
+// ================================================================ halaman
 export function renderAnatomy(hub: HubView, el: HTMLElement) {
-	if (!HD_TRIED) { HD_TRIED = true; void loadHD(hub).then((ch) => { if (ch && hub.page === "medanat") hub.renderPage(); }); }
-	const m = st(hub);
-	m.anatSeen ??= {}; m.anatBest ??= {};
-	const v = viewer();
-	const O = objects();
-	const head = el.createDiv("mp-mx-pagehead");
-	const ht = head.createDiv("mp-grow");
-	const cm = CLIN_MODES.find((x) => x[0] === S.mode);
-	ht.createEl("h2", { text: cm ? `${cm[1]} ${cm[2]} · Anatomi 3D` : "🫀 Anatomi 3D" });
-	const nSeen = (m.anatSeen["3d"] ?? []).length;
-	const stats = anatStats();
-	ht.createDiv({ cls: "mp-small mp-muted", text: `${systems().length} lapisan · ${stats.bases.toLocaleString("id-ID")} struktur (${stats.objects.toLocaleString("id-ID")} objek 3D) · ${TOPICS.length} materi Indonesia · dijelajahi ${nSeen}` });
-	ibtn(head, "shuffle", "Struktur acak", () => {
-		const pool = TOPICS.filter((t) => t.t.length);
-		const t = pool[Math.floor(Math.random() * pool.length)];
-		openAnat(hub, t.topic, t.id);
-	});
+	registerAll(); setImgPlugin(hub.plugin);
+	const wantHD = hub.plugin.data.settings.anatHD !== false;
+	if (wantHD !== isHD()) { disposeAnat3D(); try { useHD(wantHD); } catch (e) { console.error(e); useHD(false); } }
+	const m = st(hub); m.anatSeen ??= {}; m.anatBest ??= {};
+	const v = viewer(); const O = objects();
+	el.addClass("mp-x3-page");
 
-	hdBar(hub, el);
+	// ---------- kepala ringkas
+	const head = el.createDiv("mp-x3-head");
+	const ht = head.createDiv("mp-grow");
+	const mode0 = modeById(S.mode) ?? modeById("jelajah")!;
+	ht.createEl("h2", { text: S.mode === "jelajah" ? "🫀 Anatomi 3D" : `${mode0.icon} ${mode0.label}` });
+	const stats = anatStats();
+	ht.createDiv({ cls: "mp-small mp-muted", text: `${stats.bases.toLocaleString("id-ID")} struktur bernama Latin + penjelasan Indonesia · ${systems().length} lapisan · ${MODES.length} mode` });
+	const q = head.createDiv("mp-x3-quality");
+	const tris = systems().reduce((a, s) => a + s.nt, 0);
+	for (const [hd, lbl] of [[true, "HD"], [false, "Ringan"]] as [boolean, string][]) {
+		const b = q.createEl("button", { cls: "mp-x3-qb" + (isHD() === hd ? " is-on" : ""), text: lbl, attr: { title: hd ? "Model detail tinggi (±6,9 juta segitiga)" : "Model ringan untuk HP lama (±1,5 juta segitiga)" } });
+		b.onclick = () => { if (isHD() === hd) return; hub.plugin.data.settings.anatHD = hd; hub.plugin.requestSave(); new Notice(hd ? "Memuat model HD…" : "Beralih ke model ringan"); disposeAnat3D(); useHD(hd); hub.renderPage(); };
+	}
+	q.createSpan({ cls: "mp-x3-qtris", text: `${(tris / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt △` });
+
 	if (!v.ok) {
-		el.createDiv({ cls: "mp-md-empty", text: "Perangkat ini tidak mendukung WebGL, jadi atlas 3D tidak bisa ditampilkan. Materi tetap bisa dibaca di daftar di bawah." });
-		renderMateri(hub, el.createDiv("mp-a3-panel"), null);
+		el.createDiv({ cls: "mp-md-empty", text: "Perangkat ini tidak mendukung WebGL, jadi atlas 3D tidak bisa ditampilkan. Materi tetap bisa dibaca di bawah." });
+		renderMateri(hub, el.createDiv("mp-x3-panel"), (t) => openAnat(hub, t.topic, t.id));
 		return;
 	}
 
-	// pencarian
-	const box = el.createDiv("mp-md-search mp-mx-search");
-	box.createSpan({ cls: "mp-md-search-ic", text: "🔎" });
-	const inp = box.createEl("input", { type: "text", cls: "mp-md-search-in mp-an-q", attr: { placeholder: "Cari struktur: nama Indonesia, Latin, atau Inggris (mis. femur, n. medianus, ventrikel, hati)" } });
+	// ---------- tata letak
+	const wrap = el.createDiv("mp-x3");
+	const stage = wrap.createDiv("mp-x3-stage");
+	const labelsEl = stage.createDiv("mp-a3-labels");
+	const loading = stage.createDiv({ cls: "mp-x3-loading", text: isHD() ? "Memuat model 3D HD…" : "Memuat model 3D…" });
+	const side = wrap.createDiv("mp-x3-side");
+	const dock = side.createDiv("mp-x3-dock");
+	const panel = side.createDiv("mp-x3-panel");
+
+	// ---------- pencarian
+	const sbox = stage.createDiv("mp-x3-search");
+	const sic = sbox.createSpan("mp-x3-sic"); setIcon(sic, "search");
+	const inp = sbox.createEl("input", { type: "text", cls: "mp-x3-sin", attr: { placeholder: "Cari: tulang kering, n. medianus, otot betis, jakun…", spellcheck: "false" } });
 	inp.value = S.q;
-	const sres = el.createDiv("mp-an-sres");
+	const sres = stage.createDiv("mp-x3-sres");
 	const drawRes = () => {
-		sres.empty();
-		const hits = anatSearch(S.q).slice(0, 18);
-		sres.toggleClass("is-open", S.q.trim().length > 1);
-		if (S.q.trim().length > 1 && !hits.length) sres.createDiv({ cls: "mp-small mp-muted", text: "Tidak ditemukan." });
-		for (const h of hits) { const b = sres.createEl("button", { cls: "mp-md-rchip is-link", text: `${h.s.icon} ${h.p.name}` }); b.title = h.s.name; b.onclick = () => { S.q = ""; openAnat(hub, h.s.id, h.p.id); }; }
+		sres.empty(); const qq = S.q.trim();
+		const isQuiz = modeById(S.mode)?.cat === "kuis";
+		sres.toggleClass("is-open", qq.length > 1);
+		if (qq.length < 2) return;
+		if (isQuiz) { sres.createDiv({ cls: "mp-x3-sempty", text: "Pencarian dinonaktifkan selama kuis 😉" }); return; }
+		const tops = TOPICS.filter((t) => nrm(`${t.name} ${t.latin}`).includes(nrm(qq))).slice(0, 3);
+		const hits = search3(qq, 14);
+		if (!hits.length && !tops.length) { sres.createDiv({ cls: "mp-x3-sempty", text: "Tidak ditemukan. Coba nama Latin, Indonesia, atau istilah awam." }); return; }
+		for (const t of tops) { const b = sres.createEl("button", { cls: "mp-x3-sr" }); b.createSpan({ cls: "mp-x3-sri", text: tmeta(t).icon }); const tx = b.createDiv(); tx.createDiv({ cls: "mp-x3-srn", text: t.name }); tx.createDiv({ cls: "mp-x3-srl", text: `Materi · ${t.latin}` }); b.onclick = () => { S.q = ""; inp.value = ""; drawRes(); selectTopic(objsForTopicSafe(t), t); }; }
+		const lay = new Map(LAYERS.map((l) => [l.id, l]));
+		for (const h of hits) {
+			const b = sres.createEl("button", { cls: "mp-x3-sr" });
+			const l = h.group !== undefined ? { icon: "🌳", label: "Kelompok" } : lay.get(h.o.sys)!;
+			b.createSpan({ cls: "mp-x3-sri", text: l.icon }); const tx = b.createDiv(); tx.createDiv({ cls: "mp-x3-srn", text: h.name });
+			const la = h.group !== undefined ? latinOf(h.base.slice(2)) : latinFull(h.o.base);
+			tx.createDiv({ cls: "mp-x3-srl", text: [l.label, la, h.group === undefined ? cleanEn(h.o.base) : ""].filter(Boolean).join(" · ") });
+			b.onclick = () => { S.q = ""; inp.value = ""; drawRes(); if (ACTIVE !== "jelajah") switchMode("jelajah"); if (h.group !== undefined) selectGroup(h.group); else selectObj(h.o, true); };
+		}
 	};
 	inp.oninput = () => { S.q = inp.value; drawRes(); };
-	drawRes();
+	inp.onkeydown = (e) => { if (e.key === "Escape") { S.q = ""; inp.value = ""; drawRes(); } if (e.key === "Enter") (sres.querySelector(".mp-x3-sr") as HTMLButtonElement | null)?.click(); };
 
-	// mode
-	const tb = el.createDiv("mp-an-tools");
-	const seg = tb.createDiv("mp-an-seg");
-	for (const [id, lbl] of [["jelajah", "🔍 Jelajah"], ["tunjuk", "👆 Kuis tunjuk"], ["nama", "🏷️ Kuis nama"]] as [Mode, string][]) {
-		const b = seg.createEl("button", { cls: "mp-an-segb" + (S.mode === id ? " is-on" : ""), text: lbl });
-		b.setAttribute("data-mode", id);
-		b.onclick = () => { if (isClin(S.mode)) clinExit(v); S.mode = id; if (id !== "jelajah") { S.sel = -1; S.group = -1; S.topic = ""; } hub.renderPage(); };
-	}
-	const cseg = tb.createDiv("mp-an-seg mp-an-clinseg");
-	for (const [id, ic, lbl] of CLIN_MODES) {
-		const b = cseg.createEl("button", { cls: "mp-an-segb" + (S.mode === id ? " is-on" : ""), text: `${ic} ${lbl}` });
-		b.setAttribute("data-mode", id);
-		b.onclick = () => { if (isClin(S.mode)) clinExit(v); S.mode = id; S.sel = -1; S.group = -1; S.topic = ""; hub.renderPage(); };
-	}
-	const pr = tb.createDiv("mp-a3-presets");
-	for (const p of PRESETS) {
-		const on = p.on.length === S.layers.length && p.on.every((x) => S.layers.includes(x));
-		const b = pr.createEl("button", { cls: "mp-a3-preset" + (on ? " is-on" : ""), text: p.label });
-		b.onclick = () => { S.layers = [...p.on]; v.showAll(); syncLayers(); drawLayerChips(); pr.querySelectorAll(".mp-a3-preset").forEach((x) => x.removeClass("is-on")); b.addClass("is-on"); };
+	// ---------- kubus pandang
+	const cube = stage.createDiv("mp-x3-cube");
+	for (const [t, lbl, id] of [["D", "Depan", "depan"], ["B", "Belakang", "belakang"], ["Ki", "Sisi kiri pasien", "kiri"], ["Ka", "Sisi kanan pasien", "kanan"], ["A", "Atas", "atas"], ["Bw", "Bawah", "bawah"]] as [string, string, Parameters<Atlas3D["view"]>[0]][]) {
+		const b = cube.createEl("button", { cls: "mp-x3-cb", text: t, attr: { title: lbl, "aria-label": lbl } }); b.onclick = () => v.view(id);
 	}
 
-	// lapisan
-	const lay = el.createDiv("mp-a3-layers");
-	const drawLayerChips = () => {
-		lay.empty();
-		for (const l of LAYERS) {
-			const on = S.layers.includes(l.id);
-			const b = lay.createEl("button", { cls: "mp-a3-layer" + (on ? " is-on" : ""), attr: { "data-id": l.id, "aria-pressed": String(on) } });
-			b.style.setProperty("--c", l.color);
-			b.createSpan({ text: l.icon }); b.createSpan({ text: l.label });
-			b.onclick = () => { S.layers = on ? S.layers.filter((x) => x !== l.id) : [...S.layers, l.id]; syncLayers(); drawLayerChips(); };
-		}
-	};
-	drawLayerChips();
-
-	const wrap = el.createDiv("mp-a3-wrap" + (S.mode === "tunjuk" || S.mode === "nama" ? " mp-mode-quiz" : "") + (isClin(S.mode) ? " mp-mode-clin" : ""));
-	const stage = wrap.createDiv("mp-a3-stage");
-	const labelsEl = stage.createDiv("mp-a3-labels");
-	const panel = wrap.createDiv("mp-a3-panel");
-	const loading = stage.createDiv({ cls: "mp-a3-loading", text: "Memuat model 3D…" });
-
-	// toolbar di atas kanvas
-	const ov = stage.createDiv("mp-a3-ov");
-	const views: [string, string, Parameters<Atlas3D["view"]>[0]][] = [["D", "Depan", "depan"], ["B", "Belakang", "belakang"], ["Ki", "Sisi kiri", "kiri"], ["Ka", "Sisi kanan", "kanan"], ["A", "Atas", "atas"]];
-	const vw = ov.createDiv("mp-a3-views");
-	for (const [t, lbl, id] of views) { const b = vw.createEl("button", { cls: "mp-a3-vbtn", text: t, attr: { title: lbl, "aria-label": lbl } }); b.onclick = () => v.view(id); }
-	const tools = ov.createDiv("mp-a3-tools");
-	const tbtn = (icon: string, label: string, on: () => void, cls = "") => ibtn(tools, icon, label, on, "mp-mx-only-ic mp-mx-sm mp-a3-tbtn " + cls);
-	tbtn("zoom-in", "Perbesar", () => v.zoom(0.8));
-	tbtn("zoom-out", "Perkecil", () => v.zoom(1.25));
-	tbtn("rotate-ccw", "Reset tampilan", () => { v.view("depan"); });
-	const lb = tbtn("tag", "Label", () => { v.labelOn = !v.labelOn; lb.toggleClass("is-on", v.labelOn); v.requestRender(); }, v.labelOn ? "is-on" : "");
-	const xb = tbtn("scan-eye", "Tembus pandang (X-ray) kulit & otot", () => { S.xray = !S.xray; xb.toggleClass("is-on", S.xray); applyXray(); }, S.xray ? "is-on" : "");
-	const cb = tbtn("palette", "Warna fungsi otot & lobus otak", () => { S.alt = !S.alt; cb.toggleClass("is-on", S.alt); v.setAltColors(S.alt); }, S.alt ? "is-on" : "");
-	tbtn("eye", "Tampilkan semua yang disembunyikan", () => { v.showAll(); refreshHiddenNote(); });
+	// ---------- bilah alat
+	const tools = stage.createDiv("mp-x3-tools");
+	const tbtn = (icon: string, label: string, on: () => void, active = false) => { const b = tools.createEl("button", { cls: "mp-x3-tb" + (active ? " is-on" : ""), attr: { title: label, "aria-label": label } }); setIcon(b, icon); b.onclick = on; return b; };
+	const toolBtns: Record<string, HTMLButtonElement> = {};
+	const setTool = (t: typeof T.tool) => { T.tool = t; for (const [k, b] of Object.entries(toolBtns)) b.toggleClass("is-on", k === t); stage.toggleClass("is-crosshair", t !== "pilih"); hint(t === "pin" ? "Ketuk model untuk memasang pin" : t === "ukur" ? "Ketuk dua titik untuk mengukur jarak" : t === "trauma" ? "Ketuk struktur untuk menyembunyikannya (mengupas lapisan)" : null); if (t === "ukur") { S.tab = "ukur"; drawPanel(); } if (t === "pin") { S.tab = "pin"; drawPanel(); } };
+	toolBtns.pilih = tbtn("mouse-pointer-2", "Pilih struktur", () => setTool("pilih"), T.tool === "pilih");
+	toolBtns.trauma = tbtn("eraser", "Kupas: ketuk untuk menyembunyikan", () => setTool("trauma"), T.tool === "trauma");
+	toolBtns.pin = tbtn("map-pin", "Pasang pin & catatan", () => setTool("pin"), T.tool === "pin");
+	toolBtns.ukur = tbtn("ruler", "Penggaris 3D", () => setTool("ukur"), T.tool === "ukur");
+	tools.createDiv("mp-x3-tsep");
+	tbtn("scan", "Isolasi yang dipilih", () => { const os = selectedObjs(); if (os.length) { v.isolate(os); v.focus(os); refreshHidden(); } else toast("Pilih struktur dulu"); });
+	tbtn("ghost", "Pudarkan yang lain", () => { const os = selectedObjs(); if (!os.length) { toast("Pilih struktur dulu"); return; } const keep = new Set(os.map((o) => o.sys)); for (const l of LAYERS) if (v.sys.has(l.id)) v.setOpacity(l.id, keep.has(l.id) ? 1 : 0.12); v.setGlow(os); toast("Lapisan lain dipudarkan — atur lagi di tab Lapisan"); });
+	const xb = tbtn("scan-eye", "Tembus pandang kulit & otot", () => { S.xray = !S.xray; xb.toggleClass("is-on", S.xray); applyOpacity(); }, S.xray);
+	const cb = tbtn("scissors", "Potongan (sagital/koronal/aksial)", () => { S.clipOpen = !S.clipOpen; cb.toggleClass("is-on", S.clipOpen); clipBar.toggleClass("is-open", S.clipOpen); if (!S.clipOpen) { S.clip = "none"; applyClip(); } }, S.clipOpen);
+	const lb = tbtn("tag", "Label", () => { v.labelOn = !v.labelOn; lb.toggleClass("is-on", v.labelOn); v.requestRender(); }, v.labelOn);
+	const pal = tbtn("palette", "Warna fungsi otot & lobus otak", () => { S.alt = !S.alt; pal.toggleClass("is-on", S.alt); v.setAltColors(S.alt); }, S.alt);
+	tbtn("eye", "Tampilkan semua yang disembunyikan", () => { v.showAll(); refreshHidden(); });
+	tbtn("rotate-ccw", "Reset tampilan", () => { v.view("depan"); v.setGlow([]); });
+	tools.createDiv("mp-x3-tsep");
+	tbtn("image-down", "Simpan gambar beranotasi ke catatan", () => void exportImage(ctx, selName() || "Atlas 3D", true));
 	tbtn("maximize", "Layar penuh", () => { wrap.toggleClass("is-full", !wrap.hasClass("is-full")); v.requestRender(); });
 
-	// potongan
-	const clipBar = stage.createDiv("mp-a3-clip");
-	const clipSel = clipBar.createEl("select", { cls: "dropdown mp-a3-clipsel", attr: { "aria-label": "Potongan" } });
-	for (const [val, lbl] of [["none", "✂️ Tanpa potongan"], ["z", "Potongan koronal"], ["x", "Potongan sagital"], ["y", "Potongan aksial"]]) clipSel.createEl("option", { value: val, text: lbl });
-	clipSel.value = S.clip;
-	const clipR = clipBar.createEl("input", { type: "range", cls: "mp-a3-cliprange", attr: { min: "0", max: "1", step: "0.005", "aria-label": "Posisi potongan" } });
+	// ---------- potongan
+	const clipBar = stage.createDiv("mp-x3-clip" + (S.clipOpen ? " is-open" : ""));
+	const cpre = clipBar.createDiv("mp-x3-cpre");
+	for (const [val, lbl] of [["z", "Koronal"], ["x", "Sagital"], ["y", "Aksial"]] as ["z" | "x" | "y", string][]) {
+		const b = cpre.createEl("button", { cls: "mp-x3-cp" + (S.clip === val ? " is-on" : ""), text: lbl });
+		b.onclick = () => { S.clip = S.clip === val ? "none" : val; S.clipT = val === "y" ? 0.75 : 0.5; cpre.querySelectorAll(".mp-x3-cp").forEach((x) => x.removeClass("is-on")); if (S.clip !== "none") b.addClass("is-on"); applyClip(); if (S.clip === "y") v.view("atas"); else if (S.clip === "x") v.view("kanan"); else if (S.clip === "z") v.view("depan"); };
+	}
+	const flip = cpre.createEl("button", { cls: "mp-x3-cp", text: "⇄", attr: { title: "Balik sisi potongan" } }); flip.onclick = () => { S.clipFlip = !S.clipFlip; applyClip(); };
+	const clipR = clipBar.createEl("input", { type: "range", cls: "mp-x3-crange", attr: { min: "0", max: "1", step: "0.002", "aria-label": "Posisi potongan" } });
 	clipR.value = String(S.clipT);
-	clipR.toggleClass("is-hidden", S.clip === "none");
-	const applyClip = () => { v.setClip(S.clip, S.clipT); clipR.toggleClass("is-hidden", S.clip === "none"); };
-	clipSel.onchange = () => { S.clip = clipSel.value as typeof S.clip; applyClip(); };
 	clipR.oninput = () => { S.clipT = Number(clipR.value); applyClip(); };
-	const hiddenNote = stage.createDiv("mp-a3-hidnote");
-	const refreshHiddenNote = () => {
+	function applyClip() { v.setClip(S.clip, S.clipT, S.clipFlip); clipR.toggleClass("is-hidden", S.clip === "none"); clipR.value = String(S.clipT); }
+
+	// ---------- catatan sembunyi, petunjuk, toast
+	const hiddenNote = stage.createDiv("mp-x3-hid");
+	const hintEl = stage.createDiv("mp-x3-hint is-hidden");
+	const toastEl = stage.createDiv("mp-x3-toast");
+	let toastT = 0;
+	function toast(t: string) { toastEl.setText(t); toastEl.addClass("is-on"); window.clearTimeout(toastT); toastT = window.setTimeout(() => toastEl.removeClass("is-on"), 2600); }
+	function hint(t: string | null) { hintEl.toggleClass("is-hidden", !t); hintEl.setText(t ?? ""); }
+	function refreshHidden() {
 		const n = O.filter((o) => !o.defHidden && v.isHidden(o) && S.layers.includes(o.sys)).length;
 		hiddenNote.empty(); hiddenNote.toggleClass("is-hidden", !n);
-		if (n) { hiddenNote.createSpan({ text: `${n} struktur disembunyikan · ` }); const a = hiddenNote.createEl("a", { text: "tampilkan" }); a.onclick = () => { v.showAll(); refreshHiddenNote(); }; }
+		if (n) { hiddenNote.createSpan({ text: `${n} disembunyikan · ` }); const a = hiddenNote.createEl("a", { text: "tampilkan" }); a.onclick = () => { v.showAll(); refreshHidden(); }; }
+	}
+
+	// ---------- konteks mode
+	const ctx: Ctx = {
+		hub, v, stage,
+		layers: () => S.layers,
+		setLayers: (ls) => { S.layers = [...new Set(ls)]; syncLayers(); if (S.mode === "jelajah" && S.tab === "lapisan") drawPanel(); },
+		xray: (on) => { S.xray = on; xb.toggleClass("is-on", on); applyOpacity(); },
+		redraw: () => drawPanel(),
+		select: (o, focus) => { if (o) selectObj(o, !!focus, true); else { v.select(null); S.sel = -1; drawPanel(); } },
+		refreshHidden, toast, hint,
 	};
 
-	// pasang kanvas
-	v.labelText = (o) => nameOf(o);
-	v.attach(stage, labelsEl);
-	function applyXray() {
-		for (const id of ["9", "4"]) if (v.sys.has(id)) v.setOpacity(id, S.xray ? (id === "9" ? 0.14 : 0.13) : 1);
+	// ---------- lapisan & opasitas
+	function applyOpacity() {
+		for (const l of LAYERS) if (v.sys.has(l.id)) { const base = S.opac[l.id] ?? 1; const xr = S.xray && (l.id === "9" || l.id === "4") ? (l.id === "9" ? 0.14 : 0.13) : 1; v.setOpacity(l.id, Math.min(base, xr)); }
 	}
-	function syncLayers() {
-		for (const l of LAYERS) v.setVisible(l.id, S.layers.includes(l.id));
-		applyXray(); refreshHiddenNote();
-	}
-	// dekode geometri setelah halaman tampil agar tidak terasa macet
-	window.setTimeout(() => {
-		try {
-			syncLayers();
-			v.setClip(S.clip, S.clipT);
-			if (S.alt !== v.altColors) v.setAltColors(S.alt);
-			loading.remove();
-			afterLoad();
-		} catch (e) { console.error(e); loading.setText("Gagal memuat model 3D: " + (e as Error).message); }
-	}, 30);
+	function syncLayers() { for (const l of LAYERS) v.setVisible(l.id, S.layers.includes(l.id)); applyOpacity(); refreshHidden(); }
+	const selectedObjs = (): AObj[] => S.sel >= 0 ? [O[S.sel]] : S.group >= 0 ? objsUnder(S.group).map((i) => O[i]) : S.topic ? objsForTopicSafe(TOPICS.find((t) => t.id === S.topic)!) : [];
+	const selName = () => S.sel >= 0 ? nameOf(O[S.sel]) : "";
 
-	const markSeen = (o: AObj) => {
-		const a = (m.anatSeen!["3d"] ??= []);
-		if (!a.includes(o.base)) { a.push(o.base); if (a.length > 5000) a.shift(); hub.plugin.requestSave(); }
-	};
-
-	// --- pilih objek
-	const selectObj = (o: AObj | null, focus = false) => {
+	const markSeen = (o: AObj) => { const a = (m.anatSeen!["3d"] ??= []); if (!a.includes(o.base)) { a.push(o.base); if (a.length > 5000) a.shift(); hub.plugin.requestSave(); } };
+	function selectObj(o: AObj | null, focus = false, keepMode = false) {
 		S.sel = o ? o.i : -1; S.group = -1; S.topic = "";
-		v.select(o);
-		if (o) { markSeen(o); if (focus) v.focus([o]); S.tab = "info"; }
+		v.select(o); v.setGlow([]);
+		if (o) { markSeen(o); if (!S.layers.includes(o.sys)) { S.layers.push(o.sys); syncLayers(); } v.show([o]); if (focus) v.focus([o]); if (!keepMode || S.mode === "jelajah") S.tab = "info"; }
 		drawPanel();
-	};
-	const selectGroup = (gi: number) => {
+	}
+	function selectGroup(gi: number) {
 		S.group = gi; S.sel = -1; S.topic = "";
 		const os = objsUnder(gi).map((i) => O[i]);
-		for (const o of os) if (!S.layers.includes(o.sys)) { S.layers.push(o.sys); }
-		syncLayers(); drawLayerChips();
-		v.show(os.filter((o) => !o.defHidden));
-		v.select(null, os.map((o) => o.i), groupName(groups()[gi])); v.focus(os);
-		S.tab = "info"; drawPanel();
-	};
-	const selectTopic = (t: AnatTopic, focus = true) => {
-		S.topic = t.id; S.sel = -1; S.group = -1;
-		const os = objsForTopic(t);
 		for (const o of os) if (!S.layers.includes(o.sys)) S.layers.push(o.sys);
-		syncLayers(); drawLayerChips();
-		if (os.length && !t.t.includes("sys:9")) { v.show(os); v.select(os.length === 1 ? os[0] : null, os.length > 1 ? os.map((o) => o.i) : [], t.name); if (focus) v.focus(os); }
-		else v.select(null);
+		syncLayers(); v.show(os.filter((o) => !o.defHidden));
+		v.select(null, os.map((o) => o.i), shortName(groups()[gi].name)); v.focus(os);
 		S.tab = "info"; drawPanel();
-	};
+	}
+	function selectTopic(os: AObj[], t: AnatTopic, focus = true) {
+		S.topic = t.id; S.sel = -1; S.group = -1;
+		for (const o of os) if (!S.layers.includes(o.sys)) S.layers.push(o.sys);
+		syncLayers();
+		if (os.length && !t.t.includes("sys:9")) { v.show(os); v.select(os.length === 1 ? os[0] : null, os.length > 1 ? os.map((o) => o.i) : [], t.name); if (focus) v.focus(os); } else v.select(null);
+		S.tab = "info"; drawPanel();
+	}
 
-	let quizPick: ((o: AObj | null) => void) | null = null;
-	const clinCtx: ClinCtx = {
-		setLayers: (ls) => { S.layers = [...ls]; syncLayers(); drawLayerChips(); },
-		xray: (on) => { S.xray = on; xb.toggleClass("is-on", on); applyXray(); },
-		redraw: () => drawPanel(),
-	};
+	// ---------- ketukan
 	v.opts.onPick = (o, ev) => {
-		if (isClin(S.mode)) { clinPick(S.mode, hub, v, o, ev, () => drawPanel()); return; }
-		if (S.mode !== "jelajah") { quizPick?.(o); return; }
-		selectObj(o);
+		const md = modeById(S.mode);
+		if (S.mode === "jelajah" || !md) {
+			if (T.tool === "pin") { const h = v.surfaceAt(ev.x, ev.y, true); if (h) addPinAt(ctx, h.p, shortName(h.o), h.o.base); return; }
+			if (T.tool === "ukur") { rulerTap(ctx, ev); return; }
+			if (T.tool === "trauma") { if (o) { v.hide([o]); refreshHidden(); toast(`Disembunyikan: ${shortName(o)}`); } return; }
+			selectObj(o); return;
+		}
+		if (md.pick) { md.pick(ctx, o, ev); return; }
+		if (o) toast(nameOf(o));
+	};
+	v.onPin = (id) => {
+		if (id.startsWith("pin:")) { T.editPin = id.slice(4); if (S.mode !== "jelajah") switchMode("jelajah"); S.tab = "pin"; drawPanel(); return; }
+		modeById(S.mode)?.pin?.(ctx, id);
 	};
 
-	// --- panel kanan
-	function drawPanel() {
+	// ---------- dok kategori & mode
+	function drawDock() {
+		dock.empty();
+		const cats = dock.createDiv("mp-x3-cats");
+		for (const [id, ic, lbl] of CATS) {
+			const b = cats.createEl("button", { cls: "mp-x3-cat" + (S.cat === id ? " is-on" : ""), attr: { "data-cat": id } });
+			b.createSpan({ text: ic }); b.createSpan({ cls: "mp-x3-catl", text: lbl });
+			b.onclick = () => { S.cat = id; if (id === "jelajah") switchMode("jelajah"); drawDock(); if (id !== "jelajah" && modeById(S.mode)?.cat !== id) drawModeList(); };
+		}
+	}
+	function drawModeList() {
 		panel.empty();
-		v.quiz = S.mode === "tunjuk" || S.mode === "nama"; v.requestRender();
-		if (isClin(S.mode)) { const keep = panel.scrollTop; clinPanel(S.mode, hub, panel, v, clinCtx); panel.scrollTop = keep; return; }
-		if (S.mode !== "jelajah") { quiz(hub, panel, v, (fn) => (quizPick = fn), () => S.layers, refreshHiddenNote); return; }
-		quizPick = null;
-		const tabs = panel.createDiv("mp-a3-tabs");
-		for (const [id, lbl] of [["info", "ℹ️ Info"], ["materi", "📚 Materi"], ["daftar", "🌳 Daftar"]] as [Tab, string][]) {
-			const b = tabs.createEl("button", { cls: "mp-a3-tab" + (S.tab === id ? " is-on" : ""), text: lbl, attr: { "data-tab": id } });
-			b.onclick = () => { S.tab = id; drawPanel(); };
+		const list = MODES.filter((x) => x.cat === S.cat);
+		const cat = CATS.find((c) => c[0] === S.cat)!;
+		panel.createDiv({ cls: "mp-x3-ph", text: `${cat[1]} ${cat[2]}` });
+		const g = panel.createDiv("mp-x3-modes");
+		for (const md of list) {
+			const b = g.createEl("button", { cls: "mp-x3-mode" + (S.mode === md.id ? " is-on" : ""), attr: { "data-mode": md.id } });
+			b.createDiv({ cls: "mp-x3-mi", text: md.icon }); const t = b.createDiv(); t.createDiv({ cls: "mp-x3-mn", text: md.label }); t.createDiv({ cls: "mp-x3-md", text: md.desc });
+			b.onclick = () => switchMode(md.id);
 		}
-		const body = panel.createDiv("mp-a3-pbody");
-		if (S.tab === "materi") return renderMateri(hub, body, (t) => selectTopic(t));
-		if (S.tab === "daftar") return renderTree(body, () => S.layers, (o) => selectObj(o, true), selectGroup);
-		// info
-		if (S.sel >= 0) return objCard(hub, body, O[S.sel], v, { selectGroup, selectTopic, refresh: () => { refreshHiddenNote(); drawPanel(); }, clear: () => selectObj(null) });
-		if (S.group >= 0) return groupCard(hub, body, S.group, v, { selectObj: (o) => selectObj(o, true), refresh: refreshHiddenNote });
-		if (S.topic) { const t = TOPICS.find((x) => x.id === S.topic); if (t) return topicCard(hub, body, t, v); }
-		const e = body.createDiv("mp-a3-empty");
-		e.createDiv({ cls: "mp-a3-empty-ic", text: "👆" });
+	}
+	function resetViewerForMode() {
+		v.onFrame = null; v.clearProps(); v.overlay = null; v.lines = []; v.pins = []; v.setGlow([]); v.select(null); v.quiz = false;
+		if (v.style !== "normal") v.setStyle("normal");
+		stage.removeClass("is-xray", "is-edu", "is-ar"); hint(null); clearRuler(ctx);
+		S.opac = {}; applyOpacity(); v.recolor(); syncPins(ctx);
+	}
+	function switchMode(id: string) {
+		const prev = modeById(ACTIVE);
+		try { prev?.exit?.(ctx); } catch (e) { console.warn(e); }
+		resetViewerForMode();
+		S.mode = id; ACTIVE = id; const md = modeById(id)!; S.cat = md.cat; S.sel = -1; S.group = -1; S.topic = "";
+		if (id !== "jelajah") T.tool = "pilih";
+		if (md.layers) { S.layers = [...md.layers]; syncLayers(); }
+		try { md.enter?.(ctx); } catch (e) { console.error(e); toast("Mode gagal dimulai: " + (e as Error).message); }
+		const h2 = el.querySelector(".mp-x3-head h2"); if (h2) h2.textContent = id === "jelajah" ? "🫀 Anatomi 3D" : `${md.icon} ${md.label}`;
+		drawDock(); drawPanel();
+	}
+
+	// ---------- panel
+	function drawPanel() {
+		const keep = panel.scrollTop; panel.empty();
+		const md = modeById(S.mode);
+		if (S.mode !== "jelajah" && md) {
+			const back = panel.createDiv("mp-x3-back"); const b = back.createEl("button", { cls: "mp-x3-backb", text: `← ${CATS.find((c) => c[0] === md.cat)?.[2] ?? "Mode"}` }); b.onclick = () => { S.cat = md.cat; drawModeList(); };
+			const x = back.createEl("button", { cls: "mp-x3-backb", text: "✕ Keluar mode" }); x.onclick = () => switchMode("jelajah");
+			const body = panel.createDiv("mp-x3-pbody");
+			try { md.panel(ctx, body); } catch (e) { console.error(e); body.createDiv({ cls: "mp-x3-empty", text: "Panel gagal dimuat: " + (e as Error).message }); }
+			panel.scrollTop = keep; return;
+		}
+		const tabs = panel.createDiv("mp-x3-ptabs");
+		for (const [id, lbl] of [["info", "ℹ️ Info"], ["lapisan", "🗂️ Lapisan"], ["materi", "📚 Materi"], ["daftar", "🌳 Struktur"], ["pin", "📍 Pin"], ["ukur", "📏 Ukur"]] as [Tab, string][]) {
+			const b = tabs.createEl("button", { cls: "mp-x3-ptab" + (S.tab === id ? " is-on" : ""), attr: { "data-tab": id } });
+			const sp = lbl.indexOf(" "); b.createSpan({ cls: "mp-x3-pti", text: lbl.slice(0, sp) }); b.createSpan({ cls: "mp-x3-ptl", text: lbl.slice(sp + 1) });
+			b.onclick = () => { S.tab = id; if (id === "ukur") T.tool = "ukur"; else if (T.tool === "ukur") T.tool = "pilih"; for (const [k, bb] of Object.entries(toolBtns)) bb.toggleClass("is-on", k === T.tool); drawPanel(); };
+		}
+		const body = panel.createDiv("mp-x3-pbody");
+		const act = { selectGroup, selectTopic: (t: AnatTopic) => selectTopic(objsForTopicSafe(t), t), selectObj: (o: AObj) => selectObj(o, true), refresh: () => { refreshHidden(); drawPanel(); }, clear: () => selectObj(null) };
+		if (S.tab === "lapisan") { layerPanel(body); return; }
+		if (S.tab === "materi") { renderMateri(hub, body, (t) => selectTopic(objsForTopicSafe(t), t), m.anatSeen?.["3d"] ?? []); return; }
+		if (S.tab === "daftar") { renderTree(body, () => S.layers, (o) => selectObj(o, true), selectGroup); return; }
+		if (S.tab === "pin") { pinsPanel(ctx, body, () => ({ layers: [...S.layers], cam: v.getCam(), hidden: O.filter((o) => !o.defHidden && v.isHidden(o)).map((o) => o.n), clip: S.clip, clipT: S.clipT, sel: S.sel >= 0 ? O[S.sel].n : undefined }), (ss) => { S.layers = [...ss.layers]; syncLayers(); v.showAll(); v.hide(O.filter((o) => ss.hidden.includes(o.n))); S.clip = ss.clip as typeof S.clip; S.clipT = ss.clipT; S.clipOpen = S.clip !== "none"; clipBar.toggleClass("is-open", S.clipOpen); applyClip(); v.setCam(ss.cam); syncPins(ctx); const so = ss.sel ? O.find((o) => o.n === ss.sel) : null; if (so) selectObj(so); refreshHidden(); new Notice(`📂 Sesi "${ss.name}" dibuka`); }); return; }
+		if (S.tab === "ukur") { rulerPanel(ctx, body); return; }
+		if (S.sel >= 0) { objCard3(ctx, body, O[S.sel], act); panel.scrollTop = 0; return; }
+		if (S.group >= 0) { groupCard3(ctx, body, S.group, act); return; }
+		if (S.topic) { const t = TOPICS.find((x) => x.id === S.topic); if (t) { topicCard3(ctx, body, t); return; } }
+		const e = body.createDiv("mp-x3-welcome");
+		e.createDiv({ cls: "mp-x3-wi", text: "👆" });
 		e.createDiv({ cls: "mp-strong", text: "Ketuk struktur pada model" });
-		e.createDiv({ cls: "mp-small mp-muted", text: "Seret untuk memutar · cubit/scroll untuk memperbesar · dua jari/klik kanan untuk menggeser · ketuk dua kali untuk fokus." });
-		const tips = e.createDiv("mp-a3-tips");
-		for (const t of TOPICS.filter((x) => x.t.length).sort(() => Math.random() - 0.5).slice(0, 6)) {
-			const b = tips.createEl("button", { cls: "mp-md-rchip is-link", text: `${tmeta(t).icon} ${t.name}` });
-			b.onclick = () => selectTopic(t);
+		e.createDiv({ cls: "mp-small mp-muted", text: "Seret untuk memutar · cubit/scroll untuk memperbesar · dua jari/klik kanan untuk menggeser · ketuk dua kali untuk fokus. Cari dengan nama Latin, Indonesia, atau istilah awam." });
+		const tips = e.createDiv("mp-x3-chips");
+		for (const t of TOPICS.filter((x) => x.t.length).sort(() => Math.random() - 0.5).slice(0, 6)) { const b = tips.createEl("button", { cls: "mp-x3-chip", text: `${tmeta(t).icon} ${t.name}` }); b.onclick = () => selectTopic(objsForTopicSafe(t), t); }
+		const qk = e.createDiv("mp-x3-quick");
+		for (const [id, lbl] of [["q:spot", "⏱️ Spot test OSCE"], ["c:injeksi", "💉 Titik injeksi"], ["a:jantung", "🫀 Siklus jantung"], ["i:ct", "🩻 CT berdampingan"], ["b:tur", "🎧 Tur suara"]]) { const b = qk.createEl("button", { cls: "mp-x3-qk", text: lbl }); b.onclick = () => switchMode(id); }
+	}
+	function layerPanel(el2: HTMLElement) {
+		el2.createDiv({ cls: "mp-x3-ph", text: "🗂️ Lapisan sistem" });
+		const pr = el2.createDiv("mp-x3-chips");
+		for (const p of PRESETS) { const on = p.on.length === S.layers.length && p.on.every((x) => S.layers.includes(x)); const b = pr.createEl("button", { cls: "mp-x3-chip" + (on ? " is-on" : ""), text: p.label }); b.onclick = () => { S.layers = [...p.on]; S.opac = {}; v.showAll(); syncLayers(); drawPanel(); }; }
+		for (const l of LAYERS) {
+			const on = S.layers.includes(l.id);
+			const row = el2.createDiv("mp-x3-layer" + (on ? " is-on" : ""));
+			row.style.setProperty("--c", l.color);
+			const ck = row.createEl("button", { cls: "mp-x3-lck", attr: { "aria-pressed": String(on), "data-id": l.id } }); ck.setText(on ? "✓" : "");
+			ck.onclick = () => { S.layers = on ? S.layers.filter((x) => x !== l.id) : [...S.layers, l.id]; syncLayers(); drawPanel(); };
+			const nm = row.createDiv("mp-x3-lname"); nm.createSpan({ text: `${l.icon} ${l.label}` });
+			const sl = row.createEl("input", { type: "range", cls: "mp-x3-lop", attr: { min: "0.05", max: "1", step: "0.05", "aria-label": `Opasitas ${l.label}` } }); sl.value = String(S.opac[l.id] ?? 1); sl.disabled = !on;
+			sl.oninput = () => { S.opac[l.id] = Number(sl.value); applyOpacity(); };
+			const solo = row.createEl("button", { cls: "mp-x3-lsolo", text: "Solo", attr: { title: "Tampilkan hanya lapisan ini" } }); solo.onclick = () => { S.layers = [l.id]; syncLayers(); drawPanel(); };
 		}
+		const r = el2.createDiv("mp-x3-row");
+		const a = r.createEl("button", { cls: "mp-btn mp-btn-sm", text: "Tampilkan semua struktur" }); a.onclick = () => { v.showAll(); refreshHidden(); };
+		const b2 = r.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "Reset opasitas" }); b2.onclick = () => { S.opac = {}; applyOpacity(); drawPanel(); };
+		el2.createDiv({ cls: "mp-small mp-muted", text: "Geser penggeser untuk membuat lapisan tembus pandang. Struktur yang disembunyikan bawaan (fasia, bursa, pleura) bisa ditampilkan dari tab Struktur." });
 	}
-	function afterLoad() {
-		if (S.resetHidden) { v.showAll(); S.resetHidden = false; }
-		if (isClin(S.mode)) { clinEnter(S.mode, v, clinCtx); drawPanel(); return; }
-		if (S.mode !== "jelajah") { drawPanel(); return; }
-		if (S.sel >= 0) { const o = O[S.sel]; v.show([o]); v.select(o); if (S.pendingFocus) v.focus([o], false); }
-		else if (S.topic) { const t = TOPICS.find((x) => x.id === S.topic); if (t) selectTopic(t, S.pendingFocus); }
-		else if (S.group >= 0) selectGroup(S.group);
-		S.pendingFocus = false;
-		refreshHiddenNote();
-		drawPanel();
-	}
-	drawPanel();
+
+	// ---------- pasang kanvas & muat
+	v.labelText = (o) => shortName(o);
+	v.attach(stage, labelsEl);
+	drawDock(); drawPanel(); drawRes(); refreshHidden();
+	window.setTimeout(() => {
+		try {
+			syncLayers(); applyClip();
+			if (S.alt !== v.altColors) v.setAltColors(S.alt);
+			loading.remove();
+			if (S.resetHidden) { v.showAll(); S.resetHidden = false; }
+			// (re)masuk mode aktif
+			const target = S.mode;
+			if (ACTIVE) { try { modeById(ACTIVE)?.exit?.(ctx); } catch { /* */ } }
+			ACTIVE = "";
+			if (target !== "jelajah") { switchMode(target); return; }
+			ACTIVE = "jelajah"; resetViewerForMode();
+			if (S.sel >= 0) { const o = O[S.sel]; v.show([o]); v.select(o); if (S.pendingFocus) v.focus([o], false); }
+			else if (S.topic) { const t = TOPICS.find((x) => x.id === S.topic); if (t) selectTopic(objsForTopicSafe(t), t, S.pendingFocus); }
+			else if (S.group >= 0) selectGroup(S.group);
+			S.pendingFocus = false; syncPins(ctx); refreshHidden(); drawPanel();
+		} catch (e) { console.error(e); loading.setText("Gagal memuat model 3D: " + (e as Error).message); }
+	}, 30);
 	disclaimer(el);
 	attribution(el);
+	void pins;
 }
-
-function hdBar(hub: HubView, el: HTMLElement) {
-	const bar = el.createDiv("mp-a3-hd" + (isHD() ? " is-on" : ""));
-	const t = bar.createDiv("mp-a3-hd-t");
-	const tris = systems().reduce((a, s) => a + s.nt, 0);
-	t.createSpan({ cls: "mp-a3-hd-badge", text: isHD() ? "HD" : "Ringan" });
-	t.createSpan({ text: isHD() ? `Model HD aktif · ${(tris / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} juta segitiga` : `Model ringan · ${(tris / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} juta segitiga. Unduh model HD (±22 MB, sekali saja) untuk detail penuh — tetap offline setelahnya.` });
-	const a = bar.createDiv("mp-a3-hd-a");
-	const status = bar.createDiv("mp-a3-hd-s");
-	const mk = (txt: string, fn: () => void, cls = "") => { const b = a.createEl("button", { cls: "mp-btn mp-btn-sm " + cls, text: txt }); b.onclick = fn; return b; };
-	if (!isHD()) {
-		mk("⬇️ Unduh HD", async () => { if (await downloadHD(hub, (x) => status.setText(x))) hub.renderPage(); }, "mp-btn-primary");
-		mk("📁 Impor file", () => importHD(hub, () => hub.renderPage()));
-		void hdAvailable(hub).then((has) => { if (has) mk("Aktifkan HD", async () => { (hub.plugin.data.settings as { anatHD?: boolean }).anatHD = true; hub.plugin.requestSave(); HD_TRIED = false; hub.renderPage(); }); });
-	} else {
-		mk("Pakai model ringan", () => { (hub.plugin.data.settings as { anatHD?: boolean }).anatHD = false; hub.plugin.requestSave(); disposeAnat3D(); setSource(null); hub.renderPage(); });
-		mk("Hapus file HD", async () => { await removeHD(hub); hub.renderPage(); }, "mp-btn-ghost");
-	}
-}
+function objsForTopicSafe(t: AnatTopic | undefined): AObj[] { if (!t) return []; try { return objsForTopic(t); } catch { return []; } }
 
 function attribution(el: HTMLElement) {
 	const a = el.createDiv("mp-a3-attr mp-small mp-muted");
@@ -458,271 +424,6 @@ function attribution(el: HTMLElement) {
 	a.createEl("a", { text: "Z-Anatomy", href: "https://github.com/Z-Anatomy/Models-of-human-anatomy" });
 	a.createSpan({ text: " (G. Kervyn, M. Zielinski), turunan " });
 	a.createEl("a", { text: "BodyParts3D", href: "https://lifesciencedb.jp/bp3d/" });
-	a.createSpan({ text: " © DBCLS — CC BY-SA. Definisi: Wikipedia (CC BY-SA). Model disederhanakan untuk MedPro; dibagikan ulang dengan lisensi CC BY-SA 4.0." });
+	a.createSpan({ text: " © DBCLS — CC BY-SA. Definisi asli: Wikipedia (CC BY-SA). Penjelasan Indonesia: tim MedPro (merujuk Terminologia Anatomica, Wikipedia, buku ajar). Gambar medis: Wikimedia Commons (lisensi bebas, sumber dicantumkan pada tiap gambar). Model disederhanakan untuk MedPro; dibagikan ulang dengan lisensi CC BY-SA 4.0." });
 }
-
-// ---------------- kartu struktur ----------------
-function objCard(hub: HubView, el: HTMLElement, o: AObj, v: Atlas3D, act: { selectGroup: (g: number) => void; selectTopic: (t: AnatTopic) => void; refresh: () => void; clear: () => void }) {
-	const lay = LAYERS.find((l) => l.id === o.sys)!;
-	const card = el.createDiv("mp-an-card is-part");
-	card.style.setProperty("--pc", lay.color);
-	card.createDiv({ cls: "mp-an-kicker", text: `${lay.icon} ${lay.label}${o.side ? (o.side === "l" ? " · kiri" : " · kanan") : ""}` });
-	card.createEl("h3", { cls: "mp-an-name", text: nameOf(o) });
-	const lat = latinOf(o.base);
-	const sub = card.createDiv("mp-small mp-muted mp-a3-names");
-	if (lat && lat !== nameOf(o.base)) sub.createDiv({ text: `Latin: ${lat}` });
-	sub.createDiv({ text: `Inggris: ${cleanEn(o.base)}` });
-	// rantai grup
-	const chain = groupChain(o.g).slice(-4);
-	if (chain.length) {
-		const bc = card.createDiv("mp-a3-crumbs");
-		bc.createSpan({ cls: "mp-small mp-muted", text: "Bagian dari:" });
-		for (const g of chain) { const b = bc.createEl("button", { cls: "mp-md-rchip is-link", text: groupName(g) }); b.onclick = () => act.selectGroup(g.i); }
-	}
-	// aksi
-	const ac = card.createDiv("mp-an-acts");
-	ibtn(ac, "focus", "Fokus", () => v.focus([o]), "mp-mx-sm");
-	ibtn(ac, "scan", "Isolasi", () => { v.isolate([o]); v.focus([o]); act.refresh(); }, "mp-mx-sm");
-	ibtn(ac, "eye-off", "Sembunyikan", () => { v.hide([o]); act.clear(); act.refresh(); }, "mp-mx-sm");
-	ibtn(ac, "copy", "Salin", () => copyText(`${nameOf(o)} (${lat || cleanEn(o.base)})`), "mp-mx-sm");
-	ibtn(ac, "layers", "Buat flashcard", () => void cardsFor(hub, [o]), "mp-mx-sm");
-
-	const ts = topicsFor(o);
-	for (const t of ts.slice(0, 3)) topicBody(hub, card, t, ts.length > 1 || t.t.length > 1);
-	const def = definition(o.base);
-	if (def) {
-		const w = acc(card, "📖", "Definisi (Wikipedia, bahasa Inggris)", !ts.length);
-		w.createDiv({ cls: "mp-a3-def", text: def });
-		w.createDiv({ cls: "mp-small mp-muted", text: "Sumber: Wikipedia, lewat Z-Anatomy — CC BY-SA." });
-	}
-	if (!ts.length && !def) card.createDiv({ cls: "mp-small mp-muted", text: "Belum ada materi untuk struktur ini. Gunakan nama Latin di atas untuk mencari di buku anatomi." });
-}
-/** Isi materi Indonesia untuk satu topik. */
-function topicBody(hub: HubView, card: HTMLElement, t: AnatTopic, titled: boolean) {
-	const wrap = card.createDiv("mp-a3-topic");
-	if (titled) wrap.createDiv({ cls: "mp-a3-topic-h", text: `📚 ${t.name}` });
-	if (t.approx) wrap.createDiv({ cls: "mp-a3-approx mp-small", text: "ℹ️ " + t.approx });
-	wrap.createDiv({ cls: "mp-an-fn", text: t.fn });
-	if (t.det) { const d = acc(wrap, "🔬", "Detail anatomi", false); d.createDiv({ cls: "mp-small", text: t.det }); }
-	if (t.k.length) { const k = acc(wrap, "🩺", "Relevansi klinis", true); mlist(k, t.k); }
-	const dz = t.dz.map((id) => DISEASES.find((d) => d.id === id)).filter(Boolean) as typeof DISEASES;
-	if (dz.length) {
-		const w = acc(wrap, "🦠", `Penyakit terkait (${dz.length})`, true);
-		const row = w.createDiv("mp-an-dz");
-		for (const d of dz) { const b = row.createEl("button", { cls: "mp-md-rchip is-link", text: d.name }); b.onclick = () => openDisease(hub, d.id); }
-	}
-	const pf = t.pf.map((id) => PFM.find((x) => x.id === id)).filter(Boolean) as typeof PFM;
-	if (pf.length) {
-		const w = acc(wrap, "🔍", "Cara memeriksa", false);
-		const row = w.createDiv("mp-an-dz");
-		for (const x of pf) { const b = row.createEl("button", { cls: "mp-md-rchip is-link", text: x.name }); b.onclick = () => openPfMat(hub, x.id); }
-	}
-}
-function topicCard(hub: HubView, el: HTMLElement, t: AnatTopic, v: Atlas3D) {
-	const mt = tmeta(t);
-	const card = el.createDiv("mp-an-card is-part");
-	card.style.setProperty("--pc", mt.color);
-	card.createDiv({ cls: "mp-an-kicker", text: `${mt.icon} ${mt.name}` });
-	card.createEl("h3", { cls: "mp-an-name", text: t.name });
-	card.createDiv({ cls: "mp-small mp-muted", text: t.latin });
-	const os = objsForTopic(t);
-	const ac = card.createDiv("mp-an-acts");
-	if (os.length) {
-		ibtn(ac, "focus", "Fokus", () => v.focus(os), "mp-mx-sm");
-		ibtn(ac, "scan", "Isolasi", () => { v.isolate(os); v.focus(os); }, "mp-mx-sm");
-	} else card.createDiv({ cls: "mp-a3-approx mp-small", text: "ℹ️ Struktur ini tidak ada di model 3D Z-Anatomy (model tubuh pria dewasa, tanpa lapisan mikroskopis). Materinya tetap bisa dipelajari di sini." });
-	ibtn(ac, "copy", "Salin", () => copyText(`${t.name} (${t.latin}): ${t.fn}`), "mp-mx-sm");
-	ibtn(ac, "layers", "Buat flashcard", () => void topicCards(hub, [t]), "mp-mx-sm");
-	topicBody(hub, card, t, false);
-}
-function groupCard(hub: HubView, el: HTMLElement, gi: number, v: Atlas3D, act: { selectObj: (o: AObj) => void; refresh: () => void }) {
-	const G = groups(); const O = objects(); const g = G[gi];
-	const os = objsUnder(gi).map((i) => O[i]);
-	const card = el.createDiv("mp-an-card is-part");
-	card.createDiv({ cls: "mp-an-kicker", text: "🌳 Grup struktur" });
-	card.createEl("h3", { cls: "mp-an-name", text: groupName(g) });
-	const lat = latinOf(g.name);
-	card.createDiv({ cls: "mp-small mp-muted", text: [lat, g.name].filter(Boolean).join(" · ") + ` · ${os.length} objek` });
-	const chain = groupChain(g.parent).slice(-3);
-	if (chain.length) {
-		const bc = card.createDiv("mp-a3-crumbs");
-		bc.createSpan({ cls: "mp-small mp-muted", text: "Bagian dari:" });
-		for (const x of chain) { const b = bc.createEl("button", { cls: "mp-md-rchip is-link", text: groupName(x) }); b.onclick = () => { S.group = x.i; hub.renderPage(); }; }
-	}
-	const ac = card.createDiv("mp-an-acts");
-	ibtn(ac, "focus", "Fokus", () => v.focus(os), "mp-mx-sm");
-	ibtn(ac, "scan", "Isolasi grup", () => { v.isolate(os); v.focus(os); act.refresh(); }, "mp-mx-sm");
-	ibtn(ac, "eye-off", "Sembunyikan grup", () => { v.hide(os); v.select(null); act.refresh(); }, "mp-mx-sm");
-	ibtn(ac, "layers", "Buat flashcard", () => void cardsFor(hub, os), "mp-mx-sm");
-	topicIndex();
-	for (const t of GROUP2T!.get(g.name) ?? []) topicBody(hub, card, t, true);
-	const def = definition(g.name);
-	if (def) { const w = acc(card, "📖", "Definisi (Wikipedia, bahasa Inggris)", false); w.createDiv({ cls: "mp-a3-def", text: def }); }
-	if (g.children.length) {
-		const w = acc(card, "📂", `Subgrup (${g.children.length})`, true);
-		const row = w.createDiv("mp-an-dz");
-		for (const c of g.children.slice(0, 60)) { const b = row.createEl("button", { cls: "mp-md-rchip is-link", text: groupName(G[c]) }); b.onclick = () => { S.group = c; hub.renderPage(); }; }
-	}
-	const direct = g.objs.map((i) => O[i]);
-	if (direct.length) {
-		const w = acc(card, "🧩", `Struktur (${direct.length})`, true);
-		const row = w.createDiv("mp-an-dz");
-		const seen = new Set<string>();
-		for (const o of direct) { const k = o.base; if (seen.has(k)) continue; seen.add(k); const b = row.createEl("button", { cls: "mp-md-rchip is-link", text: nameOf(o.base) }); b.onclick = () => act.selectObj(o); }
-	}
-}
-
-// ---------------- daftar materi & pohon ----------------
-function renderMateri(hub: HubView, el: HTMLElement, pick: ((t: AnatTopic) => void) | null) {
-	el.createDiv({ cls: "mp-small mp-muted", text: `${TOPICS.length} materi anatomi berbahasa Indonesia, lengkap dengan relevansi klinis, penyakit terkait, dan cara memeriksa. Ketuk untuk melihatnya di model 3D.` });
-	const byT = new Map<string, AnatTopic[]>();
-	for (const t of TOPICS) { const a = byT.get(t.topic) ?? []; a.push(t); byT.set(t.topic, a); }
-	const seen = new Set(st(hub).anatSeen?.["3d"] ?? []);
-	for (const [k, ts] of byT) {
-		const mt = TOPIC_META[k] ?? { name: k, icon: "🫀", color: "#e11d48" };
-		const w = acc(el, mt.icon, `${mt.name} (${ts.length})`, false);
-		const row = w.createDiv("mp-an-list");
-		for (const t of ts) {
-			const b = row.createEl("button", { cls: "mp-an-li" + (!t.t.length ? " is-flat" : "") + (t.t.some((x) => seen.has(x)) ? " is-seen" : ""), text: t.name });
-			b.style.setProperty("--c", mt.color);
-			if (!t.t.length) b.title = "Tanpa model 3D";
-			b.onclick = () => (pick ? pick(t) : openAnat(hub, t.topic, t.id));
-		}
-	}
-}
-function renderTree(el: HTMLElement, layers: () => string[], pickObj: (o: AObj) => void, pickGroup: (g: number) => void) {
-	const G = groups(); const O = objects();
-	const lay = new Set(layers());
-	el.createDiv({ cls: "mp-small mp-muted", text: "Jelajahi hierarki Terminologia Anatomica. Ketuk nama grup untuk menyorot seluruh anggotanya." });
-	const hasVisible = (gi: number) => objsUnder(gi).some((i) => lay.has(O[i].sys));
-	const roots = G.filter((g) => g.parent < 0 && hasVisible(g.i));
-	const build = (parent: HTMLElement, gi: number, depth: number) => {
-		const g = G[gi];
-		const d = parent.createEl("details", { cls: "mp-a3-tnode" });
-		const s = d.createEl("summary");
-		const nm = s.createSpan({ cls: "mp-a3-tname", text: groupName(g) });
-		s.createSpan({ cls: "mp-a3-tcount", text: String(objsUnder(gi).filter((i) => lay.has(O[i].sys)).length) });
-		nm.onclick = (e) => { e.preventDefault(); pickGroup(gi); };
-		let built = false;
-		d.addEventListener("toggle", () => {
-			if (!d.open || built) return; built = true;
-			const inner = d.createDiv("mp-a3-tkids");
-			for (const c of g.children) if (hasVisible(c)) build(inner, c, depth + 1);
-			const seen = new Set<string>();
-			for (const i of g.objs) {
-				const o = O[i]; if (!lay.has(o.sys) || seen.has(o.base)) continue; seen.add(o.base);
-				const b = inner.createEl("button", { cls: "mp-a3-tleaf" + (hasIdName(o.base) ? " is-id" : ""), text: nameOf(o.base) });
-				b.onclick = () => pickObj(o);
-			}
-		});
-	};
-	if (!roots.length) el.createDiv({ cls: "mp-small mp-muted", text: "Aktifkan minimal satu lapisan." });
-	for (const r of roots) build(el, r.i, 0);
-}
-
-// ---------------- kuis 3D ----------------
-function quiz(hub: HubView, el: HTMLElement, v: Atlas3D, setPick: (fn: (o: AObj | null) => void) => void, layers: () => string[], refresh: () => void) {
-	const m = st(hub);
-	const lay = new Set(layers());
-	const O = objects();
-	// kumpulan soal: struktur bernama Indonesia/umum, cukup besar, di lapisan yang tampil
-	const seen = new Set<string>();
-	const pool = O.filter((o) => {
-		if (!lay.has(o.sys) || o.defHidden || v.isHidden(o) || o.r < 0.012 || seen.has(o.base)) return false;
-		if (!hasIdName(o.base)) return false;
-		seen.add(o.base); return true;
-	});
-	const card = el.createDiv("mp-an-card");
-	if (pool.length < 4) {
-		card.createDiv({ cls: "mp-strong", text: "Soal belum cukup" });
-		card.createDiv({ cls: "mp-small mp-muted", text: "Aktifkan lapisan lain (mis. Tulang, Organ dalam, atau Jantung & pembuluh), atau tampilkan lagi struktur yang disembunyikan, agar ada cukup struktur untuk kuis." });
-		btn(card, { text: "Tampilkan semua struktur", icon: "eye", cls: "mp-btn-primary", onClick: () => { v.showAll(); el.empty(); quiz(hub, el, v, setPick, layers, refresh); } });
-		return;
-	}
-	const N = Math.min(10, pool.length);
-	const qs = [...pool].sort(() => Math.random() - 0.5).slice(0, N);
-	const key = "3d-" + S.mode;
-	let i = 0, score = 0, locked = false;
-	const next = () => {
-		card.empty(); locked = false; v.select(null);
-		if (i >= N) {
-			const pct = Math.round((score / N) * 100);
-			const best = Math.max(m.anatBest![key] ?? 0, pct); m.anatBest![key] = best;
-			hub.plugin.addCoins(score * 2); hub.plugin.requestSave();
-			card.createDiv({ cls: "mp-an-kicker", text: "Hasil kuis 3D" });
-			card.createEl("h3", { cls: "mp-an-name", text: `${score}/${N} benar (${pct}%)` });
-			card.createDiv({ cls: "mp-small mp-muted", text: `Skor terbaik: ${best}% · +${score * 2} koin` });
-			if (pct >= 80) { play("chime"); if (hub.plugin.data.settings.confetti !== false) confetti(card); }
-			btn(card, { text: "Ulangi", icon: "rotate-ccw", cls: "mp-btn-primary", onClick: () => { i = 0; score = 0; next(); } });
-			btn(card, { text: "Kembali ke jelajah", icon: "compass", onClick: () => { S.mode = "jelajah"; hub.renderPage(); } });
-			return;
-		}
-		const q = qs[i];
-		card.createDiv({ cls: "mp-an-kicker", text: `Soal ${i + 1} dari ${N} · skor ${score}` });
-		const bar = card.createDiv("mp-mx-bar is-thin"); bar.createDiv("mp-mx-bar-f").style.width = `${(i / N) * 100}%`;
-		if (S.mode === "tunjuk") {
-			card.createDiv({ cls: "mp-an-qlabel", text: "Ketuk struktur ini pada model:" });
-			card.createDiv({ cls: "mp-an-qname", text: nameOf(q.base) });
-			const lat = latinOf(q.base); if (lat) card.createDiv({ cls: "mp-small mp-muted", text: lat });
-			const skip = card.createEl("button", { cls: "mp-md-rchip is-link", text: "🙈 Tunjukkan jawabannya" });
-			skip.onclick = () => { if (locked) return; locked = true; v.select(q); v.focus([q]); card.createDiv({ cls: "mp-an-fb is-wrong", text: "Ini dia. Coba ingat letaknya." }); i++; window.setTimeout(next, 1800); };
-			setPick((o) => {
-				if (locked || !o) return;
-				locked = true;
-				const ok = o.base === q.base;
-				if (ok) { score++; play("correct"); v.select(o); card.createDiv({ cls: "mp-an-fb is-right", text: "✓ Tepat!" }); }
-				else { play("wrong"); v.select(q, [o.i]); v.focus([q, o]); card.createDiv({ cls: "mp-an-fb is-wrong", text: `✗ Itu ${nameOf(o)}. Yang benar disorot biru.` }); }
-				i++; window.setTimeout(next, ok ? 1100 : 2200);
-			});
-		} else {
-			v.select(q); v.focus([q]);
-			card.createDiv({ cls: "mp-an-qlabel", text: "Struktur yang disorot biru adalah…" });
-			const others = pool.filter((p) => p.base !== q.base);
-			const same = others.filter((p) => p.sys === q.sys).sort(() => Math.random() - 0.5);
-			const opts = [q, ...[...same, ...others].filter((x, k, a) => a.findIndex((y) => y.base === x.base) === k).slice(0, 3)].sort(() => Math.random() - 0.5);
-			const box = card.createDiv("mp-pf-qopts");
-			for (const o of opts) {
-				const b = box.createEl("button", { cls: "mp-pf-qopt mp-an-opt", text: nameOf(o.base) });
-				b.onclick = () => {
-					if (locked) return; locked = true;
-					box.querySelectorAll("button").forEach((z) => { (z as HTMLButtonElement).disabled = true; if (z.textContent === nameOf(q.base)) z.addClass("is-right"); });
-					if (o.base === q.base) { score++; play("correct"); } else { b.addClass("is-wrong"); play("wrong"); }
-					i++; window.setTimeout(next, 1200);
-				};
-			}
-			setPick(() => {});
-		}
-	};
-	refresh();
-	if (S.mode === "tunjuk") v.view("depan");
-	next();
-}
-
-// ---------------- flashcard ----------------
-async function cardsFor(hub: HubView, os: AObj[]) {
-	const seen = new Set<string>(); const L: string[] = [];
-	for (const o of os) {
-		if (seen.has(o.base)) continue; seen.add(o.base);
-		const lat = latinOf(o.base); const nm = nameOf(o.base);
-		const ts = topicsFor(o).filter((t) => !t.t.includes("sys:9"));
-		if (lat && lat !== nm) L.push(`Nama Latin ${nm}? :: ${lat}`);
-		else L.push(`Nama Indonesia/Latin untuk "${cleanEn(o.base)}"? :: ${nm}`);
-		for (const t of ts.slice(0, 1)) { L.push(`Fungsi ${t.name}? :: ${t.fn}`); if (t.k[0]) L.push(`Relevansi klinis ${t.name}? :: ${t.k.join("; ")}`); }
-	}
-	await writeCards(hub, L);
-}
-async function topicCards(hub: HubView, ts: AnatTopic[]) {
-	const L: string[] = [];
-	for (const t of ts) { L.push(`Fungsi ${t.name}? :: ${t.fn}`); if (t.k[0]) L.push(`Relevansi klinis ${t.name}? :: ${t.k.join("; ")}`); if (t.latin) L.push(`Nama Latin ${t.name}? :: ${t.latin}`); }
-	await writeCards(hub, L);
-}
-async function writeCards(hub: HubView, lines: string[]) {
-	if (!lines.length) return;
-	const p = hub.plugin;
-	const path = `${p.data.settings.noteFolder || "MedPro"}/Anatomi/Atlas 3D`;
-	const body = ["#flashcards", "", `> Ditambahkan oleh MedPro dari atlas anatomi 3D — ${new Date().toLocaleDateString("id-ID")}.`, "", ...lines].join("\n");
-	const f = await p.appendToNote(path, body);
-	if (f) { new Notice(`🃏 ${lines.length} kartu ditambahkan ke ${f.path}`); play("chime"); }
-}
-/** 2.1: buka atlas dengan lapisan sistem tertentu (dipakai Lab Anatomi di ruang 3D). */
-export function openAnatLayers(hub: HubView, layers: string[]) { S.mode = "jelajah"; S.group = -1; S.sel = -1; S.topic = ""; S.layers = [...layers]; S.pendingFocus = true; S.resetHidden = true; if (hub.page === "medanat") hub.renderPage(); else hub.navigate("medanat"); }
+export type { Mode };

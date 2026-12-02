@@ -12,6 +12,7 @@ import { disclaimer, drugById, med, openDrug } from "./medis";
 import { openDisease } from "./medis3";
 import { openPfMat } from "./med-pfui";
 import { cppt, cpptOpenPatient } from "./med-cppt";
+import { todayWidget } from "./f-agenda";
 import { drawResults, keyNav, searchAll } from "./nav-search";
 import { corePages, isHidden, prefs, profileOf, profilePicker, topUsed } from "./nav-profile";
 
@@ -32,6 +33,7 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	hd.createDiv({ cls: "mp-h2-date", text: new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) });
 	hd.createEl("h1", { cls: "mp-h2-title", text: `${greet}, ${dn}` });
 	hd.createDiv({ cls: "mp-h2-sub", text: "Mau cari apa hari ini?" });
+	try { todayWidget(hub, el); } catch (e) { console.error(e); }
 
 	// ---- impor data lama dari Flashcard Hafalan
 	if (!p.data.importAsked) {

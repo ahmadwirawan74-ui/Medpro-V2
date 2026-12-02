@@ -2,7 +2,9 @@
  * Jaga & SBAR MedPro: daftar tugas jaga per pasien (dengan jam & prioritas, pengingat otomatis), serta serah terima
  * SBAR yang disusun otomatis dari data CPPT (bisa diedit, disalin, atau diekspor PDF).
  */
-import { Notice } from "obsidian";
+import { Notice, setIcon } from "obsidian";
+import { openSyncTab } from "./f-qr";
+import { pushPatients, syncReady } from "./f-sync";
 import type { HubView } from "./hub-view";
 import { cppt, cpptOpenPatient, CpptNote, CpptPatient, CpptState, CpptVit } from "./med-cppt";
 import { copyText, disclaimer, med } from "./medis";
@@ -42,7 +44,7 @@ export function checkReminders(p: MedProPlugin) {
 	if (changed) { p.requestSave(); p.refreshViews(); }
 }
 
-const S = { tab: "tugas", pid: "", text: "", time: "", pri: "normal" as "tinggi" | "normal", showDone: false };
+const S = { tab: "tugas", pid: "", text: "", time: "", pri: "normal" as "tinggi" | "normal", showDone: false, sel: null as Set<string> | null };
 
 export function renderJaga(hub: HubView, el: HTMLElement) {
 	const p = hub.plugin;
@@ -56,8 +58,7 @@ export function renderJaga(hub: HubView, el: HTMLElement) {
 	const ht = head.createDiv("mp-grow");
 	ht.createEl("h2", { text: "📋 Jaga & SBAR" });
 	ht.createDiv({ cls: "mp-small mp-muted", text: `${open.length} tugas terbuka${late.length ? ` · ${late.length} terlambat` : ""} · ${act.length} pasien aktif` });
-	ibtn(head, "copy", "Salin semua SBAR", () => copyText(act.map((pt) => sbarText(hub, c, pt)).join("\n\n—————\n\n") || "Tidak ada pasien aktif", "SBAR semua pasien disalin"));
-	ibtn(head, "file-down", "PDF serah terima", () => void handoverPdf(hub), "mp-jg-pdf");
+	ibtn(head, "cloud", "Server serah terima", () => openSyncTab(hub));
 	chipRow(el, [{ id: "tugas", label: "Tugas jaga", icon: "✅", n: open.length }, { id: "sbar", label: "Serah terima SBAR", icon: "🔁", n: act.length }], S.tab, (v) => { S.tab = v; hub.renderPage(); }, "mp-jg-tabs");
 	if (S.tab === "tugas") tasks(hub, el, j, act);
 	else sbarView(hub, el, c, act);
@@ -178,6 +179,22 @@ function sbarView(hub: HubView, el: HTMLElement, c: CpptState, act: CpptPatient[
 	const st = sh.createEl("textarea", { cls: "mp-md-note mp-cp-ta", attr: { placeholder: "Info umum untuk dokter jaga berikutnya (bed kosong, pasien rencana masuk, obat kosong, dll.)", rows: "2" } });
 	st.value = j.shift; st.oninput = () => { j.shift = st.value; p.requestSave(); };
 	if (!act.length) { el.createDiv({ cls: "mp-md-empty", text: "Belum ada pasien aktif di CPPT. Tambahkan pasien & catatan SOAP — SBAR akan tersusun otomatis." }); btn(el, { text: "Buka CPPT", icon: "clipboard-list", cls: "mp-btn-primary", onClick: () => hub.navigate("medcppt") }); return; }
+	if (!S.sel) S.sel = new Set(act.map((x) => x.id));
+	for (const id of [...S.sel]) if (!act.some((x) => x.id === id)) S.sel.delete(id);
+	const sel = S.sel;
+	// bilah aksi pilihan (menempel di atas saat menggulir)
+	const bar = el.createDiv("mp-jg-selbar");
+	const cnt = bar.createDiv("mp-jg-selcnt");
+	const allB = bar.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost" });
+	const acts = bar.createDiv("mp-jg-selacts");
+	const chosen = () => act.filter((x) => sel.has(x.id));
+	const mk = (icon: string, label: string, on: () => void, primary = false) => { const b = acts.createEl("button", { cls: "mp-btn mp-btn-sm" + (primary ? " mp-btn-primary" : "") }); setIcon(b.createSpan(), icon); b.createSpan({ cls: "mp-jg-sell", text: label }); b.onclick = () => { if (!sel.size) { new Notice("Pilih minimal satu pasien"); return; } on(); }; return b; };
+	mk("copy", "Salin", () => copyText([j.shift.trim() ? `Catatan shift: ${j.shift.trim()}` : "", ...chosen().map((pt) => sbarText(hub, c, pt))].filter(Boolean).join("\n\n—————\n\n"), `SBAR ${sel.size} pasien disalin`));
+	mk("message-circle", "WhatsApp", () => { const t = [`*Serah terima jaga* ${new Date().toLocaleString("id-ID")}`, j.shift.trim() ? `_${j.shift.trim()}_` : "", ...chosen().map((pt) => `*${pt.name}*${pt.room ? ` (${pt.room}${pt.bed ? " bed " + pt.bed : ""})` : ""}\n${sbarText(hub, c, pt)}`)].filter(Boolean).join("\n\n"); window.open("https://wa.me/?text=" + encodeURIComponent(t.slice(0, 6000))); });
+	mk("file-down", "PDF", () => void handoverPdf(hub, [...sel]));
+	mk("cloud-upload", syncReady(hub) ? "Kirim ke server" : "Atur server", () => { if (!syncReady(hub)) { openSyncTab(hub); return; } void pushPatients(hub, [...sel]); }, true);
+	const updBar = () => { cnt.setText(`${sel.size}/${act.length} dipilih`); allB.setText(sel.size === act.length ? "Kosongkan pilihan" : "Pilih semua"); grid.querySelectorAll<HTMLElement>(".mp-jg-sbar").forEach((x) => x.toggleClass("is-sel", sel.has(x.dataset.pid ?? ""))); };
+	allB.onclick = () => { if (sel.size === act.length) sel.clear(); else for (const x of act) sel.add(x.id); grid.querySelectorAll<HTMLInputElement>(".mp-jg-selcb").forEach((x) => (x.checked = sel.has(x.dataset.pid ?? ""))); updBar(); };
 	const q = el.createDiv("mp-md-search mp-mx-search");
 	q.createSpan({ cls: "mp-md-search-ic", text: "🔎" });
 	const qi = q.createEl("input", { type: "text", cls: "mp-md-search-in", attr: { placeholder: "Saring pasien…" } });
@@ -186,8 +203,10 @@ function sbarView(hub: HubView, el: HTMLElement, c: CpptState, act: CpptPatient[
 		grid.empty();
 		const k = nrm(qi.value);
 		for (const pt of act.filter((x) => !k || nrm(`${x.name} ${x.room} ${x.rm}`).includes(k))) {
-			const card = grid.createDiv("mp-jg-sbar");
+			const card = grid.createDiv({ cls: "mp-jg-sbar", attr: { "data-pid": pt.id } });
 			const h = card.createDiv("mp-jg-sbar-h");
+			const ck = h.createEl("input", { type: "checkbox", cls: "mp-jg-selcb", attr: { "data-pid": pt.id, "aria-label": `Pilih ${pt.name}` } }); ck.checked = sel.has(pt.id);
+			ck.onchange = () => { if (ck.checked) sel.add(pt.id); else sel.delete(pt.id); updBar(); };
 			const nm = h.createEl("button", { cls: "mp-md-rchip is-link mp-strong", text: `👤 ${pt.name}` });
 			nm.onclick = () => cpptOpenPatient(hub, pt.id);
 			if (pt.room) h.createSpan({ cls: "mp-mx-pill", text: pt.room });
@@ -206,14 +225,14 @@ function sbarView(hub: HubView, el: HTMLElement, c: CpptState, act: CpptPatient[
 		}
 	};
 	qi.oninput = draw;
-	draw();
+	draw(); updBar();
 }
 
-async function handoverPdf(hub: HubView) {
+async function handoverPdf(hub: HubView, only?: string[]) {
 	const p = hub.plugin;
 	const c = cppt(hub);
 	const j = jaga(p);
-	const act = c.patients.filter((x) => !x.done);
+	const act = c.patients.filter((x) => !x.done && (!only || only.includes(x.id)));
 	const cx = newPdf("a4");
 	const { doc, W, H, M } = cx;
 	const d = med(p).doc!;

@@ -9,7 +9,11 @@ import { App, Notice, Plugin, PluginSettingTab, Setting, TFile, normalizePath } 
 import { disposeAnat3D } from "./med-anat";
 import { MedHubView, Page, PAGES, VIEW_TYPE_MEDPRO } from "./hub-view";
 import { med, MedState } from "./medis";
-import { configureSound } from "./sound";
+import { configureSound, stopMusic } from "./sound";
+import { agendaReminders } from "./agenda";
+import { mmss, onPomo, PHASE, pomo, pomoTick, remaining, setPhaseEndHandler } from "./pomo";
+import { onPomoPhaseEnd } from "./f-pomo";
+import { disposeOcr } from "./ocr";
 import { checkReminders } from "./med-jaga";
 import { LicenseManager } from "./license";
 import { licenseSettings } from "./license-ui";
@@ -45,19 +49,31 @@ export default class MedProPlugin extends Plugin {
 		}
 		this.addCommand({ id: "import-flashcard", name: "Impor data Medis dari Flashcard Hafalan", callback: () => void this.importFromFlashcard(true) });
 		this.addSettingTab(new MedProSettingTab(this.app, this));
-		this.registerInterval(window.setInterval(() => { if (this.lic.ok) checkReminders(this); }, 30000));
-		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); } });
+		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); agendaReminders(this); } }, 30000));
+		// Pomodoro: detak tiap detik (ringan bila tidak berjalan) + status bar desktop
+		setPhaseEndHandler((p, ended, s) => onPomoPhaseEnd(null, ended, s, p));
+		const sb = this.addStatusBarItem(); sb.addClass("mp-status-pomo"); sb.onclick = () => void this.open("mpomodoro" as Page);
+		const drawSb = () => { const s = pomo(this); const r = s.run; if (!r) { sb.setText(""); sb.style.display = "none"; return; } sb.style.display = ""; sb.setText(`${PHASE[r.phase].icon} ${r.waiting ? "siap" : mmss(remaining(r))}${r.left !== undefined ? " ⏸" : ""}`); sb.setAttr("aria-label", "Pomodoro MedPro"); };
+		this.register(onPomo(drawSb)); drawSb();
+		this.registerInterval(window.setInterval(() => { if (pomo(this).run) pomoTick(this); }, 1000));
+		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); } });
 	}
 	onunload() {
-		disposeAnat3D();
+		disposeAnat3D(); stopMusic(); void disposeOcr();
 		if (this.saveTimer) { window.clearTimeout(this.saveTimer); void this.saveData(this.data); }
 	}
 
+	private saveReqL = new Set<() => void>();
+	private savedL = new Set<() => void>();
+	onSaveRequest(f: () => void) { this.saveReqL.add(f); return () => { this.saveReqL.delete(f); }; }
+	onSaved(f: () => void) { this.savedL.add(f); return () => { this.savedL.delete(f); }; }
+	private async persist() { await this.saveData(this.data); for (const f of [...this.savedL]) { try { f(); } catch { /* */ } } }
 	requestSave() {
 		if (this.saveTimer) window.clearTimeout(this.saveTimer);
-		this.saveTimer = window.setTimeout(() => { this.saveTimer = null; void this.saveData(this.data); }, 400);
+		this.saveTimer = window.setTimeout(() => { this.saveTimer = null; void this.persist(); }, 400);
+		for (const f of [...this.saveReqL]) { try { f(); } catch { /* */ } }
 	}
-	async saveNow() { if (this.saveTimer) { window.clearTimeout(this.saveTimer); this.saveTimer = null; } await this.saveData(this.data); }
+	async saveNow() { if (this.saveTimer) { window.clearTimeout(this.saveTimer); this.saveTimer = null; } await this.persist(); }
 
 	async open(page?: Page): Promise<MedHubView> {
 		const ws = this.app.workspace;
@@ -192,7 +208,7 @@ class MedProSettingTab extends PluginSettingTab {
 		new Setting(el).setName("Efek suara").addToggle((t) => t.setValue(p.data.settings.sound).onChange((v) => { p.data.settings.sound = v; configureSound({ enabled: v, sfxVol: 0.6, musicVol: 0.4 }); p.requestSave(); }));
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));
-		new Setting(el).setName("Model anatomi 3D HD").setDesc("Pakai paket model HD (anat3d-hd.bin, ±22 MB) bila sudah diunduh/diimpor dari halaman Anatomi 3D. Matikan untuk memakai model ringan bawaan (lebih hemat memori di HP lama).").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
+		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±6,9 juta segitiga) sudah dibundel di dalam plugin — tidak perlu unduh atau impor. Matikan untuk mode ringan (lebih hemat memori di HP lama). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
 		new Setting(el).setHeading().setName("Data");
 		new Setting(el).setName("Impor dari Flashcard Hafalan").setDesc("Gabungkan data Medis lama (pasien CPPT, favorit, catatan pribadi, obat sendiri, progres pemeriksaan fisik). Aman diulang — tidak menimpa data yang sudah ada.").addButton((b) => b.setButtonText("Impor sekarang").setCta().onClick(() => void p.importFromFlashcard(true)));
 		new Setting(el).setName("Cadangkan data").setDesc("Simpan seluruh data MedPro sebagai file JSON di vault. File ini berisi data pasien — jaga kerahasiaannya.").addButton((b) => b.setButtonText("Buat cadangan").onClick(() => void p.backup()));

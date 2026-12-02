@@ -5,6 +5,7 @@
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { cppt } from "./med-cppt";
+import { openLabOcr } from "./cppt-plus";
 import { patientById, patientSelect } from "./f-common";
 import { alertBox, badge, btn, card, empty, fmtN, iconBtn, lineChart, note, num, pageHead, save, store, text, tgl, uid } from "./kit";
 
@@ -43,6 +44,8 @@ interface LS { labs: Record<string, LabEntry[]>; pid: string; sel: string[] }
 const ls = (hub: HubView) => store<LS>(hub, "labs", () => ({ labs: {}, pid: "", sel: ["hb", "cr", "k"] }));
 const range = (p: LabP, sex: string): [number | undefined, number | undefined] => (sex === "P" && p.loF !== undefined ? [p.loF, p.hiF] : [p.lo, p.hi]);
 export const flag = (p: LabP, v: number, sex = ""): "" | "H" | "L" => { const [lo, hi] = range(p, sex); return hi !== undefined && v > hi ? "H" : lo !== undefined && v < lo ? "L" : ""; };
+/** Tambah satu set hasil lab (dipakai OCR CPPT). */
+export function addLabEntry(hub: HubView, pid: string, t: number, v: Record<string, number>) { const L = ls(hub); (L.labs[pid] ??= []).push({ id: uid(), t, v }); save(hub); }
 export const labsOf = (hub: HubView, pid: string) => (ls(hub).labs[pid] ?? []).slice().sort((a, b) => a.t - b.t);
 
 /** Ringkasan tren untuk SBAR/PDF (nilai terakhir + perubahan + tanda abnormal). */
@@ -60,6 +63,8 @@ export function labSummary(hub: HubView, pid: string, max = 10): string[] {
 	return out.sort((a, b) => Number(b.ab) - Number(a.ab)).slice(0, max).map((x) => x.s).concat(E.length ? [`(lab terakhir ${tgl(last.t, true)})`] : []);
 }
 
+/** Buka grafik lab untuk pasien tertentu. */
+export function labTrenFor(hub: HubView, pid: string) { ls(hub).pid = pid; hub.navigate("mlabtren"); }
 export function renderLabTren(hub: HubView, el: HTMLElement) {
 	const s = ls(hub);
 	const act = pageHead(el, { icon: "chart-line", title: "Grafik lab serial", sub: "Hasil lab berulang per pasien CPPT: grafik tren, nilai abnormal ditandai, dan ringkasan otomatis masuk ke SBAR & PDF CPPT", color: "#f59e0b" });
@@ -71,7 +76,7 @@ export function renderLabTren(hub: HubView, el: HTMLElement) {
 	const pt = patientById(hub, s.pid)!;
 	const E = labsOf(hub, s.pid);
 	// form
-	const f = card(el, { title: "Tambah hasil lab", icon: "plus", sub: "Isi parameter yang diperiksa saja" });
+	const f = card(el, { title: "Tambah hasil lab", icon: "plus", sub: "Isi parameter yang diperiksa saja — atau foto lembar hasil lab", right: (h) => { btn(h, "Foto hasil lab", "camera", () => openLabOcr(hub, pt.id, () => hub.renderPage()), "primary"); } });
 	const entry: LabEntry = { id: uid(), t: Date.now(), v: {} };
 	text(f, "Waktu pengambilan", new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16), (v) => { const d = new Date(v); if (!isNaN(d.getTime())) entry.t = d.getTime(); }, { type: "datetime-local", w: "220px" });
 	const groups = [...new Set(LABP.map((p) => p.g))];

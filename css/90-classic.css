@@ -421,7 +421,7 @@
 /* ===== 2.6 Cairan & infus ===== */
 .mp .mp-cr-conds { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .mp .mp-cr-cond { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); cursor: pointer; font-weight: 600; text-align: left; height: auto; }
-.mp .mp-cr-cond.is-on { border-color: #0891b2; background: color-mix(in srgb, #0891b2 12%, transparent); color: #0e7490; }
+.mp .mp-cr-cond.is-on { border-color: #0891b2; background: color-mix(in srgb, #0891b2 22%, transparent); color: inherit; box-shadow: 0 0 0 2px color-mix(in srgb, #0891b2 45%, transparent); }
 .mp .mp-cr-cond-ic { font-size: 1.25em; }
 .mp .mp-cr-help { font-size: .84em; color: var(--text-muted); margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
 .mp .mp-cr-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 8px 0; }
