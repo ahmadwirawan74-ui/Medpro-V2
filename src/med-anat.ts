@@ -7,7 +7,8 @@
 import { Notice, Platform } from "obsidian";
 import type { HubView } from "./hub-view";
 import { Atlas3D } from "./anat3d-viewer";
-import { AObj, cleanEn, groups, isHD, latinFull, latinOf, nameOf, objects, objsUnder, shortName, systems, useHD } from "./anat3d-store";
+import { AObj, checkSource, cleanEn, groups, isHD, latinFull, latinOf, nameOf, objects, objsUnder, setSource, shortName, systems } from "./anat3d-store";
+import { downloadPack, HD_FILE, importPack, readPack } from "./packs";
 import { CLIN_MODES, ClinCtx, ClinMode, clinEnter, clinExit, clinPanel, clinPick } from "./f-clin3d";
 import { AnatTopic, TOPICS } from "./anat3d-content";
 import { disclaimer, med } from "./medis";
@@ -112,11 +113,32 @@ export function anatSearch(q: string): Ref[] {
 export const anatStats = () => ({ objects: objects().length, bases: new Set(objects().map((o) => o.base)).size, topics: TOPICS.length });
 export const anatTopics = () => TOPICS;
 
+// ---------------------------------------------------------------- model HD (paket unduhan, di luar main.js)
+const HDS = { st: "unknown" as "unknown" | "loading" | "absent" | "ready", dl: false, auto: false, msg: "" };
+const hdCheck = (b: Uint8Array) => { const c = checkSource(b); return c.ok ? (c.profile === "hd" || (c.tris ?? 0) > 3e6 ? null : "bukan model HD") : c.err ?? "rusak"; };
+async function getHD(hub: HubView) {
+	if (HDS.dl) return; HDS.dl = true; HDS.msg = "Mengunduh model HD (±22 MB)… boleh tetap memakai atlas.";
+	if (hub.page === "medanat") hub.renderPage();
+	const b = await downloadPack(hub.plugin, HD_FILE, "model anatomi HD (±22 MB)", hdCheck, (t) => { HDS.msg = t; const x = document.querySelector(".mp-x3-hdbn .mp-grow"); if (x) x.textContent = t; });
+	HDS.dl = false;
+	if (b) { disposeAnat3D(); setSource(b); HDS.st = "ready"; HDS.msg = ""; new Notice("✅ Model anatomi HD terpasang — dipakai offline mulai sekarang"); }
+	if (hub.page === "medanat") hub.renderPage();
+}
+
 // ================================================================ halaman
 export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	registerAll(); setImgPlugin(hub.plugin);
 	const wantHD = hub.plugin.data.settings.anatHD !== false;
-	if (wantHD !== isHD()) { disposeAnat3D(); try { useHD(wantHD); } catch (e) { console.error(e); useHD(false); } }
+	if (!wantHD && isHD()) { disposeAnat3D(); setSource(null); }
+	if (wantHD && !isHD() && HDS.st === "unknown") {
+		HDS.st = "loading";
+		void readPack(hub.plugin, HD_FILE).then((b) => {
+			const ok = b && checkSource(b).ok;
+			if (ok) { disposeAnat3D(); setSource(b!); HDS.st = "ready"; }
+			else { HDS.st = "absent"; if (Platform.isDesktop && !HDS.auto) { HDS.auto = true; void getHD(hub); } }
+			if (hub.page === "medanat") hub.renderPage();
+		});
+	}
 	const m = st(hub); m.anatSeen ??= {}; m.anatBest ??= {};
 	const v = viewer(); const O = objects();
 	el.addClass("mp-x3-page");
@@ -132,9 +154,22 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	const tris = systems().reduce((a, s) => a + s.nt, 0);
 	for (const [hd, lbl] of [[true, "HD"], [false, "Ringan"]] as [boolean, string][]) {
 		const b = q.createEl("button", { cls: "mp-x3-qb" + (isHD() === hd ? " is-on" : ""), text: lbl, attr: { title: hd ? "Model detail tinggi (±6,9 juta segitiga)" : "Model ringan untuk HP lama (±1,5 juta segitiga)" } });
-		b.onclick = () => { if (isHD() === hd) return; hub.plugin.data.settings.anatHD = hd; hub.plugin.requestSave(); new Notice(hd ? "Memuat model HD…" : "Beralih ke model ringan"); disposeAnat3D(); useHD(hd); hub.renderPage(); };
+		b.onclick = () => {
+			if (isHD() === hd) return;
+			hub.plugin.data.settings.anatHD = hd; hub.plugin.requestSave();
+			if (!hd) { disposeAnat3D(); setSource(null); new Notice("Beralih ke model ringan"); hub.renderPage(); return; }
+			if (HDS.st === "absent") { void getHD(hub); return; }
+			HDS.st = "unknown"; hub.renderPage();
+		};
 	}
 	q.createSpan({ cls: "mp-x3-qtris", text: `${(tris / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt △` });
+	if (wantHD && !isHD() && HDS.st !== "unknown" && HDS.st !== "loading") {
+		const bn = el.createDiv("mp-x3-hdbn");
+		bn.createSpan({ cls: "mp-grow", text: HDS.msg || "Model HD (±22 MB) belum diunduh — sekarang memakai model ringan. Unduh sekali, lalu bisa dipakai offline." });
+		if (!HDS.dl) { const d = bn.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-primary", text: "Unduh HD" }); d.onclick = () => void getHD(hub); }
+		const im = bn.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "Impor file" }); im.onclick = () => importPack(hub.plugin, HD_FILE, hdCheck, (b) => { disposeAnat3D(); setSource(b); HDS.st = "ready"; new Notice("✅ Model HD terpasang"); hub.renderPage(); });
+		const r = bn.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "Tetap ringan" }); r.onclick = () => { hub.plugin.data.settings.anatHD = false; hub.plugin.requestSave(); hub.renderPage(); };
+	}
 
 	if (!v.ok) {
 		el.createDiv({ cls: "mp-md-empty", text: "Perangkat ini tidak mendukung WebGL, jadi atlas 3D tidak bisa ditampilkan. Materi tetap bisa dibaca di bawah." });

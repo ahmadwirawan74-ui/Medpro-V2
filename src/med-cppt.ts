@@ -7,6 +7,7 @@
 import { Notice, TFile, normalizePath, setIcon } from "obsidian";
 import { caseStats, followUpCard, isoD, losDays, openLabOcr, patientTodos, wardBoard } from "./cppt-plus";
 import { labTrenFor } from "./f-labtren";
+import { teamPill, teamReady, teamSync } from "./f-sync";
 import type { HubView } from "./hub-view";
 import { newPfState, pfPanel } from "./f-pfcppt";
 import { openQrFor } from "./f-qr";
@@ -113,13 +114,16 @@ function drawArchive(hub: HubView, host: HTMLElement, c: CpptState) {
 	archive(host, folders, { openId: C.archOpen, onToggle: (id) => { C.archOpen = id; hub.renderPage(); }, empty: "Tidak ada pasien" });
 }
 
+let lastAuto = 0;
 function listView(hub: HubView, el: HTMLElement, c: CpptState) {
 	const p = hub.plugin;
+	if (teamReady(p) && Date.now() - lastAuto > 20000) { lastAuto = Date.now(); void teamSync(p); }
 	const head = el.createDiv("mp-mx-pagehead");
 	const ht = head.createDiv("mp-grow");
 	ht.createEl("h2", { text: "📋 CPPT" });
 	const act = c.patients.filter((x) => !x.done).length;
 	ht.createDiv({ cls: "mp-small mp-muted", text: `Catatan Perkembangan Pasien Terintegrasi · ${act} pasien aktif · ${c.notes.length} catatan SOAP` });
+	teamPill(hub, head);
 	ibtn(head, "user-plus", "Pasien baru", () => { C.pid = ""; C.view = "pform"; hub.renderPage(); }, "mp-cp-newpt is-primary");
 	if (C.pending) {
 		const bn = el.createDiv("mp-cp-banner");

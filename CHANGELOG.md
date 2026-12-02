@@ -1,5 +1,34 @@
 # Riwayat perubahan
 
+## 3.2.0 — Bisa dipasang di Android lagi, CPPT tim, sinkron kalender & tema Biru Kaca
+
+### 📱 Perbaikan pemasangan BRAT di Android
+- `main.js` 3.0–3.1 berukuran ±53 MB dan **gagal dipasang BRAT di Android** (memori aplikasi HP tidak cukup untuk memuat satu file sebesar itu). Kini `main.js` hanya **±17 MB**.
+- Model anatomi HD (`anat3d-hd.bin`, ±22 MB) dan mesin OCR (`medpro-ocr.bin`, ±4,4 MB) dipisah sebagai lampiran Release dan **diunduh otomatis oleh plugin** sekali saja, lalu disimpan di folder plugin untuk dipakai offline. Di HP, model HD menunggu Anda menekan **Unduh HD** (hemat kuota); sementara itu model ringan langsung tampil.
+- Cadangan tanpa internet: tombol **Impor file** untuk memasang `.bin` yang diunduh manual.
+
+### 👥 CPPT tim (pengganti "server serah terima")
+- **Semua pasien tersinkron otomatis** dengan rekan satu ruangan/tim: identitas pasien, catatan SOAP, lab serial, dan to-do pasien — dua arah, termasuk edit dan hapus. Versi terbaru menang bila dua orang mengubah hal yang sama.
+- Sinkron berjalan saat membuka CPPT, tiap 1 menit di latar, dan lewat tombol pil **Tim** di kepala halaman CPPT (menunjukkan status & waktu sinkron terakhir; merah bila gagal).
+- Server tetap Google Sheets + Apps Script **milik Anda sendiri** (kode baru *versi 2* — salin ulang dari plugin atau `apps-script/cppt-tim-medpro.gs`, lalu **Deploy → Manage deployments → Edit → New version**). Kode ruangan + kunci; kunci salah ditolak.
+- **Undang teman** (salin URL, ruangan & kunci sekaligus) dan **tautan baca-saja** di browser yang kini menampilkan daftar pasien tim dengan catatan terakhir.
+- Serah terima SBAR tetap ada; tombolnya kini "CPPT tim".
+
+### ☁️ Kalender tersinkron antar perangkat (Obsidian Sync)
+- Acara kalender, to-do umum, kebiasaan, jadwal jaga, dan riwayat sesi fokus kini ikut **Obsidian Sync** lewat file kecil di `MedPro/Sinkron/` — buka di laptop, langsung muncul di HP. Tanpa data pasien.
+- Aktif otomatis bila plugin inti Sync menyala; bisa dimatikan di pengaturan kalender. Tombol **Sinkron/Lokal** di kepala Kalender menunjukkan statusnya.
+
+### ⏱️ Fokus (Pomodoro) jadi menu utama sendiri
+- **Fokus** kini menu utama sejajar Beranda, Kalender, dan CPPT — tidak lagi bercampur di widget beranda.
+- Di HP: **navigasi bawah** dengan tombol Fokus bulat di tengah yang menampilkan sisa waktu & cincin progres saat timer berjalan.
+
+### 🌌 Tampilan baru — tema "Biru Kaca" (bawaan)
+- Latar navy pekat dengan cahaya biru, kartu kaca membulat besar, tombol pil putih & tombol bulat biru, judul tipis besar.
+- **Beranda baru**: salam + pencarian pil putih, ikon lingkaran menu inti, kartu **Fokus** dengan cincin target harian, dan **karusel pasien aktif** (bed, hari rawat, diagnosis, alergi).
+- **Sidebar baru**: ubin besar untuk Beranda/Kalender/Fokus/CPPT dengan penanda jumlah, item aktif bercahaya, grup lebih rapi, kartu profil di bawah.
+- Tema lama (Klasik, Modern terang/gelap) tetap bisa dipilih dari tombol palet.
+- Perbaikan tata letak HP: kartu tidak lagi melebar keluar layar di Cek resep pintar; mini-timer melayang disembunyikan di HP karena sudah ada di navigasi bawah.
+
 ## 3.1.0 — Kalender, Pomodoro, CPPT pintar & serah terima tanpa QR
 
 ### 📅 Kalender & agenda (baru) + widget "Hari ini" di beranda

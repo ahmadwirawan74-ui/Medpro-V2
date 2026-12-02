@@ -1,5 +1,6 @@
 # Membuat GitHub Release otomatis setiap kali tag versi (mis. 1.0.1) di-push.
-# File yang dilampirkan: main.js, manifest.json, styles.css (format Obsidian & BRAT). Sejak 3.0 model anatomi HD sudah dibundel di main.js.
+# File yang dilampirkan: main.js, manifest.json, styles.css (dipasang BRAT/Obsidian) + anat3d-hd.bin & medpro-ocr.bin
+# (paket besar yang diunduh otomatis oleh plugin dari rilis ini — NAMA FILE JANGAN DIUBAH).
 name: Rilis plugin
 
 on:
@@ -42,8 +43,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="${GITHUB_REF#refs/tags/}"
-          files="main.js manifest.json styles.css"
+          test -f assets/anat3d-hd.bin && test -f assets/medpro-ocr.bin || { echo "::error::assets/anat3d-hd.bin atau assets/medpro-ocr.bin tidak ada"; exit 1; }
+          cp assets/anat3d-hd.bin assets/medpro-ocr.bin .
+          files="main.js manifest.json styles.css anat3d-hd.bin medpro-ocr.bin"
           gh release create "$tag" \
             --title="$tag" \
-            --notes="Lihat CHANGELOG.md untuk daftar perubahan. main.js berukuran ±53 MB karena model anatomi 3D HD sudah dibundel (tanpa unduhan terpisah)." \
+            --notes="Lihat CHANGELOG.md. BRAT cukup memasang main.js, manifest.json, styles.css (±17 MB, aman di Android). anat3d-hd.bin (model anatomi HD) & medpro-ocr.bin (mesin OCR) diunduh otomatis oleh plugin saat dibutuhkan." \
             $files

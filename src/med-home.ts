@@ -13,6 +13,8 @@ import { openDisease } from "./medis3";
 import { openPfMat } from "./med-pfui";
 import { cppt, cpptOpenPatient } from "./med-cppt";
 import { todayWidget } from "./f-agenda";
+import { focusMinBetween, PHASE, pomo, remaining, mmss, streak, todayCount, startPhase } from "./pomo";
+import { cpptDays } from "./cppt-plus";
 import { drawResults, keyNav, searchAll } from "./nav-search";
 import { corePages, isHidden, prefs, profileOf, profilePicker, topUsed } from "./nav-profile";
 
@@ -29,11 +31,18 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	const h = new Date().getHours();
 	const greet = h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam";
 	const dn = m.doc?.name ? (m.doc.name.toLowerCase().startsWith("dr") ? m.doc.name : `dr. ${m.doc.name}`) : "dokter";
-	const hd = el.createDiv("mp-h2-head");
+	const hero = el.createDiv("mp-hx-hero");
+	hero.createDiv("mp-hx-glow");
+	const hd = hero.createDiv("mp-h2-head");
 	hd.createDiv({ cls: "mp-h2-date", text: new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) });
 	hd.createEl("h1", { cls: "mp-h2-title", text: `${greet}, ${dn}` });
 	hd.createDiv({ cls: "mp-h2-sub", text: "Mau cari apa hari ini?" });
+	const heroSlot = hero.createDiv("mp-hx-slot");
+	// lingkaran akses cepat (seperti ikon bulat di referensi)
+	const circ = hero.createDiv("mp-hx-circles");
+	for (const pg of corePages(hub).slice(0, 6)) { const mt = PAGES[pg]; if (!mt) continue; const b = circ.createEl("button", { cls: "mp-hx-circle", attr: { title: mt.label, "aria-label": mt.label } }); setIcon(b.createSpan("mp-hx-cic"), mt.icon); b.createSpan({ cls: "mp-hx-cl", text: mt.label.split(/[ &,]/)[0] }); b.onclick = () => hub.navigate(pg); }
 	try { todayWidget(hub, el); } catch (e) { console.error(e); }
+	try { focusAndPatients(hub, el); } catch (e) { console.error(e); }
 
 	// ---- impor data lama dari Flashcard Hafalan
 	if (!p.data.importAsked) {
@@ -51,7 +60,7 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	}
 
 	// ---- pencarian universal
-	const sw = el.createDiv("mp-mh-searchwrap mp-h2-search");
+	const sw = heroSlot.createDiv("mp-mh-searchwrap mp-h2-search");
 	const box = sw.createDiv("mp-md-search mp-mx-search mp-mh-search");
 	setIcon(box.createSpan("mp-md-search-ic"), "search");
 	const inp = box.createEl("input", { type: "search", cls: "mp-md-search-in mp-mh-q", attr: { placeholder: "Cari penyakit, obat, menu, anatomi, lab, ICD-10, pasien… (mis. pneumonia, dosis anak, JVP)", "aria-label": "Cari" } });
@@ -170,4 +179,47 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	void fav;
 
 	disclaimer(el);
+}
+
+/** Kartu fokus (cincin progres harian) + karosel pasien aktif ala kartu destinasi. */
+function focusAndPatients(hub: HubView, el: HTMLElement) {
+	const p = hub.plugin; const pm = pomo(p);
+	const row = el.createDiv("mp-hx-row");
+	// --- kartu fokus
+	const fc = row.createDiv("mp-hx-focus");
+	const done = todayCount(pm), tgt = Math.max(1, pm.daily), pct = Math.min(1, done / tgt);
+	const ring = fc.createDiv("mp-hx-ring"); ring.style.setProperty("--v", String(pct));
+	const rin = ring.createDiv("mp-hx-ringin");
+	const run = pm.run;
+	rin.createDiv({ cls: "mp-hx-ringn", text: run && !run.waiting ? mmss(remaining(run)) : `${Math.round(pct * 100)}%` });
+	rin.createDiv({ cls: "mp-hx-ringl", text: run && !run.waiting ? PHASE[run.phase].label : "target hari ini" });
+	const ft = fc.createDiv("mp-hx-ft");
+	ft.createDiv({ cls: "mp-hx-kick", text: "🍅 Fokus belajar" });
+	ft.createDiv({ cls: "mp-hx-ftitle", text: run ? (run.topic?.label ?? "Sesi berjalan") : pm.topic?.label ?? "Siap fokus?" });
+	const st = ft.createDiv("mp-hx-stats");
+	const mins = focusMinBetween(pm, new Date(new Date().setHours(0, 0, 0, 0)).getTime(), Date.now());
+	for (const [n, l] of [[`${done}/${tgt}`, "sesi"], [`${Math.round(mins)}`, "menit"], [`${streak(pm)}`, "hari 🔥"]]) { const b = st.createDiv("mp-hx-stat"); b.createDiv({ cls: "mp-hx-statn", text: n }); b.createDiv({ cls: "mp-hx-statl", text: l }); }
+	const act = ft.createDiv("mp-hx-cta");
+	const go = act.createEl("button", { cls: "mp-hx-pill", text: run ? "Buka sesi" : `Mulai ${pm.focus} menit` });
+	go.onclick = () => { if (!pm.run) startPhase(p, "focus", 0); hub.navigate("mpomodoro" as never); };
+	const ar = act.createEl("button", { cls: "mp-hx-round", attr: { "aria-label": "Buka Fokus" } }); setIcon(ar, "arrow-up-right"); ar.onclick = () => hub.navigate("mpomodoro" as never);
+	// --- karosel pasien
+	const c = cppt(hub); const act2 = c.patients.filter((x) => !x.done);
+	const pc = row.createDiv("mp-hx-pts");
+	const ph = pc.createDiv("mp-hx-ph"); ph.createSpan({ cls: "mp-hx-h3", text: "Pasien aktif" });
+	const add = ph.createEl("button", { cls: "mp-hx-chipbtn", text: act2.length ? `${act2.length} pasien ›` : "+ Pasien" }); add.onclick = () => hub.navigate("medcppt");
+	const sc = pc.createDiv("mp-hx-scroll");
+	if (!act2.length) { const e = sc.createDiv("mp-hx-pcard is-empty"); e.createDiv({ cls: "mp-hx-pname", text: "Belum ada pasien" }); e.createDiv({ cls: "mp-hx-psub", text: "Catat SOAP harian, visite per bed, dan sinkron dengan tim." }); const b = e.createEl("button", { cls: "mp-hx-pill", text: "Tambah pasien" }); b.onclick = () => hub.navigate("medcppt"); return; }
+	const last = (pid: string) => c.notes.filter((n) => n.pid === pid).sort((a, b) => b.t - a.t)[0];
+	for (const x of act2.sort((a, b) => (last(b.id)?.t ?? b.created) - (last(a.id)?.t ?? a.created)).slice(0, 8)) {
+		const ln = last(x.id);
+		const k = sc.createDiv("mp-hx-pcard");
+		const top = k.createDiv("mp-hx-ptop"); top.createSpan({ cls: "mp-hx-pcode", text: [x.room, x.bed ? `Bed ${x.bed}` : ""].filter(Boolean).join(" · ") || "Pasien" }); top.createSpan({ cls: "mp-hx-ptag", text: `H${cpptDays(x)}` });
+		k.createDiv({ cls: "mp-hx-pname", text: x.name });
+		k.createDiv({ cls: "mp-hx-psub", text: ln?.dx.length ? ln.dx.map((d) => d.name).join("; ") : ln?.a || "Belum ada asesmen" });
+		if (x.allergy) k.createDiv({ cls: "mp-hx-palg", text: `⚠ ${x.allergy}` });
+		const a2 = k.createDiv("mp-hx-cta");
+		const o = a2.createEl("button", { cls: "mp-hx-pill", text: "Buka" }); o.onclick = () => cpptOpenPatient(hub, x.id);
+		const r = a2.createEl("button", { cls: "mp-hx-round", attr: { "aria-label": "Catatan baru" } }); setIcon(r, "plus"); r.onclick = () => cpptOpenPatient(hub, x.id);
+	}
 }

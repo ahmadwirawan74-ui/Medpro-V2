@@ -11,10 +11,11 @@ import { DISEASES } from "./med-dis";
 import { SKDI_SYS } from "./med-skdi";
 import { med, copyText } from "./medis";
 import { openDisease } from "./medis3";
-import { dueCards, focusMinBetween, minutesByDay, pomo, startPhase, todayCount, isRunning, streak, PHASE, mmss, remaining } from "./pomo";
+import { dueCards, focusMinBetween, minutesByDay, pomo, todayCount, streak } from "./pomo";
 import { caseOfDay, currentStase, examSuggestion, staseInfo } from "./study";
 import { PAGES } from "./hub-view";
 import { play } from "./sound";
+import { folderOf, vaultSync, vsCfg } from "./vaultsync";
 
 const MON = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const WD = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -28,6 +29,10 @@ export function renderAgenda(hub: HubView, el: HTMLElement) {
 	const head = el.createDiv("mp-ag-head");
 	const ht = head.createDiv("mp-grow"); ht.createEl("h2", { text: "📅 Kalender & agenda" });
 	ht.createDiv({ cls: "mp-small mp-muted", text: "Jaga, kontrol pasien, ujian, stase, tugas & kebiasaan dalam satu tempat — pengingat otomatis." });
+	const vs = vsCfg(hub.plugin);
+	const sy = head.createEl("button", { cls: "mp-ag-sync" + (vs.on ? (vs.err ? " is-err" : " is-on") : ""), attr: { title: vs.on ? "Tersinkron lewat Obsidian Sync — ketuk untuk sinkron sekarang" : "Sinkron antar perangkat mati — ketuk untuk mengaktifkan" } });
+	setIcon(sy.createSpan(), vs.on ? "cloud" : "cloud-off"); sy.createSpan({ cls: "mp-ag-syncl", text: vs.on ? "Sinkron" : "Lokal" });
+	sy.onclick = async () => { if (!vs.on) { vs.on = true; hub.plugin.requestSave(); } sy.addClass("is-busy"); const n = await vaultSync(hub.plugin); new Notice(n >= 0 ? `☁️ Kalender tersinkron${n ? ` · ${n} perubahan dari perangkat lain` : ""}` : "Sinkron gagal: " + (vs.err ?? "")); hub.renderPage(); };
 	const nb = head.createEl("button", { cls: "mp-btn mp-btn-primary mp-ag-new" }); setIcon(nb.createSpan(), "plus"); nb.createSpan({ text: "Acara" });
 	nb.onclick = () => { a.tab = "kalender"; UI.edit = newEv(UI.day); hub.renderPage(); };
 	const tabs = el.createDiv("mp-ag-tabs");
@@ -158,6 +163,7 @@ function settingsStrip(hub: HubView, el: HTMLElement, a: AgendaState) {
 	const row = (label: string, sub: string, mk: (r: HTMLElement) => void) => { const r = d.createDiv("mp-ag-setr"); const t = r.createDiv("mp-grow"); t.createDiv({ cls: "mp-strong", text: label }); t.createDiv({ cls: "mp-small mp-muted", text: sub }); mk(r); };
 	row("Hari Posyandu tiap bulan", "Tanggal rutin Posyandu (0 = tidak ditampilkan)", (r) => { const i = r.createEl("input", { type: "number", cls: "mp-md-in mp-ag-num", attr: { min: "0", max: "31" } }); i.value = String(a.posDay); i.onchange = () => { a.posDay = Math.max(0, Math.min(31, Number(i.value) || 0)); p.requestSave(); hub.renderPage(); }; });
 	row("Bulan Imunisasi Anak Sekolah", "Penanda BIAS Agustus & November", (r) => { const c = r.createEl("input", { type: "checkbox" }); c.checked = a.bias; c.onchange = () => { a.bias = c.checked; p.requestSave(); hub.renderPage(); }; });
+	row("☁️ Sinkron antar perangkat (Obsidian Sync)", `Acara, kebiasaan, to-do pribadi, shift jaga & log Pomodoro disimpan di folder “${folderOf(p)}” agar ikut Obsidian Sync ke semua perangkat${vsCfg(p).last ? ` · terakhir ${new Date(vsCfg(p).last!).toLocaleTimeString("id-ID")}` : ""}`, (r) => { const c = r.createEl("input", { type: "checkbox" }); c.checked = !!vsCfg(p).on; c.onchange = () => { vsCfg(p).on = c.checked; p.requestSave(); if (c.checked) void vaultSync(p).then(() => { new Notice("☁️ Kalender disinkronkan ke folder vault"); hub.renderPage(); }); }; });
 	row("Widget “Hari ini” di beranda", "Ringkasan jadwal, tugas & belajar", (r) => { const c = r.createEl("input", { type: "checkbox" }); c.checked = a.widget; c.onchange = () => { a.widget = c.checked; p.requestSave(); }; });
 	row("Notifikasi sistem (desktop)", "Selain pop-up di Obsidian, tampilkan notifikasi OS", (r) => { const c = r.createEl("input", { type: "checkbox" }); c.checked = a.sysNotif; c.onchange = async () => { if (c.checked && typeof Notification !== "undefined" && Notification.permission !== "granted") { const res = await Notification.requestPermission(); if (res !== "granted") { c.checked = false; new Notice("Izin notifikasi ditolak oleh sistem"); } } a.sysNotif = c.checked; p.requestSave(); }; });
 	d.createDiv({ cls: "mp-small mp-muted", text: "Shift jaga diambil dari Kontak & jadwal → Kalender jaga saya; kontrol pasien dari CPPT; to-do dari Tugas jaga; konsulen jaga dari jadwal kontak konsulen." });
@@ -405,7 +411,6 @@ export function todayWidget(hub: HubView, el: HTMLElement) {
 	chip(`✅ ${tasks.length} tugas${late ? ` · ${late} terlambat` : ""}`, late ? "is-red" : "");
 	chip(`🍅 ${pc}/${pm.daily}`, pc >= pm.daily ? "is-green" : "");
 	if (ex) chip(`📝 ${ex.ev.title.slice(0, 18)} · H-${ex.days}`, ex.days <= 7 ? "is-red" : "is-violet");
-	const run = pm.run; if (run) chip(`${PHASE[run.phase].icon} ${run.waiting ? "siap" : mmss(remaining(run))}`, "is-run", () => hub.navigate("mpomodoro" as Page));
 	const chev = trow.createSpan("mp-tw-chev"); setIcon(chev, "chevron-down");
 	tog.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog.click(); } };
 	tog.onclick = () => { a.widgetOpen = !a.widgetOpen; p.requestSave(); box.toggleClass("is-open", a.widgetOpen); tog.setAttr("aria-expanded", String(a.widgetOpen)); };
@@ -438,13 +443,10 @@ export function todayWidget(hub: HubView, el: HTMLElement) {
 	const kt = pts.filter((q) => q.ctrl === t); if (kt.length) c2.createDiv({ cls: "mp-tw-mini", text: `📅 Kontrol: ${kt.map((q) => q.name).join(", ")}` });
 	// belajar
 	const c3 = cols.createDiv("mp-tw-col"); c3.createDiv({ cls: "mp-tw-ch", text: "Belajar" });
-	const prog = c3.createDiv("mp-tw-prog"); prog.createDiv().style.width = `${Math.min(100, (pc / Math.max(1, pm.daily)) * 100)}%`;
 	const st = currentStase(hub); const cd = caseOfDay(hub, st?.name);
 	const cr = c3.createEl("button", { cls: "mp-tw-row" }); cr.style.setProperty("--c", "#f59e0b"); cr.createSpan({ cls: "mp-tw-rt", text: "🩺" }); cr.createSpan({ cls: "mp-tw-rx", text: `Kasus hari ini: ${cd.name}` }); cr.onclick = () => openDisease(hub, cd.id);
 	const due = dueCards(pm).length; if (due) c3.createDiv({ cls: "mp-tw-mini", text: `🃏 ${due} kartu siap diulang` });
-	const pb = c3.createEl("button", { cls: "mp-tw-go" });
-	if (run && isRunning(pm)) { pb.setText("Lihat sesi fokus"); pb.onclick = () => hub.navigate("mpomodoro" as Page); }
-	else { pb.setText(run ? "Lanjutkan Pomodoro" : `Mulai fokus ${pm.focus} menit`); pb.onclick = () => { if (!pm.run) { pm.topic ??= { kind: "penyakit", id: cd.id, label: cd.name }; startPhase(p, "focus", 0); } hub.navigate("mpomodoro" as Page); }; }
+	const ex2 = examSuggestion(hub); if (ex2?.d) { const r2 = c3.createEl("button", { cls: "mp-tw-row" }); r2.style.setProperty("--c", "#dc2626"); r2.createSpan({ cls: "mp-tw-rt", text: "📝" }); r2.createSpan({ cls: "mp-tw-rx", text: `${ex2.exam}: ${ex2.d.name}` }); r2.onclick = () => openDisease(hub, ex2.d!.id); }
 	// kebiasaan
 	if (a.habits.length) {
 		const hr = body.createDiv("mp-tw-habits");

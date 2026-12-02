@@ -6,7 +6,6 @@
  */
 import { strFromU8, unzlibSync } from "fflate";
 import BIN from "../assets/anat3d.bin";
-import HD64 from "../assets/anat3d-hd.bin?b64";
 import { NAME_ID } from "./anat3d-names";
 import { aid } from "./aid/index";
 
@@ -58,28 +57,6 @@ export function setSource(b: Uint8Array | null) {
 }
 export const sourceProfile = () => load().profile ?? "lite";
 export const isHD = () => SRC !== BIN;
-let HDBUF: Uint8Array | null = null;
-/** Dekode model HD bawaan (sekali; ±22 MB). */
-export function hdBuffer(): Uint8Array {
-	if (HDBUF) return HDBUF;
-	const s = HD64, n = s.length, pad = s.endsWith("==") ? 2 : s.endsWith("=") ? 1 : 0;
-	const out = new Uint8Array((n / 4) * 3 - pad);
-	const T = new Uint8Array(128); const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-	for (let i = 0; i < 64; i++) T[A.charCodeAt(i)] = i;
-	let o = 0;
-	for (let i = 0; i < n; i += 4) {
-		const a = T[s.charCodeAt(i)], b = T[s.charCodeAt(i + 1)], c = T[s.charCodeAt(i + 2)], d = T[s.charCodeAt(i + 3)];
-		const v = (a << 18) | (b << 12) | (c << 6) | d;
-		out[o++] = (v >> 16) & 255; if (o < out.length) out[o++] = (v >> 8) & 255; if (o < out.length) out[o++] = v & 255;
-	}
-	HDBUF = out; return out;
-}
-/** Pilih model: HD (bawaan, 1 file) atau ringan. Mengembalikan true bila sumber berubah. */
-export function useHD(on: boolean): boolean {
-	if (on === isHD()) return false;
-	setSource(on ? hdBuffer() : null);
-	return true;
-}
 
 function load(): Head {
 	if (H) return H;

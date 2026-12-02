@@ -17,3 +17,7 @@ __pycache__/
 # kunci rahasia lisensi — JANGAN diunggah
 KUNCI-RAHASIA*
 *.pem
+
+# dibuat otomatis saat build (dilampirkan di Release, bukan isi repo)
+assets/medpro-ocr.bin
+rilis-*/

@@ -9,7 +9,7 @@ import { MusicKind, play, playMusic, stopMusic, configureSound } from "./sound";
 
 export type Phase = "focus" | "short" | "long";
 export interface Topic { kind: "penyakit" | "sistem" | "stase" | "anatomi" | "bebas"; id: string; label: string }
-export interface Session { t: number; end: number; min: number; full: boolean; topic?: Topic; task?: string; phase: Phase; interrupts?: number }
+export interface Session { dev?: string; t: number; end: number; min: number; full: boolean; topic?: Topic; task?: string; phase: Phase; interrupts?: number }
 export interface Run { phase: Phase; endsAt: number; left?: number; total: number; cycle: number; started: number; acc: number; lastTick: number; interrupts: number; topic?: Topic; task?: string; waiting?: boolean }
 export interface PomoState {
 	preset: string; focus: number; short: number; long: number; every: number; auto: boolean; tick: boolean; bell: boolean;

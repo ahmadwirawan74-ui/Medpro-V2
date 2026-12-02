@@ -4,7 +4,6 @@
  */
 import { Notice, setIcon } from "obsidian";
 import { openSyncTab } from "./f-qr";
-import { pushPatients, syncReady } from "./f-sync";
 import type { HubView } from "./hub-view";
 import { cppt, cpptOpenPatient, CpptNote, CpptPatient, CpptState, CpptVit } from "./med-cppt";
 import { copyText, disclaimer, med } from "./medis";
@@ -58,7 +57,7 @@ export function renderJaga(hub: HubView, el: HTMLElement) {
 	const ht = head.createDiv("mp-grow");
 	ht.createEl("h2", { text: "📋 Jaga & SBAR" });
 	ht.createDiv({ cls: "mp-small mp-muted", text: `${open.length} tugas terbuka${late.length ? ` · ${late.length} terlambat` : ""} · ${act.length} pasien aktif` });
-	ibtn(head, "cloud", "Server serah terima", () => openSyncTab(hub));
+	ibtn(head, "users", "CPPT tim", () => openSyncTab(hub));
 	chipRow(el, [{ id: "tugas", label: "Tugas jaga", icon: "✅", n: open.length }, { id: "sbar", label: "Serah terima SBAR", icon: "🔁", n: act.length }], S.tab, (v) => { S.tab = v; hub.renderPage(); }, "mp-jg-tabs");
 	if (S.tab === "tugas") tasks(hub, el, j, act);
 	else sbarView(hub, el, c, act);
@@ -192,7 +191,6 @@ function sbarView(hub: HubView, el: HTMLElement, c: CpptState, act: CpptPatient[
 	mk("copy", "Salin", () => copyText([j.shift.trim() ? `Catatan shift: ${j.shift.trim()}` : "", ...chosen().map((pt) => sbarText(hub, c, pt))].filter(Boolean).join("\n\n—————\n\n"), `SBAR ${sel.size} pasien disalin`));
 	mk("message-circle", "WhatsApp", () => { const t = [`*Serah terima jaga* ${new Date().toLocaleString("id-ID")}`, j.shift.trim() ? `_${j.shift.trim()}_` : "", ...chosen().map((pt) => `*${pt.name}*${pt.room ? ` (${pt.room}${pt.bed ? " bed " + pt.bed : ""})` : ""}\n${sbarText(hub, c, pt)}`)].filter(Boolean).join("\n\n"); window.open("https://wa.me/?text=" + encodeURIComponent(t.slice(0, 6000))); });
 	mk("file-down", "PDF", () => void handoverPdf(hub, [...sel]));
-	mk("cloud-upload", syncReady(hub) ? "Kirim ke server" : "Atur server", () => { if (!syncReady(hub)) { openSyncTab(hub); return; } void pushPatients(hub, [...sel]); }, true);
 	const updBar = () => { cnt.setText(`${sel.size}/${act.length} dipilih`); allB.setText(sel.size === act.length ? "Kosongkan pilihan" : "Pilih semua"); grid.querySelectorAll<HTMLElement>(".mp-jg-sbar").forEach((x) => x.toggleClass("is-sel", sel.has(x.dataset.pid ?? ""))); };
 	allB.onclick = () => { if (sel.size === act.length) sel.clear(); else for (const x of act) sel.add(x.id); grid.querySelectorAll<HTMLInputElement>(".mp-jg-selcb").forEach((x) => (x.checked = sel.has(x.dataset.pid ?? ""))); updBar(); };
 	const q = el.createDiv("mp-md-search mp-mx-search");

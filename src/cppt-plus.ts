@@ -284,3 +284,5 @@ export function caseStats(hub: HubView, el: HTMLElement, c: CpptState) {
 	const lb = act.createEl("button", { cls: "mp-btn mp-btn-sm", text: "Catat semua ke logbook" });
 	lb.onclick = () => { let n = 0; for (const p of pts) for (const d of dxOf(p.id)) { addLogEntry(hub, { kind: "kasus", title: d.name, icd: d.icd, pt: p.name.split(" ")[0] + (p.rm ? ` (RM ${p.rm})` : ""), date: isoD(p.admit ? new Date(p.admit).getTime() : p.created) }); n++; } new Notice(`📒 ${n} kasus dicatat ke logbook`); };
 }
+
+export const cpptDays = losDays;

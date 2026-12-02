@@ -5,23 +5,33 @@
  */
 import { gunzipSync, strFromU8 } from "fflate";
 import { createWorker, Worker } from "tesseract.js";
-import CORE64 from "../assets/ocr/core.gz?b64";
-import WORKER64 from "../assets/ocr/worker.gz?b64";
-import ENG64 from "../assets/ocr/eng.gz?b64";
+import type MedProPlugin from "./main";
+import { downloadPack, OCR_FILE, readPack } from "./packs";
 import { LABP } from "./f-labtren";
 
-const u8 = (b64: string) => { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+let PL: MedProPlugin | null = null;
+export function setOcrPlugin(p: MedProPlugin) { PL = p; }
+/** Paket OCR "MPOC": inti WASM, worker, model eng (semuanya gzip). */
+export function ocrCheck(b: Uint8Array): string | null { return b.length > 1e6 && String.fromCharCode(b[0], b[1], b[2], b[3]) === "MPOC" ? null : "bukan paket OCR MedPro"; }
+function unpack(b: Uint8Array): [Uint8Array, Uint8Array, Uint8Array] { const v = new DataView(b.buffer, b.byteOffset, b.byteLength); let o = 4; const out: Uint8Array[] = []; for (let i = 0; i < 3; i++) { const n = v.getUint32(o, true); o += 4; out.push(b.subarray(o, o + n)); o += n; } return out as [Uint8Array, Uint8Array, Uint8Array]; }
+const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 let W: Promise<Worker> | null = null;
 const urls: string[] = [];
 
 function worker(onProg?: (p: number, s: string) => void): Promise<Worker> {
 	if (W) return W;
 	W = (async () => {
-		onProg?.(0.05, "Menyiapkan mesin OCR…");
+		onProg?.(0.02, "Menyiapkan mesin OCR…");
+		if (!PL) throw new Error("plugin belum siap");
+		let pack = await readPack(PL, OCR_FILE);
+		if (!pack || ocrCheck(pack)) pack = await downloadPack(PL, OCR_FILE, "mesin OCR (±4 MB)", ocrCheck, (t) => onProg?.(0.03, t));
+		if (!pack) throw new Error("Mesin OCR belum terunduh — sambungkan internet sekali, atau pakai “Tempel teks”.");
+		const [CORE, WORKER, ENG] = unpack(pack);
+		const ENG64 = b64(ENG);
 		// inti WASM + skrip worker digabung dalam SATU blob: TesseractCore sudah terdefinisi sebelum worker berjalan,
 		// jadi tidak ada importScripts/fetch (aman di Obsidian desktop & mobile, tanpa CDN).
 		const shim = `self.__MP_ENG=${JSON.stringify(ENG64)};(function(){var of=self.fetch;self.fetch=function(u,o){if(String(u).indexOf("eng.traineddata")>=0){var s=atob(self.__MP_ENG),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return Promise.resolve(new Response(a));}return of.apply(this,arguments);};})();`;
-		const code = shim + "\n" + strFromU8(gunzipSync(u8(CORE64))) + "\n;\n" + strFromU8(gunzipSync(u8(WORKER64)));
+		const code = shim + "\n" + strFromU8(gunzipSync(CORE)) + "\n;\n" + strFromU8(gunzipSync(WORKER));
 		const wk = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
 		urls.push(wk);
 		const w = await createWorker("eng", 1, {

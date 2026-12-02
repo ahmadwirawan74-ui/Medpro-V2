@@ -7,9 +7,13 @@ Nama dan username sudah diisi di semua file (`manifest.json`, `package.json`, `L
 
 > ⚠️ **Jangan pernah mengunggah `data.json`** dari folder plugin di vault. File itu berisi **data pasien** (CPPT, tugas jaga) dan catatan pribadi. Folder ini tidak memuatnya, dan `.gitignore` sudah mengabaikannya.
 
-> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 3.1.0`, lalu langsung ke **Langkah 2** dengan tag `3.1.0`.
+> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 3.2.0`, lalu langsung ke **Langkah 2** dengan tag `3.2.0`.
 
-> 🆕 **Sejak 3.0.0 — kembali ke tiga file.** Model anatomi HD kini **dibundel di dalam `main.js`** (±53 MB), jadi Release cukup berisi `main.js`, `manifest.json`, dan `styles.css`. File `anat3d-hd.bin` tidak perlu dilampirkan lagi (boleh tetap ada di `assets/` karena dipakai saat build). Lampiran Release boleh sampai 2 GB per file, jadi `main.js` 53 MB aman diunggah lewat browser di kotak *Attach binaries*. `main.js` **tidak** diunggah ke isi repo (sudah diabaikan `.gitignore`; dibuat otomatis oleh GitHub Actions).
+> 🆕 **Sejak 3.2.0 — Release berisi LIMA file.** `main.js` 3.0–3.1 (±53 MB) gagal dipasang BRAT di Android karena terlalu besar untuk memori aplikasi HP. Kini `main.js` hanya ±17 MB, dan dua paket besar dilampirkan terpisah di Release yang sama:
+> - `anat3d-hd.bin` (±22 MB) — model anatomi HD
+> - `medpro-ocr.bin` (±4,4 MB) — mesin OCR foto hasil lab
+>
+> BRAT tetap hanya memasang `main.js`, `manifest.json`, `styles.css`; **plugin mengunduh dua paket itu sendiri** dari Release versi yang sama saat pertama dibutuhkan, lalu menyimpannya di folder plugin (bisa dipakai offline). **Nama file tidak boleh diubah.** `main.js` **tidak** diunggah ke isi repo (diabaikan `.gitignore`; dibuat otomatis oleh GitHub Actions).
 
 Ada tiga cara. Pilih **satu** saja:
 
@@ -113,17 +117,21 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 
 ### Pilihan manual (paling pasti)
 1. Di repo, klik **Releases** (kolom kanan) → **Create a new release**.
-2. **Choose a tag:** ketik `3.0.0` → klik **Create new tag: 3.0.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
-3. **Release title:** `3.0.0`.
-4. **Description:** salin bagian `## 3.0.0` dari `CHANGELOG.md` (opsional).
-5. Di kotak **Attach binaries**, seret **tiga file** dari folder `rilis-3.1.0`:
-   - `main.js` (±53 MB — tunggu sampai bilah unggahan selesai)
+2. **Choose a tag:** ketik `3.2.0` → klik **Create new tag: 3.2.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
+3. **Release title:** `3.2.0`.
+4. **Description:** salin bagian `## 3.2.0` dari `CHANGELOG.md` (opsional).
+5. Di kotak **Attach binaries**, seret **kelima file** dari folder `rilis-3.2.0`:
+   - `main.js` (±17 MB)
    - `styles.css`
    - `manifest.json`
+   - `anat3d-hd.bin` (±22 MB — model anatomi HD)
+   - `medpro-ocr.bin` (±4,4 MB — mesin OCR)
+
+   Tunggu sampai semua bilah unggahan selesai. Tanpa dua file `.bin`, anatomi tetap jalan (mode ringan) dan OCR menampilkan pesan "belum terunduh" — tetapi pengguna tidak bisa memakai HD/OCR.
 6. Klik **Publish release**. 🎉
 
 ### Pilihan otomatis (GitHub Actions)
-Bila folder `.github` sudah ada di repo, cukup buat tag `3.1.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js` (sudah termasuk model HD), `manifest.json`, dan `styles.css`.
+Bila folder `.github` sudah ada di repo, cukup buat tag `3.2.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`, dan `medpro-ocr.bin` (lima file).
 
 > **Actions gagal karena izin?** Buka **Settings → Actions → General → Workflow permissions** → pilih **Read and write permissions** → **Save**, lalu buka tab Actions → workflow yang gagal → **Re-run all jobs**.
 >
@@ -175,7 +183,7 @@ Perintah `npm version` sekaligus memperbarui `manifest.json` dan `versions.json`
 1. Ganti file yang berubah (biasanya isi `src/`, `styles.css`, dll.) dengan versi baru.
 2. Ubah `"version"` di `manifest.json` dan `package.json` (mis. `1.1.1`).
 3. Tambahkan baris di `versions.json`, mis. `"1.1.1": "1.4.0"`.
-4. Commit, lalu buat Release baru dengan tag `1.1.1` dan lampirkan `main.js`, `manifest.json`, `styles.css` terbaru **dan `anat3d-hd.bin`** (dari folder `assets/`; boleh file yang sama bila model tidak berubah).
+4. Commit, lalu buat Release baru dengan tag `1.1.1` dan lampirkan `main.js`, `manifest.json`, `styles.css` terbaru **serta `anat3d-hd.bin` dan `medpro-ocr.bin`** (dari folder `assets/` setelah `npm run build`; boleh file yang sama bila tidak berubah). Setiap Release **wajib** memuat keduanya karena plugin mengunduh dari Release versinya sendiri.
 
 ---
 
@@ -198,7 +206,7 @@ Agar plugin muncul di *Settings → Community plugins → Browse* untuk semua or
 4. Buat **Pull Request** dan isi daftar periksa yang muncul. Tim Obsidian meninjau, biasanya dalam beberapa minggu, dan mungkin meminta perbaikan.
 
 **Yang mungkin ditanyakan peninjau:**
-- **Ukuran `main.js` ±15 MB**, karena model anatomi 3D (±6,5 MB terkompresi), ICD-10, materi 942 penyakit, 300 obat, dan pemeriksaan fisik dibundel agar bisa dipakai tanpa internet.
+- **Ukuran `main.js` ±17 MB**, karena model anatomi 3D (±6,5 MB terkompresi), ICD-10, materi 942 penyakit, 300 obat, dan pemeriksaan fisik dibundel agar bisa dipakai tanpa internet.
 - **Lisensi model 3D**: aset `assets/anat3d.bin` berlisensi CC BY-SA 4.0 (turunan Z-Anatomy/BodyParts3D) dan sudah dicantumkan di README & `THIRD_PARTY_NOTICES.md`.
 - **Deskripsi bahasa Inggris.** Bila diminta, ganti `description` di `manifest.json` (dan di entri `community-plugins.json`), mis.: *"All-in-one clinical companion for Indonesian doctors and medical students: diseases, interactive anatomy, physical exam, drugs, progress notes with PDF export, handover (SBAR), labs & ABG, ECG, and antidote calculators."*
 - **Akses jaringan** untuk cek lisensi dan pengambilan gambar medis berlisensi bebas dari Wikimedia Commons (lewat `requestUrl`, disimpan offline). Data pasien hanya disimpan di `data.json` lokal dan tidak pernah dikirim.
@@ -221,8 +229,8 @@ Agar plugin muncul di *Settings → Community plugins → Browse* untuk semua or
 | `CHANGELOG.md` | Riwayat perubahan |
 | `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/` | Lisensi kode dan pustaka |
 | `docs/screenshots/` | Gambar untuk README |
-| `apps-script/` | Kode server serah terima Google Sheets (sama dengan tombol *Salin kode server* di plugin) |
-| `assets/` | Model anatomi 3D ringan (`anat3d.bin`) dan HD (`anat3d-hd.bin`) — keduanya tertanam ke `main.js` saat build — serta data ICD-10 (`icd.bin`) dan mesin OCR luring (`assets/ocr/*.gz`) |
+| `apps-script/` | Kode server **CPPT tim** Google Sheets (sama dengan tombol *Salin kode server* di plugin) |
+| `assets/` | Model anatomi 3D ringan (`anat3d.bin`, tertanam di `main.js`), model HD (`anat3d-hd.bin`, dilampirkan di Release), data ICD-10 (`icd.bin`), dan bahan mesin OCR (`assets/ocr/*.gz` → dikemas jadi `medpro-ocr.bin` saat build) |
 | `tools/` | Pipeline model 3D Z-Anatomy, generator tabel pertumbuhan WHO/CDC, dan ICD-10 |
 | `css/`, `build-css.sh` | Sumber tampilan; digabung menjadi `styles.css` |
 | `PANDUAN-LISENSI.md` | Pemasangan server akun & langganan (Google Spreadsheet + Apps Script) dan Money Maker |

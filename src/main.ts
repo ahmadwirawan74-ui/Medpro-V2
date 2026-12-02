@@ -13,12 +13,14 @@ import { configureSound, stopMusic } from "./sound";
 import { agendaReminders } from "./agenda";
 import { mmss, onPomo, PHASE, pomo, pomoTick, remaining, setPhaseEndHandler } from "./pomo";
 import { onPomoPhaseEnd } from "./f-pomo";
-import { disposeOcr } from "./ocr";
+import { disposeOcr, setOcrPlugin } from "./ocr";
+import { teamReady, teamSync } from "./f-sync";
+import { vaultSync, vsCfg, watchVault } from "./vaultsync";
 import { checkReminders } from "./med-jaga";
 import { LicenseManager } from "./license";
 import { licenseSettings } from "./license-ui";
 
-export type MedProTheme = "classic" | "modern-dark" | "modern-light";
+export type MedProTheme = "classic" | "modern-dark" | "modern-light" | "glass";
 export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; theme?: MedProTheme }
 export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string }
 const DEFAULTS: MedProData = { settings: { sound: true, confetti: true, noteFolder: "MedPro", anatHD: true }, xp: 0 };
@@ -35,10 +37,13 @@ export default class MedProPlugin extends Plugin {
 		med(this);
 		syncLetterhead(this);
 		this.data.version = this.manifest.version;
+		setOcrPlugin(this);
 		this.lic = new LicenseManager(this);
 		await this.lic.init();
 		this.lic.onChange(() => this.rebuildViews());
-		this.register(() => document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light"));
+		this.register(() => document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light", "mp-theme-glass"));
+		// 3.2: tema Biru Kaca jadi tampilan baru (sekali; bisa diganti lagi lewat tombol tema)
+		if (!(this.data as { glass32?: boolean }).glass32) { (this.data as { glass32?: boolean }).glass32 = true; this.data.settings.theme = "glass"; }
 		configureSound({ enabled: this.data.settings.sound, sfxVol: 0.6, musicVol: 0.4 });
 		this.registerView(VIEW_TYPE_MEDPRO, (leaf) => new MedHubView(leaf, this));
 		this.addRibbonIcon("stethoscope", "Buka MedPro", () => void this.open());
@@ -50,13 +55,16 @@ export default class MedProPlugin extends Plugin {
 		this.addCommand({ id: "import-flashcard", name: "Impor data Medis dari Flashcard Hafalan", callback: () => void this.importFromFlashcard(true) });
 		this.addSettingTab(new MedProSettingTab(this.app, this));
 		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); agendaReminders(this); } }, 30000));
+		// CPPT tim: sinkron otomatis tiap ±60 detik (hanya bila sudah dihubungkan)
+		this.registerInterval(window.setInterval(() => { if (this.lic.ok && teamReady(this)) void teamSync(this); if (this.lic.ok && vsCfg(this).on) void vaultSync(this); }, 60000));
+		watchVault(this);
 		// Pomodoro: detak tiap detik (ringan bila tidak berjalan) + status bar desktop
 		setPhaseEndHandler((p, ended, s) => onPomoPhaseEnd(null, ended, s, p));
 		const sb = this.addStatusBarItem(); sb.addClass("mp-status-pomo"); sb.onclick = () => void this.open("mpomodoro" as Page);
 		const drawSb = () => { const s = pomo(this); const r = s.run; if (!r) { sb.setText(""); sb.style.display = "none"; return; } sb.style.display = ""; sb.setText(`${PHASE[r.phase].icon} ${r.waiting ? "siap" : mmss(remaining(r))}${r.left !== undefined ? " ⏸" : ""}`); sb.setAttr("aria-label", "Pomodoro MedPro"); };
 		this.register(onPomo(drawSb)); drawSb();
 		this.registerInterval(window.setInterval(() => { if (pomo(this).run) pomoTick(this); }, 1000));
-		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); } });
+		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } });
 	}
 	onunload() {
 		disposeAnat3D(); stopMusic(); void disposeOcr();
@@ -91,10 +99,12 @@ export default class MedProPlugin extends Plugin {
 	/** Ganti tema seketika di semua tab MedPro tanpa memuat ulang (data & halaman terbuka tetap). */
 	applyTheme(t?: MedProTheme) {
 		if (t) { this.data.settings.theme = t; this.requestSave(); }
-		const th = this.data.settings.theme ?? "classic";
-		for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) (l.view as MedHubView).contentEl.setAttr("data-mp-theme", th);
-		document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light");
-		if (th !== "classic") document.body.addClass("mp-theme-" + th);
+		const th = this.data.settings.theme ?? "glass";
+		const attr = th === "glass" ? "modern-dark" : th;   // Biru Kaca = turunan Modern gelap + lapisan kaca
+		for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) { const el = (l.view as MedHubView).contentEl; el.setAttr("data-mp-theme", attr); el.toggleClass("mp-glass", th === "glass"); }
+		document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light", "mp-theme-glass");
+		if (th !== "classic") document.body.addClass("mp-theme-" + attr);
+		if (th === "glass") document.body.addClass("mp-theme-glass");
 	}
 	rebuildViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) void (l.view as MedHubView).onOpen(); }
 	refreshViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) (l.view as MedHubView).renderPage(); }
@@ -204,11 +214,11 @@ class MedProSettingTab extends PluginSettingTab {
 		new Setting(el).setName("Kop surat, logo & tanda tangan").setDesc("Logo klinik/RS, tanda tangan, stempel, dan format nomor surat untuk semua PDF.").addButton((b) => b.setButtonText("Atur").onClick(() => { void p.open("mkop" as Page); }));
 		new Setting(el).setHeading().setName("Tampilan & suara");
 		new Setting(el).setName("Tema").setDesc("Klasik (bawaan) atau Modern biru glossy. Bisa diganti kapan saja dari ikon 🎨 di bilah atas; data & halaman yang terbuka tidak berubah.")
-			.addDropdown((dd) => dd.addOption("classic", "Klasik").addOption("modern-dark", "Modern — gelap").addOption("modern-light", "Modern — terang").setValue(p.data.settings.theme ?? "classic").onChange((v) => p.applyTheme(v as MedProTheme)));
+			.addDropdown((dd) => dd.addOption("glass", "Biru Kaca (baru)").addOption("modern-dark", "Modern — gelap").addOption("modern-light", "Modern — terang").addOption("classic", "Klasik").setValue(p.data.settings.theme ?? "glass").onChange((v) => p.applyTheme(v as MedProTheme)));
 		new Setting(el).setName("Efek suara").addToggle((t) => t.setValue(p.data.settings.sound).onChange((v) => { p.data.settings.sound = v; configureSound({ enabled: v, sfxVol: 0.6, musicVol: 0.4 }); p.requestSave(); }));
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));
-		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±6,9 juta segitiga) sudah dibundel di dalam plugin — tidak perlu unduh atau impor. Matikan untuk mode ringan (lebih hemat memori di HP lama). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
+		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±6,9 juta segitiga, ±22 MB) diunduh otomatis sekali dari GitHub Release lalu dipakai offline. Matikan untuk mode ringan (lebih hemat memori & kuota di HP). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
 		new Setting(el).setHeading().setName("Data");
 		new Setting(el).setName("Impor dari Flashcard Hafalan").setDesc("Gabungkan data Medis lama (pasien CPPT, favorit, catatan pribadi, obat sendiri, progres pemeriksaan fisik). Aman diulang — tidak menimpa data yang sudah ada.").addButton((b) => b.setButtonText("Impor sekarang").setCta().onClick(() => void p.importFromFlashcard(true)));
 		new Setting(el).setName("Cadangkan data").setDesc("Simpan seluruh data MedPro sebagai file JSON di vault. File ini berisi data pasien — jaga kerahasiaannya.").addButton((b) => b.setButtonText("Buat cadangan").onClick(() => void p.backup()));
