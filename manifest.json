@@ -1,7 +1,7 @@
 {
 	"id": "medpro-all-in-one",
 	"name": "MedPro All In One",
-	"version": "3.2.0",
+	"version": "3.2.1",
 	"minAppVersion": "1.4.0",
 	"description": "Penyakit SKDI, atlas anatomi 3D HD, kalender & Pomodoro belajar, pemeriksaan fisik, obat, CPPT, SBAR, resep, lab, EKG, antidot, 37 modul klinis & kalkulator skor untuk dokter dan mahasiswa kedokteran. Perlu akun dari admin.",
 	"author": "Ahmad Wirawan",

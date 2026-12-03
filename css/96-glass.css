@@ -195,3 +195,27 @@
 .mp.mp-narrow .mp-mini { display: none !important; }
 .mp.mp-narrow .mp-savebar { margin-bottom: 0; }
 .mp .mp-k-split > *, .mp .mp-k-grid > * { min-width: 0; }
+
+/* ================================================================ 3.2.1 — layar penuh & sembunyikan sidebar */
+/* tombol sidebar & layar penuh selalu ada di bilah atas */
+.mp .mp-topbar > .mp-menu-btn.mp-side-btn { display: grid; }
+.mp .mp-menu-btn.mp-full-btn.is-on { background: var(--mp-accent, #2f6bff); color: #fff; }
+/* sidebar disembunyikan (layar lebar) */
+.mp.mp-nav-hidden:not(.mp-narrow) .mp-nav { display: none; }
+.mp:not(.mp-narrow) .mp-nav-close { all: unset; cursor: pointer; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--text-muted); flex: none; }
+.mp:not(.mp-narrow) .mp-nav-close:hover { background: var(--mp-panel); color: var(--text-normal); }
+.mp:not(.mp-narrow) .mp-nav-close svg { width: 17px; height: 17px; }
+/* layar penuh: bilah bawah Obsidian HP, kepala tab MedPro & status bar disembunyikan selama MedPro aktif */
+body.mp-full-on .mobile-navbar, body.mp-full-on .mobile-toolbar, body.mp-full-on .status-bar { display: none !important; }
+.workspace-leaf-content.mp-full-leaf > .view-header { display: none !important; }
+/* bilah bawah Obsidian terlihat → navigasi bawah MedPro naik di atasnya, tidak tertimpa */
+.mp.mp-narrow .mp-bnav { bottom: calc(10px + var(--mp-obnav, 0px) + env(safe-area-inset-bottom, 0px)); }
+.mp.mp-narrow .mp-main { padding-bottom: calc(92px + var(--mp-obnav, 0px)); }
+.mp.mp-narrow .mp-float { bottom: calc(86px + var(--mp-obnav, 0px) + env(safe-area-inset-bottom, 0px)); }
+/* layar penuh: bilah judul/tab di atas MedPro disembunyikan */
+.workspace-tabs.mp-full-tabs > .workspace-tab-header-container { display: none !important; }
+body.is-mobile.mp-full-on .mobile-tab-switcher { display: none !important; }
+/* bilah atas MedPro bersembunyi saat menggulir ke bawah (hanya di mode layar penuh) */
+.mp .mp-topbar { transition: transform .22s ease, opacity .22s ease; }
+.mp.mp-full.mp-top-hide .mp-topbar { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+.mp .mp-hx-pcard { box-sizing: border-box; } .mp .mp-hx-pcard.is-empty { flex: 0 0 100%; max-width: 100%; }

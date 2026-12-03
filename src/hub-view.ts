@@ -338,11 +338,63 @@ export class MedHubView extends ItemView {
 		this.renderPage();
 		this.floatOff = mountFloat(this);
 		this.mountBottomNav(root);
+		this.mountScreenModes(root);
+	}
+	// ---------------------------------------------------------------- layar penuh & sembunyikan sidebar (per perangkat)
+	private ls<T>(k: string, d: T): T { try { const v = this.app.loadLocalStorage(k) as T | null; return v ?? d; } catch { return d; } }
+	get fullMode() { return !!this.ls("medpro-full", false); }
+	get navHidden() { return !!this.ls("medpro-nav-hidden", false); }
+	/** Layar penuh: sembunyikan bilah bawah Obsidian HP (kembali/maju/cari/+/tab/menu) & kepala tab MedPro — hanya saat MedPro aktif. */
+	setFull(on: boolean) { this.app.saveLocalStorage("medpro-full", on ? true : null); this.applyScreenModes(); this.renderPage(); }
+	setNavHidden(on: boolean) { this.app.saveLocalStorage("medpro-nav-hidden", on ? true : null); this.applyScreenModes(); this.renderPage(); }
+	private isActiveLeaf() { const l = this.app.workspace.getActiveViewOfType(MedHubView); return l === this || (!l && this.containerEl.isShown()); }
+	applyScreenModes() {
+		const root = this.contentEl; const full = this.fullMode;
+		root.toggleClass("mp-nav-hidden", this.navHidden);
+		root.toggleClass("mp-full", full);
+		this.containerEl.toggleClass("mp-full-leaf", full);
+		const act = full && this.isActiveLeaf();
+		document.body.toggleClass("mp-full-on", act);
+		// bilah tab/judul di atas MedPro (grup tab tempat MedPro berada) ikut disembunyikan
+		document.querySelectorAll(".mp-full-tabs").forEach((e) => e.removeClass("mp-full-tabs"));
+		if (act) this.containerEl.closest(".workspace-tabs")?.addClass("mp-full-tabs");
+		if (!full) root.removeClass("mp-top-hide");
+		this.fitObNavbar();
+	}
+	/** Bila bilah bawah Obsidian HP terlihat & menimpa MedPro, angkat navigasi bawah MedPro di atasnya. */
+	fitObNavbar() {
+		const root = this.contentEl; let off = 0;
+		const nb = document.querySelector<HTMLElement>(".mobile-navbar");
+		if (nb && !document.body.hasClass("mp-full-on") && getComputedStyle(nb).display !== "none" && getComputedStyle(nb).visibility !== "hidden") {
+			const a = nb.getBoundingClientRect(), b = root.getBoundingClientRect();
+			if (a.height > 0 && a.top < b.bottom && a.bottom > b.top) off = Math.max(0, Math.round(b.bottom - a.top));
+		}
+		root.style.setProperty("--mp-obnav", off + "px");
+	}
+	private mountScreenModes(root: HTMLElement) {
+		this.applyScreenModes();
+		this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.applyScreenModes()));
+		this.registerEvent(this.app.workspace.on("layout-change", () => this.applyScreenModes()));
+		this.registerEvent(this.app.workspace.on("resize", () => this.fitObNavbar()));
+		const ro = new ResizeObserver(() => this.fitObNavbar()); ro.observe(root); this.register(() => ro.disconnect());
+		window.setTimeout(() => this.fitObNavbar(), 600);
+		this.register(() => { document.body.removeClass("mp-full-on"); this.containerEl.removeClass("mp-full-leaf"); document.querySelectorAll(".mp-full-tabs").forEach((e) => e.removeClass("mp-full-tabs")); });
+		// layar penuh: bilah atas MedPro bersembunyi saat menggulir ke bawah, muncul lagi saat menggulir ke atas
+		let last = 0;
+		const onScroll = () => {
+			const y = this.mainEl.scrollTop;
+			if (!this.fullMode || y < 60) root.removeClass("mp-top-hide");
+			else if (y > last + 8) root.addClass("mp-top-hide");
+			else if (y < last - 8) root.removeClass("mp-top-hide");
+			if (Math.abs(y - last) > 8 || y < 60) last = y;
+		};
+		this.mainEl.addEventListener("scroll", onScroll, { passive: true });
+		this.register(() => this.mainEl.removeEventListener("scroll", onScroll));
 	}
 	private bnav: HTMLElement | null = null;
 	private mountBottomNav(root: HTMLElement) {
 		const bn = (this.bnav = root.createDiv("mp-bnav"));
-		const ro = new ResizeObserver(() => root.toggleClass("mp-narrow", root.clientWidth < 760));
+		const ro = new ResizeObserver(() => { const n = root.clientWidth < 760; if (n !== root.hasClass("mp-narrow")) { root.toggleClass("mp-narrow", n); const b = root.querySelector<HTMLElement>(".mp-side-btn"); if (b) { b.empty(); setIcon(b, n ? "menu" : this.navHidden ? "panel-left-open" : "panel-left-close"); b.setAttr("aria-label", n ? "Menu" : this.navHidden ? "Tampilkan sidebar" : "Sembunyikan sidebar"); } } });
 		ro.observe(root); this.register(() => ro.disconnect());
 		root.toggleClass("mp-narrow", root.clientWidth < 760);
 		const draw = () => {
@@ -367,7 +419,7 @@ export class MedHubView extends ItemView {
 		this.register(onPomo(() => { const t = this.bnav?.querySelector(".mp-bnav-ft"); const r = pomo(this.plugin).run; if (t && r && !r.waiting) { t.textContent = mmss(remaining(r)); this.bnav!.querySelector<HTMLElement>(".mp-bnav-focus")?.style.setProperty("--f", String(Math.max(0, Math.min(1, 1 - remaining(r) / r.total)))); } else draw(); }));
 		this.onNav(draw);
 	}
-	async onClose() { this.floatOff?.(); this.floatOff = null; this.contentEl.empty(); }
+	async onClose() { this.floatOff?.(); this.floatOff = null; document.body.removeClass("mp-full-on"); document.querySelectorAll(".mp-full-tabs").forEach((e) => e.removeClass("mp-full-tabs")); this.containerEl.removeClass("mp-full-leaf"); this.contentEl.empty(); }
 	private floatOff: (() => void) | null = null;
 	/** Penyimpan khusus halaman (form berbasis draf): dipakai tombol Simpan di bilah melayang & Ctrl/Cmd+S. */
 	pageSave: (() => void) | null = null;
@@ -390,9 +442,10 @@ export class MedHubView extends ItemView {
 		const bt = brand.createDiv("mp-brand-t");
 		bt.createDiv({ cls: "mp-brand-name", text: "MedPro" });
 		bt.createDiv({ cls: "mp-brand-sub", text: "All In One" });
-		const close = brand.createEl("button", { cls: "mp-nav-close", attr: { "aria-label": "Tutup menu" } });
-		setIcon(close, "x");
-		close.onclick = () => this.toggleDrawer(false);
+		const narrowNow = this.contentEl.hasClass("mp-narrow");
+		const close = brand.createEl("button", { cls: "mp-nav-close", attr: { "aria-label": narrowNow ? "Tutup menu" : "Sembunyikan sidebar", title: narrowNow ? "Tutup menu" : "Sembunyikan sidebar" } });
+		setIcon(close, narrowNow ? "x" : "panel-left-close");
+		close.onclick = () => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(false); else this.setNavHidden(true); };
 		// cari menu
 		const sb = n.createDiv("mp-nav-search");
 		setIcon(sb.createSpan("mp-nav-search-ic"), "search");
@@ -528,9 +581,10 @@ export class MedHubView extends ItemView {
 		const keep = m.scrollTop;
 		m.empty();
 		const top = m.createDiv("mp-topbar");
-		const menu = top.createEl("button", { cls: "mp-menu-btn", attr: { "aria-label": "Menu" } });
-		setIcon(menu, "menu");
-		menu.onclick = () => this.toggleDrawer(true);
+		const narrow = this.contentEl.hasClass("mp-narrow");
+		const menu = top.createEl("button", { cls: "mp-menu-btn mp-side-btn", attr: { "aria-label": narrow ? "Menu" : this.navHidden ? "Tampilkan sidebar" : "Sembunyikan sidebar", title: narrow ? "Menu" : this.navHidden ? "Tampilkan sidebar" : "Sembunyikan sidebar" } });
+		setIcon(menu, narrow ? "menu" : this.navHidden ? "panel-left-open" : "panel-left-close");
+		menu.onclick = () => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(true); else this.setNavHidden(!this.navHidden); };
 		const meta = PAGES[this.page];
 		const t = top.createDiv("mp-topbar-t");
 		if (meta) {
@@ -549,6 +603,9 @@ export class MedHubView extends ItemView {
 			setIcon(fav, "star");
 			fav.onclick = () => { this.toggleFav(this.page); fav.toggleClass("is-on", this.isFav(this.page)); fav.setAttr("title", this.isFav(this.page) ? "Hapus dari favorit" : "Tambahkan ke favorit (muncul di beranda & menu)"); };
 		}
+		const fs = top.createEl("button", { cls: "mp-menu-btn mp-full-btn" + (this.fullMode ? " is-on" : ""), attr: { "aria-label": this.fullMode ? "Keluar layar penuh" : "Layar penuh", title: this.fullMode ? "Keluar layar penuh (tampilkan lagi bilah Obsidian)" : "Layar penuh — sembunyikan bilah judul/tab di atas & bilah bawah Obsidian (cari, +, tab)" } });
+		setIcon(fs, this.fullMode ? "minimize-2" : "maximize-2");
+		fs.onclick = () => this.setFull(!this.fullMode);
 		const home = top.createEl("button", { cls: "mp-menu-btn", attr: { "aria-label": "Beranda" } });
 		setIcon(home, "home");
 		home.onclick = () => this.navigate("med");

@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## 3.2.1 — Layar penuh & sidebar bisa disembunyikan
+
+- **Tombol Layar penuh** (ikon ⤢ di bilah atas MedPro): menyembunyikan bilah judul/tab di atas, bilah bawah Obsidian di HP (kembali, maju, cari, +, tab, menu), dan status bar; bilah atas MedPro ikut bersembunyi saat menggulir ke bawah dan muncul lagi saat menggulir ke atas — hanya selama MedPro yang sedang dibuka, jadi catatan lain tetap punya bilahnya. Tekan lagi (⤡) untuk mengembalikan. Pilihan diingat per perangkat.
+- **Navigasi bawah MedPro tidak lagi tertimpa** bilah Obsidian: bila bilah Obsidian terlihat, navigasi bawah MedPro otomatis naik di atasnya.
+- **Sidebar bisa disembunyikan** di layar lebar (laptop/tablet): tombol panel di kiri bilah atas atau di samping logo MedPro. Diingat per perangkat. Di HP sidebar tetap berupa laci (tombol ☰).
+
 ## 3.2.0 — Bisa dipasang di Android lagi, CPPT tim, sinkron kalender & tema Biru Kaca
 
 ### 📱 Perbaikan pemasangan BRAT di Android
