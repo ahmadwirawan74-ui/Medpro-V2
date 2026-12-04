@@ -27,6 +27,7 @@ import { renderKronis } from "./f-kronis";
 import { renderLabTren } from "./f-labtren";
 import { renderIcd } from "./f-icd";
 import { renderRxCheck } from "./f-rxcheck";
+import { renderImun27 } from "./f-imun27";
 import { renderSurat } from "./f-surat";
 import { renderDdx } from "./f-ddx";
 import { renderKontak } from "./f-kontak";
@@ -101,7 +102,7 @@ export const VIEW_TYPE_MEDPRO = "medpro-all-in-one";
 
 export type Page = "med" | "medpenyakit" | "medanat" | "medpf" | "medobat" | "medclass" | "medcppt" | "medjaga" | "medresep" | "medlab" | "medekg" | "medcalc" | "medtools" | "medtox" | "medinter" | "medemerg" | "medquiz"
 	| "mdarurat" | "minfus" | "mventilator" | "mtransfusi" | "mcekresep" | "mlabtren" | "mkronis" | "msurat" | "mddx" | "mprosedur" | "mauskultasi"
-	| "mobstetri" | "mpediatri" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
+	| "mobstetri" | "mpediatri" | "mimun" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
 	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop" | "magenda" | "mpomodoro"
 	| "mgiziklinis" | "mdosis" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus";
 /** Halaman yang membuka atlas 3D pada mode klinis tertentu. */
@@ -159,6 +160,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mhiv: { label: "HIV & IMS", icon: "shield-plus", desc: "PEP & PrEP, tata laksana IMS sindromik, sifilis VDRL/TPHA, ARV ibu hamil", color: "#dc2626" },
 	mgigi: { label: "Gigi & mulut", icon: "smile", desc: "Pulpitis, abses & angina Ludwig, rujukan ekstraksi, dosis analgesik & antibiotik odontogenik", color: "#0ea5e9" },
 	mradio: { label: "Radiologi interaktif", icon: "scan", desc: "Sistematika CT kepala (ASPECTS), BNO 3 posisi, foto fraktur + kasus latihan beranotasi", color: "#475569" },
+	mimun: { label: "Jadwal imunisasi IDAI 2027", icon: "syringe", desc: "Tabel interaktif 0–18 tahun, status per anak dari tanggal lahir, jadwal berikutnya, WA orang tua & kartu PDF", color: "#0f766e" },
 	mvaksin: { label: "Imunisasi kejar & vaksin dewasa", icon: "syringe", desc: "Jadwal kejar otomatis dari tanggal lahir & riwayat, vaksin dewasa, umrah/haji, profilaksis malaria", color: "#16a34a" },
 	mskrining: { label: "Skrining kanker", icon: "scan-search", desc: "IVA & Pap smear, SADANIS & mamografi, kolorektal FIT/kolonoskopi, alur rujukan", color: "#e11d48" },
 	mepid: { label: "Epidemiologi & KLB", icon: "trending-up", desc: "Langkah penyelidikan KLB, attack rate & CFR, kurva epidemi otomatis, laporan W1 & W2", color: "#ea580c" },
@@ -232,7 +234,7 @@ export const NAV: [string, Page[]][] = [
 	["📋 Pasien, resep & surat", ["medcppt", "medjaga", "medresep", "mcekresep", "msurat", "mqr", "mrme", "mlabtren", "mkronis", "mjadwalwa", "mvisum", "mkematian", "metik", "mkop", "mspikes"]],
 	["🔎 Cari penyakit, obat & diagnosis", ["medpenyakit", "medobat", "mkeluhan", "mddx", "micd", "medinter", "mantibiotik", "mmerek", "mharga", "mgerus", "mpuasa", "medlab", "mcairan", "mskd"]],
 	["🩺 Panduan per bidang", ["mkardio", "mparu", "mendo", "mnefro", "mhemato", "mhiv", "mtropis", "mneurodx", "mneuro", "mvertigo", "mjiwa", "mpaliatif", "mgeriatri", "mgiziklinis", "mortho", "mluka", "muro", "mgigi", "manestesi", "mkulit", "mdermo", "mdermatom", "mbedahwho"]],
-	["👶 Ibu & anak", ["mobstetri", "mgine", "mpediatri", "mneonat", "mmtbs", "mvaksin", "mkoreksi", "mposyandu"]],
+	["👶 Ibu & anak", ["mobstetri", "mgine", "mpediatri", "mimun", "mneonat", "mmtbs", "mvaksin", "mkoreksi", "mposyandu"]],
 	["🧮 Kalkulator & alat", ["mdosis", "medtools", "mantikoag", "medekg", "melektroda", "mlayar", "malat", "mkartusaku", "mleaflet", "mkios"]],
 	["🎓 Belajar & latihan", ["mpato", "mtanda", "mkasus", "medpf", "medanat", "mprosedur", "mprosim", "mauskultasi", "mvpasien", "mradio", "mmikro", "medclass", "mrak", "medquiz", "mtidur"]],
 	["🛡️ Kesmas, karier & pengaturan", ["mskrining", "mepid", "mkerja", "mppi", "mkeluarga", "molahraga", "msekolah", "mkesling", "mendemis", "mlogbook", "mkontak", "mskp", "mlevel", "mkartu", "msetmenu"]],
@@ -270,7 +272,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mkop: "kop surat logo ttd tanda tangan stempel cap nomor surat klinik",
 	mbisa: "ular bisa sabu gigitan anjing kucing 20wbct", mcairan: "pleura lcs liquor asites saag urinalisis sperma", mskor: "grace timi hasbled chads sofa qsofa meld blatchford pesi nihss skor", mantikoag: "warfarin doac rivaroxaban apixaban dabigatran heparin bridging operasi stop",
 	mpaliatif: "morfin opioid fentanil konversi paliatif kanker nyeri", mortho: "fraktur patah tulang ottawa gips bidai kompartemen", mneonat: "bayi baru lahir kuning ikterus bilirubin fototerapi bblr nrp", mendo: "insulin dm ramadan puasa steroid tiroid",
-	mnefro: "aki ginjal kreatinin fena dialisis", mhiv: "hiv pep prep sifilis ims gonore arv", mgigi: "gigi pulpitis abses ludwig", mradio: "ct scan rontgen bno foto fraktur", mvaksin: "imunisasi vaksin kejar susulan dewasa haji umrah travel",
+	mnefro: "aki ginjal kreatinin fena dialisis", mhiv: "hiv pep prep sifilis ims gonore arv", mgigi: "gigi pulpitis abses ludwig", mradio: "ct scan rontgen bno foto fraktur", mvaksin: "imunisasi vaksin kejar susulan dewasa haji umrah travel", mimun: "imunisasi jadwal idai 2027 vaksin bayi anak bcg polio dtp hib pcv rotavirus mr mmr hpv dengue tifoid varisela kia posyandu",
 	mskrining: "iva papsmear sadanis mamografi kanker", mepid: "klb wabah attack rate kurva epidemi w1 w2", mkerja: "laik kerja terbang menyelam bising okupasi", mkeluhan: "nyeri dada sesak sakit kepala sinkop pingsan nyeri punggung demam anak algoritma",
 	mvertigo: "pusing berputar hints epley dix hallpike", mhemato: "anemia mcv trombositopenia darah", mkardio: "hipertensi gagal jantung gdmt", mparu: "asma ppok inhaler rokok merokok", mluka: "ulkus kaki diabetik dekubitus balutan", mgine: "haid perdarahan uterus keputihan menopause kontrasepsi darurat",
 	muro: "bph prostat kateter retensi batu ginjal", mmtbs: "balita sakit mtbs mtbm", mprosim: "ngt kateter infus jahit luka simulasi", mppi: "apd isolasi cuci tangan infeksi", mkeluarga: "genogram apgar kunjungan rumah keluarga", metik: "informed consent etik hukum rahasia uu visum", mkasus: "kasus harian latihan soal streak",
@@ -678,6 +680,7 @@ export class MedHubView extends ItemView {
 			case "mauskultasi": return renderAusk(this, page);
 			case "mobstetri": return renderObs(this, page);
 			case "mpediatri": return renderPed(this, page);
+			case "mimun": return renderImun27(this, page);
 			case "mtropis": return renderTropis(this, page);
 			case "mantibiotik": return renderAbx(this, page);
 			case "mlukabakar": case "mdermatom": case "mneuro": case "melektroda": return renderAnatomy(this, page);

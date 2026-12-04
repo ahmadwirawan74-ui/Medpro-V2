@@ -21,6 +21,7 @@ import { cpptPrefill } from "./med-cppt";
 import { openPf } from "./med-pfui";
 import { anatForDisease, openAnat } from "./med-anat";
 import { rxPdfDoc, savePdf } from "./med-pdf";
+import { loadTemplate, renderRxPro } from "./rx-pro";
 import { renderPatoMap } from "./dz-mindmap";
 import { patoMap } from "./dz-pato";
 import { ChipItem, acc, chipRow, firstSentence, glance, heroCard, ibtn, mlist, sysColor } from "./med-ui";
@@ -416,7 +417,8 @@ function rxPanel(hub: HubView, el: HTMLElement, d: Disease) {
 		if (rx.note) out.createDiv({ cls: "mp-dz-rxnote", text: `📝 ${rx.note}` });
 		const act = out.createDiv("mp-dz-links");
 		const txt = rxText(rx, lines, doc, pa);
-		btn(act, { text: "Salin resep", icon: "copy", cls: "mp-btn-primary", onClick: () => copyText(txt, "Resep disalin") });
+		btn(act, { text: "Edit di Tulis resep", icon: "pen-line", cls: "mp-btn-primary", onClick: () => loadTemplate(hub, d, DZ.rx) });
+		btn(act, { text: "Salin resep", icon: "copy", onClick: () => copyText(txt, "Resep disalin") });
 		btn(act, { text: "Ekspor PDF", icon: "file-down", cls: "mp-dz-rxpdf", onClick: () => void savePdf(p, rxPdfDoc({ doc, pa, lines, title: rx.label, dx: d.name, note: rx.note, wText: pa.w ? `${pa.w} kg` : wAuto && hasKg ? `± ${num(w)} kg (perkiraan)` : "" }), "Medis/Resep", `Resep ${pa.name || d.name}`) });
 		btn(act, { text: "Simpan ke catatan", icon: "file-plus", onClick: () => void saveRx(hub, d, rx, txt) });
 		btn(act, { text: "Pakai di CPPT", icon: "clipboard-plus", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: [`${rx.label}:`, ...lines.map((l) => `- R/ ${l.r.replace(/\n/g, " ")} — ${l.s}`)].join("\n") }) });
@@ -506,7 +508,8 @@ export function pfFlowDetail(hub: HubView, el: HTMLElement, x: PfModule, onBack:
 }
 
 // ================================================================ 5. HALAMAN RESEP (pilih penyakit)
-export function renderMedRx(hub: HubView, el: HTMLElement) {
+export function renderMedRx(hub: HubView, el: HTMLElement) { renderRxPro(hub, el, (w) => rxDiseaseList(hub, w)); }
+function rxDiseaseList(hub: HubView, el: HTMLElement) {
 	const head = el.createDiv("mp-dz-head");
 	head.createEl("h2", { text: "📝 Resep berdasarkan penyakit" });
 	head.createDiv({ cls: "mp-small mp-muted", text: "Pilih penyakit → pilih regimen → isi data pasien. Dosis anak dihitung otomatis dari BB." });

@@ -1,0 +1,170 @@
+/* ==========================================================================
+   MedPro 3.3 — Tulis resep (Resep Pro) & Jadwal Imunisasi IDAI 2027
+   ========================================================================== */
+/* ---------- tab & pemilih obat ---------- */
+.mp .mp-rxp-tabs { margin-bottom: 12px; }
+.mp .mp-rxp-pick, .mp .mp-rxp-dx { position: relative; }
+.mp .mp-rxp-sug { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); display: none; padding: 6px; border-radius: 14px; background: var(--mp-surface, var(--background-primary)); border: 1px solid var(--mp-line); box-shadow: 0 18px 40px -16px rgba(0,0,0,.45); max-height: 380px; overflow: auto; }
+.mp .mp-rxp-sug.is-open { display: block; }
+.mp .mp-rxp-g { padding: 4px; border-radius: 10px; }
+.mp .mp-rxp-g + .mp-rxp-g { border-top: 1px solid var(--mp-line); }
+.mp .mp-rxp-h { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+.mp .mp-rxp-h:hover { background: color-mix(in srgb, #0891b2 14%, transparent); }
+.mp .mp-rxp-ic { font-size: 18px; }
+.mp .mp-rxp-auto { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--mp-line); color: var(--text-muted); white-space: nowrap; }
+.mp .mp-rxp-preps { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 8px 8px 36px; }
+.mp .mp-rxp-prep { all: unset; cursor: pointer; font-size: 12.5px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, #0891b2 12%, transparent); border: 1px solid color-mix(in srgb, #0891b2 35%, transparent); }
+.mp .mp-rxp-prep:hover { background: color-mix(in srgb, #0891b2 26%, transparent); }
+/* ---------- pasien & diagnosis ---------- */
+.mp .mp-rxp-tg { align-items: center; gap: 14px; flex-wrap: wrap; }
+.mp .mp-rxp-ptchips { margin-top: 8px; }
+.mp .mp-rxp-tpl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: stretch; }
+.mp .mp-rxp-tpl > .mp-small { flex-basis: 100%; }
+.mp .mp-rxp-tplb { all: unset; box-sizing: border-box; cursor: pointer; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--mp-line); background: rgba(127,127,127,.06); max-width: 100%; flex: 1 1 220px; }
+.mp .mp-rxp-tplb.is-fit { border-color: color-mix(in srgb, #16a34a 55%, transparent); background: color-mix(in srgb, #16a34a 10%, transparent); }
+.mp .mp-rxp-tplb:hover { border-color: #0891b2; }
+.mp .mp-rxp-prev { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.mp .mp-rxp-prevrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--mp-line); }
+/* ---------- baris obat ---------- */
+.mp .mp-rxp-lines { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.mp .mp-rxp-line { border: 1px solid var(--mp-line); border-radius: 14px; background: rgba(127,127,127,.05); overflow: hidden; }
+.mp .mp-rxp-line.is-pg { border-left: 4px solid #a855f7; }
+.mp .mp-rxp-line[open] { background: rgba(127,127,127,.08); }
+.mp .mp-rxp-lsum { list-style: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; padding: 10px 12px; cursor: pointer; }
+.mp .mp-rxp-lsum::-webkit-details-marker { display: none; }
+.mp .mp-rxp-ln { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 750; font-size: 13px; background: #0891b2; color: #fff; }
+.mp .mp-rxp-line.is-pg .mp-rxp-ln { background: #a855f7; }
+.mp .mp-rxp-lsumt { min-width: 0; flex: 1 1 0; }
+.mp .mp-rxp-lt { font-size: 14.5px; line-height: 1.3; word-break: break-word; }
+.mp .mp-rxp-ls { margin-top: 2px; }
+.mp .mp-rxp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.mp .mp-rxp-tag { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--mp-line); color: var(--text-muted); }
+.mp .mp-rxp-tag.is-auto { border-color: color-mix(in srgb, #0891b2 50%, transparent); color: #0891b2; }
+.mp .mp-rxp-tag.is-renal { border-color: color-mix(in srgb, #7c3aed 50%, transparent); color: #8b5cf6; }
+.mp .mp-rxp-tag.is-abx { border-color: color-mix(in srgb, #dc2626 45%, transparent); color: #ef4444; }
+.mp .mp-rxp-tag.is-red { background: #dc2626; border-color: #dc2626; color: #fff; }
+.mp .mp-rxp-ltools { display: flex; gap: 2px; flex: none; }
+.mp .mp-rxp-ib { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--text-muted); }
+.mp .mp-rxp-ib:hover { background: rgba(127,127,127,.15); color: var(--text-normal); }
+.mp .mp-rxp-ib svg { width: 16px; height: 16px; }
+.mp .mp-rxp-lbody { padding: 4px 12px 12px; border-top: 1px dashed var(--mp-line); }
+.mp .mp-rxp-lbody .mp-k-row { flex-wrap: wrap; }
+.mp .mp-rxp-lw { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; flex-basis: 100%; padding-left: 36px; box-sizing: border-box; }
+@media (max-width: 600px) { .mp .mp-rxp-lw { padding-left: 0; } }
+.mp .mp-rxp-lwi { font-size: 12px; line-height: 1.35; padding: 4px 8px; border-radius: 8px; }
+.mp .mp-rxp-lwi.is-red { background: color-mix(in srgb, #dc2626 14%, transparent); color: var(--text-normal); }
+.mp .mp-rxp-lwi.is-amber { background: color-mix(in srgb, #f59e0b 16%, transparent); color: var(--text-normal); }
+/* ---------- keamanan ---------- */
+.mp .mp-rxp-wf { margin-bottom: 8px; }
+.mp .mp-rxp-wfb { all: unset; cursor: pointer; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--mp-line); }
+.mp .mp-rxp-wfb.is-on { background: #0891b2; border-color: #0891b2; color: #fff; }
+.mp .mp-rxp-wl { display: flex; flex-direction: column; gap: 6px; }
+.mp .mp-rxp-w { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; font-size: 13px; line-height: 1.4; border: 1px solid var(--mp-line); }
+.mp .mp-rxp-w.is-red { background: color-mix(in srgb, #dc2626 12%, transparent); border-color: color-mix(in srgb, #dc2626 40%, transparent); }
+.mp .mp-rxp-w.is-amber { background: color-mix(in srgb, #f59e0b 12%, transparent); border-color: color-mix(in srgb, #f59e0b 40%, transparent); }
+.mp .mp-rxp-w.is-blue { background: color-mix(in srgb, #3b82f6 8%, transparent); }
+.mp .mp-rxp-wc { flex: none; font-size: 10.5px; font-weight: 750; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: 6px; background: rgba(127,127,127,.18); max-width: 110px; }
+.mp .mp-rxp-wa { all: unset; cursor: pointer; font-size: 12px; font-weight: 650; padding: 4px 10px; border-radius: 999px; background: #0891b2; color: #fff; margin-top: 6px; }
+/* ---------- kertas resep ---------- */
+.mp .mp-rxp-paper { margin: 0 auto 12px; }
+.mp .mp-rxp-iter { font-style: italic; font-weight: 700; margin: 4px 0; }
+.mp .mp-rxp-narko { text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.mp .mp-rxp-acts { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mp .mp-rxp-sig { margin-top: 10px; }
+.mp .mp-rxp-sigcv { width: 100%; max-width: 420px; aspect-ratio: 600 / 220; height: auto; border-radius: 12px; border: 1px dashed var(--mp-line); background: #fff; display: block; touch-action: none; }
+/* ---------- biaya ---------- */
+.mp .mp-rxp-cost { width: 100%; font-size: 12.5px; }
+.mp .mp-k-card:has(.mp-rxp-cost) { overflow-x: auto; }
+.mp .mp-rxp-total { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+/* ---------- etiket ---------- */
+.mp .mp-rxp-etcv { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto 10px; border-radius: 12px; }
+/* ---------- riwayat, stok, statistik ---------- */
+.mp .mp-rxp-day { font-size: 12px; font-weight: 750; color: var(--text-muted); margin: 12px 2px 6px; text-transform: uppercase; letter-spacing: .04em; }
+.mp .mp-rxp-hist { padding: 12px 14px; }
+.mp .mp-rxp-histh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.mp .mp-rxp-stock { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.mp .mp-rxp-srow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--mp-line); flex-wrap: wrap; }
+.mp .mp-rxp-srow .mp-k-seg-b.is-habis.is-on { background: #dc2626; color: #fff; }
+.mp .mp-rxp-srow .mp-k-seg-b.is-sedikit.is-on { background: #f59e0b; color: #111; }
+.mp .mp-rxp-srow .mp-k-seg-b.is-ada.is-on { background: #16a34a; color: #fff; }
+.mp .mp-rxp-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); display: grid; gap: 10px; margin: 10px 0; }
+.mp .mp-rxp-kpic { padding: 12px 14px; margin: 0; }
+.mp .mp-rxp-kpic.is-ok { border-color: color-mix(in srgb, #16a34a 55%, transparent); }
+.mp .mp-rxp-kpic.is-bad { border-color: color-mix(in srgb, #dc2626 55%, transparent); }
+.mp .mp-rxp-kpiv { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 2px 0; }
+.mp .mp-rxp-bar { display: grid; grid-template-columns: minmax(90px, 32%) 1fr 34px; align-items: center; gap: 8px; margin: 5px 0; font-size: 13px; }
+.mp .mp-rxp-barl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp .mp-rxp-bart { height: 12px; border-radius: 999px; background: rgba(127,127,127,.15); overflow: hidden; }
+.mp .mp-rxp-barf { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0891b2, #22d3ee); }
+.mp .mp-rxp-barf.is-dx { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.mp .mp-rxp-barv { text-align: right; font-weight: 700; }
+
+/* ==========================================================================
+   Jadwal imunisasi IDAI 2027
+   ========================================================================== */
+.mp { --im-p: #6fb6c8; --im-c: #f5cf3a; --im-b: #cfe3a0; --im-e: #b4232c; --im-r: #f07d22; }
+.mp .mp-im-tabs { margin-bottom: 12px; }
+.mp .mp-im-ctl .mp-k-row { align-items: flex-end; flex-wrap: wrap; }
+.mp .mp-im-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mp .mp-im-lg { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--mp-line); }
+.mp .mp-im-lg.is-on { border-color: currentColor; font-weight: 750; box-shadow: 0 0 0 2px color-mix(in srgb, #0f766e 35%, transparent); }
+.mp .mp-im-lg.is-dim { opacity: .5; }
+.mp .mp-im-sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; flex: none; }
+.mp .mp-im-sw.is-p { background: var(--im-p); } .mp .mp-im-sw.is-c { background: var(--im-c); } .mp .mp-im-sw.is-b { background: var(--im-b); } .mp .mp-im-sw.is-e { background: var(--im-e); } .mp .mp-im-sw.is-r { background: var(--im-r); }
+.mp .mp-im-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; border: 1px solid var(--mp-line); background: #fff; margin-bottom: 6px; }
+.mp .mp-im-t { border-collapse: separate; border-spacing: 2px; font-size: 11.5px; color: #0f172a; min-width: 940px; width: 100%; background: #fff; }
+.mp .mp-im-t th, .mp .mp-im-t td { border: 0 !important; padding: 0; height: 30px; text-align: center; border-radius: 3px; }
+.mp .mp-im-t thead th { background: #1f3b73 !important; color: #fff !important; font-weight: 700; padding: 4px 2px; }
+.mp .mp-im-t thead .mp-im-ch { background: #dbe4f3 !important; color: #1f3b73 !important; font-size: 11px; cursor: pointer; min-width: 28px; }
+.mp .mp-im-t thead .mp-im-ch.is-now { background: #2563eb !important; color: #fff !important; }
+.mp .mp-im-vh, .mp .mp-im-vn { position: sticky; left: 0; z-index: 2; }
+.mp .mp-im-t .mp-im-vn { background: #1f3b73 !important; color: #fff !important; text-align: left !important; padding: 0 8px !important; font-weight: 700; white-space: nowrap; cursor: pointer; min-width: 112px; }
+.mp .mp-im-vtag { font-size: 9px; font-weight: 700; margin-left: 5px; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.22); vertical-align: middle; }
+.mp .mp-im-e { background: #f8fafc; }
+.mp .mp-im-c { cursor: pointer; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+.mp .mp-im-c:hover { transform: scale(1.04); box-shadow: 0 4px 10px -4px rgba(0,0,0,.35); }
+.mp .mp-im-c.is-p { background: var(--im-p); } .mp .mp-im-c.is-c { background: var(--im-c); } .mp .mp-im-c.is-b { background: var(--im-b); } .mp .mp-im-c.is-e { background: var(--im-e); color: #fff; } .mp .mp-im-c.is-r { background: var(--im-r); }
+.mp .mp-im-cl { display: block; padding: 2px 4px; line-height: 1.15; white-space: normal; font-size: 11px; }
+.mp .mp-im-t td.is-now { box-shadow: inset 0 0 0 2px #2563eb; }
+.mp .mp-im-e.is-now { background: #dbeafe; }
+.mp .mp-im-c.is-sel { outline: 3px solid #111827; outline-offset: -1px; }
+.mp .mp-im-t tr.is-dim > * { opacity: .25; }
+.mp .mp-im-t.is-only-p .mp-im-c:not(.is-p), .mp .mp-im-t.is-only-c .mp-im-c:not(.is-c), .mp .mp-im-t.is-only-b .mp-im-c:not(.is-b), .mp .mp-im-t.is-only-e .mp-im-c:not(.is-e), .mp .mp-im-t.is-only-r .mp-im-c:not(.is-r) { opacity: .15; }
+.mp .mp-im-cap { margin: 0 2px 12px; }
+.mp .mp-im-atrow { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 10px; cursor: pointer; }
+.mp .mp-im-atrow:hover { background: rgba(127,127,127,.1); }
+.mp .mp-im-notes { margin: 8px 0 0; padding-left: 18px; }
+.mp .mp-im-notes li { margin: 4px 0; line-height: 1.45; font-size: 13.5px; }
+.mp .mp-im-set { margin-bottom: 12px; }
+.mp .mp-im-flags { flex-wrap: wrap; gap: 10px 18px; }
+.mp .mp-im-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.mp .mp-im-hc { padding: 12px 14px; border-radius: 16px; border: 1px solid var(--mp-line); background: var(--k-card, rgba(127,127,127,.06)); }
+.mp .mp-im-hc.is-warn { border-color: color-mix(in srgb, #dc2626 55%, transparent); background: color-mix(in srgb, #dc2626 10%, transparent); }
+.mp .mp-im-hc.is-ok { border-color: color-mix(in srgb, #16a34a 50%, transparent); }
+.mp .mp-im-hv { font-size: 21px; font-weight: 800; line-height: 1.25; margin: 2px 0; }
+.mp .mp-im-need { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--mp-line); margin-bottom: 6px; }
+.mp .mp-im-need.is-late { border-color: color-mix(in srgb, #dc2626 50%, transparent); background: color-mix(in srgb, #dc2626 8%, transparent); }
+.mp .mp-im-need.is-now { border-color: color-mix(in srgb, #f59e0b 50%, transparent); background: color-mix(in srgb, #f59e0b 8%, transparent); }
+.mp .mp-im-vrow { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--mp-line); }
+.mp .mp-im-vrn { width: 130px; flex: none; }
+.mp .mp-im-doses { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.mp .mp-im-dose { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; padding: 5px 9px; border-radius: 10px; border: 1px solid var(--mp-line); min-width: 92px; }
+.mp .mp-im-dl { font-size: 12px; font-weight: 700; }
+.mp .mp-im-dd { font-size: 11px; color: var(--text-muted); }
+.mp .mp-im-dose.is-done { background: color-mix(in srgb, #16a34a 16%, transparent); border-color: color-mix(in srgb, #16a34a 50%, transparent); }
+.mp .mp-im-dose.is-now { background: color-mix(in srgb, #f59e0b 18%, transparent); border-color: color-mix(in srgb, #f59e0b 60%, transparent); }
+.mp .mp-im-dose.is-late { background: color-mix(in srgb, #dc2626 14%, transparent); border-color: color-mix(in srgb, #dc2626 55%, transparent); }
+.mp .mp-im-dose.is-soon { background: color-mix(in srgb, #3b82f6 12%, transparent); border-color: color-mix(in srgb, #3b82f6 50%, transparent); }
+.mp .mp-im-dose.is-miss, .mp .mp-im-dose.is-wait { opacity: .6; border-style: dashed; }
+.mp .mp-im-dose.is-edit { outline: 2px solid #0f766e; }
+.mp .mp-im-edit { padding: 10px 12px; margin: 6px 0 10px; border-radius: 12px; background: rgba(127,127,127,.08); border: 1px solid var(--mp-line); }
+.mp .mp-im-stlg { margin: 4px 0 12px; }
+@media (max-width: 600px) {
+	.mp .mp-im-vrow { flex-direction: column; gap: 6px; }
+	.mp .mp-im-vrn { width: auto; }
+	.mp .mp-rxp-wc { max-width: 84px; }
+	.mp .mp-rxp-lsum { padding: 10px; }
+	.mp .mp-rxp-preps { padding-left: 8px; }
+}
+
+@media (max-width: 600px) { .mp .mp-im-t .mp-im-vn { min-width: 84px; max-width: 96px; white-space: normal; font-size: 11px; line-height: 1.15; } }

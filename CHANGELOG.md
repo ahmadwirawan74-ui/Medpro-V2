@@ -1,5 +1,27 @@
 # Riwayat perubahan
 
+## 3.3.0 — Tulis resep pintar & Jadwal Imunisasi IDAI 2027
+
+### ✍️ Resep (menu Resep kini punya tab Tulis · Per penyakit · Favorit · Riwayat · Stok · Statistik)
+- **Resep bebas**: tambah obat apa saja, termasuk obat manual di luar database; baris R/ dan signa bisa diedit langsung (dan dikembalikan ke otomatis).
+- **Cari obat + sediaan sekaligus**: ketik "amox", "para 500", atau "ibu sirup" → langsung pilih tablet/kapsul/sirup yang dimaksud. Enter = sediaan otomatis.
+- **Jumlah otomatis**: isi lama hari → jumlah tablet (angka Romawi), puyer, atau botol sirup dihitung sendiri; dosis anak dihitung ulang tiap BB/usia berubah. Dewasa diberi jumlah utuh (1 tab, 2 tab, ½ tab).
+- **Puyer campuran** A/B/C (m.f. pulv. dtd), dengan peringatan obat yang tidak boleh digerus dan jadwal yang berbeda.
+- **Saran resep dari diagnosis** (ketik diagnosis/ICD, atau ambil dari CPPT pasien) + tombol **Edit di Tulis resep** di halaman penyakit.
+- **Dosis ginjal yang langsung disesuaikan**: isi kreatinin (CrCl Cockcroft-Gault) atau eGFR → frekuensi/dosis berubah sendiri untuk ± 50 obat; obat yang harus dihindari ditandai merah.
+- **Pemeriksaan keamanan** dalam satu panel: alergi, duplikasi, interaksi, dosis maksimal, kriteria **Beers/STOPP** (≥ 65 tahun), **ganti otomatis saat hamil/menyusui**, **high-alert**, **LASA** (tall-man), **narkotika/psikotropika/OOT** (jumlah ditulis angka & huruf, tanpa iter), **antibiotik** (durasi standar per diagnosis, dua antibiotik, diagnosis yang tidak perlu antibiotik), **obat–makanan**, **stok habis**, dan **Fornas/BPJS** — lengkap dengan tombol "Ganti → …".
+- **Etiket bergambar** (pagi/siang/sore/malam, sebelum/sesudah makan, lama, HABISKAN) sebagai gambar untuk dibagikan atau PDF untuk ditempel.
+- **WhatsApp bahasa awam** ke nomor pasien, termasuk pantangan makanan dan tanda bahaya.
+- **PDF resep dengan QR verifikasi & tanda tangan digital** (digambar sekali di HP/laptop); obat narkotika diberi garis bawah merah.
+- **Merek & perkiraan biaya** per obat + total, dan penanda Fornas.
+- **Favorit** ("ISPA anak versi saya"), **Riwayat** per pasien dengan **Ulangi resep**, **Stok klinik** (ada/sedikit/habis), dan **Statistik** bulanan termasuk indikator POR Kemenkes (item/resep, antibiotik ISPA non-pneumonia & diare, injeksi mialgia).
+
+### 💉 Jadwal Imunisasi IDAI 2027 (menu baru di Ibu & anak, juga tab Imunisasi di Pediatri)
+- **Tabel interaktif** berwarna seperti versi resmi (primer · kejar · booster · daerah endemis · risiko tinggi): ketuk sel untuk penjelasan, ketuk kolom usia untuk melihat vaksin pada usia itu, saring "program pemerintah saja".
+- **Status anak** dari tanggal lahir: sudah, jatuh tempo, perlu dikejar, terlewat (mis. rotavirus lewat batas usia), dan jadwal berikutnya — mengikuti jarak minimal antardosis. Pilihan IDAI lengkap/program, jenis rotavirus, daerah endemis JE, BBLR, ibu HBsAg positif/TB aktif.
+- **WhatsApp orang tua**, **pengingat** ke Tugas, dan **PDF kartu imunisasi**.
+- Catatan per vaksin dari rekomendasi IDAI 2027 (influenza trivalen, dengue mulai 4 tahun, HPV BIAS 1 dosis, heksavalen wP, dll.).
+
 ## 3.2.1 — Layar penuh & sidebar bisa disembunyikan
 
 - **Tombol Layar penuh** (ikon ⤢ di bilah atas MedPro): menyembunyikan bilah judul/tab di atas, bilah bawah Obsidian di HP (kembali, maju, cari, +, tab, menu), dan status bar; bilah atas MedPro ikut bersembunyi saat menggulir ke bawah dan muncul lagi saat menggulir ke atas — hanya selama MedPro yang sedang dibuka, jadi catatan lain tetap punya bilahnya. Tekan lagi (⤡) untuk mengembalikan. Pilihan diingat per perangkat.

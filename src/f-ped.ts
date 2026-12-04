@@ -1,12 +1,13 @@
 /**
  * MedPro 1.2 — Pediatri: grafik pertumbuhan WHO (BB/U, PB-TB/U, BB/PB-TB, IMT/U) & CDC 2000 dengan z-score dan status gizi
- * (Permenkes RI No. 2/2020 tentang Standar Antropometri Anak), jadwal imunisasi IDAI 2024, milestone perkembangan (CDC 2022), skrining KPSP.
+ * (Permenkes RI No. 2/2020 tentang Standar Antropometri Anak), jadwal imunisasi IDAI 2027, milestone perkembangan (CDC 2022), skrining KPSP.
  */
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { coverChart, GChart, GCHARTS, gchart, GInd, gInterp, gTab, growthSvg, GMode, GW, GH } from "./f-growth";
 import { renderGizi } from "./f-gizi";
 import { GROWTH, LMS } from "./f-ped-data";
+import { imunBody } from "./f-imun27";
 import { alertBox, backBar, badge, btn, bullets, card, checklist, docInfo, empty, fmtN, grid, iconBtn, isoDay, listItem, note, num, pageHead, PdfBlock, pdfBuild, pdfSave, result, save, seg, select, store, svgToPng, table, tabs, text, tgl, toggle, Tone, uid } from "./kit";
 
 // ------------------------------------------------------------------ LMS
@@ -325,18 +326,22 @@ export const VAX: Vax[] = [
 	{ id: "hib", name: "Hib", info: "Bersama DTP 2–3–4 bulan; booster 18 bulan.", doses: [{ lbl: "Hib-1", m: 2 }, { lbl: "Hib-2", m: 3 }, { lbl: "Hib-3", m: 4 }, { lbl: "Booster", m: 18 }] },
 	{ id: "pcv", name: "PCV (pneumokokus)", info: "IDAI: 2, 4, 6 bulan + booster 12–15 bulan. Program nasional: 2, 3 bulan + 12 bulan.", doses: [{ lbl: "PCV-1", m: 2 }, { lbl: "PCV-2", m: 4 }, { lbl: "PCV-3", m: 6 }, { lbl: "Booster", m: 12 }] },
 	{ id: "rota", name: "Rotavirus", info: "Monovalen 2 dosis / pentavalen 3 dosis; dosis pertama 6–12 minggu, selesai sebelum 24 minggu (mono) / 32 minggu (penta). Program RV: 2–3–4 bulan.", doses: [{ lbl: "RV-1", m: 2 }, { lbl: "RV-2", m: 4 }, { lbl: "RV-3 (penta)", m: 6 }] },
-	{ id: "flu", name: "Influenza", info: "Mulai 6 bulan, tiap tahun. Pertama kali usia < 9 tahun: 2 dosis selang ≥ 4 minggu.", doses: [{ lbl: "Influenza-1", m: 6 }, { lbl: "Influenza-2", m: 7 }, { lbl: "Ulangan tahunan", m: 18 }] },
+	{ id: "flu", name: "Influenza", info: "Mulai 6 bulan, tiap tahun. Pertama kali usia 6 bulan–8 tahun: 2 dosis selang 4 minggu. Dianjurkan vaksin trivalen (IDAI 2027).", doses: [{ lbl: "Influenza-1", m: 6 }, { lbl: "Influenza-2", m: 7 }, { lbl: "Ulangan tahunan", m: 18 }] },
 	{ id: "mr", name: "MR / MMR", info: "MR 9 bulan; MR/MMR 15–18 bulan; MR/MMR 5–7 tahun (BIAS kelas 1).", doses: [{ lbl: "MR-1", m: 9 }, { lbl: "MR/MMR-2", m: 18 }, { lbl: "MR/MMR-3", m: 60 }] },
 	{ id: "je", name: "Japanese encephalitis", info: "Daerah endemis/bepergian: mulai 9 bulan, booster 1–2 tahun kemudian.", doses: [{ lbl: "JE-1", m: 9 }, { lbl: "Booster", m: 24 }] },
 	{ id: "var", name: "Varisela", info: "Mulai 12 bulan, 2 dosis (selang 6 minggu–3 bulan pada < 13 tahun; ≥ 13 tahun selang 4–6 minggu).", doses: [{ lbl: "Varisela-1", m: 12 }, { lbl: "Varisela-2", m: 15 }] },
 	{ id: "hepa", name: "Hepatitis A", info: "Mulai 1 tahun, 2 dosis selang 6–12 bulan (sebagian merek hingga 36 bulan).", doses: [{ lbl: "HepA-1", m: 12 }, { lbl: "HepA-2", m: 18 }] },
-	{ id: "tif", name: "Tifoid", info: "Konjugat (TCV) mulai 6 bulan; polisakarida mulai 2 tahun, ulang tiap 3 tahun.", doses: [{ lbl: "Tifoid", m: 24 }] },
-	{ id: "hpv", name: "HPV", info: "9–14 tahun: 2 dosis (0 & 6–12 bulan); ≥ 15 tahun: 3 dosis. Program BIAS: kelas 5 & 6 SD.", doses: [{ lbl: "HPV-1", m: 120 }, { lbl: "HPV-2", m: 126 }] },
-	{ id: "den", name: "Dengue", info: "Vaksin dengue (TAK-003) usia 6–45 tahun, 2 dosis selang 3 bulan, tanpa perlu skrining serologi.", doses: [{ lbl: "Dengue-1", m: 72 }, { lbl: "Dengue-2", m: 75 }] },
+	{ id: "tif", name: "Tifoid", info: "Polisakarida mulai 2 tahun, ulang tiap 3 tahun. TCV mulai 2 tahun, tidak perlu diulang (bila < 2 tahun, ulang usia 5 tahun).", doses: [{ lbl: "Tifoid", m: 24 }] },
+	{ id: "hpv", name: "HPV", info: "9–14 tahun: 2 dosis jarak 6–12 bulan; ≥ 15 tahun: 3 dosis. BIAS: 1 dosis kelas 5 SD.", doses: [{ lbl: "HPV-1", m: 120 }, { lbl: "HPV-2", m: 126 }] },
+	{ id: "den", name: "Dengue", info: "Mulai usia 4 tahun, 2 dosis selang 3 bulan, tanpa skrining serologi; belum perlu booster (IDAI 2027).", doses: [{ lbl: "Dengue-1", m: 72 }, { lbl: "Dengue-2", m: 75 }] },
 ];
 const AGES: [number, string][] = [[0, "Lahir"], [0.5, "1 bl"], [2, "2 bl"], [3, "3 bl"], [4, "4 bl"], [6, "6 bl"], [7, "7 bl"], [9, "9 bl"], [12, "12 bl"], [15, "15 bl"], [18, "18 bl"], [24, "2 th"], [60, "5 th"], [72, "6 th"], [75, "6¼ th"], [120, "10 th"], [126, "10½ th"]];
 function vaccines(hub: HubView, el: HTMLElement, s: PedS) {
-	note(el, "Ringkasan jadwal imunisasi IDAI 2024 dan program nasional. Usia adalah usia paling awal yang dianjurkan; selalu cek pembaruan jadwal & ketentuan kejar (catch-up).", "blue");
+	note(el, "Jadwal imunisasi IDAI 2027 (interaktif). Data anak sama dengan tab Data anak — tambahkan anak sekali, status imunisasi terhitung otomatis dari tanggal lahir.", "blue");
+	imunBody(hub, el);
+	void s; void AGES;
+}
+export function vaccinesOld(hub: HubView, el: HTMLElement, s: PedS) {
 	const pick = el.createDiv("mp-k-row");
 	select(pick, "Tampilkan untuk anak", [["", "— Jadwal umum —"], ...s.children.map((c) => [c.id, c.name] as [string, string])], ui.child, (v) => { ui.child = v; hub.renderPage(); });
 	const c = s.children.find((x) => x.id === ui.child);

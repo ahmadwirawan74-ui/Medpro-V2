@@ -53,9 +53,9 @@ export function renderMerek(hub: HubView, el: HTMLElement) {
 }
 
 // ================================================================== 2. PERKIRAAN HARGA RESEP
-type PriceRow = [id: string, unit: string, lo: number, hi: number];
+export type PriceRow = [id: string, unit: string, lo: number, hi: number];
 /** Perkiraan kasar harga obat GENERIK eceran apotek (Rp/unit). Dapat disunting di tab “Tabel harga”. */
-const PRICE0: PriceRow[] = [
+export const PRICE0: PriceRow[] = [
 	["paracetamol", "tab 500 mg", 200, 500], ["ibuprofen", "tab 400 mg", 300, 700], ["mefenamat", "tab 500 mg", 300, 800], ["amoksisilin", "kap 500 mg", 500, 1200], ["amoksiklav", "tab 625 mg", 3000, 8000],
 	["sefadroksil", "kap 500 mg", 1500, 3500], ["sefiksim", "kap 100 mg", 2000, 5000], ["azitromisin", "tab 500 mg", 3000, 8000], ["siprofloksasin", "tab 500 mg", 700, 2000], ["kotrimoksazol", "tab 480 mg", 300, 800],
 	["metronidazol", "tab 500 mg", 300, 800], ["deksametason", "tab 0,5 mg", 100, 300], ["metilprednisolon", "tab 4 mg", 400, 1200], ["setirizin", "tab 10 mg", 300, 1000], ["loratadin", "tab 10 mg", 500, 1500],
@@ -68,7 +68,7 @@ const PRICE0: PriceRow[] = [
 	["asiklovir", "tab 400 mg", 600, 1500], ["flukonazol", "kap 150 mg", 2000, 6000], ["albendazol", "tab 400 mg", 1000, 3000], ["vitc", "tab 50 mg", 100, 300], ["bkompleks", "tab", 100, 300],
 ];
 interface HState { lines: { k: number; qty: number }[]; prices: PriceRow[] | null; tab: string; racik: number; nRacik: number }
-const hs = (hub: HubView) => store<HState>(hub, "hargaresep", () => ({ lines: [], prices: null, tab: "hitung", racik: 0, nRacik: 0 }));
+export const hs = (hub: HubView) => store<HState>(hub, "hargaresep", () => ({ lines: [], prices: null, tab: "hitung", racik: 0, nRacik: 0 }));
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 export function renderHarga(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
@@ -111,8 +111,8 @@ export function renderHarga(hub: HubView, el: HTMLElement) {
 }
 
 // ================================================================== 3. TIDAK BOLEH DIGERUS
-type Crush = [obat: string, alasan: string, alternatif: string, tag: "LL" | "SE" | "KAP" | "BAHAYA" | "LAIN"];
-const CRUSH: Crush[] = [
+export type Crush = [obat: string, alasan: string, alternatif: string, tag: "LL" | "SE" | "KAP" | "BAHAYA" | "LAIN"];
+export const CRUSH: Crush[] = [
 	["Nifedipin OROS / lepas lambat (Adalat Oros)", "Sistem lepas lambat osmotik — digerus melepas seluruh dosis sekaligus → hipotensi berat", "Amlodipin tablet (boleh digerus)", "LL"],
 	["Metformin XR/SR", "Lepas lambat — dosis terlepas sekaligus, efek GI meningkat", "Metformin tablet biasa (IR) dibagi 2–3 kali sehari", "LL"],
 	["Gliklazid MR (Diamicron MR)", "Lepas termodifikasi — risiko hipoglikemia", "Gliklazid 80 mg tablet biasa, atau insulin", "LL"],
@@ -206,9 +206,9 @@ function patientBox(hub: HubView, el: HTMLElement, s: JState) {
 	text(r, "Nama pasien", s.pname, (v) => { s.pname = v; hub.plugin.requestSave(); });
 	text(r, "No. WhatsApp", s.phone, (v) => { s.phone = v; hub.plugin.requestSave(); }, { ph: "08…", w: "200px" });
 }
-const waNum = (s: string) => { let d = s.replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); return d; };
-const DANGER = ["Sesak napas, bengkak di wajah/bibir/kelopak mata, atau gatal-gatal di seluruh tubuh setelah minum obat", "Ruam kulit melepuh/mengelupas, sariawan luas, atau mata merah", "Muntah terus-menerus sehingga obat tidak bisa masuk", "BAB hitam, muntah darah, atau perdarahan yang tidak berhenti", "Demam tinggi tidak turun setelah 3 hari, kejang, atau penurunan kesadaran", "Kuning pada mata/kulit, atau air kencing seperti teh pekat"];
-function faskes(hub: HubView) { const m = hub.plugin.data as unknown as { med?: { lh?: { on?: boolean; name?: string; phone?: string }; cppt?: { header?: { faskes?: string } } } }; const lh = m.med?.lh; return { name: (lh?.on && lh.name) || m.med?.cppt?.header?.faskes || "", phone: (lh?.on && lh.phone) || "" }; }
+export const waNum = (s: string) => { let d = s.replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); return d; };
+export const DANGER = ["Sesak napas, bengkak di wajah/bibir/kelopak mata, atau gatal-gatal di seluruh tubuh setelah minum obat", "Ruam kulit melepuh/mengelupas, sariawan luas, atau mata merah", "Muntah terus-menerus sehingga obat tidak bisa masuk", "BAB hitam, muntah darah, atau perdarahan yang tidak berhenti", "Demam tinggi tidak turun setelah 3 hari, kejang, atau penurunan kesadaran", "Kuning pada mata/kulit, atau air kencing seperti teh pekat"];
+export function faskes(hub: HubView) { const m = hub.plugin.data as unknown as { med?: { lh?: { on?: boolean; name?: string; phone?: string }; cppt?: { header?: { faskes?: string } } } }; const lh = m.med?.lh; return { name: (lh?.on && lh.name) || m.med?.cppt?.header?.faskes || "", phone: (lh?.on && lh.phone) || "" }; }
 function sendBox(hub: HubView, el: HTMLElement, s: JState, msg: string) {
 	const k = card(el, { title: "Pesan WhatsApp", icon: "message-circle", sub: `${msg.length} karakter` });
 	k.createDiv({ cls: "mp-jw-msg", text: msg });
