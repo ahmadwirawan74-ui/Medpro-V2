@@ -2,6 +2,8 @@
  * MedPro All In One — tampilan utama (shell): navigasi samping (laptop) / laci (HP), kepala halaman, dan router.
  */
 import { renderDosisHub, setDosisTab } from "./f-dosis2";
+import { renderRacik } from "./racik";
+import { setHubTab, tabHub } from "./tab-hub";
 import { renderKalkulator, setKalkTab } from "./f-kalk";
 import { ItemView, WorkspaceLeaf, setIcon } from "obsidian";
 import type MedProPlugin from "./main";
@@ -104,7 +106,7 @@ export type Page = "med" | "medpenyakit" | "medanat" | "medpf" | "medobat" | "me
 	| "mdarurat" | "minfus" | "mventilator" | "mtransfusi" | "mcekresep" | "mlabtren" | "mkronis" | "msurat" | "mddx" | "mprosedur" | "mauskultasi"
 	| "mobstetri" | "mpediatri" | "mimun" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
 	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop" | "magenda" | "mpomodoro"
-	| "mgiziklinis" | "mdosis" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus";
+	| "mgiziklinis" | "mdosis" | "mracik" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus";
 /** Halaman yang membuka atlas 3D pada mode klinis tertentu. */
 const ANAT_MODE: Partial<Record<Page, "bakar" | "dermatom" | "neuro" | "lead">> = { mlukabakar: "bakar", mdermatom: "dermatom", mneuro: "neuro", melektroda: "lead" };
 
@@ -122,7 +124,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	medekg: { label: "EKG & radiologi", icon: "activity", desc: "Baca EKG sistematis dengan contoh gelombang, kalkulator QTc/aksis, foto toraks", color: "#ef4444" },
 	medtools: { label: "Kalkulator klinis", icon: "gauge", desc: "Satu halaman: cairan & infus anak/dewasa (rumatan, dehidrasi, syok, DBD, luka bakar, tetesan), ginjal, IMT/BSA, elektrolit, syringe pump, skor klinis, insulin/heparin/kalium drip", color: "#6366f1" },
 	medtox: { label: "Antidot", icon: "skull", desc: "Keracunan & antidot dengan kalkulator dosis tiap antidot", color: "#475569" },
-	medinter: { label: "Interaksi", icon: "zap", desc: "Cek interaksi & duplikasi beberapa obat sekaligus", color: "#f97316" },
+	medinter: { label: "Interaksi & cek resep", icon: "zap", desc: "Cek interaksi & duplikasi beberapa obat sekaligus + cek resep pintar (alergi, dosis maks, ginjal, hamil)", color: "#f97316" },
 	medemerg: { label: "Dosis darurat anak", icon: "heart-pulse", desc: "Dosis resusitasi & kejang anak berdasarkan berat badan", color: "#dc2626" },
 	medquiz: { label: "Kuis obat", icon: "target", desc: "Kuis farmakologi otomatis dari database obat", color: "#db2777" },
 	mdarurat: { label: "Code Blue & algoritma", icon: "siren", desc: "Pencatat Code Blue (timer RJP & epinefrin) + algoritma ACLS, anafilaksis, kejang, KAD", color: "#dc2626" },
@@ -146,7 +148,8 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mkartusaku: { label: "Kartu saku", icon: "id-card", desc: "PDF kartu saku: dosis darurat sesuai BB, skor, nilai lab, algoritma singkat", color: "#0f766e" },
 	mlogbook: { label: "Logbook", icon: "notebook-pen", desc: "Logbook internsip/koas: kasus & tindakan, kompetensi, rekap stase, PDF portofolio", color: "#9333ea" },
 	mgiziklinis: { label: "Gizi klinis & diet", icon: "salad", desc: "IMT, kebutuhan energi, 12 diet medis, menu harian bergambar dengan nilai gizi", color: "#16a34a" },
-	mdosis: { label: "Dosis obat & puyer", icon: "calculator", desc: "Satu halaman: dosis per BB otomatis dari database (mL, tablet, resep), puyer otomatis (tablet & SL dihitung sendiri), dosis manual, TDM", color: "#0d9488" },
+	mracik: { label: "Racik salep & krim", icon: "flask-conical", desc: "Racikan topikal interaktif: 16 contoh racikan, gram bahan & basis ad otomatis, cek kadar & keamanan, kebutuhan gram (FTU), aturan pakai, etiket & resep", color: "#db2777" },
+	mdosis: { label: "Dosis, puyer & racikan", icon: "calculator", desc: "Satu halaman: dosis per BB (mL, tablet, resep), puyer otomatis, racik salep & krim, dosis darurat anak, obat yang tidak boleh digerus, dosis manual, TDM", color: "#0d9488" },
 	manestesi: { label: "Anestesi", icon: "syringe", desc: "ASA, jalan napas sulit, ETT/LMA, obat induksi, regional & lokal, cairan, kartu krisis", color: "#475569" },
 	mneurodx: { label: "Diagnosis neurologi", icon: "brain-circuit", desc: "Tiga pilar: klinis → topis → etiologis, dengan alur pemeriksaan", color: "#7c3aed" },
 	mbisa: { label: "Gigitan ular & hewan", icon: "bug", desc: "Identifikasi bisa hemotoksik/neurotoksik, uji 20WBCT, dosis SABU, imobilisasi, tanda bahaya", color: "#b91c1c" },
@@ -199,7 +202,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	molahraga: { label: "Kedokteran olahraga", icon: "dumbbell", desc: "PAR-Q+, evaluasi pra-partisipasi, resep FITT & zona denyut, cedera olahraga", color: "#ea580c" },
 	mdermo: { label: "Dermatoskopi", icon: "scan-search", desc: "ABCD (Total Dermoscopy Score) & 7-point checklist — lesi jinak vs ganas", color: "#a16207" },
 	mo2: { label: "Durasi tabung oksigen", icon: "cylinder", desc: "Berapa menit tabung O₂ bertahan pada aliran tertentu — transport & rujukan", color: "#0284c7" },
-	mjadwalwa: { label: "Jadwal minum obat → WhatsApp", icon: "alarm-clock", desc: "Jam minum obat, aturan makan & tanda bahaya jadi pesan WA siap kirim", color: "#16a34a" },
+	mjadwalwa: { label: "Jadwal minum obat → WhatsApp", icon: "alarm-clock", desc: "Jam minum obat harian & saat puasa Ramadan, aturan makan & tanda bahaya jadi pesan WA siap kirim", color: "#16a34a" },
 	mpuasa: { label: "Jadwal obat saat puasa", icon: "moon-star", desc: "Atur obat rutin ke sahur, berbuka & malam selama Ramadan + pesan WA", color: "#0f766e" },
 	mgerus: { label: "Obat yang tidak boleh digerus", icon: "ban", desc: "Lepas lambat, salut enterik, kapsul khusus — alternatif untuk NGT & puyer anak", color: "#dc2626" },
 	mharga: { label: "Perkiraan harga resep", icon: "receipt", desc: "Estimasi biaya obat generik per resep; tabel harga bisa disesuaikan apotek/e-katalog", color: "#16a34a" },
@@ -231,8 +234,8 @@ export const MAIN_TABS: Page[] = ["med", "magenda", "mpomodoro", "medcppt"];
 export const NAV: [string, Page[]][] = [
 	["", ["med", "magenda", "mpomodoro"]],
 	["🚨 Gawat darurat", ["mdarurat", "mtriase", "medemerg", "medtox", "mbisa", "mventilator", "mtransfusi", "mlukabakar", "mpocus", "mlaut", "mo2"]],
-	["📋 Pasien, resep & surat", ["medcppt", "medjaga", "medresep", "mcekresep", "msurat", "mqr", "mrme", "mlabtren", "mkronis", "mjadwalwa", "mvisum", "mkematian", "metik", "mkop", "mspikes"]],
-	["🔎 Cari penyakit, obat & diagnosis", ["medpenyakit", "medobat", "mkeluhan", "mddx", "micd", "medinter", "mantibiotik", "mmerek", "mharga", "mgerus", "mpuasa", "medlab", "mcairan", "mskd"]],
+	["📋 Pasien, resep & surat", ["medcppt", "medjaga", "medresep", "msurat", "mqr", "mrme", "mlabtren", "mkronis", "mjadwalwa", "mvisum", "mkematian", "metik", "mkop", "mspikes"]],
+	["🔎 Cari penyakit, obat & diagnosis", ["medpenyakit", "medobat", "mkeluhan", "mddx", "micd", "medinter", "mantibiotik", "mmerek", "mharga", "medlab", "mcairan", "mskd"]],
 	["🩺 Panduan per bidang", ["mkardio", "mparu", "mendo", "mnefro", "mhemato", "mhiv", "mtropis", "mneurodx", "mneuro", "mvertigo", "mjiwa", "mpaliatif", "mgeriatri", "mgiziklinis", "mortho", "mluka", "muro", "mgigi", "manestesi", "mkulit", "mdermo", "mdermatom", "mbedahwho"]],
 	["👶 Ibu & anak", ["mobstetri", "mgine", "mpediatri", "mimun", "mneonat", "mmtbs", "mvaksin", "mkoreksi", "mposyandu"]],
 	["🧮 Kalkulator & alat", ["mdosis", "medtools", "mantikoag", "medekg", "melektroda", "mlayar", "malat", "mkartusaku", "mleaflet", "mkios"]],
@@ -281,6 +284,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mtriase: "bencana gempa kapal korban massal start salt", mqr: "rujukan konsul serah terima sms qr", mvisum: "forensik luka polisi visum", mkematian: "meninggal jenazah sertifikat kematian",
 	medcppt: "soap pasien rekam medis catatan perkembangan", mjiwa: "depresi cemas bunuh diri psikiatri jiwa", malat: "mata visus snellen amsler telinga pendengaran pupil",
 	mleaflet: "edukasi penyuluhan cetak pamflet leaflet imunisasi stunting mpasi", mgiziklinis: "gizi imt bmi diet kalori menu makanan obesitas nutrisi pdf",
+	mracik: "racik racikan salep krim pasta bedak losio topikal kulit ungt ungentum basis vaselin asam salisilat sulfur urea lcd whitfield 2-4 skabies tinea kalus ftu etiket obat luar",
 	mdosis: "dosis obat puyer racikan pulveres sirup tablet sediaan mg kg bb anak sl saccharum lactis resep kalkulator dosis", manestesi: "anestesi bius spinal ett intubasi lidokain asa mallampati",
 	mneurodx: "neurologi topis etiologi stroke lesi", medekg: "jantung irama qtc sadapan lead koroner ekg", melektroda: "elektroda ekg lead v1 v6 defibrilator pad suntik im injeksi wsd dekompresi pungsi lumbal 3d",
 	mtropis: "malaria tb kusta dbd rabies tifoid tipes tropis", medtools: "kalkulator hitung rumus infus cairan tetesan tpm rumatan dehidrasi syok dbd luka bakar parkland skor gcs egfr imt elektrolit insulin heparin kalium", medcalc: "kalkulator skor rumus hitung", medobat: "obat dosis farmakologi", medpenyakit: "penyakit skdi materi diagnosis terapi",
@@ -377,6 +381,8 @@ export class MedHubView extends ItemView {
 		try { void sb?.setStyle?.({ style: dark ? "DARK" : "LIGHT" }).catch(() => undefined); this.sbTouched = true; } catch { /* bukan Capacitor */ }
 	}
 	private sbTouched = false;
+	/** halaman berikutnya dimulai dari atas (mis. membuka materi lain dari daftar) */
+	scrollTopNext = false;
 	/** Bila bilah bawah Obsidian HP terlihat & menimpa MedPro, angkat navigasi bawah MedPro di atasnya. */
 	fitObNavbar() {
 		const root = this.contentEl; let off = 0;
@@ -580,6 +586,11 @@ export class MedHubView extends ItemView {
 		if (!this.plugin.lic.ok) { void this.onOpen(); return; }
 		// halaman lama yang sudah digabung
 		if (pg === "medcalc") { setDosisTab(this, "satu"); pg = "mdosis"; }
+		else if (pg === "mracik") { setDosisTab(this, "racik"); pg = "mdosis"; }
+		else if (pg === "medemerg") { setDosisTab(this, "darurat"); pg = "mdosis"; }
+		else if (pg === "mgerus") { setDosisTab(this, "gerus"); pg = "mdosis"; }
+		else if (pg === "mcekresep") { setHubTab(this, "inter", "cek"); pg = "medinter"; }
+		else if (pg === "mpuasa") { setHubTab(this, "jadwal", "puasa"); pg = "mjadwalwa"; }
 		else if (pg === "mskor") { setKalkTab(this, "skor"); pg = "medtools"; }
 		else if (pg === "minfus") { setKalkTab(this, "drip"); pg = "medtools"; }
 		if (this.page === "mauskultasi" && pg !== "mauskultasi") stopAusk();
@@ -638,7 +649,8 @@ export class MedHubView extends ItemView {
 			console.error(e);
 			page.createDiv({ cls: "mp-md-empty", text: "Terjadi kesalahan saat menampilkan halaman ini: " + (e as Error).message });
 		}
-		window.requestAnimationFrame(() => (m.scrollTop = keep));
+		const toTop = this.scrollTopNext; this.scrollTopNext = false;
+		window.requestAnimationFrame(() => (m.scrollTop = toTop ? 0 : keep));
 		this.refreshBadges();
 		for (const f of [...this.renderL]) { try { f(); } catch { /* */ } }
 	}
@@ -668,7 +680,10 @@ export class MedHubView extends ItemView {
 			case "medcalc": setDosisTab(this, "satu"); return renderDosisHub(this, page);
 			case "medtools": return renderKalkulator(this, page);
 			case "medtox": return renderMedTox(this, page);
-			case "medinter": return renderMedInter(this, page);
+			case "medinter": return void tabHub(this, page, { key: "inter", title: "Interaksi & cek resep", icon: "zap", color: "#f97316", sub: "Masukkan obat pasien sekali: interaksi antarpasangan, duplikasi golongan, alergi, dosis maksimal, ginjal, kehamilan & usia.", tabs: [
+				{ id: "ix", emoji: "⚡", label: "Cek interaksi", icon: "zap", desc: "Pasangan & duplikasi obat", render: renderMedInter },
+				{ id: "cek", emoji: "🛡️", label: "Cek resep pintar", icon: "shield-check", desc: "Alergi, dosis, ginjal, hamil", render: renderRxCheck },
+			] });
 			case "medemerg": return renderMedEmerg(this, page);
 			case "medquiz": return renderMedQuiz(this, page);
 			case "mdarurat": return renderEmerg(this, page);
@@ -758,7 +773,10 @@ export class MedHubView extends ItemView {
 			case "molahraga": return renderOlahraga(this, page);
 			case "mdermo": return renderDermo(this, page);
 			case "mo2": return renderO2(this, page);
-			case "mjadwalwa": return renderJadwalWa(this, page);
+			case "mjadwalwa": return void tabHub(this, page, { key: "jadwal", title: "Jadwal minum obat → WhatsApp", icon: "alarm-clock", color: "#16a34a", sub: "Susun jam minum obat harian atau saat puasa Ramadan, lalu kirim sebagai pesan WhatsApp ke pasien/keluarga.", tabs: [
+				{ id: "harian", emoji: "⏰", label: "Jadwal harian", icon: "alarm-clock", desc: "Jam minum & tanda bahaya", render: renderJadwalWa },
+				{ id: "puasa", emoji: "🌙", label: "Saat puasa", icon: "moon-star", desc: "Sahur, berbuka & malam", render: renderPuasa },
+			] });
 			case "mpuasa": return renderPuasa(this, page);
 			case "mgerus": return renderGerus(this, page);
 			case "mharga": return renderHarga(this, page);
@@ -766,6 +784,7 @@ export class MedHubView extends ItemView {
 			case "mrme": return renderRme(this, page);
 			case "mkop": return renderKop(this, page);
 			case "mdosis": return renderDosisHub(this, page);
+			case "mracik": return renderRacik(this, page);
 			case "manestesi": return renderAnestesi(this, page);
 			case "mneurodx": return renderNeuroDx(this, page);
 			case "mlogbook": return renderLogbook(this, page);

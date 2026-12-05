@@ -29,15 +29,29 @@ import { play } from "./sound";
 
 // ================================================================== model
 type Meal = "sebelum" | "sesudah" | "bersama" | "kosong" | "bebas" | "-";
-export interface PLine { k: string; d?: string; name: string; prep: number; dose: number; unit: string; freq: number; days: number; qty?: number; meal: Meal; hs?: boolean; pg?: string; r?: string; s?: string; note?: string; auto?: boolean; form?: string; reg?: number }
+export interface PLine { k: string; d?: string; from?: string; name: string; prep: number; dose: number; unit: string; freq: number; days: number; qty?: number; meal: Meal; hs?: boolean; pg?: string; r?: string; s?: string; note?: string; auto?: boolean; form?: string; reg?: number }
 interface PPt { name: string; age: string; w: string; addr: string; sex: "L" | "P"; scr: string; egfr: string; preg: boolean; lact: boolean; allergy: string; phone: string }
-interface Draft { pid: string; pt: PPt; dx: string; dxId: string; icd: string; lines: PLine[]; note: string; ctrl: string; iter: number; renalAuto: boolean }
+interface DxRef { name: string; id: string; icd: string }
+interface Draft { pid: string; pt: PPt; dx: string; dxId: string; icd: string; more?: DxRef[]; lines: PLine[]; note: string; ctrl: string; iter: number; renalAuto: boolean }
 interface Fav { id: string; name: string; dx: string; dxId: string; lines: PLine[]; t: number }
 interface Hist { id: string; t: number; pid: string; pname: string; dx: string; dxId: string; lines: PLine[]; pt: PPt; txt: string; n: number; abx: boolean; inj: boolean }
 type Stock = "ada" | "sedikit" | "habis";
 interface RS { tab: string; draft: Draft; fav: Fav[]; hist: Hist[]; stock: Record<string, Stock>; sig: string; useSig: boolean; qr: boolean; month: string; hq: string; sq: string; showSig: boolean; panel: string }
 const newPt = (): PPt => ({ name: "", age: "", w: "", addr: "", sex: "L", scr: "", egfr: "", preg: false, lact: false, allergy: "", phone: "" });
-const newDraft = (): Draft => ({ pid: "", pt: newPt(), dx: "", dxId: "", icd: "", lines: [], note: "", ctrl: "", iter: 0, renalAuto: true });
+const newDraft = (): Draft => ({ pid: "", pt: newPt(), dx: "", dxId: "", icd: "", more: [], lines: [], note: "", ctrl: "", iter: 0, renalAuto: true });
+/** Semua diagnosis resep (utama + tambahan), mis. BPPV + Hipertensi + Vascular headache. */
+const allDx = (dr: Draft): DxRef[] => [...(dr.dx ? [{ name: dr.dx, id: dr.dxId, icd: dr.icd }] : []), ...(dr.more ?? [])];
+const dxLabel = (dr: Draft) => allDx(dr).map((x) => x.name).join(" + ");
+function addDx(dr: Draft, x: DxRef) {
+	if (allDx(dr).some((y) => (x.id && y.id === x.id) || y.name.toLowerCase() === x.name.toLowerCase())) return false;
+	if (!dr.dx) { dr.dx = x.name; dr.dxId = x.id; dr.icd = x.icd; } else (dr.more ??= []).push(x);
+	return true;
+}
+function removeDx(dr: Draft, i: number) {
+	const all = allDx(dr); all.splice(i, 1);
+	const [a, ...rest] = all; dr.dx = a?.name ?? ""; dr.dxId = a?.id ?? ""; dr.icd = a?.icd ?? ""; dr.more = rest;
+	for (const l of dr.lines) if (l.from && !all.some((x) => x.name === l.from)) delete l.from;
+}
 export const rxs = (hub: HubView) => store<RS>(hub, "rxpro", () => ({ tab: "tulis", draft: newDraft(), fav: [], hist: [], stock: {}, sig: "", useSig: true, qr: true, month: "", hq: "", sq: "", showSig: false, panel: "" }));
 const sv = (hub: HubView) => hub.plugin.requestSave();
 let busy = false;
@@ -326,7 +340,7 @@ function safety(hub: HubView, c: Ctx, los: LO[], rerender: () => void): W[] {
 		if (grp.length > 4) W.push({ lvl: "amber", cat: "Puyer", t: `Puyer ${g} berisi ${grp.length} obat — sulit diatur dosisnya; batasi ± 3 obat per puyer.` });
 	}
 	// antibiotik
-	const dxs = `${dr.dx}`;
+	const dxs = dxLabel(dr);
 	if (abxL.length >= 2 && !/pylori|tb|tuberkulosis|kusta|lepra/i.test(dxs)) W.push({ lvl: "amber", cat: "Antibiotik", t: `Dua antibiotik sekaligus (${abxL.map((o) => o.l.name).join(" + ")}) — pastikan ada indikasi kombinasi (mis. H. pylori, TB, PID).` });
 	if (abxL.length) {
 		const nx = RD.NO_ABX.find(([re]) => re.test(dxs) && !/pneumonia|disentri|kolera/i.test(dxs));
@@ -376,7 +390,7 @@ function layLine(o: LO): string {
 }
 function waText(hub: HubView, c: Ctx, los: LO[]): string {
 	const dr = c.dr; const fk = faskes(hub);
-	const L: string[] = [`Halo ${dr.pt.name || "Bapak/Ibu"} 👋`, `Berikut cara minum obat dari ${dName(docOf(hub).name)}${fk.name ? ` (${fk.name})` : ""}${dr.dx ? ` untuk ${dr.dx}` : ""}:`, ""];
+	const L: string[] = [`Halo ${dr.pt.name || "Bapak/Ibu"} 👋`, `Berikut cara minum obat dari ${dName(docOf(hub).name)}${fk.name ? ` (${fk.name})` : ""}${dr.dx ? ` untuk ${dxLabel(dr)}` : ""}:`, ""];
 	los.forEach((o, i) => {
 		L.push(`${i + 1}. *${o.l.name}${o.strength ? ` ${o.strength}` : ""}*`);
 		L.push(`   ${layLine(o)}`);
@@ -439,7 +453,7 @@ function rxPdf(hub: HubView, ctx: Ctx, blocks: Block[]) {
 	kv("Umur", `${dr.pt.age || "……"}${dr.pt.w ? `      BB: ${dr.pt.w} kg` : ctx.wAuto ? `      BB: ± ${nf(ctx.w)} kg` : ""}`);
 	kv("Alamat", dr.pt.addr || "……………………");
 	P.setFont("helvetica", "italic"); P.setFontSize(7); P.setTextColor(110);
-	P.text(pdfSafe([dr.dx ? `Dx: ${dr.dx}` : "", s.qr ? `Kode verifikasi: ${v.code}` : "", signExtra()].filter(Boolean).join(" · ")), M, c.H - 9);
+	P.text(pdfSafe([dr.dx ? `Dx: ${dxLabel(dr)}` : "", s.qr ? `Kode verifikasi: ${v.code}` : "", signExtra()].filter(Boolean).join(" · ")), M, c.H - 9);
 	P.text(pdfSafe(dr.iter > 0 ? `Resep boleh diulang ${dr.iter} kali.` : "Resep tidak boleh diulang tanpa resep baru (n.i.). Pindai QR untuk mencocokkan isi resep."), M, c.H - 6);
 	P.setTextColor(0);
 	return c;
@@ -529,7 +543,7 @@ function pushHist(hub: HubView, c: Ctx, los: LO[], txt: string, quiet = false) {
 	const s = rxs(hub); const dr = c.dr;
 	if (!dr.lines.length) return;
 	const last = s.hist[0];
-	const entry: Hist = { id: uid(), t: Date.now(), pid: dr.pid, pname: dr.pt.name, dx: dr.dx, dxId: dr.dxId, lines: cloneLines(dr.lines.map((l) => { const o = los.find((x) => x.l === l); return o && l.auto ? { ...l, dose: o.dose, unit: o.unit, freq: o.freq } : { ...l }; })), pt: { ...dr.pt }, txt, n: los.length, abx: los.some((o) => o.abx), inj: los.some((o) => o.form === "inj") };
+	const entry: Hist = { id: uid(), t: Date.now(), pid: dr.pid, pname: dr.pt.name, dx: dxLabel(dr), dxId: dr.dxId, lines: cloneLines(dr.lines.map((l) => { const o = los.find((x) => x.l === l); return o && l.auto ? { ...l, dose: o.dose, unit: o.unit, freq: o.freq } : { ...l }; })), pt: { ...dr.pt }, txt, n: los.length, abx: los.some((o) => o.abx), inj: los.some((o) => o.form === "inj") };
 	if (last && last.txt === txt && Date.now() - last.t < 30 * 60e3) { last.t = Date.now(); sv(hub); return; }
 	s.hist.unshift(entry); if (s.hist.length > 800) s.hist.length = 800;
 	sv(hub);
@@ -564,16 +578,37 @@ function fromItem(hub: HubView, it: RxItem, c: Ctx): PLine {
 }
 function fromRoman(s: string): number { const v: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let n = 0; for (let i = 0; i < s.length; i++) { const a = v[s[i]] ?? 0, b = v[s[i + 1]] ?? 0; n += a < b ? -a : a; } return n; }
 /** Dipakai halaman penyakit: muat resep panduan ke editor. */
-export function loadTemplate(hub: HubView, d: Disease, idx: number) {
+/** Singkatan & istilah lama yang sering dipakai di resep (dicari selain nama penyakit). */
+const DX_ALIAS: [RegExp, string[]][] = [
+	[/\bht\b|darah tinggi/, ["hipertensi", "hipertensi-penyulit"]], [/vascular|vaskular head|nyeri kepala vaskular/, ["migren", "cluster-headache"]], [/\bvertigo\b/, ["bppv"]],
+	[/\bdm\b|kencing manis|gula/, ["dm2", "dm1"]], [/\bgea\b|mencret/, ["diare-akut"]], [/\bisk\b|uti\b/, ["isk"]], [/maag|\bsindrom dispepsia\b/, ["dispepsia"]], [/\bispa\b|selesma|pilek/, ["rinitis-akut"]],
+	[/\boa\b/, ["osteoartritis"]], [/asam urat/, ["gout"]], [/kolesterol/, ["dislipidemia"]], [/\btth\b|tegang/, ["tth"]],
+];
+/** Gabungkan baris resep; obat yang sama (zat aktif sama) tidak diduplikasi. */
+function mergeLines(dr: Draft, ls: PLine[], from: string): { added: number; skipped: string[] } {
+	let added = 0; const skipped: string[] = [];
+	for (const l of ls) {
+		const dup = l.d ? dr.lines.find((x) => x.d === l.d) : dr.lines.find((x) => !x.d && x.name && x.name.toLowerCase() === l.name.toLowerCase());
+		if (dup) { skipped.push(l.name.replace(/\s*\(.*\)$/, "")); if (dup.from && !dup.from.includes(from)) dup.from = `${dup.from} + ${from}`; continue; }
+		l.from = from; dr.lines.push(l); added++;
+	}
+	return { added, skipped };
+}
+/** Pilih resep panduan yang paling cocok dengan pasien (anak/dewasa). */
+function bestTpl(d: Disease, type: "anak" | "dewasa"): number { const i = d.rx.findIndex((r) => (r.who === "anak") === (type === "anak")); return i >= 0 ? i : 0; }
+export function loadTemplate(hub: HubView, d: Disease, idx: number, quiet = false): { added: number; skipped: string[] } | undefined {
 	const s = rxs(hub); const dr = s.draft;
-	const rx = d.rx[idx]; if (!rx) return;
+	const rx = d.rx[idx]; if (!rx) return undefined;
 	const c = ctxOf(hub, dr);
-	dr.lines.push(...rx.items.map((it) => fromItem(hub, it, c)));
-	if (!dr.dx) { dr.dx = d.name; dr.dxId = d.id; dr.icd = d.icd ?? ""; }
-	if (rx.note && !dr.note) dr.note = rx.note;
+	const { added, skipped } = mergeLines(dr, rx.items.map((it) => fromItem(hub, it, c)), d.name);
+	addDx(dr, { name: d.name, id: d.id, icd: d.icd ?? "" });
+	if (rx.note) dr.note = dr.note ? (dr.note.includes(rx.note) ? dr.note : `${dr.note}\n${rx.note}`) : rx.note;
 	s.tab = "tulis"; sv(hub);
-	if (hub.page === "medresep") rerender(hub); else hub.navigate("medresep");
-	new Notice(`📝 ${rx.label} dimuat ke Tulis resep`);
+	if (!quiet) {
+		if (hub.page === "medresep") rerender(hub); else hub.navigate("medresep");
+		new Notice(`📝 ${rx.label}: ${added} obat dimuat${skipped.length ? ` · dilewati (sudah ada): ${skipped.join(", ")}` : ""}`);
+	}
+	return { added, skipped };
 }
 
 // ================================================================== pemilih obat + sediaan (autocomplete)
@@ -710,33 +745,75 @@ function writeTab(hub: HubView, el: HTMLElement) {
 	if (p.sex === "P") { toggle(r4, "Hamil", p.preg, (v) => { p.preg = v; sv(hub); rer(); }); toggle(r4, "Menyusui", p.lact, (v) => { p.lact = v; sv(hub); rer(); }); }
 	toggle(r4, "Sesuaikan dosis ginjal otomatis", dr.renalAuto, (v) => { dr.renalAuto = v; sv(hub); rer(); });
 	const chips = pc.createDiv("mp-k-chips mp-rxp-ptchips");
-	// ---------------- diagnosis & saran
-	const dc = card(el, { title: "Diagnosis & saran resep", icon: "stethoscope" });
-	const dRow = dc.createDiv("mp-rxp-dx");
-	const dIn = f(dRow, "Diagnosis", dr.dx, (v) => { dr.dx = v; dr.dxId = ""; }, { ph: "ketik diagnosis / kode ICD… (mis. faringitis, J02)" });
-	dIn.onchange = () => softRerender(hub, dIn);
-	const dSug = dRow.createDiv("mp-rxp-sug");
+	// ---------------- diagnosis (bisa lebih dari satu) & saran
+	const dc = card(el, { cls: "mp-rxp-dropcard", title: "Diagnosis & saran resep", icon: "stethoscope", sub: "Bisa lebih dari satu diagnosis (mis. BPPV + hipertensi + vascular headache) — resep panduan tiap diagnosis digabung menjadi satu resep, obat yang sama tidak dobel." });
 	const nrm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, " ");
+	const dxs = allDx(dr);
+	const dzOf = (x: DxRef) => (x.id ? DISEASES.find((d) => d.id === x.id) : undefined) ?? DISEASES.find((d) => nrm(d.name).trim() === nrm(x.name).trim());
+	if (dxs.length) {
+		const cw = dc.createDiv("mp-rxp-dxchips");
+		dxs.forEach((x, i) => {
+			const ch = cw.createDiv("mp-rxp-dxchip" + (i === 0 ? " is-main" : ""));
+			ch.createSpan({ cls: "mp-rxp-dxn", text: i === 0 ? "utama" : String(i + 1) });
+			ch.createSpan({ cls: "mp-rxp-dxt", text: x.name });
+			if (x.icd) ch.createSpan({ cls: "mp-rxp-dxi", text: x.icd });
+			const n = dr.lines.filter((l) => l.from?.includes(x.name)).length;
+			if (n) ch.createSpan({ cls: "mp-rxp-dxc", text: `${n} obat` });
+			const del = ch.createEl("button", { cls: "mp-rxp-dxx", text: "✕", attr: { "aria-label": `Hapus diagnosis ${x.name}` } });
+			del.onclick = () => {
+				const own = dr.lines.filter((l) => l.from === x.name);
+				if (own.length && confirmLite(`Hapus juga ${own.length} obat yang dimuat dari ${x.name}?`)) dr.lines = dr.lines.filter((l) => l.from !== x.name);
+				removeDx(dr, i); sv(hub); rer();
+			};
+		});
+	}
+	const dRow = dc.createDiv("mp-rxp-dx");
+	const dIn = f(dRow, dxs.length ? "Tambah diagnosis lain" : "Diagnosis", "", () => undefined, { ph: dxs.length ? "+ diagnosis berikutnya… (mis. hipertensi, I10)" : "ketik diagnosis / kode ICD… (mis. faringitis, J02)" });
+	const dSug = dRow.createDiv("mp-rxp-sug");
+	const pickDx = (x: DxRef) => { if (!addDx(dr, x)) new Notice(`${x.name} sudah ada`); sv(hub); rer(); };
 	dIn.addEventListener("input", () => {
 		dSug.empty(); const q = nrm(dIn.value).trim(); if (q.length < 2) { dSug.removeClass("is-open"); return; }
-		const hits = DISEASES.filter((d) => nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`).includes(q)).sort((a, b) => Number(!b.rx.length) - Number(!a.rx.length)).slice(0, 7);
-		dSug.toggleClass("is-open", hits.length > 0);
-		for (const d of hits) { const r = dSug.createDiv("mp-rxp-h"); r.createDiv({ cls: "mp-grow", text: d.name }); r.createSpan({ cls: "mp-small mp-muted", text: `${d.icd ?? ""}${d.rx.length ? ` · ${d.rx.length} resep` : ""}` }); r.onmousedown = (e) => { e.preventDefault(); dr.dx = d.name; dr.dxId = d.id; dr.icd = d.icd ?? ""; sv(hub); rer(); }; }
+		const al = DX_ALIAS.filter(([re]) => re.test(q)).flatMap(([, ids]) => ids);
+		const rank = (d: Disease) => (nrm(d.name).startsWith(q) ? 0 : 2) + (d.rx.length ? 0 : 1);
+		const hits = [...al.map((id) => DISEASES.find((d) => d.id === id)).filter((d): d is Disease => !!d), ...DISEASES.filter((d) => nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`).includes(q)).sort((a, b) => rank(a) - rank(b))].filter((d, i, arr) => arr.indexOf(d) === i && !dxs.some((x) => x.id === d.id)).slice(0, 8);
+		dSug.addClass("is-open");
+		for (const d of hits) { const r = dSug.createDiv("mp-rxp-h"); r.createDiv({ cls: "mp-grow", text: d.name }); r.createSpan({ cls: "mp-small mp-muted", text: `${d.icd ?? ""}${d.rx.length ? ` · ${d.rx.length} resep` : ""}` }); r.onmousedown = (e) => { e.preventDefault(); pickDx({ name: d.name, id: d.id, icd: d.icd ?? "" }); }; }
+		const raw = dIn.value.trim();
+		const fr = dSug.createDiv("mp-rxp-h is-free"); fr.createDiv({ cls: "mp-grow", text: `＋ Tambah “${raw}” sebagai diagnosis bebas` }); fr.onmousedown = (e) => { e.preventDefault(); pickDx({ name: raw, id: "", icd: "" }); };
 	});
+	dIn.addEventListener("keydown", (e) => { if (e.key === "Enter" && dIn.value.trim()) { e.preventDefault(); const first = dSug.querySelector<HTMLElement>(".mp-rxp-h"); if (first) first.dispatchEvent(new MouseEvent("mousedown")); else pickDx({ name: dIn.value.trim(), id: "", icd: "" }); } });
 	dIn.addEventListener("blur", () => window.setTimeout(() => dSug.removeClass("is-open"), 150));
 	if (dr.pid) {
 		const ns = cppt(hub).notes.filter((n) => n.pid === dr.pid && n.dx?.length).sort((a, b) => b.t - a.t);
-		const dxs = [...new Map(ns.flatMap((n) => n.dx).map((x) => [x.name, x])).values()].slice(0, 4).filter((x) => x.name !== dr.dx);
-		if (dxs.length) { const w = dc.createDiv("mp-k-chips"); w.createSpan({ cls: "mp-small mp-muted", text: "Diagnosis di CPPT:" }); for (const x of dxs) { const b = w.createEl("button", { cls: "mp-md-rchip is-link", text: x.name }); b.onclick = () => { dr.dx = x.name; dr.dxId = x.id ?? ""; dr.icd = x.icd; sv(hub); rer(); }; } }
+		const cx = [...new Map(ns.flatMap((n) => n.dx).map((x) => [x.name, x])).values()].slice(0, 6).filter((x) => !dxs.some((y) => y.name === x.name));
+		if (cx.length) { const w = dc.createDiv("mp-k-chips"); w.createSpan({ cls: "mp-small mp-muted", text: "Diagnosis di CPPT:" }); for (const x of cx) { const b = w.createEl("button", { cls: "mp-md-rchip is-link", text: `＋ ${x.name}` }); b.onclick = () => pickDx({ name: x.name, id: x.id ?? "", icd: x.icd }); } }
 	}
-	const dz = dr.dxId ? DISEASES.find((d) => d.id === dr.dxId) : DISEASES.find((d) => dr.dx && nrm(d.name).trim() === nrm(dr.dx).trim());
-	if (dz && dz.rx.length) {
-		const w = dc.createDiv("mp-rxp-tpl");
-		w.createDiv({ cls: "mp-small mp-strong", text: `💡 Resep panduan untuk ${dz.name}` });
-		const ctx0 = ctxOf(hub, dr);
-		dz.rx.forEach((rx, i) => { const b = w.createEl("button", { cls: "mp-rxp-tplb" + ((rx.who === "anak") === (ctx0.type === "anak") ? " is-fit" : "") }); b.createDiv({ cls: "mp-strong", text: `＋ ${rx.label}` }); b.createDiv({ cls: "mp-small mp-muted", text: `${rx.who === "anak" ? "🧒 Anak" : "🧑 Dewasa"} · ${rx.items.map((x) => x.r.split(/\s+/)[0]).join(", ")}` }); b.onclick = () => loadTemplate(hub, dz, i); });
-	} else if (dz && !dz.rx.length) dc.createDiv({ cls: "mp-small mp-muted", text: `${dz.name}: tingkat ${dz.lvl} — tidak ada resep mandiri di layanan primer (rujuk).` });
-	const favs = s.fav.filter((x) => (dr.dxId && x.dxId === dr.dxId) || (dr.dx && x.dx && nrm(x.dx) === nrm(dr.dx)));
+	const ctx0 = ctxOf(hub, dr);
+	const dzs = dxs.map((x) => ({ x, dz: dzOf(x) }));
+	const withRx = dzs.filter((z) => z.dz && z.dz.rx.length);
+	const loaded = (name: string) => dr.lines.some((l) => l.from?.includes(name));
+	if (withRx.length > 1) {
+		const todo = withRx.filter((z) => !loaded(z.dz!.name));
+		const gb = dc.createDiv("mp-rxp-combo");
+		const gt = gb.createDiv("mp-grow");
+		gt.createDiv({ cls: "mp-strong", text: `🧩 Resep gabungan ${withRx.length} diagnosis` });
+		gt.createDiv({ cls: "mp-small mp-muted", text: todo.length ? `Muat resep panduan terbaik (${ctx0.type}) untuk: ${todo.map((z) => z.dz!.name).join(", ")}. Obat yang sama hanya ditulis sekali, lalu interaksi & duplikasi dicek otomatis.` : "Semua diagnosis sudah dimuat — periksa interaksi & dosis di bawah." });
+		if (todo.length) btn(gb, "Muat semua", "wand-2", () => {
+			let n = 0; const sk: string[] = [];
+			for (const z of todo) { const r = loadTemplate(hub, z.dz!, bestTpl(z.dz!, ctx0.type), true); if (r) { n += r.added; sk.push(...r.skipped); } }
+			sv(hub); rer();
+			new Notice(`🧩 Resep gabungan: ${n} obat dimuat${sk.length ? ` · dilewati (sudah ada): ${[...new Set(sk)].join(", ")}` : ""}`);
+		}, "primary");
+	}
+	for (const { x, dz } of dzs) {
+		if (dz && dz.rx.length) {
+			const w = dc.createDiv("mp-rxp-tpl");
+			w.createDiv({ cls: "mp-small mp-strong", text: `💡 Resep panduan untuk ${dz.name}${loaded(dz.name) ? " · ✓ sudah dimuat" : ""}` });
+			dz.rx.forEach((rx, i) => { const b = w.createEl("button", { cls: "mp-rxp-tplb" + ((rx.who === "anak") === (ctx0.type === "anak") ? " is-fit" : "") }); b.createDiv({ cls: "mp-strong", text: `＋ ${rx.label}` }); b.createDiv({ cls: "mp-small mp-muted", text: `${rx.who === "anak" ? "🧒 Anak" : "🧑 Dewasa"} · ${rx.items.map((y) => y.r.split(/\s+/)[0]).join(", ")}` }); b.onclick = () => loadTemplate(hub, dz, i); });
+		} else if (dz && !dz.rx.length) dc.createDiv({ cls: "mp-small mp-muted", text: `${dz.name}: tingkat ${dz.lvl} — tidak ada resep mandiri di layanan primer (rujuk).` });
+		else if (!dz && x.name) dc.createDiv({ cls: "mp-small mp-muted", text: `${x.name}: diagnosis bebas — tambahkan obat secara manual.` });
+	}
+	const favs = s.fav.filter((x) => dxs.some((y) => (y.id && x.dxId === y.id) || (x.dx && nrm(x.dx).includes(nrm(y.name)))));
 	if (favs.length) { const w = dc.createDiv("mp-k-chips"); w.createSpan({ cls: "mp-small mp-muted", text: "⭐ Favorit Anda:" }); for (const fv of favs) { const b = w.createEl("button", { cls: "mp-md-rchip is-link", text: fv.name }); b.onclick = () => { loadLines(hub, fv.lines); rer(); new Notice(`⭐ ${fv.name} dimuat`); }; } }
 	const prev = s.hist.filter((h) => (dr.pid && h.pid === dr.pid) || (!dr.pid && p.name.trim().length > 2 && h.pname.trim().toLowerCase() === p.name.trim().toLowerCase())).slice(0, 4);
 	if (prev.length) {
@@ -744,7 +821,7 @@ function writeTab(hub: HubView, el: HTMLElement) {
 		for (const h of prev) { const r = w.createDiv("mp-rxp-prevrow"); const t = r.createDiv("mp-grow"); t.createDiv({ cls: "mp-small mp-strong", text: `${tgl(h.t)} · ${h.dx || "tanpa diagnosis"}` }); t.createDiv({ cls: "mp-small mp-muted", text: h.lines.map((l) => l.name).join(", ") }); btn(r, "Ulangi", "repeat", () => { loadLines(hub, h.lines.map((l) => ({ ...l, auto: false }))); rer(); new Notice("🔁 Resep diulang — periksa kembali dosisnya"); }, "soft"); }
 	}
 	// ---------------- obat
-	const oc = card(el, { title: "Obat", icon: "pill", sub: "Ketik nama obat lalu pilih sediaannya. Jumlah dihitung dari dosis × frekuensi × lama hari." });
+	const oc = card(el, { cls: "mp-rxp-dropcard", title: "Obat", icon: "pill", sub: "Ketik nama obat lalu pilih sediaannya. Jumlah dihitung dari dosis × frekuensi × lama hari." });
 	rxPicker(oc, hub, (d, prep) => { const c = ctxOf(hub, dr); dr.lines.push(newLine(d, c, prep)); sv(hub); rer(); });
 	const ab = oc.createDiv("mp-k-row");
 	btn(ab, "Obat manual (di luar database)", "plus", () => { dr.lines.push({ k: uid(), name: "", prep: -1, dose: 1, unit: "x", freq: 3, days: 3, meal: "sesudah", form: "tab", r: "", s: "", auto: false }); sv(hub); rer(); }, "ghost");
@@ -798,6 +875,7 @@ function lineEditor(hub: HubView, box: HTMLElement, l: PLine, i: number, c: Ctx,
 	if (l.pg) num0.setAttr("title", `Puyer campuran ${l.pg}`);
 	const sum = sm.createDiv("mp-grow mp-rxp-lsumt");
 	sumEls.set(l.k, sum);
+	if (l.from && allDx(dr).length > 1) sum.dataset.from = l.from;
 	const tools = sm.createDiv("mp-rxp-ltools");
 	const ib = (icon: string, title: string, fn: () => void) => { const b = tools.createEl("button", { cls: "mp-rxp-ib", attr: { "aria-label": title, title } }); setIcon(b, icon); b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); fn(); }; };
 	if (i > 0) ib("arrow-up", "Naikkan", () => { dr.lines.splice(i, 1); dr.lines.splice(i - 1, 0, l); sv(hub); rer(); });
@@ -864,6 +942,7 @@ function lineSummary(e: HTMLElement, o: LO) {
 	if (o.narko) tags.createSpan({ cls: "mp-rxp-tag is-red", text: "narkotika" });
 	if (o.psiko) tags.createSpan({ cls: "mp-rxp-tag is-red", text: "psikotropika" });
 	if (o.d && RD.HIGH_ALERT[o.d.id]) tags.createSpan({ cls: "mp-rxp-tag is-red", text: "high-alert" });
+	if (e.dataset.from) tags.createSpan({ cls: "mp-rxp-tag mp-rxp-from", text: e.dataset.from, attr: { title: "Dimuat dari resep panduan diagnosis ini" } });
 }
 
 function safetyCard(el: HTMLElement, W: W[]) {
@@ -916,16 +995,16 @@ function paperCard(hub: HubView, el: HTMLElement, c: Ctx, blocks: Block[], los: 
 	const txt = rxPlain(hub, c, blocks);
 	const a = k.createDiv("mp-dz-links mp-rxp-acts");
 	btn(a, "Salin resep", "copy", () => { void copy(txt, "Resep disalin"); pushHist(hub, c, los, txt, true); }, "primary");
-	btn(a, "PDF resep", "file-down", () => { pushHist(hub, c, los, txt, true); void savePdf(hub.plugin, rxPdf(hub, c, blocks), `${hub.plugin.data.settings.noteFolder || "MedPro"}/Resep`, `Resep ${dr.pt.name || dr.dx || "pasien"}`); play("chime"); });
+	btn(a, "PDF resep", "file-down", () => { pushHist(hub, c, los, txt, true); void savePdf(hub.plugin, rxPdf(hub, c, blocks), `${hub.plugin.data.settings.noteFolder || "MedPro"}/Resep`, `Resep ${dr.pt.name || dxLabel(dr) || "pasien"}`); play("chime"); });
 	btn(a, "Etiket bergambar", "tags", () => { s.panel = s.panel === "etiket" ? "" : "etiket"; sv(hub); rerender(hub); }, s.panel === "etiket" ? "soft" : "");
 	btn(a, "WhatsApp pasien", "message-circle", () => { s.panel = s.panel === "wa" ? "" : "wa"; sv(hub); rerender(hub); }, s.panel === "wa" ? "soft" : "");
 	btn(a, "Simpan ke riwayat", "history", () => pushHist(hub, c, los, txt));
 	btn(a, "Jadikan favorit", "star", () => {
-		const name = window.prompt?.("Nama favorit (mis. ISPA anak versi saya):", dr.dx ? `${dr.dx}${c.type === "anak" ? " (anak)" : ""}` : "") ?? "";
+		const name = window.prompt?.("Nama favorit (mis. ISPA anak versi saya):", dr.dx ? `${dxLabel(dr)}${c.type === "anak" ? " (anak)" : ""}` : "") ?? "";
 		if (!name.trim()) return;
-		s.fav.unshift({ id: uid(), name: name.trim(), dx: dr.dx, dxId: dr.dxId, lines: cloneLines(dr.lines), t: Date.now() }); sv(hub); new Notice(`⭐ Favorit "${name.trim()}" disimpan`); rerender(hub);
+		s.fav.unshift({ id: uid(), name: name.trim(), dx: dxLabel(dr), dxId: dr.dxId, lines: cloneLines(dr.lines), t: Date.now() }); sv(hub); new Notice(`⭐ Favorit "${name.trim()}" disimpan`); rerender(hub);
 	});
-	btn(a, "Pakai di CPPT", "clipboard-plus", () => { pushHist(hub, c, los, txt, true); cpptPrefill(hub, { dx: dr.dx ? [{ name: dr.dx, icd: dr.icd, id: dr.dxId || undefined }] : undefined, p: ["Terapi:", ...blocks.map((b) => `- R/ ${b.r.replace(/\n\s*/g, " ")} — ${b.s}`)].join("\n") }); });
+	btn(a, "Pakai di CPPT", "clipboard-plus", () => { pushHist(hub, c, los, txt, true); cpptPrefill(hub, { dx: dr.dx ? allDx(dr).map((x) => ({ name: x.name, icd: x.icd, id: x.id || undefined })) : undefined, p: ["Terapi:", ...blocks.map((b) => `- R/ ${b.r.replace(/\n\s*/g, " ")} — ${b.s}`)].join("\n") }); });
 	btn(a, "Resep baru", "file-plus-2", () => { if (!confirmLite("Mulai resep baru? Resep saat ini tetap tersimpan bila sudah disimpan ke riwayat.")) return; s.draft = newDraft(); s.panel = ""; sv(hub); rerender(hub); }, "ghost");
 	// identitas & tanda tangan
 	const det = k.createEl("details", { cls: "mp-md-det" });

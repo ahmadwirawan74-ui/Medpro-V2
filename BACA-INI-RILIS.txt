@@ -1,6 +1,6 @@
-MedPro All In One 3.5.0 — lampiran GitHub Release
+MedPro All In One 3.6.1 — lampiran GitHub Release
 
-Unggah KELIMA file ini ke Release dengan tag 3.5.0 (tanpa huruf v):
+Unggah KELIMA file ini ke Release dengan tag 3.6.1 (tanpa huruf v):
   1. main.js          (±17 MB)
   2. manifest.json
   3. styles.css

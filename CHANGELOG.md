@@ -1,5 +1,57 @@
 # Riwayat perubahan
 
+## 3.6.1 — Perbaikan resep & puyer
+
+- **Resep → Diagnosis**: daftar saran diagnosis kini muncul utuh dan bisa diklik (sebelumnya terpotong oleh kartu). Urutan saran mendahulukan nama yang diawali kata yang diketik dan yang punya resep panduan.
+- **Puyer → Tingkat dosis**: pilihan **Rendah / Tengah / Tinggi** kini berupa tombol yang jelas (menampilkan mg/kg tiap tingkat), ditambah slider halus yang tampil benar di Obsidian (sebelumnya slider tertimpa gaya bawaan Obsidian sehingga posisi & pilihan tidak sesuai). Slider kadar di Racik salep ikut diperbaiki.
+
+## 3.6.0 — Racik salep & krim, resep multi-diagnosis, Dosis & puyer baru, tampilan baru Penyakit, PF & Obat
+
+### 🧮 "Dosis, puyer & racikan" — satu halaman, tidak terpisah-pisah lagi
+- Halaman Dosis kini memuat 7 tab kartu: **Satu obat · Puyer otomatis · Racik salep & krim · Darurat anak · Jangan digerus · Dosis manual · TDM antibiotik**. Data pasien (anak/dewasa, usia, BB) dipakai bersama dan tampil di kepala halaman.
+- Fitur yang berhubungan juga digabung: **Interaksi + Cek resep pintar** menjadi "Interaksi & cek resep", **Jadwal minum obat harian + Jadwal saat puasa** menjadi satu halaman bertab. Menu, pencarian, favorit & tautan lama tetap berfungsi (otomatis dibuka di tab yang sesuai).
+
+### 📦 Puyer otomatis lebih interaktif
+- Alur bernomor 1 Pasien → 2 Aturan pakai → 3 Isi puyer → 4 Hasil; BB dengan tombol **− / +**, lama hari dengan stepper, pilihan frekuensi/waktu minum/berat bungkus/pembulatan berupa pil.
+- **Paket cepat** (demam, common cold, batuk pilek berdahak, alergi, mengi ringan) untuk titik awal.
+- Tiap obat: **slider tingkat dosis** (rendah–tinggi, langsung dihitung ulang), pilihan regimen & kekuatan tablet berupa tombol, hasil besar (mg/bungkus & jumlah tablet) dengan **gambar tablet ●◐**, pengaturan manual dilipat.
+- **Bilah ringkas menempel** di bawah: jumlah bungkus, SL per bungkus, jumlah obat, peringatan, dan tombol lompat ke resep.
+- Hasil: ubin ringkasan, tabel bahan, resep **dtd / jumlah total dalam satu kartu bertab**, etiket "Obat dalam", Kirim ke CPPT.
+
+### 📝 Resep: lebih dari satu diagnosis
+- Tulis resep kini bisa memilih **beberapa diagnosis sekaligus** (mis. BPPV + Hipertensi + Vascular headache/migren); tiap diagnosis tampil sebagai chip dengan tanda "utama".
+- Tombol **🧩 Muat semua** memuat resep panduan terbaik (anak/dewasa) untuk setiap diagnosis menjadi **satu resep gabungan** — obat yang sama tidak ditulis dua kali, lalu interaksi, duplikasi & dosis dicek otomatis.
+- Tiap obat diberi label asal diagnosisnya; menghapus diagnosis bisa sekaligus menghapus obat dari diagnosis itu.
+- Semua diagnosis ikut ke PDF resep, riwayat, favorit, WhatsApp, dan CPPT. Pencarian mengenali singkatan: HT, DM, GEA, ISK, ISPA, OA, vascular headache, vertigo, asam urat, kolesterol.
+
+### 🧴 Baru: Racik salep & krim (tab di halaman Dosis, atau tombol cepat di dashboard Obat)
+- **16 contoh racikan siap pakai**: salep sulfur 6% (skabies bayi/hamil), salep 2-4, Whitfield, salisilat-urea (kalus), krim urea 10%, LCD + salisilat (psoriasis), desoksimetason + salisilat, betametason diencerkan, mikonazol + hidrokortison, krim sulfur-salisilat (seboroik & akne), bedak salisil-mentol, losio kalamin-mentol, pasta seng + nistatin (ruam popok kandida), hidrokuinon 4%, asam fusidat + hidrokortison.
+- **Susun sendiri**: 5 bentuk sediaan (salep, krim, pasta, bedak, losio), 7 basis, 13 bahan racik dan 8 sediaan jadi yang diencerkan. Geser slider kadar → **gram tiap bahan dan basis "ad" dihitung otomatis**, slider berwarna menunjukkan rentang lazim/tinggi/melebihi batas, bilah komposisi ikut menempel saat menggulir.
+- **Cek otomatis** sesuai usia & area: kadar di luar rentang, salisilat pada bayi/area luas, steroid kuat di wajah/lipatan/bayi, dua steroid/antibiotik sekaligus, salisilat + ZnO, hidrokuinon saat hamil, lidokain/mentol/kamfer, krim jadi dalam basis salep, basis terlalu sedikit, jumlah tidak cukup/berlebih.
+- **Kebutuhan gram dari satuan ujung jari (FTU)** per area, usia, frekuensi & lama terapi, dengan tombol "Pakai x g".
+- **Aturan pakai otomatis** (signa latin + langkah edukasi pasien), **etiket biru "Obat luar"** dengan tanggal batas pakai, dan **resep R/ … m.f. … S.** siap salin, kirim ke CPPT, atau simpan sebagai racikan favorit.
+- Terhubung: tombol **Racik salep** di halaman obat topikal, dan kotak **"Racikan topikal siap pakai"** di tab terapi penyakit kulit terkait (skabies, tinea, psoriasis, ruam popok, akne, melasma, dll).
+
+### 💊 28 obat topikal baru
+- Basis: vaselin album, lanolin, krim dasar, cold cream, ZnO/salep seng, Pasta Lassar.
+- Bahan & sediaan: sulfur presipitatum, salep Whitfield, krotamiton, LCD, mentol, kamfer, lidokain topikal/EMLA, asam azelaik, metronidazol gel, eritromisin gel, terbinafin krim, nistatin krim, adapalen, kalsipotriol, takrolimus salep, neomisin-basitrasin, heparinoid, diklofenak gel, fluosinolon, triamsinolon in orabase, gentian violet.
+
+### ✨ Halaman materi (penyakit, pemeriksaan fisik, obat)
+- **Bilah atas ringkas**: tombol utama tetap terlihat, aksi lain masuk menu **⋯ Lainnya**; bilah tetap menempel saat menggulir dan ada **garis progres membaca**.
+- **Kepala halaman baru** dengan **cincin progres belajar** (berapa bagian sudah dibaca / skor OSCE / status dikuasai).
+- **Kartu sekilas interaktif**: ketuk untuk membuka teks lengkap, tombol **→** langsung melompat ke bagian terkait.
+- **Tab belajar berurutan**: tab berbentuk pil yang bisa digeser, tanda **✓** pada bagian yang sudah dibaca, bilah progres "x/N bagian dibaca", dan tombol **Bagian berikutnya →** di bawah setiap bagian.
+- Kartu isi lebih rapi dan mudah dibaca: ikon berlatar, butir berwarna sesuai tingkat bahaya, jarak & ukuran huruf lebih nyaman.
+- Membuka materi lain dari daftar kini selalu dimulai dari atas halaman.
+
+### 💊 Obat
+- **Dashboard baru**: kartu atas dengan pencarian & progres jelajah (obat yang pernah dibuka), statistik favorit/cek interaksi/lanjutkan, tombol cepat (kalkulator, interaksi, panduan cara pakai, acak, obat sendiri), daftar terakhir dibuka, **ubin per kelompok obat**, dan satu tombol **Filter** menggantikan 4 baris chip.
+- **Kartu obat** menampilkan dosis dewasa ringkas, tanda sudah dibuka, dan label anak/injeksi/kontraindikasi hamil.
+- **Halaman tiap obat**: navigasi obat sebelumnya/berikutnya dalam kelompok yang sama, kepala halaman dengan sediaan & tombol **Hitung dosis**, kartu sekilas yang bisa diketuk, tab belajar dengan progres, dan menu Lainnya (puyer, interaksi, flashcard, salin ringkasan dosis).
+
+### 🫀 Pemeriksaan fisik
+- Tanda/batalkan "dikuasai" dari menu Lainnya; status dikuasai tampil di kepala halaman.
+
 ## 3.5.0 — Semua penyakit bermateri mendalam, Prosedur & PF lebih mudah dipelajari
 
 ### 🩺 Penyakit

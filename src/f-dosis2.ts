@@ -12,37 +12,45 @@ import type { HubView } from "./hub-view";
 import type { Drug, Prep, Reg } from "./med-data";
 import { ageMonths, ageText, apls, calc, checkIx, num as fnum, pick, regText } from "./med-engine";
 import type { Patient } from "./med-engine";
-import { alertBox, btn, card, fmtN, grid, note, num, pageHead, result, select, seg, store, table, tabs, text, uid } from "./kit";
-import { allDrugs, copyText, drugPicker, med, renderMedCalc } from "./medis";
+import { alertBox, btn, fmtN, num, store, text, uid } from "./kit";
+import { cpptPrefill } from "./med-cppt";
+import { allDrugs, copyText, drugPicker, med, renderMedCalc, renderMedEmerg } from "./medis";
 import { hitungManual, patientCard } from "./f-dosis";
 import { tdm } from "./f-g5";
+import { renderGerus } from "./f-obat2";
+import { renderRacik } from "./racik";
+import { hubTab, setHubTab, tabHub } from "./tab-hub";
 
-type Tab = "satu" | "puyer" | "manual" | "tdm";
-interface HS { tab: Tab }
-const hs = (hub: HubView) => store<HS>(hub, "dosishub", () => ({ tab: "satu" }));
-export function setDosisTab(hub: HubView, tab: Tab) { hs(hub).tab = tab; }
+type Tab = "satu" | "puyer" | "racik" | "darurat" | "gerus" | "manual" | "tdm";
+const KEY = "dosis";
+export function setDosisTab(hub: HubView, tab: Tab) { setHubTab(hub, KEY, tab); }
 
 export function renderDosisHub(hub: HubView, el: HTMLElement) {
-	const s = hs(hub);
-	pageHead(el, { icon: "calculator", title: "Dosis obat & puyer", sub: "Satu tempat untuk semua hitungan dosis. Isi berat badan sekali — dosis, mL sirup, jumlah tablet, puyer, dan resep dihitung otomatis.", color: "#0d9488" });
-	tabs(el, [
-		{ id: "satu", label: "Satu obat", icon: "pill" },
-		{ id: "puyer", label: "Puyer otomatis", icon: "package" },
-		{ id: "manual", label: "Dosis manual", icon: "pencil" },
-		{ id: "tdm", label: "TDM antibiotik", icon: "flask-conical" },
-	], s.tab, (id) => { s.tab = id as Tab; hub.plugin.requestSave(); hub.renderPage(); });
-	const guide = el.createDiv("mp-dz2-guide");
-	const G: Record<Tab, string> = {
-		satu: "Pilih anak/dewasa → isi BB & usia → cari obat → pilih indikasi. Hasil: dosis per kali, berapa mL / tablet, dan resep siap salin.",
-		puyer: "Isi BB & usia → tambahkan obat (tombol cepat atau cari) → atur berapa kali sehari & berapa hari. Dosis tiap obat, jumlah tablet, dan SL dihitung sendiri.",
-		manual: "Untuk obat yang tidak ada di database atau dosis khusus: ketik sendiri dosis per kg/kali dan kekuatan sediaan fasilitas Anda.",
-		tdm: "Pemantauan kadar vankomisin/aminoglikosida.",
-	};
-	guide.setText("💡 " + G[s.tab]);
-	if (s.tab === "satu") { const box = el.createDiv("mp-dz2-satu"); renderMedCalc(hub, box); box.querySelector(".mp-md-hero")?.remove(); return; }
-	if (s.tab === "puyer") return renderPuyer(hub, el);
-	if (s.tab === "manual") return hitungManual(hub, el);
-	return tdm(hub, el);
+	// pindahkan pilihan tab lama (3.5 ke bawah) sekali saja
+	const old = store<{ tab?: Tab }>(hub, "dosishub", () => ({}));
+	if (old.tab) { setHubTab(hub, KEY, hubTab(hub, KEY, old.tab)); delete old.tab; }
+	const pt = med(hub.plugin).pt;
+	const nP = ps(hub).items.length;
+	tabHub(hub, el, {
+		key: KEY, title: "Dosis, puyer & racikan", icon: "calculator", color: "#0d9488",
+		sub: "Satu tempat untuk semua hitungan obat: isi pasien sekali — dosis, mL sirup, tablet, puyer, salep racikan, aturan pakai & resep dihitung otomatis.",
+		patient: (bar) => {
+			const b = bar.createEl("button", { cls: "mp-th-ptchip" });
+			b.createSpan({ text: pt.type === "anak" ? "🧒" : "🧑" });
+			b.createSpan({ text: `${pt.type === "anak" ? "Anak" : "Dewasa"} · ${pt.type === "anak" ? ageText(ageMonths(pt)) : `${pt.ageY} th`} · ${fmtN(pt.w, 1)} kg` });
+			b.title = "Data pasien dipakai bersama di tab Satu obat, Puyer & Darurat anak";
+			b.onclick = () => { const t = el.querySelector<HTMLElement>(".mp-dz3-pt, .mp-md-pt, .mp-k-card"); t?.scrollIntoView({ behavior: "smooth", block: "center" }); };
+		},
+		tabs: [
+			{ id: "satu", emoji: "💊", label: "Satu obat", icon: "pill", desc: "Dosis per BB → mL / tablet", render: (h, b) => { const box = b.createDiv("mp-dz2-satu"); renderMedCalc(h, box); box.querySelector(".mp-md-hero")?.remove(); } },
+			{ id: "puyer", emoji: "📦", label: "Puyer otomatis", icon: "package", desc: "Tablet, SL & resep dtd", render: renderPuyer, badge: nP ? String(nP) : undefined },
+			{ id: "racik", emoji: "🧴", label: "Racik salep & krim", icon: "flask-conical", desc: "Gram, FTU, etiket obat luar", render: (h, b) => renderRacik(h, b, true) },
+			{ id: "darurat", emoji: "🚑", label: "Darurat anak", icon: "heart-pulse", desc: "Resusitasi & kejang per BB", render: renderMedEmerg },
+			{ id: "gerus", emoji: "🚫", label: "Jangan digerus", icon: "ban", desc: "Cek sebelum meracik puyer", render: renderGerus },
+			{ id: "manual", emoji: "✍️", label: "Dosis manual", icon: "pencil", desc: "Obat di luar database", render: hitungManual },
+			{ id: "tdm", emoji: "🧪", label: "TDM antibiotik", icon: "flask-conical", desc: "Vankomisin & aminoglikosida", render: tdm },
+		],
+	});
 }
 
 // ==================================================================== PUYER OTOMATIS
@@ -52,7 +60,7 @@ const ps = (hub: HubView) => store<PS>(hub, "puyer26", () => ({ items: [], freq:
 /** Dipanggil dari halaman Obat: tambahkan obat ke puyer lalu buka tab puyer. */
 export function addToPuyer(hub: HubView, id: string) {
 	const s = ps(hub);
-	hs(hub).tab = "puyer";
+	setHubTab(hub, KEY, "puyer");
 	if (s.items.some((x) => x.drug === id)) return;
 	const d = allDrugs(hub.plugin).find((x) => x.id === id); if (!d) return;
 	s.items.push({ id: uid(), drug: id, name: d.name, reg: 0, lvl: d.tags.includes("steroid") ? 0 : 0.5, man: NaN, prep: tabPreps(d).length ? 0 : -1, str: 0, wt: 0 });
@@ -141,19 +149,57 @@ function suggestN(items: PItem[], pt: Patient, F: number, days: number, list: Dr
 	return null;
 }
 
+/** Kartu pasien ringkas dengan tombol −/+ BB, dipakai bersama tab Satu obat & Darurat anak (med.pt). */
 function patientBar(hub: HubView, el: HTMLElement, onChange: () => void) {
 	const pt = med(hub.plugin).pt;
 	const sv = () => hub.plugin.requestSave();
-	const c = card(el, { title: "Pasien", icon: "user" });
-	seg(c, [["anak", "🧒 Anak"], ["dewasa", "🧑 Dewasa"]], pt.type, (v) => { pt.type = v; if (v === "dewasa") { if (pt.ageY < 18) pt.ageY = 30; if (pt.w < 30) pt.w = 60; pt.wAuto = false; } else { if (pt.ageY >= 18) { pt.ageY = 4; pt.ageM = 0; } pt.wAuto = true; const w = apls(ageMonths(pt)); if (isFinite(w)) pt.w = Math.round(w * 10) / 10; } sv(); hub.renderPage(); });
-	const r = c.createDiv("mp-k-row mp-k-wrap");
-	const wIn = num(r, "Berat badan", pt.w, (v) => { pt.w = v; pt.wAuto = false; sv(); hint(); onChange(); }, { unit: "kg", w: "120px" });
-	const auto = () => { if (pt.type !== "anak" || !pt.wAuto) return; const w = apls(ageMonths(pt)); if (isFinite(w)) { pt.w = Math.round(w * 10) / 10; wIn.value = String(pt.w).replace(".", ","); } };
-	num(r, "Usia", pt.ageY, (v) => { pt.ageY = isFinite(v) ? v : 0; auto(); sv(); hint(); onChange(); }, { unit: "tahun", w: "110px" });
-	if (pt.type === "anak") num(r, "", pt.ageM, (v) => { pt.ageM = isFinite(v) ? v : 0; auto(); sv(); hint(); onChange(); }, { unit: "bulan", w: "100px" });
-	const h = c.createDiv("mp-k-hint");
-	const hint = () => { h.empty(); if (pt.type !== "anak") return; if (pt.wAuto) h.setText(`BB ${fmtN(pt.w, 1)} kg = perkiraan dari usia ${ageText(ageMonths(pt))}. Ketik BB hasil timbang bila ada.`); else { h.setText(`Usia ${ageText(ageMonths(pt))} · BB ditimbang. `); const a = h.createEl("a", { text: "Pakai perkiraan dari usia", href: "#" }); a.onclick = (e) => { e.preventDefault(); pt.wAuto = true; auto(); sv(); hint(); onChange(); }; } };
+	const c = el.createDiv("mp-pu-card mp-dz3-pt");
+	const hd = c.createDiv("mp-pu-step"); hd.createSpan({ cls: "mp-pu-n", text: "1" }); hd.createSpan({ text: "Pasien" });
+	const ty = c.createDiv("mp-pu-seg");
+	for (const [v, l] of [["anak", "🧒 Anak"], ["dewasa", "🧑 Dewasa"]] as const) {
+		const b = ty.createEl("button", { cls: "mp-pu-segb" + (pt.type === v ? " is-on" : ""), text: l });
+		b.onclick = () => { if (pt.type === v) return; pt.type = v; if (v === "dewasa") { if (pt.ageY < 18) pt.ageY = 30; if (pt.w < 30) pt.w = 60; pt.wAuto = false; } else { if (pt.ageY >= 18) { pt.ageY = 4; pt.ageM = 0; } pt.wAuto = true; const w = apls(ageMonths(pt)); if (isFinite(w)) pt.w = Math.round(w * 10) / 10; } sv(); hub.renderPage(); };
+	}
+	const r = c.createDiv("mp-pu-ptrow");
+	// BB dengan stepper
+	const wb = r.createDiv("mp-pu-bb");
+	wb.createDiv({ cls: "mp-pu-lab", text: "Berat badan" });
+	const st = wb.createDiv("mp-pu-stepper");
+	const minus = st.createEl("button", { text: "−", attr: { "aria-label": "Kurangi berat" } });
+	const wIn = st.createEl("input", { cls: "mp-pu-big", attr: { inputmode: "decimal" } });
+	st.createSpan({ cls: "mp-pu-u", text: "kg" });
+	const plus = st.createEl("button", { text: "+", attr: { "aria-label": "Tambah berat" } });
+	const showW = () => { wIn.value = fmtN(pt.w, 1); };
+	showW();
+	const stepW = (d: number) => { const inc = pt.w < 10 ? 0.1 : pt.w < 30 ? 0.5 : 1; pt.w = Math.max(0.5, Math.round((pt.w + d * inc) * 10) / 10); pt.wAuto = false; showW(); sv(); hint(); onChange(); };
+	minus.onclick = () => stepW(-1); plus.onclick = () => stepW(1);
+	wIn.oninput = () => { const v = parseFloat(wIn.value.replace(",", ".")); if (isFinite(v) && v > 0) { pt.w = v; pt.wAuto = false; sv(); hint(); onChange(); } };
+	const auto = () => { if (pt.type !== "anak" || !pt.wAuto) return; const w = apls(ageMonths(pt)); if (isFinite(w)) { pt.w = Math.round(w * 10) / 10; showW(); } };
+	const ab = r.createDiv("mp-pu-age");
+	num(ab, "Usia", pt.ageY, (v) => { pt.ageY = isFinite(v) ? v : 0; auto(); sv(); hint(); onChange(); }, { unit: "tahun", w: "110px" });
+	if (pt.type === "anak") num(ab, "", pt.ageM, (v) => { pt.ageM = isFinite(v) ? v : 0; auto(); sv(); hint(); onChange(); }, { unit: "bulan", w: "100px" });
+	const h = c.createDiv("mp-pu-hint");
+	const hint = () => { h.empty(); if (pt.type !== "anak") return; if (pt.wAuto) h.setText(`⚖️ ${fmtN(pt.w, 1)} kg = perkiraan dari usia ${ageText(ageMonths(pt))}. Ketik BB hasil timbang bila ada.`); else { h.setText(`Usia ${ageText(ageMonths(pt))} · BB ditimbang. `); const a = h.createEl("a", { text: "Pakai perkiraan dari usia", href: "#" }); a.onclick = (e) => { e.preventDefault(); pt.wAuto = true; auto(); sv(); hint(); onChange(); }; } };
 	hint();
+}
+
+/** Paket puyer yang sering dipakai — hanya titik awal, sesuaikan indikasi. */
+const PACKS: { name: string; emoji: string; ids: string[]; note: string }[] = [
+	{ name: "Demam / nyeri", emoji: "🌡️", ids: ["paracetamol"], note: "parasetamol tunggal" },
+	{ name: "Common cold", emoji: "🤧", ids: ["paracetamol", "ctm"], note: "parasetamol + CTM" },
+	{ name: "Batuk pilek berdahak", emoji: "😷", ids: ["paracetamol", "ctm", "ambroksol"], note: "+ ambroksol" },
+	{ name: "Alergi / urtikaria", emoji: "🌿", ids: ["ctm"], note: "antihistamin" },
+	{ name: "Mengi ringan (oral)", emoji: "🫁", ids: ["salbutamol"], note: "inhalasi tetap pilihan utama" },
+];
+const SHADE = ["#0d9488", "#7c3aed", "#ea580c", "#0284c7", "#db2777", "#65a30d", "#ca8a04", "#4f46e5"];
+/** Gambar tablet: ● utuh, ◐ setengah, ◔ seperempat. */
+function pills(el: HTMLElement, take: number) {
+	el.empty();
+	if (!isFinite(take) || take <= 0) return;
+	const whole = Math.floor(take + 1e-9), rest = take - whole;
+	if (whole > 12) { el.createSpan({ cls: "mp-pu-pill", text: "●" }); el.createSpan({ cls: "mp-pu-pillx", text: `× ${frac2(take)}` }); return; }
+	for (let i = 0; i < whole; i++) el.createSpan({ cls: "mp-pu-pill", text: "●" });
+	if (rest > 0.6) el.createSpan({ cls: "mp-pu-pill", text: "◕" }); else if (rest > 0.4) el.createSpan({ cls: "mp-pu-pill", text: "◐" }); else if (rest > 0.1) el.createSpan({ cls: "mp-pu-pill", text: "◔" });
 }
 
 function renderPuyer(hub: HubView, el: HTMLElement) {
@@ -162,31 +208,37 @@ function renderPuyer(hub: HubView, el: HTMLElement) {
 	const pt = med(hub.plugin).pt;
 	const list = allDrugs(hub.plugin);
 	const sv = () => hub.plugin.requestSave();
+	el.addClass("mp-pu");
 	patientBar(hub, el, () => upd());
 
-	// ---- aturan pakai
-	const c1 = card(el, { title: "Aturan pakai puyer", icon: "calendar-clock" });
-	const r1 = c1.createDiv("mp-k-row mp-k-wrap");
-	seg(r1, [["2", "2× sehari"], ["3", "3× sehari"], ["4", "4× sehari"]], String(s.freq) as "3", (v) => { s.freq = +v; sv(); hub.renderPage(); }, "Berapa kali sehari");
-	num(r1, "Lama", s.days, (v) => { s.days = Math.max(1, Math.round(v || 1)); sv(); upd(); }, { unit: "hari", w: "100px" });
-	select(r1, "Waktu minum", WHEN.map(([a, b]) => [a, b] as [string, string]), s.when, (v) => { s.when = v; sv(); upd(); }, { w: "190px" });
-	num(r1, "Berat 1 bungkus", s.target, (v) => { s.target = v; sv(); upd(); }, { unit: "mg", w: "130px", hint: "Lazim 200–500 mg (termasuk SL)" });
-	seg(r1, [["0.5", "½ tablet"], ["0.25", "¼ tablet"]], String(s.step) as "0.5", (v) => { s.step = +v; sv(); upd(); }, "Pembulatan tablet");
+	// ---- 2. aturan pakai
+	const c1 = el.createDiv("mp-pu-card");
+	const h1 = c1.createDiv("mp-pu-step"); h1.createSpan({ cls: "mp-pu-n", text: "2" }); h1.createSpan({ text: "Aturan pakai" });
+	const chips = (parent: HTMLElement, label: string, opts: [string, string][], cur: string, on: (v: string) => void) => {
+		const f = parent.createDiv("mp-pu-f"); f.createDiv({ cls: "mp-pu-lab", text: label });
+		const w = f.createDiv("mp-pu-seg");
+		for (const [v, l] of opts) { const b = w.createEl("button", { cls: "mp-pu-segb" + (v === cur ? " is-on" : ""), text: l }); b.onclick = () => { w.querySelectorAll(".is-on").forEach((x) => x.removeClass("is-on")); b.addClass("is-on"); on(v); }; }
+		return f;
+	};
+	const g1 = c1.createDiv("mp-pu-grid");
+	chips(g1, "Berapa kali sehari", [["2", "2×"], ["3", "3×"], ["4", "4×"]], String(s.freq), (v) => { s.freq = +v; sv(); upd(); });
+	const df = g1.createDiv("mp-pu-f"); df.createDiv({ cls: "mp-pu-lab", text: "Lama" });
+	const ds = df.createDiv("mp-pu-stepper is-sm");
+	const dm = ds.createEl("button", { text: "−" }); const dv = ds.createEl("input", { cls: "mp-pu-big", attr: { inputmode: "numeric" } }); ds.createSpan({ cls: "mp-pu-u", text: "hari" }); const dp = ds.createEl("button", { text: "+" });
+	dv.value = String(s.days);
+	const setD = (d: number) => { s.days = Math.max(1, Math.min(30, Math.round(d || 1))); dv.value = String(s.days); sv(); upd(); };
+	dm.onclick = () => setD(s.days - 1); dp.onclick = () => setD(s.days + 1); dv.oninput = () => { const v = parseInt(dv.value); if (v > 0) setD(v); };
+	chips(g1, "Waktu minum", WHEN.map(([a, b]) => [a, b] as [string, string]), s.when, (v) => { s.when = v; sv(); upd(); });
+	chips(g1, "Berat 1 bungkus", [["200", "200 mg"], ["300", "300 mg"], ["500", "500 mg"]], String(s.target), (v) => { s.target = +v; sv(); upd(); });
+	chips(g1, "Pembulatan tablet", [["0.5", "½ tablet"], ["0.25", "¼ tablet"]], String(s.step), (v) => { s.step = +v; sv(); upd(); });
 
-	// ---- bahan
-	const c2 = card(el, { title: "Isi puyer", icon: "package", sub: "Dosis diambil otomatis dari database sesuai BB & usia — semua angka bisa diubah" });
-	const q = c2.createDiv("mp-dz2-quick");
-	q.createSpan({ cls: "mp-small mp-muted", text: "Tambah cepat:" });
-	for (const id of QUICK) {
-		const d = list.find((x) => x.id === id); if (!d || s.items.some((x) => x.drug === id)) continue;
-		const b = q.createEl("button", { cls: "mp-k-chip", text: d.name.replace(/\s*\(.*\)$/, "") });
-		b.onclick = () => { add(d); };
-	}
-	drugPicker(c2, hub.plugin, (d) => add(d), "Cari obat lain untuk ditambahkan ke puyer…");
-	const add = (d: Drug) => {
-		if (s.items.some((x) => x.drug === d.id)) return void new Notice(`${d.name} sudah ada di puyer`);
+	// ---- 3. isi puyer
+	const c2 = el.createDiv("mp-pu-card");
+	const h2 = c2.createDiv("mp-pu-step"); h2.createSpan({ cls: "mp-pu-n", text: "3" }); h2.createSpan({ text: "Isi puyer" }); h2.createSpan({ cls: "mp-pu-stepsub", text: "dosis otomatis dari database sesuai BB & usia — semua bisa diubah" });
+	if (s.items.length) { const clr = h2.createEl("button", { cls: "mp-pu-clr", text: "Kosongkan" }); clr.onclick = () => { s.items = []; sv(); hub.renderPage(); }; }
+	const add = (d: Drug, quiet = false) => {
+		if (s.items.some((x) => x.drug === d.id)) { if (!quiet) new Notice(`${d.name} sudah ada di puyer`); return; }
 		const tp = tabPreps(d);
-		// pilih kekuatan tablet yang pembulatannya paling pas
 		const n = s.freq * s.days;
 		let best = 0;
 		if (tp.length > 1) {
@@ -194,95 +246,180 @@ function renderPuyer(hub: HubView, el: HTMLElement) {
 			tp.forEach((_, i) => { const r = itemRes({ id: "", drug: d.id, name: d.name, reg: 0, lvl: 0.5, man: NaN, prep: i, str: 0, wt: 0 }, pt, s.freq, n, list, s.step); const sc = isFinite(r.dev) ? Math.abs(r.dev) + (r.exact < 1 ? 0.2 : 0) : 9; if (sc < bd - 0.01) { bd = sc; best = i; } });
 		}
 		s.items.push({ id: uid(), drug: d.id, name: d.name, reg: 0, lvl: d.tags.includes("steroid") ? 0 : 0.5, man: NaN, prep: tp.length ? best : -1, str: 0, wt: 0 });
-		sv(); hub.renderPage();
 	};
-	btn(c2, "Tambah bahan manual (di luar database)", "plus", () => { s.items.push({ id: uid(), drug: "", name: "", reg: 0, lvl: 0.5, man: NaN, prep: -1, str: 0, wt: 0 }); sv(); hub.renderPage(); }, "ghost");
-
-	const itemsBox = c2.createDiv("mp-dz2-items");
-	const n0 = () => s.freq * s.days;
-	const cards: { it: PItem; out: HTMLElement }[] = [];
-	for (const it of s.items) {
-		const box = itemsBox.createDiv("mp-dz2-item");
-		const d = it.drug ? list.find((x) => x.id === it.drug) : null;
-		const head = box.createDiv("mp-dz2-item-h");
-		if (d) head.createDiv({ cls: "mp-strong", text: d.name });
-		else text(head, "Nama bahan", it.name, (v) => { it.name = v; sv(); upd(); }, { w: "200px", ph: "mis. Racikan X" });
-		btn(head, "", "trash-2", () => { s.items = s.items.filter((x) => x.id !== it.id); sv(); hub.renderPage(); }, "ghost");
-		const r = box.createDiv("mp-k-row mp-k-wrap");
-		const regs = d ? oralRegs(d, pt.type) : [];
-		if (regs.length > 1) select(r, "Indikasi / regimen", regs.map((g, i) => [String(i), g.label] as [string, string]), String(Math.min(it.reg, regs.length - 1)), (v) => { it.reg = +v; it.man = NaN; sv(); hub.renderPage(); }, { w: "230px" });
-		const rg = regs[Math.min(it.reg, regs.length - 1)];
-		if (rg && rg.dose && rg.dose[1] > rg.dose[0] && (rg.kind === "kg" || rg.kind === "kgday" || rg.kind === "fixed")) seg(r, [["0", "Rendah"], ["0.5", "Tengah"], ["1", "Tinggi"]], String(it.lvl) as "0.5", (v) => { it.lvl = +v; it.man = NaN; sv(); hub.renderPage(); }, "Dosis");
-		const tp = d ? tabPreps(d) : [];
-		if (tp.length) select(r, "Tablet tersedia", [...tp.map((p, i) => [String(i), p.label] as [string, string]), ["-1", "Kekuatan lain…"]], String(Math.min(it.prep, tp.length - 1)), (v) => { it.prep = +v; it.wt = 0; sv(); hub.renderPage(); }, { w: "190px" });
-		if (!tp.length || it.prep < 0) num(r, "Kekuatan tablet", it.str, (v) => { it.str = v; sv(); upd(); }, { unit: "mg", w: "130px" });
-		num(r, "Dosis per bungkus", it.man, (v) => { it.man = v; sv(); upd(); }, { unit: "mg", w: "150px", ph: d ? "otomatis" : "isi mg", hint: d ? "Kosongkan = otomatis" : "" });
-		num(r, "Berat 1 tablet", it.wt > 0 ? it.wt : NaN, (v) => { it.wt = v; sv(); upd(); }, { unit: "mg", w: "130px", ph: "perkiraan", hint: "Isi bila ditimbang" });
-		if (rg) box.createDiv({ cls: "mp-small mp-muted", text: `Regimen: ${regText(rg)}` });
-		cards.push({ it, out: box.createDiv("mp-dz2-item-out") });
+	if (!s.items.length) {
+		const pk = c2.createDiv("mp-pu-packs");
+		for (const p of PACKS) {
+			const ds2 = p.ids.map((id) => list.find((x) => x.id === id)).filter((x): x is Drug => !!x);
+			if (!ds2.length) continue;
+			const b = pk.createEl("button", { cls: "mp-pu-pack" });
+			b.createSpan({ cls: "mp-pu-pack-e", text: p.emoji });
+			const t = b.createSpan("mp-pu-pack-t"); t.createSpan({ cls: "mp-pu-pack-n", text: p.name }); t.createSpan({ cls: "mp-pu-pack-d", text: p.note });
+			b.onclick = () => { for (const d of ds2) add(d, true); sv(); hub.renderPage(); };
+		}
 	}
+	const q = c2.createDiv("mp-pu-quick");
+	for (const id of QUICK) {
+		const d = list.find((x) => x.id === id); if (!d || s.items.some((x) => x.drug === id)) continue;
+		const b = q.createEl("button", { cls: "mp-pu-qchip", text: "+ " + d.name.replace(/\s*\(.*\)$/, "") });
+		b.onclick = () => { add(d); sv(); hub.renderPage(); };
+	}
+	drugPicker(c2, hub.plugin, (d) => { add(d); sv(); hub.renderPage(); }, "Cari obat lain untuk ditambahkan ke puyer…");
 
-	// ---- hasil
-	const res = el.createDiv();
+	const itemsBox = c2.createDiv("mp-pu-items");
+	const n0 = () => s.freq * s.days;
+	const cards: { it: PItem; out: HTMLElement; pill: HTMLElement; big: HTMLElement; sub: HTMLElement; lvlL?: HTMLElement }[] = [];
+	s.items.forEach((it, idx) => {
+		const box = itemsBox.createDiv("mp-pu-item");
+		box.style.setProperty("--ic", SHADE[idx % SHADE.length]);
+		const d = it.drug ? list.find((x) => x.id === it.drug) : null;
+		const head = box.createDiv("mp-pu-item-h");
+		head.createSpan({ cls: "mp-pu-idx", text: String(idx + 1) });
+		if (d) head.createDiv({ cls: "mp-pu-item-n", text: d.name });
+		else text(head, "", it.name, (v) => { it.name = v; sv(); upd(); }, { w: "200px", ph: "Nama bahan, mis. Racikan X" });
+		const x = head.createEl("button", { cls: "mp-pu-x", text: "✕", attr: { "aria-label": "Hapus bahan" } });
+		x.onclick = () => { s.items = s.items.filter((y) => y.id !== it.id); sv(); hub.renderPage(); };
+		// hasil besar di kartu
+		const hero = box.createDiv("mp-pu-ihero");
+		const big = hero.createDiv("mp-pu-ibig");
+		const pill = hero.createDiv("mp-pu-pills");
+		const sub = box.createDiv("mp-pu-isub");
+		// kontrol
+		const regs = d ? oralRegs(d, pt.type) : [];
+		const ctl = box.createDiv("mp-pu-ctl");
+		if (regs.length > 1) {
+			const f = ctl.createDiv("mp-pu-f mp-pu-wide"); f.createDiv({ cls: "mp-pu-lab", text: "Indikasi / regimen" });
+			const w = f.createDiv("mp-pu-seg is-wrap");
+			regs.forEach((g, i) => { const b = w.createEl("button", { cls: "mp-pu-segb" + (i === Math.min(it.reg, regs.length - 1) ? " is-on" : ""), text: g.label }); b.onclick = () => { it.reg = i; it.man = NaN; sv(); hub.renderPage(); }; });
+		}
+		const rg = regs[Math.min(it.reg, regs.length - 1)];
+		let lvlL: HTMLElement | undefined;
+		if (rg && rg.dose && rg.dose[1] > rg.dose[0] && (rg.kind === "kg" || rg.kind === "kgday" || rg.kind === "fixed")) {
+			const f = ctl.createDiv("mp-pu-f mp-pu-wide"); const lb = f.createDiv({ cls: "mp-pu-lab" }); lb.createSpan({ text: "Tingkat dosis " }); lvlL = lb.createSpan({ cls: "mp-pu-lvl" });
+			const u = rg.kind === "fixed" ? "mg" : rg.kind === "kgday" ? "mg/kg/hari" : "mg/kg";
+			const lv = f.createDiv("mp-pu-lvls");
+			const lvB: [number, HTMLButtonElement][] = [];
+			const sl = f.createEl("input", { cls: "mp-pu-range", attr: { type: "range", min: "0", max: "1", step: "0.05", "aria-label": "Atur halus tingkat dosis" } });
+			const mark = () => { for (const [v, b] of lvB) b.toggleClass("is-on", Math.abs(it.lvl - v) < 0.17); sl.style.setProperty("--p", `${it.lvl * 100}%`); };
+			for (const [v, l] of [[0, "Rendah"], [0.5, "Tengah"], [1, "Tinggi"]] as const) {
+				const b = lv.createEl("button", { cls: "mp-pu-lvb" });
+				b.createSpan({ cls: "mp-pu-lvb-l", text: l });
+				b.createSpan({ cls: "mp-pu-lvb-v", text: `${fmtN(rg.dose[0] + (rg.dose[1] - rg.dose[0]) * v, 2)} ${u}` });
+				b.onclick = (e) => { e.preventDefault(); it.lvl = v; it.man = NaN; sl.value = String(v); mark(); sv(); upd(); };
+				lvB.push([v, b]);
+			}
+			sl.value = String(it.lvl);
+			sl.oninput = () => { it.lvl = parseFloat(sl.value); it.man = NaN; mark(); upd(); };
+			sl.onchange = () => sv();
+			mark();
+		}
+		const tp = d ? tabPreps(d) : [];
+		if (tp.length) {
+			const f = ctl.createDiv("mp-pu-f"); f.createDiv({ cls: "mp-pu-lab", text: "Tablet tersedia" });
+			const w = f.createDiv("mp-pu-seg is-wrap");
+			const opts: [number, string][] = [...tp.map((p, i) => [i, p.label.replace(/^Tablet\s*/, "").replace(/^Kapsul\s*/, "kap ")] as [number, string]), [-1, "lain…"]];
+			for (const [v, l] of opts) { const b = w.createEl("button", { cls: "mp-pu-segb" + (v === (it.prep < 0 ? -1 : Math.min(it.prep, tp.length - 1)) ? " is-on" : ""), text: l }); b.onclick = () => { it.prep = v; it.wt = 0; sv(); hub.renderPage(); }; }
+		}
+		const more = ctl.createEl("details", { cls: "mp-pu-more" });
+		more.createEl("summary", { text: "Ubah manual (dosis, kekuatan, berat tablet)" });
+		if (!d) more.open = true;
+		const mr = more.createDiv("mp-pu-mrow");
+		if (!tp.length || it.prep < 0) num(mr, "Kekuatan tablet", it.str, (v) => { it.str = v; sv(); upd(); }, { unit: "mg", w: "130px" });
+		num(mr, "Dosis per bungkus", it.man, (v) => { it.man = v; sv(); upd(); }, { unit: "mg", w: "150px", ph: d ? "otomatis" : "isi mg", hint: d ? "Kosongkan = otomatis" : "" });
+		num(mr, "Berat 1 tablet", it.wt > 0 ? it.wt : NaN, (v) => { it.wt = v; sv(); upd(); }, { unit: "mg", w: "130px", ph: "perkiraan", hint: "Isi bila ditimbang" });
+		if (rg) more.createDiv({ cls: "mp-pu-reg", text: `Regimen database: ${regText(rg)}` });
+		cards.push({ it, out: box.createDiv("mp-pu-iout"), pill, big, sub, lvlL });
+	});
+
+	// ---- 4. hasil + bilah ringkas menempel
+	const res = el.createDiv("mp-pu-res");
+	const dock = el.createDiv("mp-pu-dock");
 	const upd = () => {
 		const n = n0();
-		res.empty();
+		res.empty(); dock.empty();
 		const rs = s.items.map((it) => ({ it, r: itemRes(it, pt, s.freq, n, list, s.step) }));
+		let nWarn = 0;
 		for (const { it, r } of rs) {
-			const o = cards.find((x) => x.it.id === it.id)?.out; if (!o) continue;
-			o.empty();
-			if (!isFinite(r.per)) { o.createDiv({ cls: "mp-dz2-miss", text: "Isi dosis per bungkus (mg)." }); continue; }
-			const line = o.createDiv("mp-dz2-line");
-			const chip = (l: string, v: string, cl = "") => { const c = line.createDiv("mp-dz2-chip " + cl); c.createDiv({ cls: "mp-dz2-chip-v", text: v }); c.createDiv({ cls: "mp-dz2-chip-l", text: l }); };
-			chip(r.auto ? "dosis/bungkus (otomatis)" : "dosis/bungkus (manual)", `${fmtN(r.per, 2)} mg`, "is-main");
-			if (pt.w > 0) chip("per kg", `${fmtN(r.per / pt.w, 2)} mg/kg/kali`);
-			chip("per hari", `${fmtN(r.per * s.freq, 1)} mg`);
-			if (isFinite(r.take)) { chip(`total tablet ${fmtN(r.str, 2)} mg untuk ${n} bungkus`, `${frac2(r.take)} tab`, "is-ok"); chip("dosis nyata/bungkus", `${fmtN(r.real, 2)} mg`, Math.abs(r.dev) > 0.1 ? "is-warn" : ""); }
-			for (const x of r.info) o.createDiv({ cls: "mp-small mp-muted", text: "• " + x });
-			for (const x of r.warn) o.createDiv({ cls: "mp-dz2-warn", text: "⚠ " + x });
-			if (isFinite(r.dev) && Math.abs(r.dev) > 0.1) o.createDiv({ cls: "mp-dz2-warn", text: `⚠ Pembulatan ke ${frac2(r.take)} tablet menggeser dosis ${fmtN(r.dev * 100, 0)}% — lihat saran jumlah bungkus di bawah atau pilih kekuatan lain.` });
+			const cd = cards.find((x) => x.it.id === it.id); if (!cd) continue;
+			const o = cd.out; o.empty(); cd.big.empty(); cd.sub.empty();
+			if (cd.lvlL) { const rg2 = r.reg; cd.lvlL.setText(rg2?.dose ? `· ${fmtN(rg2.dose[0] + (rg2.dose[1] - rg2.dose[0]) * it.lvl, 2)} ${rg2.kind === "fixed" ? "mg" : rg2.kind === "kgday" ? "mg/kg/hari" : "mg/kg"}` : ""); }
+			if (!isFinite(r.per)) { cd.big.createDiv({ cls: "mp-pu-miss", text: "Isi dosis per bungkus (mg) di “Ubah manual”." }); pills(cd.pill, NaN); continue; }
+			const b1 = cd.big.createDiv("mp-pu-kpi is-main"); b1.createDiv({ cls: "mp-pu-kv", text: `${fmtN(r.per, r.per >= 10 ? 1 : 2)} mg` }); b1.createDiv({ cls: "mp-pu-kl", text: r.auto ? "per bungkus · otomatis" : "per bungkus · manual" });
+			if (isFinite(r.take)) { const b2 = cd.big.createDiv("mp-pu-kpi"); b2.createDiv({ cls: "mp-pu-kv", text: `${frac2(r.take)} tab` }); b2.createDiv({ cls: "mp-pu-kl", text: `${fmtN(r.str, 2)} mg untuk ${n} bks` }); }
+			pills(cd.pill, r.take);
+			const bits = [pt.w > 0 ? `${fmtN(r.per / pt.w, 2)} mg/kg/kali` : "", `${fmtN(r.per * s.freq, 1)} mg/hari`, isFinite(r.real) ? `nyata ${fmtN(r.real, 2)} mg/bks` : ""].filter(Boolean);
+			cd.sub.setText(bits.join(" · "));
+			cd.sub.toggleClass("is-dev", isFinite(r.dev) && Math.abs(r.dev) > 0.1);
+			for (const x of r.info) o.createDiv({ cls: "mp-pu-info", text: "• " + x });
+			for (const x of r.warn) { o.createDiv({ cls: "mp-pu-warn", text: "⚠ " + x }); nWarn++; }
+			if (isFinite(r.dev) && Math.abs(r.dev) > 0.1) { o.createDiv({ cls: "mp-pu-warn", text: `⚠ Pembulatan ke ${frac2(r.take)} tablet menggeser dosis ${fmtN(r.dev * 100, 0)}% — pakai saran jumlah bungkus atau kekuatan lain.` }); nWarn++; }
 		}
 		const ok = rs.filter(({ r }) => isFinite(r.take));
-		if (!s.items.length) { res.createDiv({ cls: "mp-dz2-empty", text: "Belum ada obat. Klik tombol “Tambah cepat” atau cari obat di atas." }); return; }
+		if (!s.items.length) { res.createDiv({ cls: "mp-pu-empty", text: "Belum ada obat. Pilih paket cepat, tombol “+ obat”, atau cari obat di atas." }); return; }
 		if (!ok.length) return;
 		const powder = ok.reduce((a, { r }) => a + r.take * r.wt, 0);
 		const sl = Math.max(0, n * s.target - powder);
 		const per = (powder + sl) / n;
-		const out = card(res, { title: "Hasil racikan", icon: "check-circle-2", tone: "green" });
-		const g = grid(out, 170);
-		result(g, { label: "Jumlah bungkus", value: String(n), unit: "bungkus", sub: `${s.freq}× sehari × ${s.days} hari`, tone: "blue", big: true });
-		result(g, { label: "Saccharum lactis (SL)", value: fmtN(sl, 0), unit: "mg total", sub: sl > 0 ? `± ${fmtN(sl / n, 0)} mg per bungkus` : "Serbuk obat sudah melebihi target — tanpa SL" });
-		result(g, { label: "Berat per bungkus", value: fmtN(per, 0), unit: "mg", sub: "perkiraan (berat tablet ditaksir bila tidak diisi)" });
+		const h4 = res.createDiv("mp-pu-step is-out"); h4.createSpan({ cls: "mp-pu-n", text: "4" }); h4.createSpan({ text: "Hasil racikan" });
+		const kp = res.createDiv("mp-pu-kpis");
+		const k = (v: string, l: string, sub: string, cls = "") => { const d = kp.createDiv("mp-pu-tile " + cls); d.createDiv({ cls: "mp-pu-tv", text: v }); d.createDiv({ cls: "mp-pu-tl", text: l }); d.createDiv({ cls: "mp-pu-ts", text: sub }); };
+		k(`${n}`, "bungkus", `${s.freq}× sehari × ${s.days} hari`, "is-main");
+		k(`${fmtN(sl, 0)} mg`, "Saccharum lactis", sl > 0 ? `± ${fmtN(sl / n, 0)} mg/bungkus` : "serbuk obat sudah cukup berat");
+		k(`${fmtN(per, 0)} mg`, "berat/bungkus", "perkiraan");
 		const worst = Math.max(0, ...ok.map(({ r }) => Math.abs(r.dev)));
 		if (worst > 0.05) {
 			const sg = suggestN(s.items, pt, s.freq, s.days, list, s.step);
-			if (sg && sg !== n) { const a = alertBox(out, "amber", "Saran supaya tablet terbagi pas", `Pakai ${sg} bungkus (${sg / s.freq} hari) — semua bahan bergeser ≤ 5%.`); btn(a, `Pakai ${sg} bungkus`, "wand-2", () => { s.days = sg / s.freq; sv(); hub.renderPage(); }, "soft"); }
+			if (sg && sg !== n) { const a = alertBox(res, "amber", "Saran supaya tablet terbagi pas", `Pakai ${sg} bungkus (${sg / s.freq} hari) — semua bahan bergeser ≤ 5%.`); btn(a, `Pakai ${sg} bungkus`, "wand-2", () => { s.days = sg / s.freq; sv(); hub.renderPage(); }, "soft"); }
 		}
-		table(out, ["Bahan", "Dosis/bungkus", "Tablet total (tepat)", "Ambil", "Dosis nyata"], ok.map(({ it, r }) => [r.d?.name ?? (it.name || "—"), `${fmtN(r.per, 2)} mg`, fmtN(r.exact, 2), `${frac2(r.take)} × ${fmtN(r.str, 2)} mg`, `${fmtN(r.real, 2)} mg`]));
-		// interaksi & duplikasi
-		const ds = ok.map(({ r }) => r.d).filter((x): x is Drug => !!x);
-		if (ds.length > 1) {
-			const ix = checkIx(ds);
+		// tabel bahan sebagai baris visual
+		const tb = res.createDiv("mp-pu-table");
+		for (const { it, r } of ok) {
+			const row = tb.createDiv("mp-pu-tr");
+			row.createDiv({ cls: "mp-pu-tn", text: r.d?.name ?? (it.name || "—") });
+			row.createDiv({ cls: "mp-pu-tg", text: `${frac2(r.take)} × ${fmtN(r.str, 2)} mg` });
+			row.createDiv({ cls: "mp-pu-tg is-mute", text: `${fmtN(r.real, 2)} mg/bks` });
+		}
+		const ds2 = ok.map(({ r }) => r.d).filter((x): x is Drug => !!x);
+		if (ds2.length > 1) {
+			const ix = checkIx(ds2);
 			const bad = ix.hits.filter((h) => h.rule.sev === "kontra" || h.rule.sev === "mayor");
 			const items = [...ix.dupes.map((x) => `Duplikasi ${x.label}: ${x.drugs.map((d) => d.name).join(" + ")}`), ...bad.map((h) => `${h.a.name} + ${h.b.name}: ${h.rule.eff}`)];
-			if (items.length) alertBox(out, "red", "Periksa kombinasi", items);
+			if (items.length) { alertBox(res, "red", "Periksa kombinasi", items); nWarn += items.length; }
 		}
-		// resep
+		// resep (tab dtd / total)
 		const w = WHEN.find((x) => x[0] === s.when)!;
 		const nm = (it: PItem, r: IRes) => r.d?.name.replace(/\s*\(.*\)$/, "") ?? (it.name || "Bahan");
 		const dtd = `R/ ${ok.map(({ it, r }) => `${nm(it, r)} ${fmtN(r.real, r.real >= 10 ? 0 : 2)} mg`).join("\n    ")}\n    SL q.s.\n    m.f. pulv. dtd No. ${roman(n)}\n    S ${s.freq} dd pulv I ${w[2]}`;
 		const tot = `R/ ${ok.map(({ it, r }) => `${nm(it, r)} tab ${fmtN(r.str, 2)} mg   ${frac2(r.take)} tab`).join("\n    ")}\n    SL ${sl > 0 ? fmtN(sl, 0) + " mg" : "q.s."}\n    m.f. pulv. No. ${roman(n)}\n    S ${s.freq} dd pulv I ${w[2]}`;
-		const g2 = grid(out, 260);
-		const a = card(g2, { title: "Resep format dtd", icon: "file-text", sub: "dosis per bungkus" }); a.createEl("pre", { cls: "mp-rx-pre", text: dtd }); btn(a, "Salin", "copy", () => copyText(dtd), "soft");
-		const b = card(g2, { title: "Resep jumlah total", icon: "file-text", sub: "jumlah tablet yang diambil" }); b.createEl("pre", { cls: "mp-rx-pre", text: tot }); btn(b, "Salin", "copy", () => copyText(tot), "soft");
+		const rx = res.createDiv("mp-pu-rx");
+		const rt = rx.createDiv("mp-pu-seg");
+		const pre = rx.createEl("pre", { cls: "mp-pu-pre" });
+		let mode: "dtd" | "tot" = "dtd";
+		const showRx = () => pre.setText(mode === "dtd" ? dtd : tot);
+		for (const [v, l] of [["dtd", "Format dtd (dosis/bungkus)"], ["tot", "Jumlah tablet total"]] as const) { const b = rt.createEl("button", { cls: "mp-pu-segb" + (v === mode ? " is-on" : ""), text: l }); b.onclick = () => { mode = v; rt.querySelectorAll(".is-on").forEach((x) => x.removeClass("is-on")); b.addClass("is-on"); showRx(); }; }
+		showRx();
 		const et = `Puyer — ${s.freq}× sehari 1 bungkus ${w[1]}, selama ${s.days} hari (${n} bungkus). Isi: ${ok.map(({ it, r }) => nm(it, r)).join(", ")}.`;
-		const rr = out.createDiv("mp-k-row");
-		btn(rr, "Salin etiket", "tag", () => copyText(et), "soft");
-		btn(rr, s.big ? "Tutup tampilan pasien" : "Tampilkan ke pasien", "maximize", () => { s.big = !s.big; sv(); upd(); }, "primary");
-		if (s.big) patientCard(out, "Puyer", "1 bungkus (larutkan dengan sedikit air/ASI)", s.freq, w[1], s.days);
+		const lab = rx.createDiv("mp-pu-lab2");
+		lab.createDiv({ cls: "mp-pu-lab2-h", text: "OBAT DALAM" });
+		lab.createDiv({ cls: "mp-pu-lab2-b", text: `${s.freq} × sehari 1 bungkus` });
+		lab.createDiv({ cls: "mp-pu-lab2-s", text: `${w[1]} · ${s.days} hari · ${n} bungkus` });
+		lab.createDiv({ cls: "mp-pu-lab2-s", text: "Larutkan dengan sedikit air/ASI" });
+		const ra = rx.createDiv("mp-pu-acts");
+		btn(ra, "Salin resep", "copy", () => copyText(mode === "dtd" ? dtd : tot, "Resep puyer disalin"), "primary");
+		btn(ra, "Salin etiket", "tag", () => copyText(et), "soft");
+		btn(ra, "Kirim ke CPPT", "clipboard-plus", () => cpptPrefill(hub, { p: `${mode === "dtd" ? dtd : tot}\n\n${et}` }), "soft");
+		btn(ra, s.big ? "Tutup tampilan pasien" : "Tampilkan ke pasien", "maximize", () => { s.big = !s.big; sv(); upd(); }, "soft");
+		if (s.big) patientCard(rx, "Puyer", "1 bungkus (larutkan dengan sedikit air/ASI)", s.freq, w[1], s.days);
+		// dock
+		const dk = (v: string, l: string) => { const d = dock.createDiv("mp-pu-dk"); d.createSpan({ cls: "mp-pu-dkv", text: v }); d.createSpan({ cls: "mp-pu-dkl", text: l }); };
+		dk(String(n), "bungkus"); dk(`${fmtN(sl / n, 0)}`, "mg SL/bks"); dk(`${ok.length}`, "obat");
+		const wv = dock.createDiv("mp-pu-dk" + (nWarn ? " is-warn" : " is-ok")); wv.createSpan({ cls: "mp-pu-dkv", text: nWarn ? `⚠ ${nWarn}` : "✓" }); wv.createSpan({ cls: "mp-pu-dkl", text: nWarn ? "periksa" : "aman" });
+		const go = dock.createEl("button", { cls: "mp-pu-dkgo", text: "Resep ↓" });
+		go.onclick = () => rx.scrollIntoView({ behavior: "smooth", block: "start" });
 	};
 	upd();
-	alertBox(el, "amber", "Prinsip puyer yang aman", ["Satu puyer sebaiknya berisi sesedikit mungkin obat; antibiotik lebih tepat sebagai sirup kering terpisah", "Jangan menggerus tablet salut enterik, lepas lambat, atau sublingual (ditandai ⚠ otomatis)", "Dosis anak dihitung dari BB — timbang anak, jangan hanya memakai perkiraan usia bila memungkinkan", "Periksa ulang dosis maksimal, alergi, fungsi ginjal/hati sebelum menyerahkan resep"]);
-	note(el, "Berat tablet hanya ditaksir untuk menghitung SL (tidak memengaruhi dosis obat). Isi berat hasil timbang untuk SL yang tepat.", "", "info");
+	const tips = el.createEl("details", { cls: "mp-pu-tips" });
+	tips.createEl("summary", { text: "🛡️ Prinsip puyer yang aman" });
+	const ul = tips.createEl("ul");
+	for (const t of ["Satu puyer sebaiknya berisi sesedikit mungkin obat; antibiotik lebih tepat sebagai sirup kering terpisah.", "Jangan menggerus tablet salut enterik, lepas lambat, atau sublingual (ditandai ⚠ otomatis) — cek daftar lengkap di tab “Jangan digerus”.", "Dosis anak dihitung dari BB — timbang anak, jangan hanya memakai perkiraan usia bila memungkinkan.", "Periksa ulang dosis maksimal, alergi, fungsi ginjal/hati sebelum menyerahkan resep.", "Berat tablet hanya ditaksir untuk menghitung SL (tidak memengaruhi dosis obat). Isi berat hasil timbang untuk SL yang tepat."]) ul.createEl("li", { text: t });
 }
-

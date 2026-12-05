@@ -17,6 +17,7 @@ import { acc, chipRow, dayIndex, glance, heroCard, ibtn, mlist, nrm, sysColor } 
 import { play } from "./sound";
 import { pfFlowTab } from "./pf-flow";
 import { btn } from "./util";
+import { moreMenu, readBar, studyTabs } from "./mx-kit";
 import { moduleHero, quickRow, stepPlayer, tileRow } from "./learn-kit";
 import { PF_X } from "./pf-extra";
 
@@ -187,7 +188,9 @@ export function renderMedPf(hub: HubView, el: HTMLElement) {
 // ================================================================ detail materi
 const TABS: [string, string, string][] = [["alur", "Alur pemeriksaan", "🧭"], ["latih", "Latihan", "🧠"], ["langkah", "Daftar langkah", "✅"], ["temuan", "Temuan", "🔍"], ["doc", "Dokumentasi", "📝"], ["skdi", "SKDI & terkait", "🎯"]];
 
+let LAST_PF = "";
 function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
+	if (LAST_PF !== x.id) { LAST_PF = x.id; hub.scrollTopNext = true; }
 	const p = hub.plugin;
 	const m = med(p);
 	m.pfDone ??= {}; m.pfBest ??= {};
@@ -196,6 +199,7 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	const seq = PFM.filter((y) => y.g === x.g);
 	const at = seq.indexOf(x);
 	const prev = seq[at - 1], next = seq[at + 1];
+	const done0 = !!m.pfDone[x.id];
 	el.addClass("mp-mx-page");
 	const top = el.createDiv("mp-dz-dtop mp-mx-top");
 	btn(top, { icon: "arrow-left", text: "Semua materi", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { S.open = ""; hub.renderPage(); } });
@@ -205,11 +209,16 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	const nb = ibtn(nav, "chevron-right", next ? `Berikutnya: ${next.name}` : "Berikutnya", () => next && openPfMat(hub, next.id, S.tab), "mp-mx-only-ic"); nb.disabled = !next;
 	top.createDiv("mp-grow");
 	ibtn(top, "timer", S.osce ? "Tutup OSCE" : "Mode OSCE", () => { S.osce = !S.osce; hub.renderPage(); }, "mp-pf-osce-btn" + (S.osce ? " is-on" : ""));
-	ibtn(top, "copy", "Salin dokumentasi", () => copyText(docText(hub, x), "Dokumentasi pemeriksaan disalin"));
-	ibtn(top, "clipboard-plus", "Kirim ke CPPT", () => cpptPrefill(hub, { o: docText(hub, x) }), "mp-pf-tocppt");
 	ttsButton(hub, top, x.name, () => (el.querySelector(".mp-dz-body, .mp-pf-body") as HTMLElement | null ?? el).innerText);
+	moreMenu(top, [
+		{ icon: "copy", label: "Salin dokumentasi", on: () => copyText(docText(hub, x), "Dokumentasi pemeriksaan disalin") },
+		{ icon: "clipboard-plus", label: "Kirim ke CPPT", on: () => cpptPrefill(hub, { o: docText(hub, x) }), cls: "mp-pf-tocppt" },
+		{ icon: done0 ? "rotate-ccw" : "check-circle-2", label: done0 ? "Batalkan tanda dikuasai" : "Tandai dikuasai", on: () => { if (done0) delete m.pfDone![x.id]; else m.pfDone![x.id] = Date.now(); p.requestSave(); hub.renderPage(); } },
+	]);
+	readBar(top);
 
-	const { chips } = heroCard(el, { color, emoji: g.icon, kicker: `Pemeriksaan fisik · ${g.name}`, title: x.name, titleCls: "mp-pf-title", sub: x.goal });
+	const { chips, ring } = heroCard(el, { color, emoji: g.icon, kicker: `Pemeriksaan fisik · ${g.name}`, title: x.name, titleCls: "mp-pf-title", sub: x.goal });
+	if (done0) chips.createSpan({ cls: "mp-mx-pill is-ok", text: "✅ Dikuasai" });
 	skillBadge(chips, matLevel(x), true);
 	chips.createSpan({ cls: "mp-mx-pill", text: `🧭 ${x.steps.length} langkah` });
 	chips.createSpan({ cls: "mp-mx-pill", text: `🔍 ${x.abn.length} temuan` });
@@ -217,30 +226,21 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 
 	if (S.osce) return osce(hub, el, x);
 
+	let st: ReturnType<typeof studyTabs> | undefined;
 	glance(el, [
 		{ icon: "🧰", label: "Alat", text: x.tools.join(" • ") || "Tangan pemeriksa" },
-		{ icon: "✅", label: "Normal", text: x.normal.join(" ") },
-		{ icon: "⭐", label: "Poin kunci OSCE", text: x.key.join(" • "), tone: "is-amber" },
+		{ icon: "✅", label: "Normal", text: x.normal.join(" "), go: () => st?.go("temuan", true) },
+		{ icon: "⭐", label: "Poin kunci OSCE", text: x.key.join(" • "), full: x.key.map((k) => `• ${k}`).join("\n"), tone: "is-amber", go: () => st?.go("latih", true) },
 	]);
-
-	const tabs = el.createDiv("mp-dz-tabs mp-mx-tabs");
-	const body = el.createDiv("mp-dz-body mp-pf-body");
-	for (const [id, label, ic] of TABS) {
-		const b = tabs.createEl("button", { cls: "mp-dz-tab" + (S.tab === id ? " is-on" : "") });
-		b.createSpan({ cls: "mp-mx-tab-ic", text: ic });
-		b.createSpan({ text: label });
-		b.onclick = () => { S.tab = id; tabs.querySelectorAll(".mp-dz-tab").forEach((t) => t.removeClass("is-on")); b.addClass("is-on"); draw(); };
-	}
-	const draw = () => {
-		body.empty();
-		if (S.tab === "alur") pfFlowTab(hub, body, x);
-		else if (S.tab === "latih") latihTab(hub, body, x);
-		else if (S.tab === "langkah") stepsTab(hub, body, x);
-		else if (S.tab === "temuan") findingsTab(body, x);
-		else if (S.tab === "doc") docTab(hub, body, x);
+	const best = m.pfBest[x.id];
+	st = studyTabs(hub, el, { key: `pf:${x.id}`, color, tabs: TABS, cur: S.tab, set: (id) => { S.tab = id; }, bodyCls: "mp-pf-body", render: (body, id) => {
+		if (id === "alur") pfFlowTab(hub, body, x);
+		else if (id === "latih") latihTab(hub, body, x);
+		else if (id === "langkah") stepsTab(hub, body, x);
+		else if (id === "temuan") findingsTab(body, x);
+		else if (id === "doc") docTab(hub, body, x);
 		else skdiTab(hub, body, x);
-	};
-	draw();
+	}, onProgress: (n, t) => ring(done0 ? 100 : best !== undefined ? Math.max(best, (n / t) * 100) : (n / t) * 100, done0 ? "dikuasai ✓" : best !== undefined ? `OSCE ${best}%` : `${n}/${t} bagian`) });
 	if (prev || next) {
 		const pn = el.createDiv("mp-mx-prevnext");
 		for (const [y, lbl, cls] of [[prev, "← Sebelumnya", "is-prev"], [next, "Berikutnya →", "is-next"]] as const) {

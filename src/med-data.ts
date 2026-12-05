@@ -93,6 +93,7 @@ export const CATS: { id: string; name: string; icon: string; color: string }[] =
 import { A, C, LACT_OK, PREG_SAFE, drop, fx, inj, kap, kg, kgd, syr, tab, tx } from "./med-helpers";
 import { DRUGS2 } from "./med-data2";
 import { DRUGS3 } from "./med-data3";
+import { DRUGS5 } from "./med-data5";
 import { DRUGS4 } from "./med-data4";
 import { BNF_TAGS } from "./med-bnf";
 
@@ -1729,7 +1730,7 @@ const EDU: Record<string, string[]> = {
 	sertralin: ["Efek penuh muncul 4–6 minggu; jangan berhenti mendadak.", "Laporkan bila muncul pikiran menyakiti diri."],
 };
 
-export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4].map((d) => ({ ...d, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
+export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5].map((d) => ({ ...d, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
 
 // ================================================================ INTERAKSI
 export type Sev = "kontra" | "mayor" | "moderat" | "minor";

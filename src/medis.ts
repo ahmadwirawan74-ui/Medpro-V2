@@ -1,5 +1,6 @@
 import { drugEduTab, renderUseGuides } from "./drug-edu";
 import { addToPuyer, setDosisTab } from "./f-dosis2";
+import { RACIK_DRUGS, racikWith } from "./racik";
 import { App, Modal, Notice, TFile, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { pregCat } from "./f-preg";
@@ -13,12 +14,16 @@ import {
 import { BNF_EN } from "./med-bnf";
 import { DEFAULT_DOC, DocInfo, RxPatient } from "./med-rx";
 import { DRUGS2 } from "./med-data2";
+import { DRUGS5 } from "./med-data5";
 import { CLASSES } from "./med-ref";
 import { DISEASES } from "./med-dis";
 import { openDisease } from "./medis3";
 import { classOfDrug, moreTools, openClass } from "./medis2";
 import { btn } from "./util";
-import { firstSentence, glance, ibtn } from "./med-ui";
+import { firstSentence, glance, heroCard, ibtn } from "./med-ui";
+import { moreMenu, readBar, studyTabs } from "./mx-kit";
+import { moduleHero, quickRow, tileRow } from "./learn-kit";
+import { store, save as kitSave } from "./kit";
 import { rxPdfDoc, savePdf } from "./med-pdf";
 import { play } from "./sound";
 
@@ -61,7 +66,8 @@ let q = "";
 let cat = "all";
 let favOnly = false;
 let flt = "";
-const NEW_IDS = new Set(DRUGS2.map((d) => d.id));
+let fOpen = false;
+const NEW_IDS = new Set([...DRUGS2, ...DRUGS5].map((d) => d.id));
 const FILTERS: [string, string, (d: Drug) => boolean][] = [
 	["anak", "🧒 Ada dosis anak", (d) => d.regs.some((r) => r.who === "anak" && r.kind !== "text")],
 	["inj", "💉 Injeksi/infus", (d) => d.regs.some((r) => /IV|IM|IO|SC/.test(r.route))],
@@ -191,48 +197,67 @@ export function renderMedDrugs(hub: HubView, el: HTMLElement) {
 	const m = med(p);
 	if (openId) { const d = drugById(p, openId); if (d) return renderDetail(hub, el, d); openId = null; }
 	const all = allDrugs(p);
-	const head = el.createDiv("mp-mx-pagehead");
-	const ht = head.createDiv("mp-grow");
-	ht.createEl("h2", { text: "💊 Obat" });
-	ht.createDiv({ cls: "mp-small mp-muted", text: `${all.length} obat · ${all.reduce((a, d) => a + d.regs.length, 0)} regimen dosis · ${CLASSES.length} golongan` });
-	ibtn(head, "shuffle", "Acak", () => openDrug(hub, all[Math.floor(Math.random() * all.length)].id));
-	ibtn(head, "book-open", guides ? "Daftar obat" : "Panduan cara pakai", () => { guides = !guides; hub.renderPage(); });
-	ibtn(head, "calculator", "Kalkulator", () => { setDosisTab(hub, "satu"); hub.navigate("mdosis"); });
-	if (guides) { el.createDiv({ cls: "mp-small mp-muted", text: "Panduan cara memakai sediaan obat untuk pasien: waktu minum, inhaler, tetes mata/telinga, supositoria, insulin pen, sirup & puyer. Edukasi per obat ada di tab “Edukasi & waktu minum” pada tiap obat." }); renderUseGuides(hub, el); return; }
-	ibtn(head, "zap", m.inter.length ? `Interaksi (${m.inter.length})` : "Interaksi", () => hub.navigate("medinter"));
-	// pencarian
-	const bar = el.createDiv("mp-md-bar");
-	const box = bar.createDiv("mp-md-search mp-grow");
+	if (guides) {
+		const gh = el.createDiv("mp-mx-pagehead");
+		btn(gh, { icon: "arrow-left", text: "Daftar obat", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { guides = false; hub.renderPage(); } });
+		gh.createEl("h2", { cls: "mp-grow", text: "📖 Panduan cara pakai obat" });
+		el.createDiv({ cls: "mp-small mp-muted", text: "Panduan cara memakai sediaan obat untuk pasien: waktu minum, inhaler, tetes mata/telinga, supositoria, insulin pen, sirup & puyer. Edukasi per obat ada di tab “Edukasi & waktu minum” pada tiap obat." });
+		renderUseGuides(hub, el);
+		return;
+	}
+	const seen = drugSeen(hub);
+	const nSeen = all.filter((d) => seen.has(d.id)).length;
+	const root = el.createDiv("mp-dzh mp-dg");
+	const last = m.recent.length ? drugById(p, m.recent[0]) : undefined;
+	const hero = moduleHero(root, {
+		eye: "Database obat · Fornas & pedoman nasional", title: "Obat", color: "#7c3aed",
+		sub: `${all.length} obat · ${all.reduce((a, d) => a + d.regs.length, 0)} regimen dosis · ${CATS.length} kelompok · ${CLASSES.length} golongan · dosis anak & dewasa, kehamilan, interaksi`,
+		pct: (nSeen / all.length) * 100, ring: `${nSeen}/${all.length} dibuka`,
+		stats: [
+			{ ic: "⭐", v: String(m.fav.length), l: favOnly ? "favorit — tampil" : "favorit", on: () => { favOnly = !favOnly; hub.renderPage(); } },
+			{ ic: "⚡", v: String(m.inter.length), l: "di cek interaksi", on: () => hub.navigate("medinter") },
+			last ? { ic: catOf(last.cat).icon, v: "Lanjut", l: last.name, on: () => openDrug(hub, last.id) } : { ic: "🎲", v: "Acak", l: "buka 1 obat", on: () => openDrug(hub, all[Math.floor(Math.random() * all.length)].id) },
+		],
+	});
+	const box = hero.slot.createDiv("mp-md-search mp-mx-search mp-dzh-search");
 	setIcon(box.createSpan("mp-md-search-ic"), "search");
-	const inp = box.createEl("input", { type: "text", cls: "mp-md-search-in", attr: { placeholder: "Cari nama obat, merek generik, golongan, atau indikasi… (mis. “demam”, “OAINS”, “tifoid”)" } });
+	const inp = box.createEl("input", { type: "text", cls: "mp-md-search-in", attr: { placeholder: "Cari obat, merek, golongan, atau indikasi… (demam, OAINS, tifoid)", enterkeyhint: "search" } });
 	inp.value = q;
-	const fav = bar.createEl("button", { cls: "mp-md-favtog" + (favOnly ? " is-on" : ""), text: `⭐ Favorit (${m.fav.length})` });
-	fav.onclick = () => { favOnly = !favOnly; fav.toggleClass("is-on", favOnly); draw(); };
-	btn(bar, { text: "Obat sendiri", icon: "plus", cls: "mp-btn-sm", onClick: () => new CustomDrugModal(hub.app, p, null, () => hub.renderPage()).open() });
-
-	const chips = el.createDiv("mp-md-chips");
-	const chip = (id: string, label: string, icon: string, color: string) => {
-		const n = id === "all" ? all.length : all.filter((d) => d.cat === id).length;
-		const c = chips.createEl("button", { cls: "mp-md-chip" + (cat === id ? " is-on" : "") });
-		c.style.setProperty("--c", color);
-		c.createSpan({ text: `${icon} ${label}` });
-		c.createSpan({ cls: "mp-md-chip-n", text: String(n) });
-		c.onclick = () => { cat = id; chips.querySelectorAll(".mp-md-chip").forEach((x) => x.removeClass("is-on")); c.addClass("is-on"); draw(); };
-	};
-	chip("all", "Semua", "✨", "#0d9488");
-	for (const c of CATS) chip(c.id, c.name, c.icon, c.color);
-	const fl = el.createDiv("mp-md-filters");
-	fl.createSpan({ cls: "mp-small mp-muted", text: "Saring:" });
+	const qa = quickRow(root);
+	qa("🧮", "Kalkulator dosis", () => { setDosisTab(hub, "satu"); hub.navigate("mdosis"); }, "is-primary");
+	qa("⚡", m.inter.length ? `Cek interaksi · ${m.inter.length}` : "Cek interaksi", () => hub.navigate("medinter"));
+	qa("🧴", "Racik salep", () => hub.navigate("mracik"), "mp-dg-racik");
+	qa("📖", "Panduan cara pakai", () => { guides = true; hub.renderPage(); });
+	qa("🎲", "Acak", () => openDrug(hub, all[Math.floor(Math.random() * all.length)].id));
+	qa("➕", "Obat sendiri", () => new CustomDrugModal(hub.app, p, null, () => hub.renderPage()).open());
+	if (m.recent.length > 1 && !q) {
+		const rs = root.createDiv("mp-dg-recent");
+		rs.createSpan({ cls: "mp-dg-recent-l", text: "🕘 Terakhir dibuka" });
+		const row = rs.createDiv("mp-dg-recent-row");
+		for (const id of m.recent.slice(0, 8)) { const d = drugById(p, id); if (!d) continue; const b = row.createEl("button", { cls: "mp-dg-rc" }); b.style.setProperty("--c", catOf(d.cat).color); b.createSpan({ text: catOf(d.cat).icon }); b.createSpan({ text: d.name }); b.onclick = () => openDrug(hub, id); }
+	}
+	tileRow(root, "Jelajahi per kelompok", CATS.map((c) => { const xs = all.filter((d) => d.cat === c.id); const n = xs.filter((d) => seen.has(d.id)).length; return { id: c.id, icon: c.icon, name: c.name, sub: `${xs.length} obat · ${n} dibuka`, pct: xs.length ? (n / xs.length) * 100 : 0, color: c.color, on: cat === c.id }; }), (id) => { cat = cat === id ? "all" : id; hub.renderPage(); }, cat !== "all" ? () => { cat = "all"; hub.renderPage(); } : undefined);
+	const lh = root.createDiv("mp-dzh-listhead");
+	const lt = lh.createDiv("mp-grow"); lt.createDiv({ cls: "mp-dzh-lt", text: cat === "all" ? (favOnly ? "⭐ Obat favorit" : "Semua obat") : `${catOf(cat).icon} ${catOf(cat).name}` });
+	const cnt = lt.createDiv({ cls: "mp-dzh-lc" });
+	const nAct = [!!flt, favOnly].filter(Boolean).length;
+	const fbt = lh.createEl("button", { cls: "mp-dzh-fbtn" + (nAct ? " is-on" : ""), text: nAct ? `Filter · ${nAct}` : "Filter" });
+	const fp = root.createDiv("mp-dzh-filter" + (fOpen ? " is-open" : ""));
+	fbt.onclick = () => { fOpen = !fOpen; fp.toggleClass("is-open", fOpen); };
+	fp.createDiv({ cls: "mp-dzh-fl", text: "Saring" });
+	const fl = fp.createDiv("mp-md-filters");
+	const favB = fl.createEl("button", { cls: "mp-md-fchip" + (favOnly ? " is-on" : ""), text: `⭐ Favorit (${m.fav.length})` });
+	favB.onclick = () => { favOnly = !favOnly; hub.renderPage(); };
 	for (const [id, label] of FILTERS) {
-		const b = fl.createEl("button", { cls: "mp-md-fchip" + (flt === id ? " is-on" : ""), text: label });
-		b.onclick = () => { flt = flt === id ? "" : id; fl.querySelectorAll(".mp-md-fchip").forEach((x) => x.removeClass("is-on")); if (flt) b.addClass("is-on"); draw(); };
+		const b2 = fl.createEl("button", { cls: "mp-md-fchip" + (flt === id ? " is-on" : ""), text: label });
+		b2.onclick = () => { flt = flt === id ? "" : id; hub.renderPage(); };
 	}
-
-	if (m.recent.length && !q) {
-		const rc = el.createDiv("mp-md-recent");
-		rc.createSpan({ cls: "mp-small mp-muted", text: "Terakhir dibuka:" });
-		for (const id of m.recent) { const d = drugById(p, id); if (!d) continue; const b = rc.createEl("button", { cls: "mp-md-rchip", text: `${catOf(d.cat).icon} ${d.name}` }); b.onclick = () => openDrug(hub, id); }
+	if (nAct) {
+		const pills = root.createDiv("mp-dzh-pills");
+		if (favOnly) { const x = pills.createEl("button", { cls: "mp-dzh-pill", text: "Favorit  ✕" }); x.onclick = () => { favOnly = false; hub.renderPage(); }; }
+		if (flt) { const x = pills.createEl("button", { cls: "mp-dzh-pill", text: `${FILTERS.find((f) => f[0] === flt)?.[1] ?? flt}  ✕` }); x.onclick = () => { flt = ""; hub.renderPage(); }; }
 	}
+	el = root;
 	const grid = el.createDiv("mp-md-grid");
 	const draw = () => {
 		grid.empty();
@@ -242,6 +267,7 @@ export function renderMedDrugs(hub: HubView, el: HTMLElement) {
 		const ff = FILTERS.find((f) => f[0] === flt);
 		if (ff) ds = ds.filter(ff[2]);
 		if (!q) ds = [...ds].sort((a, b) => CATS.findIndex((c) => c.id === a.cat) - CATS.findIndex((c) => c.id === b.cat) || a.name.localeCompare(b.name));
+		cnt.setText(`${ds.length} obat`);
 		if (!ds.length) { grid.createDiv({ cls: "mp-md-empty", text: "Tidak ada obat yang cocok. Coba kata lain, atau tambahkan sebagai obat sendiri." }); return; }
 		ds.forEach((d, i) => {
 			const c = catOf(d.cat);
@@ -253,9 +279,12 @@ export function renderMedDrugs(hub: HubView, el: HTMLElement) {
 			if (m.fav.includes(d.id)) top.createSpan({ cls: "mp-md-dcard-star", text: "⭐" });
 			if (d.custom) top.createSpan({ cls: "mp-md-badge", text: "Pribadi" });
 			else if (NEW_IDS.has(d.id)) top.createSpan({ cls: "mp-md-badge is-new", text: "Baru" });
+			if (seen.has(d.id)) top.createSpan({ cls: "mp-md-dcard-seen", text: "✓", attr: { title: "Pernah dibuka" } });
 			card.createDiv({ cls: "mp-md-dcard-name", text: d.name });
 			card.createDiv({ cls: "mp-md-dcard-cls", text: d.cls });
 			card.createDiv({ cls: "mp-md-dcard-ind", text: d.ind.slice(0, 2).join(" · ") });
+			const rA = d.regs.find((r) => r.who === "dewasa") ?? d.regs[0];
+			if (rA) card.createDiv({ cls: "mp-md-dcard-dose", text: `💊 ${regText(rA)}` });
 			const tags = card.createDiv("mp-md-dcard-tags");
 			if (d.regs.some((r) => r.who === "dewasa")) tags.createSpan({ cls: "mp-md-mini", text: "Dewasa" });
 			if (d.regs.some((r) => r.who === "anak")) tags.createSpan({ cls: "mp-md-mini is-kid", text: "Anak" });
@@ -270,71 +299,95 @@ export function renderMedDrugs(hub: HubView, el: HTMLElement) {
 	if (q) window.setTimeout(() => { inp.focus(); inp.setSelectionRange(q.length, q.length); }, 20);
 }
 
+let LAST_DRUG = "";
 function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 	const p = hub.plugin;
 	const m = med(p);
 	const c = catOf(d.cat);
-	const head = el.createDiv("mp-md-dhead");
-	head.style.setProperty("--c", c.color);
-	const top = head.createDiv("mp-md-dhead-top");
+	if (LAST_DRUG !== d.id) { LAST_DRUG = d.id; hub.scrollTopNext = true; }
+	const seenSet = drugSeen(hub);
+	if (!seenSet.has(d.id)) { seenSet.add(d.id); saveSeen(hub, seenSet); }
+	const seq = allDrugs(p).filter((x) => x.cat === d.cat).sort((a, b) => a.name.localeCompare(b.name));
+	const at = seq.findIndex((x) => x.id === d.id);
+	const prev = seq[at - 1], next = seq[at + 1];
+	el.addClass("mp-mx-page");
+	el.addClass("mp-dg-page");
+	const top = el.createDiv("mp-dz-dtop mp-mx-top");
 	btn(top, { icon: "arrow-left", text: "Database", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { openId = null; hub.renderPage(); } });
+	const nav = top.createDiv("mp-mx-nav");
+	const pb = ibtn(nav, "chevron-left", prev ? `Sebelumnya: ${prev.name}` : "Sebelumnya", () => prev && openDrug(hub, prev.id), "mp-mx-only-ic"); pb.disabled = !prev;
+	nav.createSpan({ cls: "mp-small mp-muted", text: at >= 0 ? `${at + 1}/${seq.length}` : "" });
+	const nb = ibtn(nav, "chevron-right", next ? `Berikutnya: ${next.name}` : "Berikutnya", () => next && openDrug(hub, next.id), "mp-mx-only-ic"); nb.disabled = !next;
 	top.createDiv("mp-grow");
-	ttsButton(hub, top, d.name, () => el.innerText.replace(/Database|Favoritkan|Favorit|Dengarkan/g, ""));
 	const isFav = m.fav.includes(d.id);
-	btn(top, { text: isFav ? "⭐ Favorit" : "☆ Favoritkan", cls: "mp-btn-sm" + (isFav ? " mp-md-isfav" : ""), onClick: () => { m.fav = isFav ? m.fav.filter((x) => x !== d.id) : [...m.fav, d.id]; p.requestSave(); play("click"); hub.renderPage(); } });
-	const main = head.createDiv("mp-md-dhead-main");
-	const pill = main.createDiv("mp-md-pill");
-	pill.createSpan({ text: c.icon });
-	const info = main.createDiv("mp-grow");
-	info.createDiv({ cls: "mp-md-dhead-cat", text: c.name });
-	info.createEl("h1", { text: d.name });
-	if (BNF_EN[d.id]) info.createDiv({ cls: "mp-md-dhead-en", text: `🌐 ${BNF_EN[d.id]}` });
-	if (d.alias?.length) info.createDiv({ cls: "mp-md-dhead-alias", text: `Nama lain: ${d.alias.join(", ")}` });
-	const clsRow = info.createDiv({ cls: "mp-md-dhead-cls", text: d.cls });
-	const gk = classOfDrug(d);
-	if (gk) { const lk = clsRow.createEl("button", { cls: "mp-md-clslink", text: `${gk.icon} Golongan ${gk.name}` }); lk.onclick = () => openClass(hub, gk.id); }
-	const acts = head.createDiv("mp-md-dhead-acts");
-	btn(acts, { text: "Hitung dosis", icon: "calculator", cls: "mp-btn-primary", onClick: () => calcDrug(hub, d.id) });
-	if (d.preps.some((x) => (x.form === "tab" || x.form === "kap") && x.mg)) btn(acts, { text: "Masukkan ke puyer", icon: "package", onClick: () => { addToPuyer(hub, d.id); hub.navigate("mdosis"); } });
+	ibtn(top, "star", isFav ? "Favorit" : "Favoritkan", () => { m.fav = isFav ? m.fav.filter((x) => x !== d.id) : [...m.fav, d.id]; p.requestSave(); play("click"); hub.renderPage(); }, "mp-dz-fav" + (isFav ? " is-on mp-md-isfav" : ""));
+	ttsButton(hub, top, d.name, () => (el.querySelector(".mp-dz-body") as HTMLElement | null ?? el).innerText);
 	const inList = m.inter.includes(d.id);
-	btn(acts, { text: inList ? "Ada di cek interaksi" : "Tambah ke cek interaksi", icon: "zap", onClick: () => { if (!inList) { m.inter.push(d.id); p.requestSave(); new Notice(`${d.name} ditambahkan ke daftar interaksi`); } hub.navigate("medinter"); } });
-	btn(acts, { text: "Buat flashcard", icon: "layers", onClick: () => void makeFlashcards(p, d) });
+	const more: { icon: string; label: string; on: () => void; cls?: string }[] = [];
+	if (d.preps.some((x) => (x.form === "tab" || x.form === "kap") && x.mg)) more.push({ icon: "package", label: "Masukkan ke puyer", on: () => { addToPuyer(hub, d.id); hub.navigate("mdosis"); } });
+	if (RACIK_DRUGS.has(d.id)) more.push({ icon: "flask-conical", label: "Racik salep dengan obat ini", on: () => racikWith(hub, d.id) });
+	more.push({ icon: "zap", label: inList ? "Buka cek interaksi" : "Tambah ke cek interaksi", on: () => { if (!inList) { m.inter.push(d.id); p.requestSave(); new Notice(`${d.name} ditambahkan ke daftar interaksi`); } hub.navigate("medinter"); } });
+	more.push({ icon: "layers", label: "Buat flashcard", on: () => void makeFlashcards(p, d) });
+	more.push({ icon: "copy", label: "Salin ringkasan dosis", on: () => copyText(`${d.name} (${d.cls})\n${d.regs.map((r) => `• ${r.who === "anak" ? "Anak" : "Dewasa"} — ${r.label}: ${regText(r)}`).join("\n")}`, "Ringkasan dosis disalin") });
 	if (d.custom) {
-		btn(acts, { text: "Edit", icon: "pencil", onClick: () => new CustomDrugModal(hub.app, p, d, () => hub.renderPage()).open() });
-		btn(acts, { text: "Hapus", icon: "trash", cls: "mp-btn-danger", onClick: () => { m.custom = m.custom.filter((x) => x.id !== d.id); openId = null; p.requestSave(); hub.renderPage(); } });
+		more.push({ icon: "pencil", label: "Edit obat pribadi", on: () => new CustomDrugModal(hub.app, p, d, () => hub.renderPage()).open() });
+		more.push({ icon: "trash", label: "Hapus obat pribadi", on: () => { m.custom = m.custom.filter((x) => x.id !== d.id); openId = null; p.requestSave(); hub.renderPage(); } });
 	}
-	const preps = head.createDiv("mp-md-preps");
-	for (const pr of d.preps) preps.createSpan({ cls: "mp-md-prep", text: prepIcon(pr) + " " + pr.label });
+	moreMenu(top, more);
+	readBar(top);
+
+	const sub = [BNF_EN[d.id] ? `🌐 ${BNF_EN[d.id]}` : "", d.alias?.length ? `Nama lain: ${d.alias.slice(0, 6).join(", ")}${d.alias.length > 6 ? "…" : ""}` : ""].filter(Boolean).join("  ·  ");
+	const { h, chips, ring } = heroCard(el, { color: c.color, emoji: c.icon, kicker: c.name, title: d.name, sub: sub || undefined });
+	chips.createSpan({ cls: "mp-mx-pill mp-dg-cls", text: d.cls });
+	const gk = classOfDrug(d);
+	if (gk) { const lk = chips.createEl("button", { cls: "mp-mx-pill mp-dg-link", text: `${gk.icon} Golongan ${gk.name} →` }); lk.onclick = () => openClass(hub, gk.id); }
+	if (pregCat(d) === "kontra") chips.createSpan({ cls: "mp-mx-pill mp-dg-bad", text: "🤰 Kontraindikasi hamil" });
+	if (isFav) chips.createSpan({ cls: "mp-mx-pill", text: "⭐ Favorit" });
+	const hx = h.querySelector(".mp-mx-hero-t") as HTMLElement;
+	const preps = hx.createDiv("mp-dg-preps");
+	for (const pr of d.preps) preps.createSpan({ cls: "mp-dg-prep", text: prepIcon(pr) + " " + pr.label });
+	const acts = hx.createDiv("mp-dg-acts");
+	if (RACIK_DRUGS.has(d.id)) btn(acts, { text: "Racik salep", icon: "flask-conical", cls: "mp-btn-primary", onClick: () => racikWith(hub, d.id) });
+	btn(acts, { text: "Hitung dosis", icon: "calculator", cls: RACIK_DRUGS.has(d.id) ? "" : "mp-btn-primary", onClick: () => calcDrug(hub, d.id) });
+	btn(acts, { text: inList ? "Cek interaksi" : "+ Cek interaksi", icon: "zap", cls: "mp-btn-sm", onClick: () => { if (!inList) { m.inter.push(d.id); p.requestSave(); } hub.navigate("medinter"); } });
+
 	const rA = d.regs.find((r) => r.who === "dewasa"), rK = d.regs.find((r) => r.who === "anak");
+	let st: ReturnType<typeof studyTabs> | undefined;
 	glance(el, [
-		{ icon: "🎯", label: "Indikasi utama", text: d.ind.slice(0, 2).join(" • ") },
-		{ icon: "🧑", label: "Dosis dewasa", text: rA ? `${rA.label}: ${regText(rA)}` : "" },
-		{ icon: "🧒", label: "Dosis anak", text: rK ? `${rK.label}: ${regText(rK)}` : "Tidak ada regimen anak di database" },
-		{ icon: "🤰", label: "Kehamilan", text: firstSentence(d.preg, 120), tone: ["kontra", "hindari"].includes(pregCat(d)) ? "is-red" : pregCat(d) === "hati" ? "is-amber" : "" },
-		{ icon: "⛔", label: "Kontraindikasi", text: d.ci.slice(0, 2).join(" • "), tone: "is-red" },
+		{ icon: "🎯", label: "Indikasi utama", text: d.ind.slice(0, 2).join(" • "), full: d.ind.map((x) => `• ${x}`).join("\n"), go: () => st?.go("ring", true) },
+		{ icon: "🧑", label: "Dosis dewasa", text: rA ? `${rA.label}: ${regText(rA)}` : "", full: d.regs.filter((r) => r.who === "dewasa").map((r) => `• ${r.label}: ${regText(r)}`).join("\n"), go: () => st?.go("dosis", true) },
+		{ icon: "🧒", label: "Dosis anak", text: rK ? `${rK.label}: ${regText(rK)}` : "Tidak ada regimen anak di database", full: d.regs.filter((r) => r.who === "anak").map((r) => `• ${r.label}: ${regText(r)}`).join("\n") || undefined, go: () => st?.go("dosis", true) },
+		{ icon: "🤰", label: "Kehamilan", text: firstSentence(d.preg, 120), full: d.preg, tone: ["kontra", "hindari"].includes(pregCat(d)) ? "is-red" : pregCat(d) === "hati" ? "is-amber" : "", go: () => st?.go("aman", true) },
+		{ icon: "⛔", label: "Kontraindikasi", text: d.ci.slice(0, 2).join(" • "), full: d.ci.map((x) => `• ${x}`).join("\n"), tone: "is-red", go: () => st?.go("aman", true) },
 	]);
 
-	const tabs = el.createDiv("mp-md-tabs");
 	const ixAll = ixOf(d, allDrugs(p));
 	const nMinor = ixAll.filter((x) => x.rule.sev === "minor").length;
 	const nIx = ixAll.length - nMinor;
-	const T: [typeof tab, string][] = [["ring", "📋 Ringkasan"], ["edu", "🗣️ Edukasi & waktu minum"], ["dosis", "💊 Dosis"], ["aman", "🛡️ Keamanan"], ["ix", `⚡ Interaksi (${nIx}${nMinor ? ` +${nMinor}` : ""})`], ["note", "📝 Catatan"]];
-	const body = el.createDiv("mp-md-tabbody");
-	const drawTab = () => {
-		tabs.querySelectorAll(".mp-md-tab").forEach((x, i) => x.toggleClass("is-on", T[i][0] === tab));
-		body.empty();
-		body.removeClass("is-in"); void body.offsetWidth; body.addClass("is-in");
-		if (tab === "ring") tabRingkasan(body, d, hub);
-		else if (tab === "edu") drugEduTab(hub, body, d, eduBig, () => { eduBig = !eduBig; drawTab(); });
-		else if (tab === "dosis") tabDosis(hub, body, d);
-		else if (tab === "aman") tabAman(body, d);
-		else if (tab === "ix") tabIx(hub, body, d);
+	const T: [string, string, string][] = [["ring", "Ringkasan", "📋"], ["edu", "Edukasi & waktu minum", "🗣️"], ["dosis", "Dosis", "💊"], ["aman", "Keamanan", "🛡️"], ["ix", "Interaksi", "⚡"], ["note", "Catatan", "📝"]];
+	st = studyTabs(hub, el, { key: `drug:${d.id}`, color: c.color, tabs: T, cur: tab, counts: { ix: nIx, dosis: d.regs.length }, set: (id) => { tab = id as typeof tab; }, bodyCls: "mp-md-tabbody", render: (body, id) => {
+		if (id === "ring") tabRingkasan(body, d, hub);
+		else if (id === "edu") drugEduTab(hub, body, d, eduBig, () => { eduBig = !eduBig; st?.go("edu", false); });
+		else if (id === "dosis") tabDosis(hub, body, d);
+		else if (id === "aman") tabAman(body, d);
+		else if (id === "ix") tabIx(hub, body, d);
 		else tabNote(p, body, d);
-	};
-	for (const [k, l] of T) { const b = tabs.createEl("button", { cls: "mp-md-tab", text: l }); b.onclick = () => { tab = k; drawTab(); }; }
-	drawTab();
+	}, onProgress: (n, t) => ring((n / t) * 100, `${n}/${t} bagian`) });
+	if (prev || next) {
+		const pn = el.createDiv("mp-mx-prevnext");
+		for (const [y, lbl, cls] of [[prev, "← Obat sebelumnya", "is-prev"], [next, "Obat berikutnya →", "is-next"]] as const) {
+			if (!y) { pn.createDiv(); continue; }
+			const b2 = pn.createEl("button", { cls: "mp-mx-pn " + cls });
+			b2.createDiv({ cls: "mp-small mp-muted", text: lbl });
+			b2.createDiv({ cls: "mp-strong", text: y.name });
+			b2.onclick = () => openDrug(hub, y.id);
+		}
+	}
 	disclaimer(el);
 }
+/** obat yang pernah dibuka (progres jelajah database) */
+function drugSeen(hub: HubView) { return new Set(store<{ ids: string[] }>(hub, "drugSeen", () => ({ ids: [] })).ids); }
+function saveSeen(hub: HubView, s: Set<string>) { store<{ ids: string[] }>(hub, "drugSeen", () => ({ ids: [] })).ids = [...s]; kitSave(hub); }
 const prepIcon = (p: Prep) => ({ tab: "💊", kap: "💊", syr: "🧴", drop: "💧", inj: "💉", neb: "🌫️", inf: "🩸", supp: "🔻", lain: "📦" } as const)[p.form];
 
 function tabRingkasan(el: HTMLElement, d: Drug, hub: HubView) {

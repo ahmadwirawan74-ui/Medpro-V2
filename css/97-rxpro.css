@@ -168,3 +168,7 @@
 }
 
 @media (max-width: 600px) { .mp .mp-im-t .mp-im-vn { min-width: 84px; max-width: 96px; white-space: normal; font-size: 11px; line-height: 1.15; } }
+/* 3.6.1: kartu berisi daftar saran tidak boleh memotong dropdown */
+.mp .mp-k-card.mp-rxp-dropcard { overflow: visible; position: relative; }
+.mp .mp-k-card.mp-rxp-dropcard:focus-within { z-index: 40; }
+.mp .mp-rxp-sug .mp-rxp-h { cursor: pointer; }

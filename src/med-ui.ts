@@ -48,8 +48,8 @@ export function mlist(parent: HTMLElement, items: string[] | undefined) {
 	return u;
 }
 
-/** Kepala halaman detail berwarna (penyakit/obat/keterampilan). */
-export function heroCard(parent: HTMLElement, o: { color: string; emoji: string; kicker: string; title: string; titleCls?: string; sub?: string }) {
+/** Kepala halaman detail berwarna (penyakit/obat/keterampilan) dengan cincin progres opsional. */
+export function heroCard(parent: HTMLElement, o: { color: string; emoji: string; kicker: string; title: string; titleCls?: string; sub?: string; ring?: { pct: number; label: string } }) {
 	const h = parent.createDiv("mp-mx-hero");
 	h.style.setProperty("--c", o.color);
 	h.createDiv({ cls: "mp-mx-hero-em", text: o.emoji });
@@ -58,17 +58,34 @@ export function heroCard(parent: HTMLElement, o: { color: string; emoji: string;
 	t.createEl("h2", { cls: "mp-mx-title " + (o.titleCls ?? ""), text: o.title });
 	if (o.sub) t.createDiv({ cls: "mp-mx-hero-sub", text: o.sub });
 	const chips = t.createDiv("mp-mx-hero-chips");
-	return { h, chips };
+	let ringEl: HTMLElement | null = null;
+	const ring = (pct: number, label: string) => {
+		if (!ringEl) { ringEl = h.createDiv("mp-mx-hring"); h.addClass("has-ring"); }
+		ringEl.empty();
+		ringEl.style.setProperty("--p", String(Math.round(pct)));
+		ringEl.createDiv({ cls: "mp-mx-hring-v", text: `${Math.round(pct)}%` });
+		ringEl.createDiv({ cls: "mp-mx-hring-l", text: label });
+	};
+	if (o.ring) ring(o.ring.pct, o.ring.label);
+	return { h, chips, ring };
 }
 
-/** Kisi kartu "sekilas". */
-export function glance(parent: HTMLElement, tiles: { icon: string; label: string; text: string; tone?: string }[]) {
+/** Kisi kartu "sekilas" — teks panjang dipotong; ketuk kartu untuk membuka penuh, tombol → melompat ke bagian terkait. */
+export function glance(parent: HTMLElement, tiles: { icon: string; label: string; text: string; tone?: string; full?: string; go?: () => void }[]) {
 	const g = parent.createDiv("mp-mx-glance");
 	for (const t of tiles) {
 		if (!t.text) continue;
 		const c = g.createDiv("mp-mx-gl " + (t.tone ?? ""));
-		c.createDiv({ cls: "mp-mx-gl-h", text: `${t.icon} ${t.label}` });
-		c.createDiv({ cls: "mp-mx-gl-t", text: t.text });
+		const hd = c.createDiv("mp-mx-gl-h");
+		hd.createSpan({ cls: "mp-mx-gl-ic", text: t.icon });
+		hd.createSpan({ text: t.label });
+		const tx = c.createDiv({ cls: "mp-mx-gl-t", text: t.full ?? t.text });
+		if (t.go) {
+			const gb = hd.createEl("button", { cls: "mp-mx-gl-go", text: "Buka →", attr: { "aria-label": `Buka bagian ${t.label}` } });
+			gb.onclick = (e) => { e.stopPropagation(); t.go?.(); };
+		}
+		window.requestAnimationFrame(() => { if (tx.scrollHeight > tx.clientHeight + 2) { c.addClass("is-clamp"); c.setAttr("role", "button"); c.setAttr("tabindex", "0"); } });
+		c.onclick = () => { if (c.hasClass("is-clamp") || c.hasClass("is-open")) c.toggleClass("is-open", !c.hasClass("is-open")); };
 	}
 	return g;
 }
