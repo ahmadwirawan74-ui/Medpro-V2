@@ -4,6 +4,7 @@
  * Alat bantu penalaran — bukan diagnosis.
  */
 import type { HubView } from "./hub-view";
+import { endemicIds } from "./dz-extra";
 import { DISEASES, Disease, LEVELS } from "./med-dis";
 import { openDisease } from "./medis3";
 import { nrm, sysColor } from "./med-ui";
@@ -48,7 +49,7 @@ const nrmK = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 const ui = { sel: [] as string[], q: "", free: "", age: "", sys: "" };
 /** Buka Diagnosis banding dengan gejala/temuan terpilih (mis. dari PF terstruktur). */
 export function openDdxWith(hub: HubView, ids: string[]) { ui.sel = [...new Set([...ui.sel, ...ids])]; ui.q = ""; hub.navigate("mddx"); }
-export function ddxRank(sel: string[], opts: { free?: string; age?: string; sys?: string } = {}) {
+export function ddxRank(sel: string[], opts: { free?: string; age?: string; sys?: string; endemic?: string[] } = {}) {
 	const I = index();
 	const freeW = nrm(opts.free ?? "").split(" ").filter((w) => w.length >= 4);
 	const out: { d: Disease; score: number; hit: string[]; miss: string[] }[] = [];
@@ -60,7 +61,8 @@ export function ddxRank(sel: string[], opts: { free?: string; age?: string; sys?
 		if (opts.age === "anak" && /anak|bayi|balita|neonat/.test(x.text)) sc += 0.6;
 		if (opts.age === "dewasa" && /neonat|bayi baru lahir/.test(x.text)) sc -= 1.5;
 		if (!hit.length && !freeW.some((w) => x.text.includes(w))) continue;
-		sc += (x.d.lvl === "4A" ? 0.3 : x.d.lvl.startsWith("3") ? 0.15 : 0);
+		sc += (x.d.lvl === "4A" || x.d.lvl === "4" ? 0.3 : x.d.lvl.startsWith("3") ? 0.15 : 0);
+		if (opts.endemic?.includes(x.d.id)) sc += 1.5;
 		out.push({ d: x.d, score: sc, hit, miss });
 	}
 	return out.sort((a, b) => b.score - a.score).slice(0, 25);
@@ -101,7 +103,7 @@ export function renderDdx(hub: HubView, el: HTMLElement) {
 	const drawRes = () => {
 		res.empty();
 		if (!ui.sel.length) { note(res, "Pilih minimal 2–3 gejala/temuan yang paling menonjol untuk hasil terbaik. Gejala yang spesifik (mis. ikterus, kaku kuduk) berbobot lebih tinggi daripada gejala umum (mis. demam).", "blue"); return; }
-		const R = ddxRank(ui.sel, { free: ui.free, age: ui.age, sys: ui.sys });
+		const R = ddxRank(ui.sel, { free: ui.free, age: ui.age, sys: ui.sys, endemic: endemicIds(hub) });
 		if (!R.length) { empty(res, "search-x", "Tidak ada penyakit yang cocok", "Coba kurangi atau ganti gejala."); return; }
 		const max = R[0].score || 1;
 		const c = card(res, { title: `${R.length} kemungkinan teratas`, icon: "list-ordered" });

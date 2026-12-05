@@ -133,7 +133,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mkronis: { label: "Penyakit kronis", icon: "heart-handshake", desc: "Kartu Prolanis DM, hipertensi, PGK: grafik, status target, pengingat kontrol", color: "#be123c" },
 	msurat: { label: "Surat medis", icon: "mail", desc: "Keterangan sakit, rujukan BPJS, keterangan sehat, informed consent, resume medis → PDF", color: "#7c3aed" },
 	mddx: { label: "Diagnosis banding", icon: "list-tree", desc: "Masukkan gejala & temuan → kemungkinan penyakit dari 942 penyakit SKDI", color: "#15803d" },
-	mprosedur: { label: "Prosedur klinis", icon: "hand", desc: "Infus, NGT, kateter, jahit luka, anestesi lokal, intubasi, pungsi lumbal, WSD — langkah & checklist", color: "#0d9488" },
+	mprosedur: { label: "Prosedur klinis", icon: "hand", desc: "22 tindakan: RJP & AED, resusitasi neonatus, infus, injeksi, EKG, kateter, jahit, sirkumsisi, abses, tampon — langkah, latihan & checklist", color: "#0d9488" },
 	mauskultasi: { label: "Auskultasi", icon: "audio-lines", desc: "Simulasi bunyi jantung & paru sintetis, fonokardiogram, titik auskultasi 3D, kuis", color: "#e11d48" },
 	mobstetri: { label: "Obstetri", icon: "heart", desc: "HPL & usia kehamilan, partograf digital, ANC, skor Bishop, obat saat hamil & menyusui", color: "#db2777" },
 	mpediatri: { label: "Pediatri", icon: "baby", desc: "Grafik pertumbuhan WHO & CDC (z-score), imunisasi IDAI, milestone, KPSP", color: "#16a34a" },
@@ -361,8 +361,22 @@ export class MedHubView extends ItemView {
 		document.querySelectorAll(".mp-full-tabs").forEach((e) => e.removeClass("mp-full-tabs"));
 		if (act) this.containerEl.closest(".workspace-tabs")?.addClass("mp-full-tabs");
 		if (!full) root.removeClass("mp-top-hide");
+		this.fullPaint(act);
 		this.fitObNavbar();
 	}
+	/** Layar penuh di HP: MedPro menutup seluruh layar (termasuk area putih bekas bilah judul & status bar) dengan warna latarnya sendiri. */
+	private fullPaint(act: boolean) {
+		const root = this.contentEl;
+		const sb = (window as unknown as { Capacitor?: { Plugins?: { StatusBar?: { setStyle?: (o: { style: string }) => Promise<void>; setBackgroundColor?: (o: { color: string }) => Promise<void> } } } }).Capacitor?.Plugins?.StatusBar;
+		if (!act) { root.style.removeProperty("--mp-full-bg"); if (this.sbTouched) { this.sbTouched = false; const dark = document.body.hasClass("theme-dark"); void sb?.setStyle?.({ style: dark ? "DARK" : "LIGHT" }).catch(() => undefined); } return; }
+		const pick = (el: Element | null) => { if (!el) return ""; const c = getComputedStyle(el).backgroundColor; return c && c !== "transparent" && !/rgba\(0, 0, 0, 0\)/.test(c) ? c : ""; };
+		const bg = pick(root.querySelector(".mp-topbar")) || pick(root.querySelector(".mp-main")) || pick(root) || getComputedStyle(root).getPropertyValue("--background-primary").trim() || "#070e24";
+		root.style.setProperty("--mp-full-bg", bg);
+		const m = bg.match(/\d+(\.\d+)?/g)?.map(Number) ?? [7, 14, 36];
+		const dark = 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] < 140;
+		try { void sb?.setStyle?.({ style: dark ? "DARK" : "LIGHT" }).catch(() => undefined); this.sbTouched = true; } catch { /* bukan Capacitor */ }
+	}
+	private sbTouched = false;
 	/** Bila bilah bawah Obsidian HP terlihat & menimpa MedPro, angkat navigasi bawah MedPro di atasnya. */
 	fitObNavbar() {
 		const root = this.contentEl; let off = 0;
@@ -388,6 +402,11 @@ export class MedHubView extends ItemView {
 			if (!this.fullMode || y < 60) root.removeClass("mp-top-hide");
 			else if (y > last + 8) root.addClass("mp-top-hide");
 			else if (y < last - 8) root.removeClass("mp-top-hide");
+			// navigasi bawah HP ikut menyingkir saat menggulir ke bawah, muncul lagi saat menggulir ke atas/di ujung
+			const end = y + this.mainEl.clientHeight >= this.mainEl.scrollHeight - 40;
+			if (y < 60 || end) root.removeClass("mp-bnav-hide");
+			else if (y > last + 8) root.addClass("mp-bnav-hide");
+			else if (y < last - 8) root.removeClass("mp-bnav-hide");
 			if (Math.abs(y - last) > 8 || y < 60) last = y;
 		};
 		this.mainEl.addEventListener("scroll", onScroll, { passive: true });

@@ -4,7 +4,7 @@
 /* ---------- tab & pemilih obat ---------- */
 .mp .mp-rxp-tabs { margin-bottom: 12px; }
 .mp .mp-rxp-pick, .mp .mp-rxp-dx { position: relative; }
-.mp .mp-rxp-sug { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); display: none; padding: 6px; border-radius: 14px; background: var(--mp-surface, var(--background-primary)); border: 1px solid var(--mp-line); box-shadow: 0 18px 40px -16px rgba(0,0,0,.45); max-height: 380px; overflow: auto; }
+.mp .mp-rxp-sug { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); display: none; padding: 6px; border-radius: 14px; background: linear-gradient(var(--mp-surface), var(--mp-surface)), var(--background-primary); backdrop-filter: blur(16px); border: 1px solid var(--mp-line); box-shadow: 0 18px 40px -16px rgba(0,0,0,.55); max-height: 380px; overflow: auto; }
 .mp .mp-rxp-sug.is-open { display: block; }
 .mp .mp-rxp-g { padding: 4px; border-radius: 10px; }
 .mp .mp-rxp-g + .mp-rxp-g { border-top: 1px solid var(--mp-line); }

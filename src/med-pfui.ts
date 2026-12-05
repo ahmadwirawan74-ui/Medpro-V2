@@ -17,6 +17,8 @@ import { acc, chipRow, dayIndex, glance, heroCard, ibtn, mlist, nrm, sysColor } 
 import { play } from "./sound";
 import { pfFlowTab } from "./pf-flow";
 import { btn } from "./util";
+import { moduleHero, quickRow, stepPlayer, tileRow } from "./learn-kit";
+import { PF_X } from "./pf-extra";
 
 export const PF_GROUPS: { id: string; name: string; icon: string; flow?: string }[] = [
 	{ id: "umum", name: "Umum & tanda vital", icon: "🩺", flow: "umum" },
@@ -62,7 +64,7 @@ export function matForSkill(i: number) {
 }
 
 // ---------------------------------------------------------------- state
-const S = { q: "", g: "", lv: "", open: "", flow: "", tab: "alur", osce: false, filt: "all" };
+const S = { q: "", g: "", lv: "", open: "", flow: "", tab: "alur", osce: false, filt: "all", fopen: false };
 export function openPf(hub: HubView, flowId: string) { S.open = ""; S.flow = flowId; go(hub); }
 export function openPfMat(hub: HubView, id: string, tab = "alur") { S.flow = ""; S.open = id; S.tab = tab; S.osce = false; go(hub); }
 const go = (hub: HubView) => (hub.page === "medpf" ? hub.renderPage() : hub.navigate("medpf"));
@@ -79,35 +81,43 @@ export function renderMedPf(hub: HubView, el: HTMLElement) {
 	const m = med(hub.plugin);
 	const done = m.pfDone ?? {};
 	const best = m.pfBest ?? {};
-	const head = el.createDiv("mp-mx-pagehead");
-	const ht = head.createDiv("mp-grow");
-	ht.createEl("h2", { text: "🫀 Pemeriksaan Fisik" });
 	const nSk = new Set(PFM.flatMap((x) => x.sk)).size;
-	ht.createDiv({ cls: "mp-small mp-muted", text: `${PFM.length} materi · ${nSk} keterampilan klinis SKDI 2019 · ${PFM.reduce((a, x) => a + x.steps.length, 0)} langkah` });
-	ibtn(head, "shuffle", "Acak", () => openPfMat(hub, PFM[Math.floor(Math.random() * PFM.length)].id));
-	ibtn(head, "timer", "OSCE acak", () => { const x = PFM[Math.floor(Math.random() * PFM.length)]; openPfMat(hub, x.id); S.osce = true; hub.renderPage(); }, "mp-pf-osce-rand");
-
-	// ringkasan progres
 	const nDone = PFM.filter((x) => done[x.id]).length;
-	const prog = el.createDiv("mp-mx-progress");
-	const pt = prog.createDiv("mp-mx-progress-t");
-	pt.createSpan({ cls: "mp-strong", text: `✅ ${nDone}/${PFM.length} dikuasai` });
 	const bs = Object.values(best);
-	pt.createSpan({ cls: "mp-small mp-muted", text: bs.length ? `OSCE: ${bs.length} materi · rata-rata ${Math.round(bs.reduce((a, b) => a + b, 0) / bs.length)}%` : "Belum ada latihan OSCE" });
-	prog.createDiv("mp-mx-bar").createDiv("mp-mx-bar-f").style.width = `${(nDone / PFM.length) * 100}%`;
 	const tday = PFM[dayIndex(PFM.length, 3)];
-	const td = prog.createEl("button", { cls: "mp-mx-today" });
-	td.createSpan({ text: "🎯 Latihan hari ini: " });
-	td.createSpan({ cls: "mp-strong", text: tday.name });
-	td.onclick = () => openPfMat(hub, tday.id);
-
-	const box = el.createDiv("mp-md-search mp-mx-search");
+	const root = el.createDiv("mp-dzh");
+	const hero = moduleHero(root, {
+		eye: "Keterampilan klinis · SKDI 2019", title: "Pemeriksaan Fisik", color: "#db2777",
+		sub: `${PFM.length} materi · ${nSk} keterampilan · ${PFM.reduce((a, x) => a + x.steps.length, 0)} langkah · latihan ingat-ungkap & OSCE`,
+		pct: (nDone / PFM.length) * 100, ring: `${nDone}/${PFM.length} dikuasai`,
+		stats: [
+			{ ic: "✅", v: `${nDone}`, l: "dikuasai", pr: (nDone / PFM.length) * 100 },
+			{ ic: "⏱️", v: bs.length ? `${Math.round(bs.reduce((a, b) => a + b, 0) / bs.length)}%` : "—", l: bs.length ? `rata OSCE (${bs.length})` : "belum OSCE" },
+			{ ic: "🎯", v: "Hari ini", l: tday.name, on: () => openPfMat(hub, tday.id, "latih") },
+		],
+	});
+	const box = hero.slot.createDiv("mp-md-search mp-mx-search mp-dzh-search");
 	box.createSpan({ cls: "mp-md-search-ic", text: "🔎" });
-	const inp = box.createEl("input", { type: "text", cls: "mp-md-search-in", attr: { placeholder: "Cari pemeriksaan, tanda, atau temuan… (mis. Lasègue, JVP, refleks, ronki)" } });
+	const inp = box.createEl("input", { type: "text", cls: "mp-md-search-in", attr: { placeholder: "Cari pemeriksaan, tanda, atau temuan… (Lasègue, JVP, ronki)", enterkeyhint: "search" } });
 	inp.value = S.q;
-	chipRow(el, [{ id: "all", label: "Semua", icon: "✨" }, { id: "todo", label: "Belum dikuasai", icon: "⏳" }, { id: "done", label: "Dikuasai", icon: "✅" }, { id: "osce", label: "Pernah OSCE", icon: "⏱️" }], S.filt, (v) => { S.filt = v; draw(); }, "mp-pf-filt");
-	chipRow(el, [{ id: "", label: "Semua sistem", icon: "🧭", n: PFM.length }, ...PF_GROUPS.map((g) => ({ id: g.id, label: g.name, icon: g.icon, n: PFM.filter((x) => x.g === g.id).length, color: sysColor(g.id) }))], S.g, (v) => { S.g = v; draw(); }, "mp-pf-groups");
-	chipRow(el, [{ id: "", label: "Semua tingkat" }, ...["4", "3", "2", "1"].map((k) => ({ id: k, label: SKILL_LV[k].label, color: SKILL_LV[k].color, n: PFM.filter((x) => matLevel(x) === k).length })).filter((c) => c.n > 0)], S.lv, (v) => { S.lv = v; draw(); }, "mp-pf-lvls");
+	const qa = quickRow(root);
+	qa("🧠", "Latihan hari ini", () => openPfMat(hub, tday.id, "latih"), "is-primary");
+	qa("⏱️", "OSCE acak", () => { const x = PFM[Math.floor(Math.random() * PFM.length)]; openPfMat(hub, x.id); S.osce = true; hub.renderPage(); });
+	qa("🎲", "Acak", () => { const pool = PFM.filter((x) => !done[x.id]); const xs = pool.length ? pool : PFM; openPfMat(hub, xs[Math.floor(Math.random() * xs.length)].id); });
+	qa("⏳", "Belum dikuasai", () => { S.filt = S.filt === "todo" ? "all" : "todo"; hub.renderPage(); }, S.filt === "todo" ? "is-on" : "");
+	qa("🧭", "Alur head-to-toe", () => { const d = el.querySelector(".mp-pf-flowacc") as HTMLElement | null; d?.scrollIntoView({ behavior: "smooth" }); });
+	tileRow(root, "Jelajahi per sistem", PF_GROUPS.filter((g) => PFM.some((x) => x.g === g.id)).map((g) => { const xs = PFM.filter((x) => x.g === g.id); const n = xs.filter((x) => done[x.id]).length; return { id: g.id, icon: g.icon, name: g.name, sub: `${n}/${xs.length} dikuasai`, pct: (n / xs.length) * 100, color: sysColor(g.id), on: S.g === g.id }; }), (id) => { S.g = S.g === id ? "" : id; hub.renderPage(); }, S.g ? () => { S.g = ""; hub.renderPage(); } : undefined);
+	const lh = root.createDiv("mp-dzh-listhead");
+	const lt = lh.createDiv("mp-grow"); lt.createDiv({ cls: "mp-dzh-lt", text: S.g ? `${pfGroup(S.g).icon} ${pfGroup(S.g).name}` : "Semua materi" });
+	const nAct = [S.filt !== "all", !!S.lv].filter(Boolean).length;
+	const fb = lh.createEl("button", { cls: "mp-dzh-fbtn" + (nAct ? " is-on" : ""), text: nAct ? `Filter · ${nAct}` : "Filter" });
+	const fp = root.createDiv("mp-dzh-filter" + (S.fopen ? " is-open" : ""));
+	fb.onclick = () => { S.fopen = !S.fopen; fp.toggleClass("is-open", S.fopen); };
+	fp.createDiv({ cls: "mp-dzh-fl", text: "Status" });
+	chipRow(fp, [{ id: "all", label: "Semua", icon: "✨" }, { id: "todo", label: "Belum dikuasai", icon: "⏳" }, { id: "done", label: "Dikuasai", icon: "✅" }, { id: "osce", label: "Pernah OSCE", icon: "⏱️" }], S.filt, (v) => { S.filt = v; hub.renderPage(); }, "mp-pf-filt");
+	fp.createDiv({ cls: "mp-dzh-fl", text: "Tingkat keterampilan SKDI" });
+	chipRow(fp, [{ id: "", label: "Semua" }, ...["4", "3", "2", "1"].map((k) => ({ id: k, label: SKILL_LV[k].label, color: SKILL_LV[k].color, n: PFM.filter((x) => matLevel(x) === k).length })).filter((c) => c.n > 0)], S.lv, (v) => { S.lv = v; hub.renderPage(); }, "mp-pf-lvls");
+	el = root;
 	const grid = el.createDiv("mp-pf-mgrid");
 	const draw = () => {
 		grid.empty();
@@ -143,6 +153,7 @@ export function renderMedPf(hub: HubView, el: HTMLElement) {
 	draw();
 
 	const fl = acc(el, "🧭", `Alur pemeriksaan per sistem — head-to-toe (${PF.length} modul, Macleod)`, false);
+	fl.closest(".mp-mx-acc")?.addClass("mp-pf-flowacc");
 	const fg = fl.createDiv("mp-pf-grid");
 	for (const x of PF) {
 		const b = fg.createEl("button", { cls: "mp-pf-card" });
@@ -174,7 +185,7 @@ export function renderMedPf(hub: HubView, el: HTMLElement) {
 }
 
 // ================================================================ detail materi
-const TABS: [string, string, string][] = [["alur", "Alur pemeriksaan", "🧭"], ["langkah", "Daftar langkah", "✅"], ["temuan", "Temuan", "🔍"], ["doc", "Dokumentasi", "📝"], ["skdi", "SKDI & terkait", "🎯"]];
+const TABS: [string, string, string][] = [["alur", "Alur pemeriksaan", "🧭"], ["latih", "Latihan", "🧠"], ["langkah", "Daftar langkah", "✅"], ["temuan", "Temuan", "🔍"], ["doc", "Dokumentasi", "📝"], ["skdi", "SKDI & terkait", "🎯"]];
 
 function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	const p = hub.plugin;
@@ -223,6 +234,7 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	const draw = () => {
 		body.empty();
 		if (S.tab === "alur") pfFlowTab(hub, body, x);
+		else if (S.tab === "latih") latihTab(hub, body, x);
 		else if (S.tab === "langkah") stepsTab(hub, body, x);
 		else if (S.tab === "temuan") findingsTab(body, x);
 		else if (S.tab === "doc") docTab(hub, body, x);
@@ -242,6 +254,20 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	disclaimer(el);
 }
 
+function latihTab(hub: HubView, body: HTMLElement, x: PfMat) {
+	const m = med(hub.plugin);
+	stepPlayer(hub, body, { key: `pf:${x.id}`, title: x.name, color: sysColor(x.g), steps: x.steps.map(([t, d]) => ({ t, d })), onFinish: (pct) => { if (pct >= 85) { (m.pfDone ??= {})[x.id] ??= Date.now(); hub.plugin.requestSave(); } } });
+	pitfalls(body, x);
+}
+function pitfalls(body: HTMLElement, x: PfMat) {
+	const px = PF_X[x.g];
+	if (!px) return;
+	const k = acc(body, "🧭", `Urutan sistematis — ${pfGroup(x.g).name}`, true);
+	const fl = k.createDiv("mp-pfx-flow");
+	px.urut.split(/\s*→\s*/).forEach((t, i) => { const c = fl.createDiv("mp-pfx-st"); c.createSpan({ cls: "mp-pfx-n", text: String(i + 1) }); c.createSpan({ text: t.charAt(0).toUpperCase() + t.slice(1) }); });
+	if (px.ucap) k.createDiv({ cls: "mp-pfx-say", text: `💬 ${px.ucap}` });
+	mlist(acc(body, "⚠️", "Kesalahan yang sering terjadi saat OSCE", true, "is-amber"), px.salah);
+}
 function stepsTab(hub: HubView, body: HTMLElement, x: PfMat) {
 	const p = hub.plugin;
 	const m = med(p);

@@ -1,5 +1,49 @@
 # Riwayat perubahan
 
+## 3.5.0 — Semua penyakit bermateri mendalam, Prosedur & PF lebih mudah dipelajari
+
+### 🩺 Penyakit
+- **Semua 797 penyakit kini bermateri mendalam** (sebelumnya hanya 160 penyakit tingkat 4):
+  - **Tingkat 3B & 3A (352 penyakit)**: penunjang di FKTP vs rujukan, tanda bahaya, **terapi pendahuluan/stabilisasi sebelum merujuk** dengan dosis, ke mana merujuk, tindak lanjut & rujuk balik, pencegahan, prognosis, populasi khusus, poin UKMPPD & mnemonik.
+  - **Tingkat 2 & 1 (285 penyakit)**: kapan curiga, pemeriksaan awal, tindakan awal yang aman, tujuan rujukan, poin ujian.
+- **Kotak "Peran dokter di layanan primer"** di setiap penyakit non-tuntas: arti tingkat SKDI dalam 3 langkah + tujuan rujukan.
+- **Tabel klasifikasi untuk semua 160 penyakit tingkat 4** (sebelumnya ± 30) — mis. Centor, derajat bronkiolitis, perjalanan tifoid, kriteria leptospirosis, stadium campak/sifilis/HIV, Los Angeles, ICHD-3 migren, House-Brackmann, Amsel, IMS sindromik, serologi hepatitis B, profilaksis tetanus, kualifikasi luka KUHP, waktu kematian, dll.
+- **Alur tata laksana interaktif untuk semua 160 penyakit tingkat 4** (sebelumnya 13): langkah pertama selalu memeriksa tanda bahaya, lalu pertanyaan kunci yang menuntun ke terapi.
+- **Beranda Penyakit didesain ulang**: kartu atas dengan cincin progres & pencarian, target harian/beruntun/kartu ulang, tombol cepat (Lanjutkan, Acak, Materi mendalam, Favorit, Terakhir), ubin sistem dengan progres, dan satu tombol **Filter** menggantikan 4 baris chip.
+
+### 🫀 Pemeriksaan fisik
+- Beranda baru (cincin progres, ubin sistem, filter ringkas, latihan hari ini).
+- **Tab Latihan ingat-ungkap** di setiap materi: kartu langkah demi langkah, buka jawaban, nilai diri (Ingat/Lupa), skor & ulangi hanya langkah yang terlupa. Skor ≥ 85% otomatis menandai materi dikuasai.
+- **Urutan sistematis, kalimat komunikasi, dan kesalahan umum OSCE** untuk 13 sistem.
+
+### ✋ Prosedur klinis
+- **12 prosedur baru** (total 22): RJP & AED, resusitasi neonatus, injeksi IM/SC/IC, venapungsi, perekaman EKG 12 sadapan, nebulisasi & spacer, ekstraksi kuku, insisi-drainase abses, sirkumsisi, pemasangan bidai, tampon anterior hidung, ekstraksi serumen & irigasi telinga.
+- Beranda baru dengan ubin kelompok & kartu tindakan; **tab Latihan ingat-ungkap** di setiap prosedur.
+
+## 3.4.0 — Penyakit jadi referensi lengkap + layar penuh HP diperbaiki
+
+### 🩺 Materi penyakit lebih lengkap
+- **160 penyakit tingkat 4 (tuntas di FKTP) ditulis ulang lebih dalam**: penunjang yang tersedia di FKTP vs perlu rujukan, tanda bahaya, kontrol & target terapi, pencegahan, prognosis, catatan anak/hamil/menyusui/lansia, poin penting klinis & UKMPPD, dan mnemonik.
+- **Tanda bahaya** tampil paling atas di setiap penyakit (kotak merah) — untuk 797 penyakit.
+- **Klasifikasi sebagai tabel**: tabel terkurasi (derajat DBD, dehidrasi, serangan asma, hipertensi, kriteria DM, CURB-65 & MTBS, OMA, abortus, ruptur perineum, luka bakar & rule of nines, hemoroid, IMT Asia, status gizi, PHQ-9, kusta, kejang demam, anemia WHO, konjungtivitis, PPOK GOLD, CKD KDIGO, NYHA, preeklamsia, ARIA, TB, HIV WHO, dosis DHP, ANC, dll.) dan tabel otomatis untuk penyakit lain.
+- **Alur tata laksana bertahap** (jika… maka…) yang bisa diketuk: dengue, diare (rencana A/B/C), serangan asma, hipertensi, DM tipe 2, faringitis, ISK, anafilaksis, kejang demam, TB, OMA, malaria, pneumonia.
+- **Rujukan BPJS (TACC)**: pilih Time/Age/Complication/Comorbidity → alasan rujukan siap salin.
+- **Skor bawaan**: Centor/McIsaac, CURB-65, PHQ-9, GAD-7, qSOFA, CHA₂DS₂-VASc, Wells EP, GERD-Q, FINDRISC, mMRC.
+- **Penunjang dipilah**: tersedia di Puskesmas/klinik vs perlu rujukan.
+- **ICD-10 & ICD-9-CM** salin sekali ketuk + format P-Care.
+- **Tab Populasi khusus** (anak, hamil, menyusui, lansia) dengan status keamanan obat terkait.
+- **Wajib lapor/notifikasi** (KLB W1 1×24 jam, SKDR, TB, HIV-IMS, AFP, GHPR), **penyakit penyerta** (komorbid), dan **tabel perbandingan** penyakit mirip (demam tropis, otitis, mata merah, duh vagina, asma vs PPOK, ulkus genital, vertigo, nyeri kepala, ruam anak, dermatitis, DM 1 vs 2, tiroid, mastitis).
+- **Kartu hafalan berjeda** (1→3→7→14→30→60 hari) per penyakit + ulangan harian di daftar penyakit; **target belajar harian & beruntun**.
+- **Tab Gambar**: ilustrasi klinis buatan MedPro (efloresensi kulit, membran timpani, mata merah, ukuran tonsil, rule of nines, pola sebaran ruam), tautan Atlas 3D, **galeri foto klinis offline** (tambah dari kamera/galeri HP, dengan sumber & lisensi), dan tautan pencarian foto berlisensi terbuka.
+- **Tab Pasien & bagikan**: edukasi WhatsApp bahasa awam, daftar pasien CPPT dengan diagnosis ini, bagikan ringkasan sebagai PDF/gambar/teks.
+- **Penyakit endemik** di daerah Anda bisa ditandai → dinaikkan di Diagnosis Banding.
+- Tab Sumber menampilkan status peninjauan materi dan tahun sumber terbaru.
+
+### 📱 HP
+- **Layar penuh benar-benar penuh**: tidak ada lagi area putih di atas; status bar ikut gelap mengikuti tema MedPro.
+- **Menu bawah (Beranda, Kalender, Fokus, CPPT, Menu) lebih kecil** dan otomatis menyingkir saat menggulir ke bawah, muncul lagi saat menggulir ke atas.
+- Ekspor gambar (etiket, kartu ringkasan) lebih andal di HP.
+
 ## 3.3.0 — Tulis resep pintar & Jadwal Imunisasi IDAI 2027
 
 ### ✍️ Resep (menu Resep kini punya tab Tulis · Per penyakit · Favorit · Riwayat · Stok · Statistik)

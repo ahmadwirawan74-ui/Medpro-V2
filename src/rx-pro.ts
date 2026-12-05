@@ -512,7 +512,7 @@ function etiketPdf(hub: HubView, c: Ctx, los: LO[]) {
 	return p;
 }
 async function savePng(hub: HubView, cv: HTMLCanvasElement, base: string) {
-	const blob: Blob = await new Promise((res) => cv.toBlob((b) => res(b!), "image/png"));
+	const blob = pngBlob(cv);
 	const v = hub.plugin.app.vault; const dir = normalizePath(`${hub.plugin.data.settings.noteFolder || "MedPro"}/Resep/Etiket`);
 	try { if (!v.getAbstractFileByPath(dir)) await v.createFolder(dir); } catch { /* */ }
 	const stamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-");
@@ -1084,3 +1084,6 @@ function statTab(hub: HubView, el: HTMLElement) {
 	if (dx.size) { const k2 = card(el, { title: "Diagnosis terbanyak", icon: "stethoscope" }); for (const [n, v] of [...dx.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)) { const row = k2.createDiv("mp-rxp-bar"); row.createDiv({ cls: "mp-rxp-barl", text: n }); const b = row.createDiv("mp-rxp-bart"); b.createDiv("mp-rxp-barf is-dx").style.width = `${Math.max(4, (v / ([...dx.values()].reduce((a, x) => Math.max(a, x), 1))) * 100)}%`; row.createDiv({ cls: "mp-rxp-barv", text: String(v) }); } }
 	note(el, "Indikator Penggunaan Obat Rasional (POR) Kemenkes dihitung dari kata kunci diagnosis pada riwayat resep. Isi diagnosis di setiap resep agar angkanya akurat.", "slate");
 }
+
+/** Canvas → PNG Blob secara sinkron (toBlob kadang tidak memanggil balik di WebView tertentu). */
+function pngBlob(cv: HTMLCanvasElement): Blob { const b64 = cv.toDataURL("image/png").split(",")[1]; const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: "image/png" }); }

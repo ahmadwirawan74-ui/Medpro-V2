@@ -5,8 +5,10 @@ import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { PROCS, PROC_GROUPS, procById, Proc } from "./f-proc-data";
 import { addLogEntry } from "./f-logbook";
-import { alertBox, backBar, badge, btn, bullets, card, checklist, copy, grid, note, pageHead, pdfBuild, pdfSave, save, searchBox, steps, store, table, tabs, tile } from "./kit";
+import { alertBox, backBar, badge, btn, bullets, card, checklist, copy, note, pageHead, pdfBuild, pdfSave, save, steps, store, table, tabs } from "./kit";
 import { nrm } from "./med-ui";
+import { learnBest, moduleHero, quickRow, stepPlayer, tileRow } from "./learn-kit";
+const GIC: Record<string, string> = { "Kegawatdaruratan": "🚨", "Akses & cairan": "💧", "Injeksi & sampel": "💉", "Jalan napas & toraks": "🫁", "Luka & anestesi": "🩹", "Saluran cerna & kemih": "🧪", "Telinga, hidung & mata": "👂", "Neurologi": "🧠" };
 
 interface PS { open: string; tab: string; q: string; chk: Record<string, boolean>; done: Record<string, number> }
 const ui = { open: "", tab: "ringkas", q: "", grp: "" };
@@ -18,24 +20,47 @@ export function renderProc(hub: HubView, el: HTMLElement) {
 	const s = ps(hub);
 	const p = procById(ui.open);
 	if (p) return renderDetail(hub, el, p, s);
-	pageHead(el, { icon: "hand", title: "Atlas prosedur klinis", sub: `${PROCS.length} tindakan langkah demi langkah: alat, indikasi, kontraindikasi, komplikasi, dan checklist yang bisa dicentang`, color: "#0d9488" });
-	searchBox(el, "Cari tindakan (infus, NGT, kateter, jahit, intubasi, WSD…)", ui.q, (q) => { ui.q = q; draw(); });
-	const chips = el.createDiv("mp-k-chips");
-	const body = el.createDiv();
-	const groups = ["", ...PROC_GROUPS];
-	for (const g of groups) {
-		const b = chips.createEl("button", { cls: "mp-k-chip" + (ui.grp === g ? " is-on" : ""), text: g || "Semua" });
-		b.onclick = () => { ui.grp = g; chips.querySelectorAll(".mp-k-chip").forEach((x) => x.removeClass("is-on")); b.addClass("is-on"); draw(); };
-	}
+	const nDone = PROCS.filter((x) => s.done[x.id]).length;
+	const runs = PROCS.map((x) => learnBest(hub, `proc:${x.id}`)).filter((v): v is number => v !== undefined);
+	const root = el.createDiv("mp-dzh");
+	const hero = moduleHero(root, {
+		eye: "Keterampilan klinis · SKDI 4A", title: "Prosedur klinis", color: "#0d9488",
+		sub: `${PROCS.length} tindakan langkah demi langkah · alat, indikasi, komplikasi, latihan ingat-ungkap & checklist OSCE`,
+		pct: runs.length ? runs.reduce((a, b) => a + b, 0) / PROCS.length : 0, ring: `${runs.length}/${PROCS.length} dilatih`,
+		stats: [
+			{ ic: "🧠", v: `${runs.length}`, l: "sudah dilatih", pr: (runs.length / PROCS.length) * 100 },
+			{ ic: "📒", v: `${Object.values(s.done).reduce((a, b) => a + b, 0)}`, l: `tindakan di logbook (${nDone} jenis)` },
+			{ ic: "🎲", v: "Acak", l: "latihan 1 prosedur", on: () => { const x = PROCS[Math.floor(Math.random() * PROCS.length)]; ui.open = x.id; ui.tab = "latih"; hub.renderPage(); } },
+		],
+	});
+	const sb = hero.slot.createDiv("mp-md-search mp-mx-search mp-dzh-search");
+	sb.createSpan({ cls: "mp-md-search-ic", text: "🔎" });
+	const inp = sb.createEl("input", { type: "text", cls: "mp-md-search-in", attr: { placeholder: "Cari tindakan (infus, kateter, jahit, RJP, sirkumsisi…)", enterkeyhint: "search" } });
+	inp.value = ui.q;
+	const qa = quickRow(root);
+	for (const [ic, id, l] of [["❤️", "rjp", "RJP & AED"], ["👶", "resus-neo", "Resusitasi neonatus"], ["💧", "infus", "Infus"], ["🪡", "jahit", "Jahit luka"]] as const) qa(ic, l, () => { ui.open = id; ui.tab = "ringkas"; hub.renderPage(); });
+	tileRow(root, "Kelompok tindakan", PROC_GROUPS.filter((g) => PROCS.some((x) => x.group === g)).map((g) => { const xs = PROCS.filter((x) => x.group === g); const n = xs.filter((x) => learnBest(hub, `proc:${x.id}`) !== undefined).length; return { id: g, icon: GIC[g] ?? "🩺", name: g, sub: `${xs.length} tindakan · ${n} dilatih`, pct: (n / xs.length) * 100, color: xs[0].color, on: ui.grp === g }; }), (id) => { ui.grp = ui.grp === id ? "" : id; hub.renderPage(); }, ui.grp ? () => { ui.grp = ""; hub.renderPage(); } : undefined);
+	const lh = root.createDiv("mp-dzh-listhead"); const lt = lh.createDiv("mp-grow"); lt.createDiv({ cls: "mp-dzh-lt", text: ui.grp || "Semua tindakan" }); const cnt = lt.createDiv({ cls: "mp-dzh-lc" });
+	const body = root.createDiv("mp-prc-list");
 	const draw = () => {
 		body.empty();
 		const q = nrm(ui.q);
 		const list = PROCS.filter((x) => (!ui.grp || x.group === ui.grp) && (!q || nrm(x.name + " " + x.sub + " " + x.ind.join(" ")).includes(q)));
-		const g = grid(body, 260);
-		for (const x of list) tile(g, { icon: x.icon, title: x.name, sub: x.sub, color: x.color, badge: s.done[x.id] ? `${s.done[x.id]}×` : undefined, on: () => { ui.open = x.id; ui.tab = "ringkas"; hub.renderPage(); } });
+		cnt.setText(`${list.length} tindakan`);
+		for (const x of list) {
+			const c = body.createEl("button", { cls: "mp-prc-card" }); c.style.setProperty("--c", x.color);
+			setIcon(c.createDiv("mp-prc-ic"), x.icon);
+			const t = c.createDiv("mp-grow"); t.createDiv({ cls: "mp-prc-t", text: x.name }); t.createDiv({ cls: "mp-prc-s", text: x.sub });
+			const m = t.createDiv("mp-prc-m"); m.createSpan({ text: `SKDI ${x.skdi}` }); m.createSpan({ text: `⏱ ${x.time}` }); m.createSpan({ text: `${x.steps.length} langkah` });
+			const lb = learnBest(hub, `proc:${x.id}`); if (lb !== undefined) m.createSpan({ cls: "is-ok", text: `🧠 ${lb}%` });
+			if (s.done[x.id]) m.createSpan({ cls: "is-ok", text: `📒 ${s.done[x.id]}×` });
+			c.onclick = () => { ui.open = x.id; ui.tab = "ringkas"; hub.renderPage(); };
+		}
 		if (!list.length) body.createDiv({ cls: "mp-k-muted", text: "Tidak ada tindakan yang cocok." });
 	};
+	inp.oninput = () => { ui.q = inp.value; draw(); };
 	draw();
+	el = root;
 	note(el, "Panduan ringkas untuk belajar & persiapan tindakan. Lakukan tindakan sesuai kompetensi, dengan supervisi bila diperlukan, dan ikuti SOP fasilitas.", "blue");
 }
 
@@ -48,7 +73,7 @@ function renderDetail(hub: HubView, el: HTMLElement, p: Proc, s: PS) {
 	const meta = el.createDiv("mp-k-chips");
 	badge(meta, "⏱ " + p.time); badge(meta, "ICD-9-CM " + p.icd9, "teal"); badge(meta, p.group);
 	if (s.done[p.id]) badge(meta, `Dilakukan ${s.done[p.id]}×`, "green");
-	tabs(el, [{ id: "ringkas", label: "Ringkasan", icon: "file-text" }, { id: "alat", label: "Alat", icon: "package", n: p.tools.length }, { id: "langkah", label: "Langkah", icon: "list-ordered", n: p.steps.length }, { id: "mode", label: "Mode tindakan", icon: "circle-check" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	tabs(el, [{ id: "ringkas", label: "Ringkasan", icon: "file-text" }, { id: "alat", label: "Alat", icon: "package", n: p.tools.length }, { id: "langkah", label: "Langkah", icon: "list-ordered", n: p.steps.length }, { id: "latih", label: "Latihan", icon: "brain" }, { id: "mode", label: "Mode tindakan", icon: "circle-check" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
 	const key = (k: string) => p.id + ":" + k;
 	if (ui.tab === "ringkas") {
 		const sp = el.createDiv("mp-k-split");
@@ -69,6 +94,10 @@ function renderDetail(hub: HubView, el: HTMLElement, p: Proc, s: PS) {
 		steps(b, p.steps);
 		const c = el.createDiv("mp-k-row");
 		btn(c, "Salin langkah", "copy", () => void copy(`${p.name}\n` + p.steps.map((x, i) => `${i + 1}. ${x.t}${x.d ? " — " + x.d.replace(/\n/g, " ") : ""}`).join("\n")));
+	} else if (ui.tab === "latih") {
+		stepPlayer(hub, el, { key: `proc:${p.id}`, title: p.name, color: p.color, steps: p.steps });
+		if (p.tips?.length) bullets(card(el, { title: "Tips", icon: "lightbulb", tone: "violet" }), p.tips);
+		bullets(card(el, { title: "Komplikasi yang harus diwaspadai", icon: "triangle-alert", tone: "amber" }), p.comp);
 	} else {
 		// mode tindakan: semua centang dalam satu alur
 		alertBox(el, "blue", "Mode tindakan", "Ikuti dari atas ke bawah: persiapan → alat → langkah → pasca tindakan. Centang setiap butir. Status tersimpan otomatis.", "circle-check");

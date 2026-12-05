@@ -219,3 +219,23 @@ body.is-mobile.mp-full-on .mobile-tab-switcher { display: none !important; }
 .mp .mp-topbar { transition: transform .22s ease, opacity .22s ease; }
 .mp.mp-full.mp-top-hide .mp-topbar { transform: translateY(-110%); opacity: 0; pointer-events: none; }
 .mp .mp-hx-pcard { box-sizing: border-box; } .mp .mp-hx-pcard.is-empty { flex: 0 0 100%; max-width: 100%; }
+
+/* 3.3: dropdown saran harus padat (bukan transparan) di tema kaca */
+.mp .mp-md-sug { background: linear-gradient(var(--mp-surface), var(--mp-surface)), var(--background-primary); backdrop-filter: blur(16px); }
+
+/* 3.4: layar penuh di HP — MedPro menutup seluruh layar (tidak ada area putih di atas) */
+body.is-mobile.mp-full-on .mp.mp-full { position: fixed; inset: 0; z-index: calc(var(--layer-sidedock, 10) - 1); box-sizing: border-box; height: auto !important; width: auto !important; padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); background-color: var(--mp-full-bg, var(--background-primary)); }
+body.is-mobile.mp-full-on .mp.mp-full .mp-bnav { bottom: calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+/* 3.4: navigasi bawah HP lebih ringkas & menyingkir saat menggulir ke bawah */
+.mp.mp-narrow .mp-bnav { height: 52px; left: 8px; right: 8px; bottom: calc(6px + var(--mp-obnav, 0px) + env(safe-area-inset-bottom, 0px)); border-radius: 20px; transition: transform .25s ease, opacity .25s ease; }
+.mp.mp-narrow .mp-bnav-it { gap: 1px; padding: 4px 0; }
+.mp.mp-narrow .mp-bnav-ic svg { width: 19px; height: 19px; }
+.mp.mp-narrow .mp-bnav-l { font-size: 9.5px; }
+.mp.mp-narrow .mp-bnav-focus { width: 50px; height: 50px; margin-top: -18px; }
+.mp.mp-narrow .mp-bnav-fin svg { width: 20px; height: 20px; }
+.mp.mp-narrow .mp-bnav-ft { font-size: 11px; }
+.mp.mp-narrow .mp-bnav-badge { min-width: 14px; height: 14px; font-size: 9px; }
+.mp.mp-narrow.mp-bnav-hide .mp-bnav { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.mp.mp-narrow .mp-main { padding-bottom: calc(72px + var(--mp-obnav, 0px)); }
+.mp.mp-narrow .mp-float { bottom: calc(68px + var(--mp-obnav, 0px) + env(safe-area-inset-bottom, 0px)); }
+.mp.mp-narrow.mp-bnav-hide .mp-float { bottom: calc(14px + var(--mp-obnav, 0px) + env(safe-area-inset-bottom, 0px)); }

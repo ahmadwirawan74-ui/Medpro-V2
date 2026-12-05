@@ -2,13 +2,14 @@
  * MedPro 1.2 — data atlas prosedur klinis. Ditulis ulang ringkas dari Roberts & Hedges' Clinical Procedures in Emergency Medicine (7th ed.),
  * ATLS 10th ed., panduan keterampilan klinis SKDI 2019, dan praktik umum di Indonesia. Bukan pengganti supervisi.
  */
+import { PROCS2 } from "./f-proc-data2";
 export interface ProcStep { t: string; d?: string; warn?: string }
 export interface Proc {
 	id: string; name: string; icon: string; color: string; group: string; skdi: string; icd9: string; time: string; sub: string;
 	ind: string[]; ci: string[]; tools: string[]; prep: string[]; steps: ProcStep[]; comp: string[]; after: string[]; tips?: string[];
 	table?: { title: string; head: string[]; rows: string[][] };
 }
-export const PROC_GROUPS = ["Akses & cairan", "Saluran cerna & kemih", "Luka & anestesi", "Jalan napas & toraks", "Neurologi"];
+export const PROC_GROUPS = ["Kegawatdaruratan", "Akses & cairan", "Injeksi & sampel", "Jalan napas & toraks", "Luka & anestesi", "Saluran cerna & kemih", "Telinga, hidung & mata", "Neurologi"];
 const CONSENT = "Identifikasi pasien, jelaskan prosedur, manfaat & risiko, minta persetujuan (informed consent).";
 const HAND = "Cuci tangan, pakai APD sesuai risiko (sarung tangan, masker, pelindung mata).";
 
@@ -215,4 +216,5 @@ export const PROCS: Proc[] = [
 		after: ["Interpretasi di menu Lab & AGD."],
 	},
 ];
+PROCS.push(...PROCS2);
 export const procById = (id: string) => PROCS.find((p) => p.id === id);
