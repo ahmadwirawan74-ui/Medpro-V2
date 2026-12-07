@@ -20,8 +20,9 @@ import { tdm } from "./f-g5";
 import { renderGerus } from "./f-obat2";
 import { renderRacik } from "./racik";
 import { hubTab, setHubTab, tabHub } from "./tab-hub";
+import { konversiTab, programTab, renalHepTab, taperTab } from "./obat-x";
 
-type Tab = "satu" | "puyer" | "racik" | "darurat" | "gerus" | "manual" | "tdm";
+type Tab = "satu" | "puyer" | "racik" | "ginjal" | "konversi" | "taper" | "program" | "darurat" | "gerus" | "manual" | "tdm";
 const KEY = "dosis";
 export function setDosisTab(hub: HubView, tab: Tab) { setHubTab(hub, KEY, tab); }
 
@@ -45,6 +46,10 @@ export function renderDosisHub(hub: HubView, el: HTMLElement) {
 			{ id: "satu", emoji: "💊", label: "Satu obat", icon: "pill", desc: "Dosis per BB → mL / tablet", render: (h, b) => { const box = b.createDiv("mp-dz2-satu"); renderMedCalc(h, box); box.querySelector(".mp-md-hero")?.remove(); } },
 			{ id: "puyer", emoji: "📦", label: "Puyer otomatis", icon: "package", desc: "Tablet, SL & resep dtd", render: renderPuyer, badge: nP ? String(nP) : undefined },
 			{ id: "racik", emoji: "🧴", label: "Racik salep & krim", icon: "flask-conical", desc: "Gram, FTU, etiket obat luar", render: (h, b) => renderRacik(h, b, true) },
+			{ id: "ginjal", emoji: "🫘", label: "Ginjal & hati", icon: "activity", desc: "eGFR, Child-Pugh → dosis", render: renalHepTab },
+			{ id: "konversi", emoji: "🔄", label: "Konversi obat", icon: "repeat", desc: "Steroid, opioid, insulin, statin", render: konversiTab },
+			{ id: "taper", emoji: "📉", label: "Tapering", icon: "trending-down", desc: "Jadwal turun dosis", render: taperTab },
+			{ id: "program", emoji: "🎗️", label: "Obat program", icon: "flag", desc: "OAT, malaria, filariasis, ARV", render: programTab },
 			{ id: "darurat", emoji: "🚑", label: "Darurat anak", icon: "heart-pulse", desc: "Resusitasi & kejang per BB", render: renderMedEmerg },
 			{ id: "gerus", emoji: "🚫", label: "Jangan digerus", icon: "ban", desc: "Cek sebelum meracik puyer", render: renderGerus },
 			{ id: "manual", emoji: "✍️", label: "Dosis manual", icon: "pencil", desc: "Obat di luar database", render: hitungManual },

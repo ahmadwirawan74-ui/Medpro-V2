@@ -220,6 +220,12 @@ class MedProSettingTab extends PluginSettingTab {
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));
 		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±6,9 juta segitiga, ±22 MB) diunduh otomatis sekali dari GitHub Release lalu dipakai offline. Matikan untuk mode ringan (lebih hemat memori & kuota di HP). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
 		new Setting(el).setHeading().setName("Data");
+		{
+			const v = vsCfg(p);
+			new Setting(el).setName("☁️ Sinkron SEMUA data PC ↔ HP (Obsidian Sync)").setDesc(`Pasien, CPPT, resep, puyer, racikan, catatan, progres belajar & kalender disimpan per butir di folder “${(p.data.settings.noteFolder || "MedPro")}/Sinkron” sehingga ikut Obsidian Sync (aman untuk paket Standard 5 MB). Aktifkan di semua perangkat.${v.last ? ` Terakhir: ${new Date(v.last).toLocaleString("id-ID")}.` : ""}`)
+				.addToggle((t) => t.setValue(!!(v.on && v.all)).onChange(async (b) => { v.all = b; if (b) v.on = true; p.requestSave(); if (b) { const n = await vaultSync(p); new Notice(n >= 0 ? "☁️ Sinkron semua data aktif" : "Sinkron gagal: " + (v.err ?? "")); } }))
+				.addButton((b) => b.setButtonText("Panduan & status").onClick(() => { void p.open("msinkron" as Page); }));
+		}
 		new Setting(el).setName("Impor dari Flashcard Hafalan").setDesc("Gabungkan data Medis lama (pasien CPPT, favorit, catatan pribadi, obat sendiri, progres pemeriksaan fisik). Aman diulang — tidak menimpa data yang sudah ada.").addButton((b) => b.setButtonText("Impor sekarang").setCta().onClick(() => void p.importFromFlashcard(true)));
 		new Setting(el).setName("Cadangkan data").setDesc("Simpan seluruh data MedPro sebagai file JSON di vault. File ini berisi data pasien — jaga kerahasiaannya.").addButton((b) => b.setButtonText("Buat cadangan").onClick(() => void p.backup()));
 		let armed = 0;

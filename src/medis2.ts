@@ -8,7 +8,9 @@ import type { HubView } from "./hub-view";
 import { DRUGS, Drug, IX, SEV_INFO } from "./med-data";
 import { Patient, isRate, num, perKgUnit, range } from "./med-engine";
 import { ANTIDOTES, CLASSES, CLASS_GROUPS, DrugClass, OPIOIDS, SCORES, STEROIDS } from "./med-ref";
-import { allDrugs, catOf, disclaimer, drugById, field, hero, list, med, openDrug, section, seg, toNum } from "./medis";
+import { UKM } from "./ukm-farma";
+import { fst } from "./obat-x";
+import { allDrugs, catOf, disclaimer, drugById, field, hero, list, med, openDrug, section, setObatMode, seg, toNum } from "./medis";
 import { play } from "./sound";
 import { CALCS, antidoteCalcs } from "./med-antidot";
 import { btn, confetti } from "./util";
@@ -103,7 +105,22 @@ function classDetail(hub: HubView, el: HTMLElement, c: DrugClass, all: Drug[]) {
 	list(section(g, "⚠️", "Perhatian & interaksi", "is-red"), c.caution);
 	const pe = section(el, "💡", "Mutiara klinis", "is-pink mp-mt");
 	pe.createDiv({ cls: "mp-md-p mp-md-pearl", text: c.pearl });
+	const uk = UKM[c.id];
+	if (uk) {
+		const u = section(el, "🎓", "Ringkas UKMPPD", "is-teal mp-mt mp-ukm");
+		if (uk.mn) u.createDiv({ cls: "mp-ukm-mn", text: `🧠 ${uk.mn}` });
+		const ol = u.createEl("ol", { cls: "mp-ukm-pts" }); for (const t of uk.pts) ol.createEl("li", { text: t });
+	}
+	// uji diri: kartu balik
+	const qz = section(el, "🃏", "Uji diri — ketuk kartu untuk membuka jawaban", "mp-mt");
+	const fg = qz.createDiv("mp-ukm-flips");
+	for (const [q, a2] of [["Mekanisme kerja?", c.mech], ["Efek samping khas?", c.ae.slice(0, 4).join(" · ")], ["Perhatian & interaksi penting?", c.caution.slice(0, 3).join(" · ")], ["Prototipe & penggunaan?", `${c.proto} — ${c.use.slice(0, 3).join(" · ")}`]] as const) {
+		const f = fg.createEl("button", { cls: "mp-ukm-flip" });
+		const inner = f.createDiv("mp-ukm-in"); inner.createDiv({ cls: "mp-ukm-front", text: `❓ ${q}` }); inner.createDiv({ cls: "mp-ukm-back", text: a2 });
+		f.onclick = () => f.toggleClass("is-flip", !f.hasClass("is-flip"));
+	}
 	const mem = membersOf(c, all);
+	if (mem.length >= 2) { const cb = qz.createEl("button", { cls: "mp-ukm-cmp", text: `⚖️ Bandingkan ${mem.slice(0, 3).map((d) => d.name).join(" vs ")}` }); cb.onclick = () => { const f = fst(hub); f.cmp = mem.slice(0, 3).map((d) => d.id); hub.plugin.requestSave(); setObatMode(hub, "banding"); }; }
 	const ms = section(el, "💊", `Anggota di database (${mem.length})`, "mp-mt");
 	const wrap = ms.createDiv("mp-md-memgrid");
 	mem.forEach((d, i) => {

@@ -25,6 +25,7 @@ import { lactCat, pregCat } from "./f-preg";
 import { drawInk, kop, measure, newPdf, para, pdfSafe, savePdf, signExtra, tglIndoLong } from "./med-pdf";
 import { badge, btn, card, copy, empty, fmtN, isoDay, note, pageHead, select, store, tabs, tgl, toggle, uid } from "./kit";
 import * as RD from "./rx-data";
+import { HERBS, qtList } from "./obat-x-data";
 import { play } from "./sound";
 
 // ================================================================== model
@@ -271,6 +272,8 @@ function safety(hub: HubView, c: Ctx, los: LO[], rerender: () => void): W[] {
 	const altBtns = (o: LO, ids: string[], max = 3): [string, () => void][] => ids.filter((id) => c.D.some((x) => x.id === id) && !dr.lines.some((l) => l.d === id)).slice(0, max).map((id) => [`Ganti → ${c.D.find((x) => x.id === id)!.name}`, () => swap(o, id)]);
 	// pemeriksaan bersama (alergi, duplikasi, interaksi, usia, kehamilan, Fornas)
 	const uniq = [...new Map(ds.map((d) => [d.id, d])).values()];
+	{ const q = qtList(uniq.map((d) => d.id)); if (q.known.length && q.known.length + q.poss.length >= 2) W.push({ lvl: "amber", cat: "QT memanjang", t: `${[...q.known, ...q.poss].map((id) => uniq.find((d) => d.id === id)?.name ?? id).join(" + ")}: beberapa obat pemanjang QT sekaligus → risiko torsades de pointes. Pilih alternatif atau periksa EKG, kalium & magnesium.` }); }
+	for (const d of uniq) { const hs = HERBS.filter((h) => h.sev === "mayor" && h.ids.includes(d.id)); if (hs.length) W.push({ lvl: "blue", cat: "Herbal & makanan", t: `${d.name}: tanyakan ${hs.map((h) => h.name.toLowerCase()).join(", ")} — ${hs[0].act}` }); }
 	for (const d of uniq) { const n = los.filter((o) => o.d?.id === d.id).length; if (n > 1) W.push({ lvl: "amber", cat: "Duplikasi", t: `${d.name} ditulis ${n}× dalam resep ini — pastikan disengaja (mis. sediaan berbeda) dan total dosis harian tidak berlebih.` }); }
 	if (uniq.length) {
 		const base = runCheck(hub, { pid: dr.pid, lines: uniq.map((d) => ({ id: d.id, reg: -1, dose: NaN, freq: NaN })), pt: { w: c.w, ageY: (c.ageM ?? 360) / 12, sex: dr.pt.sex, scr: c.pt.scr, preg: dr.pt.preg, lact: dr.pt.lact, allergy: dr.pt.allergy } } as Parameters<typeof runCheck>[1]);
@@ -596,6 +599,26 @@ function mergeLines(dr: Draft, ls: PLine[], from: string): { added: number; skip
 }
 /** Pilih resep panduan yang paling cocok dengan pasien (anak/dewasa). */
 function bestTpl(d: Disease, type: "anak" | "dewasa"): number { const i = d.rx.findIndex((r) => (r.who === "anak") === (type === "anak")); return i >= 0 ? i : 0; }
+/** 3.8: buka Tulis Resep dari kunjungan IGD/Poli — pasien & semua diagnosis terisi, template dimuat. */
+export function rxFromVisit(hub: HubView, o: { pid: string; name: string; age: string; sex: "L" | "P"; w: string; allergy: string; dx: { name: string; icd: string; id?: string }[] }) {
+	const s = rxs(hub); const d = newDraft();
+	d.pid = o.pid; d.pt = { ...newPt(), name: o.name, age: o.age, sex: o.sex, w: o.w, allergy: o.allergy };
+	s.draft = d; s.tab = "tulis";
+	let n = 0;
+	for (const x of o.dx) {
+		const dz = x.id ? DISEASES.find((z) => z.id === x.id) : DISEASES.find((z) => z.name.toLowerCase() === x.name.toLowerCase());
+		addDx(d, { name: x.name, id: dz?.id ?? x.id ?? "", icd: x.icd || dz?.icd || "" });
+		if (dz?.rx?.length) { const r = loadTemplate(hub, dz, 0, true); n += r?.added ?? 0; }
+	}
+	hub.plugin.requestSave(); hub.navigate("medresep");
+	new Notice(n ? `💊 ${n} obat dimuat dari template diagnosis — periksa & sesuaikan.` : "💊 Resep dibuka dengan data pasien & diagnosis.");
+}
+/** Resep terakhir pasien hari ini (untuk ringkasan kunjungan). */
+export function rxTodayFor(hub: HubView, pid: string): string {
+	const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+	const h = rxs(hub).hist.find((x) => x.pid === pid && x.t >= d0.getTime());
+	return h?.txt ?? "";
+}
 export function loadTemplate(hub: HubView, d: Disease, idx: number, quiet = false): { added: number; skipped: string[] } | undefined {
 	const s = rxs(hub); const dr = s.draft;
 	const rx = d.rx[idx]; if (!rx) return undefined;

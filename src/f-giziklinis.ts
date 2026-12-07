@@ -235,4 +235,13 @@ function menu(hub: HubView, el: HTMLElement, s: GK) {
 	alertBox(el, "blue", `Target menu: ${m.t}`, m.target);
 	if (m.id === "rp") note(el, "Protein disesuaikan BB ideal pasien: kurangi/tambah lauk hewani setengah porsi untuk tiap selisih ± 4 g protein.", "slate");
 }
+/** 3.8: diet medis + contoh menu harian, untuk tab "Diet medis" di hub Gizi Klinik. */
+export function renderDietMedis(hub: HubView, el: HTMLElement) {
+	const s = gk(hub); el.addClass("mp-k");
+	if (s.tab !== "menu") s.tab = "diet";
+	seg(el, [["diet", "📋 12 diet medis & syaratnya"], ["menu", "🍱 Contoh menu harian bergambar"]], s.tab, (v) => { s.tab = v; hub.plugin.requestSave(); hub.renderPage(); });
+	const body = el.createDiv();
+	if (s.tab === "menu") menu(hub, body, s); else diet(hub, body, s);
+	note(el, "Nilai gizi adalah perkiraan per porsi (TKPI). Untuk pasien dengan penyakit berat, susun diet bersama ahli gizi (dietisien).", "slate");
+}
 export const _gk = { FOOD, MENUS, DIETS, bmiClass };

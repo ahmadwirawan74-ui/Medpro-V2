@@ -71,9 +71,16 @@ export function card(el: HTMLElement, o: { title?: string; icon?: string; tone?:
 		tw.createDiv({ cls: "mp-k-card-t", text: o.title });
 		if (o.sub) tw.createDiv({ cls: "mp-k-card-sub", text: o.sub });
 		if (o.right) o.right(h.createDiv("mp-k-card-r"));
+		// 3.7: semua kartu berjudul bisa dilipat (ketuk judul)
+		const key = o.title;
+		const chev = h.createSpan({ cls: "mp-k-card-chev", attr: { "aria-hidden": "true" } }); setIcon(chev, "chevron-down");
+		if (FOLD.has(key)) c.addClass("is-fold");
+		h.addClass("is-foldable");
+		h.onclick = (e) => { if ((e.target as HTMLElement).closest("button, a, input, select, textarea, .mp-k-card-r")) return; const f = !c.hasClass("is-fold"); c.toggleClass("is-fold", f); if (f) FOLD.add(key); else FOLD.delete(key); };
 	}
 	return c.createDiv("mp-k-card-b");
 }
+const FOLD = new Set<string>();
 export function grid(el: HTMLElement, min = 220, cls = ""): HTMLElement {
 	const g = el.createDiv("mp-k-grid " + cls);
 	g.style.setProperty("--min", min + "px");
@@ -125,12 +132,33 @@ export function kv(el: HTMLElement, rows: [string, string | number | undefined][
 	return t;
 }
 export function table(el: HTMLElement, head: string[], rows: (string | number)[][], cls = ""): HTMLTableElement {
+	// 3.7: tabel bisa diurutkan (ketuk judul kolom) & disaring bila baris banyak
+	let flt: HTMLInputElement | null = null;
+	if (rows.length > 10) { flt = el.createEl("input", { cls: "mp-k-tflt", attr: { type: "search", placeholder: `Saring ${rows.length} baris…` } }); }
 	const w = el.createDiv("mp-k-tablewrap " + cls);
 	const t = w.createEl("table", { cls: "mp-k-table" });
 	const tr = t.createEl("thead").createEl("tr");
-	for (const h of head) tr.createEl("th", { text: h });
 	const tb = t.createEl("tbody");
-	for (const r of rows) { const x = tb.createEl("tr"); for (const c of r) x.createEl("td", { text: String(c) }); }
+	let sortC = -1, asc = true;
+	const val = (x: string | number) => { if (typeof x === "number") return x; const m = /^[^\d-]*(-?\d+(?:[.,]\d+)?)/.exec(String(x)); return m ? parseFloat(m[1].replace(",", ".")) : NaN; };
+	const draw = () => {
+		tb.empty();
+		let rs = rows;
+		const q = flt?.value.trim().toLowerCase();
+		if (q) rs = rs.filter((r) => r.some((c) => String(c).toLowerCase().includes(q)));
+		if (sortC >= 0) rs = [...rs].sort((a, b) => { const x = val(a[sortC]), y = val(b[sortC]); const d = isFinite(x) && isFinite(y) ? x - y : String(a[sortC]).localeCompare(String(b[sortC]), "id"); return asc ? d : -d; });
+		for (const r of rs) { const x = tb.createEl("tr"); for (const c of r) x.createEl("td", { text: String(c) }); }
+		if (!rs.length) tb.createEl("tr").createEl("td", { cls: "mp-k-tempty", text: "Tidak ada baris yang cocok", attr: { colspan: String(head.length) } });
+	};
+	head.forEach((h, i) => {
+		const th = tr.createEl("th", { text: h });
+		if (rows.length > 2 && h) {
+			th.addClass("is-sort"); th.setAttr("title", "Ketuk untuk mengurutkan");
+			th.onclick = () => { if (sortC === i) asc = !asc; else { sortC = i; asc = true; } tr.querySelectorAll("th").forEach((x) => x.removeAttribute("data-dir")); th.setAttr("data-dir", asc ? "asc" : "desc"); draw(); };
+		}
+	});
+	if (flt) flt.oninput = draw;
+	draw();
 	return t;
 }
 
@@ -156,10 +184,35 @@ export function num(el: HTMLElement, label: string, value: number | string | und
 	if (o.w) f.style.setProperty("--w", o.w);
 	f.createEl("label", { cls: "mp-k-label", text: label });
 	const box = f.createDiv("mp-k-inbox");
+	const wpx = o.w ? parseFloat(o.w) : 999;
+	const stepper = !(o.w && /px$/.test(o.w) && wpx < 100);
+	const minus = stepper ? box.createEl("button", { cls: "mp-k-step", text: "−", attr: { "aria-label": `Kurangi ${label}`, tabindex: "-1", type: "button" } }) : null;
 	const i = box.createEl("input", { type: "text", cls: "mp-k-in", attr: { inputmode: "decimal", placeholder: o.ph ?? "" } });
 	i.value = value === undefined || (typeof value === "number" && !isFinite(value)) ? "" : String(value).replace(".", ",");
 	if (o.unit) box.createSpan({ cls: "mp-k-unit", text: o.unit });
 	i.oninput = () => on(toN(i.value), i.value);
+	if (stepper && minus) {
+		const plus = box.createEl("button", { cls: "mp-k-step", text: "+", attr: { "aria-label": `Tambah ${label}`, tabindex: "-1", type: "button" } });
+		const bump = (dir: number) => {
+			const cur = toN(i.value); const base = isFinite(cur) ? cur : (o.min ?? 0);
+			const st = o.step ?? (Math.abs(base) >= 1000 ? 10 : Math.abs(base) >= 200 ? 5 : Number.isInteger(base) ? 1 : base < 10 ? 0.1 : 0.5);
+			let nv = Math.round((base + dir * st) / st) * st;
+			if (o.min !== undefined) nv = Math.max(o.min, nv); else nv = Math.max(0, nv);
+			if (o.max !== undefined) nv = Math.min(o.max, nv);
+			const txt = String(+nv.toFixed(3)).replace(".", ",");
+			i.value = txt; on(nv, txt); i.dispatchEvent(new Event("change"));
+			box.addClass("is-bump"); window.setTimeout(() => box.removeClass("is-bump"), 160);
+		};
+		const hold = (b: HTMLButtonElement, dir: number) => {
+			let t1 = 0, t2 = 0;
+			const stop = () => { window.clearTimeout(t1); window.clearInterval(t2); };
+			b.onpointerdown = (e) => { e.preventDefault(); bump(dir); t1 = window.setTimeout(() => { t2 = window.setInterval(() => bump(dir), 90); }, 450); };
+			b.onpointerup = stop; b.onpointerleave = stop; b.onpointercancel = stop;
+			b.onclick = (e) => e.preventDefault();
+		};
+		hold(minus, -1); hold(plus, 1);
+		box.addClass("has-step");
+	}
 	if (o.hint) f.createDiv({ cls: "mp-k-hint", text: o.hint });
 	return i;
 }
@@ -217,6 +270,9 @@ export function result(el: HTMLElement, o: { label: string; value: string; unit?
 	v.createSpan({ text: o.value });
 	if (o.unit) v.createSpan({ cls: "mp-k-res-u", text: o.unit });
 	if (o.sub) r.createDiv({ cls: "mp-k-res-s", text: o.sub });
+	// 3.7: ketuk hasil untuk menyalin
+	r.setAttr("title", "Ketuk untuk menyalin");
+	r.onclick = () => { void navigator.clipboard?.writeText(`${o.label}: ${o.value}${o.unit ? " " + o.unit : ""}`); r.addClass("is-copied"); window.setTimeout(() => r.removeClass("is-copied"), 900); };
 	return r;
 }
 /** Meteran horizontal 0..1 dengan zona warna. */

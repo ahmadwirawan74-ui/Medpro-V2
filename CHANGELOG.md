@@ -1,5 +1,77 @@
 # Riwayat perubahan
 
+## 3.8.0 — Segmen IGD & Poli Klinik, Gizi Klinik dirombak
+
+### 🚨 Baru: IGD (satu halaman bertab)
+- **Papan IGD langsung**: kartu pasien per kolom (Baru/triase → Observasi → Tunggu penunjang → Konsul/kamar → Siap keluar), garis warna triase, bed, lama di IGD yang berdetak, skor EWS, timer berikutnya. **Tahan ⋮⋮ lalu geser** kartu ke kolom lain (mouse & layar sentuh) atau pakai tombol “Pindah ▸”. Statistik aktif, T1–T2, EWS tinggi, > 4 jam, dan bilah proporsi triase.
+- **Triase cepat → rekam pasien**: identitas (pasien lama otomatis tersambung), keluhan dengan chip, bed, 5 kategori ATS bergambar warna + **bantu triase ESI** (2 pertanyaan + perkiraan sumber daya). Setelah dimasukkan, rekam pasien langsung terbuka; timer otomatis (nyeri dada → EKG 10 menit, lemah sebelah → CT 25 menit, T1–T2 → TTV 15 menit).
+- **Primary survey ABCDE interaktif**: centang temuan tiap langkah + tombol tindakan cepat (O₂, suction, 2 jalur IV, bolus cairan 20 mL/kg, dekstrosa, diazepam…) yang tercatat di log beserta jam & dosis sesuai BB.
+- **TTV & NEWS2/PEWS**: form tanda vital dengan skor langsung saat diketik (NEWS2 dewasa, PEWS anak), nilai abnormal menyala merah, rincian skor per parameter, grafik tren nadi/RR/sistolik/SpO₂ + grafik EWS, **peringatan bila skor naik ≥ 2**, dan timer ulang TTV otomatis sesuai skor.
+- **Timer waktu kritis**: door-to-EKG, door-to-needle STEMI & stroke, door-to-CT, antibiotik sepsis ≤ 1 jam, ulang laktat, GCS/TTV 15–60 menit, adrenalin anafilaksis, MgSO₄, observasi 2/6 jam, timer bebas — cincin hitung mundur, **berbunyi + notifikasi saat jatuh tempo**, catatan sesuai/melewati target. Tab **Timer kritis** menampilkan semua pasien sekaligus.
+- **Code blue**: tombol mulai kompresi, jam resusitasi besar, cincin siklus RJP 2 menit (bunyi), penghitung adrenalin 3–5 menit, ritme VF/pVT/PEA/asistol, kejut (J dewasa/anak), amiodaron, bikarbonat, kalsium, MgSO₄, panduan “berikutnya”, ceklis 5H5T, ROSC/hentikan → ringkasan otomatis terlampir ke pasien (ICD-9-CM 99.60).
+- **12 bundel kegawatan** dengan dosis otomatis dari BB (dewasa/anak): sepsis Hour-1, SKA, stroke (alteplase 0,9 mg/kg terbagi bolus/infus), KAD, anafilaksis, status epileptikus, HPP, preeklamsia/eklampsia, asma berat, hipoglikemia, syok hemoragik, cedera kepala. Centang = tercatat jam + timer terpasang.
+- **Catatan tindakan** 12 template (hecting, kateter urin, NGT, reposisi/bidai, insisi abses, infus, nebulisasi, rawat luka, ekstraksi benda asing, ekstraksi kuku, EKG, bilas lambung) → narasi otomatis + kode ICD-9-CM, langsung ikut CPPT & rekap.
+- **Diagnosis & terapi**: pemilih ICD-10 dari database penyakit, S/O/P, tombol **Tulis resep** (pasien, BB, alergi & semua diagnosis terisi, template obat dimuat).
+- **Disposisi**: pulang (tanggal kontrol), rawat inap, ICU/HCU, rujuk, pulang APS, meninggal → masuk CPPT, **edukasi pulang otomatis** dari keluhan/diagnosis + tanda bahaya, tombol surat rujukan, resume, surat sakit, persetujuan/penolakan, sertifikat kematian, edukasi WhatsApp.
+- **Serah terima SBAR** semua pasien aktif (urut triase, jaga pagi/siang/malam) → salin/WhatsApp; linimasa kejadian per pasien.
+
+### 🏥 Baru: Poli Klinik (satu halaman bertab)
+- **Antrean hari ini**: daftar pasien (pasien lama tersambung), pilih poli (Umum, KIA/ANC, Anak/MTBS, Lansia, KB, Gigi, PTM), nomor antrean otomatis, waktu tunggu berdetak, tombol besar **Panggil berikutnya** dengan **panggilan suara** (“Nomor antrean 5, Ibu Siti, silakan masuk ke Poli Umum”).
+- **Layar periksa**: **riwayat ringkas pasien lama** (alergi, diagnosis tersering, obat resep terakhir, kunjungan terakhir, grafik TD/GDS/BB), **SOAP cepat per keluhan** untuk 16 keluhan — chip anamnesis & PF terarah (ketuk sekali “+ ada”, dua kali “− disangkal”), diagnosis banding sekali ketuk jadi diagnosis ICD-10, tanda bahaya; S & O tersusun otomatis.
+- **Satu klik selesai kunjungan**: SOAP + TTV + diagnosis + resep hari ini → CPPT, lalu layar selesai dengan surat sakit, rujukan, edukasi WhatsApp (diagnosis, obat, edukasi, jadwal kontrol), dan **Panggil berikutnya**.
+- **Kontrol**: saran tanggal kontrol otomatis dari diagnosis (HT/DM 1 bulan, luka 3 hari, TB 2 minggu…), daftar terlambat/hari ini/mendatang, tombol “Datang” (langsung masuk antrean), pengingat WhatsApp, geser +7 hari.
+- **Prolanis** (DM, hipertensi, PGK) di dalam Poli.
+- **Poli khusus**: KIA/ANC (HPHT → HPL, usia kehamilan, TFU harapan, jadwal K1–K6, tanda bahaya + WhatsApp), Anak (imunisasi jatuh tempo menurut usia, formulir KPSP, vitamin A, obat cacing), Lansia (Mini-Cog, TUG risiko jatuh, Indeks Barthel), KB (kelayakan 8 metode menurut kondisi klien ala WHO MEC, jadwal suntik ulang 1/3 bulan).
+- **Skrining otomatis** menurut usia, jenis kelamin & 12 faktor risiko (PTM, IVA/HPV, SADANIS, kolorektal, TB, HIV, triple eliminasi, visus, pendengaran, jatuh/kognitif, berhenti merokok, komplikasi DM, osteoporosis) + PHQ-2.
+- **Rekap harian/7 hari/bulanan** (IGD, Poli, atau gabungan): jumlah kunjungan, proporsi triase, disposisi, per poli, rerata lama di IGD & tunggu poli, rujukan, **10 besar diagnosis ICD-10** & tindakan ICD-9-CM → salin laporan, WhatsApp, atau **unduh CSV (Excel)**.
+- Data IGD & Poli memakai daftar pasien CPPT (riwayat, tren lab, surat, resep tetap satu) dan ikut **sinkron PC ↔ HP**.
+
+### 🥗 Gizi Klinik dirombak (lebih modern & interaktif)
+- **Profil & target**: stepper BB/TB/usia, 5 tingkat aktivitas, **7 tujuan** (turunkan BB, turun lebih cepat, pertahankan, naikkan BB, bangun otot, rekomposisi, olahraga ketahanan) + 10 kondisi (DM, hipertensi, kolesterol, asam urat, ginjal, maag, hamil, menyusui, vegetarian, lansia). Meteran IMT, target kalori (Mifflin-St Jeor × aktivitas ± tujuan) dengan batas aman, donat makro (protein per kg BB acuan), air, serat, laju per minggu, **slider target BB + grafik proyeksi & tanggal tercapai**, peringatan keamanan otomatis.
+- **Pilih diet**: 11 gaya diet (Isi Piringku, defisit terkontrol, tinggi protein, DASH, 3J diabetes, Mediterania ala Indonesia, rendah karbo moderat, puasa intermiten 16:8, vegetarian, surplus padat energi, periodisasi atlet) diberi **skor kecocokan** sesuai tujuan & kondisi; yang tidak aman ditandai. Detail: piring porsi bergambar, cara menjalankan, kelebihan & perhatian.
+- **Menu 14 hari otomatis** dari 63 hidangan rumahan Indonesia: porsi disesuaikan target kalori, hidangan yang tidak cocok kondisi otomatis dihindari, **🔄 ganti hidangan**, **✓ centang sudah makan** (cincin kalori harian), ringkasan makro, catatan per kondisi, 🎲 acak ulang, salin/WhatsApp 7 hari, **daftar belanja minggu 1/2** berkelompok dengan centang.
+- **Pantau**: gelas air interaktif, catat BB + grafik dibanding rencana, kepatuhan menu 14 hari (peta panas).
+- **Olahraga**: 16 aktivitas (MET) + slider durasi → kalori terbakar & setara makanan, program latihan mingguan per tujuan.
+- **Bahan penukar**: porsi penukar sehari untuk target kalori Anda + 8 golongan bahan makanan penukar (AsDI/Persagi).
+- Diet medis, contoh menu, susun menu sendiri, dan enteral/parenteral tetap ada sebagai tab.
+
+## 3.7.0 — Sinkron PC ↔ HP, cairan & nebulisasi, 20 fitur obat, semua fitur lebih interaktif
+
+### ☁️ Sinkron SEMUA data PC ↔ HP (Obsidian Sync)
+- Halaman baru **Sinkron PC & HP** (juga di Pengaturan → Data): satu sakelar untuk menyinkronkan seluruh data MedPro — pasien & CPPT, resep, puyer, racikan, catatan, favorit, progres belajar, pengaturan tiap fitur, kalender & to-do.
+- Data dipecah per butir menjadi berkas catatan kecil di folder `MedPro/Sinkron`, jadi aman untuk **paket Standard (batas 5 MB/berkas)**, dan PC & HP bisa mengubah hal berbeda bersamaan tanpa saling menimpa (butir yang sama → perubahan terbaru menang).
+- Sinkron pertama di perangkat kedua mendahulukan data yang sudah ada (HP kosong tidak menimpa data PC). Berjalan otomatis ± 4 detik setelah perubahan & tiap menit; berkas yang sudah dibaca di-cache agar hemat baterai.
+- Panduan langkah demi langkah Obsidian Sync Standard/Plus + BRAT di dalam aplikasi.
+
+### 💧 Baru: Cairan, transfusi & nebulisasi (satu halaman bertab)
+- **Jenis cairan**: 16 cairan (NaCl 0,9%, RL, Ringer asetat, Ringerfundin, D5/D10/D40, D5½NS, KaEN 1B/3A/3B, NaCl 3%, manitol, albumin, gelatin, HES) dengan bilah komposisi dibanding plasma, tonisitas, indikasi, kontraindikasi, dosis; **pilih menurut kondisi** (syok, cedera kepala, KAD, hipoglikemia, luka bakar, diare, DBD, rumatan, hiponatremia, gagal hati); **bandingkan 2–4 cairan** dalam tabel.
+- **Hitung cairan** & **Obat drip** digabung ke halaman ini.
+- **Pengenceran IV**: 29 obat — pelarut, kecepatan, yang boleh & tidak boleh dicampur, penanda high-alert.
+- **Transfusi**: WB, PRC, WE, TC, FFP, kriopresipitat (indikasi, dosis, kenaikan, penyimpanan) + kalkulator cepat, 7 langkah transfusi aman, 8 reaksi transfusi & tindakannya, kalkulator transfusi lengkap.
+- **Nebulisasi**: jenis nebulizer (jet, ultrasonik, mesh) & masker vs mouthpiece **bergambar**, 8 obat nebu dengan **dosis otomatis per BB** (salbutamol, ipratropium, kombinasi, budesonid, epinefrin untuk croup, NaCl 3%, NaCl 0,9%, N-asetilsistein), **cara pakai 6 langkah bergambar** (mode langkah demi langkah atau semua), tanda bahaya, salin/kirim WhatsApp.
+
+### 💊 20 fitur obat baru
+- **Ginjal & hati** (tab Dosis): CrCl Cockcroft–Gault otomatis/slider eGFR berwarna + kalkulator Child-Pugh → dosis yang disesuaikan untuk obat pasien; slider eGFR langsung di tab Dosis setiap obat.
+- **Konversi obat**: kortikosteroid, opioid (MME + pengurangan 25–50%), insulin (basal-bolus, NPH→glargin, drip→SC), statin, PPI, diuretik loop, benzodiazepin.
+- **Tapering**: jadwal penurunan dosis steroid/benzodiazepin/antidepresan/bebas lengkap dengan tanggal, grafik, salin & WhatsApp.
+- **Obat program**: POPM filariasis, ARV (TLD), plus TB/malaria/kusta/rabies.
+- **Pemantauan & efek samping penting** (36 kelompok obat), **laktasi** (aman/hati-hati/hindari + alternatif), **QT memanjang** (lencana + peringatan otomatis di Cek interaksi & Tulis resep), **high-alert & LASA**, **narkotika/psikotropika/OOT/prekursor** beserta aturan peresepan.
+- **Herbal, jamu & makanan** (tab baru di Interaksi): 20 interaksi (jahe, kunyit, temulawak, ginkgo, mengkudu, jamu BKO, grapefruit, susu, alkohol, kopi, dll.) + cek otomatis terhadap daftar obat pasien; herbal mayor ikut diingatkan di resep.
+- **Fornas FKTP/FKRTL** (perkiraan, bisa diubah) & **stok klinik saya**: tandai obat tersedia, filter, dan saran pengganti satu golongan saat kosong.
+- **Merek di Indonesia** & **pengenceran IV** tampil di halaman obat.
+- **Leaflet/edukasi pasien** langsung **Kirim WhatsApp**.
+- **Cara pakai sediaan bergambar**: inhaler MDI, spacer, DPI, tetes mata, tetes telinga, semprot hidung, supositoria, insulin pen, sirup, nebulizer — langkah demi langkah.
+- **Farmakologi ringkas UKMPPD**: jembatan keledai & poin ujian untuk 38 golongan + **kartu balik uji diri**.
+- **Bandingkan 2–3 obat** berdampingan (dosis, KI, ES, hamil, menyusui, ginjal, hati, QT, status).
+- **Pindai kemasan obat** (foto dus/strip → OCR → halaman obat).
+- Filter baru di Obat: aman menyusui, Fornas FKTP, tersedia di klinik, pemanjang QT, high-alert, obat terkontrol.
+
+### ✨ Semua fitur lebih interaktif
+- Semua kolom angka di ±120 kalkulator kini punya tombol **− / +** (tahan untuk cepat).
+- Semua tabel bisa **diurutkan** dengan mengetuk judul kolom, dan **disaring** bila barisnya banyak.
+- Semua kartu berjudul bisa **dilipat**; hasil hitungan **diketuk untuk disalin**.
+- Animasi muncul yang halus, umpan balik sentuh pada tombol & pilihan, sorotan fokus input; menghormati pengaturan "kurangi gerakan".
+
 ## 3.6.1 — Perbaikan resep & puyer
 
 - **Resep → Diagnosis**: daftar saran diagnosis kini muncul utuh dan bisa diklik (sebelumnya terpotong oleh kartu). Urutan saran mendahulukan nama yang diawali kata yang diketik dan yang punya resep panduan.

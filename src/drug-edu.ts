@@ -7,6 +7,8 @@
  *   (inhaler, tetes mata/telinga, supositoria, insulin pen, sirup/puyer).
  */
 import type { HubView } from "./hub-view";
+import { NEB_ART, USE_ART } from "./illus";
+import { NEB_STEPS } from "./cairan-data";
 import type { Drug } from "./med-data";
 import { btn, card, note, steps, type Tone } from "./kit";
 import { copyText } from "./medis";
@@ -90,6 +92,7 @@ export function drugEduTab(hub: HubView, el: HTMLElement, d: Drug, big: boolean,
 	const r = el.createDiv("mp-k-row"); r.style.setProperty("--c", "#2563eb");
 	btn(r, big ? "Tampilan biasa" : "Tampilkan besar ke pasien", big ? "minimize" : "maximize", toggle, "primary");
 	btn(r, "Salin edukasi", "copy", () => copyText(eduText(d)), "soft");
+	btn(r, "Kirim WhatsApp", "message-circle", () => window.open(`https://wa.me/?text=${encodeURIComponent(eduText(d))}`), "soft");
 	btn(r, "Kartu minum obat bergambar", "image", () => hub.navigate("mleaflet"), "ghost");
 	const w = el.createDiv("mp-de" + (big ? " is-big" : ""));
 	const g = w.createDiv("mp-de-time");
@@ -125,7 +128,7 @@ function danger(d: Drug): string[] {
 	if (/sjs|stevens|toksik epidermal|melepuh/.test(se)) out.push("Kulit melepuh atau sariawan luas.");
 	return out;
 }
-function eduText(d: Drug): string {
+export function eduText(d: Drug): string {
 	const t = timingOf(d); const [, lab, sub] = MEAL_TXT[t.meal];
 	return [`${d.name}`, `Kapan diminum: ${lab} (${sub})`, t.when ? `Waktu: ${t.when}` : "", t.gap ? `Jeda: ${t.gap}` : "", t.note ? `Catatan: ${t.note}` : "", `Cara pakai: ${d.how}`,
 		`Pesan: ${(d.edu?.length ? d.edu : autoEdu(d)).join(" ")}`, `Kembali ke dokter bila: ${danger(d).join(" ")}`].filter(Boolean).join("\n");
@@ -148,16 +151,41 @@ export const EDU_GUIDES: { id: string; t: string; ic: string; steps: string[]; t
 	{ id: "insulin", t: "Insulin pen", ic: "💉", steps: ["Pasang jarum baru, putar 2 unit dan semprotkan ke atas (uji aliran)", "Putar dosis sesuai resep", "Suntik tegak lurus di perut (≥ 5 cm dari pusar), paha, atau lengan atas; cubit kulit bila kurus", "Tekan penuh, tahan 10 detik sebelum jarum dicabut", "Rotasi lokasi suntikan; buang jarum di wadah keras tertutup", "Kenali hipoglikemia (gemetar, keringat dingin, lapar, bingung): segera minum/makan manis"] },
 	{ id: "sirup", t: "Menakar sirup & puyer", ic: "🥄", steps: ["Pakai sendok takar/spuit dari apotek, bukan sendok makan rumah", "1 sendok takar = 5 mL; ½ sendok = 2,5 mL", "Suspensi (cairan keruh): kocok dahulu", "Puyer: larutkan 1 bungkus dalam sedikit air/ASI di sendok, berikan segera", "Bayi: teteskan pelan di pipi bagian dalam, bukan di tenggorokan"] },
 ];
-const G = { id: "waktu", big: false };
+const G = { id: "mdi", big: false, step: 0 };
+/** Panduan cara pakai — tiap sediaan bergambar, mode langkah demi langkah atau semua langkah. */
 export function renderUseGuides(hub: HubView, el: HTMLElement) {
-	const r = el.createDiv("mp-k-chips");
-	for (const e of EDU_GUIDES) { const b = r.createEl("button", { cls: "mp-k-chip" + (G.id === e.id ? " is-on" : ""), text: `${e.ic} ${e.t}` }); b.onclick = () => { G.id = e.id; hub.renderPage(); }; }
-	const e = EDU_GUIDES.find((x) => x.id === G.id) ?? EDU_GUIDES[0];
+	const NEB = { id: "nebu", t: "Nebulizer", ic: "🌬️", steps: NEB_STEPS.map((x) => `${x.t}: ${x.d}`), tip: "Serangan ringan–sedang: inhaler + spacer sama efektifnya. Tetap sesak setelah 3× nebulisasi dalam 1 jam → IGD." };
+	const list = [...EDU_GUIDES.filter((g) => USE_ART[g.id]), NEB, ...EDU_GUIDES.filter((g) => !USE_ART[g.id])];
+	const grid = el.createDiv("mp-ug-grid");
+	for (const e of list) {
+		const b = grid.createEl("button", { cls: "mp-ug-tile" + (G.id === e.id ? " is-on" : "") });
+		const art = USE_ART[e.id] ?? (e.id === "nebu" ? NEB_ART.breathe : "");
+		if (art) { const a = b.createDiv("mp-ug-thumb"); a.innerHTML = art; } else b.createDiv({ cls: "mp-ug-emo", text: e.ic });   // SVG statis buatan sendiri
+		b.createDiv({ cls: "mp-ug-t", text: e.t });
+		b.onclick = () => { G.id = e.id; G.step = 0; hub.renderPage(); };
+	}
+	const e = list.find((x) => x.id === G.id) ?? list[0];
 	const rr = el.createDiv("mp-k-row"); rr.style.setProperty("--c", "#2563eb");
-	btn(rr, G.big ? "Tampilan biasa" : "Tampilkan besar ke pasien", G.big ? "minimize" : "maximize", () => { G.big = !G.big; hub.renderPage(); }, "primary");
-	btn(rr, "Salin teks", "copy", () => copyText(`${e.t}\n${e.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}${e.tip ? "\n" + e.tip : ""}`), "soft");
-	const c = el.createDiv(G.big ? "mp-edu-big" : "");
-	c.createDiv({ cls: G.big ? "mp-edu-bt" : "mp-k-h4", text: `${e.ic} ${e.t}` });
-	steps(c, e.steps.map((t) => ({ t })));
+	btn(rr, G.big ? "Langkah demi langkah" : "Lihat semua langkah", G.big ? "list-ordered" : "list", () => { G.big = !G.big; hub.renderPage(); }, "soft");
+	const txt = `${e.t}\n${e.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}${e.tip ? "\n" + e.tip : ""}`;
+	btn(rr, "Salin teks", "copy", () => copyText(txt), "soft");
+	btn(rr, "Kirim WhatsApp", "message-circle", () => window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`), "primary");
+	const c = el.createDiv("mp-ug-card");
+	c.createDiv({ cls: "mp-ug-h", text: `${e.ic} ${e.t}` });
+	const art = (i: number) => e.id === "nebu" ? NEB_ART[NEB_STEPS[i]?.art ?? "prep"] : USE_ART[e.id];
+	if (G.big) {
+		const a = art(0); if (a && e.id !== "nebu") { const x = c.createDiv("mp-ug-art"); x.innerHTML = a; }
+		const ol = c.createDiv("mp-ug-all");
+		e.steps.forEach((t, i) => { const r = ol.createDiv("mp-ug-row"); if (e.id === "nebu") { const x = r.createDiv("mp-ug-mini"); x.innerHTML = art(i); } r.createDiv({ cls: "mp-ug-n", text: String(i + 1) }); r.createDiv({ cls: "mp-ug-s", text: t }); });
+	} else {
+		const i = Math.min(G.step, e.steps.length - 1);
+		const dots = c.createDiv("mp-ug-dots"); e.steps.forEach((_, k) => { const d = dots.createEl("button", { cls: "mp-ug-dot" + (k === i ? " is-on" : k < i ? " is-done" : ""), attr: { "aria-label": `Langkah ${k + 1}` } }); d.onclick = () => { G.step = k; hub.renderPage(); }; });
+		const a = art(i); if (a) { const x = c.createDiv("mp-ug-art"); x.innerHTML = a; }
+		c.createDiv({ cls: "mp-ug-k", text: `Langkah ${i + 1} dari ${e.steps.length}` });
+		c.createDiv({ cls: "mp-ug-big", text: e.steps[i] });
+		const nav = c.createDiv("mp-ug-nav");
+		const pv = nav.createEl("button", { cls: "mp-ug-b", text: "← Sebelumnya" }); pv.disabled = i === 0; pv.onclick = () => { G.step = i - 1; hub.renderPage(); };
+		const nx = nav.createEl("button", { cls: "mp-ug-b is-main", text: i === e.steps.length - 1 ? "Selesai ✓ — ulangi" : "Berikutnya →" }); nx.onclick = () => { G.step = i === e.steps.length - 1 ? 0 : i + 1; hub.renderPage(); };
+	}
 	if (e.tip) note(c, e.tip, "blue", "lightbulb");
 }

@@ -12,7 +12,7 @@ import { letterheadOn } from "./med-pdf";
 import { backBar, btn, card, grid, isoDay, note, num, pageHead, pdfBuild, PdfBlock, pdfSave, save, seg, select, store, text, tile, toggle } from "./kit";
 import { med } from "./medis";
 
-type Kind = "sakit" | "rujukan" | "sehat" | "consent" | "resume";
+export type Kind = "sakit" | "rujukan" | "sehat" | "consent" | "resume";
 const KINDS: [Kind, string, string, string, string][] = [
 	["sakit", "Surat keterangan sakit", "bed", "#0ea5e9", "Istirahat N hari, diagnosis boleh dirahasiakan"],
 	["rujukan", "Surat rujukan", "send", "#7c3aed", "Format rujukan BPJS: anamnesis, PF, diagnosis ICD-10, terapi, alasan rujuk"],

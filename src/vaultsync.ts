@@ -3,6 +3,11 @@
  * Setiap butir (acara, kebiasaan, to-do pribadi, shift jaga, log Pomodoro per hari per perangkat) disimpan sebagai
  * satu catatan kecil di folder vault "MedPro/Sinkron". Satu file per butir → tidak ada konflik penimpaan;
  * butir terbaru menang. Data pasien TIDAK ikut (CPPT punya server tim sendiri).
+ *
+ * 3.7 — "Sinkron semua data": bila diaktifkan, SELURUH data MedPro (pasien, CPPT, resep, puyer, racikan, catatan,
+ * favorit, progres belajar, pengaturan per fitur…) ikut direplikasi. Data dipecah otomatis: setiap butir dalam
+ * daftar yang ber-id dan setiap entri peta besar menjadi satu berkas kecil; sisanya per wadah. Jadi PC & HP bisa
+ * mengubah hal berbeda bersamaan tanpa saling menimpa, dan setiap berkas jauh di bawah batas 5 MB Sync Standard.
  */
 import { normalizePath, TAbstractFile, TFile } from "obsidian";
 import type MedProPlugin from "./main";
@@ -10,7 +15,7 @@ import { med } from "./medis";
 import { applyRemote, hashOf, localChanges, markSynced, newMeta, RepItem, RepMeta } from "./replica";
 
 type X = Record<string, unknown>;
-interface VS { on?: boolean; last?: number; err?: string; n?: number }
+interface VS { on?: boolean; all?: boolean; last?: number; err?: string; n?: number; first?: number }
 const LS_META = "medpro-vsync-meta", LS_DEV = "medpro-device";
 export function vsCfg(p: MedProPlugin): VS {
 	const m = med(p) as unknown as { x?: X }; const x = (m.x ??= {});
@@ -36,14 +41,71 @@ function collect(p: MedProPlugin): Map<string, unknown> {
 	const ag = x.agenda as { events?: { id: string }[]; habits?: { id: string }[] } | undefined;
 	for (const e of ag?.events ?? []) out.set("ev:" + e.id, e);
 	for (const h of ag?.habits ?? []) out.set("hb:" + h.id, h);
-	for (const t of m.jaga?.tasks ?? []) if (!t.pid) out.set("td:" + t.id, t);
+	const all = !!vsCfg(p).all;
+	for (const t of m.jaga?.tasks ?? []) if (!t.pid || all) out.set("td:" + t.id, t);
 	for (const s of ((x.kontak as { shifts?: { id: string }[] } | undefined)?.shifts ?? [])) out.set("sh:" + s.id, s);
 	const dev = deviceId(p); const byDay = new Map<string, Sess[]>();
 	for (const s of ((x.pomo as { log?: Sess[] } | undefined)?.log ?? [])) { if (s.dev && s.dev !== dev) continue; const d = new Date(s.t); const k = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; const a = byDay.get(k) ?? []; a.push(s); byDay.set(k, a); }
 	for (const [d, a] of byDay) out.set(`pd:${d}-${dev}`, a.map((s) => ({ ...s, dev })));
+	if (all) collectAll(p, out);
 	return out;
 }
+
+// ---------------------------------------------------------------- 3.7: semua data (generik)
+/** Jalur yang sudah ditangani butir lama, atau khusus perangkat ini (jangan direplikasi). */
+const SKIP = new Set(["med.x.vsync", "med.x.agenda.events", "med.x.agenda.habits", "med.jaga.tasks", "med.x.kontak.shifts", "med.x.pomo.log", "med.x.pomo.run", "med.x.team", "med.x.tabhub", "med.x.dosishub"]);
+const isObj = (v: unknown): v is X => !!v && typeof v === "object" && !Array.isArray(v);
+const isIdList = (v: unknown): v is { id: string }[] => Array.isArray(v) && v.length > 0 && v.every((o) => isObj(o) && typeof (o as { id?: unknown }).id === "string" && (o as { id: string }).id !== "");
+function walk(path: string, v: unknown, depth: number, out: Map<string, unknown>): boolean {
+	if (SKIP.has(path)) return true;
+	if (isIdList(v)) { const ids = new Set<string>(); for (const it of v) { if (ids.has(it.id)) continue; ids.add(it.id); out.set(`g|i|${path}|${it.id}`, it); } out.set(`g|o|${path}`, [...ids]); return true; }
+	if (!isObj(v)) return false;
+	const keys = Object.keys(v);
+	// peta besar (mis. progres per penyakit / catatan per obat) → satu berkas per entri
+	if (depth >= 2 && path !== "med.x" && keys.length > 24) { for (const k of keys) out.set(`g|r|${path}|${k}`, v[k]); out.set(`g|m|${path}`, 1); return true; }
+	if (depth > 5) return false;
+	const blob: X = {}; const it: string[] = [];
+	for (const k of keys) { if (walk(`${path}.${k}`, v[k], depth + 1, out)) it.push(k); else blob[k] = v[k]; }
+	out.set(`g|b|${path}`, { v: blob, it });
+	return true;
+}
+function collectAll(p: MedProPlugin, out: Map<string, unknown>) {
+	walk("med", med(p), 1, out);
+	out.set("g|v|xp", p.data.xp ?? 0);
+}
+/** Ambil / buat wadah di jalur "med.x.a" (objek). */
+function at(p: MedProPlugin, path: string, mk: () => unknown = () => ({})): { parent: X; key: string } {
+	const parts = path.split("."); let cur: X = p.data as unknown as X;
+	for (let i = 0; i < parts.length - 1; i++) { const k = parts[i]; if (!isObj(cur[k])) cur[k] = {}; cur = cur[k] as X; }
+	const key = parts[parts.length - 1];
+	if (cur[key] === undefined) cur[key] = mk();
+	return { parent: cur, key };
+}
+function applyAll(p: MedProPlugin, k: string, d: unknown | null) {
+	const [, kind, path, id] = k.split("|");
+	if (kind === "v") { if (path === "xp" && typeof d === "number") p.data.xp = d; return; }
+	if (kind === "b") {
+		const { parent, key } = at(p, path); const old = isObj(parent[key]) ? (parent[key] as X) : {};
+		if (d === null) return;   // wadah tidak pernah dihapus utuh
+		const b = d as { v: X; it: string[] }; const nw: X = { ...b.v };
+		for (const c of b.it ?? []) if (old[c] !== undefined) nw[c] = old[c];
+		parent[key] = nw; return;
+	}
+	if (kind === "i") {
+		const { parent, key } = at(p, path, () => []); if (!Array.isArray(parent[key])) parent[key] = [];
+		const arr = parent[key] as { id: string }[]; const i = arr.findIndex((y) => y.id === id);
+		if (d === null) { if (i >= 0) arr.splice(i, 1); } else if (i >= 0) arr[i] = d as { id: string }; else arr.push(d as { id: string });
+		return;
+	}
+	if (kind === "o") {   // urutan daftar
+		const { parent, key } = at(p, path, () => []); const arr = Array.isArray(parent[key]) ? (parent[key] as { id: string }[]) : [];
+		if (!Array.isArray(d)) return; const pos = new Map((d as string[]).map((x, i) => [x, i]));
+		parent[key] = [...arr].sort((a, b) => (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9)); return;
+	}
+	if (kind === "r") { const { parent, key } = at(p, path); if (!isObj(parent[key])) parent[key] = {}; const r = parent[key] as X; if (d === null) delete r[id]; else r[id] = d; return; }
+}
 function apply(p: MedProPlugin, k: string, d: unknown | null) {
+	if (k.startsWith("g|")) { applyAll(p, k, d); return; }
 	const m = med(p) as unknown as { x: X; jaga?: { tasks: { id: string }[]; sbar: X; shift: string } };
 	m.x ??= {};
 	const kind = k.slice(0, 2), id = k.slice(3);
@@ -62,11 +124,12 @@ function apply(p: MedProPlugin, k: string, d: unknown | null) {
 }
 
 // ---------------------------------------------------------------- berkas
-const fname = (k: string) => k.replace(/[^a-zA-Z0-9_-]/g, "_") + ".md";
-const HEAD = "<!-- MedPro · data kalender tersinkron antar perangkat. Jangan diedit/dihapus manual. -->\n```json\n";
+const fname = (k: string) => k.startsWith("g|") ? `data/${k.slice(2).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 70)}-${hashOf(k).split(":")[0]}.md` : k.replace(/[^a-zA-Z0-9_-]/g, "_") + ".md";
+const HEAD = "<!-- MedPro · data tersinkron antar perangkat. Jangan diedit/dihapus manual. -->\n```json\n";
 const enc = (it: RepItem) => HEAD + JSON.stringify(it) + "\n```\n";
 const dec = (s: string): RepItem | null => { const m = /```json\n([\s\S]*?)\n```/.exec(s); if (!m) return null; try { const it = JSON.parse(m[1]) as RepItem; return it && typeof it.k === "string" ? it : null; } catch { return null; } };
-const written = new Map<string, string>();   // path → hash isi yang terakhir kita tulis
+const written = new Map<string, string>();
+const rcache = new Map<string, { m: number; s: number; it: RepItem | null }>();   // berkas yang sudah dibaca (hemat baterai HP)   // path → hash isi yang terakhir kita tulis
 
 let running: Promise<number> | null = null;
 export function vaultSync(p: MedProPlugin): Promise<number> {
@@ -78,9 +141,19 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 			if (!vault.getAbstractFileByPath(folder)) { await vault.createFolder(folder).catch(() => undefined); }
 			const files = vault.getFiles().filter((f) => f.path.startsWith(folder + "/") && f.extension === "md");
 			const remote: RepItem[] = [];
-			for (const f of files) { const it = dec(await vault.cachedRead(f)); if (it) remote.push(it); }
+			for (const f of files) {
+				const c = rcache.get(f.path);
+				let it: RepItem | null;
+				if (c && c.m === f.stat.mtime && c.s === f.stat.size) it = c.it; else { it = dec(await vault.cachedRead(f)); rcache.set(f.path, { m: f.stat.mtime, s: f.stat.size, it }); }
+				if (it) remote.push(it);
+			}
 			const meta = loadMeta(p);
-			const mine = localChanges(meta, collect(p), deviceId(p));
+			let mine = localChanges(meta, collect(p), deviceId(p));
+			// sinkron pertama di perangkat ini: data yang sudah ada di vault (dari perangkat lain) didahulukan,
+			// supaya HP yang masih kosong tidak menimpa data PC dengan nilai bawaan.
+			const firstAll = !!v.all && !v.first;
+			if (firstAll || Object.keys(meta.h).length === 0) { const rk = new Set(remote.map((x) => x.k)); mine = mine.filter((x) => !rk.has(x.k)); for (const x of remote) if (rk.has(x.k)) delete meta.h[x.k]; }
+			if (mine.some((x) => x.k.startsWith("g|")) && !vault.getAbstractFileByPath(`${folder}/data`)) await vault.createFolder(`${folder}/data`).catch(() => undefined);
 			for (const it of mine) {
 				const path = `${folder}/${fname(it.k)}`; const body = enc(it);
 				const ex = vault.getAbstractFileByPath(path);
@@ -92,9 +165,10 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 			const n = applyRemote(meta, remote.filter((x) => !mk.has(x.k)), collect(p), (k, d) => apply(p, k, d));
 			// bersihkan nisan (butir terhapus) yang sudah > 30 hari
 			for (const it of remote) if (it.d === null && Date.now() - it.u > 30 * 864e5) { const f = vault.getAbstractFileByPath(`${folder}/${fname(it.k)}`); if (f) await vault.delete(f).catch(() => undefined); }
+			meta.since = Date.now(); if (v.all && !v.first) v.first = Date.now();
 			saveMeta(p, meta);
 			v.last = Date.now(); v.err = undefined; v.n = files.length;
-			if (n) { p.requestSave(); p.refreshViews(); }
+			if (n) { p.requestSave(); try { p.refreshViews(); } catch { /* tampilan belum siap */ } }
 			return n;
 		} catch (e) { v.err = (e as Error).message; return -1; }
 	})();
