@@ -13,6 +13,7 @@ import { disclaimer, drugById, med, openDrug } from "./medis";
 import { openDisease } from "./medis3";
 import { activeCard, attentionCard } from "./smart";
 import { pusatHome } from "./pusat";
+import { activeDrafts, whatsNewCard } from "./v45";
 import { openPfMat } from "./med-pfui";
 import { cppt, cpptOpenPatient } from "./med-cppt";
 import { todayWidget } from "./f-agenda";
@@ -45,8 +46,10 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	const simple = !hub.fullNav;
 	const circ = hero.createDiv("mp-hx-circles"); if (simple) circ.addClass("is-hidden");
 	for (const pg of simple ? [] : corePages(hub).slice(0, 6)) { const mt = PAGES[pg]; if (!mt) continue; const b = circ.createEl("button", { cls: "mp-hx-circle", attr: { title: mt.label, "aria-label": mt.label } }); setIcon(b.createSpan("mp-hx-cic"), mt.icon); b.createSpan({ cls: "mp-hx-cl", text: mt.label.split(/[ &,]/)[0] }); b.onclick = () => hub.navigate(pg); }
+	try { whatsNewCard(hub, el); } catch (e) { console.error(e); }
 	try { activeCard(hub, el); } catch (e) { console.error(e); }
 	try { attentionCard(hub, el); } catch (e) { console.error(e); }
+	try { resumeCard(hub, el); } catch (e) { console.error(e); }
 	if (simple) try { pusatHome(hub, el); } catch (e) { console.error(e); }
 	if (!simple) try { clinicPulse(hub, el); } catch (e) { console.error(e); }
 	try { todayWidget(hub, el); } catch (e) { console.error(e); }
@@ -125,13 +128,13 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	const cols = el.createDiv("mp-mh-cols mp-h2-cols");
 	// ---- lanjutkan
 	const rec = cols.createDiv("mp-mh-card");
-	rec.createDiv({ cls: "mp-mh-card-h", text: "🕘 Lanjutkan" });
+	rec.createDiv({ cls: "mp-mh-card-h", text: "🕘 Terakhir dibaca" });
 	const items: { t: string; s: string; ic: string; go: () => void }[] = [];
 	for (const id of (m.disRecent ?? []).slice(0, 4)) { const d = DISEASES.find((x) => x.id === id); if (d) items.push({ t: d.name, s: "Penyakit", ic: "🩺", go: () => openDisease(hub, d.id) }); }
 	for (const id of m.recent.slice(0, 3)) { const d = drugById(p, id); if (d) items.push({ t: d.name, s: "Obat", ic: "💊", go: () => openDrug(hub, d.id) }); }
 	const notes = m.notes;
 	for (const x of PFM.filter((x) => notes[`pfm:${x.id}`] && !m.pfDone?.[x.id]).slice(0, 3)) items.push({ t: x.name, s: "Pemeriksaan fisik · sedang dipelajari", ic: "🫀", go: () => openPfMat(hub, x.id) });
-	if (!items.length) rec.createDiv({ cls: "mp-small mp-muted", text: "Belum ada riwayat. Buka penyakit, obat, atau materi pemeriksaan fisik — akan muncul di sini." });
+	if (!items.length) rec.remove();
 	for (const it of items.slice(0, 7)) { const b = rec.createEl("button", { cls: "mp-mh-row" }); b.createSpan({ text: it.ic }); const t = b.createDiv("mp-grow"); t.createDiv({ cls: "mp-strong", text: it.t }); t.createDiv({ cls: "mp-small mp-muted", text: it.s }); b.onclick = it.go; }
 
 	// ---- CPPT mini
@@ -221,4 +224,14 @@ function symptomBlock(hub: HubView, el: HTMLElement, syms: string[]) {
 	}
 	const all = b.createEl("button", { cls: "mp-sx-row mp-mh-hit" }); all.createSpan({ cls: "mp-sx-n", text: "➜ Buka diagnosis banding lengkap (tambah gejala negatif, usia, endemis)" });
 	all.onclick = () => openDdxWith(hub, syms);
+}
+
+/** 4.5: "Lanjutkan pekerjaan" — draf yang belum selesai (resep, ronde, racikan, puyer). */
+function resumeCard(hub: HubView, el: HTMLElement) {
+	const ds = activeDrafts(hub);
+	if (!ds.length) return;
+	const c = el.createDiv("mp-v3-resume");
+	const h = c.createDiv("mp-v3-rh"); h.createSpan({ cls: "mp-v3-rk", text: "LANJUTKAN PEKERJAAN" }); h.createSpan({ cls: "mp-v3-rn", text: `${ds.length} draf belum selesai` });
+	const g = c.createDiv("mp-v3-rd");
+	for (const d of ds) { const b = g.createEl("button", { cls: "mp-v3-rdb" }); b.createSpan({ cls: "mp-v3-rdi", text: d.ic }); const t = b.createDiv(); t.createDiv({ cls: "mp-v3-rdt", text: d.t }); if (d.s) t.createDiv({ cls: "mp-v3-rds", text: d.s }); b.createSpan({ cls: "mp-v3-rdgo", text: "Lanjut →" }); b.onclick = () => hub.navigate(d.page as Parameters<HubView["navigate"]>[0]); }
 }

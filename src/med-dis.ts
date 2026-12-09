@@ -4,6 +4,7 @@
  * Macleod's Clinical Examination 15th ed. (2024), dan disesuaikan dengan konteks layanan primer Indonesia
  * (SKDI 2019, PPK/PNPK). Bukan salinan teks buku.
  */
+import { RX_EXTRA } from "./rx-extra";
 import { DIS_A, DIS_B, DIS_C, DIS_D } from "./med-dis-base";
 import { DIS_SKDI, SKDI_LINK } from "./med-dis-skdi";
 import { DIS_26 } from "./med-dis-26";
@@ -68,6 +69,8 @@ export const LEVELS: Record<string, { label: string; short: string; color: strin
 
 export const DISEASES: Disease[] = [...DIS_A, ...DIS_B, ...DIS_C, ...DIS_D, ...DIS_SKDI, ...DIS_26, ...DIS_39];
 const BY_ID = new Map(DISEASES.map((d) => [d.id, d]));
+// 4.4: lengkapi resep panduan penyakit tingkat 4 yang belum punya resep
+for (const [id, rx] of Object.entries(RX_EXTRA)) { const d = BY_ID.get(id); if (d && !d.rx.length) { d.rx.push(...rx); for (const r of rx) for (const it of r.items) if (it.d && !d.drugs.includes(it.d)) d.drugs.push(it.d); } }
 export const diseaseById = (id: string) => BY_ID.get(id);
 /** Materi penyakit untuk baris SKDI ke-i. */
 export const diseaseForRow = (i: number) => { const id = SKDI_LINK[i]; return id ? BY_ID.get(id) : undefined; };

@@ -5,7 +5,7 @@
 
 /* navigasi */
 .mp .mp-nav { background: linear-gradient(180deg, color-mix(in srgb, var(--mp-brand) 5%, var(--background-secondary)), var(--background-secondary)); border-right: 1px solid var(--mp-line); }
-.mp .mp-nav-ghead { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; padding: 4px 8px; font-size: 10.5px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; color: var(--text-faint); border-radius: 7px; }
+.mp .mp-nav-ghead { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; padding: 4px 8px; font-size: 11px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; color: var(--text-faint); border-radius: 7px; }
 .mp .mp-nav-ghead:hover { color: var(--text-muted); background: color-mix(in srgb, var(--mp-brand) 6%, transparent); }
 .mp-nav-gchev { display: inline-flex; transition: transform .2s; }
 .mp-nav-gchev svg { width: 13px; height: 13px; }

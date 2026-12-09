@@ -27,7 +27,7 @@
 .mp-cx-flt { flex: 1; min-width: 0; }
 .mp-cx-fln { font-weight: 800; font-size: 15px; }
 .mp-cx-fla { font-size: 11.5px; color: var(--text-muted); }
-.mp-cx-tone { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+.mp-cx-tone { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
 .mp-cx-tone.is-iso { background: color-mix(in srgb, #10b981 15%, transparent); color: #047857; }
 .mp-cx-tone.is-hipo { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #b45309; }
 .mp-cx-tone.is-hiper { background: color-mix(in srgb, #ef4444 15%, transparent); color: #b91c1c; }
@@ -68,7 +68,7 @@
 .mp-cx-ivh { display: flex; gap: 8px; align-items: center; padding: 10px 12px; cursor: pointer; flex-wrap: wrap; }
 .mp-cx-ivh:hover { background: var(--background-modifier-hover); }
 .mp-cx-ivn { font-weight: 750; flex: 1 1 160px; }
-.mp-cx-ha { font-size: 10px; font-weight: 800; letter-spacing: .05em; color: #fff; background: #dc2626; padding: 2px 6px; border-radius: 6px; }
+.mp-cx-ha { font-size: 11px; font-weight: 800; letter-spacing: .05em; color: #fff; background: #dc2626; padding: 2px 6px; border-radius: 6px; }
 .mp-cx-ivok { font-size: 12px; color: var(--text-muted); }
 .mp-cx-iv.is-open { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
 .mp-cx-iv.is-open > *:not(.mp-cx-ivh) { margin-left: 12px; margin-right: 12px; }

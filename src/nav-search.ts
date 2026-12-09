@@ -22,6 +22,7 @@ import { anatSearch, openAnat } from "./med-anat";
 import { REF } from "./med-lab";
 import { RHYTHMS } from "./med-ekg";
 import { intents } from "./smart";
+import { activeDrafts, pageSections } from "./v45";
 
 export interface Hit { t: string; s: string; ic: string; c: string; go: () => void; svg?: string }
 export type Group = [string, Hit[]];
@@ -117,6 +118,11 @@ export function openQuickSearch(hub: HubView, initial = "") {
 		if (nrm(q).length < 2) {
 			const D = hub.navData;
 			const sec = (title: string, pages: Page[]) => { if (!pages.length) return; drawGroupPages(res, title, pages, hub, close); };
+			// 4.5: draf yang belum selesai + bagian halaman ini
+			const dr = activeDrafts(hub);
+			if (dr.length) drawResults(res, [["📝 Lanjutkan draf", dr.map((d) => ({ t: d.t, s: d.s || "Belum selesai", ic: d.ic, c: "#6366f1", go: () => hub.navigate(d.page as Page) }))]], close);
+			const ps = pageSections(hub);
+			if (ps.length >= 3) drawResults(res, [[`🧭 Bagian di ${PAGES[hub.page]?.label ?? "halaman ini"}`, ps.slice(0, 8).map((x) => ({ t: x.t, s: "Lompat ke bagian ini", ic: "↘", c: PAGES[hub.page]?.color ?? "#64748b", go: x.go }))]], close);
 			sec("★ Favorit", D.favPages);
 			sec("🕘 Terakhir dibuka", D.recentPages.filter((p) => !D.favPages.includes(p)).slice(0, 6));
 			res.createDiv({ cls: "mp-qs-tip", text: "Ketik minimal 2 huruf. Contoh: pneumonia, amoksisilin, A09, CPPT. Perintah cepat: \"dosis amoksisilin 15 kg\", \"anak 4 th 16 kg\", \"aktifkan budi\". Gunakan ↑ ↓ lalu Enter." });
@@ -124,6 +130,7 @@ export function openQuickSearch(hub: HubView, initial = "") {
 			return;
 		}
 		const g = searchAll(hub, q);
+		{ const n = nrm(q); const here = pageSections(hub).filter((x) => nrm(x.t).includes(n)).slice(0, 4); if (here.length) g.unshift([`🧭 Di halaman ini`, here.map((x) => ({ t: x.t, s: `${PAGES[hub.page]?.label ?? ""} · lompat ke bagian`, ic: "↘", c: PAGES[hub.page]?.color ?? "#64748b", go: x.go }))]); }
 		if (!g.length) { res.createDiv({ cls: "mp-md-empty", text: "Tidak ditemukan. Coba kata lain, singkatan, atau ejaan lain." }); btns = []; return; }
 		btns = drawResults(res, g, close);
 	};

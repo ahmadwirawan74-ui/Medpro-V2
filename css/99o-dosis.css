@@ -139,7 +139,7 @@
 .mp-pu-dock { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 4; margin-top: 12px; display: flex; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 16px; background: color-mix(in srgb, var(--background-primary) 92%, var(--pu)); border: 1px solid color-mix(in srgb, var(--pu) 30%, var(--background-modifier-border)); box-shadow: 0 8px 22px rgba(0,0,0,.14); backdrop-filter: blur(8px); }
 .mp-pu-dk { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .mp-pu-dkv { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
-.mp-pu-dkl { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+.mp-pu-dkl { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
 .mp-pu-dk.is-warn .mp-pu-dkv { color: #d97706; }
 .mp-pu-dk.is-ok .mp-pu-dkv { color: #059669; }
 .mp button.mp-pu-dkgo { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 12px; background: var(--pu); color: #fff; font-weight: 700; font-size: 13px; white-space: nowrap; }
@@ -158,7 +158,7 @@
 .mp-rxp-dxchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .mp-rxp-dxchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 4px; border-radius: 999px; border: 1px solid color-mix(in srgb, #0891b2 35%, var(--background-modifier-border)); background: color-mix(in srgb, #0891b2 7%, var(--background-primary)); font-size: 13px; max-width: 100%; }
 .mp-rxp-dxchip.is-main { border-color: #0891b2; background: color-mix(in srgb, #0891b2 14%, var(--background-primary)); }
-.mp-rxp-dxn { font-size: 10.5px; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: #0891b2; color: #fff; flex: none; }
+.mp-rxp-dxn { font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: #0891b2; color: #fff; flex: none; }
 .mp-rxp-dxchip:not(.is-main) .mp-rxp-dxn { background: color-mix(in srgb, #0891b2 60%, #64748b); }
 .mp-rxp-dxt { font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mp-rxp-dxi { font-size: 11px; color: var(--text-muted); font-family: var(--font-monospace); }

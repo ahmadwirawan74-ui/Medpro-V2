@@ -13,7 +13,7 @@
 .mp button.mp-gd-lv:active { transform: scale(.95); }
 .mp button.mp-gd-lv.is-hot { background: #fff; color: #be123c; animation: mpGdHot 1.4s infinite; }
 @keyframes mpGdHot { 50% { box-shadow: 0 0 0 5px rgba(255,255,255,.3); } }
-.mp-gd-lv-e { font-size: 16px; } .mp-gd-lv-n { font-size: 20px; font-weight: 900; line-height: 1.1; } .mp-gd-lv-l { font-size: 10.5px; font-weight: 700; opacity: .85; }
+.mp-gd-lv-e { font-size: 16px; } .mp-gd-lv-n { font-size: 20px; font-weight: 900; line-height: 1.1; } .mp-gd-lv-l { font-size: 11px; font-weight: 700; opacity: .85; }
 .mp-gd-sos { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
 @media (max-width: 600px) { .mp-gd-sos { grid-template-columns: 1fr 1fr; } .mp-gd-sos .is-red { grid-column: 1 / -1; } .mp-gd-live { grid-template-columns: repeat(2, 1fr); } }
 .mp button.mp-gd-big { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; color: #fff; transition: transform .12s, box-shadow .15s; }

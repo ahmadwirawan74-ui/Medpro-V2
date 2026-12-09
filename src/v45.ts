@@ -1,0 +1,235 @@
+/**
+ * MedPro 4.5 — Peningkatan interaktif global, dipasang setelah setiap halaman dirender:
+ *  • animasi masuk berjenjang (hanya saat pindah halaman, bukan saat isian berubah)
+ *  • angka hasil hitung beranimasi (count-up) saat nilainya berubah
+ *  • bilah progres baca + tombol kembali ke atas + daftar "Lompat ke" untuk halaman panjang
+ *  • Draf aktif melayang: resep, ronde, racikan salep, puyer — lanjutkan dari halaman mana pun
+ *  • riwayat halaman untuk kartu "Lanjutkan pekerjaan" di Beranda
+ */
+import { setIcon } from "obsidian";
+import type { HubView } from "./hub-view";
+import { med } from "./medis";
+import { PAGES } from "./hub-view";
+import { isoDay } from "./kit";
+
+type X = Record<string, unknown>;
+const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
+interface V45 { hide: string[]; seen?: string }
+const vs = (hub: HubView): V45 => { const x = xs(hub); const v = (x.v45 ??= { hide: [] }) as V45; v.hide ??= []; return v; };
+const NO_JUMP = new Set(["med", "medresep", "mronde", "mpusat", "mbinder", "mlayar", "mkios", "mantrean"]);
+
+// ------------------------------------------------------------------ draf aktif (dibaca langsung dari penyimpanan modul)
+export interface Draft { k: string; ic: string; t: string; s: string; page: string }
+export function activeDrafts(hub: HubView): Draft[] {
+	const x = xs(hub); const out: Draft[] = [];
+	const rx = x.rxpro as { draft?: { lines?: { name?: string }[]; pt?: { name?: string } } } | undefined;
+	const n = rx?.draft?.lines?.length ?? 0;
+	if (n) out.push({ k: "rx", ic: "📝", t: `Resep · ${n} obat`, s: rx?.draft?.pt?.name || (rx?.draft?.lines ?? []).slice(0, 2).map((l) => l.name ?? "").join(", "), page: "medresep" });
+	const rd = x.ronde as { day?: string; order?: string[]; d?: Record<string, { done?: number }> } | undefined;
+	if (rd?.day === isoDay() && rd.order?.length) { const done = rd.order.filter((id) => rd.d?.[id]?.done).length; if (done && done < rd.order.length) out.push({ k: "ronde", ic: "🚶", t: `Ronde · ${done}/${rd.order.length}`, s: "lanjutkan visite", page: "mronde" }); }
+	const rk = x.racik as { cur?: { items?: unknown[]; form?: string } } | undefined;
+	const rn = rk?.cur?.items?.length ?? 0;
+	if (rn) out.push({ k: "racik", ic: "🫙", t: `Racikan · ${rn} bahan`, s: rk?.cur?.form ?? "", page: "mracik" });
+	const pu = x.puyer26 as { items?: { name?: string }[] } | undefined;
+	const pn = pu?.items?.length ?? 0;
+	if (pn) out.push({ k: "puyer", ic: "🧪", t: `Puyer · ${pn} obat`, s: (pu?.items ?? []).slice(0, 2).map((i) => i.name ?? "").join(", "), page: "mdosis" });
+	return out;
+}
+
+// ------------------------------------------------------------------ angka beranimasi
+const lastVal = new Map<string, string>();
+/** Hanya format Indonesia: 12 · 0,5 · 1.300 · 1.300,5 (bukan 7.40 yang memakai titik desimal). */
+const NUM = /^\s*-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?\s*$/;
+const parseId = (s: string) => parseFloat(s.replace(/\./g, "").replace(",", "."));
+function valueNode(el: HTMLElement): Text | undefined {
+	const sp = [...el.children].find((c) => !c.hasClass("mp-k-res-u") && NUM.test(c.textContent ?? "")) as HTMLElement | undefined;
+	const n = sp ? sp.firstChild : [...el.childNodes].find((x) => x.nodeType === 3 && NUM.test(x.textContent ?? ""));
+	return n && n.nodeType === 3 ? (n as Text) : undefined;
+}
+function countUp(page: HTMLElement, pid: string) {
+	const els = page.querySelectorAll<HTMLElement>(".mp-k-res-v");
+	els.forEach((el, i) => {
+		if (el.hasClass("is-counting")) return;
+		const lab = (el.parentElement?.querySelector(".mp-k-res-l")?.textContent ?? "").trim();
+		const key = `${pid}|${lab}|${i}`;
+		const tn = valueNode(el);
+		const now = (tn?.textContent ?? el.textContent ?? "").trim();
+		const prev = lastVal.get(key);
+		lastVal.set(key, now);
+		if (!tn || prev === now) return;
+		const to = parseId(now); if (!isFinite(to)) return;
+		const from = prev && NUM.test(prev) ? parseId(prev) : 0;
+		if (Math.abs(to - from) < 1e-9) return;
+		const dec = (now.split(",")[1] ?? "").length;
+		const grp = now.includes(".");
+		const fmt = (v: number) => v.toLocaleString("id-ID", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: grp });
+		const t0 = performance.now(), dur = prev === undefined ? 520 : 320;
+		el.addClass("is-counting");
+		const step = (t: number) => {
+			if (!el.isConnected) return;
+			const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3);
+			tn.textContent = k < 1 ? fmt(from + (to - from) * e) : now;
+			if (k < 1) window.requestAnimationFrame(step); else window.setTimeout(() => el.removeClass("is-counting"), 0);
+		};
+		window.requestAnimationFrame(step);
+	});
+}
+/** Pantau perubahan isi halaman (hasil hitung yang digambar ulang sebagian) untuk menganimasikan angka. */
+function watchResults(hub: HubView, main: HTMLElement) {
+	let raf = 0;
+	const mo = new MutationObserver((ms) => {
+		const own = ms.every((m) => { const t = (m.target.nodeType === 3 ? m.target.parentElement : m.target) as HTMLElement | null; return !!t?.closest?.(".is-counting, .mp-v3-prog"); });
+		if (own || raf) return;
+		raf = window.requestAnimationFrame(() => { raf = 0; const pg = main.querySelector<HTMLElement>(":scope > .mp-page"); if (pg) try { countUp(pg, hub.page as string); } catch (e) { console.error(e); } });
+	});
+	mo.observe(main, { childList: true, subtree: true, characterData: true });
+}
+
+// ------------------------------------------------------------------ bantuan gulir: progres, ke atas, lompat ke
+interface Aids { main: HTMLElement; top: HTMLButtonElement; menu: HTMLButtonElement; sheet: HTMLElement; heads: HTMLElement[] }
+const AIDS = new WeakMap<HubView, Aids>();
+function aidsOf(hub: HubView): Aids | null {
+	const main = hub.mainEl; if (!main) return null;
+	const root = (main.closest(".mp") as HTMLElement | null) ?? main.parentElement!;
+	let a = AIDS.get(hub);
+	if (!a || a.main !== main || !a.top.isConnected) {
+		root.querySelectorAll(":scope > .mp-v3-totop, :scope > .mp-v3-jumpb, :scope > .mp-v3-sheet").forEach((e) => e.remove());
+		const tb = root.createEl("button", { cls: "mp-v3-totop", attr: { "aria-label": "Kembali ke atas" } }); setIcon(tb, "arrow-up");
+		const mb = root.createEl("button", { cls: "mp-v3-jumpb", attr: { "aria-label": "Lompat ke bagian" } }); setIcon(mb, "list");
+		const sheet = root.createDiv("mp-v3-sheet");
+		const aa: Aids = { main, top: tb, menu: mb, sheet, heads: [] };
+		a = aa; AIDS.set(hub, aa);
+		tb.onclick = () => main.scrollTo({ top: 0, behavior: "smooth" });
+		mb.onclick = () => { const open = !sheet.hasClass("is-open"); sheet.toggleClass("is-open", open); if (open) drawSheet(hub, aa); };
+		watchResults(hub, main);
+		let raf = 0;
+		main.addEventListener("scroll", () => { if (raf) return; raf = window.requestAnimationFrame(() => { raf = 0; onScroll(hub, aa); }); }, { passive: true });
+	}
+	// bilah progres hidup di topbar, yang dibuat ulang setiap render
+	const top = main.querySelector<HTMLElement>(":scope > .mp-topbar");
+	if (top && !top.querySelector(".mp-v3-prog")) top.createDiv("mp-v3-prog").createDiv();
+	return a;
+}
+function onScroll(hub: HubView, a: Aids) {
+	const main = hub.mainEl; const max = main.scrollHeight - main.clientHeight;
+	const long = max > main.clientHeight * 1.2;
+	const bar = main.querySelector<HTMLElement>(":scope > .mp-topbar .mp-v3-prog > div");
+	if (bar) bar.style.width = long ? `${Math.min(100, (main.scrollTop / Math.max(1, max)) * 100)}%` : "0%";
+	const show = main.scrollTop > main.clientHeight * 1.3;
+	a.top.toggleClass("is-on", show);
+	a.menu.toggleClass("is-on", show && a.heads.length >= 4);
+	if (!show) a.sheet.removeClass("is-open");
+	// sorot chip "Lompat ke" yang aktif
+	const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (!jb || !a.heads.length) return;
+	const y = main.getBoundingClientRect().top + 130;
+	let cur = 0; a.heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= y) cur = i; });
+	jb.querySelectorAll(".mp-v3-jc").forEach((c, i) => c.toggleClass("is-on", i === cur));
+}
+function goTo(hub: HubView, h: HTMLElement) {
+	const main = hub.mainEl;
+	const off = [...main.querySelectorAll<HTMLElement>(".mp-topbar, .mp-k-tabs, .mp-mx-study, .mp-dz-dtop")].filter((e) => getComputedStyle(e).position === "sticky").reduce((s, e) => s + e.offsetHeight, 0);
+	const y = h.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - off - 10;
+	main.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+	const card = h.closest<HTMLElement>(".mp-k-card, .mp-md-card, section");
+	if (card) { card.removeClass("is-fold"); card.addClass("mp-v3-flash"); window.setTimeout(() => card.removeClass("mp-v3-flash"), 1200); }
+}
+function headsOf(page: HTMLElement): HTMLElement[] {
+	const cand = [...page.querySelectorAll<HTMLElement>(".mp-k-card-t, .mp-pz-sec, .mp-md-sec-t, .mp-md-card-t, .mp-rd-st, h2, h3")]
+		.filter((e) => !e.closest(".mp-k-head, .mp-th-head, .mp-flow, .mp-v3-jump, .mp-mx-hero, .mp-dzh-hero, [role=dialog], .mp-k-res") && (e.textContent ?? "").trim().length > 1 && e.offsetParent !== null);
+	// hanya judul tingkat atas (bukan judul di dalam kartu yang ada di dalam kartu lain)
+	return cand.filter((e) => !cand.some((o) => o !== e && o.closest(".mp-k-card, .mp-md-card") && e.closest(".mp-k-card, .mp-md-card") !== o.closest(".mp-k-card, .mp-md-card") && o.closest(".mp-k-card, .mp-md-card")!.contains(e))).slice(0, 18);
+}
+function jumpNav(hub: HubView, page: HTMLElement, pid: string, a: Aids) {
+	a.heads = [];
+	if (NO_JUMP.has(pid)) return;
+	window.setTimeout(() => {
+		if (!page.isConnected) return;
+		const main = hub.mainEl;
+		if (main.scrollHeight < main.clientHeight * 2.4) { onScroll(hub, a); return; }
+		const hs = headsOf(page);
+		if (hs.length < 4) { onScroll(hub, a); return; }
+		a.heads = hs;
+		page.querySelector(".mp-v3-jump")?.remove();
+		// letakkan setelah bilah tab (isi yang dilompati milik tab aktif), kalau tidak ada: setelah kepala halaman
+		const anchor = page.querySelector<HTMLElement>(".mp-th > .mp-th-tabs")
+			?? page.querySelector<HTMLElement>(":scope > .mp-k-tabs, :scope > .mp-k > .mp-k-tabs")
+			?? page.querySelector<HTMLElement>(":scope > .mp-k-head, :scope > .mp-th-head, :scope > .mp-k > .mp-k-head, :scope > .mp-dzh");
+		const bar = document.createElement("div"); bar.className = "mp-v3-jump";
+		bar.createSpan({ cls: "mp-v3-jl", text: "Lompat ke" });
+		hs.forEach((h) => { const t = (h.textContent ?? "").trim().replace(/\s+/g, " "); const c = bar.createEl("button", { cls: "mp-v3-jc", text: t.length > 28 ? t.slice(0, 27) + "…" : t }); c.onclick = () => goTo(hub, h); });
+		const first = page.firstElementChild as HTMLElement | null;
+		const firstOk = !!first && !first.hasClass("mp-demo-cta") && first.offsetHeight < main.clientHeight * 0.6;
+		if (anchor && anchor.parentElement) anchor.insertAdjacentElement("afterend", bar);
+		else if (firstOk) first!.insertAdjacentElement("afterend", bar);
+		else page.prepend(bar);
+		onScroll(hub, a);
+	}, 60);
+}
+function drawSheet(hub: HubView, a: Aids) {
+	a.sheet.empty();
+	const h = a.sheet.createDiv("mp-v3-sh"); h.createSpan({ text: "Lompat ke bagian" }); const x = h.createEl("button", { text: "✕", attr: { "aria-label": "Tutup" } }); x.onclick = () => a.sheet.removeClass("is-open");
+	const l = a.sheet.createDiv("mp-v3-sl");
+	a.heads.forEach((hd, i) => { const b = l.createEl("button", { cls: "mp-v3-si" }); b.createSpan({ cls: "mp-v3-sn", text: String(i + 1) }); b.createSpan({ text: (hd.textContent ?? "").trim() }); b.onclick = () => { a.sheet.removeClass("is-open"); goTo(hub, hd); }; });
+}
+
+/** Bagian-bagian halaman yang sedang terbuka — dipakai pencarian cepat (Ctrl K) untuk lompat langsung. */
+export function pageSections(hub: HubView): { t: string; go: () => void }[] {
+	const page = hub.mainEl?.querySelector<HTMLElement>(":scope > .mp-page"); if (!page) return [];
+	const a = AIDS.get(hub);
+	const hs = a?.heads.length ? a.heads.filter((h) => h.isConnected) : headsOf(page);
+	return hs.map((h) => ({ t: (h.textContent ?? "").trim().replace(/\s+/g, " "), go: () => goTo(hub, h) })).filter((x) => x.t.length > 1);
+}
+
+// ------------------------------------------------------------------ draf melayang
+function draftDock(hub: HubView, pid: string) {
+	const main = hub.mainEl; if (!main) return;
+	const root = (main.closest(".mp") as HTMLElement | null) ?? main.parentElement!;
+	root.querySelector(".mp-v3-drafts")?.remove();
+	if (pid === "med") return; // Beranda punya kartu Lanjutkan
+	const v = vs(hub);
+	const ds = activeDrafts(hub).filter((d) => d.page !== pid && !v.hide.includes(`${d.k}:${isoDay()}`));
+	if (!ds.length) return;
+	const w = root.createDiv("mp-v3-drafts");
+	// sejajarkan dengan kolom isi (bukan menutupi sidebar di layar lebar)
+	const off = main.getBoundingClientRect().left - root.getBoundingClientRect().left;
+	if (off > 0) w.style.left = `${Math.round(off) + 14}px`;
+	for (const d of ds.slice(0, 3)) {
+		const b = w.createDiv("mp-v3-dp");
+		const go = b.createEl("button", { cls: "mp-v3-dpg" });
+		go.createSpan({ cls: "mp-v3-dpi", text: d.ic }); const t = go.createDiv(); t.createDiv({ cls: "mp-v3-dpt", text: d.t }); if (d.s) t.createDiv({ cls: "mp-v3-dps", text: d.s });
+		go.onclick = () => hub.navigate(d.page as Parameters<HubView["navigate"]>[0]);
+		const x = b.createEl("button", { cls: "mp-v3-dpx", text: "✕", attr: { "aria-label": `Sembunyikan ${d.t} hari ini` } });
+		x.onclick = () => { v.hide = [...v.hide.filter((y) => y.endsWith(isoDay())), `${d.k}:${isoDay()}`]; hub.plugin.requestSave(); b.remove(); };
+	}
+}
+
+// ------------------------------------------------------------------ titik masuk
+let lastPid = "";
+export function enhancePage(hub: HubView, page: HTMLElement) {
+	const pid = hub.page as string;
+	const nav = pid !== lastPid; lastPid = pid;
+	const meta = PAGES[pid as keyof typeof PAGES]; if (meta) page.style.setProperty("--pc", meta.color);
+	if (nav) {
+		// animasi masuk berjenjang untuk blok tingkat atas
+		[...page.children].slice(0, 14).forEach((c, i) => { const e = c as HTMLElement; if (getComputedStyle(e).position === "sticky") return; e.style.setProperty("--i", String(i)); e.addClass("mp-v3-in"); });
+	}
+	try { countUp(page, pid); } catch (e) { console.error(e); }
+	const a = aidsOf(hub);
+	if (a) { a.sheet.removeClass("is-open"); jumpNav(hub, page, pid, a); }
+	try { draftDock(hub, pid); } catch (e) { console.error(e); }
+}
+
+/** Kartu sekali-tampil di Beranda: apa yang baru di 4.5 dan cara memakainya. */
+export function whatsNewCard(hub: HubView, el: HTMLElement) {
+	const v = vs(hub); if (v.seen === "4.5") return;
+	const c = el.createDiv("mp-v3-new");
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 4.5" }); h.createSpan({ cls: "mp-v3-nt", text: "Tampilan Aurora & alur kerja lebih cepat" });
+	const g = c.createDiv("mp-v3-ng");
+	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); x.createSpan({ cls: "mp-v3-nic", text: ic }); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
+	it("←", "Tombol kembali", "Di bilah atas; posisi gulir halaman sebelumnya diingat.");
+	it("🧭", "Lompat ke bagian", "Halaman panjang punya pintasan bagian + tombol daftar saat menggulir. Ctrl K juga mencari bagian halaman.");
+	it("📝", "Draf melayang", "Resep, ronde, racikan & puyer yang belum selesai bisa dilanjutkan dari halaman mana pun.");
+	it("✨", "Hasil lebih hidup", "Angka hasil beranimasi saat berubah — ketuk untuk menyalin.");
+	const ok = c.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
+	ok.onclick = () => { v.seen = "4.5"; hub.plugin.requestSave(); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); };
+}

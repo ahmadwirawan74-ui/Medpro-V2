@@ -6,7 +6,7 @@
  * fisiologis ± 5–7,5 mg prednison/hari) — sesuaikan dengan penyakit dasar & respons pasien.
  */
 import type { HubView } from "./hub-view";
-import { copy, pdfBuild, pdfSave, store } from "./kit";
+import { copy, pageHead, pdfBuild, pdfSave, store } from "./kit";
 
 interface St { id: string; name: string; eq: number; gc: number; mc: number; dur: string; t12: string; tabs: number[] }
 export const STEROIDS: St[] = [
@@ -25,7 +25,9 @@ const f = (n: number, d = 2) => n.toLocaleString("id-ID", { maximumFractionDigit
 const frac = (x: number) => { const w = Math.floor(x + 1e-9); const r = Math.round((x - w) * 4); const fr = ["", "¼", "½", "¾"][r % 4]; const ww = r === 4 ? w + 1 : w; return `${ww || !fr ? ww : ""}${fr ? (ww ? " " : "") + fr : ""}` || "0"; };
 
 export function renderSteroid(hub: HubView, el: HTMLElement) {
-	const s = ts(hub); el.addClass("mp-st");
+	const s = ts(hub);
+	pageHead(el, { icon: "pill", title: "Konversi steroid & tapering", sub: "Dosis setara antarkortikosteroid, potensi gluko/mineralokortikoid, dan jadwal turun dosis siap cetak atau kirim WA.", color: "#d97706" });
+	el.addClass("mp-st");
 	const sv = () => hub.plugin.requestSave();
 	// ---- konversi
 	const c1 = el.createDiv("mp-st-card");

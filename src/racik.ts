@@ -190,6 +190,8 @@ export function renderRacik(hub: HubView, el: HTMLElement, embed = false) {
 	const s = st(hub); const c = s.cur;
 	const re = () => { save(hub); hub.renderPage(); };
 	el.addClass("mp-rk");
+	const rxBack = (((hub.plugin.data as unknown as { med?: { x?: { rxpro?: { rkBack?: boolean } } } }).med?.x?.rxpro?.rkBack) ?? false);
+	if (rxBack && !embed) { const bn = el.createDiv("mp-rx4-pgban mp-rk-back"); bn.createSpan({ text: "🧾 Anda datang dari Resep — susun racikan lalu ketuk “Masukkan ke resep”." }); const b = bn.createEl("button", { text: "← Kembali ke resep" }); b.onclick = () => hub.navigate("medresep"); }
 	if (!embed) pageHead(el, { icon: "flask-conical", title: "Racik salep & krim", sub: "Pilih contoh atau susun sendiri — gram bahan, basis ad, cek kadar & keamanan, kebutuhan gram (FTU), aturan pakai, etiket, dan resep dibuat otomatis.", color: "#db2777", badge: "Baru" });
 
 	// ---- contoh racikan
@@ -394,8 +396,14 @@ export function renderRacik(hub: HubView, el: HTMLElement, embed = false) {
 	freqSel.parentElement?.parentElement?.addClass("mp-rk-f");
 	num(fctl, "Lama (hari, 0 = otomatis)", c.days || "", (v) => { c.days = isFinite(v) && v > 0 ? Math.min(v, 180) : 0; save(hub); upd(); }, { unit: "hari", ph: "otomatis", w: "150px" });
 
-	btn(ra, "Salin resep", "copy", () => copyText(rxTxt, "Resep racikan disalin"), "primary");
+	btn(ra, "Salin resep", "copy", () => copyText(rxTxt, "Resep racikan disalin"), "soft");
 	btn(ra, "Salin aturan pakai", "list-checks", () => copyText(`${U.lat}\n${U.how.map((h, i) => `${i + 1}. ${h}`).join("\n")}`, "Aturan pakai disalin"));
+	btn(ra, "Masukkan ke resep", "file-plus-2", () => {
+		const rr = rows(c); const uu = autoUse(c, rr); const base = BASES.find((b) => b.id === c.base);
+		const lines = [...rr.map((x) => `${x.ing.name.replace(" (jadi)", "")} ${f2(x.g)} g`), `${base?.name ?? "Basis"} ad ${c.total} g`, LATIN[c.form]];
+		const sk = c.form === "krim" ? "krim" : c.form === "losio" ? "losio" : c.form === "bedak" ? "bedak" : c.form === "pasta" ? "pasta" : "salep";
+		void import("./rx-pro").then((m) => m.addRacikToRx(hub, { name: `Racikan ${FORMS.find((f) => f.id === c.form)?.name.toLowerCase() ?? "salep"}`, r: lines.join("\n"), s: uu.lat, freq: uu.freq, days: uu.days, sk }));
+	}, "primary");
 	btn(ra, "Kirim ke CPPT", "clipboard-plus", () => cpptPrefill(hub, { p: `${rxTxt}\n\nEdukasi:\n${U.how.map((h) => `- ${h}`).join("\n")}` }));
 	btn(ra, "Simpan racikan", "star", () => {
 		const nm = (c.tpl && TPLS.find((t) => t.id === c.tpl)?.name) || rows(c).map((x) => `${x.ing.name.split(" (")[0]} ${f2(x.eff)}${x.unit === "%" ? "%" : ""}`).join(" + ") || "Racikan";

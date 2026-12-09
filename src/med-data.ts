@@ -95,6 +95,7 @@ import { DRUGS2 } from "./med-data2";
 import { DRUGS3 } from "./med-data3";
 import { DRUGS5 } from "./med-data5";
 import { DRUGS4 } from "./med-data4";
+import { DRUGS6, PREP_EXTRA } from "./med-data6";
 import { BNF_TAGS } from "./med-bnf";
 import { applyDoseFix } from "./med-dose-fix";
 
@@ -1731,7 +1732,7 @@ const EDU: Record<string, string[]> = {
 	sertralin: ["Efek penuh muncul 4–6 minggu; jangan berhenti mendadak.", "Laporkan bila muncul pikiran menyakiti diri."],
 };
 
-export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5].map(applyDoseFix).map((d) => ({ ...d, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
+export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5, ...DRUGS6].map(applyDoseFix).map((d) => ({ ...d, preps: PREP_EXTRA[d.id]?.length ? [...d.preps, ...PREP_EXTRA[d.id].filter((x) => !d.preps.some((y) => y.label === x.label))] : d.preps, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
 
 // ================================================================ INTERAKSI
 export type Sev = "kontra" | "mayor" | "moderat" | "minor";

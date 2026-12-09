@@ -133,7 +133,16 @@ function draggable(el: HTMLElement, onTap: () => void, onMove: (x: number, y: nu
 // ------------------------------------------------------------------ render
 export function renderBinder(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-bd-page");
-	if (!B.src) { el.createDiv({ cls: "mp-k-muted", text: "Pilih materi dari Rak buku." }); return; }
+	if (!B.src) {
+		const e = el.createDiv("mp-rx4-empty mp-bd-empty");
+		e.createDiv({ cls: "mp-rx4-emi", text: "📚" });
+		e.createDiv({ cls: "mp-rx4-emt", text: "Mode baca buku" });
+		e.createDiv({ cls: "mp-rx4-ems", text: "Pilih materi penyakit, obat, atau catatan dari Rak buku untuk dibaca seperti buku — halaman demi halaman, tanpa gangguan." });
+		const r = e.createDiv("mp-in-arow"); r.style.justifyContent = "center";
+		const b = r.createEl("button", { cls: "mp-k-btn is-primary", text: "📚 Buka Rak buku" }); b.onclick = () => hub.navigate("mrak");
+		const b2 = r.createEl("button", { cls: "mp-k-btn", text: "🩺 Pilih penyakit" }); b2.onclick = () => hub.navigate("medpenyakit");
+		return;
+	}
 	const S = bs(hub);
 	const narrow = (hub.contentEl.clientWidth || window.innerWidth) < 820 || S.single;
 	const top = el.createDiv("mp-bd-top");

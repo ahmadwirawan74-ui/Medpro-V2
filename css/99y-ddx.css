@@ -75,7 +75,7 @@
 .mp-dd-rank { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; color: #fff; background: var(--c); }
 .mp-dd-card-t { flex: 1; min-width: 0; }
 .mp-dd-name { font-weight: 800; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.mp-dd-badge { font-size: 10px; font-weight: 850; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
+.mp-dd-badge { font-size: 11px; font-weight: 850; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
 .mp-dd-badge.is-work { background: #16a34a; color: #fff; } .mp-dd-badge.is-urg { background: #dc2626; color: #fff; }
 .mp-dd-meta { display: flex; gap: 8px; font-size: 11px; margin-top: 2px; }
 .mp-dd-icd { font-family: var(--font-monospace); padding: 0 6px; border-radius: 6px; background: var(--background-secondary); }
@@ -112,7 +112,7 @@
 .mp-dd-work { position: sticky; bottom: 8px; z-index: 4; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; margin-top: 12px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, #64748b, #334155); box-shadow: 0 14px 30px -16px rgba(0,0,0,.5); }
 .mp-dd-work.is-set { background: linear-gradient(135deg, #16a34a, #065f46); }
 .mp-dd-work-t { flex: 1 1 200px; min-width: 0; }
-.mp-dd-work-l { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.mp-dd-work-l { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
 .mp-dd-work-n { font-weight: 900; font-size: 15px; }
 .mp-dd-work-s { font-size: 11.5px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mp-dd-work-a { display: flex; flex-wrap: wrap; gap: 6px; }

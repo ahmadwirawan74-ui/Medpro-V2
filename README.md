@@ -23,6 +23,11 @@
 
 | Bagian | Isi |
 |---|---|
+| 🎨 **Tampilan Aurora (4.5)** | Sistem desain v3 di seluruh fitur: hero berwarna per halaman, kartu & kolom isian baru, tombol beriak, hasil hitung beranimasi & ketuk-untuk-salin |
+| 🧭 **Navigasi 4.5** | Tombol kembali (posisi gulir diingat), "Lompat ke" bagian di halaman panjang, progres baca, kembali ke atas, Ctrl K mencari bagian halaman |
+| 📝 **Draf melayang (4.5)** | Resep, ronde, racikan & puyer yang belum selesai bisa dilanjutkan dari halaman mana pun; kartu Lanjutkan pekerjaan di Beranda |
+| 📝 **Resep 4.4 — sediaan lengkap** | Penulis resep baru: sediaan & kekuatan berikon, signa Latin + awam otomatis, tetes mata/telinga/hidung, inhaler, krim (FTU), supositoria, racikan puyer/kapsul & salep, Cito/P.I.M., kertas resep berdampingan, dok HP |
+| 🩺 **Penyakit interaktif (4.4)** | Kartu jaga 60 detik (uji diri), bandingkan 2–3 penyakit, tulis resep sekali ketuk untuk pasien aktif, resep panduan baru |
 | 🚶 **Mode ronde & laporan jaga (4.3)** | Visite kartu per pasien: tren TTV, FAST HUGS BID, rencana → tugas, kesiapan pulang → CPPT; to-do tim; laporan jaga per shift → WA/PDF |
 | 🩹⚡💼 **Asesmen, frasa cepat & karier (4.3)** | Morse, Humpty Dumpty, NRS/FLACC/CPOT/NIPS, MST/STRONGkids, Braden; template ";;" di semua kolom teks; CV dokter, target PPDS & berkas, latihan wawancara, surat lamaran |
 | 🎖️ **Internsip PIDI (4.2)** | Dasbor stase, portofolio kasus A–F + laporan kasus PDF, UKM puskesmas, mini project + skor USG, konsul DPJP SBAR + TBaK, rujuk atau tuntas (SKDI + TACC), laporan kinerja |

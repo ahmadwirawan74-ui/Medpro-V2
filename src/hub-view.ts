@@ -119,6 +119,7 @@ import { renderRonde } from "./ronde";
 import { renderAsesmen } from "./asesmen";
 import { frasaInput, renderFrasa } from "./frasa";
 import { renderKarier } from "./karier";
+import { enhancePage } from "./v45";
 import { renderLogin } from "./license-ui";
 import type { MedProTheme } from "./main";
 
@@ -728,7 +729,7 @@ export class MedHubView extends ItemView {
 		else if (pg === "mtransfusi") { setHubTab(this, "cairan37", "transfusi"); pg = "mcairan37"; }
 		if (this.page === "mauskultasi" && pg !== "mauskultasi") stopAusk();
 		const am = ANAT_MODE[pg]; if (am) setAnatMode(am); else if (pg === "medanat" && ANAT_MODE[this.page]) setAnatMode("jelajah");
-		if (pg !== this.page) this.history.push(this.page);
+		if (pg !== this.page) { this.history.push(this.page); this.scrollMem.set(this.page, this.mainEl?.scrollTop ?? 0); }
 		bumpUsage(this, pg);
 		if (pg !== "med") { const r = this.navData.recentPages; const i = r.indexOf(pg); if (i >= 0) r.splice(i, 1); r.unshift(pg); r.length = Math.min(r.length, 8); }
 		this.page = pg;
@@ -737,10 +738,13 @@ export class MedHubView extends ItemView {
 		this.plugin.data.lastPage = pg;
 		this.plugin.requestSave();
 		this.renderNav();
+		this.scrollTopNext = true;
 		this.renderPage();
-		this.mainEl.scrollTop = 0;
 	}
-	back() { const p = this.history.pop(); if (p) { this.page = p; this.renderNav(); this.renderPage(); } }
+	back() { const p = this.history.pop(); if (p) { this.scrollMem.set(this.page, 0); this.page = p; this.scrollToNext = this.scrollMem.get(p) ?? 0; this.renderNav(); this.renderPage(); } }
+	/** 4.5: posisi gulir tiap halaman, dipulihkan saat kembali (tombol kembali). */
+	private scrollMem = new Map<Page, number>();
+	private scrollToNext: number | null = null;
 
 	renderPage() {
 		const m = this.bodyEl;
@@ -751,6 +755,13 @@ export class MedHubView extends ItemView {
 		const menu = top.createEl("button", { cls: "mp-menu-btn mp-side-btn", attr: { "aria-label": narrow ? "Menu" : this.navHidden ? "Tampilkan sidebar" : "Sembunyikan sidebar", title: narrow ? "Menu" : this.navHidden ? "Tampilkan sidebar" : "Sembunyikan sidebar" } });
 		setIcon(menu, narrow ? "menu" : this.navHidden ? "panel-left-open" : "panel-left-close");
 		menu.onclick = () => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(true); else this.setNavHidden(!this.navHidden); };
+		// 4.5: tombol kembali ke halaman sebelumnya (riwayat di dalam MedPro)
+		if (this.history.length && this.page !== "med") {
+			const prev = PAGES[this.history[this.history.length - 1]];
+			const bk = top.createEl("button", { cls: "mp-menu-btn mp-back-btn", attr: { "aria-label": prev ? `Kembali ke ${prev.label}` : "Kembali", title: prev ? `Kembali ke ${prev.label}` : "Kembali" } });
+			setIcon(bk, "arrow-left");
+			bk.onclick = () => this.back();
+		}
 		const meta = PAGES[this.page];
 		const t = top.createDiv("mp-topbar-t");
 		if (meta) {
@@ -793,8 +804,12 @@ export class MedHubView extends ItemView {
 			page.createDiv({ cls: "mp-md-empty", text: "Terjadi kesalahan saat menampilkan halaman ini: " + (e as Error).message });
 		}
 		afterRender(this, page);
+		try { enhancePage(this, page); } catch (e) { console.error(e); }
 		const toTop = this.scrollTopNext; this.scrollTopNext = false;
-		window.requestAnimationFrame(() => (m.scrollTop = toTop ? 0 : keep));
+		const to = this.scrollToNext ?? (toTop ? 0 : keep); this.scrollToNext = null;
+		// 4.5: langsung (tanpa animasi gulir halus) agar halaman baru tidak "meluncur" dari posisi lama
+		m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior });
+		window.requestAnimationFrame(() => m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior }));
 		this.refreshBadges();
 		for (const f of [...this.renderL]) { try { f(); } catch { /* */ } }
 	}

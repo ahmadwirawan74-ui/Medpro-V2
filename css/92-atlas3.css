@@ -74,7 +74,7 @@
 .mp .mp-x3-dock { flex: none; }
 .mp .mp-x3-cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--mp-panel); border: 1px solid var(--mp-line); }
 .mp .mp-x3-cat { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; font-size: 16px; }
-.mp .mp-x3-catl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
+.mp .mp-x3-catl { font-size: 11px; font-weight: 800; color: var(--text-muted); }
 .mp .mp-x3-cat:hover { background: color-mix(in srgb, var(--mp-accent) 10%, transparent); }
 .mp .mp-x3-cat.is-on { background: var(--mp-surface); box-shadow: 0 2px 10px -4px rgba(0,0,0,.3); }
 .mp .mp-x3-cat.is-on .mp-x3-catl { color: var(--mp-accent); }
@@ -253,7 +253,7 @@
 	.mp .mp-x3-crange { flex: 1; width: auto; }
 	.mp .mp-x3-hid { right: auto; left: 52px; bottom: 50px; }
 	.mp .mp-x3-cats { position: sticky; top: 0; z-index: 3; }
-	.mp .mp-x3-catl { font-size: 9.5px; }
+	.mp .mp-x3-catl { font-size: 11px; }
 	.mp .mp-x3-sites { grid-template-columns: 1fr; }
 	.mp .mp-x3-field { grid-template-columns: 1fr; gap: 2px; }
 	.mp .mp-x3-head h2 { font-size: 17px; }

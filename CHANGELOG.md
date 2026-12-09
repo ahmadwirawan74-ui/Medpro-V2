@@ -1,5 +1,50 @@
 # Riwayat perubahan
 
+## 4.5.0 — Tampilan "Aurora" untuk seluruh fitur, alur kerja lebih cepat & lebih interaktif
+
+### 🎨 Sistem desain v3 "Aurora" (berlaku di ±140 halaman)
+- **Kepala halaman** bergaya hero dengan gradasi warna khas tiap halaman & ikon mengilap; halaman lama (Lab & AGD, EKG, CPPT, Jaga, Konversi steroid) ikut memakai gaya yang sama.
+- **Kartu** dengan bayangan berlapis, efek angkat saat disentuh, ikon bergradasi, chevron berputar saat dilipat.
+- **Kolom isian** lebih besar (46 px), label huruf biasa yang mudah dibaca, cincin fokus berwarna; kolom lama tidak lagi "kotak dalam kotak". Stepper −/+ diringkas di HP agar tombol + tidak terpotong.
+- **Tombol** berbentuk pil dengan riak sentuh & efek tekan; tab & segmen aktif bergradasi.
+- **Hasil hitung**: angka besar bergradasi dengan garis aksen, **angka beranimasi saat berubah**, petunjuk "ketuk untuk salin" → "✓ disalin".
+- Tabel dengan kepala lengket & baris belang, langkah bernomor bergaris waktu, catatan/peringatan, toggle, chip, keadaan kosong, dan kotak pencarian diselaraskan. Gerak dimatikan otomatis bila perangkat meminta *reduced motion*.
+
+### 🧭 Navigasi & interaksi di semua halaman
+- **Tombol kembali (←)** di bilah atas — kembali ke halaman sebelumnya dan **posisi gulirnya dipulihkan**.
+- Pindah halaman kini **selalu mulai dari atas** (sebelumnya halaman baru bisa terbuka di tengah karena posisi gulir halaman lama terbawa).
+- **"Lompat ke"** di halaman panjang: pintasan bagian di bawah tab, chip aktif mengikuti posisi baca; saat menggulir muncul tombol **daftar bagian** dan **kembali ke atas**, plus **bilah progres baca** tipis di bilah atas.
+- Animasi masuk berjenjang yang halus saat membuka halaman.
+- **Pencarian cepat (Ctrl K)** kini menampilkan *draf yang belum selesai* dan *bagian di halaman ini* — ketik misalnya "puasa" di halaman Anestesi untuk langsung lompat; panel pencarian dibuat padat (tidak tembus).
+
+### 📝 Alur kerja lintas fitur
+- **Draf melayang**: resep, ronde, racikan salep, dan puyer yang belum selesai tampil sebagai pil kecil di pojok bawah — ketuk untuk melanjutkan dari halaman mana pun (bisa disembunyikan untuk hari ini; di HP ikut tersembunyi saat menggulir membaca).
+- **Beranda**: kartu **Lanjutkan pekerjaan** berisi draf aktif; kartu "Lanjutkan" lama diganti **Terakhir dibaca** dan disembunyikan bila kosong; kartu sekali-tampil **Baru di 4.5**.
+- Statistik di halaman Obat/Penyakit tidak lagi terpotong di HP.
+
+## 4.4.0 — Resep dibuat ulang (sediaan lengkap), penyakit lebih interaktif & audit UI seluruh fitur
+
+### 📝 Resep — penulis resep baru
+- **Tata letak baru**: pasien ringkas di atas (umur, BB, alergi, ginjal, hamil terdeteksi otomatis) → diagnosis & resep panduan (kartu geser) → obat → pengaturan. Di layar lebar, **kertas resep tampil berdampingan** dan selalu terlihat; di HP ada **dok bawah** (jumlah R/, status keamanan, kertas resep, PDF).
+- **Mesin sediaan baru**: tablet, kapsul, sirup, suspensi, drop, supositoria, krim, salep, gel, losio, bedak, sampo, pasta, larutan, **tetes mata & salep mata (OD/OS/ODS)**, **tetes telinga (AD/AS/ADS)**, **semprot hidung**, **inhaler MDI/DPI**, nebul, tablet vagina, sachet, patch, obat kumur, gel oral, semprot sublingual, injeksi/infus — masing-masing dengan singkatan Latin, satuan signa, lokasi pakai, dan **jumlah wadah dihitung otomatis** (tetes/semprot per botol, gram krim dari **FTU sesuai area kulit & usia**).
+- **Kartu obat interaktif**: ketuk untuk membuka — pilih sediaan (chip berikon), **stepper dosis** dengan setara tablet/mL/sendok takar & rentang dosis pasien, jumlah per pakai, lama hari (chip 1–30 hari), **jumlah No. romawi** (otomatis/manual), frekuensi chip, **indikasi p.r.n.** (demam, nyeri, sesak, …), waktu minum (a.c./p.c./d.c./h.s.), lokasi mata/telinga/hidung, area kulit. Signa Latin + terjemahan awam tampil langsung.
+- **Racikan**: alur **puyer/kapsul racikan** (pilih komponen satu per satu, bentuk puyer/kapsul, *Sacch. lact. q.s.*) dan **racikan salep/krim** dari halaman Racik → *Masukkan ke resep*.
+- **Cito / P.I.M.** (cap merah di kertas), iter, catatan resep tampil di kertas.
+- Pencarian obat mengenali sediaan: *amox sir, para supp, kloramfenikol mata, salbutamol inhal, hidrokortison krim* … dan obat yang sering Anda tulis tampil sebagai chip cepat.
+- **Sediaan baru**: paracetamol & ibuprofen supositoria, domperidon drops, ambroksol drops, NaCl 0,9% tetes hidung bayi, **tobramisin tetes/salep mata**.
+- Dari halaman **Obat**: ketuk sediaan → *＋ resep*; tombol **Tulis resep**.
+
+### 🩺 Penyakit
+- **Kartu jaga 60 detik**: 5 panel geser (Kenali · Pastikan · Tangani · Waspadai · Rujuk & edukasi) teks besar, mode **Uji diri** (butir disamarkan, ketuk untuk membuka), tulis resep untuk pasien aktif.
+- **Bandingkan penyakit**: 2–3 penyakit berdampingan (definisi, gejala, PF, diagnosis, penunjang, terapi, rujuk) dengan butir khas tiap penyakit disorot — kandidat diambil dari diagnosis banding.
+- **Tulis resep** langsung dari halaman penyakit untuk pasien aktif (resep panduan terbaik dewasa/anak).
+- **Resep panduan baru** untuk penyakit tingkat 4 yang belum punya: nyeri leher mekanik, sindrom piriformis, fasiitis plantaris, nyeri miofasial, PMS/PMDD, prediabetes, manajemen aktif kala III, KB pascapersalinan (DMPA).
+- Bar alat & tab lengket kini berlatar solid (teks di bawahnya tidak tembus); galeri gambar yang kosong dibuat ringkas.
+
+### ✨ Audit UI/UX seluruh fitur (±140 halaman, HP & desktop)
+- Teks < 11 px dinaikkan (85 aturan), target sentuh kecil diperbesar, elemen yang meluber di layar HP diperbaiki (atlas 3D), kontras teks berwarna di tema terang & gelap diperbaiki (warna aksen dicampur warna teks), nomor langkah & tombol aktif tidak lagi "putih di atas putih".
+- Halaman **Mode baca buku** kosong kini punya ajakan jelas ke Rak buku.
+
 ## 4.3.0 — Mode ronde, laporan jaga, asesmen standar, frasa cepat, karier & PPDS
 
 ### 🚶 Mode ronde (visite pagi) — Pusat Pasien & tab Visite

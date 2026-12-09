@@ -119,6 +119,7 @@ export function dzGallery(hub: HubView, el: HTMLElement, d: Disease) {
 		const imgs = e.imgs.filter((x) => !(P.hide[d.id] ?? []).includes(x.f));
 		if (e.url) { src.empty(); const a = src.createEl("a", { text: `Wikipedia: ${e.t}`, href: e.url }); a.setAttr("target", "_blank"); }
 		if (!imgs.length) {
+			box.addClass("is-empty");
 			const n = strip.createDiv("mp-dzi-none");
 			n.createDiv({ text: e.t ? "Belum ada gambar berlisensi bebas untuk artikel ini." : "Artikel Wikipedia tidak ditemukan." });
 			n.createDiv({ cls: "mp-dzi-hint", text: "Ketuk ⋯ untuk mencoba judul artikel lain." });
@@ -134,7 +135,7 @@ export function dzGallery(hub: HubView, el: HTMLElement, d: Disease) {
 		});
 	}).catch((err) => {
 		if (!box.isConnected) return;
-		strip.empty();
+		strip.empty(); box.addClass("is-empty");
 		const n = strip.createDiv("mp-dzi-none");
 		n.createDiv({ text: "Gambar tidak dapat dimuat (offline atau Wikipedia tidak terjangkau)." });
 		n.createDiv({ cls: "mp-dzi-hint", text: String((err as Error)?.message ?? "") });

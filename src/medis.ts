@@ -374,10 +374,11 @@ function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 	if (isFav) chips.createSpan({ cls: "mp-mx-pill", text: "⭐ Favorit" });
 	const hx = h.querySelector(".mp-mx-hero-t") as HTMLElement;
 	const preps = hx.createDiv("mp-dg-preps");
-	for (const pr of d.preps) preps.createSpan({ cls: "mp-dg-prep", text: prepIcon(pr) + " " + pr.label });
+	d.preps.forEach((pr, i) => { const b = preps.createEl("button", { cls: "mp-dg-prep is-btn", attr: { title: `Tambahkan ${pr.label} ke resep` } }); b.createSpan({ text: prepIcon(pr) + " " + pr.label }); b.createSpan({ cls: "mp-dg-prep-add", text: "＋ resep" }); b.onclick = () => { void import("./rx-pro").then((x) => x.addDrugToRx(hub, d.id, i)); }; });
 	const acts = hx.createDiv("mp-dg-acts");
-	if (RACIK_DRUGS.has(d.id)) btn(acts, { text: "Racik salep", icon: "flask-conical", cls: "mp-btn-primary", onClick: () => racikWith(hub, d.id) });
-	btn(acts, { text: "Hitung dosis", icon: "calculator", cls: RACIK_DRUGS.has(d.id) ? "" : "mp-btn-primary", onClick: () => calcDrug(hub, d.id) });
+	btn(acts, { text: "Tulis resep", icon: "file-plus-2", cls: "mp-btn-primary", onClick: () => { void import("./rx-pro").then((x) => x.addDrugToRx(hub, d.id, undefined, true)); } });
+	if (RACIK_DRUGS.has(d.id)) btn(acts, { text: "Racik salep", icon: "flask-conical", cls: "", onClick: () => racikWith(hub, d.id) });
+	btn(acts, { text: "Hitung dosis", icon: "calculator", cls: "", onClick: () => calcDrug(hub, d.id) });
 	btn(acts, { text: inList ? "Cek interaksi" : "+ Cek interaksi", icon: "zap", cls: "mp-btn-sm", onClick: () => { if (!inList) { m.inter.push(d.id); p.requestSave(); } hub.navigate("medinter"); } });
 
 	const rA = d.regs.find((r) => r.who === "dewasa"), rK = d.regs.find((r) => r.who === "anak");

@@ -24,7 +24,8 @@ import { cpptPrefill } from "./med-cppt";
 import { openPf } from "./med-pfui";
 import { anatForDisease, openAnat } from "./med-anat";
 import { rxPdfDoc, savePdf } from "./med-pdf";
-import { loadTemplate, renderRxPro } from "./rx-pro";
+import { loadTemplate, renderRxPro, rxForDisease } from "./rx-pro";
+import { openCompare, openQuickCard } from "./dz-tools";
 import { renderPatoMap } from "./dz-mindmap";
 import { patoMap } from "./dz-pato";
 import { ChipItem, acc, chipRow, firstSentence, glance, heroCard, ibtn, mlist, sysColor } from "./med-ui";
@@ -292,6 +293,12 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 		{ icon: "💊", label: "Terapi utama", text: d.farm[0] ?? d.non[0] ?? "", full: [...d.farm.slice(0, 3), ...(d.farm.length ? [] : d.non.slice(0, 2))].map((x) => `• ${x}`).join("\n"), go: goTab("tx") },
 		{ icon: "🚑", label: "Rujuk bila", text: d.rujuk?.[0] ?? "", full: (d.rujuk ?? []).slice(0, 3).map((x) => `• ${x}`).join("\n"), tone: "is-red", go: goTab("tx") },
 	]);
+	// 4.4: aksi cepat interaktif
+	const qa = el.createDiv("mp-kj-strip");
+	const qb = (ic: string, t: string, sub: string, fn: () => void, cls = "") => { const b = qa.createEl("button", { cls: "mp-kj-sb " + cls }); b.createSpan({ cls: "mp-kj-sbi", text: ic }); const x = b.createDiv(); x.createDiv({ cls: "mp-kj-sbt", text: t }); x.createDiv({ cls: "mp-kj-sbs", text: sub }); b.onclick = fn; };
+	qb("⚡", "Kartu jaga 60 detik", "kenali · pastikan · tangani", () => openQuickCard(hub, d, d.rx.length ? () => rxForDisease(hub, d) : undefined, () => undefined), "is-q");
+	qb("⚖️", "Bandingkan", "beda dengan diagnosis banding", () => openCompare(hub, d, (id) => openDisease(hub, id)));
+	if (d.rx.length) qb("📝", "Tulis resep", "untuk pasien aktif, dosis otomatis", () => rxForDisease(hub, d), "is-rx");
 	redFlagBox(el, d);
 
 	let st: ReturnType<typeof studyTabs> | undefined;
