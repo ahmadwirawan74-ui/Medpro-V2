@@ -2,7 +2,7 @@ import { DRUGS, DUPE, Drug, IX, IxRule, Prep, Reg, Sev } from "./med-data";
 import { BNF_EN, BNF_IX, BNF_TXT } from "./med-bnf";
 import { PCAT, lactCat, pregCat } from "./f-preg";
 
-export interface Patient { type: "anak" | "dewasa"; w: number; ageY: number; ageM: number; h: number; sex: "L" | "P"; scr: number; preg: boolean; lact: boolean; /** BB berasal dari perkiraan usia (bukan ditimbang). */ wAuto?: boolean }
+export interface Patient { type: "anak" | "dewasa"; w: number; ageY: number; ageM: number; h: number; sex: "L" | "P"; scr: number; preg: boolean; lact: boolean; /** BB berasal dari perkiraan usia (bukan ditimbang). */ wAuto?: boolean; /** 4.1: pasien aktif lintas fitur */ name?: string; pid?: string; setAt?: number }
 export const DEFAULT_PT: Patient = { type: "anak", w: 16, ageY: 4, ageM: 0, h: 0, sex: "L", scr: 0, preg: false, lact: false, wAuto: true };
 export const ageMonths = (p: Patient) => Math.max(0, (p.ageY || 0) * 12 + (p.ageM || 0));
 

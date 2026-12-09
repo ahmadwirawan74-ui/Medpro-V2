@@ -17,6 +17,7 @@ import { igdOpen } from "./igd";
 import { copy, docInfo, store } from "./kit";
 import { play } from "./sound";
 import { ring } from "./klinik-ui";
+import { renderLapJaga, startRonde } from "./ronde";
 
 type Sev = "kritis" | "waspada" | "stabil" | "";
 interface HO { sev: Record<string, Sev>; cont: Record<string, string>; read: Record<string, number>; ed: Record<string, number>; rb: Record<string, number>; log: { t: number; from: string; to: string; n: number; crit: number; shift: string }[]; to: string; from: string; room: string; sort: string; igd: boolean }
@@ -57,6 +58,7 @@ export function renderRawat(hub: HubView, el: HTMLElement) {
 			{ id: "cppt", emoji: "📋", label: "CPPT", desc: "SOAP & riwayat", icon: "clipboard-list", render: (h, e) => renderMedCppt(h, e) },
 			{ id: "tugas", emoji: "✅", label: "Tugas jaga", desc: `${openT.length} terbuka`, icon: "list-checks", badge: late ? `${late}!` : openT.length ? String(openT.length) : undefined, render: (h, e) => renderJagaTasks(h, e) },
 			{ id: "serah", emoji: "🔁", label: "Serah terima", desc: "SBAR + IPASS", icon: "repeat", render: serah },
+			{ id: "lapor", emoji: "📝", label: "Laporan jaga", desc: "Rekap shift → WA/PDF", icon: "file-bar-chart", render: (h, e) => renderLapJaga(h, e) },
 		],
 	});
 }
@@ -81,6 +83,7 @@ function visite(hub: HubView, el: HTMLElement) {
 	go.createDiv({ cls: "mp-rw-go-t", text: pending.length ? "▶ Visite berikutnya" : "🎉 Visite selesai" });
 	go.createDiv({ cls: "mp-rw-go-s", text: pending.length ? `${pending[0].name}${pending[0].room ? " · " + pending[0].room : ""} — ${pending.length} belum` : "Semua pasien sudah dicatat hari ini" });
 	go.onclick = () => { if (pending[0]) { play("click"); cpptNewNote(hub, pending[0].id, true, "visite"); } else setHubTab(hub, "rawat", "serah"), hub.renderPage(); };
+	if (act.length) { const rb = top.createEl("button", { cls: "mp-rw-ronde" }); rb.createDiv({ cls: "mp-rw-rt", text: "🚶 Mode ronde" }); rb.createDiv({ cls: "mp-rw-rs", text: "Kartu per pasien + FAST HUGS BID → CPPT" }); rb.onclick = () => startRonde(hub); }
 	if (!act.length) {
 		const e = el.createDiv("mp-kl-empty"); e.createDiv({ cls: "mp-kl-empty-e", text: "🛏️" }); e.createDiv({ text: "Belum ada pasien aktif." });
 		const b = e.createEl("button", { cls: "mp-kl-cta", text: "＋ Pasien baru di CPPT" }); b.onclick = () => { setHubTab(hub, "rawat", "cppt"); hub.renderPage(); };

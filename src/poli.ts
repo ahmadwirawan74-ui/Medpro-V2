@@ -4,6 +4,7 @@
  * kunjungan (CPPT, resep, surat sakit, edukasi WA), pengingat kontrol, Prolanis, poli khusus (KIA/ANC, anak, lansia,
  * KB), skrining otomatis menurut usia & risiko, dan rekap.
  */
+import { PT, setActiveFromCppt } from "./smart";
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { tabHub, setHubTab } from "./tab-hub";
@@ -187,6 +188,7 @@ function periksa(hub: HubView, el: HTMLElement) {
 	if (rxT) { pc.createDiv({ cls: "mp-kl-sub", text: "Resep hari ini (dari Tulis Resep)" }); pc.createEl("pre", { cls: "mp-poli-rx", text: rxT }); }
 	const pr = pc.createDiv("mp-kl-actions");
 	btn(pr, rxT ? "Ubah resep" : "Tulis resep (template dari diagnosis)", "pill", () => rxFromVisit(hub, { pid: v.pid, name: pt?.name ?? "", age: ageText(pt), sex: (pt?.sex || "L") as "L" | "P", w: weightOf(hub, v) ? String(weightOf(hub, v)) : "", allergy: pt?.allergy ?? "", dx: v.dx }), "primary");
+	btn(pr, "Jadikan pasien aktif", "user-check", () => { setActiveFromCppt(hub, v.pid, true); const ww = weightOf(hub, v); if (ww) { PT(hub).w = ww; PT(hub).wAuto = false; } hub.plugin.requestSave(); new Notice(`👤 Pasien aktif: ${pt?.name ?? ""}`); hub.renderPage(); }, "soft");
 	// edukasi & kontrol
 	const ec = sect(el, "📣", "Edukasi & kontrol");
 	const ed = ec.createEl("textarea", { cls: "mp-igd-edu", attr: { rows: "4", placeholder: "Edukasi pasien" } });

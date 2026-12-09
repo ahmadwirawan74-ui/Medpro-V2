@@ -11,6 +11,8 @@ import { DISEASES } from "./med-dis";
 import { PFM } from "./med-pf-skdi";
 import { disclaimer, drugById, med, openDrug } from "./medis";
 import { openDisease } from "./medis3";
+import { activeCard, attentionCard } from "./smart";
+import { pusatHome } from "./pusat";
 import { openPfMat } from "./med-pfui";
 import { cppt, cpptOpenPatient } from "./med-cppt";
 import { todayWidget } from "./f-agenda";
@@ -40,11 +42,15 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	hd.createDiv({ cls: "mp-h2-sub", text: "Mau cari apa hari ini?" });
 	const heroSlot = hero.createDiv("mp-hx-slot");
 	// lingkaran akses cepat (seperti ikon bulat di referensi)
-	const circ = hero.createDiv("mp-hx-circles");
-	for (const pg of corePages(hub).slice(0, 6)) { const mt = PAGES[pg]; if (!mt) continue; const b = circ.createEl("button", { cls: "mp-hx-circle", attr: { title: mt.label, "aria-label": mt.label } }); setIcon(b.createSpan("mp-hx-cic"), mt.icon); b.createSpan({ cls: "mp-hx-cl", text: mt.label.split(/[ &,]/)[0] }); b.onclick = () => hub.navigate(pg); }
-	try { clinicPulse(hub, el); } catch (e) { console.error(e); }
+	const simple = !hub.fullNav;
+	const circ = hero.createDiv("mp-hx-circles"); if (simple) circ.addClass("is-hidden");
+	for (const pg of simple ? [] : corePages(hub).slice(0, 6)) { const mt = PAGES[pg]; if (!mt) continue; const b = circ.createEl("button", { cls: "mp-hx-circle", attr: { title: mt.label, "aria-label": mt.label } }); setIcon(b.createSpan("mp-hx-cic"), mt.icon); b.createSpan({ cls: "mp-hx-cl", text: mt.label.split(/[ &,]/)[0] }); b.onclick = () => hub.navigate(pg); }
+	try { activeCard(hub, el); } catch (e) { console.error(e); }
+	try { attentionCard(hub, el); } catch (e) { console.error(e); }
+	if (simple) try { pusatHome(hub, el); } catch (e) { console.error(e); }
+	if (!simple) try { clinicPulse(hub, el); } catch (e) { console.error(e); }
 	try { todayWidget(hub, el); } catch (e) { console.error(e); }
-	try { focusAndPatients(hub, el); } catch (e) { console.error(e); }
+	if (!simple) try { focusAndPatients(hub, el); } catch (e) { console.error(e); }
 
 	// ---- impor data lama dari Flashcard Hafalan
 	if (!p.data.importAsked) {
@@ -109,11 +115,11 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	};
 	const prof = profileOf(hub);
 	const core = corePages(hub);
-	tiles(prof ? `${prof.emoji} Menu inti — ${prof.label}` : "⭐ Menu inti", "", core, () => hub.navigate("msetmenu"));
+	if (!simple) tiles(prof ? `${prof.emoji} Menu inti — ${prof.label}` : "⭐ Menu inti", "", core, () => hub.navigate("msetmenu"));
 	const favs = D.favPages.filter((x) => !core.includes(x));
 	if (favs.length) tiles("★ Favorit saya", "Ketuk ☆ di bilah atas halaman mana pun untuk menyimpannya di sini", favs);
 	const used = topUsed(hub, 6, [...core, ...favs]);
-	if (used.length) tiles("🔥 Sering Anda pakai", "Otomatis dari kebiasaan Anda", used);
+	if (used.length && !simple) tiles("🔥 Sering Anda pakai", "Otomatis dari kebiasaan Anda", used);
 	const fav = [...core, ...favs, ...used];
 
 	const cols = el.createDiv("mp-mh-cols mp-h2-cols");
@@ -149,7 +155,7 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	ab.onclick = () => hub.navigate("medcppt");
 
 	// ---- 3.9: ruang kerja (grup besar + sub-grup)
-	spaceLauncher(hub, el);
+	if (!simple) spaceLauncher(hub, el);
 	void fav;
 
 	disclaimer(el);

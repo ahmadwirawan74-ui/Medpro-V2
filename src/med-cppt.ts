@@ -29,7 +29,7 @@ import { setHubTab } from "./tab-hub";
 export interface CpptVit { td?: string; n?: string; rr?: string; t?: string; spo2?: string; gcs?: string; nyeri?: string; bb?: string; gds?: string }
 export interface CpptDx { name: string; icd: string; id?: string }
 export interface CpptNote { id: string; pid: string; t: number; s: string; o: string; a: string; p: string; instr: string; vit: CpptVit; dx: CpptDx[]; by: string; edited?: number }
-export interface CpptPatient { id: string; name: string; rm: string; sex: "L" | "P" | ""; dob: string; age: string; addr: string; allergy: string; room: string; dpjp: string; created: number; done?: boolean; bed?: string; admit?: string; ctrl?: string; doneAt?: number }
+export interface CpptPatient { id: string; name: string; rm: string; sex: "L" | "P" | ""; dob: string; age: string; addr: string; allergy: string; room: string; dpjp: string; created: number; done?: boolean; bed?: string; admit?: string; ctrl?: string; doneAt?: number; demo?: boolean }
 export interface CpptHeader { faskes: string; unit: string; addr: string }
 export interface CpptState { patients: CpptPatient[]; notes: CpptNote[]; header: CpptHeader }
 type Pending = { s?: string; o?: string; a?: string; p?: string; dx?: CpptDx[] };
@@ -87,6 +87,9 @@ export function cpptPrefill(hub: HubView, pre: Pending) {
 	if (hub.page === "medcppt") hub.renderPage(); else hub.navigate("medcppt");
 	if (C.view === "list") new Notice("Pilih pasien (atau tambah pasien baru) untuk membuat catatan CPPT dengan data ini.");
 }
+
+/** 4.1: prefill SOAP langsung untuk pasien tertentu (mis. pasien aktif). */
+export function cpptPrefillFor(hub: HubView, pid: string, pre: Pending) { if (pid && cppt(hub).patients.some((x) => x.id === pid)) C.pid = pid; cpptPrefill(hub, pre); }
 
 export function renderMedCppt(hub: HubView, el: HTMLElement) {
 	const c = cppt(hub);

@@ -12,6 +12,7 @@ import { ks, news2 } from "./klinik";
 import { igdOpen } from "./igd";
 import { rxFromVisit, rxs } from "./rx-pro";
 import { LABP, flag, labsOf, labTrenFor } from "./f-labtren";
+import { PT, setActiveFromCppt } from "./smart";
 import { photosOf } from "./f-foto";
 import { jaga } from "./med-jaga";
 import { openSurat } from "./f-surat";
@@ -183,6 +184,8 @@ function profile(hub: HubView, el: HTMLElement, pt: CpptPatient) {
 	const dx = lastN?.dx ?? [];
 	const w = (() => { const n = notesOf(hub, pt.id).find((x) => x.vit?.bb); return n?.vit.bb ?? ""; })();
 	const qb = (e: string, l: string, on: () => void, c = "") => { const b = qa.createEl("button", { cls: "mp-pr-qb " + c }); b.createSpan({ cls: "mp-pr-qe", text: e }); b.createSpan({ text: l }); b.onclick = on; };
+	const isAct = PT(hub).pid === pt.id && !!PT(hub).setAt;
+	qb(isAct ? "✅" : "👤", isAct ? "Pasien aktif" : "Jadikan aktif", () => { setActiveFromCppt(hub, pt.id); hub.renderPage(); }, isAct ? "is-act" : "");
 	qb("✍️", "SOAP baru", () => cpptNewNote(hub, pt.id, true), "is-pri");
 	qb("💊", "Resep", () => rxFromVisit(hub, { pid: pt.id, name: pt.name, age: pt.age, sex: pt.sex === "P" ? "P" : "L", w, allergy: pt.allergy, dx }));
 	qb("🧪", "Lab & tren", () => labTrenFor(hub, pt.id));

@@ -1,5 +1,83 @@
 # Riwayat perubahan
 
+## 4.3.0 — Mode ronde, laporan jaga, asesmen standar, frasa cepat, karier & PPDS
+
+### 🚶 Mode ronde (visite pagi) — Pusat Pasien & tab Visite
+- Kartu pasien satu per satu, urut prioritas NEWS2: masalah aktif, **tren TTV (grafik mini)**, lab terakhir, asesmen terakhir, tugas terbuka, alergi.
+- Isi cepat: keluhan hari ini (chip), TTV sekarang + NEWS2 langsung, **checklist FAST HUGS BID** (ketuk ✓ sesuai / ⚠ perlu tindakan), rencana hari ini (chip + frasa cepat), **kesiapan pulang 7 kriteria** dengan cincin progres.
+- **Simpan ke CPPT & lanjut**: catatan SOAP tertulis otomatis, baris rencana & item ⚠ jadi tugas jaga. Geser kartu kiri/kanan (HP) atau ← → (keyboard).
+- Ringkasan akhir ronde: jumlah divisit, tugas, siap pulang, kritis + **to-do tim siap kirim WhatsApp**.
+
+### 📝 Laporan jaga — tab baru di Rawat & serah terima
+- Rekap shift pagi/siang/malam otomatis dari IGD (triase, disposisi, diagnosis terbanyak), poli, rawat inap (masuk/pulang/aktif), CPPT & tugas jaga, plus daftar pasien kritis/waspada.
+- Isian kejadian penting, kendala, pasien meninggal, penerima serah terima → WhatsApp / PDF / riwayat.
+
+### 🩹 Asesmen standar (akreditasi)
+- Risiko jatuh **Morse** & **Humpty Dumpty**, nyeri **NRS + skala wajah**, **FLACC**, **CPOT**, **NIPS**, skrining gizi **MST** & **STRONGkids**, dekubitus **Braden**.
+- Ketuk pilihan → skor, kategori risiko & tindak lanjut langsung tampil; skala dipilih otomatis sesuai usia pasien; simpan riwayat, catat ke CPPT, tampil di kartu ronde.
+
+### ⚡ Frasa cepat
+- Ketik **;;** di kolom teks mana pun di MedPro → daftar template tersaring sambil mengetik (↑↓ Enter), atau **;;kode + spasi** untuk langsung menyisipkan.
+- 18 template bawaan: PF dewasa/anak normal, status neurologis, status lokalis luka, status obstetri, anamnesis, advis rawat inap, instruksi perawat, edukasi pulang & DBD, informed consent, APS, penolakan tindakan, keterangan meninggal, lapor DPJP (SBAR), alasan rujukan, dll.
+- Data pasien aktif terisi otomatis ({nama}, {usia}, {bb}, {ruang}, {dpjp}, {tgl}, {jam}, {dokter}); isian {?…} muncul sebagai formulir kecil. Buat & edit frasa sendiri.
+
+### 💼 Karier & PPDS — Pusat Internsip & Karier
+- **CV dokter** dengan meter kelengkapan, isi otomatis dari profil, internsip, logbook (jumlah kasus per kode A–F) & sertifikat SKP → PDF.
+- **Target PPDS/beasiswa/lowongan** dengan hitung mundur deadline & tahapan seleksi, **checklist 15 berkas**, pelacak skor **TOEFL/TPA** vs target.
+- **Latihan wawancara**: 25 pertanyaan umum PPDS (5 kategori) dalam kartu bolak-balik + tips menjawab, acak, timer 2 menit, catatan poin jawaban (STAR), progres latihan.
+- **Surat lamaran kerja** otomatis + email pengantar.
+
+## 4.2.0 — Pusat Internsip, konsul DPJP, rujuk atau tuntas, bahasa daerah & mode bencana/KLB
+
+### 🎖️ Internsip (PIDI) — pusat kerja baru "Internsip & Karier"
+- **Dasbor internsip**: hari ke-X dari masa program, cincin waktu berjalan, garis stase dengan penanda "hari ini", stase sekarang, aksi cepat, dan daftar kasus tersering internsip (langsung ke materi penyakit).
+- **Portofolio kasus UKP kode A–F** (medik, bedah, kegawatdaruratan, kebidanan & perinatal, kejiwaan, medikolegal — sesuai Buku Log PIDI Kemenkes): cincin progres per kode vs target pribadi, catat kasus sekali ketuk dari pasien aktif/pasien rawat (inisial, diagnosis, tatalaksana terisi otomatis), saran kode dari diagnosis, **laporan kasus PDF** (S-O-A-P dari CPPT + pembahasan + tanda tangan pendamping). Memakai data Logbook yang sudah ada — tidak dobel.
+- **UKM puskesmas**: 6 kegiatan (promkes, kesling, KIA-KB, gizi, surveilans/P2M, pengobatan dasar) dengan tanda terpenuhi & laporan kegiatan PDF.
+- **Mini project**: 8 tahap lingkaran pemecahan masalah dengan catatan per tahap + **skor prioritas USG** otomatis.
+- **Pertolongan persalinan normal**: penghitung cepat.
+- **Laporan kinerja**: rekap per bulan & per kode + PDF siap tanda tangan pendamping.
+
+### 📞 Konsul DPJP (SBAR + TBaK)
+- Pesan konsul SBAR tersusun otomatis dari CPPT (identitas, keluhan, diagnosis, terapi, TTV, lab) dengan salam sesuai jam, pilihan alasan konsul & pertanyaan spesifik → salin / WhatsApp.
+- **Catat advis DPJP** langsung ke CPPT dengan format TBaK (tulis, baca ulang, konfirmasi) + jam.
+
+### ↗️ Rujuk atau tuntas?
+- Cari diagnosis → tingkat kompetensi SKDI & artinya; untuk SKDI 4A centang kriteria **TACC** (Time, Age, Complication, Comorbidity) → keputusan jelas, alasan rujukan siap salin, langsung buat surat rujukan.
+
+### 🗣️ Bahasa daerah
+- Frasa anamnesis, pemeriksaan, edukasi obat & tanda bahaya dalam **Jawa (krama), Sunda (lemes), Bugis, Makassar, Minang, Banjar**; ketuk frasa untuk **layar besar ke pasien**, salin, koreksi & tambah frasa sendiri. Bugis, Makassar, Minang & Banjar ditandai *draf* — mohon konfirmasi dengan penutur setempat.
+
+### 🚨 Mode bencana & KLB
+- **Insiden**: jenis (bencana/KLB), lokasi, H+ hari, statistik, daftar tindakan awal tim (centang).
+- **Logistik pengungsian** (standar minimum Sphere 2018): air, pangan, jamban, ruang hunian, sabun, perkiraan kunjungan pos kesehatan & kelompok rentan.
+- **Laporan situasi harian** siap kirim WA / PDF + riwayat.
+- **Daftar kasus KLB**: line list, attack rate, CFR, **kurva epidemi** otomatis, ekspor CSV. Terhubung ke Triase korban massal & Epidemiologi/W1.
+
+## 4.1.0 — Lebih sederhana & saling terhubung: 12 Pusat kerja, pasien aktif, alur langkah berikutnya, design system v2
+
+### 🧭 Lebih sederhana: 129 menu → 12 Pusat kerja
+- **Menu samping cukup 12 Pusat**: Gawat Darurat · Pasien & Rekam Medis · Poli · Obat & Resep · Kalkulator & Penunjang · Diagnosis & Penyakit · Ibu & Anak · Spesialistik · Surat & Dokumen · Belajar · Kesmas · Saya.
+- **Halaman Pusat**: 3–4 alat utama tampil besar, sisanya daftar ringkas; ada pencarian alat & lompat ke pusat lain.
+- **Menu kembar digabung jadi satu pintu** dengan pilihan mode (mis. Dosis → Puyer & racikan / Jangan digerus / Darurat anak; Cairan → Transfusi; CPPT → Tugas jaga; Interaksi → Cek resep pintar).
+- **Beranda ringkas**: cari & perintah cepat, pasien aktif, *Perlu perhatian*, grid Pusat, hari ini, lanjutkan.
+- **Bilah bawah HP**: Beranda · Pasien · 🔍 Cari · Obat · Pusat. Bilah atas di HP lebih lega (menu ⋯ untuk favorit, tema, layar penuh).
+- **Mode lengkap** (daftar semua menu seperti dulu) tetap tersedia dari menu samping.
+
+### 🔗 Alur kerja saling terhubung
+- **Pasien aktif** (chip di bilah atas, Alt+P): usia, BB, TB, JK, kreatinin, hamil/menyusui — bisa diambil dari pasien rawat. Dipakai dosis & resep, dan tombol **"Isi dari pasien aktif"** mengisi kolom BB/usia/TB/kreatinin di halaman kalkulator mana pun. Info IMT, LPT & eGFR langsung terhitung.
+- **Jadikan pasien aktif** dari profil pasien, papan bed, IGD & poli; **resep baru otomatis terisi** dari pasien aktif.
+- **Langkah berikutnya** di bawah setiap halaman (mis. IGD → Triase · Kegawatan · SOAP · Resep · Rawat inap · Rujukan) + alat terkait satu pusat.
+- **Catat hasil ke CPPT**: hasil kalkulator mana pun dikirim ke SOAP pasien aktif sekali ketuk (atau salin semua hasil).
+- **Perlu perhatian** di beranda: pasien kritis/waspada (NEWS2), lab kritis (K, Na, Hb, GDS, kreatinin, laktat, INR), antibiotik ≥ hari ke-7, tugas jaga terlambat, pasien IGD > 2 jam, antrean poli > 1 jam, kontrol hari ini.
+- **Perintah cepat** di pencarian (Ctrl K atau "/"): "dosis amoksisilin 15 kg", "anak 4 th 16 kg", "aktifkan budi".
+- **Data contoh** sekali ketuk untuk halaman yang masih kosong (pasien rawat, IGD, antrean poli, lab & resep) — bisa dihapus lagi.
+
+### 🎨 Design system v2 & perbaikan UI semua fitur
+- Audit otomatis 129 menu + semua tab (HP & desktop, tema gelap & terang): elemen keluar layar diperbaiki, target sentuh ≥ 32 px di HP, huruf minimum 11 px, kontras tab aktif/angka langkah/lencana diperbaiki.
+- Animasi masuk halaman, efek tekan, cincin fokus keyboard, gulir halus, keadaan kosong yang lebih jelas.
+- Geser kiri/kanan untuk pindah tab di semua halaman bertab; tepi strip tab memudar saat bisa digeser.
+- Pintasan: "/" cari, Alt+P pasien aktif, Alt+H beranda, Alt+← halaman sebelumnya.
+
 ## 4.0.0 — MedPro 4.0: rekam pasien terpadu, papan bed, dasbor praktik, simulasi megacode, algoritme bergambar & layar antrean TV
 
 ### 🗂️ Rekam pasien terpadu (menu baru *Rekam pasien*)

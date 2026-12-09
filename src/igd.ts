@@ -4,6 +4,7 @@
  * lembar resusitasi (code blue), bundel kegawatan berdosis BB, catatan tindakan (ICD-9-CM), disposisi otomatis,
  * serah terima SBAR, dan rekap.
  */
+import { PT, setActiveFromCppt } from "./smart";
 import { Menu, Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { tabHub, setHubTab } from "./tab-hub";
@@ -272,6 +273,7 @@ function patient(hub: HubView, el: HTMLElement) {
 	btn(qa, "Ringkasan", "copy", () => void copy(visitSummary(hub, v)), "soft");
 	btn(qa, "Resep", "pill", () => rxFromVisit(hub, { pid: v.pid, name: pt?.name ?? "", age: ageText(pt), sex: (pt?.sex || "L") as "L" | "P", w: weightOf(hub, v) ? String(weightOf(hub, v)) : "", allergy: pt?.allergy ?? "", dx: v.dx }), "soft");
 	btn(qa, "Kirim ke CPPT", "clipboard-list", () => { toCppt(hub, v); new Notice("✅ Catatan IGD masuk ke CPPT pasien"); }, "soft");
+	btn(qa, "Jadikan pasien aktif", "user-check", () => { setActiveFromCppt(hub, v.pid, true); const ww = weightOf(hub, v); if (ww) { PT(hub).w = ww; PT(hub).wAuto = false; } hub.plugin.requestSave(); new Notice(`👤 Pasien aktif: ${pt?.name ?? ""}`); hub.renderPage(); }, "soft");
 	const nav = el.createDiv("mp-igd-subnav");
 	for (const [k, ic, l] of SUBS) {
 		const b = nav.createEl("button", { cls: "mp-igd-sub" + (s.sub === k ? " is-on" : "") });

@@ -23,6 +23,12 @@
 
 | Bagian | Isi |
 |---|---|
+| 🚶 **Mode ronde & laporan jaga (4.3)** | Visite kartu per pasien: tren TTV, FAST HUGS BID, rencana → tugas, kesiapan pulang → CPPT; to-do tim; laporan jaga per shift → WA/PDF |
+| 🩹⚡💼 **Asesmen, frasa cepat & karier (4.3)** | Morse, Humpty Dumpty, NRS/FLACC/CPOT/NIPS, MST/STRONGkids, Braden; template ";;" di semua kolom teks; CV dokter, target PPDS & berkas, latihan wawancara, surat lamaran |
+| 🎖️ **Internsip PIDI (4.2)** | Dasbor stase, portofolio kasus A–F + laporan kasus PDF, UKM puskesmas, mini project + skor USG, konsul DPJP SBAR + TBaK, rujuk atau tuntas (SKDI + TACC), laporan kinerja |
+| 🗣️🚨 **Bahasa daerah & bencana/KLB (4.2)** | Frasa anamnesis & edukasi 6 bahasa daerah (layar besar untuk pasien); logistik pengungsian Sphere, sitrep harian, daftar kasus & kurva epidemi |
+| 🧭 **12 Pusat kerja (4.1)** | 129 menu disederhanakan jadi 12 pusat (Gawat Darurat, Pasien, Poli, Obat, Kalkulator, Diagnosis, Ibu & Anak, Spesialistik, Dokumen, Belajar, Kesmas, Saya); menu kembar digabung; beranda ringkas; mode lengkap tetap ada |
+| 🔗 **Alur terhubung (4.1)** | Pasien aktif lintas fitur + isi otomatis kolom, langkah berikutnya di tiap halaman, catat hasil ke CPPT, *Perlu perhatian*, perintah cepat bahasa sehari-hari, data contoh |
 | 🗂️ **Rekam pasien terpadu (4.0)** | Profil & garis waktu per pasien, skor otomatis (NEWS2, qSOFA, CURB-65, eGFR…), **dosis ginjal & hati (Child-Pugh) otomatis**, papan bed + checklist pulang, dasbor praktik |
 | 🎮 **Megacode & algoritme bergambar (4.0)** | Simulasi kasus resusitasi dengan monitor hidup, skor & debriefing; algoritme bradikardia, takikardia, anafilaksis, status epileptikus, KAD, syok anak |
 | 📺 **Antrean layar TV & aksesibilitas (4.0)** | Meja panggil + layar ruang tunggu layar penuh, pencarian berbasis gejala, konversi & tapering steroid, huruf besar & kontras tinggi |

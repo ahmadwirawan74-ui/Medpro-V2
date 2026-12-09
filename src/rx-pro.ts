@@ -4,12 +4,13 @@
  * lalu mengeluarkan resep (salin/PDF ber-QR & tanda tangan), etiket bergambar, dan pesan WhatsApp berbahasa awam.
  * Tab: Tulis · Per penyakit · Favorit · Riwayat · Stok · Statistik.
  */
+import { PT, ctxPop, ptShort } from "./smart";
 import { Notice, normalizePath, setIcon } from "obsidian";
 import qrcode from "qrcode-generator";
 import type { HubView } from "./hub-view";
 import type { Drug, Prep } from "./med-data";
 import { DISEASES, Disease, RxItem } from "./med-dis";
-import { DEFAULT_PT, Patient, apls, calc, crcl, num as nf, regText, searchDrugs } from "./med-engine";
+import { DEFAULT_PT, Patient, ageMonths, apls, calc, crcl, num as nf, regText, searchDrugs } from "./med-engine";
 import { autoPrep, autoReg, parseAgeMonths, roman } from "./med-rx";
 import { allDrugs, catOf, med, openDrug } from "./medis";
 import { runCheck } from "./f-rxcheck";
@@ -740,11 +741,29 @@ export function renderRxPro(hub: HubView, el: HTMLElement, diseaseList: (el: HTM
 	writeTab(hub, el);
 }
 
+const ctxFilled = new WeakSet<object>();
+/** 4.1: resep baru otomatis memakai pasien aktif (sekali per draf). */
+function fillFromActive(hub: HubView, dr: Draft): boolean {
+	const A = PT(hub); const p = dr.pt;
+	if (ctxFilled.has(dr) || !A.setAt || p.name || p.age || p.w || dr.lines.length) return false;
+	ctxFilled.add(dr);
+	if (A.pid && cppt(hub).patients.some((x) => x.id === A.pid)) {
+		const pt = cppt(hub).patients.find((x) => x.id === A.pid)!; dr.pid = pt.id;
+		p.name = pt.name; p.addr = pt.addr || ""; p.allergy = pt.allergy || ""; if (pt.sex === "L" || pt.sex === "P") p.sex = pt.sex;
+		const lastDx = cppt(hub).notes.filter((n) => n.pid === pt.id && n.dx?.length).sort((a, b) => b.t - a.t)[0]?.dx[0];
+		if (lastDx && !dr.dx) { dr.dx = lastDx.name; dr.dxId = lastDx.id ?? ""; dr.icd = lastDx.icd; }
+	} else if (A.name) p.name = A.name;
+	const m = ageMonths(A); p.age = m < 24 ? `${m} bulan` : `${A.ageY} tahun`;
+	p.w = String(A.w).replace(".", ","); p.sex = A.sex; if (A.scr) p.scr = String(A.scr); p.preg = !!A.preg; p.lact = !!A.lact;
+	return true;
+}
 function writeTab(hub: HubView, el: HTMLElement) {
 	const s = rxs(hub); const dr = s.draft; const p = dr.pt;
 	const rer = () => rerender(hub);
+	const filled = fillFromActive(hub, dr); if (filled) sv(hub);
 	// ---------------- pasien
 	const pc = card(el, { title: "Pasien", icon: "user", cls: "mp-rxp-pt" });
+	if (ctxFilled.has(dr) && PT(hub).setAt) { const n = pc.createDiv("mp-rxp-ctx"); n.createSpan({ text: `👤 Diisi dari pasien aktif · ${ptShort(PT(hub))}` }); const b = n.createEl("button", { text: "Ganti" }); b.onclick = () => ctxPop(hub); }
 	if (cppt(hub).patients.length) patientSelect(pc, hub, dr.pid, (pid) => {
 		dr.pid = pid; const pt = cppt(hub).patients.find((x) => x.id === pid);
 		if (pt) {

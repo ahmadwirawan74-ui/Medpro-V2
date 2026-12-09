@@ -95,7 +95,7 @@ const catPctW = (z: number): [string, Tone] => { const p = pctOf(z); return p < 
 interface Visit { id: string; date: string; w: number; h: number; lying: boolean; hc?: number; note?: string }
 interface Child { id: string; name: string; sex: "m" | "f"; dob: string; visits: Visit[]; vax: Record<string, string>; ms: Record<string, boolean> }
 interface PedS { children: Child[]; std: "who" | "cdc"; gmode?: GMode; cdcSet?: CdcSet }
-const ui = { tab: "tumbuh", child: "", ind: "wfa" as Ind | "hc", sheet: "", cdcSheet: "" as CdcSheet | "", q: { sex: "m" as "m" | "f", ageM: 24, w: 12, h: 86, hc: NaN, lying: false, dob: "", date: isoDay() }, kpspAge: 12, kpspYes: 10, msAge: 12 };
+const ui = { tab: "tumbuh", child: "", ind: "wfa" as Ind | "hc", sheet: "", cdcSheet: "" as CdcSheet | "", q: { sex: "m" as "m" | "f", ageM: 24, w: 12, h: 86, hc: NaN, lying: false, dob: "", date: "" }, kpspAge: 12, kpspYes: 10, msAge: 12 };
 const ps = (hub: HubView) => store<PedS>(hub, "ped", () => ({ children: [], std: "who" }));
 export const ageMonths = (dob: string, at: string) => { const a = new Date(dob), b = new Date(at); if (isNaN(a.getTime()) || isNaN(b.getTime())) return NaN; return (b.getTime() - a.getTime()) / 864e5 / 30.4375; };
 const ageTxt = (m: number) => !isFinite(m) ? "–" : m < 1 ? `${Math.round(m * 30.4)} hari` : m < 24 ? `${fmtN(m, 1)} bulan` : `${Math.floor(m / 12)} th ${Math.floor(m % 12)} bln`;
@@ -146,6 +146,7 @@ function growthRow(el: HTMLElement, r: { ind: string; label: string; z: number; 
 // ------------------------------------------------------------------ hitung cepat
 function quick(hub: HubView, el: HTMLElement, s: PedS) {
 	const q = ui.q;
+	if (!q.date) q.date = isoDay();
 	const b = card(el, { title: "Hitung status gizi", icon: "calculator", sub: "Isi tanggal lahir ATAU usia" });
 	const r1 = b.createDiv("mp-k-row");
 	seg(r1, [["m", "Laki-laki"], ["f", "Perempuan"]], q.sex, (v) => { q.sex = v; upd(); }, "Jenis kelamin");

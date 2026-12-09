@@ -21,6 +21,7 @@ import { nrm, sysColor } from "./med-ui";
 import { anatSearch, openAnat } from "./med-anat";
 import { REF } from "./med-lab";
 import { RHYTHMS } from "./med-ekg";
+import { intents } from "./smart";
 
 export interface Hit { t: string; s: string; ic: string; c: string; go: () => void; svg?: string }
 export type Group = [string, Hit[]];
@@ -38,6 +39,7 @@ export function searchAll(hub: HubView, Q: string): Group[] {
 	const q = nrm(Q); if (q.length < 2) return [];
 	const ws = q.split(" ");
 	const groups: Group[] = [];
+	const ig = intents(hub, Q); if (ig) groups.push(ig);
 	groups.push(["Menu & alat", searchPages(Q).slice(0, 6).map((pg) => ({ t: PAGES[pg]!.label, s: PAGES[pg]!.desc, ic: "", svg: PAGES[pg]!.icon, c: PAGES[pg]!.color, go: () => hub.navigate(pg) }))]);
 	const dz = DISEASES.map((d) => ({ d, n: nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`) })).filter((x) => ws.every((w) => x.n.includes(w))).slice(0, 6);
 	groups.push(["Penyakit", dz.map(({ d }) => ({ t: d.name, s: [d.icd, `SKDI ${d.lvl}`].filter(Boolean).join(" · "), ic: "🩺", c: sysColor(d.sys), go: () => openDisease(hub, d.id) }))]);
@@ -104,7 +106,7 @@ export function openQuickSearch(hub: HubView, initial = "") {
 	const panel = ov.createDiv("mp-qs-panel");
 	const box = panel.createDiv("mp-qs-box");
 	setIcon(box.createSpan("mp-qs-ic"), "search");
-	const inp = box.createEl("input", { type: "search", cls: "mp-qs-in", attr: { placeholder: "Cari menu, penyakit, obat, anatomi, lab, ICD, pasien…", "aria-label": "Cari" } });
+	const inp = box.createEl("input", { type: "search", cls: "mp-qs-in", attr: { placeholder: "Cari apa saja, atau ketik perintah: dosis amoksisilin 15 kg", "aria-label": "Cari" } });
 	const x = box.createEl("button", { cls: "mp-qs-x", text: "Esc" });
 	const res = panel.createDiv("mp-qs-res");
 	let btns: HTMLButtonElement[] = [];
@@ -117,7 +119,7 @@ export function openQuickSearch(hub: HubView, initial = "") {
 			const sec = (title: string, pages: Page[]) => { if (!pages.length) return; drawGroupPages(res, title, pages, hub, close); };
 			sec("★ Favorit", D.favPages);
 			sec("🕘 Terakhir dibuka", D.recentPages.filter((p) => !D.favPages.includes(p)).slice(0, 6));
-			res.createDiv({ cls: "mp-qs-tip", text: "Ketik minimal 2 huruf. Contoh: pneumonia, amoksisilin, JVP, kalium, A09, CPPT, dosis anak. Gunakan ↑ ↓ lalu Enter." });
+			res.createDiv({ cls: "mp-qs-tip", text: "Ketik minimal 2 huruf. Contoh: pneumonia, amoksisilin, A09, CPPT. Perintah cepat: \"dosis amoksisilin 15 kg\", \"anak 4 th 16 kg\", \"aktifkan budi\". Gunakan ↑ ↓ lalu Enter." });
 			btns = Array.from(res.querySelectorAll<HTMLButtonElement>(".mp-mh-hit"));
 			return;
 		}

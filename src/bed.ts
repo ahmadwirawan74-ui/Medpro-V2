@@ -4,6 +4,7 @@
  * otomatis (NEWS2), atur ruangan & jumlah bed, pindah bed, lalu alur pulang: checklist pulang, jadwal kontrol, dan
  * ringkasan pulang (PDF) yang tersusun otomatis dari CPPT, lab & resep terakhir.
  */
+import { setActiveFromCppt } from "./smart";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { CpptPatient, cppt, cpptNewNote } from "./med-cppt";
@@ -114,6 +115,7 @@ function sheet(hub: HubView, r: Room, p: CpptPatient) {
 	const g = body.createDiv("mp-bd-acts");
 	const a = (e: string, l: string, on: () => void, c = "") => { const b = g.createEl("button", { cls: "mp-bd-act " + c }); b.createSpan({ cls: "mp-bd-ae", text: e }); b.createSpan({ text: l }); b.onclick = () => { close(); on(); }; };
 	a("🗂️", "Profil pasien", () => openPasien(hub, p.id), "is-pri");
+	a("👤", "Jadikan pasien aktif", () => { setActiveFromCppt(hub, p.id); hub.renderPage(); });
 	a("✍️", "Tulis SOAP", () => cpptNewNote(hub, p.id, true));
 	a("🏠", s.plan[p.id] ? "Batal rencana pulang" : "Rencana pulang", async () => { if (s.plan[p.id]) delete s.plan[p.id]; else { const d = await askText("Rencana pulang (mis. besok, 12/12)", "besok"); if (!d) return; s.plan[p.id] = d; } sv(hub); hub.renderPage(); });
 	a("🦠", s.iso[p.id] ? "Lepas isolasi" : "Isolasi", async () => { if (s.iso[p.id]) delete s.iso[p.id]; else { const d = await askText("Jenis isolasi", "kontak", "kontak / droplet / udara"); if (!d) return; s.iso[p.id] = d; } sv(hub); hub.renderPage(); });
