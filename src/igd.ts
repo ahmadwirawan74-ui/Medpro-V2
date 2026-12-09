@@ -12,6 +12,7 @@ import { play } from "./sound";
 import { cppt } from "./med-cppt";
 import { openSurat } from "./f-surat";
 import { rxFromVisit } from "./rx-pro";
+import { ddxFromVisit } from "./f-ddx";
 import { ABCDE, BUNDLES, ESI_Q, PROC_T, RES_OPTS, TIMERS, eduFor, f0, f1 } from "./igd-data";
 import { DISPO_NAME, Dispo, KVit, STATUS_NAME, TRI, Visit, activeIgd, ageText, ageYears, dur, ewsOf, hm, ks, logEv, losOf, newPatient, newVisit, ptOf, sbar, shareWa, sv, toCppt, visitSummary, vitLine, weightOf } from "./klinik";
 import { NewPt, chips, dxPicker, ewsChip, flash, inp, patientField, renderRekap, ring, sect, setRing, vitForm } from "./klinik-ui";
@@ -20,12 +21,20 @@ const COLS: [string, string, string][] = [["baru", "🆕", "Baru / triase"], ["o
 const U = { adding: false, f: { name: "", sex: "" as "L" | "P" | "", age: "", allergy: "", pid: "" } as NewPt, cc: "", bed: "", tri: 0, esi: [-1, -1] as number[], res: [] as string[], proc: "", pv: {} as Record<string, string>, bun: "sepsis", tmp: {} as Record<string, number>, dispo: "" as Dispo | "", dTo: "", dNote: "", dCtrl: "", note: "" };
 const CC = ["Nyeri dada", "Sesak napas", "Demam", "Nyeri perut", "Muntah/diare", "Penurunan kesadaran", "Kejang", "Lemah sebelah", "Luka/trauma", "KLL", "Perdarahan", "Gatal/bengkak (alergi)", "Nyeri kepala", "Hamil/perdarahan"];
 
+/** 3.11: buka IGD langsung ke tab/bundel/form tertentu (dari Pusat Gawat Darurat, beranda, dll.). */
+export function igdOpen(hub: HubView, o: { tab?: string; bun?: string; add?: boolean; cc?: string } = {}) {
+	if (o.bun) U.bun = o.bun;
+	if (o.add) { U.adding = true; if (o.cc) U.cc = o.cc; }
+	setHubTab(hub, "igd", o.tab ?? (o.bun ? "bundel" : "papan"));
+	hub.scrollTopNext = true; hub.navigate("migd");
+}
 export function renderIgd(hub: HubView, el: HTMLElement) {
 	const s = ks(hub);
 	const act = activeIgd(hub);
 	const late = act.reduce((n, v) => n + v.timers.filter((t) => !t.done && t.start + t.min * 60000 < Date.now()).length, 0);
 	tabHub(hub, el, {
 		key: "igd", title: "IGD", icon: "siren", color: "#dc2626",
+		patient: (bar) => { bar.addClass("mp-gd-link"); bar.setText("🆘 Pusat Gawat Darurat"); bar.onclick = () => hub.navigate("mgadar"); },
 		sub: "Papan pasien, triase → rekam, ABCDE, TTV + NEWS2, timer kritis, code blue, bundel, tindakan, disposisi & SBAR",
 		tabs: [
 			{ id: "papan", emoji: "🗂️", label: "Papan IGD", desc: "Pasien aktif & triase", icon: "kanban", badge: act.length ? String(act.length) : undefined, render: board },
@@ -431,6 +440,7 @@ function tindakan(hub: HubView, el: HTMLElement, v: Visit) {
 function dxTab(hub: HubView, el: HTMLElement, v: Visit) {
 	const c = sect(el, "🏷️", "Diagnosis kerja (ICD-10)", "Diagnosis pertama = utama; ikut rekap 10 besar");
 	dxPicker(c, v.dx, () => sv(hub));
+	btn(c.createDiv("mp-kl-actions is-tight"), "Diagnosis banding dari keluhan & temuan", "list-tree", () => ddxFromVisit(hub, v), "soft");
 	const t = sect(el, "📝", "Anamnesis, pemeriksaan & terapi");
 	const ta = (label: string, key: "s" | "o" | "p", ph: string) => { const b = t.createDiv("mp-kl-in"); b.createEl("label", { text: label }); const x = b.createEl("textarea", { attr: { rows: "3", placeholder: ph } }); x.value = v[key] ?? ""; x.oninput = () => { v[key] = x.value; sv(hub); }; };
 	ta("S — anamnesis", "s", `${v.cc || "Keluhan utama"} sejak …`);

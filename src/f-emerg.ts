@@ -7,7 +7,7 @@ import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { play } from "./sound";
 import { addCpptNote, docName, patientById, patientSelect } from "./f-common";
-import { alertBox, backBar, badge, btn, bullets, card, checklist, copy, empty, fmtN, grid, jam, listItem, mmss, note, num, pageHead, pdfBuild, pdfSave, save, seg, steps, store, tabs, tgl, ticker, tile, toN, uid, Tone } from "./kit";
+import { askText, alertBox, backBar, badge, btn, bullets, card, checklist, copy, empty, fmtN, grid, jam, listItem, mmss, note, num, pageHead, pdfBuild, pdfSave, save, seg, steps, store, tabs, tgl, ticker, tile, toN, uid, Tone } from "./kit";
 
 // ================================================================ alur keputusan
 export interface FNode { t: string; tone?: Tone; d?: string[]; dose?: string[]; warn?: string; opts?: { l: string; to: string; tone?: Tone }[]; end?: boolean }
@@ -274,8 +274,8 @@ function renderCode(hub: HubView, el: HTMLElement, s: ES) {
 	act("refresh-cw", "Siklus RJP baru", "reset timer 2 menit", "blue", () => { c.cycle = now(); beeped = false; log("cpr", "Siklus RJP 2 menit / ganti kompresor"); });
 	act("droplet", "Akses IV/IO", "terpasang", "slate", () => log("iv", "Akses IV/IO terpasang"));
 	act("wind", "Jalan napas lanjut", "intubasi/SGA", "slate", () => log("airway", "Jalan napas lanjut terpasang"));
-	act("gauge", "ETCO₂", "catat nilai", "slate", () => { const v = window.prompt("ETCO₂ (mmHg)?"); if (v) log("etco2", "ETCO₂ " + v + " mmHg"); });
-	act("message-square-plus", "Catatan", "obat/temuan lain", "slate", () => { const v = window.prompt("Catatan (mis. NaHCO₃ 50 mEq, Ca glukonat 10%)"); if (v) log("note", v); });
+	act("gauge", "ETCO₂", "catat nilai", "slate", async () => { const v = await askText("ETCO₂ (mmHg)?"); if (v) log("etco2", "ETCO₂ " + v + " mmHg"); });
+	act("message-square-plus", "Catatan", "obat/temuan lain", "slate", async () => { const v = await askText("Catatan", "", "mis. NaHCO₃ 50 mEq, Ca glukonat 10%"); if (v) log("note", v); });
 	act("undo-2", "Batalkan", "hapus catatan terakhir", "ghost", () => { if (c.events.length > 1) { const e = c.events.pop()!; if (e.k === "shock") c.shocks = Math.max(0, c.shocks - 1); if (e.k === "epi") c.lastEpi = [...c.events].reverse().find((x) => x.k === "epi")?.t ?? 0; save(hub); } });
 
 	// --- H & T

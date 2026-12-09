@@ -16,6 +16,7 @@ import { DISEASES } from "./med-dis";
 import { nrm } from "./med-ui";
 import { rxFromVisit, rxs, rxTodayFor } from "./rx-pro";
 import { eduFor } from "./igd-data";
+import { ddxFromVisit } from "./f-ddx";
 import { KELUHAN, KONTROL, kontrolFor, SKRINING, FLAGS, ANC_K, ANC_DANGER, IMUN, KPSP_AGES, BARTHEL, KB_COND, KB_M } from "./poli-data";
 import { KVit, POLI_NAME, Visit, ageText, ageYears, dur, ewsOf, hm, isToday, ks, logEv, newPatient, newVisit, poliToday, ptOf, shareWa, sv, toCppt, visitSummary, vitLine, weightOf } from "./klinik";
 import { NewPt, chips, dxPicker, ewsChip, flash, inp, patientField, renderRekap, ring, sect, vitForm } from "./klinik-ui";
@@ -179,6 +180,7 @@ function periksa(hub: HubView, el: HTMLElement) {
 	ta(so, "Tambahan O", "o", "Pemeriksaan lain / hasil lab …");
 	const ac = sect(el, "🏷️", "A — diagnosis (ICD-10)");
 	dxPicker(ac, v.dx, () => { sv(hub); });
+	btn(ac.createDiv("mp-kl-actions is-tight"), "🧭 Penalaran diagnosis banding (pakai chip S/O di atas)", "list-tree", () => ddxFromVisit(hub, v), "soft");
 	const pc = sect(el, "💊", "P — terapi & resep");
 	ta(pc, "Terapi / tindakan", "p", "Obat, tindakan, rujukan …");
 	const rxT = rxTodayFor(hub, v.pid);

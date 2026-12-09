@@ -1,6 +1,7 @@
 /**
  * Bagian Medis v20: Penyakit (SKDI 2019 + materi lengkap), Pemeriksaan Fisik (Macleod), dan Resep lengkap.
  */
+import { dzGallery } from "./dz-img";
 import { Notice, TFile } from "obsidian";
 import type { HubView } from "./hub-view";
 import { moreMenu, readBar, studyTabs } from "./mx-kit";
@@ -280,6 +281,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 	if (d.rx.length) chips.createSpan({ cls: "mp-mx-pill", text: `📝 ${d.rx.length} resep` });
 	if (d.pfMod.length) chips.createSpan({ cls: "mp-mx-pill", text: `🩺 PF terarah` });
 	if (PLUS[d.id]) chips.createSpan({ cls: "mp-mx-pill", text: "⭐ Materi diperdalam" });
+	try { dzGallery(hub, el, d); } catch (e) { console.error(e); }
 	if (MEMO) el.createDiv({ cls: "mp-mx-memo-tip", text: "🧠 Mode hafalan: butir-butir disamarkan. Coba ingat dulu, lalu ketuk butir untuk membukanya." });
 
 	const goTab = (id: string) => () => st?.go(id, true);

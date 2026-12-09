@@ -2,13 +2,14 @@
  * MedPro 1.2 — Pediatri: grafik pertumbuhan WHO (BB/U, PB-TB/U, BB/PB-TB, IMT/U) & CDC 2000 dengan z-score dan status gizi
  * (Permenkes RI No. 2/2020 tentang Standar Antropometri Anak), jadwal imunisasi IDAI 2027, milestone perkembangan (CDC 2022), skrining KPSP.
  */
-import { Notice } from "obsidian";
+import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { coverChart, GChart, GCHARTS, gchart, GInd, gInterp, gTab, growthSvg, GMode, GW, GH } from "./f-growth";
 import { renderGizi } from "./f-gizi";
 import { GROWTH, LMS } from "./f-ped-data";
+import { CDC_SHEETS, CdcSet, CdcSheet, cdcSheetFor, cdcSheetSvg, CH as CDC_H, CW as CDC_W } from "./f-cdc-sheet";
 import { imunBody } from "./f-imun27";
-import { alertBox, backBar, badge, btn, bullets, card, checklist, docInfo, empty, fmtN, grid, iconBtn, isoDay, listItem, note, num, pageHead, PdfBlock, pdfBuild, pdfSave, result, save, seg, select, store, svgToPng, table, tabs, text, tgl, toggle, Tone, uid } from "./kit";
+import { askText, alertBox, backBar, badge, btn, bullets, card, checklist, docInfo, empty, fmtN, grid, iconBtn, isoDay, listItem, note, num, pageHead, PdfBlock, pdfBuild, pdfSave, result, save, seg, select, store, svgToPng, table, tabs, text, tgl, toggle, Tone, uid } from "./kit";
 
 // ------------------------------------------------------------------ LMS
 function interp(tab: LMS[], x: number): [number, number, number] | null {
@@ -39,12 +40,12 @@ const pctOf = (z: number) => { // CDF normal
 type Ind = "wfa" | "hfa" | "wfh" | "bfa";
 interface ZRes { ind: Ind; label: string; z: number; pct: number; cat: string; tone: Tone; src: string }
 /** Hitung semua indikator untuk anak. ageM = bulan (desimal), h = cm, w = kg. */
-export function growthAll(sex: "m" | "f", ageM: number, w: number, h: number, std: "who" | "cdc"): ZRes[] {
+export function growthAll(sex: "m" | "f", ageM: number, w: number, h: number, std: "who" | "cdc", lying?: boolean): ZRes[] {
 	const out: ZRes[] = [];
 	const G = (k: string) => GROWTH[k]?.[sex] ?? [];
-	const push = (ind: Ind, label: string, tab: LMS[], x: number, val: number, restricted: boolean, cat: (z: number) => [string, Tone], src: string) => {
+	const push = (ind: Ind, label: string, tab: LMS[], x: number, val: number, restricted: boolean, cat: (z: number, v: number, l: [number, number, number]) => [string, Tone], src: string) => {
 		const l = interp(tab, x); if (!l || !(val > 0)) return;
-		const z = zLMS(val, l, restricted); const [c, t] = cat(z);
+		const z = zLMS(val, l, restricted); const [c, t] = cat(z, val, l);
 		out.push({ ind, label, z, pct: pctOf(z), cat: c, tone: t, src });
 	};
 	if (std === "who") {
@@ -58,27 +59,43 @@ export function growthAll(sex: "m" | "f", ageM: number, w: number, h: number, st
 		}
 		if (h > 0) { const b = w / Math.pow(h / 100, 2); if (ageM <= 60) push("bfa", "IMT/U", G("bfa"), ageM, b, true, catWfh, "WHO 2006"); else if (ageM <= 228) push("bfa", "IMT/U", G("bfa7"), ageM, b, true, catBmi7, "WHO 2007"); }
 	} else {
-		if (ageM >= 24 && ageM <= 240) {
-			push("wfa", "BB/U", G("cdc_wfa"), ageM, w, false, catPctW, "CDC 2000");
-			push("hfa", "TB/U", G("cdc_hfa"), ageM, h, false, catPctH, "CDC 2000");
-			if (h > 0) push("bfa", "IMT/U", G("cdc_bfa"), ageM, w / Math.pow(h / 100, 2), false, catPctB, "CDC 2000");
+		// CDC 2000: lembar bayi (0–36 bulan, panjang badan berbaring) atau lembar 2–20 tahun (tinggi berdiri).
+		const infant = ageM < 24 || (ageM <= 36 && !!lying);
+		if (ageM >= 0 && infant && ageM <= 36) {
+			push("wfa", "BB/U", G("cdc_iwfa"), ageM, w, false, catPctW, "CDC 2000 (0–36 bl)");
+			push("hfa", "PB/U", G("cdc_ilfa"), Math.min(ageM, 35.5), h, false, catPctH, "CDC 2000 (0–36 bl)");
+			if (h >= 45 && h <= 103.5) push("wfh", "BB/PB", G("cdc_iwfl"), h, w, false, catPctWfl, "CDC 2000 (0–36 bl)");
+		} else if (ageM >= 24 && ageM <= 240) {
+			push("wfa", "BB/U", G("cdc_wfa"), ageM, w, false, catPctW, "CDC 2000 (2–20 th)");
+			push("hfa", "TB/U", G("cdc_hfa"), ageM, h, false, catPctH, "CDC 2000 (2–20 th)");
+			if (h > 0) push("bfa", "IMT/U", G("cdc_bfa"), ageM, w / Math.pow(h / 100, 2), false, catPctB, "CDC 2000 (2–20 th)");
 		}
 	}
 	return out;
 }
+/** Nilai persentil ke-p dari LMS (mis. P95 untuk obesitas berat). */
+export const lmsAt = (l: [number, number, number], z: number) => (l[0] === 0 ? l[1] * Math.exp(l[2] * z) : l[1] * Math.pow(1 + l[0] * l[2] * z, 1 / l[0]));
 const catWfa = (z: number): [string, Tone] => z < -3 ? ["BB sangat kurang", "red"] : z < -2 ? ["BB kurang", "amber"] : z <= 1 ? ["BB normal", "green"] : ["Risiko BB lebih (nilai dengan BB/TB)", "amber"];
 const catHfa = (z: number): [string, Tone] => z < -3 ? ["Sangat pendek (severely stunted)", "red"] : z < -2 ? ["Pendek (stunted)", "amber"] : z <= 3 ? ["Normal", "green"] : ["Tinggi", "blue"];
 const catWfh = (z: number): [string, Tone] => z < -3 ? ["Gizi buruk", "red"] : z < -2 ? ["Gizi kurang", "amber"] : z <= 1 ? ["Gizi baik (normal)", "green"] : z <= 2 ? ["Berisiko gizi lebih", "amber"] : z <= 3 ? ["Gizi lebih", "amber"] : ["Obesitas", "red"];
 const catBmi7 = (z: number): [string, Tone] => z < -3 ? ["Gizi buruk (severely thinness)", "red"] : z < -2 ? ["Gizi kurang (thinness)", "amber"] : z <= 1 ? ["Gizi baik (normal)", "green"] : z <= 2 ? ["Gizi lebih (overweight)", "amber"] : ["Obesitas", "red"];
-const catPctB = (z: number): [string, Tone] => { const p = pctOf(z); return p < 5 ? ["Underweight (< P5)", "amber"] : p < 85 ? ["Normal (P5–P85)", "green"] : p < 95 ? ["Overweight (P85–P95)", "amber"] : ["Obesitas (≥ P95)", "red"]; };
+const catPctB = (z: number, v = 0, l?: [number, number, number]): [string, Tone] => {
+	const p = pctOf(z);
+	if (p < 5) return ["Gizi kurang / underweight (< P5)", "amber"];
+	if (p < 85) return ["Normal (P5–< P85)", "green"];
+	if (p < 95) return ["Gizi lebih / overweight (P85–< P95)", "amber"];
+	if (l && v > 0) { const p95 = lmsAt(l, 1.645); const r = (v / p95) * 100; return [r >= 140 ? `Obesitas berat kelas 3 (${Math.round(r)}% dari P95)` : r >= 120 ? `Obesitas berat kelas 2 (${Math.round(r)}% dari P95)` : `Obesitas kelas 1 (${Math.round(r)}% dari P95)`, "red"]; }
+	return ["Obesitas (≥ P95)", "red"];
+};
+const catPctWfl = (z: number): [string, Tone] => { const p = pctOf(z); return p < 5 ? ["BB/PB rendah (< P5) — risiko gizi kurang", "amber"] : p <= 95 ? ["BB/PB normal", "green"] : ["BB/PB tinggi (> P95) — risiko gizi lebih", "amber"]; };
 const catPctH = (z: number): [string, Tone] => { const p = pctOf(z); return p < 3 ? ["Perawakan pendek (< P3)", "red"] : p < 5 ? ["Pendek (< P5)", "amber"] : p <= 97 ? ["Normal", "green"] : ["Tinggi (> P97)", "blue"]; };
 const catPctW = (z: number): [string, Tone] => { const p = pctOf(z); return p < 5 ? ["BB rendah (< P5)", "amber"] : p <= 95 ? ["Normal", "green"] : ["BB tinggi (> P95)", "amber"]; };
 
 // ------------------------------------------------------------------ state
 interface Visit { id: string; date: string; w: number; h: number; lying: boolean; hc?: number; note?: string }
 interface Child { id: string; name: string; sex: "m" | "f"; dob: string; visits: Visit[]; vax: Record<string, string>; ms: Record<string, boolean> }
-interface PedS { children: Child[]; std: "who" | "cdc"; gmode?: GMode }
-const ui = { tab: "tumbuh", child: "", ind: "wfa" as Ind | "hc", sheet: "", q: { sex: "m" as "m" | "f", ageM: 24, w: 12, h: 86, hc: NaN, lying: false, dob: "", date: isoDay() }, kpspAge: 12, kpspYes: 10, msAge: 12 };
+interface PedS { children: Child[]; std: "who" | "cdc"; gmode?: GMode; cdcSet?: CdcSet }
+const ui = { tab: "tumbuh", child: "", ind: "wfa" as Ind | "hc", sheet: "", cdcSheet: "" as CdcSheet | "", q: { sex: "m" as "m" | "f", ageM: 24, w: 12, h: 86, hc: NaN, lying: false, dob: "", date: isoDay() }, kpspAge: 12, kpspYes: 10, msAge: 12 };
 const ps = (hub: HubView) => store<PedS>(hub, "ped", () => ({ children: [], std: "who" }));
 export const ageMonths = (dob: string, at: string) => { const a = new Date(dob), b = new Date(at); if (isNaN(a.getTime()) || isNaN(b.getTime())) return NaN; return (b.getTime() - a.getTime()) / 864e5 / 30.4375; };
 const ageTxt = (m: number) => !isFinite(m) ? "–" : m < 1 ? `${Math.round(m * 30.4)} hari` : m < 24 ? `${fmtN(m, 1)} bulan` : `${Math.floor(m / 12)} th ${Math.floor(m % 12)} bln`;
@@ -94,13 +111,45 @@ export function renderPed(hub: HubView, el: HTMLElement) {
 	else develop(hub, el, s);
 }
 
+// ------------------------------------------------------------------ baris hasil + pita persentil (3.12)
+const IND_ICON: Record<string, string> = { wfa: "scale", hfa: "ruler", wfh: "scale-3d", bfa: "gauge", hc: "circle-dashed" };
+const IND_NAME: Record<string, string> = { wfa: "Berat badan menurut umur", hfa: "Panjang/tinggi badan menurut umur", wfh: "Berat badan menurut panjang/tinggi", bfa: "Indeks massa tubuh menurut umur", hc: "Lingkar kepala menurut umur" };
+function growthRow(el: HTMLElement, r: { ind: string; label: string; z: number; pct: number; cat: string; tone: Tone; src: string; val: string }, std: "who" | "cdc") {
+	const row = el.createDiv("mp-gr-row is-" + r.tone);
+	const hd = row.createDiv("mp-gr-hd");
+	const ic = hd.createDiv("mp-gr-ic"); setIcon(ic, IND_ICON[r.ind] ?? "activity");
+	const t = hd.createDiv("mp-gr-t");
+	t.createDiv({ cls: "mp-gr-name", text: `${r.label} · ${IND_NAME[r.ind] ?? ""}` });
+	t.createDiv({ cls: "mp-gr-src", text: `${r.src}${r.val ? " · " + r.val : ""}` });
+	const v = hd.createDiv("mp-gr-v");
+	const pTxt = r.pct < 0.1 ? "< P0,1" : r.pct > 99.9 ? "> P99,9" : `P${fmtN(r.pct, r.pct < 1 || r.pct > 99 ? 1 : 0)}`;
+	const zTxt = `${r.z >= 0 ? "+" : ""}${fmtN(r.z, 2)} SD`;
+	v.createDiv({ cls: "mp-gr-big", text: std === "cdc" ? pTxt : zTxt });
+	v.createDiv({ cls: "mp-gr-small", text: std === "cdc" ? zTxt : `persentil ${pTxt.replace("P", "")}` });
+	row.createDiv({ cls: "mp-gr-cat", text: r.cat });
+	// pita: z −3..+3
+	const bar = row.createDiv("mp-gr-bar");
+	const pos = (z: number) => `${((Math.max(-3, Math.min(3, z)) + 3) / 6) * 100}%`;
+	const zones: [number, number, string][] = std === "cdc"
+		? (r.ind === "bfa" ? [[-3, -1.645, "amber"], [-1.645, 1.036, "green"], [1.036, 1.645, "amber"], [1.645, 3, "red"]] : r.ind === "hfa" ? [[-3, -1.881, "red"], [-1.881, -1.645, "amber"], [-1.645, 1.881, "green"], [1.881, 3, "blue"]] : [[-3, -1.645, "amber"], [-1.645, 1.645, "green"], [1.645, 3, "amber"]])
+		: (r.ind === "hfa" ? [[-3, -2, "amber"], [-2, 3, "green"]] : r.ind === "wfa" ? [[-3, -2, "amber"], [-2, 1, "green"], [1, 3, "amber"]] : r.ind === "hc" ? [[-3, -2, "amber"], [-2, 2, "green"], [2, 3, "amber"]] : [[-3, -2, "amber"], [-2, 1, "green"], [1, 2, "amber"], [2, 3, "red"]]);
+	for (const [a, b, c] of zones) { const zEl = bar.createDiv("mp-gr-zone is-" + c); zEl.style.left = pos(a); zEl.style.width = `${((b - a) / 6) * 100}%`; }
+	const ticks: [number, string][] = std === "cdc" ? [[-1.881, "3"], [-1.645, "5"], [-1.282, "10"], [-0.674, "25"], [0, "50"], [0.674, "75"], ...(r.ind === "bfa" ? [[1.036, "85"] as [number, string]] : []), [1.282, "90"], [1.645, "95"], [1.881, "97"]] : [[-3, "−3"], [-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2"], [3, "+3"]];
+	const tk = row.createDiv("mp-gr-ticks");
+	for (const [z, l] of ticks) { const x = tk.createSpan({ cls: "mp-gr-tick" + (z === 0 ? " is-mid" : ""), text: l }); x.style.left = pos(z); bar.createDiv({ cls: "mp-gr-tl" + (z === 0 ? " is-mid" : "") }).style.left = pos(z); }
+	const dot = bar.createDiv("mp-gr-dot"); dot.style.left = pos(r.z);
+	if (Math.abs(r.z) > 3) dot.addClass("is-out");
+	row.setAttr("title", "Ketuk untuk menyalin");
+	row.onclick = () => { void navigator.clipboard?.writeText(`${r.label} (${r.src}): ${zTxt}, ${pTxt} — ${r.cat}`); row.addClass("is-copied"); window.setTimeout(() => row.removeClass("is-copied"), 900); };
+}
+
 // ------------------------------------------------------------------ hitung cepat
 function quick(hub: HubView, el: HTMLElement, s: PedS) {
 	const q = ui.q;
 	const b = card(el, { title: "Hitung status gizi", icon: "calculator", sub: "Isi tanggal lahir ATAU usia" });
 	const r1 = b.createDiv("mp-k-row");
 	seg(r1, [["m", "Laki-laki"], ["f", "Perempuan"]], q.sex, (v) => { q.sex = v; upd(); }, "Jenis kelamin");
-	seg(r1, [["who", "WHO (Permenkes 2/2020)"], ["cdc", "CDC 2000 (2–20 th)"]], s.std, (v) => { s.std = v; save(hub); upd(); }, "Standar");
+	seg(r1, [["who", "WHO (Permenkes 2/2020)"], ["cdc", "CDC 2000 (0–20 th)"]], s.std, (v) => { s.std = v; save(hub); upd(); }, "Standar");
 	const r2 = b.createDiv("mp-k-row");
 	text(r2, "Tanggal lahir", q.dob, (v) => { q.dob = v; const m = ageMonths(v, q.date); if (isFinite(m)) { q.ageM = m; ageIn.value = fmtN(m, 1); } upd(); }, { type: "date", w: "150px" });
 	text(r2, "Tanggal ukur", q.date, (v) => { q.date = v; const m = ageMonths(q.dob, v); if (isFinite(m)) { q.ageM = m; ageIn.value = fmtN(m, 1); } upd(); }, { type: "date", w: "150px" });
@@ -113,34 +162,49 @@ function quick(hub: HubView, el: HTMLElement, s: PedS) {
 	const out = el.createDiv();
 	const upd = () => {
 		out.empty();
-		const h = adjH(q.h, q.ageM, q.lying);
-		const res = growthAll(q.sex, q.ageM, q.w, h, s.std);
-		if (!res.length) { note(out, s.std === "cdc" ? "Grafik CDC 2000 berlaku usia 2–20 tahun." : "Isi usia (0–19 tahun), berat, dan tinggi badan.", "amber"); return; }
+		const h = adjH(q.h, q.ageM, q.lying, s.std);
+		const res = growthAll(q.sex, q.ageM, q.w, h, s.std, q.lying);
+		if (!res.length) { note(out, s.std === "cdc" ? "Isi usia (0–20 tahun), berat, dan panjang/tinggi badan. CDC 2000: 0–36 bulan (lembar bayi) dan 2–20 tahun." : "Isi usia (0–19 tahun), berat, dan tinggi badan.", "amber"); return; }
+		if (s.std === "cdc" && q.ageM < 24) { const hb = out.createDiv("mp-gr-hint"); hb.createSpan({ text: "💡 Untuk anak < 2 tahun, WHO & CDC menganjurkan grafik WHO (dipakai Permenkes 2/2020). Hasil CDC bayi ditampilkan sebagai pembanding." }); const b2 = hb.createEl("button", { text: "Pakai WHO" }); b2.onclick = () => { s.std = "who"; save(hub); hub.renderPage(); }; }
+		else if (s.std === "who" && q.ageM > 60) { const hb = out.createDiv("mp-gr-hint"); hb.createSpan({ text: "💡 Usia > 5 tahun: Permenkes memakai IMT/U WHO 2007. CDC 2000 (2–20 th) dapat dipakai sebagai pembanding, termasuk kategori obesitas berat (% P95)." }); const b2 = hb.createEl("button", { text: "Bandingkan CDC" }); b2.onclick = () => { s.std = "cdc"; save(hub); hub.renderPage(); }; }
 		if (h !== q.h) note(out, `Tinggi dikoreksi menjadi ${fmtN(h)} cm (${q.lying ? "berbaring pada usia ≥ 24 bulan: −0,7 cm" : "berdiri pada usia < 24 bulan: +0,7 cm"}).`, "blue");
-		const g = grid(out, 200);
+		const g = out.createDiv("mp-gr-list");
 		const hz = hcZ(q.sex, q.ageM, q.hc, s.std);
-		if (hz) result(g, { label: `LK/U · ${s.std === "who" ? "WHO 2006" : "CDC 2000"}`, value: (hz.z >= 0 ? "+" : "") + fmtN(hz.z, 2) + " SD", sub: `${hz.cat} · persentil ${fmtN(pctOf(hz.z), 1)}`, tone: hz.tone, icon: "circle-dashed" });
-		for (const r of res) result(g, { label: `${r.label} · ${r.src}`, value: (r.z >= 0 ? "+" : "") + fmtN(r.z, 2) + " SD", sub: `${r.cat} · persentil ${fmtN(r.pct, 1)}`, tone: r.tone, icon: r.ind === "wfa" ? "scale" : r.ind === "hfa" ? "ruler" : r.ind === "wfh" ? "scale-3d" : "gauge" });
-		const sum = summary(res, q.ageM);
+		const vals: Record<string, string> = { wfa: `${fmtN(q.w, 1)} kg`, hfa: `${fmtN(h, 1)} cm`, wfh: `${fmtN(q.w, 1)} kg / ${fmtN(h, 1)} cm`, bfa: h > 0 ? `${fmtN(q.w / Math.pow(h / 100, 2), 1)} kg/m²` : "" };
+		for (const r of res) growthRow(g, { ...r, val: vals[r.ind] ?? "" }, s.std);
+		if (hz) growthRow(g, { ind: "hc", label: "LK/U", z: hz.z, pct: pctOf(hz.z), cat: hz.cat, tone: hz.tone, src: s.std === "who" ? "WHO 2006" : "CDC 2000 (0–36 bl)", val: `${fmtN(q.hc, 1)} cm` }, s.std);
+		const sum = summary(res, q.ageM, s.std);
 		if (sum.length) alertBox(out, res.some((r) => r.tone === "red") ? "red" : res.some((r) => r.tone === "amber") ? "amber" : "green", "Kesimpulan & tindak lanjut", sum);
 		const wfhZ = res.find((r) => r.ind === "wfh" || r.ind === "bfa");
 		if (s.std === "who" && wfhZ && wfhZ.z < -3) btn(out, "Buka tata laksana gizi buruk (10 langkah WHO)", "soup", () => { ui.tab = "gizi"; hub.renderPage(); }, "danger");
-		const one: VisitPt[] = [{ m: q.ageM, w: q.w, h, hc: q.hc, date: q.date }];
+		const one: VisitPt[] = [{ m: q.ageM, w: q.w, h, hc: q.hc, date: q.date, lying: q.lying }];
 		officialChart(hub, out, s, q.sex, one, q.ageM, "", () => upd());
 		const sv = out.createDiv("mp-k-row");
-		btn(sv, "Simpan ke data anak", "user-plus", () => {
-			const name = window.prompt("Nama/inisial anak?"); if (!name) return;
+		btn(sv, "Simpan ke data anak", "user-plus", async () => {
+			const name = await askText("Nama/inisial anak?"); if (!name) return;
 			const c: Child = { id: uid(), name, sex: q.sex, dob: q.dob || isoDay(new Date(Date.now() - q.ageM * 30.4375 * 864e5)), visits: [{ id: uid(), date: q.date, w: q.w, h: q.h, lying: q.lying }], vax: {}, ms: {} };
 			s.children.unshift(c); save(hub); new Notice("Disimpan"); ui.tab = "anak"; ui.child = c.id; hub.renderPage();
 		}, "soft");
 	};
 	upd();
 }
-const adjH = (h: number, ageM: number, lying: boolean) => (ageM < 24 && !lying ? h + 0.7 : ageM >= 24 && lying ? h - 0.7 : h);
-function summary(res: ZRes[], ageM: number): string[] {
+const adjH = (h: number, ageM: number, lying: boolean, std: "who" | "cdc" = "who") => (std === "cdc" && ageM >= 24 && ageM <= 36 ? h : ageM < 24 && !lying ? h + 0.7 : ageM >= 24 && lying ? h - 0.7 : h);
+function summary(res: ZRes[], ageM: number, std: "who" | "cdc" = "who"): string[] {
 	const out: string[] = [];
 	const f = (i: Ind) => res.find((r) => r.ind === i);
 	const wfh = f("wfh") ?? f("bfa"), hfa = f("hfa"), wfa = f("wfa");
+	if (std === "cdc") {
+		const P = (r?: ZRes) => (r ? r.pct : 50);
+		if (wfh && P(wfh) < 5) out.push(`${wfh.label} < P5: nilai asupan, penyakit penyerta (TB, diare kronik, infeksi berulang), dan tanda gizi buruk; bila sangat kurus (≈ < −3 SD), tata laksana gizi buruk WHO tetap dipakai di Indonesia.`);
+		if (hfa && P(hfa) < 3) out.push("Perawakan pendek (< P3): evaluasi kecepatan tumbuh, potensi tinggi genetik (mid-parental height), usia tulang; rujuk bila kecepatan tumbuh lambat, dismorfik, atau curiga kelainan endokrin.");
+		if (wfh && wfh.ind === "bfa" && P(wfh) >= 85) out.push(P(wfh) >= 95 ? "Obesitas (≥ P95): periksa TD, gula darah puasa/HbA1c, profil lipid, ALT; konseling gaya hidup keluarga (diet, aktivitas ≥ 60 menit/hari, layar ≤ 2 jam); obesitas berat (≥ 120% P95) → rujuk tim/spesialis anak." : "Gizi lebih (P85–P95): konseling gaya hidup keluarga, pantau IMT tiap 3–6 bulan, skrining komorbid bila ada faktor risiko.");
+		if (wfh && wfh.ind === "wfh" && P(wfh) > 95) out.push("BB/PB > P95: nilai pola makan (susu formula/jus berlebihan), pantau ulang 1–3 bulan.");
+		if (wfa && P(wfa) < 5 && !(wfh && P(wfh) < 5)) out.push("BB/U rendah tanpa BB/PB/IMT rendah: kemungkinan karena perawakan kecil — nilai bersama PB/TB/U.");
+		if (ageM < 24) out.push("Catatan: WHO & CDC menganjurkan grafik WHO untuk anak < 2 tahun (Permenkes 2/2020 memakai WHO). Grafik CDC bayi ditampilkan sebagai pembanding.");
+		if (ageM < 6) out.push("Bayi < 6 bulan: nilai pemberian ASI eksklusif dan teknik menyusui.");
+		if (!out.filter((x) => !x.startsWith("Catatan") && !x.startsWith("Bayi")).length) out.unshift("Pertumbuhan dalam batas normal (P5–P85/P95). Lanjutkan pemantauan rutin.");
+		return out;
+	}
 	if (wfh && wfh.z < -3) out.push("Gizi buruk: nilai tanda bahaya & komplikasi (edema, hipoglikemia, hipotermia, dehidrasi, infeksi). Ikuti tata laksana gizi buruk 10 langkah; rawat inap bila ada komplikasi/nafsu makan buruk (uji nafsu makan).");
 	else if (wfh && wfh.z < -2) out.push("Gizi kurang: konseling makan, PMT pemulihan, cari penyakit penyerta (TB, diare kronis), kontrol tiap 2 minggu.");
 	if (hfa && hfa.z < -2) out.push("Stunting: cek riwayat asupan, infeksi berulang, TB; evaluasi kecepatan pertumbuhan & tinggi potensi genetik; rujuk bila < −3 SD atau ada dismorfik/kelainan endokrin.");
@@ -150,8 +214,8 @@ function summary(res: ZRes[], ageM: number): string[] {
 	if (!out.length) out.push("Pertumbuhan dalam batas normal. Lanjutkan pemantauan rutin (bulanan < 1 tahun, tiap 3 bulan 1–3 tahun, tiap 6 bulan sesudahnya).");
 	return out;
 }
-type VisitPt = { m: number; w: number; h: number; hc?: number; date: string };
-const IND_OPTS = (std: "who" | "cdc", ageM: number): [Ind | "hc", string][] => { const o: [Ind | "hc", string][] = [["wfa", "BB/U"], ["hfa", "PB/TB/U"]]; if (std === "who" && ageM <= 60) o.push(["wfh", "BB/PB-TB"]); o.push(["bfa", "IMT/U"]); if (ageM <= (std === "who" ? 60 : 36)) o.push(["hc", "LK/U"]); return o; };
+type VisitPt = { m: number; w: number; h: number; hc?: number; date: string; lying?: boolean };
+const IND_OPTS = (std: "who" | "cdc", ageM: number): [Ind | "hc", string][] => { const o: [Ind | "hc", string][] = [["wfa", "BB/U"], ["hfa", "PB/TB/U"]]; if (ageM <= (std === "who" ? 60 : 36)) o.push(["wfh", std === "who" ? "BB/PB-TB" : "BB/PB"]); if (std === "who" || ageM >= 24) o.push(["bfa", "IMT/U"]); if (ageM <= (std === "who" ? 60 : 36)) o.push(["hc", "LK/U"]); return o; };
 const toG = (i: Ind | "hc"): GInd => (i === "hfa" ? "lhfa" : i === "hc" ? "hcfa" : i);
 function ptsFor(ind: GInd, vs: VisitPt[]) {
 	return vs.map((v) => {
@@ -162,12 +226,17 @@ function ptsFor(ind: GInd, vs: VisitPt[]) {
 }
 /** Grafik bergaya lembar resmi WHO/CDC + pemilih lembar & mode + PDF. */
 function officialChart(hub: HubView, el: HTMLElement, s: PedS, sex: "m" | "f", vs: VisitPt[], ageM: number, name: string, redraw: () => void) {
+	if (useCdc(s)) return cdcChart(hub, el, s, sex, vs, ageM, name, redraw);
 	const last = vs[vs.length - 1];
-	const ind = toG(ui.ind === "wfh" && (s.std === "cdc" || ageM > 60) ? "wfa" : ui.ind);
+	const ind = toG((ui.ind === "wfh" && ageM > (s.std === "cdc" ? 36 : 60)) || (ui.ind === "bfa" && s.std === "cdc" && ageM < 24) ? "wfa" : ui.ind);
 	const sheets = GCHARTS.filter((c) => c.std === s.std && c.ind === ind);
 	const allPts = ptsFor(ind, vs); const xs = allPts.map((p) => p.x);
 	let ch = gchart(ui.sheet);
-	if (!ch || ch.std !== s.std || ch.ind !== ind) ch = coverChart(s.std, ind, xs, ageM, last?.h ?? 0);
+	if (!ch || ch.std !== s.std || ch.ind !== ind) {
+		ch = coverChart(s.std, ind, xs, ageM, last?.h ?? 0);
+		// CDC: usia 24–36 bulan diukur berdiri → lembar 2–20 tahun; berbaring → lembar bayi 0–36 bulan.
+		if (s.std === "cdc" && (ind === "lhfa" || ind === "wfa") && ageM >= 24 && !last?.lying) ch = gchart(ind === "lhfa" ? "c-hfa-220" : "c-wfa-220") ?? ch;
+	}
 	const b = card(el, { title: "Grafik pertumbuhan", icon: "chart-line", sub: s.std === "who" ? "Lembar bergaya Standar Pertumbuhan Anak WHO" : "Lembar bergaya CDC Growth Charts" });
 	const r = b.createDiv("mp-k-row");
 	seg(r, IND_OPTS(s.std, ageM), ui.ind, (v) => { ui.ind = v; ui.sheet = ""; redraw(); }, "Indikator");
@@ -181,6 +250,34 @@ function officialChart(hub: HubView, el: HTMLElement, s: PedS, sex: "m" | "f", v
 	if (out) note(b, `${out} titik di luar rentang lembar ini — pilih lembar lain.`, "slate");
 	const act = b.createDiv("mp-k-row");
 	btn(act, "PDF lembar ini", "file-down", () => void sheetPdf(hub, ch!, sex, s.gmode ?? "z", pts, name), "soft");
+}
+const useCdc = (s: PedS): boolean => s.std === "cdc";
+/** 3.12.1: lembar CDC bergaya lembar cetak resmi (4 lembar gabungan) + PDF A4 tegak. */
+function cdcChart(hub: HubView, el: HTMLElement, s: PedS, sex: "m" | "f", vs: VisitPt[], ageM: number, name: string, redraw: () => void) {
+	const last = vs[vs.length - 1];
+	const auto = cdcSheetFor(ageM, ui.ind === "hc" ? "hcfa" : toG(ui.ind as Ind), !!last?.lying);
+	const sheet: CdcSheet = (ui.cdcSheet || auto) as CdcSheet;
+	const set: CdcSet = s.cdcSet ?? "5";
+	const b = card(el, { title: "Grafik pertumbuhan CDC", icon: "chart-line", sub: "Lembar bergaya CDC Growth Charts 2000 (seperti lembar cetak resmi)" });
+	const r = b.createDiv("mp-k-row");
+	seg(r, CDC_SHEETS, sheet, (v) => { ui.cdcSheet = v; redraw(); }, "Lembar", "mp-cdc-sheets");
+	seg(r, [["5", "P5–P95"], ["3", "P3–P97"]], set, (v) => { s.cdcSet = v; save(hub); redraw(); }, "Garis persentil");
+	const box = b.createDiv("mp-gc mp-cdc-sheet");
+	box.innerHTML = cdcSheetSvg({ sheet, sex, set, vs, name });
+	const outR = (sheet.startsWith("inf") ? vs.filter((v) => v.m > 36.5) : vs.filter((v) => v.m < 23.5)).length;
+	if (outR) note(b, `${outR} pengukuran di luar rentang usia lembar ini — pilih lembar ${sheet.startsWith("inf") ? "2–20 tahun" : "0–36 bulan"}.`, "slate");
+	const act = b.createDiv("mp-k-row");
+	btn(act, "PDF lembar ini (A4)", "file-down", async () => {
+		const img = await svgToPng(cdcSheetSvg({ sheet, sex, set, vs, name }), CDC_W, CDC_H, 2.4);
+		const c = pdfBuild({ title: `Grafik CDC${name ? " — " + name : ""}`, blocks: [{ img, iw: 180, ih: 180 * CDC_H / CDC_W }] });
+		await pdfSave(hub, c, "Pediatri", `Grafik CDC ${name || "anak"} ${sheet}`);
+	}, "soft");
+	btn(act, "Semua lembar (PDF)", "files", async () => {
+		const sheets: CdcSheet[] = [...(vs.some((v) => v.m <= 36.5) ? ["inf-lw", "inf-hw"] as CdcSheet[] : []), ...(vs.some((v) => v.m >= 23.5) ? ["220-sw", "220-bmi"] as CdcSheet[] : [])];
+		const blocks: PdfBlock[] = [];
+		for (const [i, sh] of sheets.entries()) { if (i) blocks.push({ page: true }); blocks.push({ img: await svgToPng(cdcSheetSvg({ sheet: sh, sex, set, vs, name }), CDC_W, CDC_H, 2.4), iw: 180, ih: 180 * CDC_H / CDC_W }); }
+		await pdfSave(hub, pdfBuild({ title: `Grafik CDC${name ? " — " + name : ""}`, blocks }), "Pediatri", `Grafik CDC ${name || "anak"} lengkap`);
+	}, "ghost");
 }
 async function sheetPdf(hub: HubView, ch: GChart, sex: "m" | "f", mode: GMode, pts: { x: number; y: number; label?: string }[], name: string) {
 	const img = await svgToPng(growthSvg({ ch, sex, mode, pts, name }), GW, GH, 2.2);
@@ -200,7 +297,7 @@ export interface Interp { status: { label: string; value: string; cat: string; t
 export function interpretChild(sex: "m" | "f", vs: VisitPt[], std: "who" | "cdc"): Interp {
 	const out: Interp = { status: [], trend: [], nt: [], advice: [], tone: "green" };
 	if (!vs.length) return out;
-	const zAt = (v: VisitPt) => { const res = growthAll(sex, v.m, v.w, v.h, std); const hz = hcZ(sex, v.m, v.hc, std); return { res, hz }; };
+	const zAt = (v: VisitPt) => { const res = growthAll(sex, v.m, v.w, v.h, std, v.lying); const hz = hcZ(sex, v.m, v.hc, std); return { res, hz }; };
 	const L = vs[vs.length - 1]; const cur = zAt(L);
 	for (const r of cur.res) out.status.push({ label: `${r.label} (${r.src})`, value: std === "who" ? `${r.z >= 0 ? "+" : ""}${fmtN(r.z, 2)} SD` : `P${fmtN(r.pct, 0)}`, cat: r.cat, tone: r.tone });
 	if (cur.hz) out.status.push({ label: "LK/U", value: `${cur.hz.z >= 0 ? "+" : ""}${fmtN(cur.hz.z, 2)} SD`, cat: cur.hz.cat, tone: cur.hz.tone });
@@ -233,7 +330,7 @@ export function interpretChild(sex: "m" | "f", vs: VisitPt[], std: "who" | "cdc"
 		if (tCount >= 2) { out.advice.push("2T berturut-turut: konseling makan, cari penyakit penyerta (TB, infeksi berulang), rujuk ke dokter/Puskesmas bila belum."); out.tone = "red"; }
 		void ageM;
 	}
-	out.advice.push(...summary(cur.res, L.m));
+	out.advice.push(...summary(cur.res, L.m, std));
 	if (cur.hz && cur.hz.tone !== "green") out.advice.push(cur.hz.z < 0 ? "Lingkar kepala kecil: ukur ulang, nilai perkembangan (KPSP), riwayat infeksi kongenital/TORCH, rujuk ke dokter anak/neurologi." : "Lingkar kepala besar: ukur ubun-ubun & lingkar kepala orang tua, nilai tanda TIK, rujuk untuk USG kepala.");
 	if (out.status.some((x) => x.tone === "red")) out.tone = "red"; else if (out.tone !== "red" && (out.status.some((x) => x.tone === "amber") || out.trend.some((t) => /turun|tertinggal|menjauhi/.test(t)))) out.tone = "amber";
 	return out;
@@ -248,12 +345,13 @@ function interpCard(el: HTMLElement, it: Interp) {
 }
 /** PDF lengkap: identitas, hasil baca, tabel, dan lembar grafik semua indikator. */
 async function childPdf(hub: HubView, c: Child, s: PedS) {
-	const vs = visitPts(c); if (!vs.length) return;
+	const vs = visitPts(c, s.std); if (!vs.length) return;
 	const it = interpretChild(c.sex, vs, s.std); const L = vs[vs.length - 1];
 	new Notice("Menyiapkan PDF grafik…");
 	const imgs: string[] = [];
-	const inds: GInd[] = s.std === "who" ? ["wfa", "lhfa", ...(L.m <= 60 ? ["wfh" as GInd] : []), "bfa", ...(vs.some((v) => v.hc) && L.m <= 60 ? ["hcfa" as GInd] : [])] : [...(L.m < 24 ? ["wfa", "lhfa"] as GInd[] : ["wfa", "lhfa", "bfa"] as GInd[]), ...(vs.some((v) => v.hc) && L.m <= 36 ? ["hcfa" as GInd] : [])];
-	for (const ind of inds) { const ch = coverChart(s.std, ind, ptsFor(ind, vs).map((p) => p.x), L.m, L.h); if (!ch) continue; imgs.push(await svgToPng(growthSvg({ ch, sex: c.sex, mode: s.gmode ?? "z", pts: ptsFor(ind, vs), name: c.name, info: `lahir ${tgl(new Date(c.dob))}` }), GW, GH, 2)); }
+	const inds: GInd[] = s.std === "who" ? ["wfa", "lhfa", ...(L.m <= 60 ? ["wfh" as GInd] : []), "bfa", ...(vs.some((v) => v.hc) && L.m <= 60 ? ["hcfa" as GInd] : [])] : [...(L.m < 24 ? ["wfa", "lhfa"] as GInd[] : ["wfa", "lhfa", "bfa"] as GInd[]), ...(L.m <= 36 ? ["wfh" as GInd] : []), ...(vs.some((v) => v.hc) && L.m <= 36 ? ["hcfa" as GInd] : [])];
+	if (s.std === "cdc") { const set: CdcSet = s.cdcSet ?? "5"; const sh: CdcSheet[] = [...(vs.some((v) => v.m <= 36.5) ? ["inf-lw", "inf-hw"] as CdcSheet[] : []), ...(vs.some((v) => v.m >= 23.5) ? ["220-sw", "220-bmi"] as CdcSheet[] : [])]; for (const x of sh) imgs.push(await svgToPng(cdcSheetSvg({ sheet: x, sex: c.sex, set, vs, name: c.name }), CDC_W, CDC_H, 2.2)); }
+	else for (const ind of inds) { const ch = coverChart(s.std, ind, ptsFor(ind, vs).map((p) => p.x), L.m, L.h); if (!ch) continue; imgs.push(await svgToPng(growthSvg({ ch, sex: c.sex, mode: s.gmode ?? "z", pts: ptsFor(ind, vs), name: c.name, info: `lahir ${tgl(new Date(c.dob))}` }), GW, GH, 2)); }
 	const blocks: PdfBlock[] = [
 		{ kv: [["Nama", c.name], ["Jenis kelamin", c.sex === "m" ? "Laki-laki" : "Perempuan"], ["Tanggal lahir", tgl(new Date(c.dob))], ["Umur saat ukur terakhir", ageTxt(L.m)], ["Standar", s.std === "who" ? "WHO 2006/2007 (Permenkes 2/2020)" : "CDC 2000"]] },
 		{ h: "Hasil baca grafik" }, { table: { head: ["Indikator", "Nilai", "Kategori"], rows: it.status.map((x) => [x.label, x.value, x.cat]), widths: [60, 35, 85] } },
@@ -262,19 +360,20 @@ async function childPdf(hub: HubView, c: Child, s: PedS) {
 	if (it.nt.length) blocks.push({ h2: "Penimbangan bulanan (N/T)" }, { list: it.nt.slice(-8) });
 	blocks.push({ h2: "Kesimpulan & tindak lanjut" }, { list: it.advice });
 	blocks.push({ h2: "Riwayat pengukuran" }, { table: { head: ["Tanggal", "Umur", "BB (kg)", "PB/TB (cm)", "LK (cm)"], rows: vs.map((v) => [tgl(new Date(v.date)), ageTxt(v.m), fmtN(v.w, 1), fmtN(v.h, 1), v.hc ? fmtN(v.hc, 1) : "–"]) } });
-	imgs.forEach((img, i) => { if (i % 2 === 0) blocks.push({ page: true }); blocks.push({ img, iw: 180, ih: 180 * GH / GW }); });
+	if (s.std === "cdc") imgs.forEach((img) => { blocks.push({ page: true }); blocks.push({ img, iw: 180, ih: 180 * CDC_H / CDC_W }); });
+	else imgs.forEach((img, i) => { if (i % 2 === 0) blocks.push({ page: true }); blocks.push({ img, iw: 180, ih: 180 * GH / GW }); });
 	const d = docInfo(hub);
 	blocks.push({ sign: { city: d.city, name: d.name ? (d.name.toLowerCase().startsWith("dr") ? d.name : "dr. " + d.name) : "", sub: d.sip ? "SIP " + d.sip : "" } });
 	await pdfSave(hub, pdfBuild({ title: `Grafik Pertumbuhan Anak — ${c.name}`, blocks }), "Pediatri", `Grafik pertumbuhan ${c.name}`);
 }
-const visitPts = (c: Child): VisitPt[] => c.visits.map((x) => { const m = ageMonths(c.dob, x.date); return { m, w: x.w, h: adjH(x.h, m, x.lying), hc: x.hc, date: x.date }; }).filter((p) => isFinite(p.m) && p.m >= 0);
+const visitPts = (c: Child, std: "who" | "cdc" = "who"): VisitPt[] => c.visits.map((x) => { const m = ageMonths(c.dob, x.date); return { m, w: x.w, h: adjH(x.h, m, x.lying, std), hc: x.hc, date: x.date, lying: x.lying }; }).filter((p) => isFinite(p.m) && p.m >= 0);
 
 // ------------------------------------------------------------------ data anak
 function children(hub: HubView, el: HTMLElement, s: PedS) {
 	const c = s.children.find((x) => x.id === ui.child);
 	if (!c) {
 		const top = el.createDiv("mp-k-row");
-		btn(top, "Tambah anak", "user-plus", () => { const name = window.prompt("Nama/inisial anak?"); if (!name) return; const x: Child = { id: uid(), name, sex: "m", dob: "", visits: [], vax: {}, ms: {} }; s.children.unshift(x); ui.child = x.id; save(hub); hub.renderPage(); }, "primary");
+		btn(top, "Tambah anak", "user-plus", async () => { const name = await askText("Nama/inisial anak?"); if (!name) return; const x: Child = { id: uid(), name, sex: "m", dob: "", visits: [], vax: {}, ms: {} }; s.children.unshift(x); ui.child = x.id; save(hub); hub.renderPage(); }, "primary");
 		if (!s.children.length) { empty(el, "baby", "Belum ada data anak", "Simpan pengukuran berulang untuk melihat kurva pertumbuhan & jadwal imunisasi."); return; }
 		for (const x of s.children) {
 			const last = x.visits[x.visits.length - 1];
@@ -302,7 +401,7 @@ function children(hub: HubView, el: HTMLElement, s: PedS) {
 	toggle(add, "Diukur berbaring", false, (x) => (v.lying = x));
 	btn(add, "Simpan pengukuran", "save", () => { if (!(v.w > 0) || !c.dob) { new Notice("Isi tanggal lahir, BB, dan PB/TB."); return; } c.visits.push(v); c.visits.sort((a, b) => a.date.localeCompare(b.date)); save(hub); hub.renderPage(); }, "primary");
 	if (!c.visits.length || !c.dob) return;
-	const vs = visitPts(c);
+	const vs = visitPts(c, s.std);
 	const lastM = vs[vs.length - 1]?.m ?? 12;
 	const seg2 = el.createDiv("mp-k-row");
 	seg(seg2, [["who", "WHO (Permenkes 2/2020)"], ["cdc", "CDC 2000"]], s.std, (x) => { s.std = x; ui.sheet = ""; save(hub); hub.renderPage(); }, "Standar");
@@ -311,7 +410,7 @@ function children(hub: HubView, el: HTMLElement, s: PedS) {
 	const wz = growthAll(c.sex, lastM, vs[vs.length - 1].w, vs[vs.length - 1].h, "who").find((r) => r.ind === "wfh" || r.ind === "bfa");
 	if (wz && wz.z < -3) btn(el, "Buka tata laksana gizi buruk", "soup", () => { ui.tab = "gizi"; hub.renderPage(); }, "danger");
 	officialChart(hub, el, s, c.sex, vs, lastM, c.name, () => hub.renderPage());
-	const rows = c.visits.slice().reverse().map((x) => { const m = ageMonths(c.dob, x.date); const res = growthAll(c.sex, m, x.w, adjH(x.h, m, x.lying), s.std); const z = (i: Ind) => { const r = res.find((y) => y.ind === i); return r ? fmtN(r.z, 1) : "–"; }; return [tgl(new Date(x.date)), ageTxt(m), fmtN(x.w), fmtN(x.h), z("wfa"), z("hfa"), z("wfh"), z("bfa")]; });
+	const rows = c.visits.slice().reverse().map((x) => { const m = ageMonths(c.dob, x.date); const res = growthAll(c.sex, m, x.w, adjH(x.h, m, x.lying, s.std), s.std, x.lying); const z = (i: Ind) => { const r = res.find((y) => y.ind === i); return r ? fmtN(r.z, 1) : "–"; }; return [tgl(new Date(x.date)), ageTxt(m), fmtN(x.w), fmtN(x.h), z("wfa"), z("hfa"), z("wfh"), z("bfa")]; });
 	table(card(el, { title: "Riwayat pengukuran (z-score)", icon: "table" }), ["Tanggal", "Usia", "BB", "PB/TB", "BB/U", "TB/U", "BB/TB", "IMT/U"], rows);
 	void gInterp; void gTab;
 }

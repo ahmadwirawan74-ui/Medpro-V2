@@ -1,5 +1,127 @@
 # Riwayat perubahan
 
+## 4.0.0 — MedPro 4.0: rekam pasien terpadu, papan bed, dasbor praktik, simulasi megacode, algoritme bergambar & layar antrean TV
+
+### 🗂️ Rekam pasien terpadu (menu baru *Rekam pasien*)
+- Satu profil per pasien: kartu ringkas, banner alergi, aksi cepat (SOAP, resep, lab, rujukan), dan **garis waktu** gabungan CPPT, kunjungan IGD/poli, resep, lab, foto & tugas jaga.
+- **Skor otomatis** dari data terakhir: NEWS2, qSOFA, SIRS, CURB-65, indeks syok, MAP, laktat, eGFR CKD-EPI 2021, CrCl Cockcroft-Gault, IMT.
+- **Dosis ginjal & hati otomatis**: kartu ginjal (eGFR/CrCl) + kartu hati (**Child-Pugh** dari bilirubin, albumin, INR, asites, ensefalopati); daftar obat dari resep terakhir langsung diberi saran penyesuaian. Resep kini juga menyesuaikan dosis **menurut Child-Pugh B/C** (label "🫀 disesuaikan hati").
+
+### 🛏️ Papan bed & checklist pulang (menu baru *Papan bed*)
+- Denah ruangan otomatis dari data pasien, warna bed menurut tingkat kegawatan, tanda isolasi & rencana pulang, gauge okupansi.
+- Lembar aksi per bed: profil, SOAP, pindah bed, isolasi, **checklist pulang 8 butir**, tanggal kontrol, edukasi & **PDF ringkasan pulang**.
+
+### 📊 Dasbor praktik (menu baru)
+- Periode 7/30 hari, bulan ini, tahun ini: kunjungan IGD & poli, SOAP, pasien baru, resep, pulang, rata-rata lama rawat, BOR; grafik harian bertumpuk, 10 diagnosis terbanyak, triase & disposisi IGD, piramida usia–jenis kelamin, ekspor logbook CSV.
+
+### 💊 Konversi steroid & tapering (menu baru)
+- Tabel ekuivalensi (hidrokortison, kortison, prednison, prednisolon, metilprednisolon, triamsinolon, deksametason, betametason) + potensi mineralokortikoid, konverter, **penyusun jadwal tapering** dengan preset, grafik jadwal, salin WA & PDF untuk pasien.
+
+### 🎮 Simulasi megacode (Resusitasi interaktif › Simulasi megacode)
+- 5 kasus: **VF**, **PEA perdarahan pascapersalinan**, **bradikardia simptomatik**, **SVT stabil**, **bayi baru lahir apnea**.
+- Monitor hidup (EKG berjalan sesuai irama, HR, TD, SpO₂, ETCO₂, nadi), palet tindakan, umpan balik langsung (benar/keliru + alasan), skor, waktu, **debriefing** urutan keputusan dan rekor terbaik per kasus.
+
+### 🗺️ 6 algoritme kegawatan bergambar baru (menu *Algoritme kegawatan bergambar*)
+- **Bradikardia** & **takikardia** dewasa (AHA 2025), **anafilaksis** (WAO 2020/RCUK 2021), **status epileptikus** (AES 2016/ESETT), **KAD** (konsensus ADA/EASD/JBDS 2024), **syok pada anak** (PALS 2025/SSC Pediatric).
+- Sama seperti resusitasi: diagram berwarna (simpan PNG/PDF, layar penuh) + **mode langkah demi langkah** dengan pencatat waktu & log. Tersambung dari Pusat Gawat Darurat.
+
+### 📺 Antrean poli untuk layar TV (menu baru)
+- Meja panggil: panggil berikutnya/ulang/lewati, suara Bahasa Indonesia + bel, estimasi waktu tunggu dari rata-rata layanan hari ini.
+- **Layar TV layar penuh**: nomor besar beranimasi, poli tujuan, 5 nomor berikutnya, nomor yang baru dipanggil, jam, teks berjalan edukasi, mode privasi (nama disamarkan), tema gelap/terang; pintasan Spasi (panggil), R (ulang), Esc (tutup). Membaca antrean Poli Klinik.
+
+### 🔎 Pencarian pintar & aksesibilitas
+- Ketik keluhan bebas di pencarian Beranda (mis. "demam nyeri sendi ruam") → muncul **kemungkinan diagnosis dari gejala** dengan tautan ke diagnosis banding lengkap.
+- **Ukuran huruf A / A+ / A++** dan **mode kontras tinggi** (menu palet di bilah atas; disimpan per perangkat).
+
+## 3.12.1 — Grafik CDC bergaya lembar resmi CDC
+
+- Grafik CDC di Pediatri kini digambar **seperti lembar cetak resmi CDC Growth Charts 2000**, sama dengan set lembar yang biasa dipakai:
+  1. **Birth to 36 months** — *Length-for-age and Weight-for-age* (panjang di atas, berat di bawah dalam satu lembar);
+  2. **Birth to 36 months** — *Head circumference-for-age and Weight-for-length*;
+  3. **2 to 20 years** — *Stature-for-age and Weight-for-age*;
+  4. **2 to 20 years** — *Body mass index-for-age*.
+- Ciri lembar asli: judul biru (laki-laki) / merah muda (perempuan), kolom NAME (terisi nama anak) & RECORD #, kertas grid seragam, sumbu **metrik dan imperial (cm/in, kg/lb) di kedua sisi**, sumbu umur di atas & bawah, kurva persentil berlabel di ujung kanan, kotak catatan pengukuran (**terisi otomatis dari riwayat kunjungan**), catatan rumus IMT, dan keterangan sumber di kaki lembar.
+- Pilih set garis persentil **P5–P95** atau **P3–P97** (seperti dua set lembar resmi); lembar IMT menampilkan P85 (garis putus) & P95 (merah).
+- Titik pengukuran anak tergambar di setiap lembar dan dihubungkan dengan garis.
+- **PDF A4 tegak** per lembar atau **semua lembar sekaligus**; PDF data anak (standar CDC) kini memuat lembar-lembar ini.
+
+## 3.12.0 — Audit dosis obat, grafik CDC diperbaiki, resusitasi neonatus/anak/dewasa bergambar & interaktif
+
+### 💊 Audit dosis obat (anak, dewasa, keadaan khusus)
+- **Sukralfat anak** kini bisa dihitung: 40–80 mg/kg/hari dibagi 4 (maks 1 g/dosis, Lexicomp) dan dosis per usia (BNFc: < 2 tahun 250 mg, 2–11 tahun 500 mg, ≥ 12 tahun 1 g, 4–6x sehari). Dewasa ditambah dosis rumatan & profilaksis ulkus stres; keterangan gagal ginjal (akumulasi aluminium).
+- **Regimen anak yang sebelumnya hanya teks kini dapat dihitung per BB/usia**: asam mefenamat, ketorolak, tramadol (≥ 12 tahun), levofloksasin, mebendazol, NAC mukolitik, laktulosa, bisakodil, propranolol (hemangioma & hipertensi), digoksin (per kelompok usia), PTU, risperidon, dekstrometorfan, pseudoefedrin, guaifenesin, vitamin D (profilaksis & rakitis), vitamin C, piridoksin, levosetirizin (2–5 tahun 1,25 mg 2x sehari).
+- **Regimen anak baru** (sebelumnya tidak ada): nifedipin, amlodipin per kg, HCT, losartan, kandesartan, lisinopril, valsartan, hidralazin, metildopa, labetalol, nikardipin, enoksaparin, warfarin, klopidogrel, statin (hiperkolesterolemia familial), sildenafil (hipertensi pulmonal), kolkisin (FMF), levotiroksin semua usia, metimazol/PTU, empagliflozin/dapagliflozin (≥ 10 tahun), midazolam IM < 13 kg, amitriptilin, haloperidol, klorpromazin, escitalopram, asetazolamid, terbutalin SC, asam folat, vitamin B12, tiamin, vitamin K (PDVK), valasiklovir, itrakonazol, spiramisin, pirimetamin (toksoplasmosis kongenital), tenofovir, entekavir, pantoprazol, mesalazin, hidroksiklorokuin, metotreksat, sulfasalazin, indometasin (PDA), celecoxib & meloksikam (JIA).
+- **Keadaan khusus (ginjal/hati) dilengkapi** pada ± 60 obat, antara lain nitrofurantoin (hindari eGFR < 45), sefazolin (penyesuaian CrCl), sukralfat & antasida, alendronat, cilostazol, mesalazin, hidroksizin, metildopa, hidralazin, fenobarbital, midazolam, insulin, statin, sulfonilurea, metformin, pirazinamid, PTU, labetalol, kolkisin, metotreksat.
+- Semua 1.169 kombinasi regimen × contoh pasien diuji tanpa hasil tak wajar.
+
+### 📈 Grafik pertumbuhan CDC 2000 diperbaiki + tampilan baru
+- **Perbaikan:** mode CDC sebelumnya hanya bekerja untuk usia 2–20 tahun ("Grafik CDC berlaku usia 2–20 tahun") dan lembar bayi terpotong di 24 bulan. Kini lengkap: **lembar bayi 0–36 bulan** (BB/U, PB/U, LK/U) dan **BB menurut panjang badan** (45–103,5 cm) dari tabel LMS resmi CDC/NCHS, serta lembar 2–20 tahun (BB/U, TB/U, IMT/U). Semua tabel dicocokkan ulang dengan berkas data resmi CDC (0 selisih).
+- Usia 24–36 bulan: diukur berbaring → lembar bayi; berdiri → lembar 2–20 tahun (sesuai aturan CDC).
+- **IMT/U CDC**: kategori P5/P85/P95 + **obesitas berat kelas 2 & 3** (≥ 120% / ≥ 140% dari P95); garis P85 ditampilkan di grafik.
+- Kesimpulan & saran kini memakai ambang persentil CDC (bukan z-score WHO) saat standar CDC dipilih; pengingat bahwa WHO dianjurkan untuk < 2 tahun.
+- **Tampilan hasil baru**: kartu per indikator dengan nilai besar (P__ untuk CDC, SD untuk WHO), kategori berwarna, dan **pita persentil/z-score** dengan penanda posisi anak.
+- Tombol "Tambah anak", "Simpan ke data anak", serta beberapa isian lain (foto, Code Blue, triase, favorit resep) sebelumnya memakai `window.prompt` yang tidak berfungsi di Obsidian desktop — kini memakai kotak isian sendiri.
+
+### 🫀 Resusitasi interaktif (menu baru di IGD & gawat darurat)
+- **Neonatus — alur IDAI 2022** (dengan pembaruan AHA/AAP 2025): langkah awal, VTP, SRIBTA, kompresi 3:1, adrenalin, CPAP & gagal CPAP, rawat bersama ibu, pasca-resusitasi.
+- **Anak — PALS 2025** dan **Dewasa — ACLS 2025**: algoritme henti jantung irama dapat dikejut / tidak dapat dikejut, H & T, ROSC.
+- **Mode resusitasi**: pencatat waktu sejak lahir/mulai, **target SpO₂ menit ini**, hitung mundur penilaian ulang (30 detik VTP, 60 detik kompresi, siklus RJP 2 menit) dengan bunyi, **metronom** (3:1 "satu–dua–tiga–pompa" untuk neonatus; 110/menit untuk anak/dewasa), tindakan yang dapat dicentang & tercatat, **pengingat epinefrin 3–5 menit**, penghitung kejut, **dosis otomatis per BB**, jejak langkah, log yang bisa disalin.
+- **Algoritme bergambar**: diagram digambar ulang dalam SVG — langkah aktif disorot & jalur yang sudah dilalui berwarna; ketuk kotak untuk melompat ke langkah itu; layar penuh dengan zoom; **simpan PNG** atau **PDF**.
+- **Dosis & alat**: adrenalin IV/ETT neonatus per BB (cara membuat 1:10.000), NaCl 10 mL/kg, D10, ukuran & kedalaman ETT, kateter umbilikal, LMA, surfaktan, pengaturan VTP, target SpO₂, pembagian tugas tim; PALS (epinefrin, energi kejut 2→4→≤ 10 J/kg, amiodaron, lidokain, adenosin, atropin, cairan, ETT); ACLS dewasa.
+- Tersambung dari Pusat Gawat Darurat (tombol **Resusitasi**, skenario henti jantung & obstetri).
+
+## 3.11.0 — Rawat & serah terima jadi satu alur, diagnosis banding interaktif, Pusat Gawat Darurat
+
+### 🛏️ Rawat & serah terima (CPPT + tugas jaga + SBAR dalam satu menu)
+- Menu **CPPT** kini menjadi **Rawat & CPPT** dengan 4 tab yang saling terhubung: **Visite → CPPT → Tugas jaga → Serah terima**. Menu lama *Jaga & SBAR* langsung membuka tab Serah terima.
+- **Papan visite**: cincin progres visite hari ini, jumlah pasien kritis/waspada & tugas, filter ruangan, urutan (prioritas, ruang/bed, nama, belum visite). Setiap kartu pasien menampilkan **status klinis otomatis dari NEWS2** (🔴 kritis / 🟡 waspada / 🟢 stabil) berdasarkan TTV terakhir, lama rawat, diagnosis, TTV, alergi, umur catatan terakhir, label *belum visite*, dan tugas yang bisa dicentang langsung.
+- Tombol **▶ Visite berikutnya** membuka editor SOAP pasien prioritas yang belum divisit (isian dilanjutkan dari catatan terakhir); setelah **Simpan**, kembali otomatis ke papan visite untuk pasien berikutnya.
+- Tambah tugas langsung dari kartu pasien dengan saran cepat.
+- **Serah terima SBAR + I-PASS**: kepala shift (pagi/siang/malam otomatis), nama penyerah & penerima, catatan umum shift, progres pasien yang sudah diserahkan.
+  - Pasien diurutkan dari yang paling berat; **tingkat keparahan** bisa dipilih manual (default dari NEWS2; anak < 16 tahun dinilai manual).
+  - SBAR otomatis dari CPPT ditampilkan dalam **4 blok berwarna (S/B/A/R) yang bisa diedit**; peringatan bila ada catatan CPPT lebih baru dari SBAR yang sudah diedit, dengan tombol susun ulang.
+  - **Rencana "jika… maka…"** (antisipasi) dengan saran sekali ketuk, tugas tertunda per pasien, tombol **Sudah diserahkan** dan **Read-back penerima**.
+  - **Mode presentasi** layar penuh untuk di samping tempat tidur: satu pasien per kartu, geser/panah, "Diserahkan & lanjut".
+  - Pasien IGD aktif ikut disertakan (bisa dimatikan). Salin semua, WhatsApp, PDF, dan **Selesaikan serah terima** → tercatat di riwayat (waktu, shift, penyerah → penerima, jumlah pasien & yang kritis).
+
+### 🧭 Diagnosis banding dirombak
+- Alur 3 langkah: konteks pasien (usia, jenis kelamin, hamil, onset, sistem organ, daerah endemis) → **ketik keluhan bebas**, gejala terdeteksi otomatis → chip temuan tiga keadaan (**ada / tidak ada / hapus**).
+- **Pertanyaan pembeda berikutnya** (Ya/Tidak/Tidak tahu) yang paling memisahkan kandidat teratas; daftar **🚨 jangan sampai terlewat** (kegawatan); kartu peringkat dengan bukti yang cocok, yang belum ada, dan yang menyangkal; **bandingkan** 2–3 diagnosis berdampingan; singkirkan diagnosis.
+- **Jadikan diagnosis kerja** → simpan ke pasien IGD/Poli (dx kerja + DD), lanjut ke CPPT, tulis resep, atau salin penalaran klinis. Riwayat kasus tersimpan.
+- Bisa dibuka langsung dari tab diagnosis IGD dan bagian A di Poli, dengan keluhan & temuan pasien terisi otomatis.
+
+### 🚨 Pusat Gawat Darurat (baru)
+- Satu halaman yang menghubungkan IGD, Code Blue, algoritma, bundel, cairan & dosis: statistik IGD langsung, tombol **SOS** (Code Blue, pasien datang, algoritma).
+- **17 skenario** dengan pencarian: henti jantung, sesak berat, nyeri dada, syok, penurunan kesadaran, kejang, stroke, anafilaksis, keracunan, gigitan ular, trauma, luka bakar, obstetri, gangguan gula darah, aritmia, tenggelam, korban massal — tiap skenario berisi **daftar 60 detik pertama** yang bisa dicentang, pertanyaan kunci, dan tombol langsung ke algoritma, bundel IGD, rekam pasien, cairan, atau halaman terkait.
+- Kartu **dosis cepat per BB** dengan penggeser berat badan dan kisi alat darurat.
+
+## 3.10.0 — Gambar untuk semua penyakit (Wikipedia/Wikimedia Commons)
+
+- Setiap halaman penyakit (960 penyakit) kini punya kartu **🖼️ Gambar**: foto klinis, ilustrasi, diagram, dan gambar radiologi dari artikel Wikipedia yang cocok (bahasa Inggris, lalu bahasa Indonesia bila perlu).
+- **Hanya gambar berlisensi bebas** dari Wikimedia Commons (CC BY, CC BY-SA, CC0, domain publik) yang ditampilkan; gambar *fair use* otomatis tidak dipakai. Setiap gambar menampilkan **pembuat, lisensi, dan tautan sumber** sesuai syarat lisensinya.
+- Ketuk gambar → tampilan layar penuh: geser/panah untuk berpindah, ketuk untuk memperbesar, buka resolusi penuh, atau **sembunyikan gambar yang tidak relevan**.
+- Menu ⋯: matikan gambar, **samarkan semua gambar klinis**, ganti ke judul artikel Wikipedia lain bila gambar kurang tepat (mis. `Sciatica` atau `id:Nyeri punggung`), muat ulang.
+- Gambar sensitif (IMS/genital, luka berat, forensik) **disamarkan** dulu — ketuk untuk melihat.
+- Gambar **tidak dibundel** ke plugin: dimuat dari internet saat halaman dibuka lalu info gambarnya disimpan di perangkat (60 hari), sehingga ukuran plugin tidak bertambah. Tanpa internet, kartu gambar memberi tahu dengan sopan dan materi lain tetap berjalan normal.
+
+## 3.9.0 — Menu gizi 30 hari + cetak untuk pasien, 18 penyakit baru (LBP dll.), menu samping & beranda baru
+
+### 🧭 Menu samping & beranda dirombak (grup + sub-grup)
+- Semua fitur kini tersusun dalam **7 ruang** dengan sub-grup: 🏥 Pelayanan pasien (IGD & gawat darurat · Poli & rawat jalan · Rekam medis & dokumen · Resep & dosis), 📚 Referensi klinis (Penyakit & diagnosis · Obat · Lab & penunjang), 🩺 Panduan per bidang (Penyakit dalam · Saraf & jiwa · Bedah, kulit & gigi · Ibu & anak · Lansia & paliatif), 🧮 Kalkulator & alat, 🎓 Belajar & latihan, 🌏 Kesmas & komunitas, ⚙️ Karier & pengaturan — plus ruang ⭐ **Untukku** (menu inti, favorit, sering dipakai, terakhir dibuka).
+- **Menu samping**: pemilih ruang berikon di atas, panel ruang aktif dengan sub-grup yang bisa dilipat, penanda titik pada ruang halaman yang sedang dibuka, ☆ favorit langsung di samping setiap menu, ruang otomatis berpindah mengikuti halaman yang dibuka. Bilah atas menampilkan ruang halaman (ketuk untuk membuka menu di ruang itu).
+- **Beranda**: chip **Terakhir dibuka**, kartu **Status klinik hari ini** yang hidup (pasien IGD & prioritas, timer terlambat, antrean poli, jadwal kontrol, pasien CPPT, tugas jaga — ketuk untuk langsung membuka), dan **Ruang kerja**: 7 kartu gradien yang membuka panel sub-grup di tempat lengkap dengan deskripsi & tombol favorit.
+- Atur menu: daftar sembunyikan-menu kini dikelompokkan per ruang & sub-grup.
+
+### 🥗 Gizi Klinik: menu 30 hari & cetak untuk pasien
+- **Menu 30 hari** (sebelumnya 14): strip 30 hari, daftar belanja per minggu (minggu 1–4 + hari 29–30), kepatuhan 30 hari; **85 hidangan** rumahan (bertambah 21) agar lebih bervariasi.
+- Tab baru **🖨️ Cetak untuk pasien** → PDF A4 berisi: identitas pasien (tersambung ke pasien CPPT), **jenis diet ala rumah sakit** otomatis (mis. "Diet DM 1.350 kkal + Rendah Garam III"), pola & jadwal makan, kartu target energi–protein–karbohidrat–lemak, serat/natrium/cairan/target BB, catatan per kondisi, pesan khusus dokter, aturan makan, tabel **Dianjurkan / Dibatasi / Dihindari**, **menu 30 hari per minggu** (dengan porsi & kkal harian), daftar belanja dengan kotak centang, porsi bahan penukar, **lembar pantau BB mingguan**, dan tanda tangan (kop surat, TTD & stempel dari Pengaturan bila ada). Pilih bagian yang ingin dicetak.
+
+### 🦠 18 materi penyakit baru (lengkap: definisi, klinis, diagnosis, terapi, edukasi, rujuk, resep)
+- **Nyeri punggung bawah (LBP)** — red flags, STarT Back, pemeriksaan radiks L4–S1, terapi aktif + resep OAINS & nyeri radikular; stenosis spinal lumbal; sindrom piriformis; nyeri leher & spondilosis servikal.
+- Sindrom terowongan karpal, kapsulitis adhesiva (bahu beku), tendinopati rotator cuff, epikondilitis lateral/medial, jari pelatuk, fasiitis plantaris, sindrom nyeri miofasial, fibromialgia, kram otot tungkai, cedera ACL.
+- Konstipasi fungsional (Rome IV), dismenore primer, sindrom pramenstruasi/PMDD, prediabetes.
+- Materi pendalaman (red flags, jembatan keledai, kontrol, pencegahan) untuk LBP, nyeri leher, CTS, bahu beku, fasiitis plantaris, konstipasi, dismenore, prediabetes. Total kini **960 penyakit**.
+
 ## 3.8.0 — Segmen IGD & Poli Klinik, Gizi Klinik dirombak
 
 ### 🚨 Baru: IGD (satu halaman bertab)

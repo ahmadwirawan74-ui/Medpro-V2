@@ -5,7 +5,7 @@
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { cppt } from "./med-cppt";
-import { alertBox, btn, card, copy, empty, iconBtn, jam, note, pageHead, pdfBuild, pdfSave, seg, select, store, tabs, text, tgl, Tone, uid } from "./kit";
+import { askText, alertBox, btn, card, copy, empty, iconBtn, jam, note, pageHead, pdfBuild, pdfSave, seg, select, store, tabs, text, tgl, Tone, uid } from "./kit";
 
 export type TCat = "merah" | "kuning" | "hijau" | "hitam" | "abu";
 export const TC: Record<TCat, { l: string; sub: string; color: string; tone: Tone }> = {
@@ -200,7 +200,7 @@ function list(hub: HubView, el: HTMLElement, inc: Incident) {
 		select(tr, "Tujuan", inc.dests.map((x) => [x, x] as [string, string]), dd.to, (x) => (dd.to = x));
 		select(tr, "Moda", [["Ambulans", "Ambulans"], ["Speedboat/kapal", "Speedboat/kapal"], ["Helikopter", "Helikopter"], ["Kendaraan umum", "Kendaraan umum"], ["Jalan kaki", "Jalan kaki"]], dd.by, (x) => (dd.by = x));
 		btn(tr, "Berangkat", "truck", () => { v.dest = { to: dd.to, by: dd.by, t: Date.now() }; hub.plugin.requestSave(); hub.renderPage(); }, "primary");
-		btn(tr, "+ Tujuan", "plus", () => { const n = window.prompt("Nama fasilitas tujuan"); if (n) { inc.dests.push(n); hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
+		btn(tr, "+ Tujuan", "plus", async () => { const n = await askText("Nama fasilitas tujuan"); if (n) { inc.dests.push(n); hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
 		const ar = a.createDiv("mp-k-row");
 		btn(ar, v.pid ? "Sudah jadi pasien CPPT" : "Jadikan pasien CPPT", "user-plus", () => {
 			if (v.pid) return; const c2 = cppt(hub); const id = uid();

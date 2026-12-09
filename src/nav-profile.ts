@@ -5,6 +5,7 @@
 import { setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { NAV, PAGES } from "./hub-view";
+import { spaceOf } from "./nav-spaces";
 import { card, note, pageHead } from "./kit";
 
 export interface Profile { id: string; emoji: string; label: string; desc: string; core: Page[] }
@@ -59,14 +60,10 @@ export function renderMenuSettings(hub: HubView, el: HTMLElement) {
 		b.createDiv({ cls: "mp-np-emo", text: p.emoji }); b.createDiv({ cls: "mp-np-lab", text: p.label }); b.createDiv({ cls: "mp-np-desc", text: p.desc });
 		b.onclick = () => { setProfile(hub, p.id); hub.refreshNav(); hub.renderPage(); };
 	}
-	const c2 = card(el, { title: "Tampilan menu samping", icon: "panel-left" });
-	const tg = c2.createEl("label", { cls: "mp-np-tg" });
-	const cb = tg.createEl("input", { type: "checkbox" }); cb.checked = P.compact;
-	tg.createSpan({ text: " Mode ringkas — hanya tampilkan Menu inti, Favorit & Sering dipakai; kategori lengkap di balik tombol \"Semua kategori\"" });
-	cb.onchange = () => { P.compact = cb.checked; hub.plugin.requestSave(); hub.refreshNav(); };
 	const c3 = card(el, { title: `Sembunyikan menu (${P.hidden.length} disembunyikan)`, icon: "eye-off", sub: "Menu tersembunyi tidak muncul di beranda/menu, tetapi tetap bisa dicari" });
 	for (const [grp, pages] of NAV) {
 		if (!grp) continue;
+		const sp = spaceOf(pages[0]); if (sp && sp.sub === grp.replace(/^\S+\s/, "") && sp.sp.subs[0][1] === sp.sub) c3.createDiv({ cls: "mp-np-gh is-space", text: `${sp.sp.e} ${sp.sp.t}` });
 		c3.createDiv({ cls: "mp-np-gh", text: grp });
 		const w = c3.createDiv("mp-np-hide");
 		for (const pg of pages) {

@@ -110,6 +110,22 @@ export const DISHES: Dish[] = [
 	D("ayamkecap", "Nasi + ayam kecap + tumis labu siam wortel", "🍗", "m", 560, 32, 66, 17, 5, 650, "hprot", "beras, ayam, kecap, labu siam, wortel"),
 	D("ikansarden", "Nasi + sarden tomat + tumis kangkung", "🐟", "m", 540, 28, 64, 18, 5, 750, "purin+ na+", "beras, sarden, tomat, kangkung"),
 	D("nasitim", "Nasi tim ayam jamur + sup sayur bening", "🍲", "m", 480, 26, 62, 12, 4, 450, "", "beras, ayam, jamur, wortel"),
+	D("nasibakar", "Nasi merah + ayam suwir kemangi bakar daun pisang", "🍃", "m", 520, 30, 64, 14, 5, 480, "hprot", "beras merah, ayam, kemangi, daun pisang"),
+	D("pepesayam", "Nasi + pepes ayam + tumis buncis wortel", "🍗", "m", 540, 33, 64, 15, 6, 480, "hprot", "beras, ayam, buncis, wortel"),
+	D("ikanasam", "Nasi + ikan kuah asam (palumara) + sayur bening", "🐟", "m", 500, 31, 62, 12, 5, 520, "hprot asam", "beras, ikan, tomat, belimbing wuluh, bayam"),
+	D("tumisjamur", "Nasi + tumis jamur tiram tahu + sayur sop", "🍄", "m", 480, 20, 68, 13, 7, 480, "veg", "beras, jamur tiram, tahu, wortel, kol"),
+	D("brokoliayam", "Nasi merah + ayam cah brokoli wortel", "🥦", "m", 520, 32, 62, 14, 6, 520, "hprot", "beras merah, dada ayam, brokoli, wortel"),
+	D("sayurbayam", "Nasi + telur dadar tipis + sayur bayam jagung + tempe goreng tepung tipis", "🥬", "m", 560, 22, 70, 20, 6, 420, "veg goreng", "beras, telur, bayam, jagung, tempe"),
+	D("gulaiikan", "Nasi + gulai ikan santan encer + daun singkong", "🍛", "m", 580, 30, 64, 22, 6, 560, "santan hprot", "beras, ikan, santan, daun singkong"),
+	D("sopbuntut", "Nasi + sop daging sapi tanpa lemak + kentang wortel", "🍲", "m", 560, 32, 64, 18, 5, 620, "hprot", "beras, daging sapi, kentang, wortel, tomat"),
+	D("laksa", "Nasi + opor ayam santan encer (tanpa kulit) + labu siam", "🍛", "m", 580, 32, 62, 22, 4, 560, "santan hprot", "beras, ayam, santan, labu siam"),
+	D("mieshirataki", "Bihun jagung goreng sedikit minyak + ayam + sawi", "🍝", "m", 500, 24, 70, 13, 4, 650, "", "bihun jagung, ayam, sawi, wortel"),
+	D("roticoklat", "Roti gandum + pisang + selai kacang", "🍞", "b", 380, 12, 56, 12, 7, 240, "veg", "roti gandum, pisang, selai kacang"),
+	D("buburkacang", "Bubur oat gurih + telur + daun bawang", "🥣", "b", 320, 15, 42, 10, 5, 330, "veg", "oat, telur, daun bawang, bawang goreng"),
+	D("lontongtahu", "Ketupat tahu (sayur tauge, sambal kacang sedikit)", "🥢", "b", 420, 16, 58, 14, 5, 520, "ig+ veg", "ketupat, tahu, tauge, bumbu kacang"),
+	D("serabi", "Pancake oat pisang + madu sedikit + susu", "🥞", "b", 360, 13, 58, 9, 5, 150, "veg manis", "oat, pisang, telur, susu, madu"),
+	D("singkong", "Singkong rebus + telur rebus + sayur bening", "🍠", "b", 320, 9, 52, 7, 4, 200, "veg", "singkong, telur, bayam"),
+	D("nasikuning", "Nasi kuning porsi kecil + telur balado + kering tempe", "🍚", "b", 470, 15, 62, 17, 4, 520, "santan pedas veg", "beras, kunyit, santan, telur, tempe"),
 	// selingan
 	D("pisang", "Pisang ambon 1 buah", "🍌", "s", 108, 1, 24, 1, 2, 1, "veg", "pisang"),
 	D("pepaya", "Pepaya 1 potong", "🧡", "s", 70, 1, 18, 0, 2, 6, "veg", "pepaya"),
@@ -117,7 +133,7 @@ export const DISHES: Dish[] = [
 	D("jeruk", "Jeruk manis 2 buah", "🍊", "s", 70, 1, 17, 0, 2, 2, "veg asam", "jeruk"),
 	D("yogurt", "Yogurt plain + potongan buah", "🥛", "s", 150, 8, 22, 3, 2, 80, "veg", "yogurt plain, buah"),
 	D("kacangtanah", "Kacang tanah sangrai tanpa garam (25 g)", "🥜", "s", 140, 6, 4, 12, 2, 2, "veg energi", "kacang tanah"),
-	D("kacanghijau", "Bubur kacang hijau (gula sedikit, tanpa santan)", "🍵", "s", 180, 7, 33, 1, 4, 5, "veg", "kacang hijau, gula merah"),
+	D("kacanghijau", "Bubur kacang hijau (gula sedikit, tanpa santan)", "🍵", "s", 180, 7, 33, 1, 4, 5, "veg manis", "kacang hijau, gula merah"),
 	D("ubi", "Ubi rebus 1 buah", "🍠", "s", 120, 1, 28, 0, 3, 9, "veg", "ubi jalar"),
 	D("rotiselai", "Roti gandum + selai kacang", "🍞", "s", 200, 8, 22, 9, 3, 200, "veg energi", "roti gandum, selai kacang"),
 	D("susu", "Susu rendah lemak 1 gelas", "🥛", "s", 90, 7, 10, 2, 0, 100, "veg", "susu rendah lemak"),
@@ -130,6 +146,11 @@ export const DISHES: Dish[] = [
 	D("tahukukus", "Tahu kukus isi sayur 2 potong", "🥟", "s", 120, 9, 6, 6, 1, 150, "veg", "tahu, wortel, tauge"),
 	D("jagung", "Jagung rebus 1 tongkol", "🌽", "s", 120, 4, 27, 1, 3, 15, "veg", "jagung"),
 	D("alpukat", "Alpukat ½ buah + susu", "🥑", "s", 230, 6, 18, 16, 5, 60, "veg energi", "alpukat, susu"),
+	D("salak", "Salak 2 buah", "🍐", "s", 70, 0, 18, 0, 3, 1, "veg", "salak"),
+	D("jambu", "Jambu biji 1 buah", "🍈", "s", 50, 1, 12, 0, 5, 2, "veg", "jambu biji"),
+	D("melon", "Melon 1 potong besar", "🍈", "s", 50, 1, 12, 0, 1, 15, "veg", "melon"),
+	D("puding", "Puding susu rendah gula", "🍮", "s", 120, 4, 20, 2, 0, 60, "veg manis", "susu, agar-agar, gula"),
+	D("kacangrebus", "Kacang tanah rebus 1 genggam", "🥜", "s", 120, 5, 5, 9, 3, 2, "veg", "kacang tanah"),
 	D("putihtelur2", "2 putih telur rebus + timun", "🥚", "s", 45, 8, 2, 0, 1, 110, "veg hprot", "telur, timun"),
 ];
 export const dishBy = (k: string) => DISHES.find((d) => d.k === k);
@@ -178,3 +199,37 @@ export const EXCH: Exch[] = [
 	{ k: "su", t: "Golongan VI — Susu", e: "🥛", c: "#8b5cf6", nut: "Tanpa lemak 75 kkal · rendah lemak 125 kkal · penuh 150 kkal", items: [["Susu skim cair", "200 mL = 1 gelas"], ["Yogurt tanpa lemak", "120 g = ⅔ gelas"], ["Susu rendah lemak", "200 mL = 1 gelas"], ["Susu sapi segar", "200 mL = 1 gelas"], ["Keju", "35 g = 1 potong kecil"]] },
 	{ k: "mi", t: "Golongan VII — Minyak & lemak", e: "🫒", c: "#ca8a04", nut: "1 penukar = 50 kkal · 5 g lemak", items: [["Minyak goreng/zaitun", "5 g = 1 sdt"], ["Alpukat", "60 g = ½ buah besar"], ["Kacang almond", "10 g = 7 biji"], ["Kacang tanah", "15 g = 2 sdm"], ["Santan", "40 g = ⅓ gelas"], ["Margarin", "5 g = 1 sdt"], ["Kelapa parut", "15 g = 2½ sdm"]] },
 ];
+
+// ------------------------------------------------------------------ anjuran & pantangan (lembar cetak)
+export const FOOD_GUIDE: Record<string, { ok: string[]; lim: string[]; no: string[] }> = {
+	umum: { ok: ["Nasi/nasi merah, kentang, ubi, jagung, roti gandum, oat (sesuai porsi)", "Ikan, ayam tanpa kulit, telur, daging tanpa lemak", "Tempe, tahu, kacang-kacangan", "Sayur hijau & berwarna", "Buah segar utuh", "Air putih 8 gelas/hari"], lim: ["Gorengan & santan kental", "Gula ≤ 4 sdm/hari", "Garam ≤ 1 sdt/hari", "Minyak ≤ 5 sdm/hari"], no: ["Minuman manis kemasan/soda", "Makanan cepat saji & olahan berlebihan", "Alkohol"] },
+	dm: { ok: ["Nasi merah, jagung, ubi, oat (porsi sesuai)", "Sayur 3–5 porsi/hari", "Buah IG rendah: apel, jeruk, pepaya, jambu"], lim: ["Nasi putih, roti putih, mi", "Buah manis: mangga matang, durian, nangka"], no: ["Gula, sirup, madu, permen, kue manis", "Teh/kopi manis, jus buah kemasan, soda"] },
+	ht: { ok: ["Sayur & buah kaya kalium (pisang, alpukat, bayam)", "Susu rendah lemak", "Bumbu rempah, jeruk nipis, bawang"], lim: ["Garam dapur (maks 1 sdt/hari termasuk masakan)", "Kecap, saus, kaldu bubuk/MSG"], no: ["Ikan asin, telur asin, terasi berlebih", "Mi instan, keripik asin, makanan kaleng, daging olahan (sosis, kornet)"] },
+	lipid: { ok: ["Ikan (kembung, tongkol, salmon) 2–3×/minggu", "Oat, kacang-kacangan, sayur & buah tinggi serat", "Minyak zaitun/kanola sedikit"], lim: ["Kuning telur (≤ 1/hari)", "Daging merah (≤ 2×/minggu)"], no: ["Jeroan, kulit ayam, lemak sapi/kambing", "Santan kental, gorengan, mentega, margarin", "Kue berkrim, gorengan tepung"] },
+	gout: { ok: ["Susu & yogurt rendah lemak", "Telur, tahu, tempe secukupnya", "Sayur (kecuali yang dibatasi) & buah, ceri", "Minum ≥ 2 L air/hari"], lim: ["Daging, ayam, ikan (1 porsi kecil/hari)", "Bayam, kangkung, kembang kol, jamur, kacang-kacangan kering"], no: ["Jeroan (hati, ampela, usus), otak", "Seafood: udang, cumi, kerang, sarden, teri, ikan asin", "Kaldu daging pekat, emping melinjo", "Alkohol & minuman tinggi fruktosa"] },
+	pgk: { ok: ["Nasi, roti, bihun sebagai sumber energi", "Protein bernilai biologis tinggi porsi kecil: telur, ikan, ayam", "Buah rendah kalium: apel, pepaya sedikit, nanas"], lim: ["Protein total 0,6–0,8 g/kg BB/hari", "Buah/sayur tinggi kalium: pisang, alpukat, bayam, kentang (rendam/rebus dulu)", "Susu & keju (fosfor)"], no: ["Garam berlebih, makanan asin & olahan", "Minuman bersoda (fosfat)", "Suplemen/jamu tanpa izin dokter"] },
+	lambung: { ok: ["Makan porsi kecil tapi sering (5–6×)", "Nasi tim, roti, kentang, pisang, pepaya", "Lauk dikukus/direbus/dipanggang"], lim: ["Kopi, teh kental, cokelat", "Susu full cream"], no: ["Makanan pedas, asam, bersantan, gorengan", "Minuman bersoda & alkohol", "Makan larut malam (≤ 3 jam sebelum tidur)"] },
+	hamil: { ok: ["Lauk hewani & nabati tiap makan (protein, zat besi)", "Sayur hijau & buah (folat, vitamin C)", "Susu/sumber kalsium", "Tablet tambah darah setiap hari"], lim: ["Kafein ≤ 200 mg/hari (± 1–2 cangkir kopi)", "Ikan tinggi merkuri (hiu, todak) — pilih ikan kecil"], no: ["Daging/telur/ikan mentah atau setengah matang", "Alkohol & rokok", "Jamu tanpa izin bidan/dokter"] },
+	menyusui: { ok: ["Tambahan 1 porsi lauk & 1 porsi makanan pokok", "Sayur katuk, bayam, kacang-kacangan", "Minum ≥ 3 L/hari"], lim: ["Kafein"], no: ["Alkohol & rokok"] },
+	veg: { ok: ["Tempe, tahu, kacang merah/hijau, edamame tiap makan", "Telur & susu (ovo-lakto)", "Sayur hijau + buah vitamin C untuk penyerapan zat besi"], lim: ["Gorengan tahu/tempe"], no: [] },
+	lansia: { ok: ["Lauk berprotein tiap makan (cegah pengecilan otot)", "Tekstur lunak bila sulit mengunyah", "Susu/kalsium & vitamin D (sinar pagi)"], lim: ["Garam & gula"], no: ["Melewatkan makan"] },
+};
+/** Nama jenis diet gaya rumah sakit untuk lembar cetak. */
+export function dietName(kcal: number, conds: string[], goalK: string): string {
+	const k = Math.round(kcal / 50) * 50;
+	const parts: string[] = [];
+	if (conds.includes("dm")) parts.push(`Diet DM ${k.toLocaleString("id-ID")} kkal`);
+	else if (goalK === "turun" || goalK === "cepat" || goalK === "recomp") parts.push(`Diet Rendah Energi ${k.toLocaleString("id-ID")} kkal`);
+	else if (goalK === "naik") parts.push(`Diet Tinggi Energi ${k.toLocaleString("id-ID")} kkal`);
+	else if (goalK === "otot") parts.push(`Diet Tinggi Energi Tinggi Protein ${k.toLocaleString("id-ID")} kkal`);
+	else parts.push(`Diet Seimbang ${k.toLocaleString("id-ID")} kkal`);
+	if (conds.includes("ht")) parts.push("Rendah Garam III");
+	if (conds.includes("lipid")) parts.push("Rendah Lemak/Kolesterol");
+	if (conds.includes("gout")) parts.push("Rendah Purin");
+	if (conds.includes("pgk")) parts.push("Rendah Protein");
+	if (conds.includes("lambung")) parts.push("Diet Lambung");
+	if (conds.includes("veg")) parts.push("Vegetarian");
+	if (conds.includes("hamil")) parts.push("Ibu Hamil");
+	if (conds.includes("menyusui")) parts.push("Ibu Menyusui");
+	return parts.join(" + ");
+}

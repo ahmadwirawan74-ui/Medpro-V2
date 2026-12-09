@@ -15,9 +15,11 @@ import { renderDietMedis } from "./f-giziklinis";
 import { ACTS, AVOID, CONDS, COND_NOTE, DISHES, Dish, EXCH, EX_PLAN, GOALS, MET, STYLES, Style, dishBy } from "./gizi-data";
 import { ring, sect } from "./klinik-ui";
 import { shareWa } from "./klinik";
+import { renderCetak } from "./gizi-print";
 
-interface GS { w: number; h: number; age: number; sex: "L" | "P"; act: number; goal: string; tw: number; conds: string[]; style: string; seed: number; start: string; ov: Record<string, string>; eat: Record<string, boolean>; day: number; log: { d: string; w: number }[]; water: { d: string; n: number }; exA: number; exM: number; wk: number; xOpen: string }
-const gs = (hub: HubView) => store<GS>(hub, "gizi38", () => ({ w: 70, h: 165, age: 35, sex: "P", act: 1.375, goal: "turun", tw: 0, conds: [], style: "", seed: 7, start: "", ov: {}, eat: {}, day: 0, log: [], water: { d: "", n: 0 }, exA: 1, exM: 30, wk: 0, xOpen: "kh" }));
+export const DAYS = 30;
+export interface GS { w: number; h: number; age: number; sex: "L" | "P"; act: number; goal: string; tw: number; conds: string[]; style: string; seed: number; start: string; ov: Record<string, string>; eat: Record<string, boolean>; day: number; log: { d: string; w: number }[]; water: { d: string; n: number }; exA: number; exM: number; wk: number; xOpen: string; pt: { name: string; rm: string; dx: string; by: string; note: string; pid: string; sexAge: string }; pr: Record<string, boolean> }
+export const gs = (hub: HubView) => store<GS>(hub, "gizi38", () => ({ w: 70, h: 165, age: 35, sex: "P", act: 1.375, goal: "turun", tw: 0, conds: [], style: "", seed: 7, start: "", ov: {}, eat: {}, day: 0, log: [], water: { d: "", n: 0 }, exA: 1, exM: 30, wk: 0, xOpen: "kh", pt: { name: "", rm: "", dx: "", by: "", note: "", pid: "", sexAge: "" }, pr: { sum: true, guide: true, menu: true, shop: true, exch: true, mon: true } }));
 const sv = (hub: HubView) => hub.plugin.requestSave();
 const r25 = (x: number) => Math.round(x * 4) / 4;
 
@@ -56,7 +58,7 @@ export function calc(s: GS): Calc {
 	if (Math.abs(weekly) > 1) warn.push("Laju > 1 kg/minggu — terlalu cepat, risiko kehilangan otot & batu empedu.");
 	return { bmi, cat, tone, lo, hi, bmr, tdee, target, goal, p, c, f, fib: (target / 1000) * 14, water: Math.min(3500, 35 * s.w) + (s.act >= 1.55 ? 500 : 0) + (lact ? 700 : 0), weekly, weeks, warn, ref };
 }
-const targetW = (s: GS, k: Calc) => s.tw || (k.goal.adj < 0 ? Math.round(Math.max(k.hi, s.w * 0.92) * 10) / 10 : k.goal.adj > 0 ? Math.round(Math.min(Math.max(k.lo + 2, s.w * 1.05), k.hi) * 10) / 10 : s.w);
+export const targetW = (s: GS, k: Calc) => s.tw || (k.goal.adj < 0 ? Math.round(Math.max(k.hi, s.w * 0.92) * 10) / 10 : k.goal.adj > 0 ? Math.round(Math.min(Math.max(k.lo + 2, s.w * 1.05), k.hi) * 10) / 10 : s.w);
 
 // ------------------------------------------------------------------ halaman
 export function renderGizi(hub: HubView, el: HTMLElement) {
@@ -64,12 +66,13 @@ export function renderGizi(hub: HubView, el: HTMLElement) {
 	const k = calc(s);
 	tabHub(hub, el, {
 		key: "gizi", title: "Gizi Klinik", icon: "salad", color: "#16a34a",
-		sub: "Target kalori sesuai tujuan, pilihan diet, menu 14 hari, pantau BB & air, olahraga, bahan penukar, diet medis & enteral",
+		sub: "Target kalori sesuai tujuan, pilihan diet, menu 30 hari + cetak lembar pasien, pantau BB & air, olahraga, bahan penukar, diet medis & enteral",
 		patient: (bar) => { bar.addClass("mp-gz-pill"); bar.setText(`🎯 ${fmtN(k.target, 0)} kkal`); },
 		tabs: [
 			{ id: "profil", emoji: "🎯", label: "Profil & target", desc: "IMT, kalori, makro", icon: "target", render: profil },
 			{ id: "diet", emoji: "🥗", label: "Pilih diet", desc: "Sesuai tujuan & kondisi", icon: "list", render: diets },
-			{ id: "menu", emoji: "📅", label: "Menu 14 hari", desc: "Siap masak + belanja", icon: "calendar-days", render: menu14 },
+			{ id: "menu", emoji: "📅", label: "Menu 30 hari", desc: "Siap masak + belanja", icon: "calendar-days", render: menu14 },
+			{ id: "cetak", emoji: "🖨️", label: "Cetak untuk pasien", desc: "Lembar diet + menu PDF", icon: "printer", render: (h, e) => renderCetak(h, e) },
 			{ id: "pantau", emoji: "📈", label: "Pantau", desc: "BB, air, kepatuhan", icon: "line-chart", render: pantau },
 			{ id: "olahraga", emoji: "🏃", label: "Olahraga", desc: "Kalori terbakar", icon: "activity", render: olahraga },
 			{ id: "penukar", emoji: "🔁", label: "Bahan penukar", desc: "Porsi & takaran", icon: "repeat", render: penukar },
@@ -156,7 +159,7 @@ function profil(hub: HubView, el: HTMLElement) {
 		for (const c of s.conds) if (COND_NOTE[c]) right.createDiv({ cls: "mp-gz-note", text: COND_NOTE[c] });
 		const a = right.createDiv("mp-kl-actions");
 		btn(a, "Lihat diet yang cocok", "arrow-right", () => goTab(hub, "diet"), "primary");
-		btn(a, "Buat menu 14 hari", "calendar-days", () => goTab(hub, "menu"), "soft");
+		btn(a, "Buat menu 30 hari", "calendar-days", () => goTab(hub, "menu"), "soft");
 		document.querySelector(".mp-gz-pill")?.setText(`🎯 ${fmtN(k.target, 0)} kkal`);
 	};
 	drawOut();
@@ -216,7 +219,7 @@ function diets(hub: HubView, el: HTMLElement) {
 			const p = pc.createDiv("mp-gz-pros"); p.createDiv({ cls: "mp-strong", text: "👍 Kelebihan" }); for (const z of x.st.pros) p.createDiv({ text: "• " + z });
 			const q = pc.createDiv("mp-gz-cau"); q.createDiv({ cls: "mp-strong", text: "⚠ Perhatian" }); for (const z of x.st.cau) q.createDiv({ text: "• " + z });
 			const a = det.createDiv("mp-kl-actions");
-			btn(a, "Buat menu 14 hari dengan diet ini", "calendar-days", () => { s.seed = Math.floor(Math.random() * 9999); s.ov = {}; s.eat = {}; s.start = isoDay(); goTab(hub, "menu"); }, "primary");
+			btn(a, "Buat menu 30 hari dengan diet ini", "calendar-days", () => { s.seed = Math.floor(Math.random() * 9999); s.ov = {}; s.eat = {}; s.start = isoDay(); goTab(hub, "menu"); }, "primary");
 		}
 	});
 }
@@ -240,8 +243,8 @@ function plate(el: HTMLElement, st: Style) {
 }
 
 // ================================================================== MENU 14 HARI
-type Slot = { s: Dish["slot"]; t: string; at: string; share: number; key: string };
-function slots(st?: Style): Slot[] {
+export type Slot = { s: Dish["slot"]; t: string; at: string; share: number; key: string };
+export function slots(st?: Style): Slot[] {
 	if (st?.pattern === "if") return [{ s: "m", t: "Makan 1 (buka jendela)", at: "12.00", share: 0.42, key: "m1" }, { s: "s", t: "Selingan", at: "15.30", share: 0.16, key: "s1" }, { s: "m", t: "Makan 2 (tutup jendela)", at: "19.30", share: 0.42, key: "m2" }];
 	if (st?.pattern === "3+1") return [{ s: "b", t: "Sarapan", at: "07.00", share: 0.28, key: "b" }, { s: "m", t: "Makan siang", at: "12.30", share: 0.34, key: "m1" }, { s: "s", t: "Selingan sore", at: "15.30", share: 0.1, key: "s2" }, { s: "m", t: "Makan malam", at: "18.30", share: 0.28, key: "m2" }];
 	return [{ s: "b", t: "Sarapan", at: "06.30", share: 0.24, key: "b" }, { s: "s", t: "Selingan pagi", at: "09.30", share: 0.1, key: "s1" }, { s: "m", t: "Makan siang", at: "12.30", share: 0.3, key: "m1" }, { s: "s", t: "Selingan sore", at: "15.30", share: 0.1, key: "s2" }, { s: "m", t: "Makan malam", at: "18.30", share: 0.26, key: "m2" }];
@@ -280,7 +283,7 @@ export function dayPlan(s: GS, day: number, target: number): { sl: Slot; d: Dish
 	}
 	return out;
 }
-const startOf = (s: GS) => { if (!s.start) s.start = isoDay(); return new Date(s.start + "T00:00:00"); };
+export const startOf = (s: GS) => { if (!s.start) s.start = isoDay(); return new Date(s.start + "T00:00:00"); };
 const todayIdx = (s: GS) => Math.floor((new Date(isoDay() + "T00:00:00").getTime() - startOf(s).getTime()) / 86400000);
 function menu14(hub: HubView, el: HTMLElement) {
 	const s = gs(hub); const k = calc(s);
@@ -288,7 +291,7 @@ function menu14(hub: HubView, el: HTMLElement) {
 	const st = STYLES.find((x) => x.k === s.style)!;
 	const t0 = startOf(s);
 	const ti = todayIdx(s);
-	if (s.day < 0 || s.day > 13) s.day = 0;
+	if (s.day < 0 || s.day >= DAYS) s.day = 0;
 	const head = el.createDiv("mp-gz-mhead");
 	head.style.setProperty("--sc", st.c);
 	const hl = head.createDiv();
@@ -297,10 +300,11 @@ function menu14(hub: HubView, el: HTMLElement) {
 	const ha = head.createDiv("mp-gz-mhead-a");
 	const b1 = ha.createEl("button", { text: "🎲 Acak ulang" }); b1.onclick = () => { s.seed = Math.floor(Math.random() * 99999); s.ov = {}; sv(hub); play("flip"); hub.renderPage(); };
 	const b2 = ha.createEl("button", { text: "🔁 Ganti diet" }); b2.onclick = () => goTab(hub, "diet");
-	const b3 = ha.createEl("button", { text: ti >= 0 && ti <= 13 ? "📆 Mulai ulang hari ini" : "📆 Mulai hari ini" }); b3.onclick = () => { s.start = isoDay(); s.eat = {}; s.day = 0; sv(hub); hub.renderPage(); };
+	const b4 = ha.createEl("button", { text: "🖨️ Cetak" }); b4.onclick = () => goTab(hub, "cetak");
+	const b3 = ha.createEl("button", { text: ti >= 0 && ti < DAYS ? "📆 Mulai ulang hari ini" : "📆 Mulai hari ini" }); b3.onclick = () => { s.start = isoDay(); s.eat = {}; s.day = 0; sv(hub); hub.renderPage(); };
 	// strip hari
 	const strip = el.createDiv("mp-gz-days");
-	for (let d = 0; d < 14; d++) {
+	for (let d = 0; d < DAYS; d++) {
 		const dt = new Date(t0.getTime() + d * 86400000);
 		const plan = dayPlan(s, d, k.target);
 		const done = plan.filter((p) => s.eat[`${d}:${p.sl.key}`]).length;
@@ -347,11 +351,12 @@ function menu14(hub: HubView, el: HTMLElement) {
 	if (tot.na > 2000) el.createDiv({ cls: "mp-gz-warn", text: `🧂 Natrium dari hidangan ±${fmtN(tot.na, 0)} mg — kurangi garam/kecap saat memasak.` });
 	const act = el.createDiv("mp-kl-actions");
 	btn(act, "Salin menu hari ini", "copy", () => void copy(dayText(s, s.day, k.target)), "soft");
-	btn(act, "Kirim WA (7 hari)", "send", () => void shareWa(weekText(s, Math.floor(s.day / 7), k.target)), "soft");
+	btn(act, "Kirim WA (minggu ini)", "send", () => void shareWa(weekText(s, Math.floor(s.day / 7), k.target)), "soft");
+	btn(act, "Cetak PDF untuk pasien", "printer", () => goTab(hub, "cetak"), "primary");
 	// belanja
 	const sh = sect(el, "🛒", "Daftar belanja", "Dikelompokkan dari menu; jumlah = berapa kali dimasak");
 	const wk = sh.createDiv("mp-kl-seg");
-	for (const [v, l] of [[0, "Minggu 1 (hari 1–7)"], [1, "Minggu 2 (hari 8–14)"]] as const) { const b = wk.createEl("button", { cls: "mp-kl-seg-b" + (s.wk === v ? " is-on" : ""), text: l }); b.onclick = () => { s.wk = v; sv(hub); hub.renderPage(); }; }
+	for (const [v, l] of [[0, "Mg 1"], [1, "Mg 2"], [2, "Mg 3"], [3, "Mg 4"], [4, "Hari 29–30"]] as const) { const b = wk.createEl("button", { cls: "mp-kl-seg-b" + (s.wk === v ? " is-on" : ""), text: l }); b.onclick = () => { s.wk = v; sv(hub); hub.renderPage(); }; }
 	const list = shop(s, s.wk, k.target);
 	const grid = sh.createDiv("mp-gz-shop");
 	for (const [cat, items] of list) {
@@ -361,18 +366,18 @@ function menu14(hub: HubView, el: HTMLElement) {
 	}
 	btn(sh.createDiv("mp-kl-actions"), "Salin daftar belanja", "copy", () => void copy(`Daftar belanja minggu ${s.wk + 1}\n` + list.map(([c, it]) => `\n${c}\n` + it.map(([n, x]) => `☐ ${n} (×${x})`).join("\n")).join("\n")), "soft");
 }
-function dayText(s: GS, d: number, target: number): string {
+export function dayText(s: GS, d: number, target: number): string {
 	const t0 = startOf(s); const dt = new Date(t0.getTime() + d * 86400000);
 	return [`*Hari ${d + 1} — ${dt.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}* (±${fmtN(target, 0)} kkal)`, ...dayPlan(s, d, target).map((p) => `${p.sl.at} ${p.sl.t}: ${p.d.n}${p.x !== 1 ? ` (porsi ×${fmtN(p.x, 2)})` : ""} — ${fmtN(p.d.kcal * p.x, 0)} kkal`)].join("\n");
 }
 function weekText(s: GS, w: number, target: number): string {
 	const st = STYLES.find((x) => x.k === s.style);
-	return [`🥗 Menu ${st?.t ?? ""} — minggu ${w + 1}`, "", ...Array.from({ length: 7 }, (_, i) => dayText(s, w * 7 + i, target) + "\n")].join("\n");
+	return [`🥗 Menu ${st?.t ?? ""} — minggu ${w + 1}`, "", ...Array.from({ length: Math.max(0, Math.min(7, DAYS - w * 7)) }, (_, i) => dayText(s, w * 7 + i, target) + "\n")].join("\n");
 }
 const CAT: [string, RegExp][] = [["🍗 Lauk hewani", /ayam|ikan|daging|telur|udang|cumi|tuna|teri|sarden|bandeng|nila|tongkol|kembung|salmon/], ["🫘 Lauk nabati", /tempe|tahu|kacang|edamame|oncom/], ["🍚 Makanan pokok", /beras|roti|oat|kentang|ubi|jagung|mi |mi$|lontong|soun|granola/], ["🍎 Buah", /pisang|pepaya|apel|jeruk|semangka|alpukat|kurma|buah|belimbing/], ["🥛 Susu & lainnya", /susu|yogurt|santan|minyak|kecap|madu|gula|selai|almond|bumbu|kluwek|kelapa/]];
-function shop(s: GS, w: number, target: number): [string, [string, number][]][] {
+export function shop(s: GS, w: number, target: number): [string, [string, number][]][] {
 	const m = new Map<string, number>();
-	for (let d = w * 7; d < w * 7 + 7; d++) for (const p of dayPlan(s, d, target)) for (const i of p.d.ing) m.set(i, (m.get(i) ?? 0) + 1);
+	for (let d = w * 7; d < Math.min(DAYS, w * 7 + 7); d++) for (const p of dayPlan(s, d, target)) for (const i of p.d.ing) m.set(i, (m.get(i) ?? 0) + 1);
 	const out = new Map<string, [string, number][]>();
 	for (const [n, c] of [...m.entries()].sort((a, b) => b[1] - a[1])) { const cat = CAT.find(([, re]) => re.test(n))?.[0] ?? "🥬 Sayur & bumbu"; (out.get(cat) ?? out.set(cat, []).get(cat)!).push([n, c]); }
 	const order = ["🍚 Makanan pokok", "🍗 Lauk hewani", "🫘 Lauk nabati", "🥬 Sayur & bumbu", "🍎 Buah", "🥛 Susu & lainnya"];
@@ -419,15 +424,15 @@ function pantau(hub: HubView, el: HTMLElement) {
 	// kepatuhan menu
 	const ti = todayIdx(s);
 	if (s.start && ti >= 0) {
-		const ac = sect(el, "✅", "Kepatuhan menu 14 hari", `hari ke-${Math.min(14, ti + 1)}`);
+		const ac = sect(el, "✅", `Kepatuhan menu ${DAYS} hari`, `hari ke-${Math.min(DAYS, ti + 1)}`);
 		const g = ac.createDiv("mp-gz-heat");
 		let tot = 0, done = 0;
-		for (let d = 0; d < 14; d++) {
+		for (let d = 0; d < DAYS; d++) {
 			const plan = dayPlan(s, d, k.target); const n = plan.filter((p) => s.eat[`${d}:${p.sl.key}`]).length;
 			if (d <= ti) { tot += plan.length; done += n; }
 			const c = g.createDiv("mp-gz-heat-c" + (d > ti ? " is-future" : "")); c.style.setProperty("--p", String(n / plan.length)); c.setText(String(d + 1)); c.setAttr("title", `Hari ${d + 1}: ${n}/${plan.length}`);
 		}
-		ac.createDiv({ cls: "mp-gz-big", text: tot ? `${Math.round((done / tot) * 100)}% makan sesuai menu` : "Mulai centang hidangan di tab Menu 14 hari" });
+		ac.createDiv({ cls: "mp-gz-big", text: tot ? `${Math.round((done / tot) * 100)}% makan sesuai menu` : "Mulai centang hidangan di tab Menu 30 hari" });
 	}
 }
 

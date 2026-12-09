@@ -20,6 +20,7 @@ import { pdfBuild, pdfSave, isoDay } from "./kit";
 import type { DzPlus, KT } from "./dz-plus";
 import { PLUS_A } from "./dz-plus-a";
 import { PLUS_P } from "./dz-plus-p";
+import { PLUS_Q } from "./dz-plus-q";
 import { PLUS_O } from "./dz-plus-o";
 import { PLUS_N } from "./dz-plus-n";
 import { PLUS_M } from "./dz-plus-m";
@@ -45,7 +46,7 @@ import { PLUS_E } from "./dz-plus-e";
 import { ALGO, AN, CMPS, ENDEMIC, ICD9_HINT, KOMORB, KTAB, NOTIF, SCORES, SCORE_FOR, SC, labSplit } from "./dz-kb";
 import { ILLUS, illusFor } from "./dz-illus";
 
-export const PLUS: Record<string, DzPlus> = { ...PLUS_A, ...PLUS_B, ...PLUS_C, ...PLUS_D, ...PLUS_E, ...PLUS_F, ...PLUS_G, ...PLUS_H, ...PLUS_I, ...PLUS_J, ...PLUS_K, ...PLUS_L, ...PLUS_M, ...PLUS_N, ...PLUS_O, ...PLUS_P };
+export const PLUS: Record<string, DzPlus> = { ...PLUS_A, ...PLUS_B, ...PLUS_C, ...PLUS_D, ...PLUS_E, ...PLUS_F, ...PLUS_G, ...PLUS_H, ...PLUS_I, ...PLUS_J, ...PLUS_K, ...PLUS_L, ...PLUS_M, ...PLUS_N, ...PLUS_O, ...PLUS_P, ...PLUS_Q };
 export const PLUS_REVIEWED = "Desember 2026";
 
 // ------------------------------------------------------------------ penyimpanan

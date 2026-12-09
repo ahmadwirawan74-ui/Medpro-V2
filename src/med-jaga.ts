@@ -12,6 +12,7 @@ import { labSummary } from "./f-labtren";
 import { footerPages, kop, newPdf, para, pdfSafe, savePdf } from "./med-pdf";
 import { play } from "./sound";
 import { btn } from "./util";
+import { setHubTab } from "./tab-hub";
 import type MedProPlugin from "./main";
 
 export interface JagaTask { id: string; text: string; pid?: string; due?: number; done?: boolean; t: number; pri?: "tinggi" | "normal"; notified?: boolean; doneAt?: number }
@@ -166,7 +167,8 @@ export function sbarText(hub: HubView, c: CpptState, pt: CpptPatient): string {
 	const S = `S: ${pt.name}, ${[pt.sex, ageOf(pt)].filter(Boolean).join("/")}${pt.room ? `, ${pt.room}` : ""}${pt.rm ? `, RM ${pt.rm}` : ""}. Dx: ${dx}.${last?.s.trim() ? ` Keluhan terkini: ${last.s.trim().replace(/\n/g, " ")}` : ""}`;
 	const B = `B: Dirawat sejak ${dmy(pt.created)}${first && first !== last && first.s.trim() ? `; awal: ${first.s.trim().replace(/\n/g, " ").slice(0, 160)}` : ""}. Alergi: ${pt.allergy || "tidak ada"}. DPJP: ${pt.dpjp || "—"}.`;
 	const lab = labSummary(hub, pt.id, 6);
-	const A = `A: ${last ? `TTV (${hm(last.t)} ${dmy(last.t)}): ${vit(last.vit) || "—"}.` : "Belum ada catatan."}${last?.a.trim() ? ` ${last.a.trim().replace(/\n/g, " ")}` : ""}${trend(ns) ? ` ${trend(ns)}.` : ""}${lab.length ? ` Lab: ${lab.join("; ")}.` : ""}`;
+	const lv = ns.find((n) => vit(n.vit));
+	const A = `A: ${lv ? `TTV (${hm(lv.t)} ${dmy(lv.t)}): ${vit(lv.vit)}.` : last ? "TTV belum dicatat." : "Belum ada catatan."}${last?.a.trim() ? ` ${last.a.trim().replace(/\n/g, " ")}` : ""}${trend(ns) ? ` ${trend(ns)}.` : ""}${lab.length ? ` Lab: ${lab.join("; ")}.` : ""}`;
 	const R = `R: ${[last?.instr.trim(), last?.p.trim() ? `Terapi: ${last.p.trim().replace(/\n/g, "; ")}` : "", tasks.length ? `Tugas tertunda: ${tasks.join("; ")}` : ""].filter(Boolean).join(" ") || "Lanjutkan pemantauan."}`;
 	return [S, B, A, R].join("\n");
 }
@@ -226,7 +228,7 @@ function sbarView(hub: HubView, el: HTMLElement, c: CpptState, act: CpptPatient[
 	draw(); updBar();
 }
 
-async function handoverPdf(hub: HubView, only?: string[]) {
+export async function handoverPdf(hub: HubView, only?: string[]) {
 	const p = hub.plugin;
 	const c = cppt(hub);
 	const j = jaga(p);
@@ -264,4 +266,6 @@ async function handoverPdf(hub: HubView, only?: string[]) {
 }
 
 /** Buka halaman tugas jaga dengan pasien terpilih (dipanggil dari CPPT). */
-export function jagaForPatient(hub: HubView, pid: string) { S.tab = "tugas"; S.pid = pid; hub.navigate("medjaga"); }
+export function jagaForPatient(hub: HubView, pid: string) { S.tab = "tugas"; S.pid = pid; setHubTab(hub, "rawat", "tugas"); hub.navigate("medcppt"); }
+/** 3.11: tab "Tugas jaga" di hub Rawat & serah terima. */
+export function renderJagaTasks(hub: HubView, el: HTMLElement) { const c = cppt(hub); tasks(hub, el, jaga(hub.plugin), c.patients.filter((x) => !x.done)); }

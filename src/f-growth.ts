@@ -23,7 +23,8 @@ export const GCHARTS: GChart[] = [
 	C("w-bfa-02", "who", "bfa", 0, 24, ["bfa"], "Lahir – 2 tahun"), C("w-bfa-25", "who", "bfa", 24, 60, ["bfa"], "2 – 5 tahun"), C("w-bfa-05", "who", "bfa", 0, 60, ["bfa"], "Lahir – 5 tahun"),
 	C("w-bfa-519", "who", "bfa", 60, 228, ["bfa", "bfa7"], "5 – 19 tahun"),
 	C("w-hc-06", "who", "hcfa", 0, 6, ["hcfa"], "Lahir – 6 bulan"), C("w-hc-02", "who", "hcfa", 0, 24, ["hcfa"], "Lahir – 2 tahun"), C("w-hc-05", "who", "hcfa", 0, 60, ["hcfa"], "Lahir – 5 tahun"),
-	C("c-wfa-02", "cdc", "wfa", 0, 24, ["cdc_iwfa"], "Lahir – 24 bulan"), C("c-lfa-02", "cdc", "lhfa", 0, 24, ["cdc_ilfa"], "Lahir – 24 bulan"), C("c-hc-036", "cdc", "hcfa", 0, 36, ["cdc_hc"], "Lahir – 36 bulan"),
+	C("c-wfa-036", "cdc", "wfa", 0, 36, ["cdc_iwfa"], "Lahir – 36 bulan"), C("c-lfa-036", "cdc", "lhfa", 0, 36, ["cdc_ilfa"], "Lahir – 36 bulan"), C("c-hc-036", "cdc", "hcfa", 0, 36, ["cdc_hc"], "Lahir – 36 bulan"),
+	C("c-wfl", "cdc", "wfh", 45, 103.5, ["cdc_iwfl"], "Lahir – 36 bulan", true),
 	C("c-wfa-220", "cdc", "wfa", 24, 240, ["cdc_wfa"], "2 – 20 tahun"), C("c-hfa-220", "cdc", "lhfa", 24, 240, ["cdc_hfa"], "2 – 20 tahun"), C("c-bfa-220", "cdc", "bfa", 24, 240, ["cdc_bfa"], "2 – 20 tahun"),
 ];
 export const gchart = (id: string) => GCHARTS.find((c) => c.id === id);
@@ -50,6 +51,7 @@ function valAt(lms: [number, number, number], z: number, restricted: boolean) {
 }
 export const indName = (ch: GChart) => {
 	if (ch.ind === "wfa") return "Berat badan menurut umur";
+	if (ch.ind === "lhfa" && ch.std === "cdc") return ch.x1 <= 36 ? "Panjang badan menurut umur" : "Tinggi badan menurut umur";
 	if (ch.ind === "lhfa") return ch.x1 <= 24 ? "Panjang badan menurut umur" : ch.x0 >= 24 ? "Tinggi badan menurut umur" : "Panjang/tinggi badan menurut umur";
 	if (ch.ind === "wfh") return ch.x1 <= 110 ? "Berat badan menurut panjang badan" : "Berat badan menurut tinggi badan";
 	if (ch.ind === "bfa") return "Indeks massa tubuh menurut umur";
@@ -59,8 +61,8 @@ export const indShort: Record<GInd, string> = { wfa: "BB/U", lhfa: "PB/TB/U", wf
 const unitOf = (ind: GInd) => (ind === "wfa" || ind === "wfh" ? "kg" : ind === "bfa" ? "kg/m²" : "cm");
 
 /** Garis acuan: [z, label, warna, tebal, putus-putus]. */
-function lines(std: GStd, mode: GMode, sexC: string): [number, string, string, number, boolean][] {
-	if (std === "cdc") return [[-1.881, "3", sexC, 1.2, false], [-1.645, "5", sexC, 1.4, false], [-1.282, "10", sexC, 1.2, false], [-0.674, "25", sexC, 1.2, false], [0, "50", sexC, 2.6, false], [0.674, "75", sexC, 1.2, false], [1.282, "90", sexC, 1.2, false], [1.645, "95", sexC, 1.4, false], [1.881, "97", sexC, 1.2, false]];
+function lines(std: GStd, mode: GMode, sexC: string, bmi = false): [number, string, string, number, boolean][] {
+	if (std === "cdc") return [[-1.881, "3", sexC, 1.2, false], [-1.645, "5", sexC, 1.4, false], [-1.282, "10", sexC, 1.2, false], [-0.674, "25", sexC, 1.2, false], [0, "50", sexC, 2.6, false], [0.674, "75", sexC, 1.2, false], ...(bmi ? [[1.036, "85", "#d97706", 1.6, true] as [number, string, string, number, boolean]] : []), [1.282, "90", sexC, 1.2, false], [1.645, "95", bmi ? "#dc2626" : sexC, bmi ? 2 : 1.4, false], [1.881, "97", sexC, 1.2, false]];
 	if (mode === "p") return [[-1.881, "3rd", "#d6262b", 2, false], [-1.036, "15th", "#e8902a", 2, false], [0, "50th", "#2c9a49", 2.6, false], [1.036, "85th", "#e8902a", 2, false], [1.881, "97th", "#d6262b", 2, false]];
 	return [[-3, "-3", "#1f1f1f", 2, false], [-2, "-2", "#d6262b", 2.2, false], [-1, "-1", "#e8902a", 1.6, false], [0, "0", "#2c9a49", 2.6, false], [1, "1", "#e8902a", 1.6, false], [2, "2", "#d6262b", 2.2, false], [3, "3", "#1f1f1f", 2, false]];
 }
@@ -78,7 +80,7 @@ export function growthSvg(o: GSvgOpts): string {
 	const pal = ch.std === "who"
 		? { head: boy ? "#8ec5ec" : "#f5b2cd", ink: boy ? "#0b3a5e" : "#6e1136", grid: boy ? "#cfe4f4" : "#f7d4e3", gridM: boy ? "#9fc6e4" : "#eaa5c3", plot: "#ffffff", curve: "" }
 		: { head: boy ? "#1f5aa6" : "#ad2f68", ink: "#ffffff", grid: boy ? "#dfe9f6" : "#f6e0ea", gridM: boy ? "#b4c9e6" : "#e6b6cb", plot: boy ? "#f6f9fd" : "#fdf6f9", curve: boy ? "#1f4f93" : "#9b2a5c" };
-	const L = lines(ch.std, mode, pal.curve || "#333");
+	const L = lines(ch.std, mode, pal.curve || "#333", ch.ind === "bfa");
 	const X0 = 78, X1 = 918, Y0 = 118, Y1 = 640;
 	// rentang y
 	let ylo = Infinity, yhi = -Infinity;
@@ -118,7 +120,7 @@ export function growthSvg(o: GSvgOpts): string {
 			if (span <= 60 && isMonth && Math.round(x) % labEvery === 0 && !isYear) S.push(`<text x="${X.toFixed(1)}" y="${Y1 + 18}" font-size="12" text-anchor="middle" fill="#334155">${Math.round(x) % 12}</text>`);
 			if (isYear || (x === ch.x0 && x === 0)) { const y = Math.round(x / 12); S.push(`<text x="${X.toFixed(1)}" y="${Y1 + (span <= 60 ? 38 : 20)}" font-size="${span <= 60 ? 14 : 13}" font-weight="700" text-anchor="middle" fill="#1f2937">${x === 0 ? "Lahir" : span <= 60 ? `${y} tahun` : y}</text>`); }
 		}
-		S.push(`<text x="${(X0 + X1) / 2}" y="${Y1 + (span <= 60 ? 62 : 46)}" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2937">${span <= 60 ? "Umur (bulan &amp; tahun genap)" : "Umur (tahun)"}</text>`);
+		S.push(`<text x="${(X0 + X1) / 2}" y="${Y1 + (span <= 60 ? 58 : 44)}" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2937">${span <= 60 ? "Umur (bulan &amp; tahun genap)" : "Umur (tahun)"}</text>`);
 	}
 	S.push(`<text transform="translate(26 ${(Y0 + Y1) / 2}) rotate(-90)" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2937">${ch.ind === "wfa" || ch.ind === "wfh" ? "Berat badan (kg)" : ch.ind === "bfa" ? "IMT (kg/m²)" : ch.ind === "hcfa" ? "Lingkar kepala (cm)" : ch.x1 <= 24 ? "Panjang badan (cm)" : "Tinggi badan (cm)"}</text>`);
 	// kurva acuan
@@ -137,7 +139,7 @@ export function growthSvg(o: GSvgOpts): string {
 	const P = o.pts.filter((p) => p.x >= ch.x0 - 1e-6 && p.x <= ch.x1 + 1e-6 && isFinite(p.y)).sort((a, b) => a.x - b.x);
 	if (P.length > 1) S.push(`<polyline points="${P.map((p) => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ")}" fill="none" stroke="#111827" stroke-width="2"/>`);
 	P.forEach((p, i) => { const X = sx(p.x), Y = sy(p.y); const last = i === P.length - 1; S.push(`<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${last ? 7 : 5}" fill="${last ? "#2563eb" : "#111827"}" stroke="#fff" stroke-width="2"/>`); if (last) S.push(`<rect x="${(X + 10).toFixed(1)}" y="${(Y - 24).toFixed(1)}" width="${(String(p.label ?? "").length * 7.6 + 14).toFixed(0)}" height="22" rx="6" fill="#1e3a8a"/><text x="${(X + 17).toFixed(1)}" y="${(Y - 8).toFixed(1)}" font-size="13" font-weight="700" fill="#fff">${esc(p.label ?? "")}</text>`); });
-	S.push(`<text x="28" y="${GH - 14}" font-size="12" fill="#64748b">${ch.std === "who" ? "Kurva dari tabel LMS resmi WHO" : "Kurva dari tabel LMS CDC 2000 (NCHS), domain publik"} · ${unitOf(ch.ind)} · dibuat dengan MedPro</text>`);
+	S.push(`<text x="${GW - 28}" y="${GH - 6}" font-size="11" text-anchor="end" fill="#64748b">${ch.std === "who" ? "Kurva dari tabel LMS resmi WHO" : "Kurva dari tabel LMS CDC 2000 (NCHS), domain publik"} · ${unitOf(ch.ind)} · dibuat dengan MedPro</text>`);
 	S.push("</svg>");
 	return S.join("");
 }
@@ -145,7 +147,7 @@ export function growthSvg(o: GSvgOpts): string {
 /** Pilih lembar yang paling pas untuk umur (bulan) anak. */
 export function bestChart(std: GStd, ind: GInd, ageM: number, hCm = 0): GChart | undefined {
 	const list = GCHARTS.filter((c) => c.std === std && c.ind === ind);
-	if (ind === "wfh") return ageM < 24 && hCm <= 110 ? gchart("w-wfl") : gchart("w-wfh");
+	if (ind === "wfh") return std === "cdc" ? gchart("c-wfl") : ageM < 24 && hCm <= 110 ? gchart("w-wfl") : gchart("w-wfh");
 	const fit = list.filter((c) => ageM >= c.x0 - 1e-6 && ageM <= c.x1 + 1e-6).sort((a, b) => (a.x1 - a.x0) - (b.x1 - b.x0));
 	if (std === "who" && ageM < 6 && fit.length) return fit.find((c) => c.x1 === 24) ?? fit[0];
 	return fit[0] ?? list[list.length - 1];

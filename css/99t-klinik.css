@@ -416,3 +416,4 @@
 }
 .mp-igd-tbox .mp-kl-ring-bg, .mp-poli-now .mp-kl-ring-bg { stroke: var(--background-primary); }
 @media (min-width: 900px) { .mp-igd-col { flex: 1 0 230px; } }
+.mp-kl-in input, .mp-kl-in textarea { min-width: 0; box-sizing: border-box; }

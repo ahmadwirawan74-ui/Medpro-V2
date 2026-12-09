@@ -39,7 +39,7 @@ export const KELUHAN: Kel[] = [
 		red: ["GDS > 300 + keton / dehidrasi", "Hipoglikemia berulang", "Luka kaki infeksi luas"] },
 	{ k: "sendi", t: "Nyeri sendi / punggung", e: "🦴", s: ["Lutut", "Pinggang", "Jari tangan", "Jempol kaki", "Kaku pagi > 30 menit", "Bengkak & merah", "Setelah angkat berat", "Menjalar ke tungkai", "Kesemutan tungkai", "Demam"],
 		o: ["Krepitasi", "Bengkak sendi", "Kemerahan & hangat", "Tofus", "SLR (+)", "Nyeri tekan paravertebra", "Deformitas"],
-		ddx: [["Osteoartritis", "lutut, krepitasi, usia lanjut"], ["Artritis gout", "jempol kaki, akut, merah"], ["Artritis reumatoid", "simetris jari, kaku pagi lama"], ["Low back pain mekanik", "setelah angkat berat"], ["HNP lumbal", "menjalar, SLR +"], ["Mialgia", "nyeri otot difus"]],
+		ddx: [["Osteoartritis", "lutut, krepitasi, usia lanjut"], ["Artritis gout", "jempol kaki, akut, merah"], ["Artritis reumatoid", "simetris jari, kaku pagi lama"], ["Nyeri punggung bawah (LBP mekanik)", "setelah angkat berat, tanpa red flags"], ["HNP lumbal", "menjalar, SLR +"], ["Mialgia", "nyeri otot difus"]],
 		red: ["Gangguan BAB/BAK (cauda equina)", "Demam + nyeri punggung", "Kelemahan tungkai progresif", "Trauma"] },
 	{ k: "kulit", t: "Gatal / ruam kulit", e: "🧴", s: ["Gatal malam hari", "Keluarga gatal serupa", "Bercak bersisik", "Bintil berair", "Bentol-bentol (biduran)", "Setelah makan/obat tertentu", "Lipatan kulit", "Kulit kering", "Menyebar"],
 		o: ["Papul/vesikel di sela jari", "Lesi anular tepi aktif", "Urtikaria", "Plak eritem bersisik", "Likenifikasi", "Pustul", "Erosi/krusta"],

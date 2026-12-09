@@ -23,6 +23,7 @@ import { btn } from "./util";
 import { play } from "./sound";
 import { jagaForPatient } from "./med-jaga";
 import { labSummary } from "./f-labtren";
+import { setHubTab } from "./tab-hub";
 
 // ---------------------------------------------------------------- data
 export interface CpptVit { td?: string; n?: string; rr?: string; t?: string; spo2?: string; gcs?: string; nyeri?: string; bb?: string; gds?: string }
@@ -74,11 +75,12 @@ const notesOf = (c: CpptState, pid: string) => c.notes.filter((n) => n.pid === p
 const docName = (hub: HubView) => { const d = med(hub.plugin).doc!; return d.name ? (d.name.toLowerCase().startsWith("dr") ? d.name : `dr. ${d.name}`) : "Dokter"; };
 
 // ---------------------------------------------------------------- state halaman
-const C = { view: "list" as "list" | "patient" | "edit" | "pform", pid: "", nid: "", q: "", filt: "aktif", pending: null as Pending | null, draft: null as CpptNote | null, pfOpen: false, pf: newPfState(), arch: false, archOpen: "", mode: "daftar" as "daftar" | "ruang" | "arsip" | "stat" };
+const C = { view: "list" as "list" | "patient" | "edit" | "pform", pid: "", nid: "", q: "", filt: "aktif", pending: null as Pending | null, draft: null as CpptNote | null, pfOpen: false, pf: newPfState(), arch: false, archOpen: "", mode: "daftar" as "daftar" | "ruang" | "arsip" | "stat", back: "" };
 
 /** Dipanggil dari penyakit/PF/resep: buka CPPT dengan isian awal. */
 export function cpptPrefill(hub: HubView, pre: Pending) {
-	C.pending = pre;
+	C.pending = pre; C.back = "";
+	setHubTab(hub, "rawat", "cppt");
 	const c = cppt(hub);
 	if (C.pid && c.patients.some((x) => x.id === C.pid)) { C.view = "edit"; C.nid = ""; C.draft = null; }
 	else C.view = "list";
@@ -427,7 +429,7 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 		C.pending = null;
 	}
 	const top = el.createDiv("mp-dz-dtop mp-mx-top");
-	btn(top, { icon: "x", text: "Batal", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { C.draft = null; C.view = "patient"; hub.renderPage(); } });
+	btn(top, { icon: "x", text: C.back === "visite" ? "Kembali ke visite" : "Batal", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { C.draft = null; C.view = "patient"; if (C.back === "visite") { C.back = ""; C.view = "list"; setHubTab(hub, "rawat", "visite"); } hub.renderPage(); } });
 	top.createDiv({ cls: "mp-grow mp-cp-edtitle", text: `${old ? "Edit catatan" : "Catatan baru"} · ${pt.name}` });
 	const save = () => {
 		if (!n.s.trim() && !n.o.trim() && !n.a.trim() && !n.p.trim() && !n.dx.length && !Object.values(n.vit).some(Boolean)) { new Notice("Isi minimal satu bagian SOAP"); return; }
@@ -435,7 +437,9 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 		if (old) { Object.assign(old, n, { edited: Date.now() }); }
 		else c.notes.push({ ...n, id: uid() });
 		p.requestSave(); play("chime");
-		C.draft = null; C.view = "patient"; hub.renderPage();
+		C.draft = null; C.view = "patient";
+		if (C.back === "visite") { C.back = ""; C.view = "list"; setHubTab(hub, "rawat", "visite"); new Notice("💾 Disimpan — lanjut ke pasien berikutnya"); hub.renderPage(); return; }
+		hub.renderPage();
 		new Notice("💾 Catatan CPPT disimpan");
 	};
 	btn(top, { icon: "save", text: "Simpan", cls: "mp-btn-primary mp-btn-sm mp-cp-save", onClick: save });
@@ -715,6 +719,18 @@ async function exportPdf(hub: HubView, c: CpptState, pt: CpptPatient) {
 
 /** Buka halaman pasien CPPT tertentu (dari beranda/pencarian). */
 export function cpptOpenPatient(hub: HubView, pid: string) {
-	C.pid = pid; C.view = "patient"; C.draft = null;
+	C.pid = pid; C.view = "patient"; C.draft = null; C.back = "";
+	setHubTab(hub, "rawat", "cppt");
 	if (hub.page === "medcppt") hub.renderPage(); else hub.navigate("medcppt");
 }
+/** 3.11: buka editor SOAP baru untuk pasien (dari papan visite). carry = lanjutkan dari catatan terakhir. */
+export function cpptNewNote(hub: HubView, pid: string, carryLast = false, back = "") {
+	const c = cppt(hub); const ns = c.notes.filter((n) => n.pid === pid).sort((a, b) => b.t - a.t);
+	C.pid = pid; C.view = "edit"; C.nid = ""; C.draft = carryLast && ns[0] ? carry(ns[0]) : null; C.back = back;
+	setHubTab(hub, "rawat", "cppt"); hub.scrollTopNext = true;
+	if (hub.page === "medcppt") hub.renderPage(); else hub.navigate("medcppt");
+}
+/** 4.0: formulir pasien baru. */
+export function cpptNewPatient(hub: HubView) { C.pid = ""; C.view = "pform"; C.back = ""; setHubTab(hub, "rawat", "cppt"); if (hub.page === "medcppt") hub.renderPage(); else hub.navigate("medcppt"); }
+/** 3.11: kembali ke daftar CPPT. */
+export function cpptToList() { C.view = "list"; C.pid = ""; }

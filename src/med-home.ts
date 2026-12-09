@@ -5,7 +5,8 @@
  */
 import { setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
-import { NAV, PAGES } from "./hub-view";
+import { PAGES } from "./hub-view";
+import { clinicPulse, recentChips, spaceLauncher } from "./home-spaces";
 import { DISEASES } from "./med-dis";
 import { PFM } from "./med-pf-skdi";
 import { disclaimer, drugById, med, openDrug } from "./medis";
@@ -16,10 +17,10 @@ import { todayWidget } from "./f-agenda";
 import { focusMinBetween, PHASE, pomo, remaining, mmss, streak, todayCount, startPhase } from "./pomo";
 import { cpptDays } from "./cppt-plus";
 import { drawResults, keyNav, searchAll } from "./nav-search";
+import { SYMS, ddxRank, detectSyms, openDdxWith } from "./f-ddx";
 import { corePages, isHidden, prefs, profileOf, profilePicker, topUsed } from "./nav-profile";
 
 let Q = "";
-let OPEN_CAT = "";
 
 export function renderMedHome(hub: HubView, el: HTMLElement) {
 	const p = hub.plugin;
@@ -41,6 +42,7 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	// lingkaran akses cepat (seperti ikon bulat di referensi)
 	const circ = hero.createDiv("mp-hx-circles");
 	for (const pg of corePages(hub).slice(0, 6)) { const mt = PAGES[pg]; if (!mt) continue; const b = circ.createEl("button", { cls: "mp-hx-circle", attr: { title: mt.label, "aria-label": mt.label } }); setIcon(b.createSpan("mp-hx-cic"), mt.icon); b.createSpan({ cls: "mp-hx-cl", text: mt.label.split(/[ &,]/)[0] }); b.onclick = () => hub.navigate(pg); }
+	try { clinicPulse(hub, el); } catch (e) { console.error(e); }
 	try { todayWidget(hub, el); } catch (e) { console.error(e); }
 	try { focusAndPatients(hub, el); } catch (e) { console.error(e); }
 
@@ -67,7 +69,7 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	inp.value = Q;
 	const chips = sw.createDiv("mp-h2-try");
 	chips.createSpan({ cls: "mp-small mp-muted", text: "Coba:" });
-	for (const w of ["demam berdarah", "amoksisilin", "dosis anak", "EKG", "CPPT", "hipertensi"]) { const b = chips.createEl("button", { cls: "mp-h2-chip", text: w }); b.onclick = () => { Q = w; inp.value = w; draw(); inp.focus(); }; }
+	for (const w of ["demam ruam nyeri sendi", "amoksisilin", "dosis anak", "batuk sesak demam", "CPPT", "hipertensi"]) { const b = chips.createEl("button", { cls: "mp-h2-chip", text: w }); b.onclick = () => { Q = w; inp.value = w; draw(); inp.focus(); }; }
 	const res = sw.createDiv("mp-mh-res");
 	let btns: HTMLButtonElement[] = [];
 	const draw = () => {
@@ -75,14 +77,17 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 		const on = Q.trim().length >= 2;
 		res.toggleClass("is-open", on); chips.toggleClass("is-hidden", on);
 		if (!on) return;
+		const syms = detectSyms(Q);
+		if (syms.length >= 2) symptomBlock(hub, res, syms);
 		const g = searchAll(hub, Q);
-		if (!g.length) { res.createDiv({ cls: "mp-md-empty", text: "Tidak ditemukan. Coba kata lain, singkatan, atau ejaan lain." }); return; }
+		if (!g.length) { if (syms.length < 2) res.createDiv({ cls: "mp-md-empty", text: "Tidak ditemukan. Coba kata lain, singkatan, atau ejaan lain." }); return; }
 		btns = drawResults(res, g, () => { Q = ""; });
 	};
 	inp.oninput = () => { Q = inp.value; draw(); };
 	keyNav(inp, () => btns, () => { Q = ""; inp.value = ""; draw(); });
 	draw();
 	if (Q) window.setTimeout(() => inp.focus(), 20);
+	try { recentChips(hub, heroSlot); } catch (e) { console.error(e); }
 
 	// ---- profil kerja (sekali) → menu inti
 	const D = hub.navData;
@@ -143,39 +148,8 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	const ab = cp.createEl("button", { cls: "mp-mh-add", text: "+ Pasien / catatan baru" });
 	ab.onclick = () => hub.navigate("medcppt");
 
-	// ---- semua fitur: kategori ringkas (buka satu per satu)
-	const lh = el.createDiv("mp-h2-sech");
-	lh.createEl("h3", { text: "📂 Semua fitur per kategori" });
-	lh.createSpan({ cls: "mp-small mp-muted", text: "Ketuk kategori untuk membuka" });
-	const grid = el.createDiv("mp-h2-catgrid");
-	const panel = el.createDiv("mp-h2-catpanel");
-	const groups = NAV.filter(([g]) => g).map(([g, ps]) => [g, ps.filter((x) => PAGES[x] && !isHidden(hub, x))] as [string, Page[]]).filter(([, ps]) => ps.length);
-	const showCat = (g: string) => {
-		OPEN_CAT = OPEN_CAT === g ? "" : g;
-		grid.querySelectorAll(".mp-h2-cattile").forEach((x) => x.toggleClass("is-on", (x as HTMLElement).dataset.g === OPEN_CAT));
-		panel.empty(); if (!OPEN_CAT) return;
-		const ps = groups.find(([x]) => x === OPEN_CAT)?.[1] ?? [];
-		for (const pg of ps) {
-			const mt = PAGES[pg]!;
-			const b = panel.createEl("button", { cls: "mp-h2-row" });
-			b.style.setProperty("--c", mt.color);
-			setIcon(b.createSpan("mp-h2-row-ic"), mt.icon);
-			const t = b.createDiv("mp-h2-row-t");
-			t.createDiv({ cls: "mp-h2-row-n", text: mt.label });
-			t.createDiv({ cls: "mp-h2-row-d", text: mt.desc });
-			b.setAttr("data-page", pg);
-			b.onclick = () => hub.navigate(pg);
-		}
-	};
-	for (const [g, ps] of groups) {
-		const [emo, ...rest] = g.split(" ");
-		const t = grid.createEl("button", { cls: "mp-h2-cattile" + (OPEN_CAT === g ? " is-on" : ""), attr: { "data-g": g } });
-		t.createDiv({ cls: "mp-h2-cat-emo", text: emo });
-		t.createDiv({ cls: "mp-h2-cat-n", text: rest.join(" ") });
-		t.createDiv({ cls: "mp-h2-cat-c", text: `${ps.length} menu` });
-		t.onclick = () => showCat(g);
-	}
-	if (OPEN_CAT) { const g = OPEN_CAT; OPEN_CAT = ""; showCat(g); }
+	// ---- 3.9: ruang kerja (grup besar + sub-grup)
+	spaceLauncher(hub, el);
 	void fav;
 
 	disclaimer(el);
@@ -222,4 +196,23 @@ function focusAndPatients(hub: HubView, el: HTMLElement) {
 		const o = a2.createEl("button", { cls: "mp-hx-pill", text: "Buka" }); o.onclick = () => cpptOpenPatient(hub, x.id);
 		const r = a2.createEl("button", { cls: "mp-hx-round", attr: { "aria-label": "Catatan baru" } }); setIcon(r, "plus"); r.onclick = () => cpptOpenPatient(hub, x.id);
 	}
+}
+
+/** 4.0: pencarian pintar berbasis gejala — ketik keluhan bebas (≥ 2 gejala) → diagnosis banding teratas. */
+function symptomBlock(hub: HubView, el: HTMLElement, syms: string[]) {
+	const R = ddxRank(syms).slice(0, 5); if (!R.length) return;
+	const b = el.createDiv("mp-sx");
+	b.createDiv({ cls: "mp-sx-h", text: "🧠 KEMUNGKINAN DIAGNOSIS DARI GEJALA" });
+	const sy = b.createDiv("mp-sx-syms");
+	for (const id of syms) sy.createSpan({ cls: "mp-sx-sym", text: SYMS.find((x) => x.id === id)?.l ?? id });
+	const top = Math.max(...R.map((r) => r.score), 1);
+	for (const r of R) {
+		const row = b.createEl("button", { cls: "mp-sx-row mp-mh-hit" });
+		const bar = row.createDiv("mp-sx-bar"); bar.createEl("i").style.width = `${Math.round((r.score / top) * 100)}%`;
+		row.createSpan({ cls: "mp-sx-n", text: (r.urgent ? "🚨 " : "") + r.d.name });
+		row.createSpan({ cls: "mp-sx-c", text: `${r.hit.length}/${syms.length} gejala` });
+		row.onclick = () => openDisease(hub, r.d.id);
+	}
+	const all = b.createEl("button", { cls: "mp-sx-row mp-mh-hit" }); all.createSpan({ cls: "mp-sx-n", text: "➜ Buka diagnosis banding lengkap (tambah gejala negatif, usia, endemis)" });
+	all.onclick = () => openDdxWith(hub, syms);
 }

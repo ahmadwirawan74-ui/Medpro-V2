@@ -3,7 +3,7 @@
  * Desain: kartu lembut, kepala halaman bergradasi, hasil angka besar, input yang ramah sentuh.
  * Semua kelas berawalan `mp-k-`. Warna aksen per halaman lewat variabel CSS `--c`.
  */
-import { Notice, setIcon } from "obsidian";
+import { Modal, Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
 import { drawInk, footerPages, kop, measure, newPdf, para, PdfCtx, pdfSafe, savePdf, signExtra } from "./med-pdf";
@@ -504,3 +504,26 @@ export function svgToPng(svg: string, w: number, h: number, scale = 2, bg = "#ff
 }
 /** Escape teks untuk disisipkan ke SVG/HTML string. */
 export const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** 3.12: pengganti window.prompt (tidak didukung di Obsidian desktop/Electron). Mengembalikan null bila dibatalkan. */
+export function askText(title: string, def = "", ph = ""): Promise<string | null> {
+	return new Promise((res) => {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const m = new Modal((window as any).app);
+		let done = false;
+		const fin = (v: string | null) => { if (done) return; done = true; res(v); m.close(); };
+		m.onOpen = () => {
+			m.modalEl.addClass("mp-ask-modal");
+			m.titleEl.setText(title);
+			const el = m.contentEl; el.addClass("mp", "mp-ask");
+			const i = el.createEl("input", { type: "text", cls: "mp-ask-in", attr: { placeholder: ph } }); i.value = def;
+			const r = el.createDiv("mp-ask-acts");
+			const no = r.createEl("button", { cls: "mp-btn mp-btn-ghost", text: "Batal" }); no.onclick = () => fin(null);
+			const ok = r.createEl("button", { cls: "mp-btn mp-btn-primary mod-cta", text: "OK" }); ok.onclick = () => fin(i.value.trim() || null);
+			i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); fin(i.value.trim() || null); } else if (e.key === "Escape") fin(null); };
+			window.setTimeout(() => { i.focus(); i.select(); }, 30);
+		};
+		m.onClose = () => { m.contentEl.empty(); if (!done) { done = true; res(null); } };
+		m.open();
+	});
+}

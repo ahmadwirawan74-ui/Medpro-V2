@@ -23,8 +23,9 @@ import { CRUSH, DANGER, PRICE0, faskes, hs, waNum } from "./f-obat2";
 import { timingOf } from "./drug-edu";
 import { lactCat, pregCat } from "./f-preg";
 import { drawInk, kop, measure, newPdf, para, pdfSafe, savePdf, signExtra, tglIndoLong } from "./med-pdf";
-import { badge, btn, card, copy, empty, fmtN, isoDay, note, pageHead, select, store, tabs, tgl, toggle, uid } from "./kit";
+import { askText, badge, btn, card, copy, empty, fmtN, isoDay, note, pageHead, select, store, tabs, tgl, toggle, uid } from "./kit";
 import * as RD from "./rx-data";
+import { cpOf, hepRule, HepRule } from "./renal-dose";
 import { HERBS, qtList } from "./obat-x-data";
 import { play } from "./sound";
 
@@ -65,7 +66,7 @@ function softRerender(hub: HubView, from: HTMLElement) {
 const toNum = (s: string) => { const n = parseFloat(String(s ?? "").replace(",", ".")); return isFinite(n) ? n : NaN; };
 
 // ================================================================== konteks pasien
-interface Ctx { pt: Patient; ageM: number | null; type: "anak" | "dewasa"; wAuto: boolean; w: number; cr: number; crLbl: string; old: boolean; dr: Draft; D: Drug[] }
+interface Ctx { pt: Patient; ageM: number | null; type: "anak" | "dewasa"; wAuto: boolean; w: number; cr: number; crLbl: string; old: boolean; dr: Draft; D: Drug[]; hub: HubView }
 function ctxOf(hub: HubView, dr: Draft): Ctx {
 	const p = dr.pt;
 	const ageM = parseAgeMonths(p.age, "dewasa");
@@ -80,7 +81,7 @@ function ctxOf(hub: HubView, dr: Draft): Ctx {
 	if (eg > 0) { cr = eg; crLbl = "eGFR/CrCl"; }
 	else if (scr > 0 && type === "dewasa" && wIn > 0) { cr = crcl(Math.floor(am / 12), wIn, scr, p.sex); crLbl = "CrCl (Cockcroft-Gault)"; }
 	const pt: Patient = { ...DEFAULT_PT, type, w, ageY: Math.floor(am / 12), ageM: Math.round(am % 12), h: 0, sex: p.sex, scr: scr > 0 ? scr : 0, preg: !!p.preg, lact: !!p.lact, wAuto };
-	return { pt, ageM, type, wAuto, w, cr, crLbl, old: am >= 780, dr, D: allDrugs(hub.plugin) };
+	return { pt, ageM, type, wAuto, w, cr, crLbl, old: am >= 780, dr, D: allDrugs(hub.plugin), hub };
 }
 
 // ================================================================== dosis otomatis
@@ -157,7 +158,7 @@ function freeze(l: PLine, d: Drug | undefined, c: Ctx) { if (!l.auto) return; co
 // ================================================================== teks resep per baris
 type Lvl = "red" | "amber" | "blue";
 interface W { lvl: Lvl; cat: string; t: string; k?: string; act?: [string, () => void][] }
-interface LO { l: PLine; d?: Drug; p?: Prep; form: string; r: string; s: string; qty: number; units: number | null; ml: number | null; dose: number; unit: string; freq: number; puyer: boolean; abx: boolean; renal?: RD.RenalRule; renalOn: boolean; lay: string; slots: string[]; mealTxt: string; price: [number, number] | null; strength: string; narko: boolean; psiko: boolean }
+interface LO { l: PLine; d?: Drug; p?: Prep; form: string; r: string; s: string; qty: number; units: number | null; ml: number | null; dose: number; unit: string; freq: number; puyer: boolean; abx: boolean; renal?: RD.RenalRule; renalOn: boolean; lay: string; slots: string[]; mealTxt: string; price: [number, number] | null; strength: string; narko: boolean; psiko: boolean; hep?: HepRule; hepOn?: boolean }
 const strengthOf = (p?: Prep) => (p ? p.label.replace(/^(Tablet|Kapsul|Kaplet|Sirup( kering)?( forte)?|Suspensi( forte)?|Drops?|Tetes|Injeksi|Ampul|Vial|Supositoria|Salep|Krim|Gel)\s*/i, "") : "");
 function fracWord(u: number): string { const w = Math.floor(u + 1e-9), f = u - w; const fr = Math.abs(f - 0.5) < 0.01 ? "½" : Math.abs(f - 0.25) < 0.01 ? "¼" : Math.abs(f - 0.75) < 0.01 ? "¾" : f > 0.01 ? nf(f) : ""; return w && fr ? `${w}${fr}` : w ? String(w) : fr || nf(u); }
 function romanU(u: number): string { const w = Math.floor(u + 1e-9), f = u - w; const fr = Math.abs(f - 0.5) < 0.01 ? "½" : Math.abs(f - 0.25) < 0.01 ? "¼" : Math.abs(f - 0.75) < 0.01 ? "¾" : ""; if (!fr && f > 0.01) return nf(u); return `${w ? roman(w) : ""}${fr}` || "I"; }
@@ -178,6 +179,15 @@ function lineOut(hub: HubView, l: PLine, c: Ctx): LO {
 		if (rule.f) dose = dose * rule.f;
 		if (rule.freq !== undefined && freq > 0) freq = Math.min(freq, rule.freq);
 		if (rule.maxDay && freq > 0 && toMg(dose, unit) * Math.max(1, freq) > rule.maxDay) dose = rule.maxDay / Math.max(1, freq);
+		dose = dose >= 10 ? Math.round(dose) : Math.round(dose * 100) / 100;
+	}
+	// 4.0: penyesuaian hati otomatis (kelas Child-Pugh tersimpan di rekam pasien)
+	const hrule = d ? hepRule(d.id, cpOf(c.hub, c.dr.pid)) : null;
+	const hepOn = !!hrule && c.dr.renalAuto && !l.r && !hrule.avoid && !!(hrule.f || hrule.maxDay || hrule.freq);
+	if (hepOn && hrule) {
+		if (hrule.f) dose = dose * hrule.f;
+		if (hrule.freq !== undefined && freq > 0) freq = Math.min(freq, hrule.freq);
+		if (hrule.maxDay && freq > 0 && toMg(dose, unit) * Math.max(1, freq) > hrule.maxDay) dose = hrule.maxDay / Math.max(1, freq);
 		dose = dose >= 10 ? Math.round(dose) : Math.round(dose * 100) / 100;
 	}
 	const abx = isAbx(d);
@@ -233,7 +243,7 @@ function lineOut(hub: HubView, l: PLine, c: Ctx): LO {
 		if (row) { const tabs = puyer ? Math.ceil(units * qty) : qty; price = [row[2] * tabs, row[3] * tabs]; }
 	}
 	const inj = form === "inj" || form === "inf";
-	return { l, d, p, form, r, s, qty, units, ml, dose, unit, freq, puyer, abx, renal: rule ?? undefined, renalOn, lay, slots: inj ? [] : slotsOf(freq, l.hs), mealTxt: inj || topical ? "" : MEAL_LAY[l.meal], price, strength, narko, psiko };
+	return { l, d, p, form, r, s, qty, units, ml, dose, unit, freq, puyer, abx, renal: rule ?? undefined, renalOn, hep: hrule ?? undefined, hepOn, lay, slots: inj ? [] : slotsOf(freq, l.hs), mealTxt: inj || topical ? "" : MEAL_LAY[l.meal], price, strength, narko, psiko };
 }
 
 /** Blok resep: satu R/ (baris tunggal) atau puyer campuran (beberapa obat dalam satu puyer). */
@@ -298,6 +308,13 @@ function safety(hub: HubView, c: Ctx, los: LO[], rerender: () => void): W[] {
 			else if (o.renalOn) W.push({ lvl: "blue", cat: "Ginjal", k, t: `${d.name} disesuaikan otomatis (${c.crLbl} ${nf(c.cr)}): ${o.renal.t}.` });
 			else W.push({ lvl: "amber", cat: "Ginjal", k, t: `${d.name} perlu disesuaikan (${c.crLbl} ${nf(c.cr)}): ${o.renal.t}.`, act: o.l.r ? undefined : [["Sesuaikan otomatis", () => { dr.renalAuto = true; sv(hub); rerender(); }]] });
 		} else if (c.cr > 0 && c.cr < 60 && d.renal) W.push({ lvl: c.cr < 30 ? "amber" : "blue", cat: "Ginjal", k, t: `${d.name} — ${d.renal}` });
+		// hati (Child-Pugh)
+		if (o.hep) {
+			const cls = cpOf(c.hub, dr.pid);
+			if (o.hep.avoid) W.push({ lvl: "red", cat: "Hati", k, t: `${d.name} — Child-Pugh ${cls}: ${o.hep.t}.` });
+			else if (o.hepOn) W.push({ lvl: "blue", cat: "Hati", k, t: `${d.name} disesuaikan otomatis (Child-Pugh ${cls}): ${o.hep.t}.` });
+			else W.push({ lvl: "amber", cat: "Hati", k, t: `${d.name} — Child-Pugh ${cls}: ${o.hep.t}.` });
+		}
 		// kehamilan & menyusui: tombol ganti
 		if (dr.pt.preg) { const pc = pregCat(d); const alt = RD.PREG_ALT[d.id]; if (alt && (pc === "kontra" || pc === "hindari" || alt.t)) W.push({ lvl: "red", cat: "Kehamilan", k, t: `${d.name}: ${alt.t ?? "hindari pada kehamilan."}`, act: altBtns(o, alt.alt) }); }
 		if (dr.pt.lact) { const lc = lactCat(d); const alt = RD.LACT_ALT[d.id]; if (alt && (lc === "kontra" || lc === "hindari" || alt.t)) W.push({ lvl: "amber", cat: "Menyusui", k, t: `${d.name}: ${alt.t ?? "hindari saat menyusui."}`, act: altBtns(o, alt.alt) }); }
@@ -961,6 +978,7 @@ function lineSummary(e: HTMLElement, o: LO) {
 	const tags = e.createDiv("mp-rxp-tags");
 	if (o.l.auto) tags.createSpan({ cls: "mp-rxp-tag is-auto", text: "otomatis" });
 	if (o.renalOn) tags.createSpan({ cls: "mp-rxp-tag is-renal", text: "🫘 disesuaikan ginjal" });
+	if (o.hepOn) tags.createSpan({ cls: "mp-rxp-tag is-renal", text: "🫀 disesuaikan hati" });
 	if (o.abx) tags.createSpan({ cls: "mp-rxp-tag is-abx", text: "antibiotik" });
 	if (o.narko) tags.createSpan({ cls: "mp-rxp-tag is-red", text: "narkotika" });
 	if (o.psiko) tags.createSpan({ cls: "mp-rxp-tag is-red", text: "psikotropika" });
@@ -1022,8 +1040,8 @@ function paperCard(hub: HubView, el: HTMLElement, c: Ctx, blocks: Block[], los: 
 	btn(a, "Etiket bergambar", "tags", () => { s.panel = s.panel === "etiket" ? "" : "etiket"; sv(hub); rerender(hub); }, s.panel === "etiket" ? "soft" : "");
 	btn(a, "WhatsApp pasien", "message-circle", () => { s.panel = s.panel === "wa" ? "" : "wa"; sv(hub); rerender(hub); }, s.panel === "wa" ? "soft" : "");
 	btn(a, "Simpan ke riwayat", "history", () => pushHist(hub, c, los, txt));
-	btn(a, "Jadikan favorit", "star", () => {
-		const name = window.prompt?.("Nama favorit (mis. ISPA anak versi saya):", dr.dx ? `${dxLabel(dr)}${c.type === "anak" ? " (anak)" : ""}` : "") ?? "";
+	btn(a, "Jadikan favorit", "star", async () => {
+		const name = (await askText("Nama favorit (mis. ISPA anak versi saya):", dr.dx ? `${dxLabel(dr)}${c.type === "anak" ? " (anak)" : ""}` : "")) ?? "";
 		if (!name.trim()) return;
 		s.fav.unshift({ id: uid(), name: name.trim(), dx: dxLabel(dr), dxId: dr.dxId, lines: cloneLines(dr.lines), t: Date.now() }); sv(hub); new Notice(`⭐ Favorit "${name.trim()}" disimpan`); rerender(hub);
 	});
@@ -1096,7 +1114,7 @@ function favTab(hub: HubView, el: HTMLElement) {
 		k.createDiv({ cls: "mp-small", text: fv.lines.map((l) => `${l.name}${l.pg ? ` (puyer ${l.pg})` : ""}`).join(" · ") });
 		const a = k.createDiv("mp-k-row");
 		btn(a, "Pakai", "plus", () => { loadLines(hub, fv.lines); if (!s.draft.dx && fv.dx) { s.draft.dx = fv.dx; s.draft.dxId = fv.dxId; } sv(hub); rerender(hub); new Notice(`⭐ ${fv.name} dimuat`); }, "primary");
-		btn(a, "Ganti nama", "pencil", () => { const n = window.prompt?.("Nama favorit:", fv.name); if (n && n.trim()) { fv.name = n.trim(); sv(hub); rerender(hub); } }, "ghost");
+		btn(a, "Ganti nama", "pencil", async () => { const n = await askText("Nama favorit:", fv.name); if (n && n.trim()) { fv.name = n.trim(); sv(hub); rerender(hub); } }, "ghost");
 		btn(a, "Hapus", "trash-2", () => { if (!confirmLite(`Hapus favorit "${fv.name}"?`)) return; s.fav = s.fav.filter((x) => x !== fv); sv(hub); rerender(hub); }, "ghost");
 	}
 }

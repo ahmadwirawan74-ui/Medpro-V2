@@ -6,7 +6,7 @@
 import { Notice, normalizePath } from "obsidian";
 import type { HubView } from "./hub-view";
 import type { CpptPatient } from "./med-cppt";
-import { btn, card, empty, iconBtn, seg, store, tgl, uid } from "./kit";
+import { askText, btn, card, empty, iconBtn, seg, store, tgl, uid } from "./kit";
 import { safeName } from "./med-pdf";
 
 export interface Foto { id: string; pid: string; path: string; t: number; kind: string; label: string; w: number; h: number }
@@ -50,7 +50,7 @@ export function photoSection(hub: HubView, el: HTMLElement, pt: CpptPatient) {
 	seg(r, KINDS, ui.kind, (v) => (ui.kind = v), "Jenis");
 	const fi = r.createEl("input", { type: "file", attr: { accept: "image/*", capture: "environment" }, cls: "mp-hidden" });
 	btn(r, "Ambil / pilih foto", "camera", () => fi.click(), "primary");
-	fi.onchange = async () => { const f = fi.files?.[0]; fi.value = ""; if (!f) return; const label = window.prompt("Keterangan foto (opsional)", KINDS.find((k) => k[0] === ui.kind)?.[1] ?? "") ?? ""; try { await addPhoto(hub, pt, f, ui.kind, label); hub.renderPage(); } catch (e) { new Notice("Gagal menyimpan foto: " + (e as Error).message); } };
+	fi.onchange = async () => { const f = fi.files?.[0]; fi.value = ""; if (!f) return; const label = (await askText("Keterangan foto (opsional)", KINDS.find((k) => k[0] === ui.kind)?.[1] ?? "")) ?? ""; try { await addPhoto(hub, pt, f, ui.kind, label); hub.renderPage(); } catch (e) { new Notice("Gagal menyimpan foto: " + (e as Error).message); } };
 	if (!ps.length) { empty(c, "image", "Belum ada foto", "Foto lesi/luka berkala membantu menilai perbaikan."); return; }
 	if (ps.length >= 2) btn(r, ui.cmp ? "Tutup pembanding" : "Bandingkan sebelum–sesudah", "columns-2", () => { ui.cmp = !ui.cmp; ui.a ||= ps[ps.length - 1].id; ui.b ||= ps[0].id; hub.renderPage(); }, "soft");
 	if (ui.cmp && ps.length >= 2) compare(hub, c, ps);
