@@ -1,0 +1,102 @@
+/**
+ * MedPro 5.0 — jembatan Pixel Clinic ↔ MedPro.
+ * Mengisi game dengan data MedPro (obat, kategori obat, kasus SKDI otomatis, metadata penyakit) dan
+ * menyediakan navigasi "Pelajari di MedPro" (penyakit, obat, pemeriksaan fisik, prosedur, halaman).
+ * Game berjalan di tab sendiri; navigasi membuka/menampilkan tab MedPro tanpa menutup game.
+ */
+import type MedProPlugin from "../main";
+import type { MedHubView, Page } from "../hub-view";
+import { DRUGS, CATS, type Reg } from "../med-data";
+import { PFM } from "../med-pf-skdi";
+import { diseaseById } from "../med-dis";
+import { openDisease } from "../medis3";
+import { openDrug } from "../medis";
+import { openPf, openPfMat } from "../med-pfui";
+import { openProc } from "../f-proc";
+import { generateCases, levelOf, skdOf } from "./casegen";
+import { pclCaseIdFor, pclCuratedMp } from "pcl-engine";
+import { Notice } from "obsidian";
+import { arenaAddXp } from "../arena";
+import type { HubView } from "../hub-view";
+import { isLearned, toggleLearned } from "../dz-learn";
+import { DAILY_BONUS, dailyCase, markDailyDone } from "./daily";
+
+export interface CaseDoneInfo { mp: string; caseId: string; score: number; grade: string; unit: string; settings?: { mpXp?: boolean }; repeat?: boolean; improved?: boolean; drill?: boolean }
+
+const fmtN = (n: number) => String(n).replace(".", ",");
+const span = (d?: [number, number]) => (!d ? "" : d[0] === d[1] ? fmtN(d[0]) : `${fmtN(d[0])}–${fmtN(d[1])}`);
+const clip = (s: string, n = 120) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+/** Aturan pakai standar dari regimen MedPro (untuk kertas resep di game). */
+function sigText(r: Reg): string {
+	const u = r.unit ?? "mg";
+	const how = r.every || (r.freq ? `${r.freq}× sehari` : "");
+	let s: string;
+	switch (r.kind) {
+		case "fixed": s = [`${span(r.dose)} ${u}`, r.route, how].filter(Boolean).join(" · "); break;
+		case "kg": s = [`${span(r.dose)} ${u}/kg per kali`, r.route, how].filter(Boolean).join(" · "); break;
+		case "kgday": s = [`${span(r.dose)} ${u}/kg/hari`, r.route, r.freq ? `dibagi ${r.freq} dosis` : r.every ?? ""].filter(Boolean).join(" · "); break;
+		case "text": s = r.text ?? r.label; break;
+		default: s = `${r.route} — dosis menurut ${r.kind === "band" ? "berat badan" : r.kind === "age" ? "usia" : "tahapan"} (lihat MedPro)`;
+	}
+	return clip(r.label ? `${s} (${r.label})` : s);
+}
+
+/** Ringkas label sediaan: "Tablet 500 mg / Sirup 125 mg/5 mL". */
+function prepLabel(labels: string[]): string {
+	const xs = labels.slice(0, 2).map((l) => l.replace(/^Tablet\b/i, "tab").replace(/^Kapsul\b/i, "kaps").replace(/^Injeksi\b/i, "inj").replace(/^Sirup\b/i, "sirup").replace(/^Suspensi\b/i, "susp"));
+	return xs.join(" / ") || "—";
+}
+
+/** XP belajar Arena MedPro per kasus selesai (sebanding dengan ±1 kasus misteri Arena per menit bermain). */
+const XP_BY_GRADE: Record<string, number> = { S: 30, A: 24, B: 16, C: 8, D: 4 };
+
+export function buildBridge(plugin: MedProPlugin) {
+	/** Penyimpanan MedPro (store/med) hanya butuh hub.plugin. */
+	const H = { plugin } as unknown as HubView;
+	const withHub = (fn: (hub: MedHubView) => void) => {
+		void plugin.open().then((hub) => { try { fn(hub); } catch (e) { console.error("[Pixel Clinic] navigasi MedPro gagal", e); } });
+	};
+	const drugs: Record<string, [string, string, string, string, string, string]> = {};
+	for (const d of DRUGS) {
+		const ad = d.regs.find((r) => r.who === "dewasa");
+		const ch = d.regs.find((r) => r.who === "anak");
+		drugs[d.id] = [d.name, prepLabel(d.preps.map((p) => p.label)), d.cat, [d.id, ...(d.alias ?? []), d.cls].join(" ").toLowerCase(), ad ? sigText(ad) : "", ch ? sigText(ch) : ""];
+	}
+	const cats: Record<string, string> = {};
+	for (const c of CATS) cats[c.id] = c.name;
+	return {
+		source: "MedPro " + plugin.manifest.version,
+		cats,
+		drugs,
+		cases: generateCases(pclCuratedMp()),
+		diseaseMeta: (id: string) => {
+			const d = diseaseById(id);
+			return d ? { name: d.name, sys: d.sys, lv: levelOf(d), skd: skdOf(id) } : null;
+		},
+		nav: {
+			disease: (id: string) => withHub((hub) => openDisease(hub, id)),
+			drug: (id: string) => withHub((hub) => openDrug(hub, id)),
+			pf: (id: string) => withHub((hub) => openPf(hub, id)),
+			pfGroup: (g: string) => { const m = PFM.find((x) => x.g === g); if (m) withHub((hub) => openPfMat(hub, m.id)); },
+			proc: (id: string) => withHub((hub) => openProc(hub, id)),
+			page: (pg: string) => withHub((hub) => hub.navigate(pg as Page)),
+		},
+		/** Progres belajar MedPro: penyakit ditandai "sudah dipelajari" (tampil di halaman penyakit & progres per sistem). */
+		learned: (mp: string): boolean => isLearned(H, mp),
+		setLearned: (mp: string, on: boolean) => toggleLearned(H, mp, on),
+		/** Pasien harian (sama dengan yang tampil di beranda MedPro). */
+		daily: () => { const D = dailyCase(H); return { ...D, caseId: pclCaseIdFor(D.mp) }; },
+		onCaseDone: (info: CaseDoneInfo): number => {
+			// pasien harian: dicatat walau XP dimatikan
+			const D = dailyCase(H);
+			const firstDaily = info.mp === D.mp && markDailyDone(H, info.score);
+			if (info.settings?.mpXp === false) return 0;
+			let xp = XP_BY_GRADE[info.grade] ?? 0;
+			// kasus yang diulang: XP penuh hanya bila nilainya naik (mendorong memperbaiki, bukan mengulang yang sudah dikuasai)
+			if (info.repeat && !info.improved) xp = Math.round(xp / 2);
+			if (firstDaily) { xp += DAILY_BONUS; new Notice(`🎯 Pasien harian Pixel Clinic selesai! Bonus +${DAILY_BONUS} XP belajar.`, 5000); }
+			if (xp) arenaAddXp(H, xp);
+			return xp;
+		},
+	};
+}

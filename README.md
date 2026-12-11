@@ -23,6 +23,14 @@
 
 | Bagian | Isi |
 |---|---|
+| 🎮 **Pixel Clinic — game simulasi klinik (5.0)** | Bagian tersendiri (menu samping, paling akhir di Beranda, tab game terpisah): **530 kasus** dari seluruh penyakit SKDI 4A/3A/3B MedPro — anamnesis, PF (modul MedPro), penunjang, diagnosis ICD-10, resep (347 obat MedPro), tindakan, rujukan ke spesialis; pembahasan dengan resep panduan & tautan ke materi penyakit/obat/PF/prosedur; alur periksa bertahap (anamnesis seperti percakapan, tubuh pasien yang bisa diketuk, kertas resep, surat rujukan) dengan catatan klinis SOAP otomatis, tampilan nyaman di mata (tema terang/gelap, ukuran teks, filter mata), latar pemandangan dengan cuaca harian (hujan, badai, kabut) & lalu lintas, **Pusat Latihan** (mini-game ukur tensi Korotkoff, RJP & AED, baca EKG 12 ritme, kuis kilat diagnosis, cuci tangan WHO), 31 pencapaian & trofi, event harian, oleh-oleh pasien, karakter & 14 item rumah beranimasi, kucing kesayangan, 3 lagu latar, mode belajar 💡 (petunjuk ★ & peringatan ⚠), latihan langsung, pasien harian 🎯, XP belajar Arena, Buku Kasus & kompetensi per sistem |
+| 🏥 **Bagian klinis (4.7)** | 11 bagian (Psikiatri, Indera, Respirasi, Kardiovaskular, Gastro, Ginjal, Obgyn, Endokrin, Hemato-Imuno-Infeksi, Bedah, Integumen) dengan 36 alat interaktif bergambar, daftar penyakit per subbagian, keterampilan SKDI, dan latihan khusus tiap bagian |
+| 🏷️ **Etiket bergambar di resep (4.7)** | Etiket putih/biru dengan gambar jumlah tablet, sendok, tetes, puyer & salep, jadwal jam minum yang bisa diketuk, catat pemakaian obat bila perlu |
+| 📋 **CPPT 4.6** | Ubin status (belum SOAP hari ini, kritis NEWS2), kartu pasien dengan tombol SOAP, form pasien dengan pratinjau & chip, editor SOAP dengan NEWS2 langsung, navigasi bagian, pratinjau & draf otomatis |
+| 🎮 **Arena belajar (4.6)** | Kuis kilat 60 detik, benar/salah geser, urutkan langkah, kasus misteri, kartu flash berjarak — untuk PF, obat, penyakit & prosedur; XP, level, target harian |
+| 📖 **Materi enak dibaca (4.6)** | Tipografi baca baru, penekanan otomatis (dosis/angka tebal, peringatan merah, kata kunci distabilo), tombol Aa (ukuran, jarak, Serif), stabilo pribadi, latih materi ini & lanjut ke materi berikutnya |
+| 💊 **Visual takaran (4.6)** | Gambar tablet terbelah, sendok takar terisi, spuit & pipet berskala, kantong infus, supositoria; alur puyer bergambar & pot salep berlapis + cara memberikan |
+| 📅 **Kalender 4.6** | Hero hari ini (sedang berlangsung & berikutnya), tambah cepat bahasa sehari-hari, libur nasional & cuti bersama 2026–2027, pola jadwal jaga, ekspor .ics |
 | 🎨 **Tampilan Aurora (4.5)** | Sistem desain v3 di seluruh fitur: hero berwarna per halaman, kartu & kolom isian baru, tombol beriak, hasil hitung beranimasi & ketuk-untuk-salin |
 | 🧭 **Navigasi 4.5** | Tombol kembali (posisi gulir diingat), "Lompat ke" bagian di halaman panjang, progres baca, kembali ke atas, Ctrl K mencari bagian halaman |
 | 📝 **Draf melayang (4.5)** | Resep, ronde, racikan & puyer yang belum selesai bisa dilanjutkan dari halaman mana pun; kartu Lanjutkan pekerjaan di Beranda |
@@ -95,6 +103,10 @@
 Tampilan klasik yang sederhana: **pencarian di atas beranda**, menu samping per kategori yang **bisa dicari**, **favorit ☆** & menu terakhir dibuka, serta **cari cepat Ctrl/⌘ K** dari halaman mana pun — nyaman di desktop maupun HP.
 
 <table>
+<tr><td><img src="docs/screenshots/pixel-clinic-lobi.png" alt="Pixel Clinic: lobi rumah sakit dengan latar pemandangan (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-anamnesis.png" alt="Pixel Clinic: anamnesis berupa percakapan & catatan klinis otomatis (5.0)"></td></tr>
+<tr><td><img src="docs/screenshots/pixel-clinic-pemeriksaan.png" alt="Pixel Clinic: pemeriksaan fisik dengan tubuh pasien yang bisa diketuk (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-rekam-medis.png" alt="Pixel Clinic: kertas resep dengan aturan pakai dari MedPro (5.0)"></td></tr>
+<tr><td><img src="docs/screenshots/pixel-clinic-hujan.png" alt="Pixel Clinic: cuaca hujan, genangan, dokter berpayung & lalu lintas di kejauhan (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-rumah.png" alt="Pixel Clinic: rumah malam hari dengan item beranimasi & kucing tidur di kasurnya (5.0)"></td></tr>
+<tr><td><img src="docs/screenshots/pixel-clinic-baca-ekg.png" alt="Pixel Clinic: mini-game Baca EKG dengan monitor berjalan (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-ukur-tensi.png" alt="Pixel Clinic: mini-game Ukur Tensi metode Korotkoff (5.0)"></td></tr>
 <tr><td colspan="2"><img src="docs/screenshots/v32-beranda-biru-kaca.png" alt="Beranda baru tema Biru Kaca (3.2)"></td></tr>
 <tr><td colspan="2"><img src="docs/screenshots/v32-hp-navigasi-bawah.png" alt="Tampilan HP dengan navigasi bawah (3.2)"></td></tr>
 <tr><td><img src="docs/screenshots/medpro211-menu.png" alt="Menu samping bisa dicari"></td><td><img src="docs/screenshots/medpro211-cari.png" alt="Cari cepat Ctrl K"></td></tr>
@@ -126,7 +138,7 @@ Tampilan klasik yang sederhana: **pencarian di atas beranda**, menu samping per 
 3. Masukkan `ahmadwirawan74-ui/Medpro-V2`, lalu aktifkan **MedPro All In One**.
 
 ### Model anatomi HD & mesin OCR (diunduh otomatis)
-Sejak 3.2 `main.js` dibuat ramping (±17 MB) agar bisa dipasang BRAT di Android. Model HD (±22 MB) dan mesin OCR (±4,4 MB) **diunduh otomatis sekali** dari Release GitHub saat pertama dibutuhkan, lalu tersimpan di folder plugin dan bisa dipakai offline (di HP, model HD menunggu Anda menekan **Unduh HD** agar kuota tidak terpakai diam-diam). Tanpa internet? Unduh `anat3d-hd.bin`/`medpro-ocr.bin` dari halaman Release lalu pakai tombol **Impor file**. Ganti ke **Ringan** dari tombol di halaman Anatomi 3D atau dari pengaturan bila HP terasa berat. Gambar medis asli (rontgen, CT, funduskopi) diambil dari Wikimedia Commons berlisensi bebas saat pertama kali dibuka lalu disimpan offline; tiap gambar mencantumkan sumber, penulis, lisensi, serta tombol **Buka di Radiopaedia**.
+Sejak 3.2 `main.js` dibuat ramping (±17 MB; ±19 MB sejak 5.0 karena game Pixel Clinic) agar bisa dipasang BRAT di Android. Model HD (±22 MB) dan mesin OCR (±4,4 MB) **diunduh otomatis sekali** dari Release GitHub saat pertama dibutuhkan, lalu tersimpan di folder plugin dan bisa dipakai offline (di HP, model HD menunggu Anda menekan **Unduh HD** agar kuota tidak terpakai diam-diam). Tanpa internet? Unduh `anat3d-hd.bin`/`medpro-ocr.bin` dari halaman Release lalu pakai tombol **Impor file**. Ganti ke **Ringan** dari tombol di halaman Anatomi 3D atau dari pengaturan bila HP terasa berat. Gambar medis asli (rontgen, CT, funduskopi) diambil dari Wikimedia Commons berlisensi bebas saat pertama kali dibuka lalu disimpan offline; tiap gambar mencantumkan sumber, penulis, lisensi, serta tombol **Buka di Radiopaedia**.
 
 ### Manual
 1. Unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest).
@@ -134,6 +146,8 @@ Sejak 3.2 `main.js` dibuat ramping (±17 MB) agar bisa dipasang BRAT di Android.
 3. Muat ulang Obsidian, lalu aktifkan plugin di *Settings → Community plugins*.
 
 Buka MedPro lewat ikon 🩺 di ribbon atau perintah **"MedPro All In One: Buka MedPro"**. Setiap bagian juga punya perintah sendiri (mis. *MedPro All In One: Buka Anatomi 3D*).
+
+**Pixel Clinic (5.0):** buka lewat ikon 🎮 di ribbon, bagian **🎮 Pixel Clinic** di menu samping MedPro, kartu paling akhir di Beranda, tombol **Latih di Pixel Clinic** di halaman penyakit, atau perintah **"Buka Pixel Clinic (game simulasi klinik)"**. Game berjalan di tab sendiri; progresnya tersimpan di data MedPro (kunci `game`) dan bisa dihapus di *Pengaturan MedPro → Pixel Clinic*.
 
 ## 🔄 Pindah dari Flashcard Hafalan
 
@@ -174,6 +188,8 @@ Aset atlas 3D (`assets/anat3d.bin`) dibuat dari model Z-Anatomy oleh pipeline di
 python3 tools/anat3d_names.py -w     # nama Indonesia → src/anat3d-names.ts
 python3 tools/anat3d_content.py -w   # materi Indonesia ↔ struktur 3D → src/anat3d-content.ts
 ```
+
+**Pixel Clinic (5.0):** kode game ada di `src/game/` — `engine/*.js` (mesin game; digabung urut nama berkas menjadi modul virtual `pcl-engine` oleh `pclEnginePlugin` di `esbuild.config.mjs`), `casegen.ts` (kasus otomatis dari database penyakit SKDI), `bridge.ts` (data obat/PF/prosedur & navigasi ke MedPro), `view.ts` (tab game), `launcher.ts` (halaman bagian, menu samping & kartu beranda), dan `daily.ts` (pasien harian). Gayanya di `css/99zk-game.css` dan `css/99zl-game51.css` (Pusat Latihan, pencapaian, banner).
 
 **Merilis versi baru:** `npm version patch` (atau `minor`/`major`), lalu `git push && git push --tags`. GitHub Actions membangun plugin dan membuat Release berisi `main.js`, `manifest.json`, dan `styles.css`.
 

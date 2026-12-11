@@ -1,4 +1,6 @@
 import { drugEduTab, eduText, renderUseGuides } from "./drug-edu";
+import { arenaPanel, practiceStrip } from "./arena";
+import { doseStage, doseThumb, etiketCard } from "./dosevis";
 import { addToPuyer, setDosisTab } from "./f-dosis2";
 import { RACIK_DRUGS, racikWith } from "./racik";
 import { addCompare, qtAlert, drugBadges, drugExtraAman, drugExtraDosis, fornasOf, fst, lactCat, regStatus, renderCompare, renderFormularium, scanBanner, scanPack } from "./obat-x";
@@ -261,6 +263,7 @@ export function renderMedDrugs(hub: HubView, el: HTMLElement) {
 		const row = rs.createDiv("mp-dg-recent-row");
 		for (const id of m.recent.slice(0, 8)) { const d = drugById(p, id); if (!d) continue; const b = row.createEl("button", { cls: "mp-dg-rc" }); b.style.setProperty("--c", catOf(d.cat).color); b.createSpan({ text: catOf(d.cat).icon }); b.createSpan({ text: d.name }); b.onclick = () => openDrug(hub, id); }
 	}
+	try { arenaPanel(hub, root, "obat"); } catch (e) { console.error(e); }
 	tileRow(root, "Jelajahi per kelompok", CATS.map((c) => { const xs = all.filter((d) => d.cat === c.id); const n = xs.filter((d) => seen.has(d.id)).length; return { id: c.id, icon: c.icon, name: c.name, sub: `${xs.length} obat · ${n} dibuka`, pct: xs.length ? (n / xs.length) * 100 : 0, color: c.color, on: cat === c.id }; }), (id) => { cat = cat === id ? "all" : id; hub.renderPage(); }, cat !== "all" ? () => { cat = "all"; hub.renderPage(); } : undefined);
 	const lh = root.createDiv("mp-dzh-listhead");
 	const lt = lh.createDiv("mp-grow"); lt.createDiv({ cls: "mp-dzh-lt", text: cat === "all" ? (favOnly ? "⭐ Obat favorit" : "Semua obat") : `${catOf(cat).icon} ${catOf(cat).name}` });
@@ -381,6 +384,7 @@ function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 	btn(acts, { text: "Hitung dosis", icon: "calculator", cls: "", onClick: () => calcDrug(hub, d.id) });
 	btn(acts, { text: inList ? "Cek interaksi" : "+ Cek interaksi", icon: "zap", cls: "mp-btn-sm", onClick: () => { if (!inList) { m.inter.push(d.id); p.requestSave(); } hub.navigate("medinter"); } });
 
+	try { practiceStrip(hub, el, "obat", d.id); } catch (e) { console.error(e); }
 	const rA = d.regs.find((r) => r.who === "dewasa"), rK = d.regs.find((r) => r.who === "anak");
 	let st: ReturnType<typeof studyTabs> | undefined;
 	glance(el, [
@@ -730,10 +734,13 @@ export function renderMedCalc(hub: HubView, el: HTMLElement) {
 				const a = amount(pr, per, u);
 				if (!a) continue;
 				const c2 = pg.createEl("button", { cls: "mp-md-prepcard" + (i === C.prep ? " is-on" : "") + (a.warn ? " has-warn" : "") });
-				c2.createDiv({ cls: "mp-small mp-muted", text: `${prepIcon(pr)} ${pr.label}` });
-				c2.createDiv({ cls: "mp-md-prepcard-v", text: a.main });
-				if (a.sub) c2.createDiv({ cls: "mp-small", text: a.sub });
-				if (a.warn) c2.createDiv({ cls: "mp-small mp-md-prepwarn", text: a.warn });
+				const ct = c2.createDiv("mp-md-prepcard-tx");
+				ct.createDiv({ cls: "mp-small mp-muted", text: `${prepIcon(pr)} ${pr.label}` });
+				ct.createDiv({ cls: "mp-md-prepcard-v", text: a.main });
+				if (a.sub) ct.createDiv({ cls: "mp-small", text: a.sub });
+				if (a.warn) ct.createDiv({ cls: "mp-small mp-md-prepwarn", text: a.warn });
+				// 4.6: gambar takaran kecil (tablet terbelah, sendok terisi, spuit, pipet, infus)
+				try { const th = doseThumb(pr, a); if (th) { const w = c2.createDiv("mp-md-prepcard-art"); w.appendChild(th); c2.addClass("has-art"); } } catch (e) { console.error(e); }
 				c2.onclick = () => { C.prep = i; drawRes(); };
 			}
 			const cc = pv.createDiv("mp-md-conc");
@@ -755,6 +762,15 @@ export function renderMedCalc(hub: HubView, el: HTMLElement) {
 			sh.createSpan({ cls: "mp-md-card-t", text: "Resep (draf)" });
 			const txt = signa(d, r, pr, per);
 			sg.createEl("pre", { cls: "mp-md-rxpre", text: txt });
+			// 4.6: etiket pasien bergambar (jumlah tablet/sendok/mL) + jadwal minum interaktif
+			try {
+				if (pr && a && !a.rate) {
+					const fq = parseInt((txt.match(/S\s+(\d+)\s*dd/) ?? [])[1] ?? "", 10) || (r as { freq?: number }).freq || 3;
+					const prn = /bila perlu|p\.?r\.?n/i.test(`${(r as { every?: string }).every ?? ""} ${txt}`);
+					const outer = pr.form === "supp" || /topikal|kulit|mata|telinga|hidung/i.test((r as { route?: string }).route ?? "");
+					etiketCard(sg, { kind: outer ? "luar" : "dalam", title: `${d.name} · ${pr.label}`, art: doseThumb(pr, a), dose: a.main.replace(/^(\S+)\s+supositoria\/rektal$/, "$1 supositoria"), freq: Math.min(6, fq), when: pr.form === "supp" ? "masukkan ke anus" : prn ? "bila perlu" : "sesudah makan", prn, patient: (med(hub.plugin).pt as { name?: string } | undefined)?.name, notes: [pr.form === "syr" ? "Kocok dahulu · pakai sendok takar/spuit oral, bukan sendok dapur." : pr.form === "drop" ? "Pakai pipet bawaan kemasan." : "", prn ? `Jarak antar dosis sesuai aturan: ${(r as { every?: string }).every ?? "lihat resep"}.` : ""].filter(Boolean) as string[] });
+				}
+			} catch (e) { console.error(e); }
 			const ra = sg.createDiv("mp-dz-links");
 			btn(ra, { text: "Salin", icon: "copy", cls: "mp-btn-sm", onClick: () => copyText(txt, "Resep disalin") });
 			btn(ra, { text: "Ekspor PDF", icon: "file-down", cls: "mp-btn-sm mp-md-rxpdf", onClick: () => { const [r1, ...rest] = txt.split("\n").map((x) => x.trim()); const mm = med(p); void savePdf(p, rxPdfDoc({ doc: mm.doc!, pa: { ...mm.rxPt!, w: mm.rxPt!.w || (pt.w ? String(pt.w) : ""), age: mm.rxPt!.age || ageText(pt.ageY * 12 + pt.ageM) }, lines: [{ r: r1.replace(/^R\/\s*/, ""), s: rest.join(" · ") }], title: `Kalkulator dosis · ${d.name}`, wText: pt.w ? `${num(pt.w)} kg` : "" }), "Medis/Resep", `Resep ${d.name}`); } });
@@ -800,6 +816,8 @@ function animateNum(el: HTMLElement, v: number, unit: string) {
 }
 function measureVisual(parent: HTMLElement, pr: Prep, a: ReturnType<typeof amount>) {
 	if (!a) return;
+	// 4.6: panel visual takaran besar (beranimasi) + cara memberikan; pompa tetap memakai tampilan lama
+	if (!a.rate) { try { if (doseStage(parent, pr, a)) return; } catch (e) { console.error(e); } }
 	const v = parent.createDiv("mp-md-visual");
 	if (a.rate && a.ml !== undefined) {
 		const pump = v.createDiv("mp-md-pump");

@@ -25,7 +25,7 @@ export const KIND: Record<Kind, { label: string; color: string; icon: string }> 
 /** Jenis yang bisa dibuat manual. */
 export const MANUAL: Kind[] = ["pribadi", "kuliah", "stase", "ujian", "belajar", "jaga", "imunisasi", "posyandu"];
 
-export interface Ev { id: string; title: string; kind: Kind; date: string; end?: string; start?: string; stop?: string; repeat?: "none" | "daily" | "weekly" | "monthly"; remind?: number[]; note?: string; topics?: string[]; hours?: number; place?: string }
+export interface Ev { id: string; title: string; kind: Kind; date: string; end?: string; start?: string; stop?: string; repeat?: "none" | "daily" | "weekly" | "monthly"; remind?: number[]; note?: string; topics?: string[]; hours?: number; place?: string; gen?: string }
 export interface Habit { id: string; name: string; icon: string; days: number[]; log: Record<string, number>; created: number }
 export interface AgendaState { events: Ev[]; habits: Habit[]; notified: Record<string, number>; view: "bulan" | "minggu" | "agenda"; cursor: string; hide: Kind[]; tab: string; posDay: number; bias: boolean; sysNotif: boolean; widget: boolean; widgetOpen: boolean }
 export function agenda(p: MedProPlugin): AgendaState {

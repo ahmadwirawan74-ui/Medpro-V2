@@ -48,5 +48,5 @@ jobs:
           files="main.js manifest.json styles.css anat3d-hd.bin medpro-ocr.bin"
           gh release create "$tag" \
             --title="$tag" \
-            --notes="Lihat CHANGELOG.md. BRAT cukup memasang main.js, manifest.json, styles.css (±17 MB, aman di Android). anat3d-hd.bin (model anatomi HD) & medpro-ocr.bin (mesin OCR) diunduh otomatis oleh plugin saat dibutuhkan." \
+            --notes="Lihat CHANGELOG.md. BRAT cukup memasang main.js, manifest.json, styles.css (±19 MB, aman di Android). anat3d-hd.bin (model anatomi HD) & medpro-ocr.bin (mesin OCR) diunduh otomatis oleh plugin saat dibutuhkan." \
             $files

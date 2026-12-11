@@ -4,6 +4,7 @@
  * abnormal, kuis temuan, dokumentasi siap salin / kirim ke CPPT. Alur per sistem (Macleod) tetap tersedia.
  */
 import type { HubView } from "./hub-view";
+import { arenaPanel, practiceStrip } from "./arena";
 import { ttsButton } from "./f-tts";
 import { PF, PREP } from "./med-pf";
 import { PFM, PfMat } from "./med-pf-skdi";
@@ -107,6 +108,7 @@ export function renderMedPf(hub: HubView, el: HTMLElement) {
 	qa("🎲", "Acak", () => { const pool = PFM.filter((x) => !done[x.id]); const xs = pool.length ? pool : PFM; openPfMat(hub, xs[Math.floor(Math.random() * xs.length)].id); });
 	qa("⏳", "Belum dikuasai", () => { S.filt = S.filt === "todo" ? "all" : "todo"; hub.renderPage(); }, S.filt === "todo" ? "is-on" : "");
 	qa("🧭", "Alur head-to-toe", () => { const d = el.querySelector(".mp-pf-flowacc") as HTMLElement | null; d?.scrollIntoView({ behavior: "smooth" }); });
+	try { arenaPanel(hub, root, "pf"); } catch (e) { console.error(e); }
 	tileRow(root, "Jelajahi per sistem", PF_GROUPS.filter((g) => PFM.some((x) => x.g === g.id)).map((g) => { const xs = PFM.filter((x) => x.g === g.id); const n = xs.filter((x) => done[x.id]).length; return { id: g.id, icon: g.icon, name: g.name, sub: `${n}/${xs.length} dikuasai`, pct: (n / xs.length) * 100, color: sysColor(g.id), on: S.g === g.id }; }), (id) => { S.g = S.g === id ? "" : id; hub.renderPage(); }, S.g ? () => { S.g = ""; hub.renderPage(); } : undefined);
 	const lh = root.createDiv("mp-dzh-listhead");
 	const lt = lh.createDiv("mp-grow"); lt.createDiv({ cls: "mp-dzh-lt", text: S.g ? `${pfGroup(S.g).icon} ${pfGroup(S.g).name}` : "Semua materi" });
@@ -225,6 +227,7 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	if (m.pfBest[x.id] !== undefined) chips.createSpan({ cls: "mp-mx-pill", text: `⏱️ OSCE terbaik ${m.pfBest[x.id]}%` });
 
 	if (S.osce) return osce(hub, el, x);
+	try { practiceStrip(hub, el, "pf", x.id); } catch (e) { console.error(e); }
 
 	let st: ReturnType<typeof studyTabs> | undefined;
 	glance(el, [

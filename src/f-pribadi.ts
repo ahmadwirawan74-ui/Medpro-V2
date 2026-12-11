@@ -94,7 +94,13 @@ export function renderSkp(hub: HubView, el: HTMLElement) {
 
 // ================================================================== LENCANA & JENJANG
 const LEVELS: [number, string, string][] = [[0, "Mahasiswa kedokteran", "🎓"], [150, "Koas", "🩺"], [500, "Internsip", "🏥"], [1200, "Dokter umum", "👨‍⚕️"], [2500, "Residen (PPDS)", "📘"], [4500, "Spesialis", "🏅"], [7000, "Konsulen", "👑"]];
-interface Stats { kasus: number; xpKasus: number; streak: number; best: number; learned: number; quiz: number; logbook: number; cppt: number; skp: number; obat: number; dzq: number }
+interface Stats { kasus: number; xpKasus: number; streak: number; best: number; learned: number; quiz: number; logbook: number; cppt: number; skp: number; obat: number; dzq: number; game: number }
+/** 5.0: jumlah kasus Pixel Clinic yang dikuasai (nilai terbaik ≥ 65 / B). */
+function gameMastered(hub: HubView): number {
+	const g = hub.plugin.data.game as { save?: { seen?: Record<string, number> } } | undefined;
+	const seen = g?.save?.seen; if (!seen) return 0;
+	return Object.values(seen).filter((v) => typeof v === "number" && v >= 65).length;
+}
 function stats(hub: HubView): Stats {
 	const m = med(hub.plugin) as unknown as { dzLearned?: string[]; dzQuiz?: Record<string, unknown>; quiz?: { correct: number }; skpTrack?: SkpState; recent?: string[] };
 	const k = (hub.plugin.data as unknown as { med?: Record<string, unknown> }) as unknown as Record<string, unknown>;
@@ -102,9 +108,9 @@ function stats(hub: HubView): Stats {
 	const lb = store<{ entries: unknown[] }>(hub, "logbook", () => ({ entries: [] }));
 	const days = Object.keys(ks.hist).sort(); let streak = 0; const d = new Date(); for (;;) { const key = d.toISOString().slice(0, 10); if (days.includes(key)) { streak++; d.setDate(d.getDate() - 1); } else break; }
 	void k;
-	return { kasus: Object.keys(ks.hist).length, xpKasus: ks.xp, streak, best: ks.best, learned: m.dzLearned?.length ?? 0, quiz: m.quiz?.correct ?? 0, logbook: lb.entries?.length ?? 0, cppt: cppt(hub).notes.length, skp: (m.skpTrack?.skp ?? []).reduce((a, x) => a + x.skp, 0), obat: m.recent?.length ?? 0, dzq: Object.keys(m.dzQuiz ?? {}).length };
+	return { kasus: Object.keys(ks.hist).length, xpKasus: ks.xp, streak, best: ks.best, learned: m.dzLearned?.length ?? 0, quiz: m.quiz?.correct ?? 0, logbook: lb.entries?.length ?? 0, cppt: cppt(hub).notes.length, skp: (m.skpTrack?.skp ?? []).reduce((a, x) => a + x.skp, 0), obat: m.recent?.length ?? 0, dzq: Object.keys(m.dzQuiz ?? {}).length, game: gameMastered(hub) };
 }
-export const xpOf = (s: Stats) => Math.round(s.xpKasus + s.learned * 10 + s.quiz * 2 + s.logbook * 5 + s.cppt + s.skp * 3 + s.dzq * 4 + s.best * 5);
+export const xpOf = (s: Stats) => Math.round(s.xpKasus + s.learned * 10 + s.quiz * 2 + s.logbook * 5 + s.cppt + s.skp * 3 + s.dzq * 4 + s.best * 5 + s.game * 5);
 const BADGES: [string, string, string, (s: Stats) => boolean][] = [
 	["🌱", "Langkah pertama", "Menyelesaikan 1 kasus harian", (s) => s.kasus >= 1],
 	["🔥", "Seminggu konsisten", "Streak kasus harian 7 hari", (s) => s.best >= 7],
@@ -118,6 +124,8 @@ const BADGES: [string, string, string, (s: Stats) => boolean][] = [
 	["🗂️", "Klinisi teliti", "100 catatan CPPT", (s) => s.cppt >= 100],
 	["🎖️", "Pembelajar seumur hidup", "50 SKP tercatat", (s) => s.skp >= 50],
 	["🏆", "Penakluk kasus", "Seluruh rotasi kasus harian selesai", (s) => s.kasus >= CASES.length],
+	["🎮", "Dokter Pixel", "Menguasai 50 kasus di Pixel Clinic (nilai ≥ B)", (s) => s.game >= 50],
+	["🏥", "Direktur rumah sakit", "Menguasai 250 kasus di Pixel Clinic", (s) => s.game >= 250],
 ];
 export function renderLevel(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
@@ -129,7 +137,7 @@ export function renderLevel(hub: HubView, el: HTMLElement) {
 	const lad = h.createDiv("mp-lvl-ladder");
 	LEVELS.forEach((l, i) => { const x = lad.createDiv("mp-lvl-step" + (i <= li ? " is-on" : "") + (i === li ? " is-cur" : "")); x.createDiv({ cls: "mp-lvl-ic", text: l[2] }); x.createDiv({ cls: "mp-lvl-n", text: l[1] }); x.createDiv({ cls: "mp-lvl-xp", text: `${l[0]} XP` }); });
 	const st = card(el, { title: "Sumber XP", icon: "bar-chart-3" });
-	table(st, ["Aktivitas", "Jumlah", "XP"], [["Kasus harian (XP kasus)", String(s.kasus), String(s.xpKasus)], ["Penyakit dipelajari (×10)", String(s.learned), String(s.learned * 10)], ["Kuis penyakit (×4)", String(s.dzq), String(s.dzq * 4)], ["Jawaban kuis obat benar (×2)", String(s.quiz), String(s.quiz * 2)], ["Entri logbook (×5)", String(s.logbook), String(s.logbook * 5)], ["Catatan CPPT (×1)", String(s.cppt), String(s.cppt)], ["SKP tercatat (×3)", fmtN(s.skp, 1), String(Math.round(s.skp * 3))], ["Streak terbaik (×5)", String(s.best), String(s.best * 5)]]);
+	table(st, ["Aktivitas", "Jumlah", "XP"], [["Kasus harian (XP kasus)", String(s.kasus), String(s.xpKasus)], ["Penyakit dipelajari (×10)", String(s.learned), String(s.learned * 10)], ["Kuis penyakit (×4)", String(s.dzq), String(s.dzq * 4)], ["Jawaban kuis obat benar (×2)", String(s.quiz), String(s.quiz * 2)], ["Entri logbook (×5)", String(s.logbook), String(s.logbook * 5)], ["Catatan CPPT (×1)", String(s.cppt), String(s.cppt)], ["SKP tercatat (×3)", fmtN(s.skp, 1), String(Math.round(s.skp * 3))], ["Streak terbaik (×5)", String(s.best), String(s.best * 5)], ["Pixel Clinic — kasus dikuasai, nilai ≥ B (×5)", String(s.game), String(s.game * 5)]]);
 	const b = card(el, { title: `Lencana (${BADGES.filter((x) => x[3](s)).length}/${BADGES.length})`, icon: "medal" });
 	const g = b.createDiv("mp-badges");
 	for (const [ic, t, d, ok] of BADGES) { const x = g.createDiv("mp-badge" + (ok(s) ? " is-on" : "")); x.createDiv({ cls: "mp-badge-ic", text: ic }); x.createDiv({ cls: "mp-badge-t", text: t }); x.createDiv({ cls: "mp-badge-d", text: d }); }

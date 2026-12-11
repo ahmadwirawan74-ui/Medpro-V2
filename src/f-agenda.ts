@@ -16,6 +16,7 @@ import { caseOfDay, currentStase, examSuggestion, staseInfo } from "./study";
 import { PAGES } from "./hub-view";
 import { play } from "./sound";
 import { folderOf, vaultSync, vsCfg } from "./vaultsync";
+import { exportIcs, holidayOf, quickAdd, shiftPattern, swipe, todayHero } from "./kal46";
 
 const MON = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const WD = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -52,6 +53,11 @@ const newEv = (date: string, kind: Kind = "pribadi"): Ev => ({ id: uid(), title:
 function calTab(hub: HubView, el: HTMLElement, a: AgendaState) {
 	const p = hub.plugin;
 	if (UI.edit) { editor(hub, el, a, UI.edit); }
+	// 4.6: hero hari ini + tambah cepat bahasa sehari-hari
+	if (!UI.edit) {
+		try { todayHero(hub, el, a, (d) => { UI.day = d; a.cursor = d; p.requestSave(); hub.renderPage(); }); } catch (e) { console.error(e); }
+		try { quickAdd(hub, el, a, (ev) => { UI.day = ev.date; a.cursor = ev.date; if (a.hide.includes(ev.kind)) a.hide = a.hide.filter((k) => k !== ev.kind); p.requestSave(); hub.renderPage(); }); } catch (e) { console.error(e); }
+	}
 	const bar = el.createDiv("mp-ag-bar");
 	const cur = dOf(a.cursor);
 	const nav = bar.createDiv("mp-ag-nav");
@@ -75,6 +81,7 @@ function calTab(hub: HubView, el: HTMLElement, a: AgendaState) {
 	else if (a.view === "minggu") weekView(hub, el, a, vis);
 	else agendaList(hub, el, isoD(), addD(isoD(), 30), vis);
 	if (a.view !== "agenda") dayPanel(hub, el, a, UI.day);
+	try { shiftPattern(hub, el, a); } catch (e) { console.error(e); }
 	settingsStrip(hub, el, a);
 }
 const weekStart = (d: string) => { const x = dOf(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return isoD(x); };
@@ -91,17 +98,33 @@ function monthView(hub: HubView, el: HTMLElement, a: AgendaState, vis: (o: Occ) 
 	const occ = occurrences(hub.plugin, start, end).filter(vis);
 	const by = new Map<string, Occ[]>(); for (const o of occ) { const arr = by.get(o.date) ?? []; arr.push(o); by.set(o.date, arr); if (o.multi) for (let d = addD(o.multi.from, 1); d <= o.multi.to && d <= end; d = addD(d, 1)) { const x = by.get(d) ?? []; x.push({ ...o, date: d, key: o.key + d }); by.set(d, x); } }
 	const g = el.createDiv("mp-ag-month");
+	const mvM = (n: number) => { const d0 = dOf(a.cursor); d0.setMonth(d0.getMonth() + n, 1); a.cursor = isoD(d0); hub.plugin.requestSave(); hub.renderPage(); };
+	swipe(g, () => mvM(-1), () => mvM(1));
 	for (const w of WD) g.createDiv({ cls: "mp-ag-wd", text: w });
 	for (let i = 0; i < 42; i++) {
 		const d = addD(start, i); const dd = dOf(d);
-		const c = g.createEl("button", { cls: "mp-ag-cell" + (dd.getMonth() !== m ? " is-out" : "") + (d === isoD() ? " is-today" : "") + (d === UI.day ? " is-sel" : ""), attr: { "data-day": d } });
+		const ho = holidayOf(d);
+		const c = g.createEl("button", { cls: "mp-ag-cell" + (dd.getMonth() !== m ? " is-out" : "") + (d === isoD() ? " is-today" : "") + (d === UI.day ? " is-sel" : "") + (dd.getDay() === 0 ? " is-sun" : "") + (ho ? (ho.cuti ? " is-cuti" : " is-holi") : ""), attr: { "data-day": d, ...(ho ? { title: ho.name } : {}) } });
 		c.createDiv({ cls: "mp-ag-dn", text: String(dd.getDate()) });
+		if (ho) c.createDiv("mp-ag-holi").createSpan({ cls: "mp-ag-holit", text: ho.short });
 		const xs = by.get(d) ?? [];
 		const box = c.createDiv("mp-ag-pills");
 		for (const o of xs.slice(0, 3)) pill(box, o);
 		if (xs.length > 3) box.createDiv({ cls: "mp-ag-more", text: `+${xs.length - 3}` });
 		const dots = c.createDiv("mp-ag-dots"); for (const o of xs.slice(0, 5)) dots.createSpan({ cls: "mp-ag-dot" }).style.background = KIND[o.kind].color;
 		c.onclick = () => { UI.day = d; hub.renderPage(); };
+	}
+	// 4.7: daftar libur & cuti bersama bulan ini — nama lengkap terbaca di layar sempit
+	const hs: { d: string; n: string; cuti: boolean }[] = [];
+	for (let d = isoD(first); dOf(d).getMonth() === m; d = addD(d, 1)) { const ho = holidayOf(d); if (ho) hs.push({ d, n: ho.cuti ? ho.name : ho.short, cuti: ho.cuti }); }
+	if (hs.length) {
+		const hl = el.createDiv("mp-ag-hlist"); hl.createSpan({ cls: "mp-ag-hlh", text: "🇮🇩 Libur bulan ini" });
+		for (const h of hs) {
+			const b = hl.createEl("button", { cls: "mp-ag-hchip" + (h.cuti ? " is-cuti" : "") + (h.d === UI.day ? " is-sel" : "") });
+			b.createSpan({ cls: "mp-ag-hcd", text: dOf(h.d).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) });
+			b.createSpan({ text: h.n });
+			b.onclick = () => { UI.day = h.d; hub.renderPage(); };
+		}
 	}
 }
 function weekView(hub: HubView, el: HTMLElement, a: AgendaState, vis: (o: Occ) => boolean) {
@@ -148,6 +171,7 @@ function openOcc(hub: HubView, o: Occ) {
 function dayPanel(hub: HubView, el: HTMLElement, a: AgendaState, d: string) {
 	const box = el.createDiv("mp-ag-day");
 	const h = box.createDiv("mp-ag-dayh"); h.createSpan({ text: fmtDay(d) });
+	{ const ho = holidayOf(d); if (ho) box.createDiv({ cls: "mp-ag-holib" + (ho.cuti ? " is-cuti" : ""), text: `🇮🇩 ${ho.cuti ? "Cuti bersama" : "Libur nasional"} — ${ho.name}` }); }
 	const add = h.createEl("button", { cls: "mp-btn mp-btn-sm" }); setIcon(add.createSpan(), "plus"); add.createSpan({ text: "Tambah" }); add.onclick = () => { UI.edit = newEv(d); hub.renderPage(); hub.mainEl.scrollTop = 0; };
 	const occ = occurrences(hub.plugin, d, d, true).filter((o) => !a.hide.includes(o.kind) || o.kind === "konsulen");
 	const multi = occurrences(hub.plugin, addD(d, -60), d).filter((o) => o.multi && o.multi.from < d && o.multi.to >= d);
@@ -161,6 +185,7 @@ function settingsStrip(hub: HubView, el: HTMLElement, a: AgendaState) {
 	const p = hub.plugin;
 	const d = el.createEl("details", { cls: "mp-ag-set" }); d.createEl("summary", { text: "⚙️ Sumber otomatis & notifikasi" });
 	const row = (label: string, sub: string, mk: (r: HTMLElement) => void) => { const r = d.createDiv("mp-ag-setr"); const t = r.createDiv("mp-grow"); t.createDiv({ cls: "mp-strong", text: label }); t.createDiv({ cls: "mp-small mp-muted", text: sub }); mk(r); };
+	row("📤 Ekspor ke Google/Apple Calendar (.ics)", `${a.events.length} acara pribadi/jaga/ujian disimpan sebagai file .ics di vault — impor ke kalender ponsel`, (r) => { const b = r.createEl("button", { cls: "mp-btn mp-btn-sm mp-kl-ics", text: "Ekspor .ics" }); b.onclick = () => void exportIcs(hub, a); });
 	row("Hari Posyandu tiap bulan", "Tanggal rutin Posyandu (0 = tidak ditampilkan)", (r) => { const i = r.createEl("input", { type: "number", cls: "mp-md-in mp-ag-num", attr: { min: "0", max: "31" } }); i.value = String(a.posDay); i.onchange = () => { a.posDay = Math.max(0, Math.min(31, Number(i.value) || 0)); p.requestSave(); hub.renderPage(); }; });
 	row("Bulan Imunisasi Anak Sekolah", "Penanda BIAS Agustus & November", (r) => { const c = r.createEl("input", { type: "checkbox" }); c.checked = a.bias; c.onchange = () => { a.bias = c.checked; p.requestSave(); hub.renderPage(); }; });
 	row("☁️ Sinkron antar perangkat (Obsidian Sync)", `Acara, kebiasaan, to-do pribadi, shift jaga & log Pomodoro disimpan di folder “${folderOf(p)}” agar ikut Obsidian Sync ke semua perangkat${vsCfg(p).last ? ` · terakhir ${new Date(vsCfg(p).last!).toLocaleTimeString("id-ID")}` : ""}`, (r) => { const c = r.createEl("input", { type: "checkbox" }); c.checked = !!vsCfg(p).on; c.onchange = () => { vsCfg(p).on = c.checked; p.requestSave(); if (c.checked) void vaultSync(p).then(() => { new Notice("☁️ Kalender disinkronkan ke folder vault"); hub.renderPage(); }); }; });

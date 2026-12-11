@@ -11,6 +11,8 @@ import type { HubView } from "./hub-view";
 import { med } from "./medis";
 import { PAGES } from "./hub-view";
 import { isoDay } from "./kit";
+import { cpptDraftInfo, cpptResumeDraft } from "./med-cppt";
+import { enhanceReading } from "./reader";
 
 type X = Record<string, unknown>;
 const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
@@ -19,12 +21,14 @@ const vs = (hub: HubView): V45 => { const x = xs(hub); const v = (x.v45 ??= { hi
 const NO_JUMP = new Set(["med", "medresep", "mronde", "mpusat", "mbinder", "mlayar", "mkios", "mantrean"]);
 
 // ------------------------------------------------------------------ draf aktif (dibaca langsung dari penyimpanan modul)
-export interface Draft { k: string; ic: string; t: string; s: string; page: string }
+export interface Draft { k: string; ic: string; t: string; s: string; page: string; go?: () => void; hide?: boolean }
 export function activeDrafts(hub: HubView): Draft[] {
 	const x = xs(hub); const out: Draft[] = [];
 	const rx = x.rxpro as { draft?: { lines?: { name?: string }[]; pt?: { name?: string } } } | undefined;
 	const n = rx?.draft?.lines?.length ?? 0;
 	if (n) out.push({ k: "rx", ic: "📝", t: `Resep · ${n} obat`, s: rx?.draft?.pt?.name || (rx?.draft?.lines ?? []).slice(0, 2).map((l) => l.name ?? "").join(", "), page: "medresep" });
+	const cd = cpptDraftInfo(hub);
+	if (cd) { const m = Math.max(1, Math.round((Date.now() - cd.t) / 60000)); out.push({ k: "cppt", ic: "🗒️", t: `SOAP · ${cd.name}`, s: `draf otomatis · ${m < 60 ? m + " mnt" : Math.round(m / 60) + " jam"} lalu`, page: "medcppt", go: () => cpptResumeDraft(hub), hide: cd.editing }); }
 	const rd = x.ronde as { day?: string; order?: string[]; d?: Record<string, { done?: number }> } | undefined;
 	if (rd?.day === isoDay() && rd.order?.length) { const done = rd.order.filter((id) => rd.d?.[id]?.done).length; if (done && done < rd.order.length) out.push({ k: "ronde", ic: "🚶", t: `Ronde · ${done}/${rd.order.length}`, s: "lanjutkan visite", page: "mronde" }); }
 	const rk = x.racik as { cur?: { items?: unknown[]; form?: string } } | undefined;
@@ -187,7 +191,7 @@ function draftDock(hub: HubView, pid: string) {
 	root.querySelector(".mp-v3-drafts")?.remove();
 	if (pid === "med") return; // Beranda punya kartu Lanjutkan
 	const v = vs(hub);
-	const ds = activeDrafts(hub).filter((d) => d.page !== pid && !v.hide.includes(`${d.k}:${isoDay()}`));
+	const ds = activeDrafts(hub).filter((d) => !(d.hide ?? d.page === pid) && !v.hide.includes(`${d.k}:${isoDay()}`));
 	if (!ds.length) return;
 	const w = root.createDiv("mp-v3-drafts");
 	// sejajarkan dengan kolom isi (bukan menutupi sidebar di layar lebar)
@@ -197,7 +201,7 @@ function draftDock(hub: HubView, pid: string) {
 		const b = w.createDiv("mp-v3-dp");
 		const go = b.createEl("button", { cls: "mp-v3-dpg" });
 		go.createSpan({ cls: "mp-v3-dpi", text: d.ic }); const t = go.createDiv(); t.createDiv({ cls: "mp-v3-dpt", text: d.t }); if (d.s) t.createDiv({ cls: "mp-v3-dps", text: d.s });
-		go.onclick = () => hub.navigate(d.page as Parameters<HubView["navigate"]>[0]);
+		go.onclick = () => (d.go ? d.go() : hub.navigate(d.page as Parameters<HubView["navigate"]>[0]));
 		const x = b.createEl("button", { cls: "mp-v3-dpx", text: "✕", attr: { "aria-label": `Sembunyikan ${d.t} hari ini` } });
 		x.onclick = () => { v.hide = [...v.hide.filter((y) => y.endsWith(isoDay())), `${d.k}:${isoDay()}`]; hub.plugin.requestSave(); b.remove(); };
 	}
@@ -217,19 +221,24 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 	const a = aidsOf(hub);
 	if (a) { a.sheet.removeClass("is-open"); jumpNav(hub, page, pid, a); }
 	try { draftDock(hub, pid); } catch (e) { console.error(e); }
+	try { enhanceReading(hub, page); } catch (e) { console.error(e); }
 }
 
-/** Kartu sekali-tampil di Beranda: apa yang baru di 4.5 dan cara memakainya. */
+/** Kartu sekali-tampil di Beranda: apa yang baru (4.7) dan cara memakainya. */
 export function whatsNewCard(hub: HubView, el: HTMLElement) {
-	const v = vs(hub); if (v.seen === "4.5") return;
+	const v = vs(hub); if (v.seen === "4.7") return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 4.5" }); h.createSpan({ cls: "mp-v3-nt", text: "Tampilan Aurora & alur kerja lebih cepat" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 4.7" }); h.createSpan({ cls: "mp-v3-nt", text: "Bagian klinis & 36 alat interaktif bergambar" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); x.createSpan({ cls: "mp-v3-nic", text: ic }); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("←", "Tombol kembali", "Di bilah atas; posisi gulir halaman sebelumnya diingat.");
-	it("🧭", "Lompat ke bagian", "Halaman panjang punya pintasan bagian + tombol daftar saat menggulir. Ctrl K juga mencari bagian halaman.");
-	it("📝", "Draf melayang", "Resep, ronde, racikan & puyer yang belum selesai bisa dilanjutkan dari halaman mana pun.");
-	it("✨", "Hasil lebih hidup", "Angka hasil beranimasi saat berubah — ketuk untuk menyalin.");
-	const ok = c.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
-	ok.onclick = () => { v.seen = "4.5"; hub.plugin.requestSave(); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); };
+	it("🏥", "Bagian klinis", "11 stase dari Psikiatri sampai Integumen — penyakit, keterampilan SKDI & latihan khusus tiap bagian.");
+	it("🧰", "36 alat bergambar", "Simulator mata merah, garpu tala, pola napas, dipstik urin, kalender kehamilan, peta jamur kulit, dan lainnya.");
+	it("🎯", "Latihan per bagian", "Kuis kilat, kasus misteri & kartu flash yang soalnya hanya dari penyakit satu bagian.");
+	it("🏷️", "Etiket bergambar di resep", "Putih = obat dalam, biru = obat luar; gambar tablet & sendok, jadwal minum yang bisa diketuk.");
+	const row = c.createDiv("mp-v3-nrow");
+	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Bagian klinis" });
+	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
+	const done = () => { v.seen = "4.7"; hub.plugin.requestSave(); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); };
+	go.onclick = () => { done(); hub.navigate("mbagian"); };
+	ok.onclick = done;
 }

@@ -3,6 +3,7 @@
  * halaman/alat (label, deskripsi, sinonim), penyakit, obat, pemeriksaan fisik, anatomi, lab, EKG, ICD-10, prosedur,
  * algoritma gawat darurat, dan pasien CPPT.
  */
+import { bagianSearch } from "./bagian";
 import { setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { PAGES, PAGE_KEYS } from "./hub-view";
@@ -42,6 +43,7 @@ export function searchAll(hub: HubView, Q: string): Group[] {
 	const groups: Group[] = [];
 	const ig = intents(hub, Q); if (ig) groups.push(ig);
 	groups.push(["Menu & alat", searchPages(Q).slice(0, 6).map((pg) => ({ t: PAGES[pg]!.label, s: PAGES[pg]!.desc, ic: "", svg: PAGES[pg]!.icon, c: PAGES[pg]!.color, go: () => hub.navigate(pg) }))]);
+	groups.push(["Bagian & alat interaktif", bagianSearch(hub, Q)]);
 	const dz = DISEASES.map((d) => ({ d, n: nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`) })).filter((x) => ws.every((w) => x.n.includes(w))).slice(0, 6);
 	groups.push(["Penyakit", dz.map(({ d }) => ({ t: d.name, s: [d.icd, `SKDI ${d.lvl}`].filter(Boolean).join(" · "), ic: "🩺", c: sysColor(d.sys), go: () => openDisease(hub, d.id) }))]);
 	const dr = searchDrugs(Q, allDrugs(hub.plugin)).slice(0, 6);
@@ -120,7 +122,7 @@ export function openQuickSearch(hub: HubView, initial = "") {
 			const sec = (title: string, pages: Page[]) => { if (!pages.length) return; drawGroupPages(res, title, pages, hub, close); };
 			// 4.5: draf yang belum selesai + bagian halaman ini
 			const dr = activeDrafts(hub);
-			if (dr.length) drawResults(res, [["📝 Lanjutkan draf", dr.map((d) => ({ t: d.t, s: d.s || "Belum selesai", ic: d.ic, c: "#6366f1", go: () => hub.navigate(d.page as Page) }))]], close);
+			if (dr.length) drawResults(res, [["📝 Lanjutkan draf", dr.map((d) => ({ t: d.t, s: d.s || "Belum selesai", ic: d.ic, c: "#6366f1", go: () => (d.go ? d.go() : hub.navigate(d.page as Page)) }))]], close);
 			const ps = pageSections(hub);
 			if (ps.length >= 3) drawResults(res, [[`🧭 Bagian di ${PAGES[hub.page]?.label ?? "halaman ini"}`, ps.slice(0, 8).map((x) => ({ t: x.t, s: "Lompat ke bagian ini", ic: "↘", c: PAGES[hub.page]?.color ?? "#64748b", go: x.go }))]], close);
 			sec("★ Favorit", D.favPages);

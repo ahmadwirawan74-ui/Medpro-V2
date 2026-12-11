@@ -84,6 +84,7 @@ export function mountFloat(view: HubView): () => void {
 	};
 	const onEdit = (e: Event) => {
 		if (!isFormEl(e.target)) return;
+		if ((e.target as HTMLElement).closest?.("[data-no-save]")) return; // 4.6: isian bantu (tambah cepat, cari) bukan data yang perlu disimpan
 		lastInput = Date.now();
 		if (RECORD.has(view.page)) { state = "edit"; window.clearTimeout(hideT); drawSave(); return; }
 		// halaman lain: tampil hanya bila isian benar-benar disimpan

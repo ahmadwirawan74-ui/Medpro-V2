@@ -2,6 +2,8 @@
  * Bagian Medis v20: Penyakit (SKDI 2019 + materi lengkap), Pemeriksaan Fisik (Macleod), dan Resep lengkap.
  */
 import { dzGallery } from "./dz-img";
+import { arenaPanel, practiceStrip } from "./arena";
+import { bagianStrip } from "./bagian";
 import { Notice, TFile } from "obsidian";
 import type { HubView } from "./hub-view";
 import { moreMenu, readBar, studyTabs } from "./mx-kit";
@@ -112,6 +114,8 @@ export function renderMedDisease(hub: HubView, el: HTMLElement) {
 	qa("⭐", "Materi mendalam", () => { DZ.mode = DZ.mode === "deep" ? "all" : "deep"; hub.renderPage(); }, DZ.mode === "deep" ? "is-on" : "");
 	qa("★", `Favorit${m.disFav!.length ? ` · ${m.disFav!.length}` : ""}`, () => { DZ.mode = DZ.mode === "fav" ? "all" : "fav"; hub.renderPage(); }, DZ.mode === "fav" ? "is-on" : "");
 	qa("🕘", "Terakhir dibuka", () => { DZ.mode = DZ.mode === "recent" ? "all" : "recent"; hub.renderPage(); }, DZ.mode === "recent" ? "is-on" : "");
+	try { bagianStrip(hub, root); } catch (e) { console.error(e); }
+	try { arenaPanel(hub, root, "penyakit"); } catch (e) { console.error(e); }
 	// ---- jelajah per sistem
 	const sh = root.createDiv("mp-dzh-sec"); sh.createSpan({ text: "Jelajahi per sistem" });
 	if (DZ.sys) { const x = sh.createEl("button", { cls: "mp-dzh-link", text: "Semua sistem ✕" }); x.onclick = () => { DZ.sys = ""; hub.renderPage(); }; }
@@ -299,6 +303,9 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 	qb("⚡", "Kartu jaga 60 detik", "kenali · pastikan · tangani", () => openQuickCard(hub, d, d.rx.length ? () => rxForDisease(hub, d) : undefined, () => undefined), "is-q");
 	qb("⚖️", "Bandingkan", "beda dengan diagnosis banding", () => openCompare(hub, d, (id) => openDisease(hub, id)));
 	if (d.rx.length) qb("📝", "Tulis resep", "untuk pasien aktif, dosis otomatis", () => rxForDisease(hub, d), "is-rx");
+	// 5.0: latih kasus penyakit ini sebagai pasien di Pixel Clinic (tab game tersendiri)
+	if (["4", "4A", "3A", "3B"].includes(d.lvl)) qb("🎮", "Latih di Pixel Clinic", "jadi pasien di game simulasi", () => void hub.plugin.openGame(d.id), "is-game");
+	try { practiceStrip(hub, el, "penyakit", d.id); } catch (e) { console.error(e); }
 	redFlagBox(el, d);
 
 	let st: ReturnType<typeof studyTabs> | undefined;

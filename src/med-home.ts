@@ -22,6 +22,7 @@ import { cpptDays } from "./cppt-plus";
 import { drawResults, keyNav, searchAll } from "./nav-search";
 import { SYMS, ddxRank, detectSyms, openDdxWith } from "./f-ddx";
 import { corePages, isHidden, prefs, profileOf, profilePicker, topUsed } from "./nav-profile";
+import { gameHomeCard } from "./game/launcher";
 
 let Q = "";
 
@@ -161,6 +162,9 @@ export function renderMedHome(hub: HubView, el: HTMLElement) {
 	if (!simple) spaceLauncher(hub, el);
 	void fav;
 
+	// ---- 5.0: Pixel Clinic — bagian paling akhir beranda
+	try { gameHomeCard(hub, el); } catch (e) { console.error(e); }
+
 	disclaimer(el);
 }
 
@@ -233,5 +237,5 @@ function resumeCard(hub: HubView, el: HTMLElement) {
 	const c = el.createDiv("mp-v3-resume");
 	const h = c.createDiv("mp-v3-rh"); h.createSpan({ cls: "mp-v3-rk", text: "LANJUTKAN PEKERJAAN" }); h.createSpan({ cls: "mp-v3-rn", text: `${ds.length} draf belum selesai` });
 	const g = c.createDiv("mp-v3-rd");
-	for (const d of ds) { const b = g.createEl("button", { cls: "mp-v3-rdb" }); b.createSpan({ cls: "mp-v3-rdi", text: d.ic }); const t = b.createDiv(); t.createDiv({ cls: "mp-v3-rdt", text: d.t }); if (d.s) t.createDiv({ cls: "mp-v3-rds", text: d.s }); b.createSpan({ cls: "mp-v3-rdgo", text: "Lanjut →" }); b.onclick = () => hub.navigate(d.page as Parameters<HubView["navigate"]>[0]); }
+	for (const d of ds) { const b = g.createEl("button", { cls: "mp-v3-rdb" }); b.createSpan({ cls: "mp-v3-rdi", text: d.ic }); const t = b.createDiv(); t.createDiv({ cls: "mp-v3-rdt", text: d.t }); if (d.s) t.createDiv({ cls: "mp-v3-rds", text: d.s }); b.createSpan({ cls: "mp-v3-rdgo", text: "Lanjut →" }); b.onclick = () => (d.go ? d.go() : hub.navigate(d.page as Parameters<HubView["navigate"]>[0])); }
 }

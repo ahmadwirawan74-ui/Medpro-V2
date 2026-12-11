@@ -8,6 +8,7 @@
  * Rujukan racikan: Farmakope Indonesia VI; Syamsuni, Ilmu Resep; Pedoman Pelayanan Kefarmasian di Puskesmas 2019.
  */
 import { Notice } from "obsidian";
+import { etiketCard, packetArt, puyerStage } from "./dosevis";
 import type { HubView } from "./hub-view";
 import type { Drug, Prep, Reg } from "./med-data";
 import { ageMonths, ageText, apls, calc, checkIx, num as fnum, pick, regText } from "./med-engine";
@@ -371,6 +372,8 @@ function renderPuyer(hub: HubView, el: HTMLElement) {
 		k(`${n}`, "bungkus", `${s.freq}× sehari × ${s.days} hari`, "is-main");
 		k(`${fmtN(sl, 0)} mg`, "Saccharum lactis", sl > 0 ? `± ${fmtN(sl / n, 0)} mg/bungkus` : "serbuk obat sudah cukup berat");
 		k(`${fmtN(per, 0)} mg`, "berat/bungkus", "perkiraan");
+		// 4.6: alur meracik bergambar (tablet → lumpang → bungkus)
+		try { puyerStage(res, { items: ok.map(({ it, r }) => ({ name: it.name || "Obat", take: r.take, per: r.per })), n, sl, per, freq: s.freq, days: s.days }); } catch (e) { console.error(e); }
 		const worst = Math.max(0, ...ok.map(({ r }) => Math.abs(r.dev)));
 		if (worst > 0.05) {
 			const sg = suggestN(s.items, pt, s.freq, s.days, list, s.step);
@@ -404,17 +407,14 @@ function renderPuyer(hub: HubView, el: HTMLElement) {
 		for (const [v, l] of [["dtd", "Format dtd (dosis/bungkus)"], ["tot", "Jumlah tablet total"]] as const) { const b = rt.createEl("button", { cls: "mp-pu-segb" + (v === mode ? " is-on" : ""), text: l }); b.onclick = () => { mode = v; rt.querySelectorAll(".is-on").forEach((x) => x.removeClass("is-on")); b.addClass("is-on"); showRx(); }; }
 		showRx();
 		const et = `Puyer — ${s.freq}× sehari 1 bungkus ${w[1]}, selama ${s.days} hari (${n} bungkus). Isi: ${ok.map(({ it, r }) => nm(it, r)).join(", ")}.`;
-		const lab = rx.createDiv("mp-pu-lab2");
-		lab.createDiv({ cls: "mp-pu-lab2-h", text: "OBAT DALAM" });
-		lab.createDiv({ cls: "mp-pu-lab2-b", text: `${s.freq} × sehari 1 bungkus` });
-		lab.createDiv({ cls: "mp-pu-lab2-s", text: `${w[1]} · ${s.days} hari · ${n} bungkus` });
-		lab.createDiv({ cls: "mp-pu-lab2-s", text: "Larutkan dengan sedikit air/ASI" });
+		// 4.6: etiket bergambar & interaktif (ketuk jam minum untuk menandai)
+		etiketCard(rx, { kind: "dalam", title: `Puyer · ${ok.map(({ it }) => it.name).slice(0, 3).join(" + ")}${ok.length > 3 ? " …" : ""}`, art: packetArt(1), dose: "1 bungkus", freq: s.freq, when: w[1], days: s.days, total: `${n} bungkus`, patient: (pt as { name?: string } | undefined)?.name, notes: ["Larutkan isi 1 bungkus dengan sedikit air/ASI, minum segera.", "Simpan di tempat kering; jauhkan dari jangkauan anak."], big: !!s.big });
 		const ra = rx.createDiv("mp-pu-acts");
 		btn(ra, "Salin resep", "copy", () => copyText(mode === "dtd" ? dtd : tot, "Resep puyer disalin"), "primary");
 		btn(ra, "Salin etiket", "tag", () => copyText(et), "soft");
 		btn(ra, "Kirim ke CPPT", "clipboard-plus", () => cpptPrefill(hub, { p: `${mode === "dtd" ? dtd : tot}\n\n${et}` }), "soft");
 		btn(ra, s.big ? "Tutup tampilan pasien" : "Tampilkan ke pasien", "maximize", () => { s.big = !s.big; sv(); upd(); }, "soft");
-		if (s.big) patientCard(rx, "Puyer", "1 bungkus (larutkan dengan sedikit air/ASI)", s.freq, w[1], s.days);
+		void patientCard;
 		// dock
 		const dk = (v: string, l: string) => { const d = dock.createDiv("mp-pu-dk"); d.createSpan({ cls: "mp-pu-dkv", text: v }); d.createSpan({ cls: "mp-pu-dkl", text: l }); };
 		dk(String(n), "bungkus"); dk(`${fmtN(sl / n, 0)}`, "mg SL/bks"); dk(`${ok.length}`, "obat");

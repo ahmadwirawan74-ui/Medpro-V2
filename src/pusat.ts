@@ -41,10 +41,10 @@ export const PUSAT: Pusat[] = [
 		main: ["mpediatri", "mobstetri", "mneonat", "mimun"],
 		groups: [["Anak", ["mmtbs", "mvaksin", "mkoreksi"]], ["Ibu", ["mgine"]]] },
 	{ id: "spes", e: "🧠", t: "Spesialistik", short: "Spesialis", d: "Penyakit dalam, saraf & jiwa, bedah, kulit, gigi, lansia", c: "#9333ea", icon: "brain",
-		main: ["mkardio", "mparu", "mneurodx", "mjiwa"],
+		main: ["mbagian", "mkardio", "mparu", "mjiwa"],
 		groups: [
 			["Penyakit dalam", ["mendo", "mnefro", "mhemato", "mhiv", "mtropis"]],
-			["Saraf", ["mneuro", "mvertigo", "mdermatom"]],
+			["Saraf", ["mneurodx", "mneuro", "mvertigo", "mdermatom"]],
 			["Bedah, kulit & gigi", ["mortho", "mluka", "muro", "manestesi", "mbedahwho", "mkulit", "mdermo", "mgigi"]],
 			["Lansia & paliatif", ["mgeriatri", "mpaliatif"]],
 		] },
@@ -55,7 +55,7 @@ export const PUSAT: Pusat[] = [
 		main: ["medpf", "medanat", "mkasus", "medquiz"],
 		groups: [
 			["Keterampilan klinis", ["mprosedur", "mprosim", "mauskultasi", "mspikes"]],
-			["Latihan & bacaan", ["mvpasien", "mrak", "mtidur", "mmikro", "mlevel"]],
+			["Latihan & bacaan", ["mbagian", "mvpasien", "mrak", "mtidur", "mmikro", "mlevel"]],
 		] },
 	{ id: "kesmas", e: "🌏", t: "Kesmas & Komunitas", short: "Kesmas", d: "Skrining, posyandu, sekolah, epidemiologi, lingkungan, keluarga", c: "#16a34a", icon: "globe-2",
 		main: ["mskrining", "mposyandu", "mepid"],

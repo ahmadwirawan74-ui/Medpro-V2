@@ -30,6 +30,7 @@ import { cpOf, hepRule, HepRule } from "./renal-dose";
 import { HERBS, qtList } from "./obat-x-data";
 import { play } from "./sound";
 import { AREAS_FTU, SED, Sed, SedK, qtyFor, sedOf, siteTxt } from "./sediaan";
+import { Etk, doseThumb, etiketCard as etkCard, jarArt, packetArt } from "./dosevis";
 
 // ================================================================== model
 type Meal = "sebelum" | "sesudah" | "bersama" | "kosong" | "bebas" | "-";
@@ -544,19 +545,54 @@ function etiketCanvas(hub: HubView, c: Ctx, los: LO[]): HTMLCanvasElement {
 	const fk = faskes(hub); const doc = docOf(hub);
 	const rr = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 	const fit = (t: string, max: number) => { let s = t; while (g.measureText(s).width > max && s.length > 4) s = s.slice(0, -2); return s === t ? t : s + "…"; };
+	// 4.7: gambar takaran (tablet/kapsul/supositoria utuh-terbelah, sendok sirup, bungkus puyer, tube salep, tetes)
+	const drawDose = (o: LO, x: number, y: number, w: number, h: number): boolean => {
+		const cx = x + w / 2, cy = y + h / 2 - 8; g.save(); g.lineWidth = 2.5; g.strokeStyle = "#64748b"; let ok = true;
+		if (o.puyer) {
+			g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(cx - 38, cy - 24); g.lineTo(cx + 38, cy - 24); g.lineTo(cx + 38, cy + 24); g.lineTo(cx - 38, cy + 24); g.closePath(); g.fill(); g.stroke();
+			g.beginPath(); g.moveTo(cx - 38, cy - 24); g.lineTo(cx, cy + 2); g.lineTo(cx + 38, cy - 24); g.stroke();
+		} else if (o.units !== null && ["tab", "kap", "supp"].includes(o.sd.k)) {
+			const u = o.units, whole = Math.floor(u + 1e-9), fr = u - whole; const n = whole + (fr > 0.01 ? 1 : 0); const show = Math.min(Math.max(n, 1), 4); const sp = 40, st = cx - ((show - 1) * sp) / 2;
+			for (let k = 0; k < show; k++) {
+				const px = st + k * sp; const part = k === show - 1 && fr > 0.01 && n <= 4 ? fr : 1;
+				if (o.sd.k === "kap") { g.fillStyle = "#f472b6"; rr(px - 19, cy - 9, 22, 18, 9); g.fill(); g.stroke(); g.fillStyle = "#ffffff"; rr(px - 3, cy - 9, 22, 18, 9); g.fill(); g.stroke(); }
+				else if (o.sd.k === "supp") { g.fillStyle = "#fef3c7"; g.beginPath(); g.moveTo(px - 9, cy + 16); g.lineTo(px - 9, cy - 6); g.quadraticCurveTo(px, cy - 30, px + 9, cy - 6); g.lineTo(px + 9, cy + 16); g.closePath(); g.fill(); g.stroke(); }
+				else {
+					g.fillStyle = "#ffffff";
+					if (part >= 0.99) { g.beginPath(); g.arc(px, cy, 17, 0, Math.PI * 2); g.fill(); g.stroke(); g.beginPath(); g.moveTo(px - 10, cy); g.lineTo(px + 10, cy); g.stroke(); }
+					else { g.beginPath(); g.moveTo(px, cy); g.arc(px, cy, 17, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * part); g.closePath(); g.fill(); g.stroke(); g.setLineDash([4, 4]); g.beginPath(); g.arc(px, cy, 17, Math.PI / 2 + Math.PI * 2 * part, Math.PI * 2.5); g.stroke(); g.setLineDash([]); }
+				}
+			}
+			if (n > 4) { g.fillStyle = "#0f172a"; g.font = "bold 18px sans-serif"; g.textAlign = "center"; g.fillText(`× ${n}`, cx + 2 * sp + 8, cy + 6); g.textAlign = "left"; }
+		} else if (o.ml !== null && ["syr", "susp"].includes(o.sd.k)) {
+			const n = Math.min(3, Math.max(1, Math.ceil(o.ml / 5 - 0.01))); const sp = 50, st = cx - ((n - 1) * sp) / 2;
+			for (let k = 0; k < n; k++) { const px = st + k * sp; const fill = Math.min(1, Math.max(0, o.ml / 5 - k)); g.fillStyle = "#e2e8f0"; g.beginPath(); g.ellipse(px, cy, 20, 13, 0, 0, Math.PI * 2); g.fill(); g.stroke(); if (fill > 0) { g.fillStyle = "#fb923c"; g.beginPath(); g.ellipse(px, cy + 2, 16 * Math.sqrt(fill), 10 * Math.sqrt(fill), 0, 0, Math.PI * 2); g.fill(); } g.lineWidth = 5; g.beginPath(); g.moveTo(px + 18, cy - 6); g.lineTo(px + 30, cy - 24); g.stroke(); g.lineWidth = 2.5; }
+		} else if (["krim", "salep", "gel", "losio", "pasta", "salepmata"].includes(o.sd.k)) {
+			g.fillStyle = "#e0f2fe"; rr(cx - 40, cy - 14, 64, 28, 8); g.fill(); g.stroke(); g.fillStyle = "#1d4ed8"; rr(cx + 24, cy - 9, 16, 18, 4); g.fill(); g.stroke();
+		} else if (["mata", "telinga", "hidung", "drop"].includes(o.sd.k)) {
+			const n = Math.min(3, Math.max(1, Math.round(o.dose || 1)));
+			for (let k = 0; k < n; k++) { const px = cx - (n - 1) * 16 + k * 32; g.fillStyle = "#38bdf8"; g.beginPath(); g.moveTo(px, cy - 18); g.quadraticCurveTo(px + 14, cy + 2, px, cy + 12); g.quadraticCurveTo(px - 14, cy + 2, px, cy - 18); g.fill(); g.stroke(); }
+		} else ok = false;
+		g.restore();
+		if (ok) { g.fillStyle = "#334155"; g.font = "bold 16px sans-serif"; g.textAlign = "center"; g.fillText(fit(o.lay, w), cx, y + h - 4); g.textAlign = "left"; }
+		return ok;
+	};
 	los.forEach((o, i) => {
 		const y = 5 + i * (Hh + gap);
-		rr(6, y, Wd - 12, Hh, 22); g.fillStyle = "#f8fafc"; g.fill(); g.lineWidth = 3; g.strokeStyle = o.abx ? "#dc2626" : "#0d9488"; g.stroke();
-		rr(6, y, Wd - 12, 54, 22); g.fillStyle = o.abx ? "#dc2626" : "#0d9488"; g.fill(); g.fillRect(6, y + 30, Wd - 12, 24);
+		const luar = isLuar(o); const hc = luar ? "#1d4ed8" : "#0f766e";
+		rr(6, y, Wd - 12, Hh, 22); g.fillStyle = luar ? "#eff6ff" : "#ffffff"; g.fill(); g.lineWidth = 3; g.strokeStyle = o.abx ? "#dc2626" : hc; g.stroke();
+		rr(6, y, Wd - 12, 54, 22); g.fillStyle = hc; g.fill(); g.fillRect(6, y + 30, Wd - 12, 24);
+		const pic = drawDose(o, Wd - 200, y + 62, 170, 104); const tw = pic ? Wd - 250 : Wd - 60;
 		g.fillStyle = "#fff"; g.font = "bold 22px sans-serif"; g.fillText(fit(fk.name || dName(doc.name), 470), 26, y + 35);
 		g.font = "18px sans-serif"; g.textAlign = "right"; g.fillText(new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }), Wd - 26, y + 35); g.textAlign = "left";
-		g.fillStyle = "#334155"; g.font = "20px sans-serif"; g.fillText(fit(`Untuk: ${c.dr.pt.name || "……………"}`, Wd - 60), 26, y + 86);
-		g.fillStyle = "#0f172a"; g.font = "bold 30px sans-serif"; g.fillText(fit(`${o.l.name}${o.strength ? ` ${o.strength}` : ""}`, Wd - 60), 26, y + 126);
-		g.font = "22px sans-serif"; g.fillStyle = "#1e293b"; g.fillText(fit(`Sekali minum: ${o.lay}`, Wd - 60), 26, y + 160);
+		g.fillStyle = hc; g.font = "bold 16px sans-serif"; g.fillText(luar ? "OBAT LUAR" : "OBAT DALAM", 26, y + 84); const kw = g.measureText(luar ? "OBAT LUAR" : "OBAT DALAM").width;
+		g.fillStyle = "#334155"; g.font = "20px sans-serif"; g.fillText(fit(`· Untuk: ${c.dr.pt.name || "……………"}`, tw - kw - 10), 26 + kw + 8, y + 86);
+		g.fillStyle = "#0f172a"; g.font = "bold 30px sans-serif"; g.fillText(fit(`${o.d ? baseName(o.l.name) : o.l.name}${o.strength ? ` ${o.strength}` : ""}`, tw), 26, y + 126);
+		g.font = "22px sans-serif"; g.fillStyle = "#1e293b"; g.fillText(fit(`Sekali ${luar ? "pakai" : "minum"}: ${o.lay}`, tw), 26, y + 160);
 		const slots = ["Pagi", "Siang", "Sore", "Malam"]; const bw = (Wd - 12 - 40 - 3 * 12) / 4;
 		if (o.freq > 0) slots.forEach((sl, j) => {
 			const x = 26 + j * (bw + 12), on = o.slots.includes(sl);
-			rr(x, y + 176, bw, 74, 14); g.fillStyle = on ? (o.abx ? "#fee2e2" : "#ccfbf1") : "#f1f5f9"; g.fill(); g.lineWidth = 2; g.strokeStyle = on ? (o.abx ? "#dc2626" : "#0d9488") : "#cbd5e1"; g.stroke();
+			rr(x, y + 176, bw, 74, 14); g.fillStyle = on ? (o.abx ? "#fee2e2" : luar ? "#dbeafe" : "#ccfbf1") : "#f1f5f9"; g.fill(); g.lineWidth = 2; g.strokeStyle = on ? (o.abx ? "#dc2626" : luar ? "#1d4ed8" : "#0d9488") : "#cbd5e1"; g.stroke();
 			g.globalAlpha = on ? 1 : 0.35; g.font = "28px sans-serif"; g.textAlign = "center"; g.fillText(SLOT_IC[sl], x + bw / 2, y + 210);
 			g.font = on ? "bold 18px sans-serif" : "18px sans-serif"; g.fillStyle = on ? "#0f172a" : "#94a3b8"; g.fillText(on ? `${sl} ✓` : sl, x + bw / 2, y + 238); g.globalAlpha = 1; g.textAlign = "left";
 		});
@@ -1376,9 +1412,34 @@ function costCard(hub: HubView, el: HTMLElement, los: LO[]) {
 	const a = f.createEl("a", { cls: "mp-small", text: "Buka tabel harga ↗", href: "#" }); a.onclick = (e) => { e.preventDefault(); hub.navigate("mharga"); };
 }
 
+/** 4.7: obat luar (selain per oral) memakai etiket biru, obat dalam etiket putih. */
+const isLuar = (o: LO) => !["oral", "cair", "lain"].includes(o.sd.g);
+function etkOf(hub: HubView, c: Ctx, o: LO): Etk {
+	const fk = faskes(hub); const doc = docOf(hub);
+	const prn = o.freq <= 0 || /p\.?\s?r\.?\s?n|bila perlu/i.test(`${o.s} ${o.l.note ?? ""}`);
+	const pr = (o.p ?? { form: o.sd.k === "kap" ? "kap" : o.sd.k === "supp" ? "supp" : o.sd.k === "drop" ? "drop" : ["syr", "susp"].includes(o.sd.k) ? "syr" : "tab", label: "" }) as Prep;
+	let art: SVGElement | null = null;
+	try {
+		if (o.puyer) art = packetArt(1);
+		else if (o.units !== null && ["tab", "kap", "supp"].includes(o.sd.k)) art = doseThumb(pr, { main: o.lay, tabs: o.units });
+		else if (o.ml !== null && ["syr", "susp", "drop"].includes(o.sd.k)) art = doseThumb(pr, { main: o.lay, ml: o.ml });
+		else if (["krim", "salep", "gel", "losio", "pasta", "salepmata"].includes(o.sd.k)) art = jarArt(o.sd.k === "gel" ? "#bae6fd" : o.sd.k === "losio" ? "#fef9c3" : "#fde68a");
+	} catch (e) { console.error(e); }
+	const notes: string[] = [];
+	if (o.abx && o.freq > 0) notes.push("❗ Antibiotik — HABISKAN walau sudah merasa sehat");
+	if (o.narko || o.psiko) notes.push("🔒 Simpan di tempat aman, jangan diberikan ke orang lain");
+	if (o.l.note) notes.push(`📝 ${o.l.note}`);
+	const fd = o.d ? RD.FOOD[o.d.id] : ""; if (fd) notes.push(`🥛 ${fd.split(/(?<=\.)\s/)[0]}`);
+	return { kind: isLuar(o) ? "luar" : "dalam", title: `${o.d ? baseName(o.l.name) : o.l.name}${o.strength ? ` ${o.strength}` : ""}`, art, dose: o.lay, freq: o.freq > 0 ? Math.max(1, Math.round(o.freq)) : 0, when: o.mealTxt || undefined, days: o.freq > 0 && o.l.days ? o.l.days : undefined, total: o.qty > 0 ? `${o.qty} ${o.sd.lay}` : undefined, notes, patient: c.dr.pt.name, prn, footer: `${fk.name || dName(doc.name)}`, schedule: o.slots.length ? o.slots : undefined };
+}
 function etiketCard(hub: HubView, el: HTMLElement, c: Ctx, los: LO[]) {
-	const k = card(el, { title: "Etiket / jadwal minum bergambar", icon: "tags", sub: "Simpan sebagai gambar untuk difoto/dikirim, atau cetak PDF untuk ditempel di plastik obat" });
-	const cv = etiketCanvas(hub, c, los); cv.addClass("mp-rxp-etcv"); k.appendChild(cv);
+	const k = card(el, { title: "Etiket bergambar", icon: "tags", sub: "Putih = obat dalam (diminum) · biru = obat luar. Ketuk jam minum untuk mencoba menandai dosis; simpan gambar untuk difoto/dikirim atau cetak PDF untuk ditempel" });
+	if (!los.length) { k.createDiv({ cls: "mp-muted mp-small", text: "Tambahkan obat ke resep dahulu." }); return; }
+	const grid = k.createDiv("mp-rxp-etgrid");
+	for (const o of los) { try { etkCard(grid, etkOf(hub, c, o)); } catch (e) { console.error(e); } }
+	const det = k.createEl("details", { cls: "mp-rxp-etdet" });
+	det.createEl("summary", { text: "🖼️ Pratinjau gambar etiket untuk dibagikan" });
+	const cv = etiketCanvas(hub, c, los); cv.addClass("mp-rxp-etcv"); det.appendChild(cv);
 	const a = k.createDiv("mp-k-row");
 	btn(a, "Simpan / bagikan gambar", "image-down", () => void savePng(hub, cv, `Etiket ${c.dr.pt.name || "obat"}`), "primary");
 	btn(a, "PDF etiket (tempel)", "printer", () => void savePdf(hub.plugin, etiketPdf(hub, c, los), `${hub.plugin.data.settings.noteFolder || "MedPro"}/Resep/Etiket`, `Etiket ${c.dr.pt.name || "obat"}`), "soft");

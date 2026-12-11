@@ -7,7 +7,7 @@ Nama dan username sudah diisi di semua file (`manifest.json`, `package.json`, `L
 
 > ⚠️ **Jangan pernah mengunggah `data.json`** dari folder plugin di vault. File itu berisi **data pasien** (CPPT, tugas jaga) dan catatan pribadi. Folder ini tidak memuatnya, dan `.gitignore` sudah mengabaikannya.
 
-> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 4.5.0`, lalu langsung ke **Langkah 2** dengan tag `4.5.0`.
+> 🔄 **Sudah mengunggah versi sebelumnya (1.x)?** Tidak perlu membuat repo baru. Timpa isi repo dengan seluruh isi folder `medpro-all-in-one-github` (GitHub Desktop: salin & timpa di folder repo; browser: *Add file → Upload files*, seret semua isinya), commit `Rilis 5.0.0`, lalu langsung ke **Langkah 2** dengan tag `5.0.0`.
 
 > 🆕 **Sejak 3.2.0 — Release berisi LIMA file.** `main.js` 3.0–3.1 (±53 MB) gagal dipasang BRAT di Android karena terlalu besar untuk memori aplikasi HP. Kini `main.js` hanya ±17 MB, dan dua paket besar dilampirkan terpisah di Release yang sama:
 > - `anat3d-hd.bin` (±22 MB) — model anatomi HD
@@ -117,10 +117,10 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 
 ### Pilihan manual (paling pasti)
 1. Di repo, klik **Releases** (kolom kanan) → **Create a new release**.
-2. **Choose a tag:** ketik `4.5.0` → klik **Create new tag: 4.5.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
-3. **Release title:** `4.5.0`.
-4. **Description:** salin bagian `## 4.5.0` dari `CHANGELOG.md` (opsional).
-5. Di kotak **Attach binaries**, seret **kelima file** dari folder `rilis-4.5.0`:
+2. **Choose a tag:** ketik `5.0.0` → klik **Create new tag: 5.0.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
+3. **Release title:** `5.0.0`.
+4. **Description:** salin bagian `## 5.0.0` dari `CHANGELOG.md` (opsional).
+5. Di kotak **Attach binaries**, seret **kelima file** dari folder `rilis-5.0.0`:
    - `main.js` (±17 MB)
    - `styles.css`
    - `manifest.json`
@@ -131,7 +131,7 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 6. Klik **Publish release**. 🎉
 
 ### Pilihan otomatis (GitHub Actions)
-Bila folder `.github` sudah ada di repo, cukup buat tag `4.5.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`, dan `medpro-ocr.bin` (lima file).
+Bila folder `.github` sudah ada di repo, cukup buat tag `5.0.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±1–2 menit sampai workflow **Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`, dan `medpro-ocr.bin` (lima file).
 
 > **Actions gagal karena izin?** Buka **Settings → Actions → General → Workflow permissions** → pilih **Read and write permissions** → **Save**, lalu buka tab Actions → workflow yang gagal → **Re-run all jobs**.
 >

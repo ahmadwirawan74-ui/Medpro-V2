@@ -1,5 +1,126 @@
 # Riwayat perubahan
 
+## 5.0.0 — Pixel Clinic: game simulasi klinik di dalam MedPro (semua kasus SKDI 4A, 3A, 3B)
+
+### 🎮 Pixel Clinic — bagian tersendiri
+- Game simulasi rumah sakit pixel-art kini menjadi bagian MedPro dan berjalan di **tab tersendiri** sehingga tidak mengganggu halaman MedPro; game hanya aktif saat tabnya terbuka.
+- Tampil di **menu samping** (bagian 🎮 Pixel Clinic di mode sederhana, ruang 🎮 *Game* di mode lengkap), sebagai **kartu paling akhir di Beranda** (progres, pasien harian, tombol main), dan halaman bagian **Pixel Clinic** (progres, kompetensi per sistem, kasus yang perlu diulang, kasus terakhir, cara bermain). Bisa juga dibuka dari ikon 🎮 di ribbon, perintah *Buka Pixel Clinic*, dan pencarian menu ("game").
+- **530 kasus**: 37 kasus kurasi + kasus otomatis untuk **seluruh 529 penyakit SKDI 4A/3A/3B** di database MedPro. Keluhan utama, anamnesis, pemeriksaan fisik, hasil penunjang, pilihan diagnosis ICD-10 dengan diagnosis banding, resep, tindakan, dan disposisi disusun dari materi penyakit MedPro.
+- Data game memakai data MedPro: **347 obat** beserta sediaannya, kategori obat, modul pemeriksaan fisik, dan prosedur. Tombol ⓘ & **Pelajari di MedPro** membuka materi penyakit, obat, PF, prosedur, dan diagnosis banding di tab MedPro; di halaman penyakit MedPro ada tombol **🎮 Latih di Pixel Clinic** untuk memanggil pasien dengan penyakit itu.
+
+### 🎨 Nyaman di mata & alur periksa yang lebih seru
+- **Teks mudah dibaca**: jendela & HUD memakai huruf biasa yang jelas (huruf pixel hanya untuk logo & nilai), ukuran lebih besar, garis tipis, warna lembut, tanpa huruf kapital semua. **Tema jendela** (ikuti Obsidian / terang hangat / gelap lembut), **ukuran teks** (kecil/sedang/besar), **filter nyaman mata** untuk layar game, **kurangi animasi**, dan **pengingat istirahat mata** tiap 30 menit bermain — di Pengaturan game.
+- **Rekam medis bertahap**: Anamnesis → Pemeriksaan → Penunjang → Diagnosis → Resep → Disposisi (IGD diawali Survei primer) dengan tombol *Lanjut*, penanda langkah selesai, dan **catatan klinis SOAP otomatis** di samping (di HP lewat tombol 📋) — tidak perlu mengingat jawaban pasien.
+- **Anamnesis seperti percakapan**: pasien (atau ibunya/pengantar) menjawab di balon obrolan dengan animasi mengetik; pertanyaan dikelompokkan (keluhan sekarang, gejala penyerta, riwayat & kebiasaan).
+- **Pemeriksaan fisik interaktif**: tubuh pasien dengan titik kepala, leher, dada, perut, panggul & ekstremitas; pilih pemeriksaan lalu stetoskop/senter/palu refleks beranimasi, hasil muncul sebagai kartu (+ tautan *Cara periksa* ke materi PF MedPro).
+- **Penunjang** berupa formulir permintaan per kelompok (bedside, laboratorium, radiologi, rujukan) dan lembar hasil.
+- **Diagnosis**: ringkasan temuan penting + pilih diagnosis kerja dan **coret/singkirkan** diagnosis banding.
+- **Kertas resep**: obat yang dipilih tertulis R/ beserta aturan pakai standar dari regimen MedPro (dewasa/anak) dan tautan monografi; pencarian obat & tindakan yang ringkas dengan filter kategori.
+- **Disposisi** dengan kartu besar dan **pratinjau surat rujukan** otomatis; cap "Kasus selesai" sebelum pembahasan.
+- **Pembahasan** baru: medali nilai, ringkasan per langkah, daftar *yang perlu diperbaiki*, rincian yang bisa dibuka, dan tombol **Panggil pasien berikutnya**.
+- **Alur kerja**: tombol cepat *Panggil pasien* & *Periksa [nama]* di pojok layar (tanpa bolak-balik ke meja), petunjuk aksi yang jelas di bawah layar, label ruangan & notifikasi baru, panah ←/→ untuk pindah langkah rekam medis.
+- **Latar pemandangan**: langit sesuai jam (pagi, siang, senja, malam berbintang dengan bulan), awan berjalan pelan, perbukitan & kota/desa di kejauhan, padang rumput, serta pelataran, pepohonan & lampu taman di sekitar gedung — bukan lagi warna polos.
+
+### ✨ Dunia lebih hidup, mini-game & pencapaian
+- **Pusat Latihan (mini-game belajar)**: **Ukur Tensi** metode auskultasi Korotkoff (pompa sampai nadi radial hilang, tandai bunyi pertama & hilangnya bunyi, lalu klasifikasi JNC 7), **RJP & AED** (penilaian awal, 30 kompresi mengikuti metronom 100–120×/menit, 2 napas BVM, putuskan *shock* atau tidak dari ritme VF/VT/asistol/PEA), **Baca EKG** (12 ritme dari monitor berjalan: sinus, takikardia/bradikardia, AF, flutter, SVT, VT, VF, asistol, AV blok I & total, STEMI) **Kuis Kilat Diagnosis** (5 vinyet dari bank kasus, 25 detik per soal) dan **Cuci Tangan WHO** (susun 6 langkah & tentukan 5 momen kebersihan tangan). Hadiah penuh 2× per jenis per hari, pembahasan + tautan materi MedPro. Bisa dibuka dari Menu, tensimeter di Poli, troli emergensi di IGD, papan informasi lobi, wastafel, serta papan tulis & mesin arcade di rumah.
+- **Karakter dipoles**: rambut baru (kuncir kuda, bob berponi, ikal, cepak), kumis & jenggot, pakaian baru (kemeja batik, scrub merah muda & ungu, jaket dokter navy), masker medis & topi bedah motif. Pasien punya ciri sesuai kasusnya: **bermasker** pada infeksi saluran napas/TB, **perut hamil** pada kasus obstetri, **lansia bertongkat**, anak membawa **balon**.
+- **Animasi kehidupan**: pasien menunggu sambil membaca koran, main HP, berkipas saat demam, batuk (dengan kepulan napas), terkantuk; **emote** di atas kepala (‼ saat dipanggil, termometer, keringat, ♪); staf bersenandung; dokter **menggeliat & menguap** bila lama diam.
+- **Cuaca harian** mengikuti musim (Okt–Apr musim hujan): cerah, berawan, gerimis, hujan, badai berkilat & guntur, kabut pagi — hujan di luar gedung & butirannya di kaca jendela, genangan beriak di halaman, suara hujan, lampu menyala saat mendung. Musim hujan → kasus DBD, diare & ISPA lebih sering. Bisa dimatikan di Pengaturan.
+- **Suasana**: jalan raya di kejauhan dengan mobil, angkot & motor (lampu menyala malam hari), **ambulans dengan lampu sirene** setiap pasien IGD datang, kawanan burung, **jarum jam dinding berjalan** sesuai jam game, layar antrean bergantian menampilkan pesan kesehatan, dan transisi pindah ruangan bergaya piksel.
+- **31 pencapaian** dengan hadiah koin & XP (beberapa membuka item eksklusif seperti Piala Emas & Kasur Kucing), banner naik level/pencapaian, **koin & XP terbang ke HUD**, dan **Lemari Trofi** di rumah terisi otomatis.
+- **Event harian**: Hari Posyandu, Visitasi Akreditasi, Kunjungan Kepala Dinas, Seminar Kedokteran, Waspada KLB musim hujan, Senam Sehat Pagi — tampil di kartu hari baru bersama **prakiraan cuaca**.
+- **Oleh-oleh pasien**: pasien yang puas (nilai A/S) kadang membawakan makanan (+energi), kartu ucapan (+XP & reputasi), atau buket bunga untuk dipajang.
+- **Si Oren 2.0**: punya nama (bisa diganti), rasa sayang, menyapa, mengikutimu, menjilat bulu, diberi ikan, sesekali membawa hadiah, dan **mampir tidur di rumah** bila ada Kasur Kucing.
+- **14 item rumah baru**: Mesin Kopi (+energi), Jam Kakek berbandul, Pemutar Piringan Hitam (**3 lagu latar**: Chiptune Santai, Lo-fi Hujan, Keroncong Piksel), Kandang Hamster dengan roda berputar, Teleskop (malam: +XP), Lampu Lava, Papan Tulis (kuis), Mesin Arcade Medis, Kasur Kucing, Pohon Cemara Berlampu, Air Mancur Mini, Meja Gaming RGB, Piala Emas, Buket Bunga.
+
+### 🏥 Alur klinis lebih nyata
+- Tingkat SKDI menentukan disposisi: 4A tuntas di fasilitas, 3A terapi awal lalu rujuk, 3B stabilisasi lalu rujuk. Saat merujuk, **pilih spesialis tujuan** (16 pilihan) dan ikut dinilai.
+- Kasus henti jantung (nadi tidak teraba), forensik & jenazah, neonatus/bayi ("By. Ny."), pasien tanpa identitas; pasien kritis langsung ke brankar IGD.
+- 54 pemeriksaan penunjang (termasuk yang **hanya tersedia di RS rujukan**), modul PF endokrin, genitalia & status mental, 36 tindakan yang tertaut ke panduan prosedur MedPro.
+- Rambu keamanan resep otomatis per pasien: NSAID pada dengue/perdarahan/ulkus/gagal jantung/gangguan ginjal/kehamilan, beta-bloker nonselektif pada asma, tramadol pada kejang, aspirin pada anak, fluorokuinolon < 18 tahun, doksisiklin < 8 tahun, loperamid pada diare anak, obat kontraindikasi kehamilan, antikolinergik pada glaukoma/BPH, aminoglikosida pada miastenia.
+
+### 📚 Belajar lewat game
+- **Pembahasan** tiap kasus: nilai per langkah, resep panduan MedPro (ⓘ ke monografi obat), poin pembelajaran, dan tautan ke materi penyakit, PF kunci, prosedur, obat & diagnosis banding. Tombol **Tandai dipelajari di MedPro** langsung mengisi progres belajar penyakit.
+- **Mode belajar 💡 (petunjuk)**: tanda ★ untuk pertanyaan anamnesis kunci, PF kunci, penunjang yang dianjurkan, terapi utama, disposisi & spesialis tujuan; petunjuk sistem & tingkat SKDI di tab diagnosis; tanda ⚠ dan **peringatan langsung** saat memilih obat/tindakan yang berbahaya untuk pasien itu. Nilai akhir −15%. Bisa dinyalakan per pasien atau otomatis (Pengaturan game).
+- **Latihan langsung**: rekam medis kasus dibuka seketika tanpa pasien berjalan di dunia game — dipakai otomatis saat kasus dari MedPro belum bisa datang ke fasilitasmu (mis. kasus IGD sebelum IGD dibangun), atau lewat tombol *Latihan langsung* di kartu kasus. Aturan klinis tetap mengikuti fasilitas saat ini, hasil penunjang langsung keluar; tanpa koin, tetap dapat XP & tercatat di Buku Kasus.
+- **Pasien harian 🎯**: satu kasus SKDI per hari (diagnosis dirahasiakan sampai selesai), sama di Beranda, halaman bagian & Buku Kasus; bonus +20 XP belajar dan hitungan hari beruntun.
+- **XP belajar Arena**: setiap kasus selesai menambah XP, level, target harian & hari beruntun Arena MedPro (S 30 · A 24 · B 16 · C 8 · D 4; kasus ulangan tanpa kenaikan nilai mendapat separuh).
+- **Lencana & jenjang karier**: setiap kasus Pixel Clinic yang dikuasai (nilai terbaik ≥ B) menambah 5 XP jenjang; 2 lencana baru — 🎮 *Dokter Pixel* (50 kasus) dan 🏥 *Direktur rumah sakit* (250 kasus).
+- **Buku Kasus** (tombol L): koleksi seluruh kasus (cari, saring sistem/tingkat, belum ditangani, nilai < B), **Kompetensi** per tingkat & sistem, **Fokus belajar** (sistem/tingkat/sumber kasus), Riwayat; kartu kasus berisi temuan kunci & tombol **Latih kasus ini**.
+
+### 🔧 Lainnya
+- Progres game disimpan di data MedPro (kunci `game`) dan dapat dihapus di *Pengaturan MedPro → Pixel Clinic*; ikon ribbon game bisa disembunyikan. Progres dari plugin Pixel Clinic versi lepas (bila pernah dipasang) diimpor otomatis sekali.
+- Notifikasi game kini tetap terlihat saat jendela terbuka (pindah ke paling atas layar).
+- Kasus henti jantung/fibrilasi ventrikel kini tampil sebagai henti jantung sungguhan (nadi tidak teraba, napas tidak efektif, triase merah).
+
+## 4.7.0 — Bagian klinis: 11 stase dengan 36 alat interaktif bergambar + etiket bergambar di Tulis resep
+
+### 🏥 Bagian klinis (menu baru)
+- Halaman baru **Bagian klinis** berisi 11 bagian: **Psikiatri, Indera (mata & THT), Respirasi, Kardiovaskular, Gastroenterologi & Hepatologi, Ginjal & Saluran Kemih, Obstetri & Ginekologi, Endokrin-Metabolik-Nutrisi, Hematologi-Imunologi-Infeksi, Bedah, Integumen**.
+- Beranda bagian: kartu bergradien dengan ikon organ, progres belajar per bagian, cari bagian/alat, **lanjutkan** dari alat terakhir, **tantangan hari ini** (kuis kilat bagian yang bergilir harian), dan daftar ke-36 alat.
+- Tiap bagian punya 4 tab: **✨ Alat** (alat interaktif + skor klinis terkait + alat MedPro lama yang relevan), **🩺 Penyakit** (subbagian — mis. Mata/THT, Obstetri/Ginekologi — saringan tingkat SKDI, belum/sudah dipelajari, SKD 2026 tuntas, centang dipelajari langsung dari daftar, **obat kunci** bagian), **🖐️ Keterampilan** (keterampilan SKDI per tingkat dengan centang *mahir* + tautan materi pemeriksaan fisik & prosedur), **🎯 Latihan** (Arena **khusus penyakit bagian itu**: kuis kilat, benar/salah, kasus misteri, kartu flash + daftar “pelajari berikutnya”).
+- Bisa dibuka dari menu (Spesialistik, Belajar, Panduan per bidang), strip **Bagian klinis** di halaman Penyakit, dan pencarian global (bagian & alat ikut muncul).
+
+### 🧰 36 alat interaktif baru
+- **Psikiatri**: status mental interaktif (siap salin ke CPPT, dengan kesan awal), kriteria PPDGJ-III (episode depresif, skizofrenia, cemas menyeluruh, panik), PANSS-EC dengan grafik respons terapi.
+- **Indera**: simulator mata merah (mata tergambar berubah sesuai visus, injeksi, sekret, kornea, pupil → diagnosis banding), garpu tala Rinne-Weber-Schwabach, otoskopi membran timpani (normal, 5 stadium OMA, OME, OMSK, serumen), visus & kacamata baca.
+- **Respirasi**: pola napas hidup (Kussmaul, Cheyne-Stokes, Biot, apneustik, dll. + tebak pola), spirometri dengan kurva flow-volume, CURB-65/CRB-65.
+- **Kardiovaskular**: meteran klasifikasi tekanan darah + penapisan krisis hipertensi, tebak ritme EKG (strip bergerak), HEART score.
+- **Gastro**: peta nyeri perut 9 regio, skala feses Bristol bergambar + tanda alarm, Child-Pugh.
+- **Ginjal**: urinalisis dipstik (ketuk warna bantalan → interpretasi), peta risiko PGK KDIGO dengan eGFR CKD-EPI 2021, stadium AKI KDIGO.
+- **Obgyn**: kalender kehamilan & ukuran janin per minggu (HPL Naegele, tonggak ANC), tinggi fundus & taksiran berat janin (Johnson-Toshach), perdarahan kehamilan (jenis abortus bergambar, plasenta previa vs solusio).
+- **Endokrin**: diagnosis DM & prediabetes (PERKENI), tiroid (indeks Wayne + peta TSH–FT4), sindrom metabolik & IMT Asia-Pasifik.
+- **Hematologi-Imunologi-Infeksi**: pola demam (+ tebak), fase dengue & tanda bahaya (WHO 2009, derajat DBD), hitung jenis leukosit (ANC, rasio N/L).
+- **Bedah**: skor Alvarado bergambar, hernia (keadaan & finger/Ziemann/thumb test), benang & lepas jahitan per lokasi + batas aman lidokain, profilaksis tetanus.
+- **Integumen**: peta jamur kulit, skabies (tanda kardinal, peta predileksi dewasa/bayi, perkiraan kebutuhan permetrin), kusta PB/MB, derajat akne (Lehmann).
+- Semua nilai isian tersimpan otomatis, mendukung tema terang & glass, layar HP & desktop, serta mengikuti pengaturan *kurangi gerakan*.
+
+### 🏷️ Etiket bergambar di Tulis resep
+- Panel **Etiket** di halaman Resep kini menampilkan etiket interaktif per obat: **putih = obat dalam, biru = obat luar**, gambar takaran (tablet utuh/terbelah, kapsul, supositoria, sendok sirup terisi, bungkus puyer, tube/pot salep), jadwal jam minum yang bisa diketuk, catatan antibiotik/psikotropika/makanan, dan **catat pemakaian** untuk obat *bila perlu*.
+- Gambar etiket untuk dibagikan/dicetak ikut diperbarui: warna putih/biru, label OBAT DALAM/OBAT LUAR, dan gambar jumlah tablet/sendok/tetes.
+
+### ✨ Lebih terbaca & mudah diketuk (hasil audit tampilan otomatis)
+- Seluruh 82 tampilan Bagian klinis (beranda, 11 bagian × 4 tab, 36 alat) diaudit otomatis di layar HP (tema glass) dan desktop (tema terang): **tanpa** teks < 11 px, **tanpa** tombol terlalu kecil, **tanpa** teks berkontras rendah, **tanpa** teks terpotong atau meluber.
+- Lencana tingkat SKDI, bilah zona (mis. GDP/HbA1c), tombol skor, dan label skala kini memakai warna yang lebih pekat agar teks putih terbaca; tombol penyakit terkait & centang “sudah dipelajari” diperbesar.
+- Tab bagian di HP: jumlah item tampil sebagai lencana di atas ikon, sehingga label “Keterampilan” tidak lagi berdesakan.
+- **Kalender**: di HP, nama libur di sel bulan diganti garis warna (merah = libur nasional, jingga = cuti bersama) dan ditambah daftar **🇮🇩 Libur bulan ini** yang terbaca penuh — ketuk untuk membuka harinya. Label saringan jenis acara yang disembunyikan kini dicoret (bukan sekadar pudar), dan warna pola shift jaga lebih kontras.
+
+## 4.6.0 — CPPT baru, materi & Arena belajar (PF · Obat · Penyakit · Prosedur), Kalender lebih pintar
+
+### 📋 CPPT dirombak
+- **Perbaikan**: kotak isian di form *Pasien baru* (dan semua kolom isian sejenis) tidak terlihat di tema terang — kini selalu berbingkai dengan cincin fokus berwarna.
+- **Daftar pasien**: hero dengan tanggal hari ini & ubin status yang sekaligus menjadi saringan — *pasien aktif*, *belum SOAP hari ini*, *catatan hari ini*, *kritis/waspada (NEWS2)*. Kartu pasien menampilkan skor NEWS2, status SOAP hari ini, hari rawat, alergi, kapan catatan terakhir, dan tombol **SOAP** untuk langsung menulis. Pasien yang perlu perhatian & belum dicatat tampil paling atas.
+- **Form pasien baru**: kartu pratinjau identitas yang ikut berubah saat mengetik, sapaan cepat (Tn./Ny./Nn./Sdr./An./By.) yang sekaligus mengisi jenis kelamin, pilihan cepat ruang & DPJP dari pasien sebelumnya, chip alergi (penisilin, sulfa, OAINS, seafood, …), dikelompokkan per bagian.
+- **Halaman pasien**: tombol aksi berlabel (PDF, Markdown, Tugas jaga, QR/SMS, Edit, Grafik lab, Pulang), status ringkas (SOAP hari ini, NEWS2 & TTV abnormal terakhir), **cari di riwayat catatan**, catatan lama otomatis dilipat (ketuk untuk membuka).
+- **Editor SOAP**: navigasi bagian TTV · S · O · A · P · Instruksi yang lengket dengan cincin progres (bagian terisi berubah hijau), **NEWS2 dihitung langsung** saat TTV diisi, tombol *Salin TTV terakhir*, **pratinjau catatan** format CPPT + salin, dan **draf tersimpan otomatis** — bila pindah halaman, draf muncul sebagai pil melayang “SOAP · nama pasien” untuk dilanjutkan.
+
+### 🎮 Arena belajar — Pemeriksaan fisik, Obat, Penyakit, Prosedur
+- Panel baru di keempat halaman: **XP & level** (Mahasiswa → Koas → … → Guru besar), **target harian** (30/60/100/150 XP), **hari beruntun**, rekor per mode.
+- **⚡ Kuis kilat 60 detik** dengan kombo, **👆 Benar atau salah** (geser kartu kanan/kiri), **🧩 Urutkan langkah** (PF & prosedur), **🕵️ Kasus misteri** (penyakit — buka petunjuk satu per satu, makin cepat menebak makin besar poinnya), **🃏 Kartu flash** dengan pengulangan berjarak (Leitner).
+- Semua soal dibuat otomatis dari database MedPro (golongan obat & antidotum, ICD-10, tingkat SKDI, definisi & klinis penyakit, interpretasi temuan PF, alat/indikasi/komplikasi prosedur). Layar hasil dengan bintang, XP, rekor baru & konfeti, serta **tinjauan jawaban keliru** yang langsung membuka materinya.
+
+### 📖 Halaman materi — Pemeriksaan fisik, Obat, Penyakit, Prosedur
+- **Tipografi baca baru**: huruf lebih besar & jarak baris lebih lega khusus isi materi, lebar baris dibatasi agar mata tidak lelah di layar lebar.
+- **Penekanan otomatis**: angka, dosis & ambang (mis. *≥ 38,5 °C, 500 mg, < 90 mmHg*) ditebalkan berwarna; kata peringatan (*kontraindikasi, jangan, hindari, segera, waspada*) disorot merah; kata kunci (*lini pertama, pilihan utama, khas, baku emas, rujuk*) distabilo kuning; istilah sebelum titik dua ditebalkan.
+- Tombol **Aa** di bilah alat materi: ukuran huruf (A− sampai A++), jarak baris (rapat/nyaman/lega), huruf **Sans** atau **Serif (gaya buku)**, penekanan otomatis aktif/mati.
+- **Stabilo pribadi**: ketuk dua kali sebuah butir untuk menandainya kuning — tersimpan per materi, bisa dihapus sekaligus.
+- **“Latih materi ini”** di setiap halaman detail: **kuis 5 soal** khusus materi itu (pilihan ganda + benar/salah, dengan pembahasan), **kartu flash** materi, dan **urutkan langkah** (PF & prosedur). Hasil kuis ikut menjadwalkan ulangan kartu (≥ 80% → dianggap makin dikuasai).
+- Kartu **“Selesai membaca?”** di akhir materi: uji diri, kartu flash, tandai sudah dipelajari (penyakit), lalu **lanjut ke materi berikutnya** di sistem/golongan/kelompok yang sama.
+
+### 💊 Dosis, puyer & racik salep — visual takaran
+- Setiap kartu sediaan kini bergambar sesuai jumlahnya: **tablet terbelah** (½, ¼, ¾ …), **sendok takar 5 mL** yang terisi sebagian, **pipet tetes** berskala, **spuit** berskala dengan cairan sampai garis dosis, **kantong infus** dengan batas volume yang diberikan, **supositoria**; tampil satu kolom di HP agar mudah dibaca.
+- Panel besar beranimasi untuk sediaan terpilih: botol sirup → sendok takar + spuit oral, tablet yang dibelah, pipet, spuit injeksi, kantong infus — lengkap dengan **langkah “Cara memberikan”** (mis. *isi sendok takar penuh 1×, lalu 3,3 mL*; *potong supositoria memanjang*; peringatan bila ¼/¾ supositoria tidak bisa dibagi akurat).
+- **Puyer**: alur meracik bergambar — tablet tiap obat → lumpang & alu → Saccharum lactis → bungkus puyer sejumlah hasil hitungan.
+- **Racik salep**: pot salep berlapis sesuai komposisi bahan + timbangan digital berat total.
+- **Etiket pasien baru** (putih = obat dalam, biru = obat luar) di halaman Dosis, Puyer, dan Racik salep: gambar sediaan & jumlahnya (½ tablet, sendok terisi, bungkus puyer, pot salep, supositoria), aturan pakai besar, **jadwal jam minum yang bisa diketuk untuk menandai dosis yang sudah diminum**, lama pemakaian, jumlah total, dan pesan penting (kocok dahulu, jangan ditelan, larutkan dengan air/ASI).
+
+### 📅 Kalender
+- **Hero “Hari ini”**: acara yang **sedang berlangsung** (mis. shift jaga) dengan sisa waktu & bilah progres, acara berikutnya + hitung mundur, jumlah acara/kontrol/to-do, dan pengingat libur terdekat.
+- **Tambah cepat bahasa sehari-hari**: ketik “jaga IGD besok pagi”, “ujian OSCE 15 jan 08.00”, “kuliah referat jumat 13-15”, “belajar tiap hari 20.00” — jenis, tanggal, jam, shift, tempat & pengulangan dikenali otomatis dengan pratinjau sebelum disimpan.
+- **Libur nasional & cuti bersama 2026–2027** (SKB 3 Menteri) tampil di kalender bulan, panel hari, dan peringatan saat menambah acara; hari Minggu bertanda merah.
+- **Pola jadwal jaga**: susun rotasi (P/S/M/24 jam/Libur) atau pilih pola siap pakai, pratinjau 14 hari, buat puluhan shift sekaligus — dan bisa dibatalkan sekali ketuk.
+- **Ekspor .ics** untuk Google Calendar / Apple Calendar, **geser kiri/kanan** untuk ganti bulan, saringan jenis acara menjadi satu baris geser.
+
 ## 4.5.0 — Tampilan "Aurora" untuk seluruh fitur, alur kerja lebih cepat & lebih interaktif
 
 ### 🎨 Sistem desain v3 "Aurora" (berlaku di ±140 halaman)

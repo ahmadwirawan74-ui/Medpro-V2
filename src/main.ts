@@ -19,16 +19,20 @@ import { vaultSync, vsCfg, watchVault } from "./vaultsync";
 import { checkReminders } from "./med-jaga";
 import { LicenseManager } from "./license";
 import { licenseSettings } from "./license-ui";
+import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./game/view";
 
 export type MedProTheme = "classic" | "modern-dark" | "modern-light" | "glass";
-export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; theme?: MedProTheme }
-export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string }
+export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; theme?: MedProTheme; gameRibbon?: boolean }
+/** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
+export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string; game?: unknown; pclImportChecked?: boolean }
 const DEFAULTS: MedProData = { settings: { sound: true, confetti: true, noteFolder: "MedPro", anatHD: true }, xp: 0 };
 export const FLASHCARD_ID = "flashcard-hafalan";
 
 export default class MedProPlugin extends Plugin {
 	data!: MedProData;
 	lic!: LicenseManager;
+	/** 5.0: penyakit yang menunggu dilatih saat tab Pixel Clinic siap. */
+	pclPending: string | null = null;
 	private saveTimer: number | null = null;
 
 	async onload() {
@@ -48,6 +52,10 @@ export default class MedProPlugin extends Plugin {
 		this.registerView(VIEW_TYPE_MEDPRO, (leaf) => new MedHubView(leaf, this));
 		this.addRibbonIcon("stethoscope", "Buka MedPro", () => void this.open());
 		this.addCommand({ id: "open", name: "Buka MedPro", callback: () => void this.open() });
+		// 5.0: Pixel Clinic — game simulasi klinik di tab tersendiri
+		this.registerView(VIEW_TYPE_PCL, (leaf) => new ClinicGameView(leaf, this));
+		if (this.data.settings.gameRibbon !== false) this.addRibbonIcon("gamepad-2", "Pixel Clinic — simulasi klinik MedPro", () => void this.openGame());
+		this.addCommand({ id: "open-pixel-clinic", name: "Buka Pixel Clinic (game simulasi klinik)", callback: () => void this.openGame() });
 		for (const [pg, meta] of Object.entries(PAGES)) {
 			if (pg === "med" || !meta) continue;
 			this.addCommand({ id: `open-${pg}`, name: `Buka ${meta.label}`, callback: () => void this.open(pg as Page) });
@@ -106,7 +114,9 @@ export default class MedProPlugin extends Plugin {
 		if (th !== "classic") document.body.addClass("mp-theme-" + attr);
 		if (th === "glass") document.body.addClass("mp-theme-glass");
 	}
-	rebuildViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) void (l.view as MedHubView).onOpen(); }
+	rebuildViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) void (l.view as MedHubView).onOpen(); remountGames(this); }
+	/** 5.0: buka tab Pixel Clinic; `mp` = id penyakit yang ingin langsung dilatih. */
+	async openGame(mp?: string) { await openPixelClinic(this, mp); }
 	refreshViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) (l.view as MedHubView).renderPage(); }
 
 	/** Jumlah tugas jaga yang belum selesai (untuk lencana navigasi). */
@@ -219,6 +229,15 @@ class MedProSettingTab extends PluginSettingTab {
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));
 		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±6,9 juta segitiga, ±22 MB) diunduh otomatis sekali dari GitHub Release lalu dipakai offline. Matikan untuk mode ringan (lebih hemat memori & kuota di HP). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
+		new Setting(el).setHeading().setName("Pixel Clinic (game simulasi klinik)");
+		new Setting(el).setName("Ikon Pixel Clinic di ribbon").setDesc("Game berjalan di tab tersendiri dan memakai database penyakit, obat, pemeriksaan fisik & prosedur MedPro. Tetap bisa dibuka dari bagian 🎮 Pixel Clinic di menu samping, kartu paling akhir di Beranda, tombol Latih di halaman penyakit, atau perintah \"Buka Pixel Clinic\". Perubahan ikon berlaku setelah Obsidian dimuat ulang.")
+			.addToggle((t) => t.setValue(p.data.settings.gameRibbon !== false).onChange((v) => { p.data.settings.gameRibbon = v; p.requestSave(); }))
+			.addButton((b) => b.setButtonText("Buka game").onClick(() => { void p.openGame(); }));
+		new Setting(el).setName("Hapus progres Pixel Clinic").setDesc("Menghapus progres game saja (level, rumah, fasilitas, buku kasus). Data klinis MedPro tidak tersentuh.").addButton((b) => b.setButtonText("Hapus progres game").setWarning().onClick(async () => {
+			if (!window.confirm("Hapus seluruh progres Pixel Clinic? Tidak bisa dibatalkan.")) return;
+			for (const l of p.app.workspace.getLeavesOfType(VIEW_TYPE_PCL)) l.detach();
+			delete p.data.game; await p.saveNow(); new Notice("Progres Pixel Clinic dihapus.");
+		}));
 		new Setting(el).setHeading().setName("Data");
 		{
 			const v = vsCfg(p);

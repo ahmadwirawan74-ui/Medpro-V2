@@ -5,6 +5,7 @@
  * resep R/ siap salin atau kirim ke CPPT. Racikan bisa disimpan sebagai favorit.
  */
 import { Notice } from "obsidian";
+import { etiketCard, jarArt, salepJar } from "./dosevis";
 import type { HubView } from "./hub-view";
 import { btn, fmtN, num, pageHead, select, store, save, text, uid } from "./kit";
 import { cpptPrefill } from "./med-cppt";
@@ -343,6 +344,9 @@ export function renderRacik(hub: HubView, el: HTMLElement, embed = false) {
 		// bar komposisi
 		bar.empty(); leg.empty();
 		const actG = r.reduce((a, x) => a + x.g, 0);
+		// 4.6: pot salep berlapis sesuai komposisi + timbangan
+		live.querySelector(".mp-dv-jarw")?.remove();
+		try { if (r.length) { salepJar(live, r.map((x) => ({ color: x.ing.color, g: x.g, name: x.ing.name })), c.total, c.form); const jw = live.querySelector(".mp-dv-jarw"); if (jw) live.prepend(jw); } } catch (e) { console.error(e); }
 		for (const x of r) { const sg = bar.createDiv("mp-rk-seg"); sg.style.width = `${Math.max(0, Math.min(100, (x.g / c.total) * 100))}%`; sg.style.setProperty("--ic", x.ing.color); sg.title = x.ing.name; }
 		const bs = bar.createDiv("mp-rk-seg is-base"); bs.style.flex = "1";
 		const baseG = c.total - actG;
@@ -375,10 +379,13 @@ export function renderRacik(hub: HubView, el: HTMLElement, embed = false) {
 		for (const h of U.how) ol.createEl("li", { text: h });
 		// etiket
 		lab.empty();
-		const e = lab.createDiv("mp-rk-lab");
-		e.createDiv({ cls: "mp-rk-lab-h", text: "OBAT LUAR" });
-		e.createDiv({ cls: "mp-rk-lab-n", text: c.pro.trim() || "Nama pasien: ……………" });
-		e.createDiv({ cls: "mp-rk-lab-s", text: U.how[0] });
+		// 4.6: etiket biru (obat luar) bergambar & interaktif
+		{
+			const sk = U.lead === "skabies";
+			const firstCol = r.find((x) => x.g > 0)?.ing.color ?? "#fde68a";
+			etiketCard(lab, { kind: "luar", title: `${FORMS.find((f) => f.id === c.form)!.name} ${c.total} g${(c.tpl && TPLS.find((t) => t.id === c.tpl)?.name) ? " · " + TPLS.find((t) => t.id === c.tpl)!.name : ""}`, art: jarArt(firstCol), dose: sk ? "oles seluruh tubuh (malam)" : "oles tipis", freq: sk ? 1 : Math.max(1, U.freq || 2), when: sk ? "malam sebelum tidur, 3 malam" : "pada kulit yang sakit", days: sk ? undefined : U.days || undefined, patient: c.pro, notes: [U.how[0], c.form === "losio" ? "KOCOK DAHULU sebelum dipakai." : "", "Hanya untuk pemakaian luar — JANGAN DITELAN."].filter(Boolean) as string[], schedule: sk ? ["Malam 1", "Malam 2", "Malam 3"] : undefined });
+		}
+		const e = lab.createDiv("mp-rk-lab mp-rk-lab-mini");
 		e.createDiv({ cls: "mp-rk-lab-f", text: `${FORMS.find((f) => f.id === c.form)!.name} ${c.total} g · ${U.lead === "skabies" ? "malam, 3 malam" : `${U.freq}x sehari`}${c.form === "losio" ? " · KOCOK DAHULU" : ""} · Jangan ditelan` });
 		const bud = new Date(Date.now() + (c.form === "krim" || c.form === "losio" || r.some((x) => x.ing.jadi) ? 30 : 90) * 864e5);
 		e.createDiv({ cls: "mp-rk-lab-d", text: `Diracik ${new Date().toLocaleDateString("id-ID")} · Gunakan sebelum ${bud.toLocaleDateString("id-ID")}` });

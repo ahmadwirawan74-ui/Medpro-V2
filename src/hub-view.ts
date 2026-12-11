@@ -74,6 +74,8 @@ import { renderLuka, renderGine, renderUro, renderMtbs } from "./f-g5";
 import { renderProsim, renderPpi } from "./f-g6a";
 import { renderKeluarga, renderEtik } from "./f-g6b";
 import { renderKasus } from "./f-g6c";
+import { renderBagian } from "./bagian";
+import { gameNav, renderGameLauncher } from "./game/launcher";
 import { bumpUsage, corePages, isHidden, profileOf, topUsed } from "./nav-profile";
 import { renderMenuSettings } from "./nav-profile";
 import { renderTanda } from "./f-pato";
@@ -129,7 +131,7 @@ export type Page = "med" | "medpenyakit" | "medanat" | "medpf" | "medobat" | "me
 	| "mdarurat" | "minfus" | "mventilator" | "mtransfusi" | "mcairan37" | "migd" | "mpoli" | "mgadar" | "mresus" | "malgo" | "mantrean" | "mpusat" | "minternsip" | "mkonsul" | "mrujuk" | "mbahasa" | "mbencana" | "mronde" | "masesmen" | "mfrasa" | "mkarier" | "mpasien" | "mbed" | "mdasbor" | "msteroid" | "mcekresep" | "mlabtren" | "mkronis" | "msurat" | "mddx" | "mprosedur" | "mauskultasi"
 	| "mobstetri" | "mpediatri" | "mimun" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
 	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop" | "msinkron" | "magenda" | "mpomodoro"
-	| "mgiziklinis" | "mdosis" | "mracik" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus";
+	| "mgiziklinis" | "mdosis" | "mracik" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus" | "mbagian" | "mgame";
 /** Halaman yang membuka atlas 3D pada mode klinis tertentu. */
 const ANAT_MODE: Partial<Record<Page, "bakar" | "dermatom" | "neuro" | "lead">> = { mlukabakar: "bakar", mdermatom: "dermatom", mneuro: "neuro", melektroda: "lead" };
 
@@ -205,6 +207,8 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mkeluarga: { label: "Kedokteran keluarga", icon: "users", desc: "Genogram interaktif, Family APGAR, kunjungan rumah, laporan pembinaan keluarga", color: "#16a34a" },
 	metik: { label: "Etika & medikolegal", icon: "scale", desc: "Persetujuan/penolakan tindakan, rahasia kedokteran, format visum, ringkasan UU 17/2023", color: "#4f46e5" },
 	mkasus: { label: "Kasus klinis harian", icon: "calendar-check", desc: "71 kasus bergilir: 1 kasus setiap hari lintas spesialisasi, pembahasan, streak & XP", color: "#ea580c" },
+	mgame: { label: "Pixel Clinic (game)", icon: "gamepad-2", desc: "Game simulasi klinik: semua penyakit SKDI 4A/3A/3B jadi pasien — anamnesis, PF, penunjang, resep, tindakan & rujukan (tab tersendiri)", color: "#7c3aed" },
+	mbagian: { label: "Bagian klinis", icon: "layout-grid", desc: "11 bagian (Psikiatri s.d. Integumen): 36 alat interaktif bergambar, penyakit, keterampilan SKDI & latihan per bagian", color: "#7c3aed" },
 	msetmenu: { label: "Atur menu", icon: "sliders-horizontal", desc: "Pilih profil kerja, sembunyikan menu yang tidak dipakai, mode ringkas", color: "#475569" },
 	mtanda: { label: "Mekanisme tanda klinis", icon: "lightbulb", desc: "Mengapa tanda/gejala muncul: tanda kunci, temuan EKG & mekanisme gejala seluruh penyakit", color: "#0f766e" },
 	mpato: { label: "Atlas patofisiologi", icon: "network", desc: "Mindmap mekanisme semua penyakit + latihan menyusun alur patofisiologi", color: "#7c3aed" },
@@ -335,7 +339,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mnefro: "aki ginjal kreatinin fena dialisis", mhiv: "hiv pep prep sifilis ims gonore arv", mgigi: "gigi pulpitis abses ludwig", mradio: "ct scan rontgen bno foto fraktur", mvaksin: "imunisasi vaksin kejar susulan dewasa haji umrah travel", mimun: "imunisasi jadwal idai 2027 vaksin bayi anak bcg polio dtp hib pcv rotavirus mr mmr hpv dengue tifoid varisela kia posyandu",
 	mskrining: "iva papsmear sadanis mamografi kanker", mepid: "klb wabah attack rate kurva epidemi w1 w2", mkerja: "laik kerja terbang menyelam bising okupasi", mkeluhan: "nyeri dada sesak sakit kepala sinkop pingsan nyeri punggung demam anak algoritma",
 	mvertigo: "pusing berputar hints epley dix hallpike", mhemato: "anemia mcv trombositopenia darah", mkardio: "hipertensi gagal jantung gdmt", mparu: "asma ppok inhaler rokok merokok", mluka: "ulkus kaki diabetik dekubitus balutan", mgine: "haid perdarahan uterus keputihan menopause kontrasepsi darurat",
-	muro: "bph prostat kateter retensi batu ginjal", mmtbs: "balita sakit mtbs mtbm", mprosim: "ngt kateter infus jahit luka simulasi", mppi: "apd isolasi cuci tangan infeksi", mkeluarga: "genogram apgar kunjungan rumah keluarga", metik: "informed consent etik hukum rahasia uu visum", mkasus: "kasus harian latihan soal streak",
+	mgame: "game pixel clinic simulasi klinik rumah sakit puskesmas rpg bermain latihan kasus pasien skdi 4a 3a 3b igd poli rawat inap farmasi lab radiologi belajar sambil bermain", mbagian: "bagian stase psikiatri indera mata tht respirasi paru kardiovaskular jantung gastro ginjal saluran kemih obgyn obstetri ginekologi endokrin metabolik nutrisi hematologi imunologi infeksi bedah integumen kulit garpu tala mata merah otoskopi spirometri pola napas ekg dipstik kdigo abortus tfu dengue pola demam alvarado hernia jahitan tetanus tinea skabies kusta akne ppdgj status mental", muro: "bph prostat kateter retensi batu ginjal", mmtbs: "balita sakit mtbs mtbm", mprosim: "ngt kateter infus jahit luka simulasi", mppi: "apd isolasi cuci tangan infeksi", mkeluarga: "genogram apgar kunjungan rumah keluarga", metik: "informed consent etik hukum rahasia uu visum", mkasus: "kasus harian latihan soal streak",
 	mpediatri: "anak bayi gizi stunting kurva tumbuh imunisasi f75 dosis anak", mobstetri: "hamil kehamilan kspr kb kontrasepsi partograf persalinan mgso4 oksitosin pph preeklamsia",
 	mlayar: "ekg lcd layar monitor vital lab rontgen", mdarurat: "code blue henti jantung rjp cpr acls resusitasi bls", mlaut: "ubur ikan selam tenggelam laut",
 	mtriase: "bencana gempa kapal korban massal start salt", mqr: "rujukan konsul serah terima sms qr", mvisum: "forensik luka polisi visum", mkematian: "meninggal jenazah sertifikat kematian",
@@ -620,6 +624,7 @@ export class MedHubView extends ItemView {
 			}
 			if (!this.fullNav) {
 				pusatNav(this, list, () => { this.navQ = ""; this.toggleDrawer(false); });
+				try { gameNav(this, list, () => { this.navQ = ""; this.toggleDrawer(false); }); } catch (e) { console.error(e); }
 				const fv = this.navData.favPages.filter((x) => PAGES[x]);
 				if (fv.length) { list.createDiv({ cls: "mp-pzn-h", text: "★ Favorit" }); for (const pg of fv) item(list, pg); }
 				const tg = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" }); setIcon(tg.createSpan("mp-nav-ic"), "list"); tg.createSpan({ cls: "mp-nav-label", text: "Tampilkan semua menu (mode lengkap)" });
@@ -932,6 +937,8 @@ export class MedHubView extends ItemView {
 			case "mkeluarga": return renderKeluarga(this, page);
 			case "metik": return renderEtik(this, page);
 			case "mkasus": return renderKasus(this, page);
+			case "mbagian": return renderBagian(this, page);
+			case "mgame": return renderGameLauncher(this, page);
 			case "msetmenu": return renderMenuSettings(this, page);
 			case "mtanda": return renderTanda(this, page);
 			case "mpato": return renderPatoAtlas(this, page);

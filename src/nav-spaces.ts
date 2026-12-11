@@ -18,6 +18,7 @@ export const SPACES: Space[] = [
 		["🧪", "Lab & penunjang", ["medlab", "mcairan", "medekg", "mradio", "mlayar"]],
 	] },
 	{ id: "bidang", e: "🩺", t: "Panduan per bidang", short: "Bidang", d: "Penyakit dalam, saraf, bedah, kulit, ibu & anak, lansia", c: "#7c3aed", icon: "stethoscope", subs: [
+		["🏥", "Bagian klinis (11 stase)", ["mbagian"]],
 		["❤️", "Penyakit dalam", ["mkardio", "mparu", "mendo", "mnefro", "mhemato", "mhiv", "mtropis"]],
 		["🧠", "Saraf & jiwa", ["mneurodx", "mneuro", "mvertigo", "mdermatom", "mjiwa"]],
 		["🔪", "Bedah, kulit & gigi", ["mortho", "mluka", "muro", "manestesi", "mbedahwho", "mkulit", "mdermo", "mgigi"]],
@@ -30,7 +31,7 @@ export const SPACES: Space[] = [
 		["🖨️", "Cetak & layar edukasi", ["mleaflet", "mkartusaku", "mkios"]],
 	] },
 	{ id: "belajar", e: "🎓", t: "Belajar & latihan", short: "Belajar", d: "Materi, keterampilan klinis, latihan kasus & kuis", c: "#ea580c", icon: "graduation-cap", subs: [
-		["📖", "Materi", ["mpato", "mtanda", "medanat", "mmikro"]],
+		["📖", "Materi", ["mbagian", "mpato", "mtanda", "medanat", "mmikro"]],
 		["🫀", "Keterampilan klinis", ["medpf", "mprosedur", "mprosim", "mauskultasi", "mspikes"]],
 		["🏆", "Latihan & ujian", ["mkasus", "mvpasien", "medquiz", "medclass", "mrak", "mtidur"]],
 	] },
@@ -38,6 +39,10 @@ export const SPACES: Space[] = [
 		["🔎", "Skrining & program", ["mskrining", "mposyandu", "msekolah", "mendemis"]],
 		["📈", "Epidemiologi & lingkungan", ["mepid", "mkesling", "mppi"]],
 		["👨‍👩‍👧", "Keluarga, kerja & olahraga", ["mkeluarga", "mkerja", "molahraga"]],
+	] },
+	// 5.0: Pixel Clinic — bagian tersendiri (game simulasi klinik)
+	{ id: "game", e: "🎮", t: "Pixel Clinic (game)", short: "Game", d: "Game simulasi klinik — semua penyakit SKDI 4A/3A/3B jadi pasien; belajar sambil bermain", c: "#7c3aed", icon: "gamepad-2", subs: [
+		["🎮", "Pixel Clinic", ["mgame"]],
 	] },
 	{ id: "saya", e: "⚙️", t: "Karier & pengaturan", short: "Saya", d: "Logbook, SKP, kontak, sinkron & atur menu", c: "#475569", icon: "user-cog", subs: [
 		["🗂️", "Karier", ["mlogbook", "mskp", "mlevel", "mkartu", "mkontak"]],

@@ -1,7 +1,7 @@
-MedPro All In One 4.5.0 — lampiran GitHub Release
+MedPro All In One 5.0.0 — lampiran GitHub Release
 
-Unggah KELIMA file ini ke Release dengan tag 4.5.0 (tanpa huruf v):
-  1. main.js          (±17 MB)
+Unggah KELIMA file ini ke Release dengan tag 5.0.0 (tanpa huruf v):
+  1. main.js          (±19 MB, termasuk game Pixel Clinic)
   2. manifest.json
   3. styles.css
   4. anat3d-hd.bin    (±22 MB, model anatomi HD)

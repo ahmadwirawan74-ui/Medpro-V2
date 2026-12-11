@@ -2,6 +2,7 @@
  * MedPro 1.2 — Atlas prosedur klinis: indikasi, kontraindikasi, alat (centang), langkah, komplikasi, mode tindakan.
  */
 import { setIcon } from "obsidian";
+import { arenaPanel, practiceStrip } from "./arena";
 import type { HubView } from "./hub-view";
 import { PROCS, PROC_GROUPS, procById, Proc } from "./f-proc-data";
 import { addLogEntry } from "./f-logbook";
@@ -39,6 +40,7 @@ export function renderProc(hub: HubView, el: HTMLElement) {
 	inp.value = ui.q;
 	const qa = quickRow(root);
 	for (const [ic, id, l] of [["❤️", "rjp", "RJP & AED"], ["👶", "resus-neo", "Resusitasi neonatus"], ["💧", "infus", "Infus"], ["🪡", "jahit", "Jahit luka"]] as const) qa(ic, l, () => { ui.open = id; ui.tab = "ringkas"; hub.renderPage(); });
+	try { arenaPanel(hub, root, "prosedur"); } catch (e) { console.error(e); }
 	tileRow(root, "Kelompok tindakan", PROC_GROUPS.filter((g) => PROCS.some((x) => x.group === g)).map((g) => { const xs = PROCS.filter((x) => x.group === g); const n = xs.filter((x) => learnBest(hub, `proc:${x.id}`) !== undefined).length; return { id: g, icon: GIC[g] ?? "🩺", name: g, sub: `${xs.length} tindakan · ${n} dilatih`, pct: (n / xs.length) * 100, color: xs[0].color, on: ui.grp === g }; }), (id) => { ui.grp = ui.grp === id ? "" : id; hub.renderPage(); }, ui.grp ? () => { ui.grp = ""; hub.renderPage(); } : undefined);
 	const lh = root.createDiv("mp-dzh-listhead"); const lt = lh.createDiv("mp-grow"); lt.createDiv({ cls: "mp-dzh-lt", text: ui.grp || "Semua tindakan" }); const cnt = lt.createDiv({ cls: "mp-dzh-lc" });
 	const body = root.createDiv("mp-prc-list");
@@ -73,6 +75,7 @@ function renderDetail(hub: HubView, el: HTMLElement, p: Proc, s: PS) {
 	const meta = el.createDiv("mp-k-chips");
 	badge(meta, "⏱ " + p.time); badge(meta, "ICD-9-CM " + p.icd9, "teal"); badge(meta, p.group);
 	if (s.done[p.id]) badge(meta, `Dilakukan ${s.done[p.id]}×`, "green");
+	try { practiceStrip(hub, el, "prosedur", p.id); } catch (e) { console.error(e); }
 	tabs(el, [{ id: "ringkas", label: "Ringkasan", icon: "file-text" }, { id: "alat", label: "Alat", icon: "package", n: p.tools.length }, { id: "langkah", label: "Langkah", icon: "list-ordered", n: p.steps.length }, { id: "latih", label: "Latihan", icon: "brain" }, { id: "mode", label: "Mode tindakan", icon: "circle-check" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
 	const key = (k: string) => p.id + ":" + k;
 	if (ui.tab === "ringkas") {
