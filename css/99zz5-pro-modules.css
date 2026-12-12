@@ -1,0 +1,88 @@
+/* ==========================================================================
+   MedPro 5.2 — Design System "Klinis" · Lapisan 5: penyelarasan modul
+   Gradien dekoratif lama → warna solid (tombol/isian) atau permukaan bersih (kartu/latar).
+   Visual yang sengaja meniru benda nyata (sampul buku rak, etiket obat, kantong infus, panggung fokus)
+   dipertahankan.
+   ========================================================================== */
+
+/* ---------- Isian berwarna → warna solid (teks putih tetap terbaca) ---------- */
+.mp[data-mp-theme^="pro"] :is(.mp-bd-hero, .mp-bgn-card, .mp-gz-goal, .mp-gz-target, .mp-rd-head, .mp-rs-a, .mp-rs-start, .mp-rs-step-h) {
+	background-image: none !important; background-color: var(--c, var(--ds-primary)) !important; box-shadow: var(--ds-shadow-sm) !important;
+}
+.mp[data-mp-theme^="pro"] :is(.mp-bgn-dbtn, .mp-demo-go, .mp-igd-add, .mp-kl-cta, .mp-kl-tm, .mp-md-badge, .mp-pr-new, .mp-rx4-chip.is-on, .mp-rx4-chip.is-active, .mp-md-seg-pill, .mp-mx-bar-f, .mp-skp-fill) {
+	background-image: none !important; background-color: var(--ds-primary) !important; color: #fff !important; border-color: var(--ds-primary) !important; box-shadow: none !important;
+}
+.mp[data-mp-theme^="pro"] :is(.mp-bgn-dbtn, .mp-demo-go, .mp-igd-add, .mp-kl-cta, .mp-pr-new):hover { background-color: var(--ds-primary-hover) !important; }
+.mp[data-mp-theme^="pro"] :is(.mp-cb-bigbtn) { background-image: none !important; background-color: var(--ds-danger) !important; color: #fff !important; box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--ds-danger) 70%, transparent) !important; }
+.mp[data-mp-theme^="pro"] .mp-rw-go { background-image: none !important; background-color: var(--ds-success) !important; color: #fff !important; }
+/* nomor langkah kecil → lingkaran lembut */
+.mp[data-mp-theme^="pro"] :is(.mp-dd-step-n, .mp-rx4-shn) { background-image: none !important; background-color: var(--ds-primary-soft) !important; color: var(--ds-primary-text) !important; box-shadow: none !important; font-weight: 700; }
+/* chip lompat (jump) aktif */
+.mp[data-mp-theme^="pro"] .mp-v3-jc { border-radius: 99px !important; border: 1px solid var(--ds-border) !important; background: var(--ds-surface) !important; background-image: none !important; color: var(--ds-text-2) !important; box-shadow: none !important; font-weight: 600; }
+.mp[data-mp-theme^="pro"] .mp-v3-jc:hover { border-color: var(--ds-border-strong) !important; color: var(--ds-text) !important; }
+.mp[data-mp-theme^="pro"] .mp-v3-jc.is-on { background: var(--ds-primary-soft) !important; border-color: var(--ds-primary-soft-2) !important; color: var(--ds-primary-text) !important; }
+/* angka besar bergradasi → warna solid */
+.mp[data-mp-theme^="pro"] .mp-md-big-n { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: var(--ds-primary-text) !important; -webkit-text-fill-color: currentColor !important; font-weight: 700; letter-spacing: -0.03em; }
+
+/* ---------- Kartu darurat: satu aksi utama merah, sisanya ubin bersih ---------- */
+.mp[data-mp-theme^="pro"] .mp-gd-big { background-image: none !important; background-color: var(--ds-surface) !important; color: var(--ds-text) !important; border: 1px solid var(--ds-border) !important; box-shadow: var(--ds-shadow-xs) !important; border-radius: 16px !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big:hover { border-color: color-mix(in srgb, var(--tone, var(--ds-primary)) 45%, var(--ds-border)) !important; box-shadow: var(--ds-shadow-md) !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big * { color: inherit; text-shadow: none !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big :is(b, strong, [class*="-t"]) { color: var(--tone-text, var(--ds-text)) !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big.is-red { background-color: var(--ds-danger) !important; border-color: var(--ds-danger) !important; color: #fff !important; box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--ds-danger) 80%, transparent) !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big.is-red :is(b, strong, [class*="-t"]) { color: #fff !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big.is-red:hover { background-color: color-mix(in srgb, var(--ds-danger) 90%, #000) !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big.is-orange { --tone: var(--ds-warning); --tone-text: var(--ds-warning-text); box-shadow: inset 4px 0 0 var(--ds-warning), var(--ds-shadow-xs) !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big.is-blue { box-shadow: inset 4px 0 0 var(--ds-primary), var(--ds-shadow-xs) !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-big.is-violet { --tone: #7c5cdb; --tone-text: color-mix(in srgb, #7c5cdb 85%, var(--ds-text)); box-shadow: inset 4px 0 0 #7c5cdb, var(--ds-shadow-xs) !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-sc { background-image: none !important; background-color: var(--ds-surface) !important; border: 1px solid var(--ds-border) !important; border-top: 3px solid var(--c, var(--ds-danger)) !important; box-shadow: var(--ds-shadow-xs) !important; border-radius: 14px !important; }
+.mp[data-mp-theme^="pro"] .mp-gd-sc:hover { box-shadow: var(--ds-shadow-md) !important; transform: translateY(-1px); }
+.mp[data-mp-theme^="pro"] .mp-cb-start { background-image: none !important; background-color: var(--ds-danger-soft) !important; border: 1px solid color-mix(in srgb, var(--ds-danger) 30%, transparent) !important; box-shadow: none !important; }
+/* Antidot: peringatan keselamatan lebih menonjol */
+.mp[data-mp-theme^="pro"].mp .mp-page-medtox .mp-md-card.is-red, .mp[data-mp-theme^="pro"] .mp-page-medtox .mp-k-alert { border-left-width: 4px; }
+
+/* ---------- Latar berwarna tipis → permukaan bersih ---------- */
+.mp[data-mp-theme^="pro"] :is(.mp-al-card, .mp-bgn-daily, .mp-cx-fl, .mp-dzh-tile, .mp-md-dcard, .mp-prc-card, .mp-pz-tile, .mp-rw-top, .mp-rx4-pt, .mp-md-sug, .mp-rxp-sug, .mp-demo-cta) {
+	background-image: none !important; background-color: var(--ds-surface) !important; border: 1px solid var(--ds-border) !important; box-shadow: var(--ds-shadow-xs) !important;
+}
+.mp[data-mp-theme^="pro"] :is(.mp-al-card, .mp-cx-fl, .mp-dzh-tile, .mp-md-dcard, .mp-prc-card, .mp-pz-tile) { border-radius: 14px !important; transition: border-color var(--ds-t1), box-shadow var(--ds-t2), transform var(--ds-t2); }
+.mp[data-mp-theme^="pro"] :is(.mp-al-card, .mp-cx-fl, .mp-dzh-tile, .mp-md-dcard, .mp-prc-card, .mp-pz-tile):hover { border-color: color-mix(in srgb, var(--c, var(--ds-primary)) 40%, var(--ds-border)) !important; box-shadow: var(--ds-shadow-md) !important; transform: translateY(-1px); }
+.mp[data-mp-theme^="pro"] .mp-demo-cta { border-style: dashed !important; border-color: var(--ds-border-strong) !important; background-color: var(--ds-surface-2) !important; }
+.mp[data-mp-theme^="pro"] .mp-ad-line { background-image: none !important; background-color: var(--ds-surface-2) !important; }
+.mp[data-mp-theme^="pro"] .mp-md-sug, .mp[data-mp-theme^="pro"] .mp-rxp-sug { border-radius: 12px !important; box-shadow: var(--ds-shadow-md) !important; }
+.mp[data-mp-theme^="pro"] .mp-pm-stage { background-image: none !important; background-color: var(--ds-surface) !important; border: 1px solid var(--ds-border) !important; box-shadow: var(--ds-shadow-xs) !important; }
+.mp[data-mp-theme^="pro"] .mp-pm-stage * { text-shadow: none !important; }
+
+/* ikon mini bagian klinis & sistem → ubin lembut berwarna */
+.mp[data-mp-theme^="pro"] :is(.mp-bgn-minia, .mp-dzh-ti) { background-image: none !important; background-color: color-mix(in srgb, var(--c, var(--ds-primary)) 13%, var(--ds-surface)) !important; color: color-mix(in srgb, var(--c, var(--ds-primary)) 84%, var(--ds-text)) !important; box-shadow: none !important; }
+.mp[data-mp-theme^="pro"] :is(.mp-bgn-minia, .mp-dzh-ti) svg { color: inherit !important; stroke: currentColor !important; filter: none !important; }
+.mp[data-mp-theme^="pro"] .mp-bgn-strip { background: var(--ds-surface) !important; background-image: none !important; border: 1px solid var(--ds-border) !important; box-shadow: var(--ds-shadow-xs) !important; border-radius: var(--ds-r-lg) !important; }
+
+/* ---------- Kepala hub penyakit/obat/PF (mp-dzh) ---------- */
+.mp[data-mp-theme^="pro"] .mp-dzh-hero { padding: 22px 24px !important; }
+.mp[data-mp-theme^="pro"] :is(.mp-dzh-stat, .mp-dzh-pill) { background: var(--ds-surface-2) !important; background-image: none !important; border: 1px solid var(--ds-border) !important; box-shadow: none !important; border-radius: 12px !important; color: var(--ds-text) !important; }
+.mp[data-mp-theme^="pro"] .mp-dzh-ring { background: conic-gradient(var(--ds-primary) calc(var(--p, 0) * 1%), var(--ds-sunken-2) 0) !important; box-shadow: none !important; }
+.mp[data-mp-theme^="pro"] .mp-dzh-ring::before { background: var(--ds-surface) !important; }
+.mp[data-mp-theme^="pro"] :is(.mp-dzh-ringv) { color: var(--ds-text) !important; }
+.mp[data-mp-theme^="pro"] :is(.mp-dzh-ringl) { color: var(--ds-text-3) !important; }
+.mp[data-mp-theme^="pro"] .mp-dzh-sec { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--ds-text); }
+.mp[data-mp-theme^="pro"] .mp-dz-row { border-radius: 12px; border: 1px solid var(--ds-border); background: var(--ds-surface); background-image: none; box-shadow: none; }
+.mp[data-mp-theme^="pro"] .mp-dz-row:hover { border-color: var(--ds-border-strong); background: var(--ds-surface-2); }
+.mp[data-mp-theme^="pro"] .mp-dz-cat { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ds-text-3); background: none; }
+
+/* ---------- Materi penyakit (buku 14 bab) & PF ---------- */
+.mp[data-mp-theme^="pro"] :is(.mp-ml-ch, .mp-ml-sec) { border-radius: var(--ds-r-lg); }
+.mp[data-mp-theme^="pro"] .mp-ml-toc button.is-on, .mp[data-mp-theme^="pro"] .mp-ml-toc button[aria-current] { background: var(--ds-primary-soft) !important; color: var(--ds-primary-text) !important; }
+.mp[data-mp-theme^="pro"] :is(.mp-pfx2-whyb) { border-radius: 99px; }
+
+/* ---------- Segmented kontrol medis (Anak/Dewasa, L/P) ---------- */
+.mp[data-mp-theme^="pro"] .mp-md-seg { background: var(--ds-sunken) !important; border: 1px solid var(--ds-border) !important; border-radius: 11px !important; box-shadow: none !important; }
+.mp[data-mp-theme^="pro"] .mp-md-seg-pill { border-radius: 8px !important; }
+.mp[data-mp-theme^="pro"] .mp-md-inbox { border-radius: 10px !important; }
+
+/* ---------- Kalkulator & dosis ---------- */
+.mp[data-mp-theme^="pro"] :is(.mp-md-gauge, .mp-k-meter-bar) { border-radius: 99px; }
+.mp[data-mp-theme^="pro"] .mp-dose-res, .mp[data-mp-theme^="pro"] .mp-md-resbox { border-radius: var(--ds-r-lg) !important; }
+
+/* ---------- Bilah progres baca di bawah bilah atas ---------- */
+.mp[data-mp-theme^="pro"] .mp-v3-prog > div { background: var(--ds-primary) !important; background-image: none !important; box-shadow: none !important; }

@@ -1,52 +1,155 @@
-# Membuat GitHub Release otomatis setiap kali tag versi (mis. 1.0.1) di-push.
-# File yang dilampirkan: main.js, manifest.json, styles.css (dipasang BRAT/Obsidian) + anat3d-hd.bin & medpro-ocr.bin
-# (paket besar yang diunduh otomatis oleh plugin dari rilis ini — NAMA FILE JANGAN DIUBAH).
-name: Rilis plugin
+# 🚀 Rilis MedPro — membuat ATAU memperbarui GitHub Release dengan 5 lampiran:
+#   main.js, manifest.json, styles.css (dipasang BRAT/Obsidian) + anat3d-hd.bin & medpro-ocr.bin
+#   (paket besar yang diunduh otomatis oleh plugin dari rilis ini — NAMA FILE JANGAN DIUBAH).
+# Pemicu: push tag versi (mis. 5.1.0), tombol "Run workflow" di tab Actions, atau dipanggil workflow "Siapkan versi baru".
+# 5.1: tidak gagal lagi bila Release sudah dibuat manual lebih dulu — lampiran diunggah ulang (--clobber).
+name: "🚀 Rilis plugin"
 
 on:
   push:
-    tags:
-      - "*"
+    tags: ["[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Versi/tag yang dirilis (kosongkan = versi di manifest.json)"
+        type: string
+        required: false
+      prarilis:
+        description: "Tandai sebagai pra-rilis (beta)?"
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      prarilis:
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+concurrency:
+  group: rilis-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
-      - name: Siapkan Node.js
-        uses: actions/setup-node@v4
+jobs:
+  rilis:
+    name: "Build & terbitkan rilis"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: "🏷️ Tentukan tag"
+        id: tag
+        run: |
+          t="${{ inputs.tag }}"
+          if [ -z "$t" ] && [ "${{ github.ref_type }}" = "tag" ]; then t="${{ github.ref_name }}"; fi
+          echo "tag=$t" >> "$GITHUB_OUTPUT"
+          echo "Tag masukan: ${t:-'(ikuti manifest.json)'}"
+
+      - name: "📥 Ambil kode"
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.tag.outputs.tag || github.ref }}
+
+      - name: "🟢 Siapkan Node.js 22"
+        uses: actions/setup-node@v5
         with:
           node-version: "22.x"
           cache: npm
 
-      - name: Pasang dependensi
-        run: npm ci
+      - name: "📦 Pasang dependensi"
+        run: npm ci --no-audit --no-fund
 
-      - name: Build
-        run: npm run build
-
-      - name: Cek versi tag = versi manifest
+      - name: "🔢 Cek versi tag = manifest = package.json"
+        id: ver
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
-          ver=$(node -p "require('./manifest.json').version")
-          if [ "$tag" != "$ver" ]; then
-            echo "::error::Tag ($tag) berbeda dengan versi di manifest.json ($ver)."
-            exit 1
+          man=$(node -p "require('./manifest.json').version")
+          pkg=$(node -p "require('./package.json').version")
+          tag="${{ steps.tag.outputs.tag }}"; tag="${tag#v}"; [ -z "$tag" ] && tag="$man"
+          echo "tag=$tag · manifest=$man · package=$pkg"
+          if [ "$tag" != "$man" ]; then echo "::error title=Tag ≠ manifest::Tag ($tag) berbeda dengan versi di manifest.json ($man). Samakan dulu, lalu jalankan ulang."; exit 1; fi
+          if [ "$pkg" != "$man" ]; then echo "::error title=package.json::package.json ($pkg) berbeda dengan manifest.json ($man)."; exit 1; fi
+          node -e "const v=require('./versions.json'); if(!v['$man']){console.log('::error title=versions.json::versi $man belum ada di versions.json'); process.exit(1)}"
+          echo "versi=$man" >> "$GITHUB_OUTPUT"
+
+      - name: "🔎 Cek tipe & 🧪 validasi data"
+        run: |
+          npx tsc -noEmit
+          node scripts/validate-data.mjs
+
+      - name: "🏗️ Build produksi"
+        run: |
+          node scripts/pack-ocr.mjs
+          node esbuild.config.mjs production
+          # 5.2: styles.css selalu dirakit ulang dari folder css/ agar lampiran tidak memakai gaya usang
+          bash build-css.sh
+
+      - name: "🧳 Siapkan lampiran + checksum"
+        run: |
+          set -e
+          test -f assets/anat3d-hd.bin || { echo "::error::assets/anat3d-hd.bin tidak ada"; exit 1; }
+          test -f assets/medpro-ocr.bin || { echo "::error::assets/medpro-ocr.bin tidak ada (gagal dibuat pack-ocr)"; exit 1; }
+          # cegah pointer Git LFS terlampir sebagai model 3D
+          if [ "$(stat -c%s assets/anat3d-hd.bin)" -lt 1000000 ]; then echo "::error::anat3d-hd.bin terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi
+          mkdir -p rilis && cp main.js manifest.json styles.css assets/anat3d-hd.bin assets/medpro-ocr.bin rilis/
+          (cd rilis && sha256sum main.js manifest.json styles.css anat3d-hd.bin medpro-ocr.bin > SHA256SUMS.txt)
+          cat rilis/SHA256SUMS.txt
+
+      - name: "📝 Susun catatan rilis dari CHANGELOG"
+        env:
+          VERSI: ${{ steps.ver.outputs.versi }}
+        run: |
+          awk -v v="$VERSI" '
+            $0 ~ "^## " v "([^0-9.]|$)" { on=1; print; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > catatan.md
+          if [ ! -s catatan.md ]; then echo "## $VERSI" > catatan.md; echo "Lihat CHANGELOG.md." >> catatan.md; fi
+          {
+            echo ""
+            echo "---"
+            echo "### 📲 Cara memasang / memperbarui"
+            echo "- **BRAT:** tambahkan \`${GITHUB_REPOSITORY}\` → BRAT otomatis memasang \`main.js\`, \`manifest.json\`, \`styles.css\`."
+            echo "- **Manual:** unduh 3 berkas itu ke \`.obsidian/plugins/medpro-all-in-one/\` lalu muat ulang Obsidian."
+            echo "- \`anat3d-hd.bin\` (model anatomi HD) & \`medpro-ocr.bin\` (OCR foto lab) **diunduh otomatis oleh plugin** saat pertama dibutuhkan — tidak perlu dipasang manual."
+            echo "- Integritas berkas: lihat \`SHA256SUMS.txt\`."
+          } >> catatan.md
+          echo "----- catatan.md -----"; cat catatan.md
+
+      - name: "🚀 Buat atau perbarui Release"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSI: ${{ steps.ver.outputs.versi }}
+          PRA: ${{ inputs.prarilis && 'true' || 'false' }}
+        run: |
+          set -e
+          files="rilis/main.js rilis/manifest.json rilis/styles.css rilis/anat3d-hd.bin rilis/medpro-ocr.bin rilis/SHA256SUMS.txt"
+          if gh release view "$VERSI" >/dev/null 2>&1; then
+            echo "ℹ️ Release $VERSI sudah ada (mis. dibuat manual) → lampiran diunggah ulang."
+            gh release upload "$VERSI" $files --clobber
+            body=$(gh release view "$VERSI" --json body -q .body)
+            if [ -z "$(echo "$body" | tr -d '[:space:]')" ]; then gh release edit "$VERSI" --notes-file catatan.md; fi
+            echo "AKSI=diperbarui" >> "$GITHUB_ENV"
+          else
+            extra=""; [ "$PRA" = "true" ] && extra="--prerelease"
+            if git rev-parse -q --verify "refs/tags/$VERSI" >/dev/null; then target=""; else target="--target $GITHUB_SHA"; fi
+            gh release create "$VERSI" $files --title "MedPro $VERSI" --notes-file catatan.md $extra $target
+            echo "AKSI=dibuat" >> "$GITHUB_ENV"
           fi
 
-      - name: Buat release
+      - name: "📊 Ringkasan"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSI: ${{ steps.ver.outputs.versi }}
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
-          test -f assets/anat3d-hd.bin && test -f assets/medpro-ocr.bin || { echo "::error::assets/anat3d-hd.bin atau assets/medpro-ocr.bin tidak ada"; exit 1; }
-          cp assets/anat3d-hd.bin assets/medpro-ocr.bin .
-          files="main.js manifest.json styles.css anat3d-hd.bin medpro-ocr.bin"
-          gh release create "$tag" \
-            --title="$tag" \
-            --notes="Lihat CHANGELOG.md. BRAT cukup memasang main.js, manifest.json, styles.css (±19 MB, aman di Android). anat3d-hd.bin (model anatomi HD) & medpro-ocr.bin (mesin OCR) diunduh otomatis oleh plugin saat dibutuhkan." \
-            $files
+          kb() { echo $(( $(stat -c%s "$1") / 1024 )); }
+          {
+            echo "## 🚀 MedPro ${VERSI} ${AKSI}"
+            echo ""
+            echo "| Lampiran | Ukuran | SHA-256 (12 karakter) |"
+            echo "|---|---:|---|"
+            while read -r sum f; do echo "| \`$f\` | $(kb rilis/$f) KB | \`${sum:0:12}\` |"; done < rilis/SHA256SUMS.txt
+            echo ""
+            echo "🔗 https://github.com/${GITHUB_REPOSITORY}/releases/tag/${VERSI}"
+          } >> "$GITHUB_STEP_SUMMARY"

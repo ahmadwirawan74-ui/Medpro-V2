@@ -1,19 +1,102 @@
-# Memastikan kode selalu bisa di-build setiap kali ada perubahan.
-name: Build
+# 🩺 CI MedPro — setiap push/PR: cek tipe, validasi data materi, build produksi, laporan ukuran,
+# dan hasil build bisa diunduh (Artifacts) untuk dicoba sebelum rilis.
+name: "🩺 CI — cek & build"
 
 on:
   push:
     branches: ["main"]
+    paths-ignore: ["**.md", "docs/**", "LICENSE", "licenses/**"]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      artefak:
+        description: "Unggah hasil build (main.js, manifest.json, styles.css) sebagai Artifact?"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: "Cek, validasi & build"
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: "📥 Ambil kode"
+        uses: actions/checkout@v5
+
+      - name: "🟢 Siapkan Node.js 22"
+        uses: actions/setup-node@v5
         with:
           node-version: "22.x"
           cache: npm
-      - run: npm ci
-      - run: npm run build
+
+      - name: "📦 Pasang dependensi"
+        run: npm ci --no-audit --no-fund
+
+      - name: "🔢 Cek konsistensi versi"
+        run: |
+          pkg=$(node -p "require('./package.json').version")
+          man=$(node -p "require('./manifest.json').version")
+          has=$(node -p "Object.prototype.hasOwnProperty.call(require('./versions.json'), '$man') ? 'ya' : 'tidak'")
+          echo "package.json=$pkg · manifest.json=$man · versions.json memuat $man: $has"
+          if [ "$pkg" != "$man" ]; then echo "::error title=Versi tidak sama::package.json ($pkg) ≠ manifest.json ($man)"; exit 1; fi
+          if [ "$has" != "ya" ]; then echo "::error title=versions.json::versi $man belum ada di versions.json"; exit 1; fi
+          echo "VERSI=$man" >> "$GITHUB_ENV"
+
+      - name: "🔎 Cek tipe (TypeScript)"
+        run: npx tsc -noEmit
+
+      - name: "🧪 Validasi data materi & mesin soal"
+        run: node scripts/validate-data.mjs
+
+      - name: "🎨 Cek styles.css sesuai folder css/"
+        run: |
+          cp styles.css /tmp/styles.lama.css
+          bash build-css.sh >/dev/null
+          if ! cmp -s styles.css /tmp/styles.lama.css; then
+            echo "::warning title=styles.css belum dirakit ulang::Jalankan 'bash build-css.sh' lalu commit styles.css. (Build ini memakai hasil rakitan terbaru.)"
+          else
+            echo "styles.css sudah sesuai folder css/ ✅"
+          fi
+
+      - name: "🏗️ Build produksi"
+        run: |
+          node scripts/pack-ocr.mjs
+          node esbuild.config.mjs production
+
+      - name: "📏 Laporan ukuran"
+        run: |
+          kb() { echo $(( $(stat -c%s "$1") / 1024 )); }
+          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); hd=$(kb assets/anat3d-hd.bin)
+          {
+            echo "### 📦 MedPro ${VERSI} — hasil build"
+            echo ""
+            echo "| Berkas | Ukuran | Keterangan |"
+            echo "|---|---:|---|"
+            echo "| \`main.js\` | ${main} KB | dipasang BRAT/Obsidian |"
+            echo "| \`styles.css\` | ${css} KB | dipasang BRAT/Obsidian |"
+            echo "| \`manifest.json\` | $(kb manifest.json) KB | dipasang BRAT/Obsidian |"
+            echo "| \`anat3d-hd.bin\` | ${hd} KB | diunduh plugin saat dibutuhkan |"
+            echo "| \`medpro-ocr.bin\` | ${ocr} KB | diunduh plugin saat dibutuhkan |"
+            echo ""
+            echo "Commit \`${GITHUB_SHA::7}\` · cabang \`${GITHUB_REF_NAME}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$main" -gt 25600 ]; then echo "::warning title=main.js besar::main.js ${main} KB (> 25 MB) — BRAT di Android bisa gagal memasang."; fi
+
+      - name: "📤 Unggah hasil build (Artifact)"
+        if: github.event_name != 'workflow_dispatch' || inputs.artefak
+        uses: actions/upload-artifact@v6
+        with:
+          name: medpro-${{ env.VERSI }}-${{ github.run_number }}
+          path: |
+            main.js
+            manifest.json
+            styles.css
+          retention-days: 14
+          if-no-files-found: error

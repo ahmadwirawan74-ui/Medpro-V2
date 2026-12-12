@@ -9,7 +9,7 @@ import type { HubView } from "./hub-view";
 import { isoDay, store } from "./kit";
 import { play } from "./sound";
 import { DRUGS, Drug } from "./med-data";
-import { DISEASES, Disease, LEVELS } from "./med-dis";
+import { DISEASES, Disease } from "./med-dis";
 import { PFM, PfMat } from "./med-pf-skdi";
 import { PROCS, Proc } from "./f-proc-data";
 import { regText } from "./med-engine";
@@ -18,6 +18,8 @@ import { openDisease } from "./medis3";
 import { openPfMat } from "./med-pfui";
 import { openProc } from "./f-proc";
 import { isLearned, toggleLearned } from "./dz-learn";
+import { arenaDzQ, arenaDzTF, mysteryClues, mysteryOpts } from "./dz-quiz51";
+import { deepOf } from "./dz51/index";
 
 export type Dom = "obat" | "penyakit" | "pf" | "prosedur";
 type Mode = "kilat" | "bs" | "urut" | "kasus" | "kartu" | "latih";
@@ -57,6 +59,8 @@ function addXp(hub: HubView, n: number): boolean {
 }
 /** 5.0: XP belajar dari Pixel Clinic (kasus game) ikut dihitung di level, target harian & hari beruntun Arena. */
 export function arenaAddXp(hub: HubView, n: number): boolean { return addXp(hub, n); }
+/** 5.2: XP per hari untuk n hari terakhir (lama → baru), untuk grafik statistik belajar di dashboard. */
+export function arenaDays(hub: HubView, n = 7): { d: string; xp: number }[] { const a = st(hub); const out: { d: string; xp: number }[] = []; for (let i = n - 1; i >= 0; i--) { const d = addD(isoDay(), -i); out.push({ d, xp: a.days[d] ?? 0 }); } return out; }
 export function arenaToday(hub: HubView) { const a = st(hub); return { xp: a.days[isoDay()] ?? 0, goal: a.goal, total: a.xp }; }
 
 // ------------------------------------------------------------------ utilitas
@@ -76,12 +80,6 @@ function distinct(ans: string, pool: string[], n: number, ban: string[] = []): s
 	}
 	return out;
 }
-function mask(text: string, names: (string | undefined)[]): string {
-	let s = text;
-	for (const nm of names) for (const w of (nm ?? "").split(/[\s,()/–—-]+/).filter((w) => w.length >= 5)) s = s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "▢▢▢");
-	return s;
-}
-
 // ------------------------------------------------------------------ bentuk soal
 interface Q { q: string; sub?: string; opts: string[]; ans: number; why?: string; open?: () => void; tag?: string }
 interface TF { s: string; v: boolean; why: string; open?: () => void; tag?: string }
@@ -90,8 +88,6 @@ interface Card { id: string; front: string; fsub?: string; back: [string, string
 interface Kasus { name: string; clues: [string, string][]; opts: string[]; ans: number; why: string; open?: () => void }
 const mk = (q: string, ans: string, dist: string[], o: Partial<Q> = {}): Q | null => { if (dist.length < 3) return null; const opts = shuffle([ans, ...dist.slice(0, 3)]); return { q, opts, ans: opts.indexOf(ans), ...o }; };
 const tryN = <T,>(f: () => T | null, n = 25): T | null => { for (let i = 0; i < n; i++) { const x = f(); if (x) return x; } return null; };
-const lvKeys = () => Object.keys(LEVELS);
-const lvTxt = (k: string) => `Tingkat ${k} — ${LEVELS[k]?.short ?? ""}`;
 
 // ---------- Obat
 const drugs = () => DRUGS.filter((d) => !d.custom && d.cls && d.name && d.cls.length < 70);
@@ -117,36 +113,21 @@ function cardObat(hub: HubView, d: Drug): Card {
 /** 4.7: kumpulan soal penyakit bisa dibatasi pada satu bagian klinis. */
 let POOL: { id: string; label: string; color: string; ids: Set<string> } | null = null;
 const dzs = () => DISEASES.filter((d) => d.def && d.name && (!POOL || POOL.ids.has(d.id)));
-const sameSys = (d: Disease) => { const xs = dzs().filter((x) => x.sys === d.sys && x.id !== d.id); return xs.length >= 3 ? xs : dzs().filter((x) => x.id !== d.id); };
+/** 5.1: soal penyakit berfokus pada penyakitnya (kasus, klinis, terapi, komplikasi, pembeda, patofisiologi…) — tanpa kode ICD/SKDI. */
 function qPenyakit(hub: HubView, fix?: Disease): Q | null {
-	const t = R();
-	const pk = (xs: Disease[]) => (fix ? (xs.includes(fix) ? fix : null) : pick(xs));
-	if (t < 0.25) return tryN(() => { const d = pk(dzs().filter((x) => x.icd)); if (!d) return null; return mk(`Kode ICD-10 untuk ${d.name}?`, d.icd!, distinct(d.icd!, sameSys(d).filter((x) => x.icd).map((x) => x.icd!), 3), { tag: "ICD-10", why: `${d.name}: ${d.icd}.`, open: () => openDisease(hub, d.id) }); });
-	if (t < 0.45) return tryN(() => { const d = pk(dzs().filter((x) => LEVELS[x.lvl])); if (!d) return null; const others = lvKeys().filter((k) => k !== d.lvl).map(lvTxt); return mk(`Tingkat kemampuan SKDI untuk ${d.name}?`, lvTxt(d.lvl), shuffle(others).slice(0, 3), { tag: "SKDI", why: `${d.name}: ${LEVELS[d.lvl].label} — ${LEVELS[d.lvl].desc}`, open: () => openDisease(hub, d.id) }); });
-	if (t < 0.72) return tryN(() => { const d = pk(dzs()); if (!d) return null; const sub = mask(clip(d.def, 210), [d.name, d.en]); if (sub.length < 40) return null; return mk("Definisi ini menggambarkan penyakit…", d.name, distinct(d.name, sameSys(d).map((x) => x.name), 3), { sub, tag: "Definisi", why: `${d.name}: ${clip(d.def, 220)}`, open: () => openDisease(hub, d.id) }); });
-	return tryN(() => { const d = pk(dzs().filter((x) => x.klinis.length >= 2)); if (!d) return null; const sub = mask(d.klinis.slice(0, 3).map((x) => clip(x, 90)).join(" · "), [d.name, d.en]); return mk("Gambaran klinis ini paling khas untuk…", d.name, distinct(d.name, sameSys(d).map((x) => x.name), 3), { sub, tag: "Klinis", why: `${d.name} — klinis khas: ${d.klinis.slice(0, 3).join("; ")}`, open: () => openDisease(hub, d.id) }); });
+	const x = arenaDzQ(dzs(), R, fix); if (!x) return null;
+	return { q: x.q, sub: x.sub, opts: x.opts, ans: x.ans, why: x.why, tag: x.kind, open: () => openDisease(hub, x.dz) };
 }
 function tfPenyakit(hub: HubView, fix?: Disease): TF | null {
-	return tryN(() => {
-		const d = fix ?? pick(dzs()); const truth = R() < 0.5;
-		if (R() < 0.5 && LEVELS[d.lvl]) { const lv = truth ? d.lvl : pick(lvKeys().filter((k) => k !== d.lvl)); return { s: `${d.name} adalah kompetensi SKDI tingkat ${lv}.`, v: truth, why: `${truth ? "Benar" : "Salah"} — ${d.name}: ${LEVELS[d.lvl].label} (${LEVELS[d.lvl].short}).`, open: () => openDisease(hub, d.id), tag: "SKDI" }; }
-		if (!d.icd) return null;
-		const o = truth ? d.icd : pick(sameSys(d).filter((x) => x.icd && nz(x.icd) !== nz(d.icd!)))?.icd; if (!o) return null;
-		return { s: `Kode ICD-10 untuk ${d.name} adalah ${o}.`, v: truth, why: `${truth ? "Benar" : "Salah"} — kodenya ${d.icd}.`, open: () => openDisease(hub, d.id), tag: "ICD-10" };
-	});
+	const x = arenaDzTF(dzs(), R, fix); if (!x) return null;
+	return { s: x.s, v: x.v, why: x.why, tag: x.kind, open: () => openDisease(hub, x.dz) };
 }
 function kasusOf(hub: HubView): Kasus | null {
 	return tryN(() => {
 		const d = pick(dzs().filter((x) => x.klinis.length >= 1));
-		const nm = [d.name, d.en];
-		const two = (a?: string[]) => (a ?? []).slice(0, 2).map((x) => clip(x, 110)).join(" · ");
-		const clues: [string, string][] = [["🗣️ Keluhan & riwayat", mask(two(d.klinis), nm)], ["🩺 Pemeriksaan fisik", mask(two(d.pf.length ? d.pf : d.klinis.slice(2)), nm)], ["🧪 Penunjang", mask(two(d.lab?.length ? d.lab : d.dx), nm)], ["📊 Faktor risiko / epidemiologi", mask(two(d.epi.length ? d.epi : d.etio), nm)]];
-		const cl = clues.filter(([, v]) => v.trim().length > 10);
+		const cl = mysteryClues(d);
 		if (cl.length < 3) return null;
-		const ddx = d.ddx.map((x) => dzs().find((y) => y.id !== d.id && (nz(y.name) === nz(x) || nz(y.name).startsWith(nz(x).split(" ").slice(0, 2).join(" "))))).filter((y): y is Disease => !!y);
-		const dist = distinct(d.name, [...shuffle(ddx).map((x) => x.name)], 3);
-		const fill = distinct(d.name, sameSys(d).map((x) => x.name), 3, dist);
-		const all = [...dist, ...fill].slice(0, 3);
+		const all = mysteryOpts(d, dzs(), R);
 		if (all.length < 3) return null;
 		const opts = shuffle([d.name, ...all]);
 		return { name: d.name, clues: cl, opts, ans: opts.indexOf(d.name), why: clip(d.def, 200), open: () => openDisease(hub, d.id) };
@@ -154,7 +135,9 @@ function kasusOf(hub: HubView): Kasus | null {
 }
 function cardPenyakit(hub: HubView, d: Disease): Card {
 	const back: [string, string][] = [["Definisi", clip(d.def, 220)], ["Klinis khas", d.klinis.slice(0, 3).join("; ")], ["Diagnosis", d.dx.slice(0, 2).join("; ")], ["Terapi", d.farm.slice(0, 3).join("; ")], ["Rujuk bila", (d.rujuk ?? []).slice(0, 1).join("")]];
-	return { id: `dz:${d.id}`, front: d.name, fsub: [d.icd, LEVELS[d.lvl] ? `SKDI ${d.lvl}` : ""].filter(Boolean).join(" · "), back: back.filter(([, v]) => v && v.trim()), open: () => openDisease(hub, d.id) };
+	const v = deepOf(d);
+	if (v.x.bd.length) back.splice(3, 0, ["Pembeda utama", v.x.bd.slice(0, 2).map(([n, w]) => `${n}: ${w}`).join("; ")]);
+	return { id: `dz:${d.id}`, front: d.name, fsub: d.en ?? "", back: back.filter(([, v2]) => v2 && v2.trim()), open: () => openDisease(hub, d.id) };
 }
 
 // ---------- Pemeriksaan fisik
@@ -185,7 +168,8 @@ function qProc(hub: HubView, fix?: Proc): Q | null {
 	if (t < 0.3) return tryN(() => { const p = pk(PROCS.filter((x) => x.tools.length)); if (!p) return null; const tool = clip(pick(p.tools), 80); return mk(`Alat yang dibutuhkan untuk ${p.name}?`, tool, distinct(tool, PROCS.filter((x) => x.id !== p.id && x.group !== p.group).flatMap((x) => x.tools).map((x) => clip(x, 80)), 3, p.tools), { tag: "Alat", why: `Alat ${p.name}: ${p.tools.slice(0, 6).join(", ")}.`, open: () => openProc(hub, p.id) }); });
 	if (t < 0.6) return tryN(() => { const p = pk(PROCS.filter((x) => x.ind.length)); if (!p) return null; const a = clip(pick(p.ind), 100); return mk(`Indikasi ${p.name}?`, a, distinct(a, PROCS.filter((x) => x.group !== p.group).flatMap((x) => x.ind).map((x) => clip(x, 100)), 3, p.ind), { tag: "Indikasi", why: `${p.name} — indikasi: ${p.ind.slice(0, 3).join("; ")}.`, open: () => openProc(hub, p.id) }); });
 	if (t < 0.88) return tryN(() => { const p = pk(PROCS.filter((x) => x.comp.length)); if (!p) return null; const cands = p.comp.filter((c) => !GENERIC.test(c)); if (!cands.length) return null; const a = clip(pick(cands), 100); return mk(`Komplikasi yang perlu diwaspadai pada ${p.name}?`, a, distinct(a, PROCS.filter((x) => x.group !== p.group).flatMap((x) => x.comp).filter((c) => !GENERIC.test(c)).map((x) => clip(x, 100)), 3, p.comp), { tag: "Komplikasi", why: `${p.name} — komplikasi: ${p.comp.slice(0, 4).join("; ")}.`, open: () => openProc(hub, p.id) }); });
-	return tryN(() => { const p = fix ?? pick(PROCS); const lv = [...new Set(["1", "2", "3A", "3B", "4A", ...PROCS.map((x) => x.skdi)])]; return mk(`Tingkat kemampuan SKDI untuk ${p.name}?`, `SKDI ${p.skdi}`, shuffle(lv.filter((x) => x !== p.skdi)).slice(0, 3).map((x) => `SKDI ${x}`), { tag: "SKDI", why: `${p.name}: SKDI ${p.skdi}.`, open: () => openProc(hub, p.id) }); });
+	// 5.1: tanpa soal tingkat SKDI — tebak prosedur dari langkah kerjanya
+	return tryN(() => { const p = fix ?? pick(PROCS.filter((x) => x.steps.length >= 3)); if (!p?.steps.length) return null; const st = pick(p.steps.filter((x) => x.t.length >= 25)); if (!st) return null; return mk(`Langkah berikut adalah bagian dari prosedur apa?`, p.name, distinct(p.name, PROCS.filter((x) => x.id !== p.id && x.group !== p.group).map((x) => x.name), 3), { sub: clip(st.t, 200), tag: "Langkah", why: `${p.name}: ${clip(st.t, 200)}`, open: () => openProc(hub, p.id) }); });
 }
 function tfProc(hub: HubView, fix?: Proc): TF | null {
 	return tryN(() => { const p = fix ? (fix.ci.length ? fix : null) : pick(PROCS.filter((x) => x.ci.length)); if (!p) return null; const c = pick(p.ci);

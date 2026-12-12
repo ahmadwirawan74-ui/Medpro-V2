@@ -17,20 +17,7 @@ import { ICD9 } from "./f-icd-data";
 import { pregCat, lactCat, PCAT } from "./f-preg";
 import { BEERS } from "./rx-data";
 import { pdfBuild, pdfSave, isoDay } from "./kit";
-import type { DzPlus, KT } from "./dz-plus";
-import { PLUS_A } from "./dz-plus-a";
-import { PLUS_P } from "./dz-plus-p";
-import { PLUS_Q } from "./dz-plus-q";
-import { PLUS_O } from "./dz-plus-o";
-import { PLUS_N } from "./dz-plus-n";
-import { PLUS_M } from "./dz-plus-m";
-import { PLUS_L } from "./dz-plus-l";
-import { PLUS_K } from "./dz-plus-k";
-import { PLUS_J } from "./dz-plus-j";
-import { PLUS_I } from "./dz-plus-i";
-import { PLUS_H } from "./dz-plus-h";
-import { PLUS_G } from "./dz-plus-g";
-import { PLUS_F } from "./dz-plus-f";
+import type { KT } from "./dz-plus";
 import { A4_A } from "./dz-l4a";
 import { A4_B } from "./dz-l4b";
 import { A4_C } from "./dz-l4c";
@@ -39,14 +26,12 @@ const A4: Record<string, A4T> = { ...A4_A, ...A4_B, ...A4_C };
 import { KT4_A } from "./dz-kt4a";
 import { KT4_B } from "./dz-kt4b";
 const KT4: Record<string, KT[]> = { ...KT4_A, ...KT4_B };
-import { PLUS_B } from "./dz-plus-b";
-import { PLUS_C } from "./dz-plus-c";
-import { PLUS_D } from "./dz-plus-d";
-import { PLUS_E } from "./dz-plus-e";
 import { ALGO, AN, CMPS, ENDEMIC, ICD9_HINT, KOMORB, KTAB, NOTIF, SCORES, SCORE_FOR, SC, labSplit } from "./dz-kb";
 import { ILLUS, illusFor } from "./dz-illus";
 
-export const PLUS: Record<string, DzPlus> = { ...PLUS_A, ...PLUS_B, ...PLUS_C, ...PLUS_D, ...PLUS_E, ...PLUS_F, ...PLUS_G, ...PLUS_H, ...PLUS_I, ...PLUS_J, ...PLUS_K, ...PLUS_L, ...PLUS_M, ...PLUS_N, ...PLUS_O, ...PLUS_P, ...PLUS_Q };
+import { PLUS } from "./dz-plus-all";
+import { deepOf } from "./dz51/index";
+export { PLUS };
 export const PLUS_REVIEWED = "Desember 2026";
 
 // ------------------------------------------------------------------ penyimpanan
@@ -472,6 +457,14 @@ export function cardsOf(d: Disease): Card[] {
 	(p?.hy ?? []).forEach((h, i) => { const m = h.match(/^([^:]{3,60}):\s*(.+)$/); if (m) C.push({ id: `${d.id}#hy${i}`, q: `${m[1]}?`, a: m[2] }); });
 	if (p?.mn) C.push({ id: `${d.id}#mn`, q: `Mnemonik untuk ${d.name}?`, a: p.mn });
 	for (const k of KTAB[d.id] ?? []) C.push({ id: `${d.id}#kt${k.t.slice(0, 12)}`, q: `${k.t}: jelaskan tiap kategori.`, a: k.r.map((r) => r.join(" — ")).join("\n") });
+	// 5.1: kartu dari materi lengkap
+	const v = deepOf(d);
+	if (v.man.anam) C.push({ id: `${d.id}#anam`, q: `Pertanyaan anamnesis kunci pada ${d.name}?`, a: v.x.anam.slice(0, 6).join("\n") });
+	if (v.man.bd) C.push({ id: `${d.id}#bd`, q: `Bagaimana membedakan ${d.name} dari ${v.x.bd.slice(0, 3).map(([n]) => n).join(", ")}?`, a: v.x.bd.slice(0, 4).map(([n, w]) => `${n}: ${w}`).join("\n") });
+	if (v.man.tl) C.push({ id: `${d.id}#tl`, q: `Urutan tata laksana ${d.name}?`, a: v.x.tl.map((t, i) => `${i + 1}. ${t}`).join("\n") });
+	if (v.man.pj) C.push({ id: `${d.id}#pj`, q: `Hasil penunjang khas pada ${d.name}?`, a: v.x.pj.map(([t, r]) => `${t}: ${r}`).join("\n") });
+	if (v.man.kasus) C.push({ id: `${d.id}#kasus`, q: `Kasus: ${v.x.kasus.s}\n\n${v.x.kasus.q ?? "Diagnosis & langkah awal?"}`, a: v.x.kasus.a });
+	if (v.man.pearl) v.x.pearl.slice(0, 3).forEach((t, i) => { const m = t.match(/^([^:]{3,70}):\s*(.+)$/); if (m) C.push({ id: `${d.id}#pl${i}`, q: `${m[1]}?`, a: m[2] }); });
 	return C;
 }
 export function dueCards(hub: HubView, ids?: string[]): { d: Disease; c: Card }[] {

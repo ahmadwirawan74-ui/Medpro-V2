@@ -338,7 +338,7 @@ export const DIS_39: Disease[] = [
 		komp: ["Gangguan sekolah/kerja"],
 		rujuk: ["Curiga dismenore sekunder", "Gagal terapi OAINS + hormonal → obgin"],
 		pf: ["Abdomen lunak, tidak ada massa", "Pemeriksaan ginekologi (bila sudah menikah) normal"],
-		pfMod: ["obgyn", "abdomen"], drugs: ["mefenamat", "ibuprofen", "naproksen"],
+		pfMod: ["obstetri", "abdomen"], drugs: ["mefenamat", "ibuprofen", "naproksen"],
 		rx: [{ label: "Dismenore primer (remaja/dewasa)", who: "dewasa", items: [{ d: "mefenamat", r: "Asam mefenamat tab 500 mg No. X", s: "S 3 dd tab I pc, mulai hari pertama haid (2–3 hari)" }], note: "Hindari pada riwayat ulkus/alergi OAINS; alternatif parasetamol." }],
 		src: [`${CM} — Dysmenorrhea`, "ACOG Committee Opinion 760: Dysmenorrhea and Endometriosis in the Adolescent (2018)"],
 	},

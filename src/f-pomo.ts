@@ -238,6 +238,7 @@ export function quizCard(hub: HubView, el: HTMLElement, s: PomoState, redraw: ()
 	const q = qs[UI.quizI];
 	card.createDiv({ cls: "mp-small mp-muted", text: `${d.name} · soal ${UI.quizI + 1}/${qs.length} · ${q.kind}` });
 	card.createDiv({ cls: "mp-pm-qq", text: q.q });
+	if (q.sub) card.createDiv({ cls: "mp-dzq-sub", text: q.sub });
 	const opts = card.createDiv("mp-pm-qopts");
 	q.opts.forEach((o, i) => {
 		const b = opts.createEl("button", { cls: "mp-pm-qo" + (UI.quizPick >= 0 ? (i === q.ans ? " is-ok" : i === UI.quizPick ? " is-bad" : "") : ""), text: o });

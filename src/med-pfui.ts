@@ -21,6 +21,7 @@ import { btn } from "./util";
 import { moreMenu, readBar, studyTabs } from "./mx-kit";
 import { moduleHero, quickRow, stepPlayer, tileRow } from "./learn-kit";
 import { PF_X } from "./pf-extra";
+import { pfBookTab } from "./pf-book";
 
 export const PF_GROUPS: { id: string; name: string; icon: string; flow?: string }[] = [
 	{ id: "umum", name: "Umum & tanda vital", icon: "🩺", flow: "umum" },
@@ -66,9 +67,9 @@ export function matForSkill(i: number) {
 }
 
 // ---------------------------------------------------------------- state
-const S = { q: "", g: "", lv: "", open: "", flow: "", tab: "alur", osce: false, filt: "all", fopen: false };
+const S = { q: "", g: "", lv: "", open: "", flow: "", tab: "buku", osce: false, filt: "all", fopen: false };
 export function openPf(hub: HubView, flowId: string) { S.open = ""; S.flow = flowId; go(hub); }
-export function openPfMat(hub: HubView, id: string, tab = "alur") { S.flow = ""; S.open = id; S.tab = tab; S.osce = false; go(hub); }
+export function openPfMat(hub: HubView, id: string, tab = "buku") { S.flow = ""; S.open = id; S.tab = tab; S.osce = false; go(hub); }
 const go = (hub: HubView) => (hub.page === "medpf" ? hub.renderPage() : hub.navigate("medpf"));
 const STX = new Map<string, string>();
 const stext = (x: PfMat) => { let t = STX.get(x.id); if (t === undefined) { t = nrm([x.name, x.goal, ...x.steps.map((s) => s[0]), ...x.abn.map((a) => a[0] + " " + a[1]), ...x.sk.map((i) => SKDI_SKILLS[i]?.[1] ?? "")].join(" ")); STX.set(x.id, t); } return t; };
@@ -188,7 +189,7 @@ export function renderMedPf(hub: HubView, el: HTMLElement) {
 }
 
 // ================================================================ detail materi
-const TABS: [string, string, string][] = [["alur", "Alur pemeriksaan", "🧭"], ["latih", "Latihan", "🧠"], ["langkah", "Daftar langkah", "✅"], ["temuan", "Temuan", "🔍"], ["doc", "Dokumentasi", "📝"], ["skdi", "SKDI & terkait", "🎯"]];
+const TABS: [string, string, string][] = [["buku", "Materi lengkap", "📘"], ["alur", "Alur pemeriksaan", "🧭"], ["latih", "Latihan", "🧠"], ["langkah", "Daftar langkah", "✅"], ["temuan", "Temuan", "🔍"], ["doc", "Dokumentasi", "📝"], ["skdi", "SKDI & terkait", "🎯"]];
 
 let LAST_PF = "";
 function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
@@ -237,7 +238,8 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	]);
 	const best = m.pfBest[x.id];
 	st = studyTabs(hub, el, { key: `pf:${x.id}`, color, tabs: TABS, cur: S.tab, set: (id) => { S.tab = id; }, bodyCls: "mp-pf-body", render: (body, id) => {
-		if (id === "alur") pfFlowTab(hub, body, x);
+		if (id === "buku") pfBookTab(hub, body, x, { goTab: (t) => { if (t === "__osce") { S.osce = true; hub.renderPage(); } else st?.go(t, true); }, openDz: (dz) => openDisease(hub, dz), onAllDone: () => { m.pfDone![x.id] ??= Date.now(); p.requestSave(); } }, color);
+		else if (id === "alur") pfFlowTab(hub, body, x);
 		else if (id === "latih") latihTab(hub, body, x);
 		else if (id === "langkah") stepsTab(hub, body, x);
 		else if (id === "temuan") findingsTab(body, x);

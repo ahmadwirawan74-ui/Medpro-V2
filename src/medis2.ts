@@ -137,6 +137,8 @@ function classDetail(hub: HubView, el: HTMLElement, c: DrugClass, all: Drug[]) {
 
 // ================================================================ 2. ANTIDOT & KERACUNAN
 let toxQ = "";
+/** 5.2: buka halaman Antidot dengan kata kunci terisi (dari pencarian global). */
+export function openToxQuery(hub: HubView, q: string) { toxQ = q; if (hub.page === "medtox") hub.renderPage(); else hub.navigate("medtox"); }
 export function renderMedTox(hub: HubView, el: HTMLElement) {
 	const p = hub.plugin;
 	const pt = med(p).pt;

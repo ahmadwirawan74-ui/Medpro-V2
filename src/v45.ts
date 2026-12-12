@@ -7,6 +7,7 @@
  *  • riwayat halaman untuk kartu "Lanjutkan pekerjaan" di Beranda
  */
 import { setIcon } from "obsidian";
+import { applyBanner } from "./ui/banner";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
 import { PAGES } from "./hub-view";
@@ -222,23 +223,32 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 	if (a) { a.sheet.removeClass("is-open"); jumpNav(hub, page, pid, a); }
 	try { draftDock(hub, pid); } catch (e) { console.error(e); }
 	try { enhanceReading(hub, page); } catch (e) { console.error(e); }
+	try { applyBanner(hub, page); } catch (e) { console.error(e); }
 }
 
-/** Kartu sekali-tampil di Beranda: apa yang baru (4.7) dan cara memakainya. */
-export function whatsNewCard(hub: HubView, el: HTMLElement) {
-	const v = vs(hub); if (v.seen === "4.7") return;
+/** Kartu sekali-tampil di Beranda: apa yang baru (5.2) dan cara memakainya. */
+/** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
+export function whatsNewSeen(hub: HubView, set = false): boolean {
+	const v = vs(hub);
+	if (set) { v.seen = "5.3"; hub.plugin.requestSave(); }
+	return v.seen === "5.3";
+}
+export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
+	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 4.7" }); h.createSpan({ cls: "mp-v3-nt", text: "Bagian klinis & 36 alat interaktif bergambar" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.3" }); h.createSpan({ cls: "mp-v3-nt", text: "Lebih ringkas, lebih hidup, tetap mudah dipakai" });
 	const g = c.createDiv("mp-v3-ng");
-	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); x.createSpan({ cls: "mp-v3-nic", text: ic }); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("🏥", "Bagian klinis", "11 stase dari Psikiatri sampai Integumen — penyakit, keterampilan SKDI & latihan khusus tiap bagian.");
-	it("🧰", "36 alat bergambar", "Simulator mata merah, garpu tala, pola napas, dipstik urin, kalender kehamilan, peta jamur kulit, dan lainnya.");
-	it("🎯", "Latihan per bagian", "Kuis kilat, kasus misteri & kartu flash yang soalnya hanya dari penyakit satu bagian.");
-	it("🏷️", "Etiket bergambar di resep", "Putih = obat dalam, biru = obat luar; gambar tablet & sendok, jadwal minum yang bisa diketuk.");
+	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
+	it("layout-dashboard", "Beranda satu layar", "Sapaan, Pomodoro, akses cepat, insight, daftar belajar, obat, kalkulator, dan tips tampil ringkas dalam satu layar PC.");
+	it("quote", "Kutipan & tips harian", "Kutipan semangat, tips farmakoterapi, dan tips pemeriksaan fisik yang berganti setiap hari.");
+	it("sparkles", "Animasi halus", "Kartu muncul bertahap, maskot bergerak, angka berjalan. Bisa dimatikan: menu profil → Animasi.");
+	it("search", "Cari apa saja (Ctrl K)", "Penyakit, obat, gejala, kalkulator, antidot, menu — dengan saringan kategori dan riwayat cari.");
 	const row = c.createDiv("mp-v3-nrow");
-	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Bagian klinis" });
+	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Kuis & latihan" });
+	const pf = row.createEl("button", { cls: "mp-v3-nok", text: "Lihat Favorit" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
-	const done = () => { v.seen = "4.7"; hub.plugin.requestSave(); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); };
-	go.onclick = () => { done(); hub.navigate("mbagian"); };
+	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
+	go.onclick = () => { done(); hub.navigate("mlatihan"); };
+	pf.onclick = () => { done(); hub.navigate("mfavorit"); };
 	ok.onclick = done;
 }

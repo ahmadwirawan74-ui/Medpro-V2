@@ -21,7 +21,8 @@ import { LicenseManager } from "./license";
 import { licenseSettings } from "./license-ui";
 import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./game/view";
 
-export type MedProTheme = "classic" | "modern-dark" | "modern-light" | "glass";
+import { applyBodyTheme, DEFAULT_THEME, themeAttr, THEME_OPTIONS, type MedProTheme } from "./theme";
+export type { MedProTheme };
 export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; theme?: MedProTheme; gameRibbon?: boolean }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
 export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string; game?: unknown; pclImportChecked?: boolean }
@@ -48,6 +49,8 @@ export default class MedProPlugin extends Plugin {
 		this.register(() => document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light", "mp-theme-glass"));
 		// 3.2: tema Biru Kaca jadi tampilan baru (sekali; bisa diganti lagi lewat tombol tema)
 		if (!(this.data as { glass32?: boolean }).glass32) { (this.data as { glass32?: boolean }).glass32 = true; this.data.settings.theme = "glass"; }
+		// 5.2: design system Klinis jadi tampilan bawaan (sekali); tema lama tetap bisa dipilih dari menu tema.
+		if (!(this.data as { ui52?: boolean }).ui52) { (this.data as { ui52?: boolean }).ui52 = true; const t = this.data.settings.theme; if (!t || t === "glass") this.data.settings.theme = DEFAULT_THEME; }
 		configureSound({ enabled: this.data.settings.sound, sfxVol: 0.6, musicVol: 0.4 });
 		this.registerView(VIEW_TYPE_MEDPRO, (leaf) => new MedHubView(leaf, this));
 		this.addRibbonIcon("stethoscope", "Buka MedPro", () => void this.open());
@@ -107,12 +110,10 @@ export default class MedProPlugin extends Plugin {
 	/** Ganti tema seketika di semua tab MedPro tanpa memuat ulang (data & halaman terbuka tetap). */
 	applyTheme(t?: MedProTheme) {
 		if (t) { this.data.settings.theme = t; this.requestSave(); }
-		const th = this.data.settings.theme ?? "glass";
-		const attr = th === "glass" ? "modern-dark" : th;   // Biru Kaca = turunan Modern gelap + lapisan kaca
-		for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) { const el = (l.view as MedHubView).contentEl; el.setAttr("data-mp-theme", attr); el.toggleClass("mp-glass", th === "glass"); }
-		document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light", "mp-theme-glass");
-		if (th !== "classic") document.body.addClass("mp-theme-" + attr);
-		if (th === "glass") document.body.addClass("mp-theme-glass");
+		const th = this.data.settings.theme ?? DEFAULT_THEME;
+		const r = themeAttr(th);
+		for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) { const el = (l.view as MedHubView).contentEl; el.setAttr("data-mp-theme", r.attr); el.toggleClass("mp-glass", r.glass); }
+		applyBodyTheme(th);
 	}
 	rebuildViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) void (l.view as MedHubView).onOpen(); remountGames(this); }
 	/** 5.0: buka tab Pixel Clinic; `mp` = id penyakit yang ingin langsung dilatih. */
@@ -223,8 +224,8 @@ class MedProSettingTab extends PluginSettingTab {
 		txt("Telepon", d.phone, (v) => (d.phone = v));
 		new Setting(el).setName("Kop surat, logo & tanda tangan").setDesc("Logo klinik/RS, tanda tangan, stempel, dan format nomor surat untuk semua PDF.").addButton((b) => b.setButtonText("Atur").onClick(() => { void p.open("mkop" as Page); }));
 		new Setting(el).setHeading().setName("Tampilan & suara");
-		new Setting(el).setName("Tema").setDesc("Klasik (bawaan) atau Modern biru glossy. Bisa diganti kapan saja dari ikon 🎨 di bilah atas; data & halaman yang terbuka tidak berubah.")
-			.addDropdown((dd) => dd.addOption("glass", "Biru Kaca (baru)").addOption("modern-dark", "Modern — gelap").addOption("modern-light", "Modern — terang").addOption("classic", "Klasik").setValue(p.data.settings.theme ?? "glass").onChange((v) => p.applyTheme(v as MedProTheme)));
+		new Setting(el).setName("Tema").setDesc("Bawaan 5.2: tampilan Klinis terang/gelap (otomatis ikut Obsidian). Tema lama tetap tersedia. Bisa diganti kapan saja dari menu profil di bilah atas; data & halaman yang terbuka tidak berubah.")
+			.addDropdown((dd) => { for (const [id, label] of THEME_OPTIONS) dd.addOption(id, label); dd.setValue(p.data.settings.theme ?? DEFAULT_THEME).onChange((v) => p.applyTheme(v as MedProTheme)); });
 		new Setting(el).setName("Efek suara").addToggle((t) => t.setValue(p.data.settings.sound).onChange((v) => { p.data.settings.sound = v; configureSound({ enabled: v, sfxVol: 0.6, musicVol: 0.4 }); p.requestSave(); }));
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));

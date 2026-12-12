@@ -295,6 +295,7 @@ export function renderTidur(hub: HubView, el: HTMLElement) {
 	if (q) {
 		const qc = card(el, { title: "Pertanyaan kilat", icon: "zap", sub: dz.name });
 		qc.createDiv({ cls: "mp-tidur-q", text: q.q });
+		if (q.sub) qc.createDiv({ cls: "mp-dzq-sub", text: q.sub });
 		q.opts.forEach((o, i) => { const b = qc.createEl("button", { cls: "mp-tidur-opt" + (rec.ans === undefined ? "" : i === q.ans ? " is-ok" : i === rec.ans ? " is-no" : ""), text: o }); if (rec.ans === undefined) b.onclick = () => { rec.ans = i; hub.plugin.requestSave(); play(i === q.ans ? "correct" : "wrong"); hub.renderPage(); }; });
 		if (rec.ans !== undefined) alertBox(qc, rec.ans === q.ans ? "green" : "amber", rec.ans === q.ans ? "Tepat! 🌙" : "Belum tepat — ingat untuk besok", [q.why]);
 	}

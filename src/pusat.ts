@@ -52,7 +52,7 @@ export const PUSAT: Pusat[] = [
 		main: ["msurat", "mkop", "mleaflet", "mkartusaku"],
 		groups: [["Medikolegal", ["metik", "mvisum", "mkematian"]], ["Cetak & media", ["mkios", "mkartu"]]] },
 	{ id: "belajar", e: "🎓", t: "Belajar & Latihan", short: "Belajar", d: "Pemeriksaan fisik, anatomi 3D, kasus, kuis, keterampilan klinis", c: "#ea580c", icon: "graduation-cap",
-		main: ["medpf", "medanat", "mkasus", "medquiz"],
+		main: ["mlatihan", "medpf", "medanat", "mkasus", "medquiz"],
 		groups: [
 			["Keterampilan klinis", ["mprosedur", "mprosim", "mauskultasi", "mspikes"]],
 			["Latihan & bacaan", ["mbagian", "mvpasien", "mrak", "mtidur", "mmikro", "mlevel"]],
@@ -168,7 +168,7 @@ export function pusatNav(hub: HubView, host: HTMLElement, close: () => void) {
 	host.createDiv({ cls: "mp-pzn-h", text: "Pusat kerja" });
 	for (const P of PUSAT) {
 		const b = host.createEl("button", { cls: "mp-pzn-it" + (cur === P.id ? " is-active" : "") }); b.style.setProperty("--c", P.c);
-		b.createSpan({ cls: "mp-pzn-e", text: P.e });
+		setIcon(b.createSpan({ cls: "mp-pzn-e is-ic", attr: { "aria-hidden": "true" } }), P.icon);
 		const t = b.createSpan("mp-pzn-t"); t.createSpan({ cls: "mp-pzn-l", text: P.t }); t.createSpan({ cls: "mp-pzn-d", text: P.d });
 		const n = pagesOf(P).reduce((a, pg) => a + (parseInt(hub.badge(pg) || "0", 10) || 0), 0); if (n) b.createSpan({ cls: "mp-nav-count", text: String(n) });
 		b.onclick = () => { openPusat(hub, P.id); close(); };
@@ -181,7 +181,7 @@ export function pusatHome(hub: HubView, el: HTMLElement) {
 	const g = el.createDiv("mp-pz-hgrid");
 	for (const P of PUSAT) {
 		const b = g.createEl("button", { cls: "mp-pz-htile" }); b.style.setProperty("--c", P.c);
-		b.createSpan({ cls: "mp-pz-hte", text: P.e }); b.createSpan({ cls: "mp-pz-htt", text: P.short });
+		setIcon(b.createSpan({ cls: "mp-pz-hte is-ic", attr: { "aria-hidden": "true" } }), P.icon); b.createSpan({ cls: "mp-pz-htt", text: P.short });
 		b.onclick = () => openPusat(hub, P.id);
 	}
 }

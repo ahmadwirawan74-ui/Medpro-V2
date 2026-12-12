@@ -2,6 +2,7 @@
  * MedPro 3.5 — Komponen belajar bersama: hero beranda modul (cincin progres + statistik), ubin kategori,
  * dan "pemutar langkah" ingat-ungkap (active recall) untuk keterampilan klinis & prosedur.
  */
+import { organ } from "./ui/art";
 import type { HubView } from "./hub-view";
 import { store, save } from "./kit";
 
@@ -41,7 +42,8 @@ export function tileRow(el: HTMLElement, title: string, items: { id: string; ico
 	for (const it of items) {
 		const b = g.createEl("button", { cls: "mp-dzh-tile" + (it.on ? " is-on" : "") });
 		b.style.setProperty("--c", it.color);
-		b.createDiv({ cls: "mp-dzh-ti", text: it.icon });
+		const ti = b.createDiv({ cls: "mp-dzh-ti", text: it.icon });
+		const og = organ(it.id); if (og) { ti.empty(); ti.appendChild(og); ti.addClass("has-organ"); }
 		b.createDiv({ cls: "mp-dzh-tn", text: it.name });
 		b.createDiv({ cls: "mp-dzh-tc", text: it.sub });
 		const bar = b.createDiv("mp-dzh-tbar"); bar.createDiv().style.width = `${it.pct}%`;

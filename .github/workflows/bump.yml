@@ -1,0 +1,119 @@
+# 🔖 Siapkan versi baru — sekali klik dari tab Actions → "Run workflow":
+#   1) naikkan versi (patch/minor/major atau versi tertentu) di package.json, manifest.json, versions.json
+#   2) tambah kepala bagian di CHANGELOG.md bila belum ada
+#   3) commit "Rilis X.Y.Z" + tag X.Y.Z ke main
+#   4) (opsional) langsung jalankan workflow "🚀 Rilis plugin" untuk tag tersebut
+name: "🔖 Siapkan versi baru"
+
+on:
+  workflow_dispatch:
+    inputs:
+      naik:
+        description: "Jenis kenaikan versi"
+        type: choice
+        options: ["patch (5.1.0 → 5.1.1)", "minor (5.1.0 → 5.2.0)", "major (5.1.0 → 6.0.0)", "versi tertentu (isi di bawah)"]
+        default: "patch (5.1.0 → 5.1.1)"
+      versi:
+        description: "Versi tertentu (hanya bila memilih 'versi tertentu'), mis. 5.1.2"
+        type: string
+        required: false
+      judul:
+        description: "Judul singkat rilis untuk CHANGELOG (opsional)"
+        type: string
+        required: false
+      rilis:
+        description: "Langsung buat GitHub Release setelah versi dinaikkan?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-versi
+  cancel-in-progress: false
+
+jobs:
+  versi:
+    name: "Naikkan versi & tag"
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.baru }}
+    steps:
+      - name: "📥 Ambil kode (main)"
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: "🟢 Siapkan Node.js 22"
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22.x"
+
+      - name: "🧮 Hitung versi baru"
+        id: v
+        env:
+          NAIK: ${{ inputs.naik }}
+          VERSI: ${{ inputs.versi }}
+        run: |
+          lama=$(node -p "require('./manifest.json').version")
+          IFS=. read -r MA MI PA <<< "${lama%%-*}"
+          case "$NAIK" in
+            patch*) baru="$MA.$MI.$((PA+1))" ;;
+            minor*) baru="$MA.$((MI+1)).0" ;;
+            major*) baru="$((MA+1)).0.0" ;;
+            *) baru="${VERSI#v}" ;;
+          esac
+          if ! [[ "$baru" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then echo "::error title=Versi tidak valid::'$baru' bukan format X.Y.Z"; exit 1; fi
+          if git rev-parse -q --verify "refs/tags/$baru" >/dev/null; then echo "::error title=Tag sudah ada::Tag $baru sudah ada."; exit 1; fi
+          echo "lama=$lama" >> "$GITHUB_OUTPUT"; echo "baru=$baru" >> "$GITHUB_OUTPUT"
+          echo "🔖 $lama → $baru"
+
+      - name: "✍️ Tulis versi ke package.json, manifest.json, versions.json, CHANGELOG"
+        env:
+          BARU: ${{ steps.v.outputs.baru }}
+          JUDUL: ${{ inputs.judul }}
+        run: |
+          node -e '
+            const fs = require("fs"); const v = process.env.BARU;
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")); pkg.version = v; fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+            const lock = fs.existsSync("package-lock.json") ? JSON.parse(fs.readFileSync("package-lock.json", "utf8")) : null;
+            if (lock) { lock.version = v; if (lock.packages && lock.packages[""]) lock.packages[""].version = v; fs.writeFileSync("package-lock.json", JSON.stringify(lock, null, 2) + "\n"); }
+            const man = JSON.parse(fs.readFileSync("manifest.json", "utf8")); man.version = v; fs.writeFileSync("manifest.json", JSON.stringify(man, null, "\t") + "\n");
+            const vs = JSON.parse(fs.readFileSync("versions.json", "utf8")); vs[v] = man.minAppVersion; fs.writeFileSync("versions.json", JSON.stringify(vs, null, "\t") + "\n");
+            let cl = fs.readFileSync("CHANGELOG.md", "utf8");
+            if (!new RegExp("^## " + v.replace(/\./g, "\\.") + "\\b", "m").test(cl)) {
+              const head = "## " + v + (process.env.JUDUL ? " — " + process.env.JUDUL : "") + "\n\n- Perbaikan & peningkatan.\n\n";
+              cl = cl.replace(/^(# [^\n]*\n\n)/, "$1" + head);
+              fs.writeFileSync("CHANGELOG.md", cl);
+            }
+          '
+          git --no-pager diff --stat
+
+      - name: "📤 Commit & tag"
+        env:
+          BARU: ${{ steps.v.outputs.baru }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json manifest.json versions.json CHANGELOG.md
+          git commit -m "Rilis $BARU"
+          git tag "$BARU"
+          git push origin HEAD:main
+          git push origin "$BARU"
+          {
+            echo "## 🔖 Versi dinaikkan: ${{ steps.v.outputs.lama }} → $BARU"
+            echo ""
+            echo "- Commit \`Rilis $BARU\` + tag \`$BARU\` sudah di-push ke \`main\`."
+            echo "- ${{ inputs.rilis && 'Release sedang dibuat oleh job berikutnya 🚀' || 'Release belum dibuat — jalankan workflow 🚀 Rilis plugin bila siap.' }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  rilis:
+    name: "Terbitkan rilis"
+    needs: versi
+    if: inputs.rilis
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.versi.outputs.tag }}
+    secrets: inherit

@@ -1,0 +1,129 @@
+/* ==========================================================================
+   MedPro 5.3 — Lapisan 8: Animasi halus (tema Klinis)
+   - Kartu & ubin muncul bertahap saat halaman dibuka (tidak diulang saat halaman diperbarui).
+   - Maskot hidup: dokter melambai & berkedip, tomat bergoyang, paru bernapas, jantung berdetak,
+     garis EKG berjalan, kilau berkelip.
+   - Cincin progres terisi & angka berjalan (lihat countUp di dashboard).
+   - Mikro-interaksi: ubin memantul, kartu terangkat, lonceng bergoyang bila ada notifikasi.
+   Semua animasi MATI bila sistem meminta "kurangi gerak" atau pengguna mematikannya
+   (menu profil → Animasi → kelas .mp-no-motion). Hanya transform/opacity agar ringan.
+   ========================================================================== */
+
+/* cincin progres memakai properti terdaftar agar bisa dianimasikan (nilai akhir = --p) */
+@property --mp-rp { syntax: "<number>"; inherits: false; initial-value: 0; }
+.mp[data-mp-theme^="pro"] .mp-ds-ring { --mp-rp: var(--p); background: conic-gradient(var(--ring, var(--ds-primary)) calc(var(--mp-rp) * 1turn), var(--ds-sunken-2) 0); }
+.mp[data-mp-theme^="pro"] .mp-ins-ring .mp-ds-ring { background: conic-gradient(#3b82f6 0, #22c3a6 calc(var(--mp-rp) * 1turn), var(--ds-sunken-2) 0); }
+.mp[data-mp-theme^="pro"] .mp-nav-prog .mp-ds-ring { background: conic-gradient(#34d399 calc(var(--mp-rp) * 1turn), rgba(255, 255, 255, .14) 0); }
+
+@keyframes mp-rise { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes mp-pop { 0% { opacity: 0; transform: translateY(10px) scale(.92); } 70% { opacity: 1; transform: translateY(-2px) scale(1.02); } 100% { opacity: 1; transform: none; } }
+@keyframes mp-slide-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes mp-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes mp-ring { from { --mp-rp: 0; } }
+@keyframes mp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes mp-float-sm { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes mp-wave { 0%, 55%, 100% { transform: rotate(0deg); } 64% { transform: rotate(-12deg); } 73% { transform: rotate(7deg); } 82% { transform: rotate(-6deg); } 91% { transform: rotate(3deg); } }
+@keyframes mp-blink { 0%, 91%, 97%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+@keyframes mp-squish { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.03, .97); } 60% { transform: scale(.98, 1.03) translateY(-3px); } 75% { transform: scale(1.01, .99); } }
+@keyframes mp-tick { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes mp-leaf { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-8deg); } 60% { transform: rotate(6deg); } }
+@keyframes mp-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes mp-beat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.07); } 24% { transform: scale(.99); } 32% { transform: scale(1.04); } }
+@keyframes mp-ecg { 0% { stroke-dashoffset: 100; opacity: .7; } 55% { stroke-dashoffset: 0; opacity: .7; } 85% { stroke-dashoffset: 0; opacity: .7; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes mp-check { 0%, 15% { stroke-dashoffset: 100; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes mp-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes mp-twinkle { 0%, 100% { opacity: .95; transform: scale(1) rotate(0deg); } 50% { opacity: .35; transform: scale(.6) rotate(25deg); } }
+@keyframes mp-drift { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-6px); opacity: .85; } }
+@keyframes mp-bounce { 0% { transform: none; } 35% { transform: translateY(-6px) scale(1.08) rotate(-5deg); } 65% { transform: translateY(1px) scale(.98); } 100% { transform: scale(1.06) rotate(-3deg); } }
+@keyframes mp-bell { 0%, 100% { transform: rotate(0deg); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+@keyframes mp-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes mp-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, .18); } }
+
+@media (prefers-reduced-motion: no-preference) {
+	/* ---------- 1. masuk berjenjang (hanya saat halaman baru dibuka) ---------- */
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter { animation: none; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash > * { animation: mp-rise .5s var(--ds-ease) both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash > :nth-child(2) { animation-delay: .06s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash > :nth-child(3) { animation-delay: .1s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash > :nth-child(4) { animation-delay: .16s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash > :nth-child(5) { animation-delay: .22s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash > :nth-child(n+6) { animation-delay: .28s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-top > :nth-child(2) { animation: mp-rise .55s var(--ds-ease) .08s both; }
+	/* ubin akses cepat & kartu baris: muncul satu per satu */
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtiles { animation: none !important; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile { animation: mp-pop .5s var(--ds-ease) both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(2) { animation-delay: .04s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(3) { animation-delay: .08s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(4) { animation-delay: .12s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(5) { animation-delay: .16s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(6) { animation-delay: .2s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(7) { animation-delay: .24s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(8) { animation-delay: .28s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(9) { animation-delay: .32s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qtile:nth-child(10) { animation-delay: .36s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-row3 { animation: none !important; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-row3 > * { animation: mp-rise .55s var(--ds-ease) .3s both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-row3 > :nth-child(2) { animation-delay: .38s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-row3 > :nth-child(3) { animation-delay: .46s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-row3.is-low > * { animation-delay: .5s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-row3.is-low > :nth-child(2) { animation-delay: .56s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-dash-row3.is-low > :nth-child(3) { animation-delay: .62s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash :is(.mp-drow, .mp-plan-it) { animation: mp-slide-in .4s var(--ds-ease) .45s both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash :is(.mp-drow, .mp-plan-it):nth-child(2) { animation-delay: .5s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash :is(.mp-drow, .mp-plan-it):nth-child(3) { animation-delay: .55s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash :is(.mp-drow, .mp-plan-it):nth-child(4) { animation-delay: .6s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter.mp-dash :is(.mp-drow, .mp-plan-it):nth-child(5) { animation-delay: .65s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-strip { animation: mp-drop .4s var(--ds-ease) .12s both; }
+	/* halaman modul: banner, kartu kutipan, lalu isi */
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter:not(.mp-dash) > :nth-child(-n+5) { animation: mp-rise .45s var(--ds-ease) both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter:not(.mp-dash) > :nth-child(2) { animation-delay: .07s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter:not(.mp-dash) > :nth-child(3) { animation-delay: .14s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter:not(.mp-dash) > :nth-child(4) { animation-delay: .2s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter:not(.mp-dash) > :nth-child(5) { animation-delay: .26s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter > :is(.mp-dzh, .mp-gd) { animation: none !important; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter > :is(.mp-dzh, .mp-gd) > :nth-child(-n+6) { animation: mp-rise .45s var(--ds-ease) both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter > :is(.mp-dzh, .mp-gd) > :nth-child(2) { animation-delay: .07s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter > :is(.mp-dzh, .mp-gd) > :nth-child(3) { animation-delay: .13s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter > :is(.mp-dzh, .mp-gd) > :nth-child(4) { animation-delay: .19s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter > :is(.mp-dzh, .mp-gd) > :nth-child(5) { animation-delay: .25s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter > :is(.mp-dzh, .mp-gd) > :nth-child(6) { animation-delay: .31s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-qc { animation: mp-slide-in .5s var(--ds-ease) .2s both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-ban-art > .mp-art { animation: mp-pop .7s var(--ds-ease) .15s both; }
+	/* cincin progres terisi */
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-page.mp-enter .mp-ds-ring { animation: mp-ring 1.2s var(--ds-ease) .35s both; }
+
+	/* ---------- 2. maskot & ilustrasi hidup ---------- */
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-eyes { transform-box: fill-box; transform-origin: center; animation: mp-blink 5.2s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-art-tomato .mp-a-eyes { animation-delay: 1.4s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-art-brain .mp-a-eyes { animation-delay: 2.6s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-art-pill .mp-a-eyes { animation-delay: 3.3s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-arm { transform-origin: 152px 166px; animation: mp-wave 3.4s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-arm2 { transform-origin: 110px 118px; animation: mp-wave 3.8s ease-in-out .7s infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-hero2-doc, .mp-ban-art .mp-art-doctor, .mp-ban-art .mp-art-brain, .mp-ban-art .mp-art-pill, .mp-tip-art, .mp-qc-art) > svg { animation: mp-float 4.6s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-qc-art > svg { animation-name: mp-float-sm; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-pomo2-art, .mp-pm-mascot .mp-art) > svg { transform-origin: 50% 100%; animation: mp-squish 3.8s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-pomo2.is-running .mp-pomo2-art > svg { animation: mp-tick 1s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-leaf { transform-box: fill-box; transform-origin: 50% 100%; animation: mp-leaf 3.8s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-breathe { transform-box: fill-box; transform-origin: center; animation: mp-breathe 4.2s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-beat { transform-box: fill-box; transform-origin: center; animation: mp-beat 1.5s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-a-ecg, .mp-a-ecgline) { stroke-dasharray: 100; animation: mp-ecg 3.2s linear infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-ecgline { animation-duration: 2.4s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-check { stroke-dasharray: 100; animation: mp-check 4s ease-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-cross { transform-box: fill-box; transform-origin: center; animation: mp-pulse 2.6s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-spark { transform-box: fill-box; transform-origin: center; animation: mp-twinkle 2.8s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-spark:nth-of-type(2n) { animation-delay: 1.1s; animation-duration: 3.4s; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-plus { animation: mp-drift 5.5s ease-in-out infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-a-plus:nth-of-type(2n) { animation-delay: 1.8s; }
+
+	/* ---------- 3. mikro-interaksi ---------- */
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-qtile:hover .mp-qtile-ic { animation: mp-bounce .6s var(--ds-ease) both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-dcard, .mp-qc) { transition: transform var(--ds-t2) var(--ds-ease), box-shadow var(--ds-t2); }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-dcard:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow-md); }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-dtile, .mp-ctile):hover :is(.mp-dtile-ic, .mp-ctile-ic) { animation: mp-bounce .55s var(--ds-ease) both; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-hero2-go, .mp-pomo2-main, .mp-plan-go, .mp-tip-go, .mp-ds-btn):active { transform: scale(.97); }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-top-bell:has(.mp-top-bell-n) svg { transform-origin: 50% 8%; animation: mp-bell 1.1s ease-in-out 1.2s 2; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-nav-item.is-active .mp-nav-ic { animation: mp-pop .45s var(--ds-ease) both; }
+	/* Pomodoro berjalan: bilah progres berkilau, tombol utama berdenyut lembut */
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-pomo2.is-running .mp-pomo2-bar > div { background: linear-gradient(90deg, #fff 0%, rgba(255, 255, 255, .55) 50%, #fff 100%); background-size: 200% 100%; animation: mp-shimmer 2.4s linear infinite; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-pomo2.is-running .mp-pomo2-main { animation: mp-glow 2.4s ease-in-out infinite; }
+}

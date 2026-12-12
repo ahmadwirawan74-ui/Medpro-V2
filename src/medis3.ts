@@ -21,6 +21,9 @@ import { SKD26_REF } from "./skd2026";
 import { copyText, disclaimer, drugById, list, med, openDrug, section } from "./medis";
 import { play } from "./sound";
 import { dzQuiz, isLearned, progressPanel, toggleLearned } from "./dz-learn";
+import { bookJump, dzBookTab } from "./dz-book";
+import { deepCoverage } from "./dz51/index";
+import { organ } from "./ui/art";
 import { btn } from "./util";
 import { cpptPrefill } from "./med-cppt";
 import { openPf } from "./med-pfui";
@@ -45,7 +48,7 @@ export function lvlBadge(parent: HTMLElement, lvl: string, long = false) {
 }
 
 type SkdiRow = { i: number; sys: { id: string; name: string; icon: string }; cat: string; no: number; name: string; lvl: string; d?: Disease };
-let DZ = { q: "", sys: "", lvl: "", sk26: "", mode: "all", fopen: false, open: "" as string, tab: "ringkas", rx: 0, skdi: null as SkdiRow | null };
+let DZ = { q: "", sys: "", lvl: "", sk26: "", mode: "all", fopen: false, open: "" as string, tab: "buku", rx: 0, skdi: null as SkdiRow | null };
 let ROWS: SkdiRow[] | null = null;
 function allRows(): SkdiRow[] {
 	if (!ROWS) ROWS = SKDI_ROWS.map((r, i) => ({ i, sys: SKDI_SYS[r[0]], cat: SKDI_CATS[r[1]], no: r[2], name: r[3], lvl: r[4], d: diseaseForRow(i) }));
@@ -59,7 +62,7 @@ function searchText(r: SkdiRow): string {
 	if (t === undefined) { t = norm([r.cat, d.def, ...d.klinis, ...d.drugs, ...d.etio.slice(0, 3)].join(" ")); STXT.set(d.id, t); }
 	return t;
 }
-export function openDisease(hub: HubView, id: string, tab = "ringkas") { DZ.skdi = null; DZ.open = id; DZ.tab = tab; const mm = med(hub.plugin); mm.disRecent = [id, ...(mm.disRecent ?? []).filter((x) => x !== id)].slice(0, 12); hub.plugin.requestSave(); if (hub.page === "medpenyakit") hub.renderPage(); else hub.navigate("medpenyakit"); }
+export function openDisease(hub: HubView, id: string, tab = "buku") { DZ.skdi = null; DZ.open = id; DZ.tab = tab; const mm = med(hub.plugin); mm.disRecent = [id, ...(mm.disRecent ?? []).filter((x) => x !== id)].slice(0, 12); hub.plugin.requestSave(); if (hub.page === "medpenyakit") hub.renderPage(); else hub.navigate("medpenyakit"); }
 
 // ================================================================ 1. DAFTAR PENYAKIT
 const LVL_SHORT: Record<string, string> = { "1": "Mengenali", "2": "Diagnosis & rujuk", "3A": "Terapi awal, bukan darurat", "3B": "Terapi awal gawat darurat", "4": "Tuntas" };
@@ -80,7 +83,7 @@ export function renderMedDisease(hub: HubView, el: HTMLElement) {
 	const tt = top.createDiv("mp-grow");
 	tt.createDiv({ cls: "mp-dzh-eye", text: "Pustaka klinis · SKDI & SKD 2026" });
 	tt.createEl("h2", { cls: "mp-dzh-h", text: "Penyakit" });
-	tt.createDiv({ cls: "mp-dzh-sub", text: `${DISEASES.length} penyakit · ${SKDI_ROWS.length} butir SKDI · ${Object.keys(PLUS).length} bermateri mendalam` });
+	tt.createDiv({ cls: "mp-dzh-sub", text: `${DISEASES.length} penyakit · ${SKDI_ROWS.length} butir SKDI · ${deepCoverage().n} bermateri lengkap 5.1` });
 	const pct = Math.round((learnedN * 100) / DISEASES.length);
 	const ring = top.createDiv({ cls: "mp-dzh-ring", attr: { role: "img", "aria-label": `${learnedN} dari ${DISEASES.length} dipelajari` } });
 	ring.style.setProperty("--p", String(Math.max(pct, learnedN ? 2 : 0)));
@@ -125,7 +128,8 @@ export function renderMedDisease(hub: HubView, el: HTMLElement) {
 		const n = xs.filter((x) => isLearned(hub, x.id)).length;
 		const b = grid.createEl("button", { cls: "mp-dzh-tile" + (DZ.sys === sy.id ? " is-on" : "") });
 		b.style.setProperty("--c", sysColor(sy.id));
-		b.createDiv({ cls: "mp-dzh-ti", text: sy.icon });
+		const ti = b.createDiv({ cls: "mp-dzh-ti", text: sy.icon });
+		const og = organ(sy.id); if (og) { ti.empty(); ti.appendChild(og); ti.addClass("has-organ"); }
 		b.createDiv({ cls: "mp-dzh-tn", text: sy.name.replace(/^Sistem /, "") });
 		b.createDiv({ cls: "mp-dzh-tc", text: `${n}/${xs.length} dipelajari` });
 		const bar = b.createDiv("mp-dzh-tbar"); bar.createDiv().style.width = `${(n * 100) / xs.length}%`;
@@ -232,7 +236,7 @@ const TODO: Record<string, string[]> = {
 };
 
 // ================================================================ 2. DETAIL PENYAKIT
-const TABS: [string, string, string][] = [["ringkas", "Ringkasan", "📖"], ["pato", "Patofisiologi", "🧠"], ["dx", "Diagnosis & PF", "🎯"], ["tx", "Tata laksana", "💊"], ["pop", "Populasi khusus", "👪"], ["rx", "Resep", "📝"], ["obat", "Obat", "💉"], ["foto", "Gambar", "🖼️"], ["pasien", "Pasien & bagikan", "💬"], ["quiz", "Kuis & kartu", "🗂️"], ["src", "Sumber", "📚"]];
+const TABS: [string, string, string][] = [["buku", "Materi lengkap", "📘"], ["ringkas", "Ringkasan", "📖"], ["pato", "Patofisiologi", "🧠"], ["dx", "Diagnosis & PF", "🎯"], ["tx", "Tata laksana", "💊"], ["pop", "Populasi khusus", "👪"], ["rx", "Resep", "📝"], ["obat", "Obat", "💉"], ["foto", "Gambar", "🖼️"], ["pasien", "Pasien & bagikan", "💬"], ["quiz", "Kuis & kartu", "🗂️"], ["src", "Sumber", "📚"]];
 let MEMO = false;
 /** Urutan penyakit bermateri dalam satu sistem (untuk tombol sebelumnya/berikutnya). */
 function sysSeq(sys: string): Disease[] {
@@ -315,7 +319,15 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 		body.empty();
 		const tools = body.createDiv("mp-mx-tools");
 		const sec = (icon: string, title: string, items: string[] | undefined, open = true, tone = "") => { if (items?.length) mlist(acc(body, icon, `${title}`, open, tone), items); };
-		if (DZ.tab === "ringkas") {
+		if (DZ.tab === "buku") {
+			tools.remove();
+			dzBookTab(hub, body, d, {
+				openD: (id, tab) => openDisease(hub, id, tab ?? "buku"),
+				goTab: (tab) => { if (tab === "__compare") openCompare(hub, d, (id) => openDisease(hub, id)); else st?.go(tab, true); },
+				onAllDone: () => { if (!isLearned(hub, d.id)) { toggleLearned(hub, d.id, true); noteLearned(hub, d.id); } },
+			}, color);
+			return;
+		} else if (DZ.tab === "ringkas") {
 			const df = acc(body, "📖", "Definisi", true, "is-accent");
 			df.createDiv({ cls: "mp-md-p", text: d.def });
 			roleBox(body, d);
@@ -393,7 +405,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			const sk = acc(body, "🗂️", `Kartu hafalan berjeda — ${due.length} jatuh tempo dari ${cs.length} kartu`, true, "is-accent");
 			srsPanel(hub, sk, due, d.name);
 			sk.createDiv({ cls: "mp-small mp-muted", text: "Jawab dalam hati, buka jawaban, lalu nilai diri. Kartu yang diingat muncul lagi 1→3→7→14→30→60 hari kemudian; yang lupa diulang hari ini." });
-			dzQuiz(hub, body, d); return;
+			dzQuiz(hub, body, d, (ch) => { bookJump(ch); st?.go("buku", true); }); return;
 		} else if (DZ.tab === "pop") {
 			popTab(hub, body, d);
 		} else if (DZ.tab === "foto") {
