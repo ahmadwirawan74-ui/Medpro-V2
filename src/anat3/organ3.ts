@@ -4,6 +4,7 @@
  * kartu penjelasan Indonesia, mutiara klinis, dan kuis "ketuk bagian". Bekerja pada model laki-laki dan perempuan.
  */
 import { Platform, setIcon } from "obsidian";
+import { glottisExit, glottisPanel } from "./laring58";
 import { aid } from "../aid/index";
 import { AObj, isFemale, isFullFemale, latinFull, modelBounds, nameOf, objects, shortName } from "../anat3d-store";
 import { Ctx, regMode } from "./ctx";
@@ -43,7 +44,7 @@ export const ORGANS: OrganDef[] = [
 	{ id: "usus", icon: "🌀", name: "Usus besar", color: "#ca8a04", m: { g: /^Large intestine$/ }, f: [{ g: /^Colon$/ }, { b: /^(Caecum|Rectum|Ileocecal valve)$/ }],
 		desc: "Sekum, kolon (asendens, transversum, desendens, sigmoid), dan rektum — menyerap air dan elektrolit serta menampung tinja.",
 		clin: ["Titik McBurney: sepertiga lateral garis SIAS–umbilikus (apendisitis).", "Fleksura splenika adalah daerah aliran batas → rawan kolitis iskemik.", "Divertikulitis paling sering di kolon sigmoid.", "Demam tifoid dapat menyebabkan perforasi ileum terminal di dekat katup ileosekal."] },
-	{ id: "lutut", icon: "🦵", name: "Sendi lutut", color: "#7c3aed", m: { g: /^Knee joint$/ }, f: { g: /^Knee$/ },
+	{ id: "lutut", icon: "🦵", name: "Sendi lutut (kanan)", color: "#7c3aed", m: { g: /^Knee joint$/, side: "r" }, f: { g: /^Knee$/, side: "r" },
 		desc: "Sendi terbesar tubuh antara femur, tibia, dan patela; distabilkan ligamen krusiatum, kolateral, dan meniskus.",
 		clin: ["Uji Lachman/anterior drawer untuk ACL; posterior drawer untuk PCL.", "Unhappy triad: ACL, MCL, dan meniskus medial.", "Meniskus medial lebih sering robek karena melekat pada MCL.", "Refleks patela: L3–L4 (n. femoralis)."] },
 	{ id: "panggul", icon: "🦴", name: "Panggul & dasar panggul", color: "#78716c",
@@ -170,6 +171,7 @@ function applyClip(c: Ctx) { c.v.setClip(ST.clip, ST.clipT, ST.flip); }
 function openOrgan(c: Ctx, id: string, focus = true) {
 	const d = ORGANS.find((x) => x.id === id); const sp = d && specOf(d);
 	if (!d || !sp) return;
+	glottisExit(c);
 	c.v.restoreExplode(); c.v.showAll();
 	const os = resolve(sp);
 	ST.organ = id; ST.objs = os; ST.ex = 0; ST.peeled = []; ST.part = -1; ST.quiz = null; ST.clip = "none"; ST.tooth = 0; c.hint(null);
@@ -208,7 +210,7 @@ function nextQuiz(c: Ctx) {
 }
 
 // ================================================================ 5.7: odontogram FDI & jalan napas
-const FDI_TYPE: [string, string][] = [["medial incisor", "Insisivus sentral"], ["lateral incisor", "Insisivus lateral"], ["canine", "Kaninus (taring)"], ["first premolar", "Premolar pertama"], ["second premolar", "Premolar kedua"], ["first molar tooth", "Molar pertama"], ["second molar tooth", "Molar kedua"], ["", "Molar ketiga (bungsu)"]];
+export const FDI_TYPE: [string, string][] = [["medial incisor", "Insisivus sentral"], ["lateral incisor", "Insisivus lateral"], ["canine", "Kaninus (taring)"], ["first premolar", "Premolar pertama"], ["second premolar", "Premolar kedua"], ["first molar tooth", "Molar pertama"], ["second molar tooth", "Molar kedua"], ["", "Molar ketiga (bungsu)"]];
 const TOOTH: { e: [string, string]; r: [string, string]; k: string }[] = [
 	{ e: ["7–8 th", "6–7 th"], r: ["1 akar", "1 akar"], k: "Gigi paling sering terkena trauma/avulsi: gigi tanggal dapat ditanam kembali dalam 60 menit — simpan dalam susu atau saliva, pegang mahkotanya saja." },
 	{ e: ["8–9 th", "7–8 th"], r: ["1 akar", "1 akar"], k: "Insisivus lateral atas sering kecil (peg-shaped) atau tidak tumbuh (agenesis) — variasi yang umum." },
@@ -219,7 +221,7 @@ const TOOTH: { e: [string, string]; r: [string, string]; k: string }[] = [
 	{ e: ["12–13 th", "11–13 th"], r: ["3 akar", "2 akar"], k: "Infeksi akar molar bawah dapat menembus ke ruang submandibula (angina Ludwig)." },
 	{ e: ["17–21 th", "17–21 th"], r: ["bervariasi", "bervariasi"], k: "Molar ketiga sering impaksi dan menimbulkan perikoronitis. Model sumber tidak memuat molar ketiga." },
 ];
-const toothObj = (q: number, n: number): AObj | undefined => {
+export const toothObj = (q: number, n: number): AObj | undefined => {
 	const t = FDI_TYPE[n - 1]?.[0]; if (!t) return undefined;
 	const base = `${q === 1 || q === 2 ? "Upper" : "Lower"} ${t}`; const side = q === 1 || q === 4 ? "r" : "l";
 	return objects().find((o) => o.base === base && o.side === side);
@@ -298,6 +300,7 @@ export function registerOrgan3() {
 			if (pick) openOrgan(c, pick.id);
 		},
 		exit: (c) => {
+			glottisExit(c);
 			c.v.setAutoRotate(false); ST.rot = false; c.v.pins = []; c.v.setClip("none", 0.5, false); restoreBounds(c);
 			c.v.restoreExplode(); c.v.showAll(); c.v.setGlow([]); c.hint(null); ST.quiz = null; c.v.labelOn = true; c.refreshHidden();
 		},
@@ -391,7 +394,8 @@ function panel(c: Ctx, el: HTMLElement) {
 	if (d.id === "laring" || d.id === "leher") {
 		const ar = el.createDiv("mp-os-acts mp-os-air");
 		const b1 = ar.createEl("button", { cls: "mp-os-act" }); const i1 = b1.createSpan(); setIcon(i1, "scan-eye"); b1.createSpan({ text: "Laringoskopi" }); b1.onclick = () => airway(c, "lar");
-		const b2 = ar.createEl("button", { cls: "mp-os-act" }); const i2 = b2.createSpan(); setIcon(i2, "crosshair"); b2.createSpan({ text: "Krikotirotomi" }); b2.onclick = () => airway(c, "krk");
+		const b2 = ar.createEl("button", { cls: "mp-os-act" }); const i2 = b2.createSpan(); setIcon(i2, "crosshair"); b2.createSpan({ text: "Krikotirotomi" }); b2.onclick = () => { glottisExit(c); airway(c, "krk"); };
+		if (d.id === "laring") glottisPanel(c, el);
 	}
 	// ---------- kuis
 	if (ST.quiz) {

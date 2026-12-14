@@ -241,6 +241,133 @@ class PixelAudio {
   }
 
   /* --- 5.0: hujan (loop derau) & guntur --- */
+  /**
+   * 5.9: suara auskultasi sintetis untuk pemeriksaan fisik.
+   * kind: vesikuler | lemah | bronkial | wheeze | crackles | stridor | normal | jauh | murmur_s | murmur_d |
+   *       gallop | ireguler | gesek | usus_normal | usus_cepat | usus_lambat | djj | djj_lambat
+   */
+  ausc(kind, o) {
+    if (!this.ctx || this.muted || !this._noiseBuf) return;
+    o = o || {};
+    const ctx = this.ctx;
+    if (this._auscNodes) for (const n of this._auscNodes) try { n.stop(); } catch (e) { /* sudah berhenti */ }
+    const nodes = (this._auscNodes = []);
+    const out = ctx.createGain();
+    out.gain.value = 1;
+    out.connect(this.sfxBus);
+    const T = ctx.currentTime + 0.05;
+    const seg = (start, dur, freq, q, vol, type, peak, sweep) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this._noiseBuf;
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = type || 'bandpass';
+      f.frequency.setValueAtTime(freq, start);
+      if (sweep) f.frequency.linearRampToValueAtTime(freq * sweep, start + dur);
+      f.Q.value = q || 0.7;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(vol, start + dur * (peak == null ? 0.35 : peak));
+      g.gain.linearRampToValueAtTime(0.0001, start + dur);
+      src.connect(f);
+      f.connect(g);
+      g.connect(out);
+      src.start(start, Math.random() * 0.3);
+      src.stop(start + dur + 0.05);
+      nodes.push(src);
+    };
+    const thump = (start, freq, dur, vol) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * 1.6, start);
+      osc.frequency.exponentialRampToValueAtTime(freq, start + dur * 0.6);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
+      nodes.push(osc);
+    };
+    const tonal = (start, dur, freq, vol, type) => {
+      const osc = ctx.createOscillator();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      osc.frequency.linearRampToValueAtTime(freq * 0.9, start + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(vol, start + dur * 0.2);
+      g.gain.linearRampToValueAtTime(0.0001, start + dur);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
+      nodes.push(osc);
+    };
+    const rr = Math.max(10, Math.min(40, o.rr || 18));
+    const per = Math.max(1.6, Math.min(3.4, 60 / rr));
+    const breath = (vol, fn) => {
+      for (let i = 0; i < 2; i++) {
+        const t = T + i * per;
+        const ti = per * 0.38;
+        seg(t, ti, 450, 0.6, 0.11 * vol, 'lowpass', 0.6);
+        seg(t + ti, per * 0.3, 320, 0.6, 0.035 * vol, 'lowpass', 0.15);
+        if (fn) fn(t, ti);
+      }
+    };
+    const hr = Math.max(40, Math.min(180, o.hr || 80));
+    const hp = 60 / hr;
+    const s2 = Math.min(0.34, hp * 0.4);
+    const heart = (vol, fn, irr) => {
+      let t = T;
+      for (let i = 0; i < Math.max(4, Math.round(3.2 / hp)); i++) {
+        thump(t, 55, 0.12, 0.55 * vol);
+        thump(t + s2, 78, 0.09, 0.4 * vol);
+        if (fn) fn(t);
+        t += hp * (irr ? 0.55 + Math.random() * 0.9 : 1);
+      }
+    };
+    const gurgle = (t, n, base) => {
+      for (let j = 0; j < n; j++) seg(t + j * 0.05, 0.045, base + Math.random() * base * 0.8, 3, 0.07, 'bandpass', 0.3, 1.4);
+    };
+    switch (kind) {
+      case 'vesikuler': breath(1); break;
+      case 'lemah': breath(0.3); break;
+      case 'bronkial':
+        for (let i = 0; i < 2; i++) {
+          const t = T + i * per;
+          seg(t, per * 0.36, 1100, 0.9, 0.11, 'bandpass', 0.5);
+          seg(t + per * 0.45, per * 0.42, 1000, 0.9, 0.12, 'bandpass', 0.4);
+        }
+        break;
+      case 'wheeze': breath(0.8, (t, ti) => { tonal(t + ti, per * 0.5, 430, 0.05); tonal(t + ti + 0.05, per * 0.45, 580, 0.03); }); break;
+      case 'crackles': breath(0.9, (t, ti) => { for (let k = 0; k < 9; k++) seg(t + ti * (0.35 + Math.random() * 0.6), 0.022, 1600 + Math.random() * 1400, 1.2, 0.09, 'bandpass', 0.15); }); break;
+      case 'stridor': breath(0.6, (t, ti) => tonal(t, ti, 760, 0.06, 'sawtooth')); break;
+      case 'normal': heart(1); break;
+      case 'jauh': heart(0.3); break;
+      case 'murmur_s': heart(1, (t) => seg(t + 0.06, s2 - 0.09, 380, 0.9, 0.07, 'bandpass', 0.5)); break;
+      case 'murmur_d': heart(1, (t) => seg(t + s2 + 0.05, Math.min(0.32, hp - s2 - 0.1), 220, 0.8, 0.05, 'lowpass', 0.12)); break;
+      case 'gallop': heart(1, (t) => thump(t + s2 + 0.15, 40, 0.09, 0.28)); break;
+      case 'ireguler': heart(1, null, true); break;
+      case 'gesek': heart(0.8, (t) => { seg(t + 0.03, 0.12, 2200, 2, 0.05, 'bandpass', 0.3); seg(t + s2 + 0.03, 0.1, 2200, 2, 0.04, 'bandpass', 0.3); }); break;
+      case 'usus_normal': for (let i = 0; i < 4; i++) gurgle(T + 0.3 + i * 0.9 + Math.random() * 0.4, 3 + ((Math.random() * 3) | 0), 500); break;
+      case 'usus_cepat': for (let i = 0; i < 10; i++) gurgle(T + 0.1 + i * 0.32 + Math.random() * 0.15, 4, 900 + Math.random() * 900); break;
+      case 'usus_lambat': gurgle(T + 1.6, 2, 380); break;
+      case 'djj':
+      case 'djj_lambat': {
+        const bp = kind === 'djj' ? 60 / 140 : 60 / 95;
+        for (let t = T; t < T + 3.2; t += bp) {
+          seg(t, 0.16, 520, 1.4, 0.09, 'bandpass', 0.3);
+          thump(t, 95, 0.07, 0.18);
+        }
+        break;
+      }
+      default: breath(1);
+    }
+  }
+
   setRain(level) {
     if (!this.ctx || !this._noiseBuf) return;
     const now = this.ctx.currentTime;

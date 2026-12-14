@@ -178,15 +178,55 @@ k Karena lebih vertikal, benda asing dan aspirasi lebih sering masuk ke bronkus 
 id Bronchus principalis sinister
 aw cabang tenggorok kiri
 d Bronkus utama kiri yang lebih panjang dan lebih horizontal, lewat di bawah arkus aorta dan di depan esofagus.
-@Right superior lobar bronchus || Middle lobar bronchus || Right inferior lobar bronchus || Intermediate bronchus || Left superior lobar bronchus || Left inferior lobar bronchus
-id Bronkus lobaris
+@Right superior lobar bronchus
+id Bronkus lobaris superior kanan
 d Bronkus sekunder untuk tiap lobus paru: kanan tiga (atas, tengah, bawah — atas keluar sebelum bronkus intermedius), kiri dua (atas dengan lingula, bawah).
 k Atelektasis lobus akibat sumbatan bronkus lobaris (tumor, sumbatan lendir); sindrom lobus medius.
-@Superior lobe of right lung || Middle lobe of right lung || Inferior lobe of right lung || Superior lobe of left lung || Inferior lobe of left lung
-id Lobus paru
+@Middle lobar bronchus
+id Bronkus lobaris medius
+d Bronkus sekunder untuk tiap lobus paru: kanan tiga (atas, tengah, bawah — atas keluar sebelum bronkus intermedius), kiri dua (atas dengan lingula, bawah).
+k Atelektasis lobus akibat sumbatan bronkus lobaris (tumor, sumbatan lendir); sindrom lobus medius.
+@Right inferior lobar bronchus
+id Bronkus lobaris inferior kanan
+d Bronkus sekunder untuk tiap lobus paru: kanan tiga (atas, tengah, bawah — atas keluar sebelum bronkus intermedius), kiri dua (atas dengan lingula, bawah).
+k Atelektasis lobus akibat sumbatan bronkus lobaris (tumor, sumbatan lendir); sindrom lobus medius.
+@Intermediate bronchus
+id Bronkus intermedius
+d Bronkus sekunder untuk tiap lobus paru: kanan tiga (atas, tengah, bawah — atas keluar sebelum bronkus intermedius), kiri dua (atas dengan lingula, bawah).
+k Atelektasis lobus akibat sumbatan bronkus lobaris (tumor, sumbatan lendir); sindrom lobus medius.
+@Left superior lobar bronchus
+id Bronkus lobaris superior kiri
+d Bronkus sekunder untuk tiap lobus paru: kanan tiga (atas, tengah, bawah — atas keluar sebelum bronkus intermedius), kiri dua (atas dengan lingula, bawah).
+k Atelektasis lobus akibat sumbatan bronkus lobaris (tumor, sumbatan lendir); sindrom lobus medius.
+@Left inferior lobar bronchus
+id Bronkus lobaris inferior kiri
+d Bronkus sekunder untuk tiap lobus paru: kanan tiga (atas, tengah, bawah — atas keluar sebelum bronkus intermedius), kiri dua (atas dengan lingula, bawah).
+k Atelektasis lobus akibat sumbatan bronkus lobaris (tumor, sumbatan lendir); sindrom lobus medius.
+@Superior lobe of right lung
+id Lobus superior paru kanan
 aw paru-paru, lobus paru
-d Paru kanan memiliki tiga lobus (dipisahkan fisura obliqua dan horizontal), paru kiri dua lobus (fisura obliqua) dengan lingula sebagai padanan lobus tengah. Lobus atas dominan di depan, lobus bawah di belakang.
-k Auskultasi lobus bawah dari punggung, lobus tengah/lingula dari depan bawah; TB reaktivasi di apeks lobus atas; pneumonia lobaris; batas fisura membantu lokalisasi pada foto toraks (silhouette sign).
+d Lobus atas paru kanan; dibatasi fisura horizontal (setinggi iga ke-4 di depan) dari lobus tengah dan fisura obliqua dari lobus bawah. Segmen: apikal, posterior, anterior.
+k TB reaktivasi khas di segmen apikal/posterior; tumor Pancoast di apeks (sindrom Horner); pneumonia lobus atas kanan menghapus batas mediastinum kanan atas pada foto toraks.
+@Middle lobe of right lung
+id Lobus medius paru kanan
+aw paru-paru, lobus paru
+d Lobus tengah paru kanan, di antara fisura horizontal dan obliqua; hanya tampak dari depan dan samping (proyeksi di dinding dada depan kanan bawah, iga 4–6). Segmen: lateral & medial.
+k Sindrom lobus medius (atelektasis berulang karena bronkus lobaris medius sempit & panjang); pneumonia lobus tengah menghapus batas jantung kanan (silhouette sign); auskultasi dari depan.
+@Inferior lobe of right lung
+id Lobus inferior paru kanan
+aw paru-paru, lobus paru
+d Lobus bawah paru kanan, di belakang & bawah fisura obliqua; sebagian besar terproyeksi di punggung. Segmen: superior, basal medial, anterior, lateral, posterior.
+k Aspirasi paling sering ke segmen superior/basal posterior lobus bawah kanan (bronkus utama kanan lebih tegak); auskultasi & perkusi dari punggung bawah; efusi pleura menumpul sudut kostofrenikus.
+@Superior lobe of left lung
+id Lobus superior paru kiri
+aw paru-paru, lobus paru
+d Lobus atas paru kiri termasuk lingula (padanan lobus tengah). Segmen: apikoposterior, anterior, lingula superior & inferior; tepi depannya bertakik (insisura kardiaka).
+k Pneumonia lingula menghapus batas jantung kiri (silhouette sign); TB di segmen apikoposterior; tumor Pancoast kiri.
+@Inferior lobe of left lung
+id Lobus inferior paru kiri
+aw paru-paru, lobus paru
+d Lobus bawah paru kiri, di belakang fisura obliqua; tidak memiliki segmen basal medial terpisah (anteromedial). Segmen: superior, anteromedial, lateral, posterior.
+k Pneumonia lobus bawah kiri menghapus batas diafragma kiri dan tampak di balik bayangan jantung (retrokardiak); auskultasi dari punggung bawah kiri.
 @Pleura
 id Pleura
 aw selaput paru

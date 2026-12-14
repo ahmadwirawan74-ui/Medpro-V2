@@ -26,7 +26,7 @@ Object.assign(PixelClinicGame.prototype, {
 
   initCat() {
     const want = this.catWantScene();
-    this.cat = { scene: 'yard', a: 6.4, b: 2.6, dir: 'left', state: 'sit', t: 0, wait: 3, path: null, walkT: 0, onBed: false };
+    this.cat = { scene: 'yard', a: 32.4, b: 15.6, dir: 'left', state: 'sit', t: 0, wait: 3, path: null, walkT: 0, onBed: false };
     if (want === 'house') this.catTeleport('house');
   },
 
@@ -50,8 +50,8 @@ Object.assign(PixelClinicGame.prototype, {
       c.a = 1.5;
       c.b = 6.6;
     } else {
-      c.a = 1.2;
-      c.b = 3.5;
+      c.a = 30.5;
+      c.b = 15.5;
     }
     c.state = 'sit';
     c.wait = 3;
@@ -136,7 +136,10 @@ Object.assign(PixelClinicGame.prototype, {
     if (bed && Math.random() < 0.45) {
       if (this.catGoTo(sc, bed.a, bed.b, 30)) return;
     }
-    for (let k = 0; k < 4; k++) if (this.catGoTo(sc, Math.floor(Math.random() * sc.W), Math.floor(Math.random() * sc.H))) return;
+    for (let k = 0; k < 4; k++) {
+      const tg = sc.def.city ? catYardTarget() : [Math.floor(Math.random() * sc.W), Math.floor(Math.random() * sc.H)];
+      if (this.catGoTo(sc, tg[0], tg[1])) return;
+    }
     c.wait = 3;
   },
 

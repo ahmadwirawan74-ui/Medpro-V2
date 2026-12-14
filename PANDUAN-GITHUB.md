@@ -11,7 +11,7 @@ Nama dan username sudah diisi di semua file (`manifest.json`, `package.json`, `L
 
 > 🆕 **Sejak 3.2.0 — Release berisi LIMA file.** `main.js` 3.0–3.1 (±53 MB) gagal dipasang BRAT di Android karena terlalu besar untuk memori aplikasi HP. Kini `main.js` hanya ±17 MB, dan dua paket besar dilampirkan terpisah di Release yang sama:
 > - `anat3d-hd.bin` (±22 MB) — model anatomi HD
-> - `anat3d-female2.bin` (±7,4 MB) & `anat3d-female2-hd.bin` (±23 MB) — **5.7:** model perempuan tubuh lengkap, versi ringan & HD (CC BY-SA 4.0; menggantikan `anat3d-female.bin` 5.6)
+> - `anat3d-female2.bin` (±7,4 MB) & `anat3d-female2-hd.bin` (±23 MB) — model perempuan tubuh lengkap, versi ringan & HD (CC BY-SA 4.0; diperbarui di 5.8, sama di 5.9 — tetap lampirkan ke setiap Release)
 > - `medpro-ocr.bin` (±4,4 MB) — mesin OCR foto hasil lab
 >
 > BRAT tetap hanya memasang `main.js`, `manifest.json`, `styles.css`; **plugin mengunduh dua paket itu sendiri** dari Release versi yang sama saat pertama dibutuhkan, lalu menyimpannya di folder plugin (bisa dipakai offline). **Nama file tidak boleh diubah.** `main.js` **tidak** diunggah ke isi repo (diabaikan `.gitignore`; dibuat otomatis oleh GitHub Actions).
@@ -118,10 +118,10 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 
 ### Pilihan manual (paling pasti)
 1. Di repo, klik **Releases** (kolom kanan) → **Create a new release**.
-2. **Choose a tag:** ketik `5.7.0` → klik **Create new tag: 5.7.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
-3. **Release title:** `5.7.0`.
-4. **Description:** salin bagian `## 5.7.0` dari `CHANGELOG.md` (opsional).
-5. Di kotak **Attach binaries**, seret **ketujuh file** dari folder `lampiran` (zip GitHub-Rilis 5.7.0):
+2. **Choose a tag:** ketik `5.9.0` → klik **Create new tag: 5.9.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
+3. **Release title:** `5.9.0`.
+4. **Description:** salin bagian `## 5.9.0` dari `CHANGELOG.md` (opsional).
+5. Di kotak **Attach binaries**, seret **ketujuh file** dari folder `lampiran` (zip GitHub-Rilis 5.9.0):
    - `main.js` (±23 MB)
    - `styles.css`
    - `manifest.json`
@@ -134,7 +134,7 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 6. Klik **Publish release**. 🎉
 
 ### Pilihan otomatis (GitHub Actions) — direkomendasikan sejak 5.1
-Bila folder `.github` sudah ada di repo, cukup buat tag `5.7.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±2–4 menit sampai workflow **🚀 Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`, `anat3d-female2.bin`, `anat3d-female2-hd.bin`, `medpro-ocr.bin`, dan `SHA256SUMS.txt`.
+Bila folder `.github` sudah ada di repo, cukup buat tag `5.9.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±2–4 menit sampai workflow **🚀 Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`, `anat3d-female2.bin`, `anat3d-female2-hd.bin`, `medpro-ocr.bin`, dan `SHA256SUMS.txt`.
 
 Sejak 5.1 ada tiga workflow:
 

@@ -359,8 +359,9 @@ Object.assign(PixelClinicGame.prototype, {
     meta.appendChild(h('span', null, ' · ⏱ ' + E.mins + ' menit'));
     info.appendChild(meta);
     const cc = h('div', 'pcl-ex-cc');
-    cc.append(h('span', 'pcl-ex-cclbl', 'Keluhan utama'), h('span', 'pcl-ex-cctx', c.cc + (/[.!?]$/.test(c.cc) ? '' : '.')));
-    cc.title = 'Keluhan utama: ' + c.cc;
+    const ccTx = this.kxCc(pt, c);
+    cc.append(h('span', 'pcl-ex-cclbl', 'Keluhan utama'), h('span', 'pcl-ex-cctx', ccTx + (/[.!?…]$/.test(ccTx) ? '' : '.')));
+    cc.title = 'Keluhan utama: ' + ccTx;
     info.appendChild(cc);
     head.appendChild(info);
     const acts = h('div', 'pcl-ex-acts');
@@ -439,15 +440,20 @@ Object.assign(PixelClinicGame.prototype, {
       return l;
     };
     const S = sec('S', 'Subjektif');
-    line(S, 'Keluhan utama', c.cc, true);
-    const order = this.emrHxOrder(pt);
-    for (const k of order) line(S, HX_UI[k] ? HX_UI[k][0] : MED_HX[k].q, this.emrAnswer(pt, c, k), !!c.hx[k]);
-    if (!order.length) line(S, '', 'Belum ada anamnesis.', false, 'pcl-ex-nl-empty');
+    const kxn = this.kx(pt, c);
+    if (kxn) this.kxNotesS(pt, c, kxn, line, S);
+    else {
+      line(S, 'Keluhan utama', c.cc, true);
+      const order = this.emrHxOrder(pt);
+      for (const k of order) line(S, HX_UI[k] ? HX_UI[k][0] : MED_HX[k].q, this.emrAnswer(pt, c, k), !!c.hx[k]);
+      if (!order.length) line(S, '', 'Belum ada anamnesis.', false, 'pcl-ex-nl-empty');
+    }
     const O = sec('O', 'Objektif');
     const [td, nadi, rr, suhu, spo2] = c.ttv;
     line(O, 'TTV', [(parseInt(td, 10) > 0 ? 'TD ' + td : 'TD ' + td), nadi ? 'N ' + nadi : 'nadi tidak teraba', rr ? 'RR ' + rr : 'napas (−)', 'S ' + fmtTemp(suhu), spo2 ? 'SpO₂ ' + spo2 + '%' : 'SpO₂ tidak terukur'].join(' · '), false);
     if (c.unit === 'igd') for (const k of ['a', 'b', 'c', 'd', 'e']) if (E.abc[k]) line(O, k.toUpperCase(), (c.abcde && c.abcde[k]) || MED_ABCDE[k].def, !!(c.abcde && c.abcde[k]));
-    for (const k of this.emrPfOrder(pt)) line(O, MED_PF[k].name, this.emrFinding(pt, c, k), !!c.pf[k]);
+    if (kxn) this.kxNotesO(pt, c, kxn, line, O);
+    else for (const k of this.emrPfOrder(pt)) line(O, MED_PF[k].name, this.emrFinding(pt, c, k), !!c.pf[k]);
     for (const t of Object.keys(E.tests)) {
       const T = MED_TESTS[t];
       if (E.tests[t].st === 'done') line(O, T.name, (c.tests[t] && c.tests[t][0]) || T.def, !!c.tests[t]);
@@ -536,6 +542,8 @@ Object.assign(PixelClinicGame.prototype, {
 
   /* --- Anamnesis: percakapan --- */
   emrHx(b, pt, c, rebuild) {
+    const kx = this.kx(pt, c);
+    if (kx) return this.emrHx2(b, pt, c, rebuild, kx);
     const E = pt.emr;
     const fem = pt.sex === 'P' && pt.age >= 12;
     const order = this.emrHxOrder(pt);
@@ -620,6 +628,8 @@ Object.assign(PixelClinicGame.prototype, {
 
   /* --- Pemeriksaan fisik: tubuh pasien yang bisa diketuk --- */
   emrPf(b, pt, c, rebuild) {
+    const kxp = this.kx(pt, c);
+    if (kxp) return this.emrPf2(b, pt, c, rebuild, kxp);
     const E = pt.emr;
     const mods = Object.keys(MED_PF).filter((k) => {
       const M = MED_PF[k];
@@ -1205,12 +1215,19 @@ Object.assign(PixelClinicGame.prototype, {
       triOk = E.triase === c.triase;
       total += sec('Triase', triOk ? 1 : 0, W.tr, ['Pilihanmu: ' + (E.triase ? MED_TRIASE[E.triase].name : '—') + '.', triOk ? '' : 'Seharusnya: ' + MED_TRIASE[c.triase].name + ' — ' + MED_TRIASE[c.triase].desc]);
     }
-    const keyHx = Object.keys(c.hx).filter((k) => c.hx[k][1]);
-    const hxMiss = keyHx.filter((k) => !E.hx[k]);
-    total += sec('Anamnesis', keyHx.length ? (keyHx.length - hxMiss.length) / keyHx.length : 1, W.hx, [keyHx.length - hxMiss.length + '/' + keyHx.length + ' pertanyaan kunci ditanyakan.', hxMiss.length ? 'Belum ditanyakan: ' + hxMiss.map((k) => '"' + MED_HX[k].q + '"').join('; ') : '']);
-    const keyPf = Object.keys(c.pf).filter((k) => c.pf[k][1]);
-    const pfMiss = keyPf.filter((k) => !E.pf[k]);
-    total += sec('Pemeriksaan fisik', keyPf.length ? (keyPf.length - pfMiss.length) / keyPf.length : 1, W.pf, [keyPf.length - pfMiss.length + '/' + keyPf.length + ' pemeriksaan kunci dilakukan.', pfMiss.length ? 'Terlewat: ' + pfMiss.map((k) => MED_PF[k].name).join(', ') + '.' : '']);
+    const kxs = this.kx(pt, c);
+    if (kxs) {
+      const KS = this.kxScore(pt, c, kxs);
+      total += sec('Anamnesis', KS.hx.frac, W.hx, KS.hx.lines);
+      total += sec('Pemeriksaan fisik', KS.pf.frac, W.pf, KS.pf.lines);
+    } else {
+      const keyHx = Object.keys(c.hx).filter((k) => c.hx[k][1]);
+      const hxMiss = keyHx.filter((k) => !E.hx[k]);
+      total += sec('Anamnesis', keyHx.length ? (keyHx.length - hxMiss.length) / keyHx.length : 1, W.hx, [keyHx.length - hxMiss.length + '/' + keyHx.length + ' pertanyaan kunci ditanyakan.', hxMiss.length ? 'Belum ditanyakan: ' + hxMiss.map((k) => '"' + MED_HX[k].q + '"').join('; ') : '']);
+      const keyPf = Object.keys(c.pf).filter((k) => c.pf[k][1]);
+      const pfMiss = keyPf.filter((k) => !E.pf[k]);
+      total += sec('Pemeriksaan fisik', keyPf.length ? (keyPf.length - pfMiss.length) / keyPf.length : 1, W.pf, [keyPf.length - pfMiss.length + '/' + keyPf.length + ' pemeriksaan kunci dilakukan.', pfMiss.length ? 'Terlewat: ' + pfMiss.map((k) => MED_PF[k].name).join(', ') + '.' : '']);
+    }
     const needT = Object.keys(c.tests).filter((t) => c.tests[t][1]);
     const availNeed = needT.filter((t) => this.testAvail(t).ok);
     const unavail = needT.filter((t) => !this.testAvail(t).ok);
@@ -1373,9 +1390,9 @@ Object.assign(PixelClinicGame.prototype, {
         sc.append(num, h('small', null, ' / 100'));
         info.appendChild(sc);
         info.appendChild(h('div', 'pcl-db-gtxt', res.grade.text));
-        info.appendChild(h('div', 'pcl-db-meta', pt.name + ' · ' + ageText(pt) + ' · ' + (c.unit === 'igd' ? 'IGD' : 'Poli Umum') + (res.drill ? ' · Latihan langsung' : '')));
+        info.appendChild(h('div', 'pcl-db-meta', pt.name + ' · ' + ageText(pt) + ' · ' + (c.unit === 'igd' ? 'IGD' : 'Poli Umum') + (res.drill ? (pt.homeVisit ? ' · Kunjungan rumah' : ' · Latihan langsung') : '')));
         const rw = h('div', 'pcl-db-rewards');
-        if (!res.drill) rw.appendChild(h('span', 'pcl-db-rw', '🪙 +' + res.coins + ' koin'));
+        if (!res.drill || pt.homeVisit) rw.appendChild(h('span', 'pcl-db-rw', '🪙 +' + res.coins + ' koin'));
         rw.appendChild(h('span', 'pcl-db-rw', '✨ +' + res.xp + ' XP'));
         if (!res.drill) rw.appendChild(h('span', 'pcl-db-rw', '⭐ reputasi ' + (res.rep >= 0 ? '+' : '') + res.rep));
         if (res.mpXp) rw.appendChild(h('span', 'pcl-db-rw pcl-mp', '🎓 +' + res.mpXp + ' XP belajar MedPro'));
@@ -1426,6 +1443,7 @@ Object.assign(PixelClinicGame.prototype, {
         }
         b.appendChild(fx);
         b.appendChild(this.caseHeadNote(c));
+        this.kxKeyBox(b, pt, c);
         /* --- rincian per langkah (bisa dibuka) --- */
         b.appendChild(h('div', 'pcl-sub', 'Rincian penilaian'));
         for (const s of res.secs) {
@@ -1441,7 +1459,7 @@ Object.assign(PixelClinicGame.prototype, {
         }
         this.caseLearnBox(b, c);
         const row = h('div', 'pcl-row pcl-end pcl-wrap');
-        if (res.drill) row.appendChild(this.btn('Ulangi latihan', 'pcl-btn-ghost', () => this.drillCase(c.id), 'clip'));
+        if (res.drill && !pt.homeVisit) row.appendChild(this.btn('Ulangi latihan', 'pcl-btn-ghost', () => this.drillCase(c.id), 'clip'));
         else
           row.appendChild(this.btn('Latih lagi nanti', 'pcl-btn-ghost', () => {
             this.practiceQueue = (this.practiceQueue || []).filter((x) => x !== c.id).concat([c.id]);
@@ -1921,7 +1939,8 @@ Object.assign(PixelClinicGame.prototype, {
     return this.taskList().length;
   },
   canTravel() {
-    return SCENE_DEFS[this.scene.id].hospital || this.scene.id === 'yard';
+    const d = SCENE_DEFS[this.scene.id];
+    return !!(d.hospital || d.city || d.town);
   },
   travelTo(id) {
     if (!ROOM_INFO[id].open(this.st)) {
@@ -1930,7 +1949,7 @@ Object.assign(PixelClinicGame.prototype, {
       return;
     }
     if (!this.canTravel()) {
-      this.toast('Keluar rumah dulu — jalan pintas hanya dari halaman atau dalam gedung.');
+      this.toast('Keluar rumah dulu — jalan pintas hanya dari jalan kota atau dalam gedung.');
       return;
     }
     if (this.scene.id === id) {
@@ -1963,7 +1982,7 @@ Object.assign(PixelClinicGame.prototype, {
         grid.appendChild(btn);
       }
       b.appendChild(grid);
-      b.appendChild(h('p', 'pcl-p pcl-muted pcl-small', this.canTravel() ? 'Jalan pintas berlaku di dalam gedung & dari halaman.' : 'Kamu sedang di rumah — keluar ke halaman dulu.'));
+      b.appendChild(h('p', 'pcl-p pcl-muted pcl-small', this.canTravel() ? 'Jalan pintas berlaku di dalam gedung & dari jalan kota.' : 'Kamu sedang di rumah — keluar ke jalan dulu.'));
     });
   },
 

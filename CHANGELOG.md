@@ -1,5 +1,121 @@
 # Riwayat perubahan
 
+## 5.9.0 — Pixel Clinic 4.0: Kota Sentosa + anamnesis & pemeriksaan fisik baru
+
+### 💬 Anamnesis (dirombak total)
+- **±130 pertanyaan dalam 23 kategori** — keluhan utama & "ceritakan keluhannya", RPS **OLDCARTS** (onset, lokasi, durasi, karakter, pemberat/peringan, penjalaran, gejala penyerta, upaya berobat), gejala per sistem, riwayat penyakit dahulu, obat rutin & alergi, keluarga, sosial-kebiasaan (kerja, rokok, alkohol, makan, olahraga, lingkungan rumah, perjalanan, hewan, seksual), haid-kehamilan-KB-ANC, khusus anak (imunisasi, tumbuh kembang, makan), serta **ICE** (ide, kekhawatiran, harapan pasien).
+- Layar anamnesis baru: **percakapan**, **kotak cari** ("demam", "BAB", "haid"…), chip kategori, **meter OLDCARTS**, dan ★ petunjuk bila mode petunjuk aktif.
+- Jawaban dibuat per kasus untuk **seluruh 529 penyakit SKDI**: bahasa awam, lama keluhan konsisten dengan keluhan utama, negatif pertinen dari **diagnosis banding**, faktor risiko yang relevan, alloanamnesis untuk anak/bayi/kasus forensik.
+- **Kasus kurasi**: jawaban tulisan tangan diutamakan & dikunci; gejala dari teks penyakit umum yang tidak didukung cerita kasus (sering berasal dari DD/komplikasi) tidak lagi muncul sebagai positif.
+- Catatan **S (SOAP)** otomatis: keluhan utama, RPS, gejala (+), yang disangkal, riwayat, ICE.
+
+### 🩺 Pemeriksaan fisik (dirombak total)
+- **Peta tubuh pasien**: 8 pin regio (kepala, leher, dada, perut, lengan, punggung, panggul, tungkai) + pemeriksaan umum/kulit/saraf/jiwa/anak; pilih **teknik** (lihat, raba, ketuk, dengar, tes khusus, ukur) — **±80 pemeriksaan**, termasuk tes khusus (McBurney, Murphy, Rovsing, Kernig, Dix-Hallpike, Lasègue, Phalen, tourniquet…).
+- Temuan normal menurut **usia & jenis kelamin** (BB/TB/IMT, termasuk kehamilan); temuan abnormal diekstrak dari data penyakit lalu disesuaikan dengan **tanda vital** (syok, hipoksia, demam), **obstetri** (TFU/Leopold/DJJ/His sesuai usia kehamilan), **status mental**, dan **trauma** (lokasi & mekanisme cedera); anamnesis ↔ PF saling konsisten (mis. kaki bengkak ↔ edema pitting).
+- **Suara auskultasi** sintetis yang bisa didengar: vesikuler/bronkial/wheezing/ronki/stridor, jantung normal/murmur sistolik-diastolik/gallop/ireguler/gesekan, bising usus normal/cepat/lambat, DJJ.
+- Kasus kurasi: temuan tulisan tangan dipetakan **per klausa** ke item pemeriksaan yang tepat (mis. "kuku sendok" → rambut & kuku; "refleks cahaya (−)" setelah otoskopi tetap milik telinga) dan tidak tertimpa aturan otomatis.
+- Item baru **otot perikranial & tengkuk** (nyeri kepala tipe tegang).
+
+### 🧮 Penilaian & pembahasan
+- Skor anamnesis & PF memakai **kunci** per kasus (positif penting bobot 1, negatif pertinen 0,6); 85% kunci = nilai penuh; pertanyaan keluhan utama tidak lagi dihitung "terlewat"; penalti kecil untuk "tanya semua".
+- Kotak **🗝️ Kunci anamnesis & pemeriksaan fisik** di pembahasan: apa yang terlewat, mana yang seharusnya negatif.
+
+### 🏙️ Kota Sentosa — dunia baru yang luas
+- Halaman kecil diganti **kota 52 × 44 petak**: dua jalan raya + jalan tembus, **dua perempatan berlampu lalu lintas**, zebra cross, trotoar, taman bermain & air mancur, **pasar pagi**, lapangan bola, halte, baliho kesehatan (cuci tangan, 3M Plus, Isi Piringku, imunisasi).
+- **9 gedung yang bisa dimasuki**, fasad prosedural yang berubah siang/malam (jendela menyala): klinik milikmu (ikut naik tingkat Puskesmas → RS), rumahmu, **Apotek Sehat Sentosa**, **Toko Kelontong Rezeki Jaya**, **Warung Makan Bu Tini**, **SD Sentosa 1** (kelas & UKS), **Balai Warga** (Posyandu Mawar), **RSUD Sentosa**, dan **Rumah Bu Ani**.
+- **Kendaraan** (sedan, angkot, motor dengan pengendara, pikap; ambulans saat pasien IGD datang) berhenti di lampu merah, mengantre, dan berhenti bila ada orang/kucing di depannya — klakson bila kamu menyeberang sembarangan.
+- **Warga** berjalan dengan tujuan (sekolah, toko, taman), menyapa, dan bisa diajak bicara; murid, ibu-ibu posyandu, pembeli, dan pengunjung RSUD muncul sesuai jamnya; penjaga toko menyapa saat kamu masuk.
+- Pedagang pasar (05.00–12.00) dan gerobak bakso, es buah, martabak (siang–malam), masing-masing dengan **jam buka**.
+- **Peta Kota** + **ojek** (5 koin, 10 menit) ke gedung mana pun; tombol **Tas** (G) & **Peta Kota** (N); papan tugas & jalan pintas ke ruang klinik tetap tersedia dari jalan.
+
+### 🛍️ Belanja, tas & energi
+- **29 barang**: minuman & makanan (energi), kopi (langkah +6% seharian), vitamin C/jeruk (pemeriksaan +5% seharian), **payung** (tanpa payung, berjalan saat hujan menguras energi), bahan masak (masak di rumah dengan 2–3 bahan → energi ekstra), bunga (dekorasi rumah), permen (hadiah anak), oralit, masker, plester, sabun.
+- Makan soto/pecel/bakso/es buah langsung di warung & gerobak.
+
+### 🤝 Kesehatan masyarakat
+- **Warga sakit di jalan** (ikon termometer): dengarkan keluhannya → **ajak periksa** (ia berjalan ke klinik dan menjadi pasienmu dengan nama & wajah yang sama), beri nasihat, atau beri **oralit** + cara membuatnya / **masker** + etika batuk.
+- **Anak terjatuh** saat bermain → bilas luka & pasang **plester**.
+- **Posyandu Mawar** (hari ke-2 & ke-5 tiap pekan, 08.00–12.00): tentukan status penimbangan **N / T / 2T** memakai kenaikan BB minimal (KBM) per usia, lengkap dengan tindak lanjutnya.
+- **Penjaringan UKS** (hari sekolah 07.30–12.00): visus, pedikulosis, karies, obesitas, anemia, ISPA; bawa sabun untuk praktik cuci tangan bersama siswa.
+- **Kunjungan rumah** (tiap 3 hari, 09.00–20.00): pasien berbaring di kamar, rekam medis lengkap, honor + reputasi.
+- **RSUD**: riwayat rujukanmu & tautan materi MedPro.
+- **Misi harian** baru (tolong warga, belanja, posyandu, UKS, kunjungan rumah) dan **5 pencapaian** baru.
+
+### ✨ Semua benda bisa disentuh
+- Setiap benda di kota, gedung, rumah, dan klinik kini punya aksi — minimal **"Lihat"** dengan keterangan (rantai dingin vaksin, 3M Plus, Isi Piringku, cara memilah sampah, dll.); benda berfungsi tetap diutamakan saat berdekatan.
+- Mini-game bisa dimainkan di tempat baru: latihan tensi di apotek, cuci tangan di UKS, kuis di balai; air mancur bisa dilempar koin (sekali sehari).
+
+### 🛠️ Lain-lain
+- Langkah **45% lebih cepat** di kota; genangan air tersebar di jalan saat hujan; lampu jalan & kendaraan menerangi malam.
+- Simpanan lama aman: posisi di halaman lama dipindah ke depan rumahmu; kucing oren pindah ke halaman rumah di kota.
+- Kartu "Yang baru" di Beranda MedPro diperbarui untuk 5.9.
+- *Catatan desain:* dunia tetap berperspektif **isometrik** (bukan top-down) agar menyatu dengan semua aset, karakter, dan ruang klinik yang sudah ada; gambar referensi dipakai sebagai inspirasi suasana saja — semua gambar dibuat prosedural dan nama tempat fiktif.
+
+## 5.8.0 — Atlas anatomi 3D: 40 fitur klinis, citra, belajar & mengajar
+
+### 🩺 Simulator klinis (kategori Klinis)
+- **Lintasan jarum tindakan** — pungsi lumbal, torakosentesis, WSD, perikardiosentesis, CVC jugularis interna, subklavia & femoralis. Jarum dihitung dari titik masuk di kulit model menembus **lapis demi lapis** (kulit, lemak, otot, ligamen, ruang epidural, dura, ruang subaraknoid, pleura, dll.) dengan **kedalaman tiap lapis (cm)**, struktur yang harus dihindari berwarna merah, penggeser kedalaman, dan animasi **"tusuk perlahan"** dengan sensasi tiap lapis (mis. *loss of resistance*).
+- **Lesi saraf tepi** — n. radialis (*wrist drop*), ulnaris (*claw hand*), medianus, sindrom terowongan karpal, peroneus (*foot drop*), torakalis longus (*winging scapula*), Erb, Klumpke, aksilaris: saraf menyala, **otot yang lumpuh merah**, **kulit yang baal biru**, dan **anggota gerak berpose** sesuai lesi.
+- **Teritori pembuluh otak & stroke** — ACA/MCA/PCA/vertebrobasilar/SCA/AICA/PICA/lentikulostriata diwarnai pada otak 3D + sindrom klinis tiap teritori dan kuis kasus.
+- **Koroner & STEMI** — wilayah LAD/LCx/RCA di dinding jantung, kelompok sadapan EKG 12 sadapan (anterior, septal, lateral, inferior, posterior) dengan gambar EKG; tombol langsung ke mode Elektroda EKG.
+- **Gerak bola mata** — pola H, palsi n. III/IV/VI dan INO (dengan nistagmus mata abduksi), animasi kedua mata & gambar posisi mata 9 arah.
+- **Refleks & miotom** — biseps, brakioradialis, triseps, patela (posisi duduk), Achilles, Babinski: busur refleks, animasi sentakan, derajat 0–4+, tabel miotom C5–S1.
+- **Insisi bedah & lapisan dinding perut** — McBurney, Lanz, Pfannenstiel, linea mediana, Kocher, *chevron*, paramedian, inguinal, sternotomi, torakotomi; garis insisi di kulit, penggeser lapisan (kulit → fasia → otot → peritoneum) dan struktur berisiko.
+- **Pelvimetri & mekanisme persalinan** — konjugata vera/diagonal, diameter transversa, interspina, intertuberosa, tipe panggul Caldwell–Moloy dari tulang panggul model; kepala janin dengan sutura & ubun-ubun melewati 7 gerakan kardinal.
+- **ROM + otot penggerak** — di mode ROM: otot agonis (hijau) & antagonis (merah) beserta persarafannya, anggota gerak ikut berpose.
+
+### 🔬 Pemeriksaan fisik & citra
+- **Proyeksi organ di permukaan tubuh** — batas paru, jantung, hati, limpa, ginjal, kandung empedu, apendiks dll. digambar di kulit + garis acuan (midklavikula, aksilaris, iga) dan angka dari model (mis. apeks jantung di SIC berapa).
+- **Perkusi virtual** — ketuk kulit → bunyi **sonor/timpani/redup/pekak** (suara sungguhan) dihitung dari jaringan di bawahnya; skenario efusi pleura, pneumotoraks, asites (termasuk *shifting dullness*), hepatomegali, kandung kemih penuh.
+- **Saraf kutaneus vs dermatom** — 36 teritori saraf kulit, peta dermatom, mode banding, dan pola polineuropati *glove & stocking*.
+- **Sistem saraf otonom per organ** — simpatis vs parasimpatis tiap organ, sindrom Horner, kandung kemih neurogenik.
+- **Potongan 3D bergaya CT/MRI** — irisan aksial/sagital/koronal dengan **jendela CT** (otak, jaringan lunak, paru, tulang), kontras, serta **MRI T1/T2**; nama struktur saat kursor di atas gambar.
+- **USG tiruan** — probe di kulit (RUQ/Morison, LUQ, aorta, kandung empedu, kandung kemih, jantung subkostal, tiroid, paru): gambar kipas dengan bayangan akustik iga, *enhancement* cairan, garis-A paru, dan simulasi FAST.
+- **Kuis irisan** — tebak struktur yang disorot pada irisan acak; jawaban tercatat ke peta penguasaan.
+- **Ukuran normal organ + ukur otomatis** — kartu struktur menampilkan ukuran model (panjang × lebar × tebal) dan nilai normal dewasa, plus garis ukur di model.
+
+### 🎓 Belajar
+- **Tur diseksi terpandu** — fossa kubiti, segitiga leher, kanalis inguinalis, fossa poplitea, segitiga femoral: langkah demi langkah dengan pengupasan lapisan, pin bernomor, dan narasi suara.
+- **Segmen paru & hati (Couinaud I–VIII)** — segmen bronkopulmonal berwarna per lobus dan segmen hati bernomor Romawi.
+- **Odontogram pasien** — *charting* FDI (karies, tumpatan, hilang, sisa akar, mahkota, indikasi cabut), skor DMF-T/def-t, gigi 3D ikut berwarna, simpan ke catatan (Markdown + gambar), cetak.
+- **Kartu otot O-I-N-A + animasi gerak** — origo, insersio, inervasi, aksi dalam satu kartu; tombol **▶ Gerakkan** memperagakan aksi otot (fleksi siku, abduksi bahu, dll.) dan penanda ujung origo/insersio.
+- **Peta penguasaan + pengulangan berjarak** — setiap jawaban kuis tercatat; struktur berwarna sesuai penguasaan; daftar yang jatuh tempo untuk diulang.
+- **Jembatan keledai** per struktur (17 mnemonik) dengan pin bernomor; muncul juga di kartu struktur terkait.
+- **Variasi anatomi & kelainan bawaan** — situs inversus, dekstrokardia, iga servikal, ginjal tapal kuda, ureter ganda, posisi apendiks (retrosekal, pelvik, dll.), divertikulum Meckel.
+- **Model anak & bayi** — proporsi tubuh sesuai usia (bayi, balita, anak), ubun-ubun besar/kecil, lempeng epifisis, tabel gigi susu. *Catatan: hasil deformasi proporsional dari model dewasa, bukan dataset anatomi anak terpisah.*
+- **Bandingkan ♂/♀ berdampingan** — dua model dengan kamera tersinkron; struktur yang diketuk menyala di keduanya.
+- **Pita suara & glotis** — di studio Faring & laring: plika vokalis & vestibularis, animasi napas (abduksi) ↔ fonasi (adduksi), dan pandangan laringoskopi **Cormack–Lehane derajat 1–4**. *Pita suara digambar prosedural karena model sumber tidak memuatnya.*
+
+### 🧑‍🏫 Mengajar, berbagi & ekspor
+- **Mode mengajar** — layar bersih, penunjuk laser, coretan berwarna, simpan tampilan + coretan sebagai **slide**, navigasi ←/→, simpan semua slide sebagai catatan, dan **kode QR** per slide.
+- **Sematkan tampilan di catatan** — tombol 📌: salin tautan `obsidian://medpro-anat?…`, salin blok kode ` ```medpro-anat``` ` (kartu "Buka di atlas 3D" di catatan), simpan catatan baru dengan tangkapan layar, atau kode QR.
+- **Label bergaya atlas** — nama di kolom kiri/kanan dengan garis penunjuk, mode bernomor + legenda, dan **ekspor pelat** PNG (latar terang/gelap) ke vault.
+- **Ekspor STL/GLB** — struktur terpilih atau semua yang tampak, untuk cetak 3D/Blender; berkas **LISENSI.txt** (atribusi CC BY-SA) ikut dibuat.
+- **Urungkan/ulangi** (Ctrl+Z / Ctrl+Y) untuk sembunyi/tampil/isolasi/diseksi + daftar **struktur terakhir dilihat**.
+- **Bahasa label** Indonesia/Latin/Inggris + tombol 🔊 **lafal Latin** di kartu struktur.
+- **Tekan lama di HP** menampilkan nama struktur; opsi **label besar**.
+
+### ⚙️ Kenyamanan & aksesibilitas
+- **Muat lebih cepat** — data tiap sistem dibuka (inflate) paralel di *web worker* sehingga layar tidak membeku; otomatis kembali ke cara lama bila worker tidak tersedia.
+- **Diseksi tanpa jeda** — kedalaman struktur dihitung di waktu luang (satu sistem per giliran) dan disimpan, jadi penggeser diseksi langsung responsif; **kualitas render adaptif** (otomatis/tajam/hemat baterai).
+- **Kelola penyimpanan model** — ukuran tiap paket model & tombol hapus (di opsi Tampilan atlas dan Pengaturan); **lanjutkan sesi atlas terakhir** dari layar sambutan.
+- **Aksesibilitas & tampilan** — palet ramah buta warna (Okabe–Ito), kontras tinggi, pilihan **warna kulit** (5), dan latar panggung (gelap, abu, terang, hitam, gradien).
+
+### ♀ Model perempuan 5.8 (paket diperbarui, tidak wajib)
+- **Laring & trakea berproporsi perempuan** (dulu ikut membesar mengikuti leher): kartilago tiroid ±35 × 28 mm, krikoid ±20 × 15 mm, trakea ±21 × 17 mm; jakun lebih rata.
+- Tepi tambalan kulit **ketiak** dijahit ke kulit tubuh; pembuluh/saraf yang menembus kulit (mis. daerah pubis) didorong ke dalam; normal kulit di sambungan antarregio dihaluskan di penampil (berlaku juga untuk model laki-laki) sehingga garis sambungan jauh berkurang. Garis halus di batas mons pubis masih sedikit terlihat pada sudut tertentu.
+- Paket 5.7 tetap bisa dipakai; spanduk **"Perbarui"** muncul di atlas untuk mengunduh versi 5.8 (±7,4 MB / ±23 MB).
+
+### 🛠️ Perbaikan
+- Nama lobus paru tidak lagi seragam "Lobus paru": kini **lobus superior/medius/inferior paru kanan** dan **lobus superior/inferior paru kiri** (beserta penjelasan & catatan klinis masing-masing); bronkus lobaris juga dinamai satu per satu.
+- Studio **Sendi lutut** kini menampilkan satu lutut (kanan) sehingga tidak tampil kecil di kejauhan.
+- Pemilihan struktur (ketuk/arah kursor) tetap tepat pada tampilan terbelah.
+
+### Catatan kejujuran
+- Lintasan perikardiosentesis subksifoid pada model ini masih menyerempet tepi hati (posisi hati model); ditandai ⚠ di tabel lapisan.
+- Nilai pelvimetri, proyeksi organ, ukuran organ, dan citra CT/MRI/USG **diturunkan dari model 3D** (simulasi edukatif), bukan pengganti pengukuran atau citra pasien.
+- Tautan `obsidian://` dan kode QR hanya terbuka di perangkat yang memasang Obsidian + MedPro.
+
 ## 5.7.0 — Anatomi 3D tubuh lengkap: perempuan baru, regio lengkap, saraf kranial & tampilan baru
 
 ### ♀ Model perempuan diganti — tubuh LENGKAP (tidak kopong lagi)

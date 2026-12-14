@@ -64,7 +64,7 @@ export function renderGameLauncher(hub: HubView, el: HTMLElement) {
 	const pct = S ? (S.seen / Math.max(1, S.total)) * 100 : 0;
 	moduleHero(root, {
 		eye: "Bagian tersendiri · belajar sambil bermain · SKDI 4A, 3A, 3B", title: "🎮 Pixel Clinic", color: "#7c3aed",
-		sub: `Simulasi rumah sakit pixel-art: ${total} kasus dari semua penyakit SKDI tingkat 4A/3A/3B di database MedPro — anamnesis, pemeriksaan fisik, penunjang, diagnosis ICD-10, resep, tindakan & rujukan.`,
+		sub: `Simulasi klinik pixel-art di Kota Sentosa: ${total} kasus dari semua penyakit SKDI tingkat 4A/3A/3B di database MedPro — anamnesis bertanya langsung, pemeriksaan fisik per regio, penunjang, diagnosis ICD-10, resep, tindakan & rujukan; plus posyandu, UKS, kunjungan rumah, dan warga kota yang hidup.`,
 		pct, ring: S ? `${S.seen}/${S.total}` : "belum main",
 		stats: S ? [
 			{ ic: "🏥", v: `Lv ${S.level}`, l: S.tier },

@@ -4,6 +4,7 @@
  * Semua data pasien disimpan lokal di data plugin (data.json) dan tidak pernah diunggah.
  */
 import { unloadGeo } from "./geo/lib";
+import { decState, packManager, renderAnatBlock, setPendingState, type AState } from "./anat3/ux58";
 import { skpReminder } from "./f-pribadi";
 import { syncLetterhead } from "./letterhead";
 import { App, Notice, Plugin, PluginSettingTab, Setting, TFile, normalizePath } from "obsidian";
@@ -66,6 +67,13 @@ export default class MedProPlugin extends Plugin {
 		}
 		this.addCommand({ id: "import-flashcard", name: "Impor data Medis dari Flashcard Hafalan", callback: () => void this.importFromFlashcard(true) });
 		this.addSettingTab(new MedProSettingTab(this.app, this));
+		// 5.8: tautan obsidian://medpro-anat?s=… & blok kode ```medpro-anat``` membuka atlas 3D pada tampilan tersimpan
+		const openAnatState = async (st: AState) => {
+			if (st.s && st.s !== (this.data.settings.anatModel ?? "m")) { this.data.settings.anatModel = st.s; this.requestSave(); }
+			setPendingState(st); const v = await this.open("medanat" as Page); if (v.page === "medanat") v.renderPage();
+		};
+		this.registerObsidianProtocolHandler("medpro-anat", (params) => { const st = params.s ? decState(params.s) : null; if (st) void openAnatState(st); else void this.open("medanat" as Page); });
+		this.registerMarkdownCodeBlockProcessor("medpro-anat", (src, el) => renderAnatBlock(src, el, (st) => void openAnatState(st)));
 		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); agendaReminders(this); } }, 30000));
 		// CPPT tim: sinkron otomatis tiap ±60 detik (hanya bila sudah dihubungkan)
 		this.registerInterval(window.setInterval(() => { if (this.lic.ok && teamReady(this)) void teamSync(this); if (this.lic.ok && vsCfg(this).on) void vaultSync(this); }, 60000));
@@ -231,6 +239,7 @@ class MedProSettingTab extends PluginSettingTab {
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));
 		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±7 juta segitiga; laki-laki ±22 MB, perempuan ±23 MB) diunduh sekali dari GitHub Release lalu dipakai offline. Matikan untuk mode ringan (lebih hemat memori & kuota di HP; perempuan ringan ±7,4 MB). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
+		{ const box = el.createDiv(); void packManager(box, p); } // 5.8: kelola paket model 3D
 		new Setting(el).setHeading().setName("Pixel Clinic (game simulasi klinik)");
 		new Setting(el).setName("Ikon Pixel Clinic di ribbon").setDesc("Game berjalan di tab tersendiri dan memakai database penyakit, obat, pemeriksaan fisik & prosedur MedPro. Tetap bisa dibuka dari bagian 🎮 Pixel Clinic di menu samping, kartu paling akhir di Beranda, tombol Latih di halaman penyakit, atau perintah \"Buka Pixel Clinic\". Perubahan ikon berlaku setelah Obsidian dimuat ulang.")
 			.addToggle((t) => t.setValue(p.data.settings.gameRibbon !== false).onChange((v) => { p.data.settings.gameRibbon = v; p.requestSave(); }))

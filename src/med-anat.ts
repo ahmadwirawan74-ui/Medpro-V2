@@ -8,13 +8,13 @@
 import { Notice, Platform, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { Atlas3D } from "./anat3d-viewer";
-import { AObj, checkSource, cleanEn, groups, isFemale, isFemaleHD, isHD, latinFull, latinOf, modelBounds, nameOf, objects, objsUnder, setSource, shortName, systems } from "./anat3d-store";
+import { AObj, checkSource, cleanEn, groups, head, isFemale, isFemaleHD, isHD, latinFull, latinOf, modelBounds, nameOf, objects, objsUnder, prefetchGeo, setSource, shortName, systems } from "./anat3d-store";
 import { downloadPack, FEMALE_FILE, FEMALE_HD_FILE, HD_FILE, importPack, OLD_FEMALE_FILE, packExists, packPath, readPack } from "./packs";
 import { CLIN_MODES, ClinCtx, ClinMode, clinEnter, clinExit, clinPanel, clinPick } from "./f-clin3d";
 import { AnatTopic, TOPICS } from "./anat3d-content";
 import { disclaimer, med } from "./medis";
 import { nrm } from "./med-ui";
-import { CATS, Ctx, Mode, MODES, modeById, regMode } from "./anat3/ctx";
+import { NAV, CATS, Ctx, Mode, MODES, modeById, regMode } from "./anat3/ctx";
 import { LAYERS, PRESETS, PRESETS_F, TOPIC_LAYERS, objsForTopic, renderMateri, renderTree, tmeta } from "./anat3/topics";
 import { groupCard3, objCard3, topicCard3 } from "./anat3/info";
 import { T, addPinAt, exportImage, pins, pinsPanel, rulerPanel, rulerTap, syncPins, clearRuler } from "./anat3/tools";
@@ -28,6 +28,15 @@ import { setImgPlugin } from "./anat3/img3";
 import { available as studioAvailable, organDef, registerOrgan3, studioOpen, STUDIO_GROUPS } from "./anat3/organ3";
 import { registerKlinis56 } from "./anat3/klinis56";
 import { registerSaraf57 } from "./anat3/saraf57";
+import { registerKlinis58 } from "./anat3/klinis58";
+import { registerKlinis58b } from "./anat3/klinis58b";
+import { registerFisik58 } from "./anat3/fisik58";
+import { registerFisik58b } from "./anat3/fisik58b";
+import { registerCitra58 } from "./anat3/citra58";
+import { registerBelajar58 } from "./anat3/belajar58";
+import { registerBelajar58b } from "./anat3/belajar58b";
+import { registerCompare58 } from "./anat3/compare58";
+import { installUX, resumeButton, ux, uxName, uxOptions, type UXHost } from "./anat3/ux58";
 import { boundsOf } from "./anat3/spec";
 
 type Tab = "info" | "lapisan" | "materi" | "daftar" | "pin" | "ukur";
@@ -88,6 +97,7 @@ function registerAll() {
 	registerOrgan3();
 	registerKlinis56();
 	registerSaraf57();
+	registerKlinis58(); registerKlinis58b(); registerFisik58(); registerFisik58b(); registerCitra58(); registerBelajar58(); registerBelajar58b(); registerCompare58();
 	for (const id of ["i:rontgen"]) { const md = modeById(id); if (md) md.models = ["m", "f"]; }
 }
 const clinCtx = (c: Ctx): ClinCtx => ({ setLayers: (ls) => c.setLayers(ls), xray: (on) => c.xray(on), redraw: () => c.redraw() });
@@ -199,6 +209,24 @@ async function getPack(hub: HubView, key: PKey) {
 	} else p.st = "absent";
 	rerender(hub);
 }
+/** 5.8: perbarui paket model perempuan versi 5.7 (gen 2) ke 5.8 (gen 3) — tidak dipaksa, cukup satu ketukan. */
+async function updatePack(hub: HubView, key: PKey) {
+	const p = PK[key]; if (p.dl) return;
+	p.dl = true; p.msg = `Memperbarui ${PLABEL[key]}… atlas tetap bisa dipakai.`; rerender(hub);
+	const chk = (b: Uint8Array) => CHECK[key](b) ?? ((checkSource(b).gen ?? 1) >= 3 ? null : "paket di rilis masih versi lama");
+	const b = await downloadPack(hub.plugin, PFILE[key], PLABEL[key], chk, (t) => { p.msg = t; setBannerText(t); });
+	p.dl = false; p.msg = "";
+	if (b) { if (curKey() === key) useSource(b); new Notice(`✅ ${PLABEL[key].replace(/ \(.*\)/, "")} diperbarui ke versi 5.8`); }
+	else new Notice("Gagal memperbarui model — periksa koneksi, lalu coba lagi.");
+	rerender(hub);
+}
+function updBanner(hub: HubView, el: HTMLElement, cur: MKey) {
+	if ((cur !== "f" && cur !== "fhd") || (head().gen ?? 1) >= 3) return;
+	const p = PK[cur]; const bn = el.createDiv("mp-x3-hdbn is-f mp-58-updbn");
+	if (p.dl) { bn.addClass("is-dl"); bn.createSpan({ cls: "mp-grow", text: p.msg || "Memperbarui model perempuan…" }); bn.createDiv("mp-x7-prog"); return; }
+	bn.createSpan({ cls: "mp-grow", text: "✨ Model perempuan 5.8 tersedia: laring & trakea berproporsi perempuan, kulit ketiak lebih rapi, pembuluh tidak lagi menembus kulit." });
+	const b = bn.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-primary", text: cur === "fhd" ? "Perbarui (±23 MB)" : "Perbarui (±7,4 MB)" }); b.onclick = () => void updatePack(hub, cur);
+}
 /** Muat paket dari folder plugin; bila tidak ada → tandai absen lalu tangani (unduh otomatis/versi sementara). */
 function loadPack(hub: HubView, key: PKey, interim = false) {
 	const p = PK[key];
@@ -255,6 +283,7 @@ function chooseQuality(hub: HubView, hd: boolean) {
 // ================================================================ halaman
 export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	registerAll(); setImgPlugin(hub.plugin);
+	NAV.mode = (id) => openAnatMode(hub, id); NAV.region = (id) => openAnatRegion(hub, id);
 	const set0 = hub.plugin.data.settings;
 	// mode khusus laki-laki (mis. dibuka dari halaman lain) → pakai model laki-laki
 	if (set0.anatModel === "f" && !fits(modeById(S.mode), true)) { set0.anatModel = "m"; hub.plugin.requestSave(); }
@@ -302,6 +331,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 
 	// ---------- spanduk paket (unduh/impor)
 	packBanner(hub, el, want, cur);
+	updBanner(hub, el, cur);
 
 	if (!v.ok) {
 		el.createDiv({ cls: "mp-md-empty", text: "Perangkat ini tidak mendukung WebGL, jadi atlas 3D tidak bisa ditampilkan. Materi tetap bisa dibaca di bawah." });
@@ -314,6 +344,8 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	const stage = wrap.createDiv("mp-x3-stage");
 	stage.tabIndex = -1;
 	const labelsEl = stage.createDiv("mp-a3-labels");
+	// 5.8: host UX (sematkan, urungkan, mengajar, aksesibilitas)
+	const uxHost: UXHost = { hub, v, root: wrap, stage, ctl, mode: () => S.mode, layers: () => [...S.layers], clip: () => [v.clip.axis, v.clip.t, v.clip.flip], toast: (t) => toast(t), redraw: () => drawPanel(), selectObj: (o) => selectObj(o, false, true), switchMode: (id) => switchMode(id), setLayers: (ls) => { S.layers = [...new Set(ls)]; syncLayers(); drawLDock(); } };
 	const loading = stage.createDiv("mp-x3-loading");
 	loading.createDiv("mp-x7-spin"); loading.createDiv({ text: cur === "mhd" || cur === "fhd" ? "Memuat model 3D HD…" : "Memuat model 3D…" });
 	const side = wrap.createDiv("mp-x3-side");
@@ -662,7 +694,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 		tipEl.empty();
 		const lc = LAYERS.find((l) => l.id === o.sys);
 		tipEl.style.setProperty("--c", lc?.color ?? "#38bdf8");
-		tipEl.createDiv({ cls: "mp-x7-tipn", text: nameOf(o) });
+		tipEl.createDiv({ cls: "mp-x7-tipn", text: ux().lang === "id" ? nameOf(o) : uxName(o) });
 		tipEl.createDiv({ cls: "mp-x7-tips", text: lc?.label ?? "" });
 		const nm = nameOf(o); const la = latinFull(o.base); if (la && nrm(la) !== nrm(nm)) tipEl.createDiv({ cls: "mp-x7-tipl", text: la });
 		tipEl.addClass("is-on");
@@ -843,6 +875,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 		const h = e.createDiv("mp-x7-welh");
 		h.createDiv({ cls: "mp-x7-weli", text: "👆" });
 		const ht2 = h.createDiv(); ht2.createDiv({ cls: "mp-strong", text: "Ketuk struktur pada model" }); ht2.createDiv({ cls: "mp-small mp-muted", text: `${stats.bases.toLocaleString("id-ID")} struktur bernama Latin + penjelasan Indonesia dan relevansi klinis.` });
+		resumeButton(e, uxHost);
 		const gs = e.createDiv("mp-x7-gest");
 		for (const [ic, t1, t2] of Platform.isMobile ? [["☝️", "Geser", "putar"], ["🤏", "Cubit", "zum"], ["✌️", "Dua jari", "geser"], ["👆", "Ketuk 2×", "fokus"]] : [["🖱️", "Seret", "putar"], ["🛞", "Scroll", "zum"], ["🖐️", "Klik kanan", "geser"], ["⌨️", "Tombol ?", "pintasan"]]) {
 			const g = gs.createDiv("mp-x7-g"); g.createDiv({ cls: "mp-x7-gi", text: ic }); g.createDiv({ cls: "mp-x7-gt", text: t1 }); g.createDiv({ cls: "mp-x7-gd", text: t2 });
@@ -893,15 +926,19 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 		tog("Cahaya tepi", "Tepi struktur sedikit bercahaya agar bentuk 3D lebih jelas.", S.rim, (b) => { S.rim = b; v.setRender({ rim: b }); });
 		if (!Platform.isMobile) tog("Nama saat kursor diam", "Tampilkan nama struktur di bawah kursor setelah ±¼ detik.", S.hover, (b) => { S.hover = b; if (!b) tipEl.removeClass("is-on"); });
 		tog("Label irisan", "Beri label otomatis pada struktur yang terpotong saat memakai potongan.", S.secLab, (b) => { S.secLab = b; secB.toggleClass("is-on", b); updateSec(); });
+		uxOptions(el2, uxHost, tog);
 		el2.createDiv({ cls: "mp-small mp-muted", text: "Geser penggeser untuk membuat lapisan tembus pandang. Struktur yang disembunyikan bawaan (fasia, bursa, pleura) bisa ditampilkan dari tab Struktur. Tips: dok lapisan di bawah model — klik kanan/tekan lama untuk solo." });
 	}
 
 	// ---------- pasang kanvas & muat
-	v.labelText = (o) => shortName(o);
+	v.labelText = (o) => (ux().lang === "id" ? shortName(o) : uxName(o));
 	v.attach(stage, labelsEl);
 	if (v.solidCaps !== S.solid || v.rimLight !== S.rim) v.setRender({ solid: S.solid, rim: S.rim });
 	drawDock(); drawPanel(); drawRes(); refreshHidden(); drawLDock();
-	window.setTimeout(() => {
+	try { installUX(uxHost); } catch (e) { console.warn("ux58", e); }
+	// 5.8: sistem yang akan tampil diinflasi paralel di worker dulu (layar tidak membeku), lalu geometri dibangun
+	void prefetchGeo([...S.layers, ...(S.sel >= 0 && O[S.sel] ? [O[S.sel].sys] : [])]).then(() => window.setTimeout(() => {
+		if (!stage.isConnected) return;
 		try {
 			syncLayers(); syncClipBtns(); applyClip(); syncBars();
 			if (S.alt !== v.altColors) v.setAltColors(S.alt);
@@ -919,7 +956,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 			if (S.clipOpen && S.clip !== "none") updateSec();
 			S.pendingFocus = false; syncPins(ctx); refreshHidden(); drawPanel();
 		} catch (e) { console.error(e); loading.setText("Gagal memuat model 3D: " + (e as Error).message); }
-	}, 30);
+	}, 0));
 	disclaimer(el);
 	attribution(el, FEM);
 	void pins;

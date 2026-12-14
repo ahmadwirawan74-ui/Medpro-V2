@@ -228,7 +228,7 @@ Object.assign(PixelClinicGame.prototype, {
     const vh = this.vh;
     const ph = this.phase;
     const sc = this.scene;
-    const kind = sc.def.hospital ? 'kota' : 'desa';
+    const kind = sc.def.hospital || sc.def.town ? 'kota' : 'desa';
     // garis cakrawala mengikuti sudut belakang ruangan (sedikit di atas lantai belakang)
     let hz = this.offY + isoY(0, 0, 0) - 14;
     hz = Math.round(Math.max(vh * 0.2, Math.min(vh * 0.6, hz)));

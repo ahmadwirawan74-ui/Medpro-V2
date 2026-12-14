@@ -262,7 +262,7 @@ Object.assign(PixelClinicGame.prototype, {
       ctx.fillStyle = rgba(this.phase === 'malam' ? '#0e1220' : '#5d6676', 0.22 * W.cloud);
       ctx.fillRect(0, hz - 70, vw, this.vh - hz + 70);
     }
-    this.drawRoad(ctx, hz);
+    if (!this.scene.def.city) this.drawRoad(ctx, hz);
     this.drawBirds(ctx);
   },
 

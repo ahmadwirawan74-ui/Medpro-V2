@@ -20,6 +20,7 @@ import { arenaAddXp } from "../arena";
 import type { HubView } from "../hub-view";
 import { isLearned, toggleLearned } from "../dz-learn";
 import { DAILY_BONUS, dailyCase, markDailyDone } from "./daily";
+import { enrichCase, KLINIS_BANK } from "./klinis/enrich";
 
 export interface CaseDoneInfo { mp: string; caseId: string; score: number; grade: string; unit: string; settings?: { mpXp?: boolean }; repeat?: boolean; improved?: boolean; drill?: boolean }
 
@@ -69,6 +70,11 @@ export function buildBridge(plugin: MedProPlugin) {
 		cats,
 		drugs,
 		cases: generateCases(pclCuratedMp()),
+		/** 5.9: anamnesis terstruktur & pemeriksaan fisik per item, dibuat per pasien saat rekam medis dibuka. */
+		klinis: {
+			bank: KLINIS_BANK,
+			enrich: (c: Parameters<typeof enrichCase>[0], p: Parameters<typeof enrichCase>[1]) => enrichCase(c, p),
+		},
 		diseaseMeta: (id: string) => {
 			const d = diseaseById(id);
 			return d ? { name: d.name, sys: d.sys, lv: levelOf(d), skd: skdOf(id) } : null;

@@ -550,6 +550,8 @@ function hospitalLayout(id, st) {
 }
 
 function yardLayout(st) {
+  // 5.9: halaman kecil lama digantikan Kota Sentosa (06c_city.js)
+  if (SCENE_DEFS.yard.city) return cityLayout(st);
   return [
     { type: 'flowerbed', a: 1, b: 0, rot: 0 },
     { type: 'flowerbed', a: 7, b: 0, rot: 0 },
@@ -724,6 +726,10 @@ function renderSceneBg(sceneId, st, phase, objects) {
     P.box(1.6875, 8.25, 1.8125, 8.5, -2, 0, '#7a4a2a');
   } else if (def.hospital) {
     drawHospitalFloor(P, sceneId, W, H);
+  } else if (def.town) {
+    drawTownFloor(P, sceneId, W, H);
+  } else if (def.city) {
+    drawCityGround(P, phase);
   } else {
     const rng = mulberry32(123);
     const g = ['#7cc45a', '#74bb53', '#82ca60', '#6fb64f'];
@@ -780,7 +786,9 @@ function renderSceneBg(sceneId, st, phase, objects) {
     capWalls(P, W, H, WH, shade((WALLPAPERS[st.house.wallpaper] || WALLPAPERS.krem).base, 0.3), '#c79a78');
   } else if (def.hospital) {
     drawHospitalWalls(P, sceneId, def, st, phase);
-  } else {
+  } else if (def.town) {
+    drawTownWalls(P, sceneId, def, st, phase);
+  } else if (!def.city) {
     drawYardFacades(P, W, H, WH, phase, st);
   }
 

@@ -4,10 +4,12 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { AObj, objects, palette, sysGeo, systems } from "./anat3d-store";
+import { AObj, head, objects, palette, prefetchGeo, sysGeo, sysPositions, systems } from "./anat3d-store";
 
 const SEL = new THREE.Color(0.08, 0.78, 0.95);
 const MARK = new THREE.Color(1.0, 0.82, 0.18);
+/** 5.8: data satu label gaya atlas (titik jangkar di layar + teks). */
+export interface ALabel { x: number; y: number; text: string; color?: string; n?: number }
 
 interface SysMesh {
 	id: string; mesh: THREE.Mesh; pick: THREE.Mesh; geo: THREE.BufferGeometry; col: THREE.BufferAttribute;
@@ -78,6 +80,31 @@ vec3 mpCap(vec3 c, vec3 pw) {
 	#endif
 }`;
 
+/**
+ * 5.8: kulit terdiri dari ±256 regio terpisah (verteks tepi digandakan) → normal di sambungan berbeda dan tampak
+ * sebagai garis. Normal verteks luar yang berimpit (≤0,4 mm) dirata-rata agar sambungan tidak terlihat.
+ */
+function smoothSeamNormals(geo: THREE.BufferGeometry, pal: Uint8Array, inner: Set<number>) {
+	const P = geo.getAttribute("position").array as Float32Array; const na = geo.getAttribute("normal") as THREE.BufferAttribute; const N = na.array as Float32Array;
+	const n = P.length / 3; const q = 2500; const K = 16384;
+	const head = new Map<number, number>(); const nxt = new Int32Array(n).fill(-1);
+	for (let v = 0; v < n; v++) {
+		if (inner.has(pal[v])) continue;
+		const k = ((Math.round(P[v * 3] * q) + 8192) * K + (Math.round(P[v * 3 + 1] * q) + 8192)) * K + (Math.round(P[v * 3 + 2] * q) + 8192);
+		const h = head.get(k); if (h !== undefined) nxt[v] = h; head.set(k, v);
+	}
+	for (const first of head.values()) {
+		if (nxt[first] < 0) continue;
+		let sx = 0, sy = 0, sz = 0;
+		const fx = N[first * 3], fy = N[first * 3 + 1], fz = N[first * 3 + 2];
+		for (let v = first; v >= 0; v = nxt[v]) { const x = N[v * 3], y = N[v * 3 + 1], z = N[v * 3 + 2]; if (x * fx + y * fy + z * fz > 0.2) { sx += x; sy += y; sz += z; } }
+		const L = Math.hypot(sx, sy, sz); if (L < 1e-6) continue;
+		sx /= L; sy /= L; sz /= L;
+		for (let v = first; v >= 0; v = nxt[v]) { const x = N[v * 3], y = N[v * 3 + 1], z = N[v * 3 + 2]; if (x * fx + y * fy + z * fz > 0.2) { N[v * 3] = sx; N[v * 3 + 1] = sy; N[v * 3 + 2] = sz; } }
+	}
+	na.needsUpdate = true;
+}
+
 export class Atlas3D {
 	readonly canvas: HTMLCanvasElement;
 	renderer: THREE.WebGLRenderer | null = null;
@@ -126,6 +153,8 @@ export class Atlas3D {
 	private clipAutoHidden: AObj[] = [];
 	/** 5.7: dipanggil setiap selesai menggambar (gizmo orientasi, legenda). */
 	onAfterDraw: (() => void) | null = null;
+	/** 5.8: kait tambahan setelah tiap bingkai (penampil pembanding, mode mengajar). */
+	afterDraw = new Set<() => void>();
 	private dirty = true;
 	private raf = 0;
 	private ro: ResizeObserver | null = null;
@@ -183,9 +212,22 @@ export class Atlas3D {
 		const w = Math.max(10, host.clientWidth), h = Math.max(10, host.clientHeight);
 		this.renderer.setSize(w, h, false);
 		this.canvas.style.width = w + "px"; this.canvas.style.height = h + "px";
-		this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+		this.lastHost = host; this.viewW = w; this.viewH = h;
+		this.applyView();
+	}
+	private viewW = 10; private viewH = 10;
+	/** Proyeksi kamera sesuai ukuran kanvas (dan mode terbelah) — tanpa mengubah ukuran renderer. */
+	private applyView() {
+		const w = this.viewW, h = this.viewH;
+		if (this.split) { this.camera.aspect = (2 * w) / h; this.camera.setViewOffset(2 * w, h, 0.75 * w, 0, w, h); }
+		else { this.camera.clearViewOffset(); this.camera.aspect = w / h; }
+		this.camera.updateProjectionMatrix();
 		this.dirty = true;
 	}
+	/** 5.8: tampilan terbelah — model utama di separuh kiri (separuh kanan untuk penampil kedua). */
+	split = false;
+	private lastHost: HTMLElement | null = null;
+	setSplit(on: boolean) { this.split = on; if (this.lastHost) this.resize(this.lastHost); }
 	private loop = () => {
 		if (!this.canvas.isConnected) { this.raf = 0; return; }
 		this.raf = window.requestAnimationFrame(this.loop);
@@ -204,9 +246,11 @@ export class Atlas3D {
 	requestRender() { this.dirty = true; }
 	private draw() {
 		if (!this.renderer) return;
+		this.adaptFrame();
 		this.renderer.render(this.scene, this.camera);
 		this.drawLabels();
 		try { this.onAfterDraw?.(); } catch { /* */ }
+		for (const f of this.afterDraw) { try { f(); } catch { /* */ } }
 	}
 
 	// ---------- sistem ----------
@@ -233,6 +277,7 @@ export class Atlas3D {
 		geo.setAttribute("pid", new THREE.BufferAttribute(pid, 1));
 		geo.setIndex(new THREE.BufferAttribute(g.idx.slice(), 1));
 		geo.computeVertexNormals();
+		if (id === "9") smoothSeamNormals(geo, g.pal, new Set(pal.map((p, k) => (p.m === "Skin-in" ? k : -1)).filter((k) => k >= 0)));
 		geo.computeBoundingSphere();
 		const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [] });
 		// 5.7: kulit — lapisan dalam (Skin-in) diperlakukan sebagai penampang agar badan tampak padat saat dipotong
@@ -250,6 +295,8 @@ export class Atlas3D {
 		if (sm.hidden.size) this.rebuildIndex(sm);
 		this.applyClipTo(sm);
 		if (this.style === "xray") window.setTimeout(() => this.setStyle("xray"), 0);
+		if (this.poseFn) this.applyPose(sm);
+		if (id === "9" && this.pendingTone) { const t = this.pendingTone; window.setTimeout(() => this.setSkinTone(t), 0); }
 		if (this.explodeK) this.applyExplode(sm);
 		return sm;
 	}
@@ -425,13 +472,13 @@ export class Atlas3D {
 		// lewati sistem transparan (mis. kulit tembus pandang) agar struktur di baliknya bisa diketuk
 		const skipped: THREE.Object3D[] = [];
 		for (const sm of this.sys.values()) if (this.visible.has(sm.id) && sm.opacity < 0.55) { this.pickScene.remove(sm.pick); skipped.push(sm.pick); }
-		this.camera.setViewOffset(W, H, px, py, 1, 1);
+		if (this.split) this.camera.setViewOffset(2 * W, H, 0.75 * W + px, py, 1, 1); else this.camera.setViewOffset(W, H, px, py, 1, 1);
 		const prevAlpha = r.getClearAlpha(); const prevCol = r.getClearColor(new THREE.Color());
 		r.setRenderTarget(this.pickTarget); r.setClearColor(0x000000, 1); r.clear();
 		r.render(this.pickScene, this.camera);
 		const buf = new Uint8Array(4); r.readRenderTargetPixels(this.pickTarget, 0, 0, 1, 1, buf);
 		r.setRenderTarget(null); r.setClearColor(prevCol, prevAlpha);
-		this.camera.clearViewOffset();
+		this.applyView();
 		skipped.forEach((p) => this.pickScene.add(p));
 		const id = buf[0] + buf[1] * 256 + buf[2] * 65536;
 		this.dirty = true;
@@ -439,15 +486,31 @@ export class Atlas3D {
 	}
 	private bindPointer() {
 		let down: { x: number; y: number; t: number } | null = null;
-		this.canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+		let lpT = 0, lpFired = false;
+		this.canvas.addEventListener("pointerdown", (e) => {
+			down = { x: e.clientX, y: e.clientY, t: performance.now() }; lpFired = false; window.clearTimeout(lpT);
+			// 5.8: tekan lama (HP) → nama struktur di bawah jari
+			if (this.onLongPress && (e.pointerType === "touch" || e.pointerType === "pen")) {
+				const x = e.clientX, y = e.clientY;
+				lpT = window.setTimeout(() => { if (!down) return; lpFired = true; this.onLongPress?.(this.pickAt(x, y), { x, y }); }, 480);
+			}
+		});
+		this.canvas.addEventListener("pointermove", (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 9) window.clearTimeout(lpT); });
+		const end = () => { window.clearTimeout(lpT); if (lpFired) { lpFired = false; this.onLongPressEnd?.(); } };
+		this.canvas.addEventListener("pointercancel", () => { down = null; end(); });
 		this.canvas.addEventListener("pointerup", (e) => {
 			if (!down) return;
 			const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
 			down = null;
+			if (lpFired) { end(); return; }
+			window.clearTimeout(lpT);
 			if (moved < 7 && dt < 600) this.opts.onPick?.(this.pickAt(e.clientX, e.clientY), { x: e.clientX, y: e.clientY });
 		});
 		this.canvas.addEventListener("dblclick", (e) => { const o = this.pickAt(e.clientX, e.clientY); if (o) this.focus([o]); });
 	}
+	/** 5.8: tekan lama di layar sentuh (nama struktur) & saat jari diangkat. */
+	onLongPress: ((o: AObj | null, ev: { x: number; y: number }) => void) | null = null;
+	onLongPressEnd: (() => void) | null = null;
 
 	// ---------- label ----------
 	labelText: (o: AObj) => string = (o) => o.base;
@@ -460,6 +523,7 @@ export class Atlas3D {
 		for (const pin of this.pins) {
 			pv.set(...pin.c).project(this.camera);
 			if (pv.z > 1 || pv.z < -1) continue;
+			if (this.atlasLabels && pin.text && !pin.note && !this.quiz) continue;
 			const d = L.createDiv({ cls: "mp-a3-pin" + (pin.big ? " is-big" : "") });
 			d.style.left = (pv.x * 0.5 + 0.5) * rect0.width + "px"; d.style.top = (-pv.y * 0.5 + 0.5) * rect0.height + "px";
 			if (pin.color) d.style.setProperty("--pc", pin.color);
@@ -503,6 +567,7 @@ export class Atlas3D {
 			}
 		}
 		if (this.selected) items.push({ o: this.selected, sel: true });
+		if (this.atlasLabels) { this.drawAtlas(L, rect, items); return; }
 		if (!this.groupLabel && this.marked.size <= 6) {
 			const seen = new Set<string>();
 			[...this.marked].forEach((i) => { const o = objects()[i]; if (!o || o.i === this.selected?.i || seen.has(o.base)) return; seen.add(o.base); items.push({ o, sel: false }); });
@@ -623,6 +688,8 @@ export class Atlas3D {
 	unrigAll() { for (const r of this.rigs) { this.props.remove(r.obj); r.obj.geometry.dispose(); (r.obj.material as THREE.Material).dispose(); this.show(r.hid); } this.rigs = []; this.dirty = true; }
 	/** Objek tambahan (prosedural: janin, batu, kantong hernia, panah). */
 	addProp(o: THREE.Object3D) { this.props.add(o); this.dirty = true; return o; }
+	/** 5.8: lepas satu objek tambahan. */
+	removeProp(o: THREE.Object3D | null | undefined) { if (!o) return; this.props.remove(o); o.traverse((c) => { const m = c as THREE.Mesh; m.geometry?.dispose?.(); const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mt)) mt.forEach((x) => x.dispose()); else mt?.dispose?.(); }); this.dirty = true; }
 	clearProps() { this.unrigAll(); for (const c of [...this.props.children]) { this.props.remove(c); (c as THREE.Mesh).geometry?.dispose?.(); } this.dirty = true; }
 	/** Putar mesh terhadap titik poros (dunia) pada sumbu tertentu. */
 	static pivotRotate(m: THREE.Object3D, pivot: THREE.Vector3, axis: THREE.Vector3, angle: number) {
@@ -719,13 +786,14 @@ export class Atlas3D {
 		if (inner) mat.defines.MP_INNER = 1;
 		if (this.solidCaps) mat.defines.MP_SOLID = 1;
 		if (this.rimLight) mat.defines.MP_RIM = 1;
-		mat.customProgramCacheKey = () => `mp57-${kind}-${inner ? 1 : 0}-${this.solidCaps ? 1 : 0}-${this.rimLight ? 1 : 0}-${mat.opacity < 0.999 ? 1 : 0}`;
+		mat.customProgramCacheKey = () => `mp58-${kind}-${inner ? 1 : 0}-${this.solidCaps ? 1 : 0}-${this.rimLight ? 1 : 0}-${mat.opacity < 0.999 ? 1 : 0}-${mat.defines?.MP_GRAY ? 1 : 0}`;
 		mat.onBeforeCompile = (sh) => {
 			if (inner) {
 				sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aInner;\nvarying float vInner;").replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvInner = aInner;");
 				sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vInner;");
 			}
-			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + CAP_GLSL);
+			sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n#ifdef MP_GRAY\nattribute float aGray;\nvarying float vGray;\n#endif").replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef MP_GRAY\n\tvGray = aGray;\n#endif");
+			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n#ifdef MP_GRAY\nvarying float vGray;\n#endif\n" + CAP_GLSL);
 			sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
 	#ifdef MP_RIM
 	if (gl_FrontFacing) { float rim = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); gl_FragColor.rgb += vec3(0.05, 0.075, 0.11) * pow(rim, 2.6); }
@@ -741,12 +809,17 @@ export class Atlas3D {
 		if (abs(dn) > 1e-5) { float t0 = -pl.w / dn; if (t0 > 0.0 && t0 < tP) tP = t0; }
 		#endif
 		mat3 vr = mat3(viewMatrix); vec3 pw = transpose(vr) * (dir * tP - viewMatrix[3].xyz);
-		#ifdef MP_SOLID
+		#if defined(MP_GRAY)
+		gl_FragColor.rgb = mpLin(vec3(clamp(vGray + (mpNoise(pw * 1500.0) - 0.5) * 0.06, 0.0, 1.0)));
+		#elif defined(MP_SOLID)
 		gl_FragColor.rgb = mpCap(vColor.rgb, pw);
 		#else
 		gl_FragColor.rgb = vColor.rgb * 0.78 + vec3(0.10, 0.02, 0.03);
 		#endif
-	}`);
+	}
+	#ifdef MP_GRAY
+	else { float mpL = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor.rgb = vec3(mpL * 0.8); }
+	#endif`);
 		};
 	}
 	private syncCapDefine(sm: SysMesh) {
@@ -818,9 +891,15 @@ export class Atlas3D {
 	/** Kedalaman tiap objek (meter) dari permukaan kulit — dihitung sekali (grid ruang 2 cm). */
 	objectDepths(): Float32Array {
 		if (this.depthCache) return this.depthCache;
+		const job = this.depthPrep();
+		for (const id of job.left) this.depthSys(job, id);
+		this.depthCache = job.dep; return job.dep;
+	}
+	/** Siapkan grid titik kulit (2 cm) untuk pencarian jarak terdekat. */
+	private depthPrep(): { dep: Float32Array; near: (x: number, y: number, z: number) => number; left: string[] } {
 		const O = objects(); const dep = new Float32Array(O.length);
 		const s9 = systems().find((x) => x.id === "9");
-		if (!s9) { this.depthCache = dep; return dep; }
+		if (!s9) return { dep, near: () => 0.1, left: [] };
 		const g9 = sysGeo("9"); const pal = palette();
 		const H = 0.02; const grid = new Map<number, number[]>();
 		const key = (x: number, y: number, z: number) => ((Math.floor(x / H) + 512) * 1024 + (Math.floor(y / H) + 512)) * 1024 + (Math.floor(z / H) + 512);
@@ -841,16 +920,17 @@ export class Atlas3D {
 			}
 			return best === Infinity ? 0.1 : Math.sqrt(best);
 		};
-		for (const sy of systems()) {
-			if (sy.id === "9") continue;
-			let gg: ReturnType<typeof sysGeo>; try { gg = sysGeo(sy.id); } catch { continue; }
-			for (const o of sy.objs) {
-				const step = Math.max(1, Math.floor(o.vn / 16)); const ds: number[] = [];
-				for (let v = o.v0; v < o.v0 + o.vn; v += step) ds.push(near(gg.pos[v * 3], gg.pos[v * 3 + 1], gg.pos[v * 3 + 2]));
-				ds.sort((a, b) => a - b); dep[o.i] = ds[Math.floor(ds.length * 0.3)] ?? 0;
-			}
+		return { dep, near, left: systems().filter((x) => x.id !== "9").map((x) => x.id) };
+	}
+	/** Kedalaman objek satu sistem (persentil-30 jarak 16 titik sampel ke kulit). Sistem yang belum tampil tidak disimpan di memori. */
+	private depthSys(job: { dep: Float32Array; near: (x: number, y: number, z: number) => number }, id: string) {
+		const sy = systems().find((x) => x.id === id); if (!sy) return;
+		let pos: Float32Array; try { pos = sysPositions(id); } catch { return; }
+		for (const o of sy.objs) {
+			const step = Math.max(1, Math.floor(o.vn / 16)); const ds: number[] = [];
+			for (let v = o.v0; v < o.v0 + o.vn; v += step) ds.push(job.near(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]));
+			ds.sort((a, b) => a - b); job.dep[o.i] = ds[Math.floor(ds.length * 0.3)] ?? 0;
 		}
-		this.depthCache = dep; return dep;
 	}
 	private peeled: AObj[] = [];
 	/** Sembunyikan struktur lebih dangkal dari `d` meter (kulit ikut tersembunyi bila d > 0). Bisa dibatasi pada wilayah (kotak). */
@@ -892,7 +972,239 @@ export class Atlas3D {
 	/** 5.7: nilai t (0–1) untuk koordinat dunia pada sumbu tertentu. */
 	clipTFor(axis: "x" | "y" | "z", w: number): number { const k = { x: 0, y: 1, z: 2 }[axis]; const a = this.bbox.min.getComponent(k), b = this.bbox.max.getComponent(k); return Math.min(1, Math.max(0, (w - a) / (b - a || 1))); }
 
+
+	// ================================================================ 5.8: fondasi fitur 5.8
+	/** Label gaya atlas: teks di kolom kiri/kanan dengan garis penunjuk (opsional bernomor). */
+	atlasLabels = false;
+	atlasNumbered = false;
+	/** Daftar label atlas terakhir (untuk legenda & ekspor pelat). */
+	atlasLast: ALabel[] = [];
+	/** Tata letak label atlas: kolom kiri & kanan, jarak minimal antar-label. */
+	static atlasLayout(items: ALabel[], w: number, h: number, gap = 22, margin = 18, numbered = false): { l: ALabel; lx: number; ly: number; side: "l" | "r" }[] {
+		const out: { l: ALabel; lx: number; ly: number; side: "l" | "r" }[] = [];
+		const cx = w / 2;
+		for (const side of ["l", "r"] as const) {
+			const grp = items.filter((it) => (side === "l" ? it.x < cx : it.x >= cx)).sort((a, b) => a.y - b.y);
+			const ys: number[] = []; let prev = margin - gap;
+			for (const it of grp) { const y = Math.max(it.y, prev + gap); ys.push(y); prev = y; }
+			// geser ke atas bila melewati bawah
+			let over = (ys.length ? ys[ys.length - 1] : 0) - (h - margin);
+			for (let i = ys.length - 1; i >= 0 && over > 0; i--) { const lim = i === 0 ? margin : ys[i - 1] + gap; const mv = Math.min(over, ys[i] - lim); ys[i] -= mv; over -= mv; if (i > 0 && ys[i] - ys[i - 1] < gap) { ys[i - 1] = ys[i] - gap; } }
+			// lebar teks perkiraan (≈7,2 px/huruf, maks. 32% lebar) agar label tidak terpotong tepi panggung / bilah alat kiri
+			const tw = Math.min(w * 0.32, Math.max(24, ...grp.map((g) => (numbered ? 2 : (g.text ?? "").length) * 7.2 + 10)));
+			const colX = side === "l" ? Math.max(margin + 46 + tw, Math.min(w * 0.2, Math.min(...grp.map((g) => g.x)) - 46)) : Math.min(w - margin - tw, Math.max(w * 0.8, Math.max(...grp.map((g) => g.x)) + 46));
+			grp.forEach((it, i) => out.push({ l: it, lx: colX, ly: Math.max(margin, Math.min(h - margin, ys[i])), side }));
+		}
+		return out;
+	}
+	private drawAtlas(L: HTMLElement, rect: DOMRect, items: { o: AObj; sel: boolean }[]) {
+		const v = new THREE.Vector3(); const list: ALabel[] = [];
+		for (const pin of this.pins) { if (!pin.text || pin.note) continue; v.set(...pin.c).project(this.camera); if (v.z > 1 || v.z < -1) continue; list.push({ x: (v.x * 0.5 + 0.5) * rect.width, y: (-v.y * 0.5 + 0.5) * rect.height, text: pin.text, color: pin.color }); }
+		const seen = new Set<string>();
+		const add = (o: AObj) => { if (seen.has(o.base + o.side) || this.isHidden(o) || !this.visible.has(o.sys)) return; seen.add(o.base + o.side); v.set(...this.cOf(o)).project(this.camera); if (v.z > 1 || v.z < -1) return; list.push({ x: (v.x * 0.5 + 0.5) * rect.width, y: (-v.y * 0.5 + 0.5) * rect.height, text: this.labelText(o) }); };
+		for (const it of items) add(it.o);
+		if (!this.groupLabel) [...this.marked].slice(0, 24).forEach((i) => { const o = objects()[i]; if (o) add(o); });
+		list.forEach((l, i) => (l.n = i + 1));
+		this.atlasLast = list;
+		if (!list.length) return;
+		const lay = Atlas3D.atlasLayout(list, rect.width, rect.height, 22, 18, this.atlasNumbered);
+		const NS = "http://www.w3.org/2000/svg";
+		const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "mp-a3-alines"); svg.setAttribute("width", String(rect.width)); svg.setAttribute("height", String(rect.height));
+		for (const a of lay) {
+			const ln = document.createElementNS(NS, "polyline");
+			const ex = a.side === "l" ? a.lx + 6 : a.lx - 6;
+			ln.setAttribute("points", `${a.l.x},${a.l.y} ${(ex + a.l.x) / 2 + (a.side === "l" ? -8 : 8)},${a.ly} ${ex},${a.ly}`);
+			ln.setAttribute("fill", "none"); ln.setAttribute("stroke", a.l.color ?? "var(--mp-alab-line, #e2e8f0)"); ln.setAttribute("stroke-width", "1.4");
+			svg.appendChild(ln);
+			const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", String(a.l.x)); c.setAttribute("cy", String(a.l.y)); c.setAttribute("r", "3"); c.setAttribute("fill", a.l.color ?? "#fbbf24"); svg.appendChild(c);
+		}
+		L.appendChild(svg);
+		for (const a of lay) {
+			const d = L.createDiv({ cls: "mp-a3-alab is-" + a.side });
+			d.style.left = a.lx + "px"; d.style.top = a.ly + "px";
+			if (this.atlasNumbered) d.createSpan({ cls: "mp-a3-anum", text: String(a.l.n) });
+			else d.createSpan({ cls: "mp-a3-atext", text: a.l.text });
+		}
+	}
+	/** Ekspor pelat bergaya atlas (latar terang/gelap, judul, label berpenunjuk atau bernomor + legenda). */
+	plate(opts: { title?: string; light?: boolean; numbered?: boolean; scale?: number } = {}): string {
+		if (!this.renderer) return "";
+		const r = this.renderer; const was = this.atlasLabels; this.atlasLabels = true; this.atlasNumbered = !!opts.numbered;
+		const bgc = opts.light ? "#ffffff" : "#0b1220", fg = opts.light ? "#0f172a" : "#f1f5f9", line = opts.light ? "#334155" : "#cbd5e1";
+		const prevCol = new THREE.Color(); r.getClearColor(prevCol); const prevA = r.getClearAlpha();
+		r.setClearColor(new THREE.Color(bgc), 1); r.render(this.scene, this.camera);
+		const cw = this.canvas.width, ch = this.canvas.height; const rect = this.canvas.getBoundingClientRect(); const k = cw / Math.max(1, rect.width);
+		const legendW = opts.numbered ? Math.round(260 * k) : 0; const top = opts.title ? Math.round(46 * k) : 0;
+		const c = document.createElement("canvas"); c.width = cw + legendW; c.height = ch + top;
+		const g = c.getContext("2d")!; g.fillStyle = bgc; g.fillRect(0, 0, c.width, c.height);
+		g.drawImage(this.canvas, 0, top);
+		r.setClearColor(prevCol, prevA); this.dirty = true;
+		// kumpulkan label
+		this.drawLabels(); const list = this.atlasLast; this.atlasLabels = was;
+		const lay = Atlas3D.atlasLayout(list, rect.width, rect.height, 22, 18, !!opts.numbered);
+		g.font = `${Math.round(13 * k)}px Inter, system-ui, sans-serif`; g.textBaseline = "middle";
+		for (const a of lay) {
+			const x0 = a.l.x * k, y0 = a.l.y * k + top, lx = a.lx * k, ly = a.ly * k + top;
+			g.strokeStyle = a.l.color ?? line; g.lineWidth = 1.3 * k; g.beginPath(); g.moveTo(x0, y0); g.lineTo(lx + (a.side === "l" ? 6 : -6) * k, ly); g.stroke();
+			g.fillStyle = a.l.color ?? "#f59e0b"; g.beginPath(); g.arc(x0, y0, 3 * k, 0, Math.PI * 2); g.fill();
+			const t = opts.numbered ? String(a.l.n) : a.l.text; g.fillStyle = fg;
+			g.textAlign = a.side === "l" ? "right" : "left"; g.fillText(t, lx, ly);
+		}
+		g.textAlign = "left";
+		if (opts.title) { g.fillStyle = fg; g.font = `600 ${Math.round(20 * k)}px Inter, system-ui, sans-serif`; g.fillText(opts.title, 18 * k, top / 2); }
+		if (opts.numbered && list.length) {
+			const x = cw + 14 * k; let y = top + 24 * k; g.font = `600 ${Math.round(13 * k)}px Inter, system-ui, sans-serif`; g.fillStyle = fg; g.fillText("Keterangan", x, y); y += 22 * k;
+			g.font = `${Math.round(12 * k)}px Inter, system-ui, sans-serif`;
+			for (const l of list) { if (y > c.height - 12 * k) break; g.fillStyle = l.color ?? "#f59e0b"; g.fillText(String(l.n), x, y); g.fillStyle = fg; const t = l.text.length > 34 ? l.text.slice(0, 33) + "…" : l.text; g.fillText(t, x + 24 * k, y); y += 19 * k; }
+		}
+		g.fillStyle = opts.light ? "#64748b" : "#94a3b8"; g.font = `${Math.round(10 * k)}px Inter, system-ui, sans-serif`;
+		g.fillText("MedPro · model: Z-Anatomy/BodyParts3D (CC BY-SA 4.0)", 14 * k, c.height - 10 * k);
+		return c.toDataURL("image/png");
+	}
+
+	/** Titik dunia → koordinat layar (piksel relatif kanvas) + apakah di depan kamera. */
+	toScreen(p: [number, number, number]): { x: number; y: number; ok: boolean } {
+		const rect = this.canvas.getBoundingClientRect(); const v = new THREE.Vector3(...p).project(this.camera);
+		return { x: (v.x * 0.5 + 0.5) * rect.width, y: (-v.y * 0.5 + 0.5) * rect.height, ok: v.z <= 1 && v.z >= -1 };
+	}
+
+	// ---------- kualitas adaptif ----------
+	/** "auto" = turunkan resolusi saat gerak tersendat, kembali tajam saat diam. */
+	quality: "auto" | "tinggi" | "hemat" = "auto";
+	private lastDraw = 0; private slowN = 0; private lowRes = false; private idleT = 0;
+	private baseRatio(): number { const dpr = window.devicePixelRatio || 1; return this.quality === "hemat" ? Math.min(dpr, 1) : Math.min(dpr, this.opts.mobile ? 1.5 : 2); }
+	setQuality(q: "auto" | "tinggi" | "hemat") { this.quality = q; this.lowRes = false; this.slowN = 0; this.renderer?.setPixelRatio(this.baseRatio()); this.dirty = true; }
+	private adaptFrame() {
+		const r = this.renderer; if (!r) return;
+		const now = performance.now(); const dt = now - this.lastDraw; this.lastDraw = now;
+		if (this.quality !== "auto") return;
+		if (dt < 250) { if (dt > 42) this.slowN++; else if (this.slowN > 0) this.slowN--; }
+		if (!this.lowRes && this.slowN >= 6) { this.lowRes = true; r.setPixelRatio(Math.max(0.6, this.baseRatio() * 0.55)); }
+		if (this.lowRes) {
+			window.clearTimeout(this.idleT);
+			this.idleT = window.setTimeout(() => { this.lowRes = false; this.slowN = 0; r.setPixelRatio(this.baseRatio()); this.dirty = true; }, 380);
+		}
+	}
+
+	// ---------- pose (deformasi lentur: lesi saraf, proporsi anak) ----------
+	private poseFn: ((sysId: string, out: Float32Array, nout: Float32Array, rest: Float32Array, nrest: Float32Array, ov: Uint16Array, objs: AObj[]) => void) | null = null;
+	private poseRest = new Map<string, { p: Float32Array; n: Float32Array }>();
+	get posed() { return !!this.poseFn; }
+	/** Ubah bentuk verteks semua sistem (posisi & normal) dari posisi diam; `null` = kembalikan. */
+	setPose(fn: Atlas3D["poseFn"]) {
+		for (const [id, rest] of this.poseRest) {
+			const sm = this.sys.get(id); if (!sm) continue;
+			const pa = sm.geo.getAttribute("position") as THREE.BufferAttribute, na = sm.geo.getAttribute("normal") as THREE.BufferAttribute;
+			(pa.array as Float32Array).set(rest.p); (na.array as Float32Array).set(rest.n); pa.needsUpdate = true; na.needsUpdate = true; sm.geo.computeBoundingSphere();
+		}
+		this.poseRest.clear(); this.poseFn = fn;
+		if (fn) { if (this.explodeK) this.restoreExplode(); for (const sm of this.sys.values()) this.applyPose(sm); }
+		this.dirty = true;
+	}
+	/** Terapkan ulang pose (animasi) tanpa menyalin ulang posisi diam. */
+	refreshPose(fn?: Atlas3D["poseFn"]) {
+		if (fn) this.poseFn = fn;
+		if (!this.poseFn) return;
+		for (const [id, rest] of this.poseRest) {
+			const sm = this.sys.get(id); if (!sm) continue;
+			const pa = sm.geo.getAttribute("position") as THREE.BufferAttribute, na = sm.geo.getAttribute("normal") as THREE.BufferAttribute;
+			try { this.poseFn(id, pa.array as Float32Array, na.array as Float32Array, rest.p, rest.n, sm.ov, sm.objs); } catch (e) { console.warn("pose", e); }
+			pa.needsUpdate = true; na.needsUpdate = true;
+		}
+		this.dirty = true;
+	}
+	private applyPose(sm: SysMesh) {
+		if (!this.poseFn) return;
+		const pa = sm.geo.getAttribute("position") as THREE.BufferAttribute, na = sm.geo.getAttribute("normal") as THREE.BufferAttribute;
+		const P = pa.array as Float32Array, N = na.array as Float32Array;
+		const rest = { p: P.slice(), n: N.slice() }; this.poseRest.set(sm.id, rest);
+		try { this.poseFn(sm.id, P, N, rest.p, rest.n, sm.ov, sm.objs); } catch (e) { console.warn("pose", e); P.set(rest.p); N.set(rest.n); }
+		pa.needsUpdate = true; na.needsUpdate = true; sm.geo.computeBoundingSphere();
+	}
+
+	// ---------- penampang gaya CT/MRI (abu-abu per jaringan) ----------
+	grayOn = false;
+	/** Nyalakan penampang abu-abu: `fn(o)` → kecerahan 0–1 per objek; `null` = warna anatomi. */
+	setGray(fn: ((o: AObj) => number) | null) {
+		this.grayOn = !!fn;
+		for (const sm of this.sys.values()) {
+			const d = sm.mat.defines ?? (sm.mat.defines = {});
+			if (fn) {
+				const a = new Float32Array(sm.objs.length ? sm.pos.length / 3 : 0);
+				sm.objs.forEach((o) => { const gv = fn(o); a.fill(gv, o.v0, o.v0 + o.vn); });
+				sm.geo.setAttribute("aGray", new THREE.BufferAttribute(a, 1)); d.MP_GRAY = 1;
+			} else { delete d.MP_GRAY; }
+			sm.mat.needsUpdate = true;
+		}
+		this.dirty = true;
+	}
+
+	// ---------- riwayat tampilan (urungkan/ulangi) ----------
+	/** Keadaan sembunyi + lapisan terlihat (indeks global). */
+	visState(): { hid: number[]; vis: string[] } {
+		const hid: number[] = []; for (const sm of this.sys.values()) for (const k of sm.hidden) hid.push(sm.objs[k].i);
+		return { hid, vis: [...this.visible] };
+	}
+	setVisState(st: { hid: number[]; vis: string[] }) {
+		const H = new Set(st.hid);
+		for (const [id, sm] of this.sys) {
+			const want = new Set<number>(); sm.objs.forEach((o, k) => { if (H.has(o.i)) want.add(k); });
+			if (want.size !== sm.hidden.size || [...want].some((k) => !sm.hidden.has(k))) { sm.hidden = want; this.rebuildIndex(sm); }
+			this.setVisible(id, st.vis.includes(id));
+		}
+		for (const id of st.vis) if (!this.sys.has(id)) this.setVisible(id, true);
+		this.dirty = true;
+	}
+
+	// ---------- warna kulit & sorot ramah buta warna ----------
+	private skinBase: Float32Array | null = null;
+	/** Pengali warna kulit (linear) — `null` = warna asli model. */
+	setSkinTone(mul: [number, number, number] | null) {
+		const sm = this.sys.get("9"); if (!sm) { this.pendingTone = mul; return; }
+		this.pendingTone = null;
+		if (!this.skinBase) this.skinBase = sm.base.slice();
+		sm.base.set(this.skinBase);
+		if (mul) {
+			const g = sysGeo("9"), pal = palette();
+			for (let v = 0; v < sm.base.length / 3; v++) { const m = pal[g.pal[v]]?.m ?? ""; if (/Black|Nail|Hair|Eye|Lip/i.test(m)) continue; for (let k = 0; k < 3; k++) sm.base[v * 3 + k] = Math.min(1, sm.base[v * 3 + k] * mul[k]); }
+		}
+		this.recolor();
+	}
+	private pendingTone: [number, number, number] | null = null;
+	/** Warna sorot (pilihan) & tanda. */
+	setHighlight(sel: number, mark: number) { SEL.setHex(sel); MARK.setHex(mark); this.recolor(); }
+
+	// ---------- cache kedalaman (diseksi tanpa jeda) ----------
+	static depthKey(): string { try { const h = head(); return `mp58-depth-${h.profile ?? "lite"}-${h.gen ?? 1}-${h.systems.reduce((a, s) => a + s.nt, 0)}-${objects().length}`; } catch { return ""; } }
+	/** Hitung kedalaman di waktu luang (dipanggil setelah model tampil). */
+	warmDepths() {
+		if (this.depthCache || this.warming) return;
+		const key = Atlas3D.depthKey();
+		try { const raw = key ? window.localStorage.getItem(key) : null; if (raw) { const b = Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)); const f = new Float32Array(b.buffer); if (f.length === objects().length) { this.depthCache = f; return; } } } catch { /* */ }
+		const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+		const later = (f: () => void) => (ric ? ric(f, { timeout: 3000 }) : window.setTimeout(f, 120));
+		this.warming = true;
+		const src0 = head();
+		let job: ReturnType<Atlas3D["depthPrep"]> | null = null; let ids: string[] = [];
+		const finish = () => {
+			this.warming = false; if (!job || this.depthCache || this.dead || head() !== src0) return;
+			this.depthCache = job.dep;
+			try { if (key) { const b = new Uint8Array(job.dep.buffer.slice(0)); let s2 = ""; for (let i = 0; i < b.length; i += 8192) s2 += String.fromCharCode(...b.subarray(i, i + 8192)); window.localStorage.setItem(key, btoa(s2)); } } catch { /* kuota penuh: cukup di memori */ }
+		};
+		// satu sistem per waktu luang; inflasi zlib-nya di worker → utas utama tidak tersendat
+		const step = () => {
+			if (this.dead || this.depthCache || head() !== src0) { this.warming = false; return; }
+			try { if (!job) { job = this.depthPrep(); ids = [...job.left]; } } catch { this.warming = false; return; }
+			const id = ids.shift(); if (!id) { finish(); return; }
+			void prefetchGeo([id]).then(() => { if (this.dead || this.depthCache || head() !== src0) { this.warming = false; return; } try { this.depthSys(job!, id); } catch { /* */ } later(step); });
+		};
+		later(step);
+	}
+	private warming = false;
+	private dead = false;
+
 	dispose() {
+		this.dead = true;
 		this.restoreExplode();
 		window.cancelAnimationFrame(this.raf); this.raf = 0;
 		this.ro?.disconnect();

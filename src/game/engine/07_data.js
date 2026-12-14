@@ -155,6 +155,8 @@ function calcBuffs(st) {
     b.diag += 0.1;
   }
   if (st.buff && st.buff.fit) b.walk += 0.1;
+  if (st.buff && st.buff.kopi) b.walk += 0.06;
+  if (st.buff && st.buff.vit) b.diag += 0.05;
   return b;
 }
 
@@ -209,7 +211,13 @@ const QUEST_TYPES = {
     return { type: 'walk', text: 'Berjalan ' + n + ' langkah', target: n, coins: 40, xp: 20 };
   },
   homecare: () => ({ type: 'homecare', text: 'Isi energi di rumah (makan/camilan/mandi)', target: 1, coins: 30, xp: 15 }),
-  pet: () => ({ type: 'pet', text: 'Elus kucing di halaman', target: 1, coins: 25, xp: 15 }),
+  pet: () => ({ type: 'pet', text: 'Elus kucing oren di dekat rumah', target: 1, coins: 25, xp: 15 }),
+  // 5.9: misi Kota Sentosa
+  warga: () => ({ type: 'warga', text: 'Tolong 1 warga yang sakit atau terluka di jalan kota', target: 1, coins: 40, xp: 25 }),
+  belanja: () => ({ type: 'belanja', text: 'Beli 2 barang di toko, apotek, pasar, atau gerobak kota', target: 2, coins: 30, xp: 15 }),
+  posyandu: (r, st) => (st.day % 7 === 2 || st.day % 7 === 5 ? { type: 'posyandu', text: 'Bantu penimbangan di Posyandu Mawar (08.00–12.00)', target: 1, coins: 60, xp: 30 } : null),
+  uks: (r, st) => (st.day % 7 !== 0 ? { type: 'uks', text: 'Bantu penjaringan kesehatan UKS di SD Sentosa 1', target: 1, coins: 50, xp: 25 } : null),
+  hv: (r, st) => (st.day % 3 === 1 ? { type: 'hv', text: 'Kunjungan rumah ke Rumah Bu Ani', target: 1, coins: 70, xp: 35 } : null),
   study: () => ({ type: 'study', text: 'Baca jurnal atau Buku Kasus di rumah', target: 1, coins: 30, xp: 20 }),
   mg: (r) => {
     const n = 1 + Math.floor(r() * 2);
@@ -219,7 +227,7 @@ const QUEST_TYPES = {
 
 function genQuests(st) {
   const r = mulberry32(st.day * 7919 + 13);
-  const keys = ['dx', 'grade', 'rasional', 'perfect', 'lab', 'igd', 'triase', 'visite', 'earn', 'buy', 'outfit', 'walk', 'homecare', 'pet', 'study', 'mg', 'mg'];
+  const keys = ['dx', 'grade', 'rasional', 'perfect', 'lab', 'igd', 'triase', 'visite', 'earn', 'buy', 'outfit', 'walk', 'homecare', 'pet', 'study', 'mg', 'mg', 'warga', 'warga', 'belanja', 'posyandu', 'uks', 'hv'];
   const out = [QUEST_TYPES.cases(r, st)];
   const used = { cases: 1 };
   let guard = 0;
@@ -289,6 +297,7 @@ function defaultState() {
     stats: { cases: 0, coinsEarned: 0, perfect: 0, steps: 0, dxOk: 0, gradeA: 0, igd: 0, labs: 0, visite: 0, discharged: 0, rujuk: 0 },
     buff: { fresh: false, fit: false },
     mail: true,
+    town: { inv: {}, met: {}, ev: {} },
     tutorial: 0,
     nextPid: 1,
   };
@@ -338,6 +347,12 @@ function migrateState(saved) {
     if (!WALLPAPERS[st.house.wallpaper]) st.house.wallpaper = 'krem';
     if (!FLOORS[st.house.floor]) st.house.floor = 'parket';
     if (!SCENE_DEFS[st.player.scene]) st.player.scene = 'house';
+    // 5.9: halaman lama menjadi Kota Sentosa → pemain lama muncul di depan rumahnya
+    if (st.player.scene === 'yard' && !saved.town) {
+      st.player.a = CITY_BY.rumah.spawn[0];
+      st.player.b = CITY_BY.rumah.spawn[1];
+      st.player.dir = 'down';
+    }
     if (!OUTFITS[st.look.outfit]) st.look.outfit = 'coat';
     if (!Array.isArray(st.ward)) st.ward = [];
     st.ward = st.ward.filter((w) => w && PCL_CASE_BY_ID[w.caseId]);

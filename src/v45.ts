@@ -14,7 +14,7 @@ import { PAGES } from "./hub-view";
 import { isoDay } from "./kit";
 import { cpptDraftInfo, cpptResumeDraft } from "./med-cppt";
 import { enhanceReading } from "./reader";
-import { openAnatMode, openAnatRegion } from "./med-anat";
+import { openPixelClinic } from "./game/view";
 
 type X = Record<string, unknown>;
 const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
@@ -231,25 +231,23 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "5.7"; hub.plugin.requestSave(); }
-	return v.seen === "5.7";
+	if (set) { v.seen = "5.9"; hub.plugin.requestSave(); }
+	return v.seen === "5.9";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.7" }); h.createSpan({ cls: "mp-v3-nt", text: "Anatomi 3D tubuh lengkap — perempuan baru, regio lengkap, saraf kranial & tampilan baru" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.9" }); h.createSpan({ cls: "mp-v3-nt", text: "Pixel Clinic 4.0: Kota Sentosa + anamnesis & pemeriksaan fisik baru" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("person-standing", "Model perempuan tubuh lengkap", "Tidak kopong lagi: kerangka, ±1.800 struktur otot, saraf, pembuluh & organ seperti model laki-laki — ditambah rahim, ovarium, payudara, plasenta. Versi Ringan & HD; semua mode atlas kini bisa dipakai di model perempuan.");
-	it("compass", "Regio lengkap", "Mata & orbita, hidung & sinus, mulut & gigi (odontogram FDI), faring & laring (pandangan laringoskopi & krikotirotomi), telinga, leher & tiroid, lambung, kandung kemih, bahu, tangan, kaki, tulang belakang.");
-	it("brain", "Saraf kranial & jaras penglihatan", "12 saraf kranial menyala di 3D — fungsi, cara memeriksa, tanda lesi; simulasi lesi jaras penglihatan dengan gambar lapang pandang; kuis kasus.");
-	it("scissors", "Potongan padat & diseksi", "Bidang potong berwarna jaringan (bukan kopong), label irisan + level vertebra, diseksi lapis demi lapis, kubus orientasi, dok lapisan, nama saat kursor diam, pintasan keyboard (?).");
+	it("message-circle", "Anamnesis seperti bertanya langsung", "±130 pertanyaan dalam 23 kategori (OLDCARTS, gejala per sistem, riwayat dahulu/keluarga/obat/alergi, sosial, haid & kehamilan) dengan kotak cari; jawaban pasien berbahasa awam dan konsisten dengan kasusnya.");
+	it("stethoscope", "Pemeriksaan fisik per regio", "Ketuk regio tubuh, pilih teknik (lihat, raba, ketuk, dengar, tes khusus, ukur) — ±80 pemeriksaan dengan temuan normal sesuai usia/jenis kelamin dan suara auskultasi yang bisa didengar.");
+	it("map", "Kota Sentosa", "Dunia baru yang luas: jalan raya, lampu lalu lintas, kendaraan & warga. Masuk ke toko kelontong, apotek, warung, sekolah, balai warga, RSUD, dan rumah warga; peta kota & ojek.");
+	it("heart-handshake", "Kesehatan masyarakat", "Posyandu (status KMS N/T/2T), penjaringan UKS, kunjungan rumah, warga sakit di jalan yang bisa diajak berobat, plester/oralit/masker untuk ditolong — semua benda bisa dilihat & disentuh.");
 	const row = c.createDiv("mp-v3-nrow");
-	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Regio tubuh" });
-	const pf = row.createEl("button", { cls: "mp-v3-nok", text: "Saraf kranial" });
+	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Jelajahi Kota Sentosa" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	go.onclick = () => { done(); openAnatRegion(hub, "mata"); };
-	pf.onclick = () => { done(); openAnatMode(hub, "c:kranial"); };
+	go.onclick = () => { done(); void openPixelClinic(hub.plugin); };
 	ok.onclick = done;
 }

@@ -3,6 +3,7 @@
  * spot test ala OSCE anatomi (pin bernomor + timer + jawaban ketik), kuis klinis berbasis kasus, dan kuis OIIA otot.
  */
 import { AObj, latinFull, nameOf, objects, sysGeo } from "../anat3d-store";
+import { record } from "./mastery58";
 import { aid } from "../aid/index";
 import { med } from "../medis";
 import { play } from "../sound";
@@ -88,6 +89,7 @@ const TUNJUK: Mode = {
 		if (TJ.lock || TJ.i >= TJ.qs.length) return;
 		const q = TJ.qs[TJ.i]; const r = tapHits(c, ev, new Set([q.base]));
 		TJ.lock = true;
+		record(q.base, r.ok);
 		if (r.ok) { TJ.score++; play("correct"); c.v.select(q); c.v.setGlow([q], 0x22c55e); TJ.fb = "✓ Tepat!"; }
 		else { play("wrong"); c.v.select(q, r.first ? [r.first.i] : []); c.v.setGlow([q]); TJ.fb = r.first ? `✗ Itu ${nameOf(r.first)}. Yang benar bercahaya biru.` : "✗ Belum tepat."; }
 		c.redraw();
@@ -123,7 +125,7 @@ const NAMA: Mode = {
 		for (const o of NM.opts) {
 			const b = box.createEl("button", { cls: "mp-x3-opt", text: nameOf(o.base) });
 			if (NM.pick) { if (o.base === q.base) b.addClass("is-ok"); else if (o.base === NM.pick) b.addClass("is-bad"); b.disabled = true; }
-			b.onclick = () => { if (NM.lock) return; NM.lock = true; NM.pick = o.base; if (o.base === q.base) { NM.score++; play("correct"); } else play("wrong"); c.redraw(); window.setTimeout(() => { NM.i++; NM.pick = ""; NM.lock = false; nmNext(c); }, 1300); };
+			b.onclick = () => { if (NM.lock) return; NM.lock = true; NM.pick = o.base; record(q.base, o.base === q.base); if (o.base === q.base) { NM.score++; play("correct"); } else play("wrong"); c.redraw(); window.setTimeout(() => { NM.i++; NM.pick = ""; NM.lock = false; nmNext(c); }, 1300); };
 		}
 	},
 };
@@ -277,7 +279,7 @@ const OIIA: Mode = {
 		for (const t of OI.opts) {
 			const b = box.createEl("button", { cls: "mp-x3-opt", text: t });
 			if (OI.pick) { b.disabled = true; if (t === OI.right) b.addClass("is-ok"); else if (t === OI.pick) b.addClass("is-bad"); }
-			b.onclick = () => { if (OI.pick) return; OI.pick = t; if (t === OI.right) { OI.score++; play("correct"); } else play("wrong"); c.redraw(); window.setTimeout(() => { OI.i++; OI.pick = ""; oiShow(c); }, 1600); };
+			b.onclick = () => { if (OI.pick) return; OI.pick = t; record(q.base, t === OI.right); if (t === OI.right) { OI.score++; play("correct"); } else play("wrong"); c.redraw(); window.setTimeout(() => { OI.i++; OI.pick = ""; oiShow(c); }, 1600); };
 		}
 		if (OI.pick) { const f = el.createDiv("mp-x3-fields"); for (const [k, v] of [["Origo", a.o], ["Insersio", a.i], ["Inervasi", a.v], ["Aksi", a.a]]) if (v) { const r = f.createDiv("mp-x3-field"); r.createDiv({ cls: "mp-x3-fk", text: k }); r.createDiv({ cls: "mp-x3-fv", text: v }); } }
 	},

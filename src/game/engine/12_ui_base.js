@@ -488,10 +488,11 @@ Object.assign(PixelClinicGame.prototype, {
 
   openIntro() {
     this.openPanel('intro', 'Selamat datang, Dokter!', 'heart', (b) => {
-      b.appendChild(h('p', 'pcl-p', 'Kamu baru membuka Klinik Pratama di sebelah rumah mungilmu. Periksa pasien dengan benar — anamnesis, pemeriksaan fisik, penunjang, diagnosis, terapi & disposisi — lalu kembangkan klinik menjadi Puskesmas dan Rumah Sakit!'));
+      b.appendChild(h('p', 'pcl-p', 'Kamu baru membuka Klinik Pratama di Kota Sentosa, tak jauh dari rumah mungilmu. Periksa pasien dengan benar — anamnesis, pemeriksaan fisik, penunjang, diagnosis, terapi & disposisi — lalu kembangkan klinik menjadi Puskesmas dan Rumah Sakit!'));
       const ul = h('ul', 'pcl-list');
       [
-        'Keluar rumah lewat keset → halaman → masuk Klinik. Pasien mendaftar & antre di Lobi.',
+        'Keluar rumah lewat keset → jalan Kota Sentosa → ikuti trotoar ke barat sampai Klinik (atau naik ojek dari halte). Pasien mendaftar & antre di Lobi.',
+        'Kota hidup: belanja di Toko Kelontong, Apotek & Pasar pagi, makan di Warung, bantu Posyandu & UKS, kunjungan rumah, dan sapa warga — ada yang sedang sakit! (G = Tas, N = Peta Kota)',
         'Di Poli Umum, panggil pasien dari Meja Dokter, lalu buka Rekam Medis di ranjang periksa.',
         'Tidak ada batas waktu tunggu: yang dinilai adalah ketepatan pemeriksaan, diagnosis (ICD-10), resep & disposisi.',
         'Order lab/radiologi lalu proses di ruangannya; resep diracik di Farmasi lalu diserahkan ke pasien.',

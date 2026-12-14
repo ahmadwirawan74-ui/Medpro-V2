@@ -325,7 +325,7 @@ Object.assign(PixelClinicGame.prototype, {
         if (ch.state === 'leave' && ch.via && ch.via.to === 'yard' && ch.path && ch.path.length <= 1) alpha = 0.6;
         ctx.globalAlpha = alpha;
         ctx.drawImage(spr.canvas, sx - 9, sy - 27);
-        if (isPlayer && this.wx && this.wx.rain > 0.15 && !this.scene.def.indoor && this.wxFx()) drawUmbrella(ctx, sx, sy, ch.dir);
+        if (isPlayer && this.wx && this.wx.rain > 0.15 && !this.scene.def.indoor && this.wxFx() && this.hasUmbrella()) drawUmbrella(ctx, sx, sy, ch.dir);
         if (look.balloon && !isPlayer) {
           const bob = frame === 1 || frame === 3 || frame === 4 ? 1 : 0;
           drawBalloon(ctx, sx + 5, sy - 6 + bob, look.balloon, this.anim, ch.bob || 0);

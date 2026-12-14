@@ -4,7 +4,7 @@
  * Aset biner didekode bertahap: header saat pertama dipakai,
  * geometri per sistem saat sistem itu ditampilkan, definisi (Wikipedia, CC BY-SA) saat kartu info dibuka.
  */
-import { strFromU8, unzlibSync } from "fflate";
+import { strFromU8, unzlib, unzlibSync } from "fflate";
 import BIN from "../assets/anat3d.bin";
 import { NAME_ID } from "./anat3d-names";
 import { aid } from "./aid/index";
@@ -103,6 +103,8 @@ function load(): Head {
 }
 
 export const head = () => load();
+/** 5.8: model bawaan (laki-laki ringan) — untuk perbandingan ♂/♀. */
+export const embeddedBin = (): Uint8Array => BIN;
 export const systems = () => (load(), SYS);
 export const objects = () => (load(), OBJ);
 export const groups = () => (load(), GRP);
@@ -110,16 +112,36 @@ export const palette = () => load().palette;
 
 export interface SysGeo { pos: Float32Array; pal: Uint8Array; idx: Uint32Array; objOfVert: Uint16Array }
 const GEO = new Map<string, SysGeo>();
+/** 5.8: data sistem yang sudah diinflasi di worker (paralel), dipakai sekali oleh sysGeo. */
+const RAW = new Map<string, Uint8Array>();
+let RAWSRC: Uint8Array | null = null;
+/**
+ * 5.8 — muat lebih cepat: inflasi zlib beberapa sistem SEKALIGUS di worker (fflate async, tiap sistem satu worker)
+ * sebelum geometri dibangun, sehingga utas utama tidak membeku dan inti CPU lain ikut bekerja. Bila worker tidak
+ * tersedia/gagal/terlalu lama, sysGeo kembali ke dekode sinkron seperti biasa.
+ */
+export function prefetchGeo(ids: string[], timeoutMs = 20000): Promise<void> {
+	try {
+		load();
+		if (RAWSRC !== SRC) { RAW.clear(); RAWSRC = SRC; }
+		const src = SRC;
+		const todo = [...new Set(ids)].filter((id) => !GEO.has(id) && !RAW.has(id) && SYS.some((x) => x.id === id));
+		if (!todo.length || typeof Worker === "undefined") return Promise.resolve();
+		const jobs = todo.map((id) => new Promise<void>((res) => {
+			const sy = SYS.find((x) => x.id === id)!; const [off, len, rawLen] = sy.off;
+			try {
+				unzlib(src.slice(GEO0 + off, GEO0 + off + len), { size: rawLen, consume: true }, (err, data) => {
+					if (!err && data && data.length === rawLen && SRC === src && !GEO.has(id)) RAW.set(id, data);
+					res();
+				});
+			} catch { res(); }
+		}));
+		return Promise.race([Promise.all(jobs).then(() => undefined), new Promise<void>((res) => window.setTimeout(res, timeoutMs))]);
+	} catch { return Promise.resolve(); }
+}
 
-/** Dekode geometri satu sistem (posisi float32 meter, palet per verteks, indeks global dalam sistem). */
-export function sysGeo(id: string): SysGeo {
-	const g = GEO.get(id); if (g) return g;
-	const h = load();
-	const s = SYS.find((x) => x.id === id); if (!s) throw new Error("sistem tidak dikenal " + id);
-	const [off, len, rawLen] = s.off;
-	const raw = unzlibSync(SRC.subarray(GEO0 + off, GEO0 + off + len), { out: new Uint8Array(rawLen) });
-	const nv = s.nv, nt = s.nt;
-	const pos = new Float32Array(nv * 3);
+function decodePos(raw: Uint8Array, s: ASys, h: Head): Float32Array {
+	const nv = s.nv; const pos = new Float32Array(nv * 3);
 	let p = 0;
 	for (let c = 0; c < 3; c++) {
 		const lo = raw.subarray(p, p + nv), hi = raw.subarray(p + nv, p + 2 * nv); p += 2 * nv;
@@ -134,6 +156,28 @@ export function sysGeo(id: string): SysGeo {
 			}
 		}
 	}
+	return pos;
+}
+/** 5.8: posisi verteks satu sistem TANPA disimpan (untuk hitungan sekali jalan, mis. kedalaman diseksi) — hemat memori. */
+export function sysPositions(id: string): Float32Array {
+	const g = GEO.get(id); if (g) return g.pos;
+	const h = load();
+	const s = SYS.find((x) => x.id === id); if (!s) throw new Error("sistem tidak dikenal " + id);
+	const [off, len, rawLen] = s.off;
+	const pre = RAWSRC === SRC ? RAW.get(id) : undefined; if (pre) RAW.delete(id);
+	return decodePos(pre ?? unzlibSync(SRC.subarray(GEO0 + off, GEO0 + off + len), { out: new Uint8Array(rawLen) }), s, h);
+}
+/** Dekode geometri satu sistem (posisi float32 meter, palet per verteks, indeks global dalam sistem). */
+export function sysGeo(id: string): SysGeo {
+	const g = GEO.get(id); if (g) return g;
+	const h = load();
+	const s = SYS.find((x) => x.id === id); if (!s) throw new Error("sistem tidak dikenal " + id);
+	const [off, len, rawLen] = s.off;
+	const pre = RAWSRC === SRC ? RAW.get(id) : undefined; if (pre) RAW.delete(id);
+	const raw = pre ?? unzlibSync(SRC.subarray(GEO0 + off, GEO0 + off + len), { out: new Uint8Array(rawLen) });
+	const nv = s.nv, nt = s.nt;
+	const pos = decodePos(raw, s, h);
+	let p = 6 * nv;
 	const pal = raw.slice(p, p + nv); p += nv;
 	const ni = nt * 3;
 	const lo = raw.subarray(p, p + ni), hi = raw.subarray(p + ni, p + 2 * ni);

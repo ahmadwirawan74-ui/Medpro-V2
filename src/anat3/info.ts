@@ -12,11 +12,12 @@ import { Ctx, openUrl, radiopaedia, wikiId } from "./ctx";
 import { LAYERS, cardsFor, groupTopics, objsForTopic, tmeta, topicBody, topicCards, topicsFor } from "./topics";
 import { addPinAt } from "./tools";
 import { nerveTargets, nervePathObjs } from "./clin3";
+import { infoExtra, sayBtn } from "./info58";
 
 export interface InfoAct { selectGroup: (g: number) => void; selectTopic: (t: AnatTopic) => void; selectObj: (o: AObj) => void; refresh: () => void; clear: () => void }
 
-function fields(el: HTMLElement, a: AInfo) {
-	const rows = AINFO_LABEL.filter(([k]) => a[k]);
+function fields(el: HTMLElement, a: AInfo, skip: string[] = []) {
+	const rows = AINFO_LABEL.filter(([k]) => a[k] && !skip.includes(k as string));
 	if (!rows.length) return;
 	const g = el.createDiv("mp-x3-fields");
 	for (const [k, lbl, ic] of rows) {
@@ -42,7 +43,8 @@ export function objCard3(c: Ctx, el: HTMLElement, o: AObj, act: InfoAct) {
 	card.createEl("h3", { cls: "mp-x3-name", text: nameOf(o) });
 	const la = latinFull(o.base);
 	const sub = card.createDiv("mp-x3-names");
-	if (la && la !== nameOf(o.base)) sub.createDiv({ text: `Latin: ${la}` });
+	if (la && la !== nameOf(o.base)) { const d = sub.createDiv({ cls: "mp-58-lal", text: `Latin: ${la} ` }); sayBtn(d, o); }
+	else if (la) sayBtn(card.querySelector<HTMLElement>(".mp-x3-name") ?? sub, o);
 	sub.createDiv({ text: `Inggris: ${cleanEn(o.base)}` });
 	if (a.aw) sub.createDiv({ cls: "mp-x3-aw", text: `Nama awam: ${a.aw}` });
 	// rantai grup
@@ -63,7 +65,9 @@ export function objCard3(c: Ctx, el: HTMLElement, o: AObj, act: InfoAct) {
 
 	if (a.d) card.createDiv({ cls: "mp-x3-desc", text: a.d });
 	else if (a.o) card.createDiv({ cls: "mp-x3-desc", text: `Otot ${nameOf(o.base)}: berorigo di ${a.o.toLowerCase()} dan berinsersio di ${a.i?.toLowerCase() ?? "—"}; dipersarafi ${a.v ?? "—"}.` });
-	fields(card, a);
+	const oina = o.sys === "4" && !!(a.o || a.i || a.v || a.a);
+	fields(card, a, oina ? ["o", "i", "v", "a"] : []);
+	try { infoExtra(c, card, o); } catch (e) { console.warn("info58", e); }
 	if (a.k) { const k = card.createDiv("mp-x3-klinis"); k.createDiv({ cls: "mp-x3-kh", text: "🩺 Relevansi klinis" }); k.createDiv({ text: a.k }); }
 	// jalur saraf / otot yang dipersarafi
 	if (o.sys === "7" && (a.m || a.s || a.l)) {

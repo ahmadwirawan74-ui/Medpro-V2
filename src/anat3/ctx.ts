@@ -42,6 +42,8 @@ export interface Mode {
 	pick?(c: Ctx, o: AObj | null, ev: { x: number; y: number }): void;
 	pin?(c: Ctx, id: string): void;
 }
+/** 5.8: navigasi antarmode dari modul mana pun (diisi oleh med-anat). */
+export const NAV: { mode?: (id: string) => void; region?: (id: string) => void } = {};
 export const MODES: Mode[] = [];
 export function regMode(m: Mode) { const i = MODES.findIndex((x) => x.id === m.id); if (i >= 0) MODES[i] = m; else MODES.push(m); }
 export const modeById = (id: string) => MODES.find((m) => m.id === id);

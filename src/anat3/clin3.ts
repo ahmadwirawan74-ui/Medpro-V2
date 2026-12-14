@@ -10,6 +10,7 @@ import { AObj, isFemale, nameOf, objects, sysGeo } from "../anat3d-store";
 import { aid } from "../aid/index";
 import { REFERRED } from "../f-skinmap";
 import { clinEnter, clinExit, dermRef } from "../f-clin3d";
+import { romMuscles, romPose, innerv } from "./rom58";
 import { Ctx, findAll, findObj, Mode, regMode } from "./ctx";
 import { imgThumbs } from "./img3";
 
@@ -557,18 +558,40 @@ const JOINTS: Joint[] = [
 	{ id: "ankle", name: "Pergelangan kaki", pivot: () => C("Talus", R, [-0.075, 0.07, -0.03]), distal: (o) => side(o) && FOOT.test(o.base),
 		motions: [{ id: "df", name: "Dorsofleksi / plantar fleksi", axis: [-1, 0, 0], min: -50, max: 20, norm: "Dorsofleksi 0–20°, plantar fleksi 0–50°" }] },
 ];
-const RM = { j: "siku", m: "fl", a: 0, anim: false };
+const RM = { j: "siku", m: "fl", a: 0, anim: false, otot: false, sgn: 0 };
 let RIG: THREE.Mesh | null = null;
 function rigJoint(c: Ctx) {
-	c.v.unrigAll(); RIG = null;
+	c.v.unrigAll(); RIG = null; c.v.setPose(null);
 	const j = JOINTS.find((x) => x.id === RM.j); if (!j) return;
+	if (RM.otot) { c.setLayers(["1", "4"]); RM.sgn = 0; applyRom(c); return; }
 	const os = objects().filter((o) => o.sys === "1" && j.distal(o));
 	RIG = c.v.rig(os);
 	applyRom(c);
 }
+/** 5.8: warnai agonis (hijau) & antagonis (merah) sesuai arah gerak. */
+function romColor(c: Ctx) {
+	const sg = RM.a >= 0 ? 1 : -1; if (sg === RM.sgn) return; RM.sgn = sg;
+	const mm = romMuscles(RM.j, RM.m, RM.a || 1);
+	if (!mm) { c.v.overlay = null; c.v.recolor(); return; }
+	const ag = new Set(mm.ag.map((o) => o.i)), an = new Set(mm.an.map((o) => o.i));
+	c.v.overlay = (id, arr, objs) => { if (id !== "4") return; for (const o of objs) { const g = ag.has(o.i), b = an.has(o.i); if (!g && !b) continue; for (let v = o.v0; v < o.v0 + o.vn; v++) { if (g) { arr[v * 3] = 0.05; arr[v * 3 + 1] = 0.55; arr[v * 3 + 2] = 0.12; } else { arr[v * 3] = 0.75; arr[v * 3 + 1] = 0.06; arr[v * 3 + 2] = 0.06; } } } };
+	c.v.recolor();
+	const ul = document.querySelector<HTMLElement>(".mp-58-romm"); if (ul) fillRomList(ul);
+}
+function fillRomList(el: HTMLElement) {
+	el.empty(); const mm = romMuscles(RM.j, RM.m, RM.a || 1); if (!mm) { el.createDiv({ cls: "mp-small mp-muted", text: "Data otot penggerak belum tersedia untuk gerak ini." }); return; }
+	const one = (title: string, os: AObj[], cls: string) => { el.createDiv({ cls: "mp-58-sec", text: title }); const seen = new Set<string>(); const l = el.createDiv("mp-58-olist"); for (const o of os) { const n = nameOf(o.base); if (seen.has(n)) continue; seen.add(n); const b = l.createEl("button", { cls: "mp-58-oi " + cls, text: n }); const v = innerv(o); if (v) b.createSpan({ cls: "mp-58-inv", text: " · " + v }); } };
+	one(`Agonis — ${mm.agT} (hijau)`, mm.ag, "is-green"); one(`Antagonis — ${mm.anT} (merah)`, mm.an, "is-red");
+}
 function applyRom(c: Ctx) {
 	const j = JOINTS.find((x) => x.id === RM.j); const m = j?.motions.find((x) => x.id === RM.m) ?? j?.motions[0];
-	if (!RIG || !j || !m) return;
+	if (!j || !m) return;
+	if (RM.otot) {
+		const f = romPose(RM.j, m.id, RM.a);
+		if (f) { if (c.v.posed) c.v.refreshPose(f); else c.v.setPose(f); }
+		romColor(c); c.v.requestRender(); return;
+	}
+	if (!RIG) return;
 	Atlas3D.pivotRotate(RIG, new THREE.Vector3(...j.pivot()), new THREE.Vector3(...m.axis), THREE.MathUtils.degToRad(RM.a));
 	c.v.requestRender();
 }
@@ -576,7 +599,7 @@ const ROM: Mode = {
 	id: "c:rom", cat: "klinis", icon: "🦵", label: "ROM sendi (goniometri)", desc: "Gerakkan sendi dengan penggeser dan bandingkan sudutnya dengan rentang gerak normal untuk pemeriksaan muskuloskeletal dan rehabilitasi.",
 	layers: ["1"],
 	enter(c) { c.setLayers(["1"]); rigJoint(c); c.v.view("kanan"); },
-	exit(c) { c.v.unrigAll(); RIG = null; c.v.onFrame = null; RM.anim = false; },
+	exit(c) { c.v.unrigAll(); RIG = null; c.v.onFrame = null; RM.anim = false; c.v.setPose(null); if (RM.otot) { c.v.overlay = null; c.v.recolor(); } RM.sgn = 0; },
 	panel(c, el) {
 		el.createDiv({ cls: "mp-x3-ph", text: "🦵 ROM sendi" });
 		const ch = el.createDiv("mp-x3-chips");
@@ -598,6 +621,9 @@ const ROM: Mode = {
 			pl.setText(RM.anim ? "⏸ Berhenti" : "▶ Animasikan");
 		};
 		const rs = row.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "Posisi netral" }); rs.onclick = () => { RM.a = 0; r.value = "0"; applyRom(c); setBig(); };
+		const ot = el.createEl("button", { cls: "mp-btn mp-btn-sm " + (RM.otot ? "mp-btn-primary" : "mp-btn-ghost"), text: RM.otot ? "💪 Otot penggerak: AKTIF (otot & kulit ikut bergerak)" : "💪 Tampilkan otot penggerak (agonis/antagonis)" });
+		ot.onclick = () => { RM.otot = !RM.otot; if (!RM.otot) { c.v.overlay = null; c.v.recolor(); c.setLayers(["1"]); } rigJoint(c); c.redraw(); };
+		if (RM.otot) fillRomList(el.createDiv("mp-58-romm"));
 		el.createDiv({ cls: "mp-small mp-muted", text: "Pengukuran klinis memakai goniometer: poros di pusat sendi, lengan tetap sejajar segmen proksimal, lengan bergerak sejajar segmen distal. Catat ROM aktif dan pasif; bandingkan dengan sisi sehat." });
 	},
 };

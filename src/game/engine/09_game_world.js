@@ -22,6 +22,7 @@ Object.assign(PixelClinicGame.prototype, {
     let list;
     if (id === 'house') list = this.st.house.items;
     else if (def.hospital) list = hospitalLayout(id, this.st);
+    else if (def.town) list = townLayout(id, this.st);
     else list = yardLayout(this.st);
     const old = this.scenes[id];
     const objects = list.map((o) => this.makeObj(o));
@@ -232,7 +233,8 @@ Object.assign(PixelClinicGame.prototype, {
     }
     if (ia || ib) {
       const b = this.buffs();
-      let speed = 2.5 * (1 + b.walk);
+      // 5.9: kota luas → langkah sedikit lebih cepat
+      let speed = 2.5 * (1 + b.walk) * (this.scene.def.city ? 1.45 : 1);
       if (this.keys.run) speed *= 1.55;
       if (mv && mv.mag > 0.9 && this.touchVec.active) speed *= 1.3;
       const oa = p.a;

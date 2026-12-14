@@ -11,6 +11,7 @@
  * kasus kurasi tidak dibuatkan kasus otomatis.
  */
 import { DISEASES, type Disease } from "../med-dis";
+import { clausesOf, posMatch } from "./klinis/hx-gen";
 import { DRUGS, type Drug } from "../med-data";
 import { SKD26_DZ } from "../skd2026";
 
@@ -471,7 +472,7 @@ function buildCase(d: Disease, used: Set<string>): PclCase | null {
 	if (dead && DEAD_TPL[d.id]) { P.age = DEAD_TPL[d.id].age; P.sex = DEAD_TPL[d.id].sex; P.child = P.age[1] < 12; P.neo = P.age[1] === 0 || undefined; }
 	const unit: "poli" | "igd" = dead ? "igd" : lv === "3B" ? (POLI_3B.has(d.id) ? "poli" : "igd") : IGD_RE.test(d.id) ? "igd" : "poli";
 	const all = (d.name + " " + d.klinis.join(" ") + " " + d.pf.join(" ")).toLowerCase();
-	const fever = /demam|febris|subfebris/.test(d.klinis.join(" ").toLowerCase());
+	const fever = d.klinis.flatMap(clausesOf).some((c) => !/^(?:tanda bahaya|komplikasi|fase pemulihan)/i.test(c) && !!posMatch(c, /demam|febris|subfebris/i));
 	const shock = SHOCK_RE.test(d.id);
 	const hypox = HYPOX_RE.test(d.id) || (unit === "igd" && /sesak|takipnea|sianosis|gawat napas/.test(all));
 	const coma = COMA_RE.test(d.id) || /penurunan kesadaran|\bkoma\b/.test(all);
@@ -539,7 +540,7 @@ function buildCase(d: Disease, used: Set<string>): PclCase | null {
 	let sys = 120, dia = 80, hr = 82, rr = 18, temp = 36.7, spo = 98;
 	if (P.child) { hr = 104; rr = 24; temp = 36.8; }
 	if (P.neo) { hr = 140; rr = 48; }
-	if (fever) { temp = /tinggi|> ?39|≥ ?39|hiperpireksia/.test(all) ? 39.4 : 38.4; hr += 16; }
+	if (fever) { const kl = d.klinis.join(" ").toLowerCase(); temp = /subfebris|demam ringan|tidak tinggi|sumer/.test(kl) ? 37.9 : /demam tinggi|> ?39|≥ ?39|hiperpireksia/.test(kl) ? 39.4 : 38.4; hr += temp >= 38.4 ? 16 : 8; }
 	if (/hipertensi|krisis-ht|preeklamsia|eklamsia|ensefalopati-hipertensi/.test(d.id)) { sys = /krisis|eklamsia|ensefalopati/.test(d.id) ? 196 : /preeklamsia/.test(d.id) ? 158 : 164; dia = /krisis|eklamsia|ensefalopati/.test(d.id) ? 122 : 102; }
 	if (/stroke|perdarahan-intraserebral|\bsah\b/.test(d.id)) { sys = 182; dia = 104; }
 	if (shock) { sys = 82; dia = 50; hr = 128; rr = 26; spo = Math.min(spo, 95); }

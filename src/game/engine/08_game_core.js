@@ -74,6 +74,7 @@ class PixelClinicGame {
     this.rebuildScene('house');
     this.rebuildScene('yard');
     for (const id of HOSPITAL_SCENES) this.rebuildScene(id);
+    for (const id of Object.keys(TOWN_ROOMS)) this.rebuildScene(id);
     this.restoreQueueTv();
     this.scene = this.scenes[sp.scene] || this.scenes.house;
     this.fixPlayerPosition();

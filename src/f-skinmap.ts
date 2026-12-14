@@ -91,7 +91,49 @@ const DPAL: [number, number, number][] = [[0.90, 0.10, 0.29], [0.24, 0.71, 0.29]
 /** Warna dermatom (RGB 0..1): palet kategorik berselang agar dermatom bersebelahan selalu kontras. */
 export function dermColor(d: number): [number, number, number] { return d > 0 ? DPAL[(d - 1) % DPAL.length] : [0.8, 0.8, 0.8]; }
 
-export interface SkinMap { seg: Uint8Array; derm: Uint8Array; nv: number; key: string; objSeg: Map<number, number> }
+export interface SkinMap { seg: Uint8Array; derm: Uint8Array; nv: number; key: string; objSeg: Map<number, number>; /** 5.8: wilayah saraf kutaneus perifer (indeks CUTS) */ cut: Uint8Array }
+
+// ------------------------------------------------------------------ 5.8: saraf kutaneus perifer
+/** Wilayah persarafan kulit oleh saraf tepi (bukan segmen akar/dermatom). `nerve` = objek saraf di model. */
+export const CUTS: { id: string; n: string; nerve: RegExp | null; root: string; col: [number, number, number] }[] = [
+	{ id: "", n: "", nerve: null, root: "", col: [0.8, 0.8, 0.8] },
+	{ id: "V1", n: "N. oftalmikus (V1)", nerve: /^Ophthalmic nerve$/, root: "N. trigeminus", col: [0.93, 0.27, 0.27] },
+	{ id: "V2", n: "N. maksilaris (V2)", nerve: /^Maxillary nerve$/, root: "N. trigeminus", col: [0.13, 0.77, 0.37] },
+	{ id: "V3", n: "N. mandibularis (V3)", nerve: /division of mandibular nerve|^Mental nerve$|^Buccal nerve$|^Inferior alveolar nerve$/, root: "N. trigeminus", col: [0.23, 0.51, 0.96] },
+	{ id: "GON", n: "N. oksipitalis mayor", nerve: null, root: "C2 (ramus dorsalis)", col: [0.66, 0.33, 0.97] },
+	{ id: "LON", n: "N. oksipitalis minor", nerve: null, root: "C2 (pleksus servikalis)", col: [0.85, 0.65, 0.95] },
+	{ id: "GAN", n: "N. aurikularis magnus", nerve: null, root: "C2–C3", col: [0.96, 0.62, 0.04] },
+	{ id: "TCN", n: "N. transversus koli", nerve: null, root: "C2–C3", col: [0.08, 0.72, 0.65] },
+	{ id: "SCL", n: "Nn. supraklavikularis", nerve: null, root: "C3–C4", col: [0.22, 0.74, 0.97] },
+	{ id: "ICN", n: "Nn. interkostales (cabang kutaneus)", nerve: /^Intercostal nerves$/, root: "T2–T11", col: [0.98, 0.8, 0.08] },
+	{ id: "IHG", n: "N. iliohipogastrikus", nerve: /^Iliohypogastric nerve$/, root: "L1", col: [0.92, 0.35, 0.05] },
+	{ id: "IIG", n: "N. ilioinguinalis & genitofemoralis", nerve: /^(Ilio-inguinal nerve|Genitofemoral nerve)$/, root: "L1–L2", col: [0.86, 0.15, 0.47] },
+	{ id: "DOR", n: "Rami dorsalis nn. spinales", nerve: null, root: "segmental", col: [0.55, 0.6, 0.66] },
+	{ id: "CLU", n: "Nn. klunium", nerve: null, root: "L1–L3, S1–S3", col: [0.6, 0.45, 0.3] },
+	{ id: "PUD", n: "N. pudendus", nerve: /^Pudendal nerve$/, root: "S2–S4", col: [0.75, 0.15, 0.75] },
+	{ id: "AXI", n: "N. aksilaris (kutaneus brakii lateralis superior)", nerve: /^(Axillary nerve|Superior lateral brachial cutaneous nerve)$/, root: "C5–C6", col: [0.98, 0.45, 0.09] },
+	{ id: "RBR", n: "N. radialis (kutaneus brakii posterior & lateralis inferior)", nerve: /^(Radial nerve|Inferior lateral brachial cutaneous nerve)$/, root: "C5–C8", col: [0.55, 0.36, 0.96] },
+	{ id: "MBC", n: "N. kutaneus brakii medialis & interkostobrakialis", nerve: /^Medial brachial cutaneous nerve$/, root: "C8–T2", col: [0.08, 0.72, 0.65] },
+	{ id: "LAC", n: "N. kutaneus antebrakii lateralis (muskulokutaneus)", nerve: /^(Lateral antebrachial cutaneous nerve|Musculocutaneous nerve)$/, root: "C5–C6", col: [0.98, 0.8, 0.08] },
+	{ id: "MAC", n: "N. kutaneus antebrakii medialis", nerve: /^(Medial antebrachial cutaneous nerve|(Anterior|Posterior) branch of medial antebrachial cutaneous nerve)$/, root: "C8–T1", col: [0.13, 0.83, 0.93] },
+	{ id: "PAC", n: "N. kutaneus antebrakii posterior (radialis)", nerve: /^Posterior antebrachial cutaneous nerve$/, root: "C5–C8", col: [0.75, 0.52, 0.99] },
+	{ id: "MED", n: "N. medianus", nerve: /^Median nerve$/, root: "C6–T1", col: [0.94, 0.27, 0.27] },
+	{ id: "ULN", n: "N. ulnaris", nerve: /^Ulnar nerve$/, root: "C8–T1", col: [0.23, 0.51, 0.96] },
+	{ id: "SRN", n: "N. radialis (cabang superfisial)", nerve: /^Radial nerve$/, root: "C6–C8", col: [0.93, 0.29, 0.6] },
+	{ id: "LFC", n: "N. kutaneus femoris lateralis", nerve: /^Lateral femoral cutaneous nerve$/, root: "L2–L3", col: [0.52, 0.8, 0.09] },
+	{ id: "FEM", n: "N. femoralis (cabang kutaneus anterior)", nerve: /^(Anterior cutaneous branches of femoral nerve|Femoral nerve)$/, root: "L2–L4", col: [0.13, 0.77, 0.37] },
+	{ id: "OBT", n: "N. obturatorius", nerve: /^Obturator nerve$/, root: "L2–L4", col: [0.63, 0.58, 0.18] },
+	{ id: "PFC", n: "N. kutaneus femoris posterior", nerve: /^Posterior femoral cutaneous nerve$/, root: "S1–S3", col: [0.6, 0.45, 0.3] },
+	{ id: "SAP", n: "N. safenus (cabang n. femoralis)", nerve: /^(Saphenous nerve|Medial crural cutaneous branches of saphenous nerve|Infrapatellar branch of saphenous nerve)$/, root: "L3–L4", col: [0.22, 0.74, 0.97] },
+	{ id: "LSC", n: "N. kutaneus surae lateralis (peroneus komunis)", nerve: /^Common fibular nerve$/, root: "L4–S2", col: [0.96, 0.62, 0.04] },
+	{ id: "SPN", n: "N. peroneus superfisialis", nerve: /^(Superficial fibular nerve|Medial dorsal cutaneous nerve of foot|Intermediate dorsal cutaneous nerve of foot|Dorsal digital branches of superficial fibular nerve)$/, root: "L4–S1", col: [0.86, 0.15, 0.47] },
+	{ id: "DPN", n: "N. peroneus profundus", nerve: /^(Deep fibular nerve|Dorsal digital branches of deep fibular nerve)$/, root: "L4–L5", col: [0.93, 0.27, 0.27] },
+	{ id: "SUR", n: "N. suralis", nerve: /^(Sural nerve|Medial sural cutaneous nerve)$/, root: "S1–S2", col: [0.23, 0.31, 0.72] },
+	{ id: "MPN", n: "N. plantaris medialis (tibialis)", nerve: /^Medial plantar nerve$/, root: "L4–L5", col: [0.98, 0.45, 0.09] },
+	{ id: "LPN", n: "N. plantaris lateralis (tibialis)", nerve: /^Lateral plantar nerve$/, root: "S1–S2", col: [0.08, 0.72, 0.65] },
+	{ id: "CAL", n: "Rr. kalkaneus (n. tibialis)", nerve: /^Tibial nerve$/, root: "S1–S2", col: [0.55, 0.6, 0.66] },
+];
+export const CUT_I = (id: string) => CUTS.findIndex((c) => c.id === id);
 let CACHE: SkinMap | null = null;
 
 export function skinMap(): SkinMap | null {
@@ -100,7 +142,7 @@ export function skinMap(): SkinMap | null {
 	if (CACHE && CACHE.key === key) return CACHE;
 	const g = sysGeo("9");
 	const P = g.pos, nv = s9.nv;
-	const seg = new Uint8Array(nv), derm = new Uint8Array(nv);
+	const seg = new Uint8Array(nv), derm = new Uint8Array(nv), cut = new Uint8Array(nv);
 	const O = objects();
 	const byBase = (re: RegExp) => O.filter((o) => re.test(o.base));
 	const ctr = (os: AObj[]) => { if (!os.length) return null; const c = [0, 0, 0]; for (const o of os) for (let k = 0; k < 3; k++) c[k] += o.c[k] / os.length; return c as [number, number, number]; };
@@ -118,13 +160,13 @@ export function skinMap(): SkinMap | null {
 	for (const o of s9.objs) { const r = R.find(([re]) => re.test(o.base)); if (r) objPart.set(o.i, [r[1], r[2]]); }
 	// pusat per bagian (untuk depan/belakang geometris & sumbu ekstremitas)
 	const key2 = (p: Part, side: string) => p + side;
-	const acc = new Map<string, { n: number; x: number; z: number; bins: Map<number, [number, number, number]>; minX: number; maxX: number }>();
+	const acc = new Map<string, { n: number; x: number; z: number; bins: Map<number, [number, number, number]>; minX: number; maxX: number; minZ: number; maxZ: number }>();
 	const objOfVert = g.objOfVert;
 	for (let v = 0; v < nv; v++) {
 		const o = s9.objs[objOfVert[v]]; const pp = objPart.get(o.i); if (!pp) continue;
-		const k = key2(pp[0], o.side); let a = acc.get(k); if (!a) { a = { n: 0, x: 0, z: 0, bins: new Map(), minX: 9, maxX: -9 }; acc.set(k, a); }
+		const k = key2(pp[0], o.side); let a = acc.get(k); if (!a) { a = { n: 0, x: 0, z: 0, bins: new Map(), minX: 9, maxX: -9, minZ: 9, maxZ: -9 }; acc.set(k, a); }
 		const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
-		a.n++; a.x += x; a.z += z; a.minX = Math.min(a.minX, Math.abs(x)); a.maxX = Math.max(a.maxX, Math.abs(x));
+		a.n++; a.x += x; a.z += z; a.minX = Math.min(a.minX, Math.abs(x)); a.maxX = Math.max(a.maxX, Math.abs(x)); a.minZ = Math.min(a.minZ, z); a.maxZ = Math.max(a.maxZ, z);
 		const b = Math.round(y * 50); const bb = a.bins.get(b) ?? [0, 0, 0]; bb[0] += Math.abs(x); bb[1] += z; bb[2]++; a.bins.set(b, bb);
 	}
 	const axis = (k: string, y: number): [number, number] => { const a = acc.get(k); if (!a) return [0, 0]; const b = a.bins.get(Math.round(y * 50)) ?? a.bins.get(Math.round(y * 50) + 1) ?? a.bins.get(Math.round(y * 50) - 1); return b ? [b[0] / b[2], b[1] / b[2]] : [a.x / a.n, a.z / a.n]; };
@@ -190,8 +232,67 @@ export function skinMap(): SkinMap | null {
 			case "foot": { const a = acc.get(key2("foot", side)); const t = a ? (ax - a.minX) / Math.max(0.005, a.maxX - a.minX) : 0.5; if (/Heel|Lateral border|Lateral part/.test(o.base)) d = "S1"; else if (/Medial border|Medial part|Hallucial/.test(o.base)) d = front ? "L4" : "L5"; else if (front) d = t > 0.75 ? "S1" : t < 0.15 ? "L4" : "L5"; else d = t > 0.5 ? "S1" : "L5"; break; }
 		}
 		derm[v] = Math.max(0, DI(d));
+		// ---- 5.8: saraf kutaneus perifer
+		{
+			const b = o.base; let cn = "";
+			const tl = (p: Part) => { const [y0, y1] = yr(p, side); return (y1 - y) / Math.max(0.01, y1 - y0); };
+			switch (part) {
+				case "head": cn = d === "V1" || d === "V2" || d === "V3" ? d : /Mastoid|Posterior auricular/.test(b) ? "LON" : /Lobule of auricle|Parotideomasseteric/.test(b) ? "GAN" : (z < ear[2] && y < ear[1]) ? "GAN" : z < ear[2] - 0.03 ? "GON" : "LON"; break;
+				case "neck": cn = /supraclavicular/.test(b) ? "SCL" : b === "Posterior region of neck" ? "DOR" : b === "Lateral region of neck" ? (y > (vert.C3 ?? 1.5) ? "GAN" : "SCL") : /Sternocleidomastoid/.test(b) && y > (vert.C3 ?? 1.5) ? "GAN" : "TCN"; break;
+				case "trunk": {
+					if (front || fb === "g") {
+						if (b === "Axillary region") cn = "MBC";
+						else if (y > yClav - 0.05 && fb !== "g") cn = "SCL";
+						else if (/Inguinal|Pubic hairs/.test(b)) cn = "IIG";
+						else if (b === "Hypogastric region" && y < yUmb - 0.06) cn = "IHG";
+						else cn = "ICN";
+					} else cn = ax < 0.075 ? "DOR" : y > (vert.T2 ?? 1.38) ? "DOR" : "ICN";
+					if (o.base === "Sacral region" || o.base === "Lumbar region") cn = ax < 0.075 ? "DOR" : "CLU";
+					break;
+				}
+				case "butt": cn = "CLU"; break;
+				case "gen": cn = o.base === "Anal region" || z < vz + 0.12 ? "PUD" : "IIG"; break;
+				case "uarm": { const t = tl("uarm"); cn = b === "Deltoid region" ? "AXI" : th > -50 && th < 90 ? (t < 0.55 ? "AXI" : "RBR") : th <= -50 && th > -140 ? "RBR" : "MBC"; break; }
+				case "farm": cn = th > -30 && th < 95 ? "LAC" : th <= -30 && th > -150 ? "PAC" : "MAC"; break;
+				case "hand": {
+					const a = acc.get(key2("hand", side)); const t = a ? (ax - a.minX) / Math.max(0.005, a.maxX - a.minX) : 0.5;
+					const [y0, y1] = yr("hand", side); const tip = (y - y0) / Math.max(0.01, y1 - y0) < 0.24 && t < 0.85;
+					if (/^(Palm|Palmar surfaces of digits of hand)$/.test(b)) cn = t > 0.42 ? "MED" : "ULN";
+					else if (/^(Nail plate|Perionyx)$/.test(b)) cn = t > 0.42 ? "MED" : "ULN";
+					else cn = t <= 0.42 ? "ULN" : tip ? "MED" : "SRN";
+					break;
+				}
+				case "thigh": {
+					const t = tl("thigh");
+					if (!front) cn = "PFC";
+					else if (b === "Femoral triangle" && t < 0.15) cn = "IIG";
+					else if (b === "Anterior region of knee") cn = th > 100 ? "SAP" : "FEM";
+					else cn = th < 30 && th > -80 ? "LFC" : th >= 30 && th <= 120 ? "FEM" : t < 0.6 ? "OBT" : "FEM";
+					break;
+				}
+				case "leg": {
+					const t = tl("leg");
+					if (/Medial malleolus|Medial retromalleolar/.test(b) || Math.abs(th) > 105) cn = "SAP";
+					else if (/Lateral malleolus|Lateral retromalleolar/.test(b)) cn = "SUR";
+					else if (front || th > -30) cn = t < 0.35 && th < 60 ? "LSC" : "SPN";
+					else cn = t < 0.3 ? "PFC" : "SUR";
+					break;
+				}
+				case "foot": {
+					const a = acc.get(key2("foot", side)); const t = a ? (ax - a.minX) / Math.max(0.005, a.maxX - a.minX) : 0.5;
+					const zf = a ? (z - a.minZ) / Math.max(0.01, a.maxZ - a.minZ) : 0.5;
+					if (/Heel/.test(b)) cn = "CAL";
+					else if (/^(Sole|Metatarsal region|Hallucial eminence|Distal transverse arch of foot|Proximal transverse arch of foot|Plantar surfaces of digits of foot)$/.test(b)) cn = (/Plantar surfaces/.test(b) ? t < 0.62 : t < 0.55) ? "MPN" : "LPN";
+					else if (/Lateral border|Lateral part/.test(b)) cn = "SUR";
+					else if (/Medial border|Medial part/.test(b)) cn = zf < 0.6 ? "SAP" : "SPN";
+					else cn = t > 0.08 && t < 0.34 && zf > 0.68 ? "DPN" : t > 0.82 ? "SUR" : "SPN";
+					break;
+				}
+			}
+			cut[v] = Math.max(0, CUT_I(cn));
+		}
 	}
-	CACHE = { seg, derm, nv, key, objSeg };
+	CACHE = { seg, derm, nv, key, objSeg, cut };
 	return CACHE;
 }
 

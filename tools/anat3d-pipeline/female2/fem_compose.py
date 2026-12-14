@@ -8,6 +8,7 @@ import sys, pickle, numpy as np, re, json, time
 from femlib import *
 from za3d_encode import encode
 from fem_skinfit import vnormals
+import fem_fix58
 from scipy.spatial import cKDTree
 
 def compose(M, W, skinpos, F, out_path, profile_note):
@@ -30,6 +31,8 @@ def compose(M, W, skinpos, F, out_path, profile_note):
               'Deep artery of penis', 'Deep dorsal vein of penis', 'Dorsal artery of penis', 'Superficial dorsal veins of penis', 'Urogenital region', 'Pubic hairs'}
     for sid, S in systems.items():
         S['objs'] = [o for o in S['objs'] if o['base'] not in REMOVE]
+    # 5.8: laring & trakea perempuan lebih kecil (jakun rata)
+    fem_fix58.shrink_larynx(systems)
     # ---------- kulit akhir (untuk dorong ke dalam)
     skin = [o for o in systems['9']['objs'] if not re.search(r'Hairs|Eyelashes|Eyebrow|Nail', o['base'])]
     SP = np.concatenate([o['pos'] for o in skin]); off = np.cumsum([0] + [len(o['pos']) for o in skin])
@@ -39,6 +42,7 @@ def compose(M, W, skinpos, F, out_path, profile_note):
     INNER = {i for i, p in enumerate(pal) if p['m'] in ('Skin-in', 'Black', 'Nail')}
     outer = ~np.isin(SPAL, list(INNER))
     SP, SN = SP[outer], SN[outer]; tS = cKDTree(SP)
+    SP_body = SP.copy()
     # ---------- kulit vulva dari HRA
     fsk = find(F, 'Skin of body')[0]; fs = F['systems'][fsk['si']]
     QF = fs['pos'][fsk['v0']:fsk['v0'] + fsk['vn']].astype(np.float64); TF = fs['tri'][fsk['t0']:fsk['t0'] + fsk['tn']] - fsk['v0']
@@ -260,6 +264,8 @@ def compose(M, W, skinpos, F, out_path, profile_note):
                         'pos': QF[usedA][u3] + SHIFT0, 'tri': rm3[tA], 'pal': np.full(len(u3), skin_pal), 'hid': False, 'curve': False})
     for o in ax_objs:
         n_ = vnormals(o['pos'], o['tri']); o['pos'] = o['pos'] - 0.0006 * n_
+    fem_fix58.stitch_patches(ax_objs, SP_body)
+    fem_fix58.blend_body_to_patches([o for o in systems['9']['objs'] if not re.search(r'Hairs|Eyelashes|Eyebrow|Nail|Urogenital region', o['base'])], ax_objs, INNER, vnormals)
     print('  tambalan ketiak:', [len(o['tri']) for o in ax_objs], flush=True)
     systems['9']['objs'] += ax_objs
     # celah ketiak: lapisan kulit dalam yang terlihat lewat lipatan diberi warna kulit luar
@@ -278,6 +284,8 @@ def compose(M, W, skinpos, F, out_path, profile_note):
             mm = m & near
             if mm.any(): o['pal'] = o['pal'].copy(); o['pal'][mm] = skin_pal; n_re += int(mm.sum())
         print('  warna ulang kulit-dalam ketiak:', n_re, flush=True)
+    # 5.8: dorong akhir struktur dalam terhadap kulit yang benar-benar tampil (termasuk tambalan)
+    fem_fix58.final_push(systems, vnormals, INNER, KEEP_OUT, EQ, EN)
     # ---------- pusatkan (titik tengah kepala femur → x=0, z sama dengan model pria), telapak di y=0
     fem = [o for o in systems['1']['objs'] if o['base'] == 'Femur']
     heads = []
@@ -291,7 +299,7 @@ def compose(M, W, skinpos, F, out_path, profile_note):
     print('  geser', np.round(shift, 4), flush=True)
     order = ['1', '3', '4', '5', '6', '7', '8', '9', '10', '11']
     syslist = [(sid, systems[sid]['name'], systems[sid]['objs']) for sid in order if sid in systems]
-    head_extra = {'profile': 'female', 'full': 1, 'gen': 2, 'palette': pal, 'groups': GM, 'latin': latin,
+    head_extra = {'profile': 'female', 'full': 1, 'gen': 3, 'palette': pal, 'groups': GM, 'latin': latin,
                   'source': {'name': 'MedPro 5.7 — model perempuan lengkap: Z-Anatomy/BodyParts3D (CC BY-SA 4.0) dideformasi ke bentuk tubuh HRA united female v1.5 (Visible Human Female, CC BY 4.0) + organ reproduksi, payudara, kehamilan HRA', 'license': 'CC BY-SA 4.0', 'note': profile_note}}
     defs = dict(M['defs'])
     b, nt = encode(syslist, head_extra, defs)
