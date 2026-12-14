@@ -127,7 +127,9 @@ export default class MedProPlugin extends Plugin {
 	rebuildViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) void (l.view as MedHubView).onOpen(); remountGames(this); }
 	/** 5.0: buka tab Pixel Clinic; `mp` = id penyakit yang ingin langsung dilatih. */
 	async openGame(mp?: string) { await openPixelClinic(this, mp); }
-	refreshViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) (l.view as MedHubView).renderPage(); }
+	/** Gambar ulang halaman MedPro yang terbuka. `soft` = dipicu proses latar (sinkron, pengingat): ditunda sampai
+	 *  pengguna tidak sedang mengetik/menggulir dan digabung bila beruntun (5.9.1). */
+	refreshViews(soft = false) { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) { const v = l.view as MedHubView; if (soft) v.softRefresh(); else v.renderPage(); } }
 
 	/** Jumlah tugas jaga yang belum selesai (untuk lencana navigasi). */
 	openTasks(): number {

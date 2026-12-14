@@ -355,7 +355,7 @@
   /* ---------- tombol keyboard: G = tas, N = peta kota ---------- */
   const _key = P.onKey;
   P.onKey = function (e, down) {
-    if (down && !this.title && !e.repeat && !(e.target && /input|textarea/i.test(e.target.tagName || ''))) {
+    if (down && !this.title && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target && (/input|textarea|select/i.test(e.target.tagName || '') || e.target.isContentEditable))) {
       const code = e.code;
       if (code === 'KeyG' && !this.decor) {
         if (this.panel && this.panel.id === 'bag') this.closePanel();

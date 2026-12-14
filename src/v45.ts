@@ -14,7 +14,6 @@ import { PAGES } from "./hub-view";
 import { isoDay } from "./kit";
 import { cpptDraftInfo, cpptResumeDraft } from "./med-cppt";
 import { enhanceReading } from "./reader";
-import { openPixelClinic } from "./game/view";
 
 type X = Record<string, unknown>;
 const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
@@ -80,10 +79,33 @@ function countUp(page: HTMLElement, pid: string) {
 		window.requestAnimationFrame(step);
 	});
 }
+// ------------------------------------------------------------------ 5.9.1: gambar ulang tanpa berkedip
+/** Selesaikan seketika animasi/transisi CSS yang berhingga (animasi masuk: muncul dari transparan, naik, membesar)
+ *  di dalam `el`. Dipakai saat bagian yang SAMA digambar ulang — bukan saat pindah halaman — agar isinya tidak
+ *  hilang-muncul (opacity 0 → 1) setiap kali. Animasi tanpa akhir (pemutar, denyut) dibiarkan berjalan. */
+export function settleAnimations(el: Element, onlyTransitions = false) {
+	if (typeof (el as Element & { getAnimations?: unknown }).getAnimations !== "function") return;
+	try {
+		for (const a of el.getAnimations({ subtree: true })) {
+			if (onlyTransitions && !(typeof CSSTransition !== "undefined" && a instanceof CSSTransition)) continue;
+			const it = a.effect?.getTiming().iterations;
+			if (it === Infinity || a.playState === "finished") continue;
+			a.finish();
+		}
+	} catch { /* peramban lama: biarkan */ }
+}
+/** Tanda bentuk elemen (tag + kelas tanpa status) untuk mengenali elemen yang dibuat ulang di tempat yang sama. */
+const shapeOf = (e: Element) => e.tagName + "." + [...e.classList].filter((c) => !c.startsWith("is-") && c !== "mp-v3-in" && c !== "mp-enter").sort().join(".");
+
 /** Pantau perubahan isi halaman (hasil hitung yang digambar ulang sebagian) untuk menganimasikan angka. */
 function watchResults(hub: HubView, main: HTMLElement) {
 	let raf = 0;
 	const mo = new MutationObserver((ms) => {
+		// 5.9.1: elemen yang dihapus lalu dibuat lagi dengan bentuk sama (kartu/catatan/hasil yang digambar ulang saat
+		// mengetik atau memilih) tidak memutar ulang animasi masuknya — elemen yang benar-benar baru tetap beranimasi.
+		let gone: Set<string> | null = null;
+		for (const m of ms) m.removedNodes.forEach((n) => { if (n.nodeType === 1) (gone ??= new Set()).add(shapeOf(n as Element)); });
+		if (gone) for (const m of ms) m.addedNodes.forEach((n) => { if (n.nodeType === 1 && (n as Element).isConnected && gone!.has(shapeOf(n as Element))) settleAnimations(n as Element); });
 		const own = ms.every((m) => { const t = (m.target.nodeType === 3 ? m.target.parentElement : m.target) as HTMLElement | null; return !!t?.closest?.(".is-counting, .mp-v3-prog"); });
 		if (own || raf) return;
 		raf = window.requestAnimationFrame(() => { raf = 0; const pg = main.querySelector<HTMLElement>(":scope > .mp-page"); if (pg) try { countUp(pg, hub.page as string); } catch (e) { console.error(e); } });
@@ -111,25 +133,34 @@ function aidsOf(hub: HubView): Aids | null {
 		let raf = 0;
 		main.addEventListener("scroll", () => { if (raf) return; raf = window.requestAnimationFrame(() => { raf = 0; onScroll(hub, aa); }); }, { passive: true });
 	}
+	// 5.9.1: setelah halaman digambar ulang & posisi gulir dipulihkan, progres/sorotan langsung disetel (tanpa
+	// bilah progres "tumbuh" dari 0 setiap kali halaman digambar ulang)
+	if (!RENDER_HOOKED.has(hub)) { RENDER_HOOKED.add(hub); hub.onRender(() => { const x = AIDS.get(hub); if (!x || x.main !== hub.mainEl) return; onScroll(hub, x); const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (jb) settleAnimations(jb, true); }); }
 	// bilah progres hidup di topbar, yang dibuat ulang setiap render
 	const top = main.querySelector<HTMLElement>(":scope > .mp-topbar");
-	if (top && !top.querySelector(".mp-v3-prog")) top.createDiv("mp-v3-prog").createDiv();
+	if (top && !top.querySelector(".mp-v3-prog")) top.createDiv("mp-v3-prog").createDiv("is-init");
 	return a;
 }
+const RENDER_HOOKED = new WeakSet<HubView>();
 function onScroll(hub: HubView, a: Aids) {
 	const main = hub.mainEl; const max = main.scrollHeight - main.clientHeight;
 	const long = max > main.clientHeight * 1.2;
 	const bar = main.querySelector<HTMLElement>(":scope > .mp-topbar .mp-v3-prog > div");
-	if (bar) bar.style.width = long ? `${Math.min(100, (main.scrollTop / Math.max(1, max)) * 100)}%` : "0%";
+	if (bar) {
+		const w = long ? `${Math.min(100, (main.scrollTop / Math.max(1, max)) * 100)}%` : "0%";
+		if (bar.style.width !== w) bar.style.width = w;
+		if (bar.hasClass("is-init")) { void bar.offsetWidth; window.requestAnimationFrame(() => bar.removeClass("is-init")); }
+	}
 	const show = main.scrollTop > main.clientHeight * 1.3;
-	a.top.toggleClass("is-on", show);
-	a.menu.toggleClass("is-on", show && a.heads.length >= 4);
-	if (!show) a.sheet.removeClass("is-open");
+	const tg = (el: HTMLElement, c: string, on: boolean) => { if (el.hasClass(c) !== on) el.toggleClass(c, on); };
+	tg(a.top, "is-on", show);
+	tg(a.menu, "is-on", show && a.heads.length >= 4);
+	if (!show) tg(a.sheet, "is-open", false);
 	// sorot chip "Lompat ke" yang aktif
 	const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (!jb || !a.heads.length) return;
 	const y = main.getBoundingClientRect().top + 130;
 	let cur = 0; a.heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= y) cur = i; });
-	jb.querySelectorAll(".mp-v3-jc").forEach((c, i) => c.toggleClass("is-on", i === cur));
+	jb.querySelectorAll<HTMLElement>(".mp-v3-jc").forEach((c, i) => tg(c, "is-on", i === cur));
 }
 function goTo(hub: HubView, h: HTMLElement) {
 	const main = hub.mainEl;
@@ -148,28 +179,35 @@ function headsOf(page: HTMLElement): HTMLElement[] {
 function jumpNav(hub: HubView, page: HTMLElement, pid: string, a: Aids) {
 	a.heads = [];
 	if (NO_JUMP.has(pid)) return;
-	window.setTimeout(() => {
-		if (!page.isConnected) return;
-		const main = hub.mainEl;
-		if (main.scrollHeight < main.clientHeight * 2.4) { onScroll(hub, a); return; }
-		const hs = headsOf(page);
-		if (hs.length < 4) { onScroll(hub, a); return; }
-		a.heads = hs;
-		page.querySelector(".mp-v3-jump")?.remove();
-		// letakkan setelah bilah tab (isi yang dilompati milik tab aktif), kalau tidak ada: setelah kepala halaman
-		const anchor = page.querySelector<HTMLElement>(".mp-th > .mp-th-tabs")
-			?? page.querySelector<HTMLElement>(":scope > .mp-k-tabs, :scope > .mp-k > .mp-k-tabs")
-			?? page.querySelector<HTMLElement>(":scope > .mp-k-head, :scope > .mp-th-head, :scope > .mp-k > .mp-k-head, :scope > .mp-dzh");
-		const bar = document.createElement("div"); bar.className = "mp-v3-jump";
-		bar.createSpan({ cls: "mp-v3-jl", text: "Lompat ke" });
-		hs.forEach((h) => { const t = (h.textContent ?? "").trim().replace(/\s+/g, " "); const c = bar.createEl("button", { cls: "mp-v3-jc", text: t.length > 28 ? t.slice(0, 27) + "…" : t }); c.onclick = () => goTo(hub, h); });
-		const first = page.firstElementChild as HTMLElement | null;
-		const firstOk = !!first && !first.hasClass("mp-demo-cta") && first.offsetHeight < main.clientHeight * 0.6;
-		if (anchor && anchor.parentElement) anchor.insertAdjacentElement("afterend", bar);
-		else if (firstOk) first!.insertAdjacentElement("afterend", bar);
-		else page.prepend(bar);
-		onScroll(hub, a);
-	}, 60);
+	// 5.9.1: bilah "Lompat ke" dipasang SEKETIKA saat halaman digambar. Dulu dipasang 60 ms kemudian, sehingga
+	// setiap kali halaman digambar ulang (mengubah isian, memilih tab, sinkron) isinya meloncat ±45 px naik lalu
+	// turun lagi — terlihat seperti berkedip. Percobaan kedua tetap ada untuk isi yang dimuat menyusul.
+	if (placeJump(hub, page, a)) return;
+	window.setTimeout(() => { if (page.isConnected && !page.querySelector(".mp-v3-jump")) { placeJump(hub, page, a); onScroll(hub, a); } }, 60);
+}
+function placeJump(hub: HubView, page: HTMLElement, a: Aids): boolean {
+	if (!page.isConnected) return false;
+	const main = hub.mainEl;
+	if (main.scrollHeight < main.clientHeight * 2.4) return false;
+	const hs = headsOf(page);
+	if (hs.length < 4) return false;
+	a.heads = hs;
+	page.querySelector(".mp-v3-jump")?.remove();
+	// letakkan setelah bilah tab (isi yang dilompati milik tab aktif), kalau tidak ada: setelah kepala halaman
+	const anchor = page.querySelector<HTMLElement>(".mp-th > .mp-th-tabs")
+		?? page.querySelector<HTMLElement>(":scope > .mp-k-tabs, :scope > .mp-k > .mp-k-tabs")
+		?? page.querySelector<HTMLElement>(":scope > .mp-k-head, :scope > .mp-th-head, :scope > .mp-k > .mp-k-head, :scope > .mp-dzh");
+	const bar = document.createElement("div"); bar.className = "mp-v3-jump";
+	bar.createSpan({ cls: "mp-v3-jl", text: "Lompat ke" });
+	hs.forEach((h) => { const t = (h.textContent ?? "").trim().replace(/\s+/g, " "); const c = bar.createEl("button", { cls: "mp-v3-jc", text: t.length > 28 ? t.slice(0, 27) + "…" : t }); c.onclick = () => goTo(hub, h); });
+	const first = page.firstElementChild as HTMLElement | null;
+	const firstOk = !!first && !first.hasClass("mp-demo-cta") && first.offsetHeight < main.clientHeight * 0.6;
+	if (anchor && anchor.parentElement) anchor.insertAdjacentElement("afterend", bar);
+	else if (firstOk) first!.insertAdjacentElement("afterend", bar);
+	else page.prepend(bar);
+	// saat pindah halaman: ikut animasi masuk berjenjang seperti blok di sekitarnya
+	if (bar.parentElement === page && (bar.previousElementSibling ?? bar.nextElementSibling)?.hasClass("mp-v3-in")) { bar.style.setProperty("--i", String(Math.min(13, [...page.children].indexOf(bar)))); bar.addClass("mp-v3-in"); }
+	return true;
 }
 function drawSheet(hub: HubView, a: Aids) {
 	a.sheet.empty();
@@ -187,17 +225,22 @@ export function pageSections(hub: HubView): { t: string; go: () => void }[] {
 }
 
 // ------------------------------------------------------------------ draf melayang
-function draftDock(hub: HubView, pid: string) {
+function draftDock(hub: HubView, pid: string, nav: boolean) {
 	const main = hub.mainEl; if (!main) return;
 	const root = (main.closest(".mp") as HTMLElement | null) ?? main.parentElement!;
-	root.querySelector(".mp-v3-drafts")?.remove();
-	if (pid === "med") return; // Beranda punya kartu Lanjutkan
+	const old = root.querySelector<HTMLElement>(".mp-v3-drafts");
+	if (pid === "med") { old?.remove(); return; } // Beranda punya kartu Lanjutkan
 	const v = vs(hub);
 	const ds = activeDrafts(hub).filter((d) => !(d.hide ?? d.page === pid) && !v.hide.includes(`${d.k}:${isoDay()}`));
-	if (!ds.length) return;
-	const w = root.createDiv("mp-v3-drafts");
+	if (!ds.length) { old?.remove(); return; }
 	// sejajarkan dengan kolom isi (bukan menutupi sidebar di layar lebar)
 	const off = main.getBoundingClientRect().left - root.getBoundingClientRect().left;
+	// 5.9.1: isi sama → biarkan apa adanya (dulu dibuat ulang & meluncur masuk lagi setiap kali halaman digambar)
+	const sig = JSON.stringify([ds.slice(0, 3).map((d) => [d.k, d.ic, d.t, d.s]), Math.round(off)]);
+	if (old && old.dataset.sig === sig) return;
+	old?.remove();
+	const w = root.createDiv("mp-v3-drafts" + (old && !nav ? " is-still" : ""));
+	w.dataset.sig = sig;
 	if (off > 0) w.style.left = `${Math.round(off) + 14}px`;
 	for (const d of ds.slice(0, 3)) {
 		const b = w.createDiv("mp-v3-dp");
@@ -210,10 +253,11 @@ function draftDock(hub: HubView, pid: string) {
 }
 
 // ------------------------------------------------------------------ titik masuk
-let lastPid = "";
+const LAST_PID = new WeakMap<HubView, string>();
 export function enhancePage(hub: HubView, page: HTMLElement) {
 	const pid = hub.page as string;
-	const nav = pid !== lastPid; lastPid = pid;
+	// 5.9.1: per tampilan — dengan dua tab MedPro, variabel bersama membuat animasi masuk diputar ulang tiap gambar ulang
+	const nav = pid !== LAST_PID.get(hub); LAST_PID.set(hub, pid);
 	const meta = PAGES[pid as keyof typeof PAGES]; if (meta) page.style.setProperty("--pc", meta.color);
 	if (nav) {
 		// animasi masuk berjenjang untuk blok tingkat atas
@@ -222,7 +266,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 	try { countUp(page, pid); } catch (e) { console.error(e); }
 	const a = aidsOf(hub);
 	if (a) { a.sheet.removeClass("is-open"); jumpNav(hub, page, pid, a); }
-	try { draftDock(hub, pid); } catch (e) { console.error(e); }
+	try { draftDock(hub, pid, nav); } catch (e) { console.error(e); }
 	try { enhanceReading(hub, page); } catch (e) { console.error(e); }
 	try { applyBanner(hub, page); } catch (e) { console.error(e); }
 }
@@ -248,6 +292,6 @@ export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void)
 	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Jelajahi Kota Sentosa" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	go.onclick = () => { done(); void openPixelClinic(hub.plugin); };
+	go.onclick = () => { done(); void hub.plugin.openGame(); };
 	ok.onclick = done;
 }

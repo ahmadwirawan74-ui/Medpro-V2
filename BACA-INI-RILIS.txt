@@ -1,10 +1,10 @@
-MedPro All In One 5.9.0 — lampiran GitHub Release
+MedPro All In One 5.9.1 — lampiran GitHub Release
 
 Sejak 5.1 lampiran dibuat OTOMATIS oleh GitHub Actions:
-  • Dorong tag 5.9.0 (tanpa huruf v) — atau jalankan workflow
+  • Dorong tag 5.9.1 (tanpa huruf v) — atau jalankan workflow
     "🔖 Siapkan versi baru" / "🚀 Rilis plugin" dari tab Actions.
-  • Workflow membangun dan melampirkan file berikut ke Release 5.9.0.
-    Bila Release 5.9.0 sudah dibuat manual, aset cukup diunggah ulang —
+  • Workflow membangun dan melampirkan file berikut ke Release 5.9.1.
+    Bila Release 5.9.1 sudah dibuat manual, aset cukup diunggah ulang —
     workflow tidak gagal.
 
 Isi Release:
@@ -19,15 +19,17 @@ Isi Release:
 
 BRAT hanya memasang file 1–3. File 4–7 diunduh otomatis oleh plugin dari
 Release versi yang sama saat pertama dibutuhkan — jadi NAMA FILE JANGAN DIUBAH.
-Bila mengunggah manual, lampirkan ketujuh file 1–7 ke Release dengan tag 5.9.0.
+Bila mengunggah manual, lampirkan ketujuh file 1–7 ke Release dengan tag 5.9.1.
 
-Catatan 5.9: file .bin TIDAK berubah dari 5.8, tetapi tetap WAJIB dilampirkan ke
-Release 5.9.0 (plugin mengunduhnya dari Release bertag versi yang sama).
+Catatan 5.9.1: file .bin TIDAK berubah dari 5.8/5.9.0, tetapi tetap WAJIB dilampirkan ke
+Release 5.9.1 (plugin mengunduhnya dari Release bertag versi yang sama). Pasang 5.9.1 di
+SEMUA perangkat (PC, HP, iPad) — perbaikan "berkedip/terrefresh" juga menyangkut sinkron
+antarperangkat.
 
 Catatan 5.8: kedua file model perempuan (5 & 6) DIPERBARUI (gen 3: laring & trakea
 berproporsi perempuan, kulit ketiak dirapikan, pembuluh tidak menembus kulit). Pengguna
 5.7 tetap bisa memakai paket lamanya; atlas menampilkan tombol "Perbarui" yang
-mengunduh file 5 / 6 dari Release versi yang terpasang (kini 5.9.0) — jadi pastikan yang
+mengunduh file 5 / 6 dari Release versi yang terpasang (kini 5.9.1) — jadi pastikan yang
 dilampirkan adalah file versi 5.8/5.9 dari zip ini (bukan salinan 5.7).
 
 Catatan 5.7: anat3d-female.bin (model organ perempuan 5.6) TIDAK dipakai lagi dan

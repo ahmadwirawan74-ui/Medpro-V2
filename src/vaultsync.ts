@@ -44,9 +44,11 @@ function collect(p: MedProPlugin): Map<string, unknown> {
 	const all = !!vsCfg(p).all;
 	for (const t of m.jaga?.tasks ?? []) if (!t.pid || all) out.set("td:" + t.id, t);
 	for (const s of ((x.kontak as { shifts?: { id: string }[] } | undefined)?.shifts ?? [])) out.set("sh:" + s.id, s);
+	// Pomodoro: satu butir per hari per perangkat. 5.9.1: sesi dari perangkat lain ikut dikumpulkan sebagai cermin
+	// (agar isi yang sudah diterima dikenali sama), tetapi butir itu hanya boleh ditulis/dihapus oleh pemiliknya.
 	const dev = deviceId(p); const byDay = new Map<string, Sess[]>();
-	for (const s of ((x.pomo as { log?: Sess[] } | undefined)?.log ?? [])) { if (s.dev && s.dev !== dev) continue; const d = new Date(s.t); const k = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; const a = byDay.get(k) ?? []; a.push(s); byDay.set(k, a); }
-	for (const [d, a] of byDay) out.set(`pd:${d}-${dev}`, a.map((s) => ({ ...s, dev })));
+	for (const s of ((x.pomo as { log?: Sess[] } | undefined)?.log ?? [])) { const d = new Date(s.t); const k = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${s.dev || dev}`; const a = byDay.get(k) ?? []; a.push(s); byDay.set(k, a); }
+	for (const [k, a] of byDay) out.set(`pd:${k}`, a.map((s) => ({ ...s, dev: s.dev || dev })));
 	if (all) collectAll(p, out);
 	return out;
 }
@@ -123,6 +125,49 @@ function apply(p: MedProPlugin, k: string, d: unknown | null) {
 	}
 }
 
+// ---------------------------------------------------------------- 5.9.1: cakupan & kepemilikan butir
+/* Sebelum 5.9.1 dua hal membuat MedPro "terrefresh" berulang di semua perangkat (dan bisa menghapus data):
+ *  1. Butir Pomodoro perangkat lain tidak ikut dikumpulkan, jadi perangkat penerima menganggapnya "terhapus" dan
+ *     mengirim nisan; pemiliknya menerbitkan ulang → bolak-balik tanpa henti, tiap putaran memuat ulang halaman.
+ *  2. Perangkat dengan "Sinkron semua data" MATI tetap menerapkan data penuh dari perangkat lain lalu menisankannya
+ *     → data daftar (pasien, catatan, dll.) di perangkat yang AKTIF ikut terhapus.
+ * Aturannya sekarang: butir Pomodoro hanya ditulis pemiliknya; butir di luar cakupan perangkat ini diabaikan;
+ * nisan hanya dikirim bila butirnya benar-benar sudah tidak ada di perangkat ini. */
+const isPd = (k: string) => k.startsWith("pd:");
+const pdOwner = (k: string) => k.slice(k.lastIndexOf("-") + 1);
+/** Baca nilai di jalur "med.x.a" tanpa membuat apa pun. */
+function peek(p: MedProPlugin, path: string): unknown {
+	let cur: unknown = p.data;
+	for (const k of path.split(".")) { if (!cur || typeof cur !== "object") return undefined; cur = (cur as X)[k]; }
+	return cur;
+}
+const taskOf = (p: MedProPlugin, id: string) => ((med(p) as unknown as { jaga?: { tasks?: { id: string; pid?: string }[] } }).jaga?.tasks ?? []).find((t) => t.id === id);
+/** Butir masih ada di perangkat ini (hanya keluar dari cakupan, bukan dihapus pengguna)? */
+function stillHere(p: MedProPlugin, k: string): boolean {
+	if (k.startsWith("td:")) return !!taskOf(p, k.slice(3));
+	if (k.startsWith("g|")) {
+		const [, kind, path, id] = k.split("|");
+		if (kind === "i") { const a = peek(p, path); return Array.isArray(a) && a.some((o) => isObj(o) && (o as { id?: unknown }).id === id); }
+		if (kind === "r") { const o = peek(p, path); return isObj(o) && Object.prototype.hasOwnProperty.call(o, id); }
+		return true;   // wadah, urutan & penanda tidak pernah dinisankan
+	}
+	return false;
+}
+/** Perubahan lokal yang boleh dikirim perangkat ini. */
+function publishable(p: MedProPlugin, it: RepItem, dev: string, all: boolean): boolean {
+	if (isPd(it.k)) return pdOwner(it.k) === dev;
+	if (it.k.startsWith("g|") && !all) return false;
+	if (it.d === null) return !stillHere(p, it.k);
+	return true;
+}
+/** Butir dari perangkat lain yang boleh diterapkan di sini. */
+function acceptable(p: MedProPlugin, it: RepItem, dev: string, all: boolean): boolean {
+	if (isPd(it.k)) return pdOwner(it.k) !== dev;   // sesi Pomodoro kita sendiri: perangkat inilah sumbernya
+	if (it.k.startsWith("g|")) return all;
+	if (it.k.startsWith("td:") && !all) { const d = it.d as { pid?: string } | null; if (d ? !!d.pid : !!taskOf(p, it.k.slice(3))?.pid) return false; }
+	return true;
+}
+
 // ---------------------------------------------------------------- berkas
 const fname = (k: string) => k.startsWith("g|") ? `data/${k.slice(2).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 70)}-${hashOf(k).split(":")[0]}.md` : k.replace(/[^a-zA-Z0-9_-]/g, "_") + ".md";
 const HEAD = "<!-- MedPro · data tersinkron antar perangkat. Jangan diedit/dihapus manual. -->\n```json\n";
@@ -147,8 +192,10 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 				if (c && c.m === f.stat.mtime && c.s === f.stat.size) it = c.it; else { it = dec(await vault.cachedRead(f)); rcache.set(f.path, { m: f.stat.mtime, s: f.stat.size, it }); }
 				if (it) remote.push(it);
 			}
-			const meta = loadMeta(p);
-			let mine = localChanges(meta, collect(p), deviceId(p));
+			const meta = loadMeta(p); const dev = deviceId(p); const all = !!v.all;
+			// butir Pomodoro milik kita yang diubah/dinisankan perangkat lain (versi lama): terbitkan ulang versi kita
+			for (const it of remote) if (isPd(it.k) && pdOwner(it.k) === dev && it.u > (meta.u[it.k] ?? 0)) { meta.u[it.k] = it.u; meta.h[it.k] = "↻"; }
+			let mine = localChanges(meta, collect(p), dev).filter((it) => publishable(p, it, dev, all));
 			// sinkron pertama di perangkat ini: data yang sudah ada di vault (dari perangkat lain) didahulukan,
 			// supaya HP yang masih kosong tidak menimpa data PC dengan nilai bawaan.
 			const firstAll = !!v.all && !v.first;
@@ -162,13 +209,14 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 			}
 			markSynced(meta, mine);
 			const mk = new Set(mine.map((x) => x.k));
-			const n = applyRemote(meta, remote.filter((x) => !mk.has(x.k)), collect(p), (k, d) => apply(p, k, d));
+			const n = applyRemote(meta, remote.filter((x) => !mk.has(x.k) && acceptable(p, x, dev, all)), collect(p), (k, d) => apply(p, k, d));
 			// bersihkan nisan (butir terhapus) yang sudah > 30 hari
 			for (const it of remote) if (it.d === null && Date.now() - it.u > 30 * 864e5) { const f = vault.getAbstractFileByPath(`${folder}/${fname(it.k)}`); if (f) await vault.delete(f).catch(() => undefined); }
 			meta.since = Date.now(); if (v.all && !v.first) v.first = Date.now();
 			saveMeta(p, meta);
 			v.last = Date.now(); v.err = undefined; v.n = files.length;
-			if (n) { p.requestSave(); try { p.refreshViews(); } catch { /* tampilan belum siap */ } }
+			// 5.9.1: muat ulang "lembut" — ditunda saat pengguna sedang mengetik/menggulir, digabung bila beruntun
+			if (n) { p.requestSave(); try { p.refreshViews(true); } catch { /* tampilan belum siap */ } }
 			return n;
 		} catch (e) { v.err = (e as Error).message; return -1; }
 	})();
@@ -178,9 +226,13 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 /** Pantau perubahan dari perangkat lain (Obsidian Sync menulis berkas → kita gabungkan). */
 export function watchVault(p: MedProPlugin) {
 	let t = 0;
+	const later = () => { window.clearTimeout(t); t = window.setTimeout(() => void vaultSync(p), 1500); };
 	const kick = (f: TAbstractFile) => {
 		if (!vsCfg(p).on || !f.path.startsWith(folderOf(p) + "/")) return;
-		window.clearTimeout(t); t = window.setTimeout(() => void vaultSync(p), 1500);
+		// 5.9.1: berkas yang baru saja kita tulis sendiri tidak perlu memicu sinkron ulang
+		const h = written.get(f.path);
+		if (h && f instanceof TFile) { void p.app.vault.cachedRead(f).then((s) => { if (hashOf(s) !== h) later(); }, later); return; }
+		later();
 	};
 	p.registerEvent(p.app.vault.on("modify", kick));
 	p.registerEvent(p.app.vault.on("create", kick));

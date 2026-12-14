@@ -197,11 +197,16 @@ export async function applyToPage(hub: HubView): Promise<number> {
 }
 const dismissed = new Set<string>();
 function fillPill(hub: HubView) {
-	const root = hub.contentEl; root.querySelector(".mp-ap-pill")?.remove();
-	const p = PT(hub); if (!p.setAt || dismissed.has(hub.page)) return;
-	const page = hub.bodyEl.querySelector<HTMLElement>(".mp-page"); if (!page) return;
-	const fs = pending(hub, scanFields(page)); if (!fs.length) return;
-	const pill = root.createDiv("mp-ap-pill");
+	const root = hub.contentEl; const old = root.querySelector<HTMLElement>(".mp-ap-pill");
+	const p = PT(hub); if (!p.setAt || dismissed.has(hub.page)) { old?.remove(); return; }
+	const page = hub.bodyEl.querySelector<HTMLElement>(".mp-page"); if (!page) { old?.remove(); return; }
+	const fs = pending(hub, scanFields(page)); if (!fs.length) { old?.remove(); return; }
+	// 5.9.1: pil yang sama tetap di tempatnya (dulu dihapus & muncul lagi beranimasi setiap halaman digambar ulang)
+	const sig = `${hub.page}|${p.type}|${p.sex}|${p.name ?? ""}|${ptShort(p)}|${fs.length}`;
+	if (old && old.dataset.sig === sig) return;
+	old?.remove();
+	const pill = root.createDiv("mp-ap-pill" + (old ? " is-still" : ""));
+	pill.dataset.sig = sig;
 	pill.createSpan({ cls: "mp-ap-pav", text: p.type === "anak" ? "🧒" : p.sex === "P" ? "👩" : "👨" });
 	const t = pill.createDiv("mp-ap-pt2"); t.createDiv({ cls: "mp-ap-ptt", text: `Isi dari pasien aktif` }); t.createDiv({ cls: "mp-ap-pts3", text: `${p.name ? p.name + " · " : ""}${ptShort(p)} → ${fs.length} kolom` });
 	const go = pill.createEl("button", { cls: "mp-ap-pgo", text: "Isi" });

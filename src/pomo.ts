@@ -100,8 +100,10 @@ export function pomoTick(p: MedProPlugin) {
 		account(r);
 		if (Date.now() >= r.endsAt) { finish(p, true); return; }
 		if (s.tick && r.phase === "focus") { const sec = Math.floor(Date.now() / 1000); if (sec !== lastTickSec) { lastTickSec = sec; play("click"); } }
+		emit();
 	}
-	emit();
+	// 5.9.1: saat dijeda / menunggu "Lanjut" tidak ada yang berubah → tidak ada sinyal tiap detik
+	// (dulu memicu kartu Pomodoro Beranda & navigasi bawah dibangun ulang setiap detik = berkedip)
 }
 
 // ---------------------------------------------------------------- statistik

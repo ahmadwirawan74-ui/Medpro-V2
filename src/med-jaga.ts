@@ -41,7 +41,7 @@ export function checkReminders(p: MedProPlugin) {
 		new Notice(`⏰ Tugas jaga${t.pri === "tinggi" ? " (PENTING)" : ""}: ${t.text}${pt ? ` — ${pt.name}${pt.room ? ` (${pt.room})` : ""}` : ""}`, 12000);
 		play("chime");
 	}
-	if (changed) { p.requestSave(); p.refreshViews(); }
+	if (changed) { p.requestSave(); p.refreshViews(true); }
 }
 
 const S = { tab: "tugas", pid: "", text: "", time: "", pri: "normal" as "tinggi" | "normal", showDone: false, sel: null as Set<string> | null };

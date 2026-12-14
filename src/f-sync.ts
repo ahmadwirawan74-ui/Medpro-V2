@@ -71,14 +71,16 @@ export function teamSync(p: MedProPlugin, manual = false): Promise<number> {
 		const cur = collect(p);
 		const mine = localChanges(t.meta, cur, docName(p));
 		const r = await call(p, { a: "sync", since: t.meta.since, items: mine });
-		if (!r.ok) { t.err = r.msg ?? r.code ?? "gagal"; p.requestSave(); if (manual) new Notice("❌ Sinkron CPPT tim gagal: " + t.err, 8000); return -1; }
+		const hadErr = t.err;
+		if (!r.ok) { t.err = r.msg ?? r.code ?? "gagal"; if (t.err !== hadErr) p.requestSave(); if (manual) new Notice("❌ Sinkron CPPT tim gagal: " + t.err, 8000); return -1; }
 		markSynced(t.meta, mine);
 		const theirs = (r.items ?? []).filter((x) => !mine.some((y) => y.k === x.k && y.u === x.u));
 		const n = applyRemote(t.meta, theirs, collect(p), (k, d) => apply(p, k, d));
 		t.meta.since = Math.max(t.meta.since, r.now ?? 0); t.last = Date.now(); t.err = undefined; t.n = (t.n ?? 0) + mine.length;
 		if (n) t.lastIn = Date.now();
-		p.requestSave();
-		if (n) { p.refreshViews(); if (!manual) new Notice(`👥 CPPT tim: ${n} pembaruan dari rekan`, 5000); }
+		// 5.9.1: simpan hanya bila ada yang berubah (dulu tersimpan tiap menit → memicu sinkron vault berantai)
+		if (mine.length || n || manual || hadErr) p.requestSave();
+		if (n) { p.refreshViews(!manual); if (!manual) new Notice(`👥 CPPT tim: ${n} pembaruan dari rekan`, 5000); }
 		if (manual) new Notice(`✅ CPPT tim tersinkron — terkirim ${mine.length}, diterima ${n}`);
 		return n;
 	})();

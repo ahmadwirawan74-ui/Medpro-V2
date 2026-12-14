@@ -1,5 +1,18 @@
 # Riwayat perubahan
 
+## 5.9.1 — Perbaikan MedPro berkedip / "terrefresh" berulang
+
+> Rilis ini sudah mencakup seluruh perubahan **5.9.0** — lihat bagian di bawah. Perbarui MedPro di **semua perangkat** (PC, HP, iPad): selama masih ada perangkat dengan versi lama yang terbuka, perangkat itu sendiri masih bisa terrefresh.
+
+- **Halaman tidak lagi memudar dari kosong setiap kali digambar ulang.** Dulu, setiap kali halaman digambar ulang di tempat (memilih tab/opsi, mengubah isian, data dari sinkron, pengingat), seluruh halaman dan kartunya memutar ulang animasi masuk dari transparan — tampak berkedip/ter-refresh. Kini animasi masuk hanya diputar saat **pindah halaman**; gambar ulang di halaman yang sama langsung tampil apa adanya. Begitu pula bagian halaman yang digambar ulang saat mengetik (kartu, catatan, hasil hitung).
+- **Isi halaman tidak lagi meloncat.** Bilah "Lompat ke" di halaman panjang (materi, kalkulator, pusat, dll.) dulu dipasang 60 ms setelah halaman tampil, sehingga isinya bergeser ±45 px naik lalu turun setiap kali digambar ulang. Kini dipasang seketika. Bilah progres baca tidak lagi "tumbuh" dari nol, dan draf melayang serta pil "Isi dari pasien aktif" tidak lagi hilang lalu muncul lagi.
+- **Sinkron antarperangkat (Obsidian Sync) tidak lagi memicu refresh tanpa henti.** Bila MedPro terbuka di dua perangkat atau lebih dan Pomodoro pernah dipakai, catatan sesi Pomodoro antarperangkat saling "menghapus" dan "menerbitkan ulang" tanpa akhir — setiap putaran memuat ulang halaman MedPro di semua perangkat (termasuk saat sedang mengetik). Kini sesi Pomodoro hanya ditulis oleh perangkat pemiliknya.
+- **Keamanan data sinkron.** Bila satu perangkat menyalakan "Sinkron semua data" sementara perangkat lain tidak, perangkat yang mati bisa menghapus data daftar (pasien CPPT, catatan, tugas pasien) di perangkat yang menyala. Kini data di luar cakupan sebuah perangkat diabaikan olehnya, dan "hapus" hanya dikirim untuk butir yang benar-benar dihapus pengguna — mematikan "Sinkron semua data" juga tidak menghapus apa pun di perangkat lain.
+- **Pembaruan dari latar kini "lembut".** Data baru dari sinkron vault, sinkron CPPT tim, dan pengingat tugas menunggu sampai Anda tidak sedang mengetik, menyentuh, atau menggulir (dan tab MedPro sedang terlihat), lalu digabung menjadi satu gambar ulang — tidak lagi memotong ketikan.
+- **Pomodoro:** kartu Pomodoro di Beranda dan navigasi bawah HP tidak lagi dibangun ulang setiap detik (dulu terjadi selama sesi berjalan, dijeda, atau menunggu "Lanjut") — kini hanya angka waktunya yang berganti.
+- Lain-lain: sinkron CPPT tim tidak lagi menyimpan data tiap menit bila tidak ada perubahan; sinkron vault tidak lagi memicu dirinya sendiri dari berkas yang baru saja ditulisnya; pengamat tata letak tidak menumpuk saat MedPro dibuka ulang (setelah status lisensi berubah); dua tab MedPro tidak saling memicu animasi masuk; bila suatu saat halaman digambar ulang terus-menerus, MedPro mencatat asal panggilannya sekali di konsol pengembang (untuk laporan bug).
+- Pixel Clinic: pintasan **G** (tas) & **N** (peta kota) tidak lagi aktif bersama Ctrl/Cmd/Alt atau saat sedang memilih di kotak pilihan.
+
 ## 5.9.0 — Pixel Clinic 4.0: Kota Sentosa + anamnesis & pemeriksaan fisik baru
 
 ### 💬 Anamnesis (dirombak total)

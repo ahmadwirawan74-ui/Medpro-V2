@@ -125,7 +125,7 @@ import { renderRonde } from "./ronde";
 import { renderAsesmen } from "./asesmen";
 import { frasaInput, renderFrasa } from "./frasa";
 import { renderKarier } from "./karier";
-import { enhancePage } from "./v45";
+import { enhancePage, settleAnimations } from "./v45";
 import { SHORT, ofDay } from "./ui/quotes";
 import { renderLogin } from "./license-ui";
 import { isDarkNow, themeAttr } from "./theme";
@@ -383,6 +383,31 @@ export class MedHubView extends ItemView {
 	bodyEl!: HTMLElement;
 	private lastRendered = "";
 	private drawerOpen = false;
+	/** 5.9.1: saat terakhir pengguna mengetik/menyentuh/menggulir di MedPro. */
+	private lastUserAt = 0;
+	private actHooked = false;
+	private softT = 0;
+	private softAt = 0;
+	private softPending = false;
+	/** Tab MedPro sedang tampil (bukan tab latar yang disembunyikan Obsidian)? */
+	private visibleNow() { return this.contentEl.isConnected && this.contentEl.getClientRects().length > 0 && this.contentEl.clientWidth > 0; }
+	/** 5.9.1: muat ulang dari proses latar (sinkron antarperangkat, sinkron tim, pengingat). Tidak lagi langsung
+	 *  menggambar ulang: ditunda selama pengguna mengetik/menyentuh/menggulir atau tab MedPro tidak terlihat,
+	 *  digabung bila beruntun, dan paling sering sekali per 2 detik — jadi halaman tidak "berkedip" saat dipakai. */
+	softRefresh() {
+		if (this.softT) return;
+		const tick = () => {
+			this.softT = 0;
+			if (!this.contentEl.isConnected) return;
+			if (!this.visibleNow()) { this.softPending = true; return; }   // dilanjutkan saat tab terlihat lagi
+			const a = this.contentEl.ownerDocument.activeElement as HTMLElement | null;
+			const typing = !!a && this.contentEl.contains(a) && !!a.closest?.("input, textarea, select, [contenteditable='true'], [contenteditable='']");
+			if (typing || Date.now() - this.lastUserAt < 1500 || Date.now() - this.softAt < 2000) { this.softT = window.setTimeout(tick, 1200); return; }
+			this.softAt = Date.now();
+			this.renderPage();
+		};
+		this.softT = window.setTimeout(tick, 250);
+	}
 	private history: Page[] = [];
 	constructor(leaf: WorkspaceLeaf, public plugin: MedProPlugin) { super(leaf); }
 	getViewType() { return VIEW_TYPE_MEDPRO; }
@@ -399,6 +424,9 @@ export class MedHubView extends ItemView {
 	async onOpen() {
 		const root = this.contentEl;
 		this.floatOff?.(); this.floatOff = null;
+		// 5.9.1: onOpen bisa dipanggil ulang (lisensi berubah) — pengamat & pendengar lama dilepas dulu, supaya tidak
+		// menumpuk (dulu tiap tumpukan menggambar ulang halaman sekali lagi saat lebar layar berubah)
+		for (const f of this.remounts.splice(0)) { try { f(); } catch { /* */ } }
 		root.empty();
 		root.addClass("mp");
 		root.setAttr("data-mp-theme", themeAttr(this.plugin.data.settings.theme).attr);
@@ -419,6 +447,11 @@ export class MedHubView extends ItemView {
 		};
 		// 4.3: frasa cepat — ketik ";;" di kolom teks mana pun
 		root.oninput = (e) => frasaInput(this, e);
+		if (!this.actHooked) {
+			this.actHooked = true;
+			const mark = () => { this.lastUserAt = Date.now(); };
+			for (const ev of ["pointerdown", "keydown", "input", "wheel", "touchstart", "touchmove"]) root.addEventListener(ev, mark, { capture: true, passive: true });
+		}
 		this.navEl = shell.createDiv("mp-nav");
 		this.mainEl = shell.createDiv("mp-main");
 		const scrim = shell.createDiv("mp-scrim");
@@ -461,6 +494,7 @@ export class MedHubView extends ItemView {
 		root.toggleClass("mp-no-motion", this.ls<string>("medpro-motion", "on") === "off");
 	}
 	applyScreenModes() {
+		if (this.softPending && this.visibleNow()) { this.softPending = false; this.softRefresh(); }
 		// 5.4.1: pengaman — bila dipanggil beruntun tanpa henti (umpan balik dengan Obsidian), kerja berat dilewati
 		const now = Date.now();
 		this.smCalls = this.smCalls.filter((t) => now - t < 1000); this.smCalls.push(now);
@@ -555,35 +589,59 @@ export class MedHubView extends ItemView {
 	}
 	private mountScreenModes(root: HTMLElement) {
 		this.applyScreenModes();
-		this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.applyScreenModes()));
-		this.registerEvent(this.app.workspace.on("layout-change", () => this.applyScreenModes()));
-		this.registerEvent(this.app.workspace.on("resize", () => this.fitObNavbar()));
+		const ws = this.app.workspace;
+		const refs = [ws.on("active-leaf-change", () => this.applyScreenModes()), ws.on("layout-change", () => this.applyScreenModes()), ws.on("resize", () => this.fitObNavbar())];
+		for (const r of refs) this.registerEvent(r);
 		const ro = new ResizeObserver(() => this.fitObNavbar()); ro.observe(root); this.register(() => ro.disconnect());
+		this.remounts.push(() => { for (const r of refs) ws.offref(r); ro.disconnect(); });
 		window.setTimeout(() => this.fitObNavbar(), 600);
 		this.register(() => { document.body.removeClass("mp-full-on"); this.containerEl.removeClass("mp-full-leaf"); document.querySelectorAll(".mp-full-tabs, .mp-full-anc").forEach((e) => e.removeClass("mp-full-tabs", "mp-full-anc")); this.ancFix = []; });
 		// layar penuh: bilah atas MedPro bersembunyi saat menggulir ke bawah, muncul lagi saat menggulir ke atas
 		let last = 0;
 		const onScroll = () => {
+			this.lastUserAt = Date.now();
 			const y = this.mainEl.scrollTop;
-			if (!this.fullMode || y < 60) root.removeClass("mp-top-hide");
-			else if (y > last + 8) root.addClass("mp-top-hide");
-			else if (y < last - 8) root.removeClass("mp-top-hide");
+			let top = root.hasClass("mp-top-hide");
+			if (!this.fullMode || y < 60) top = false;
+			else if (y > last + 8) top = true;
+			else if (y < last - 8) top = false;
 			// navigasi bawah HP ikut menyingkir saat menggulir ke bawah, muncul lagi saat menggulir ke atas/di ujung
 			const end = y + this.mainEl.clientHeight >= this.mainEl.scrollHeight - 40;
-			if (y < 60 || end) root.removeClass("mp-bnav-hide");
-			else if (y > last + 8) root.addClass("mp-bnav-hide");
-			else if (y < last - 8) root.removeClass("mp-bnav-hide");
+			let bn = root.hasClass("mp-bnav-hide");
+			if (y < 60 || end) bn = false;
+			else if (y > last + 8) bn = true;
+			else if (y < last - 8) bn = false;
+			// 5.9.1: kelas hanya disentuh bila memang berubah (tidak memicu hitung ulang gaya tiap piksel gulir)
+			if (top !== root.hasClass("mp-top-hide")) root.toggleClass("mp-top-hide", top);
+			if (bn !== root.hasClass("mp-bnav-hide")) root.toggleClass("mp-bnav-hide", bn);
 			if (Math.abs(y - last) > 8 || y < 60) last = y;
 		};
 		this.mainEl.addEventListener("scroll", onScroll, { passive: true });
 		this.register(() => this.mainEl.removeEventListener("scroll", onScroll));
 	}
 	private bnav: HTMLElement | null = null;
+	/** Pelepas pengamat/pendengar yang dipasang onOpen (dipanggil saat onOpen diulang). */
+	private remounts: (() => void)[] = [];
 	private mountBottomNav(root: HTMLElement) {
 		const bn = (this.bnav = root.createDiv({ cls: "mp-bnav", attr: { role: "navigation", "aria-label": "Navigasi utama" } }));
 		let mid = this.autoRail;
-		const ro = new ResizeObserver(() => { if (!root.clientWidth) return; const n = root.clientWidth < 760; const m = this.autoRail; if (n !== root.hasClass("mp-narrow") || m !== mid) { mid = m; root.toggleClass("mp-narrow", n); if (!n) this.toggleDrawer(false); this.applyScreenModes(); this.renderNav(); this.renderPage(); } });
+		let roT = 0; let flips: number[] = [];
+		const relayout = () => {
+			roT = 0; if (!root.clientWidth) return;
+			const n = root.clientWidth < 760; const m = this.autoRail;
+			if (n === root.hasClass("mp-narrow") && m === mid) return;
+			flips.push(Date.now()); mid = m; root.toggleClass("mp-narrow", n); if (!n) this.toggleDrawer(false); this.applyScreenModes(); this.renderNav(); this.renderPage();
+		};
+		const ro = new ResizeObserver(() => {
+			if (!root.clientWidth) return;
+			const n = root.clientWidth < 760; const m = this.autoRail;
+			if (n === root.hasClass("mp-narrow") && m === mid) return;
+			// 5.9.1: lebar yang bolak-balik di sekitar batas HP/tablet → tunggu stabil (tidak menggambar ulang berulang)
+			const now = Date.now(); flips = flips.filter((t) => now - t < 3000);
+			if (flips.length >= 2) { window.clearTimeout(roT); roT = window.setTimeout(relayout, 450); } else relayout();
+		});
 		ro.observe(root); this.register(() => ro.disconnect());
+		this.remounts.push(() => { ro.disconnect(); window.clearTimeout(roT); });
 		if (root.clientWidth) root.toggleClass("mp-narrow", root.clientWidth < 760);
 		const draw = () => {
 			bn.empty();
@@ -611,9 +669,20 @@ export class MedHubView extends ItemView {
 			f.onclick = () => this.navigate("mpomodoro");
 			tab("medresep", "pill", "Obat"); tab("menu", "layout-grid", "Menu");
 		};
-		draw();
-		this.register(onPomo(() => { const t = this.bnav?.querySelector(".mp-bnav-ft"); const r = pomo(this.plugin).run; if (t && r && !r.waiting) { t.textContent = mmss(remaining(r)); this.bnav!.querySelector<HTMLElement>(".mp-bnav-focus")?.style.setProperty("--f", String(Math.max(0, Math.min(1, 1 - remaining(r) / r.total)))); } else draw(); }));
-		this.onNav(draw);
+		// 5.9.1: navigasi bawah hanya dibangun ulang bila keadaan Pomodoro/halaman berubah — sebelumnya dibangun
+		// ulang SETIAP DETIK selama sesi menunggu "Lanjut" (bilah bawah HP tampak berkedip terus)
+		const sigOf = () => { const r = pomo(this.plugin).run; return `${this.page}|${!!r}|${r?.waiting}|${r?.left !== undefined}|${r?.phase}`; };
+		let bsig = "";
+		const redraw = () => { bsig = sigOf(); draw(); };
+		redraw();
+		const offPomo = onPomo(() => {
+			if (sigOf() !== bsig) { redraw(); return; }
+			const r = pomo(this.plugin).run; const t = this.bnav?.querySelector(".mp-bnav-ft");
+			if (t && r && !r.waiting) { const txt = mmss(remaining(r)); if (t.textContent !== txt) t.textContent = txt; this.bnav!.querySelector<HTMLElement>(".mp-bnav-focus")?.style.setProperty("--f", String(Math.max(0, Math.min(1, 1 - remaining(r) / r.total)))); }
+		});
+		this.register(offPomo);
+		const offNav = this.onNav(redraw);
+		this.remounts.push(() => { offPomo(); offNav(); });
 	}
 	async onClose() { sweepMaps(true); this.floatOff?.(); this.floatOff = null; this.fullPaint(false); this.ancFix = []; this.fullTabs = null; if (MedHubView.fullOwner === this) MedHubView.fullOwner = null; document.body.removeClass("mp-full-on"); document.querySelectorAll(".mp-full-tabs, .mp-full-anc").forEach((e) => e.removeClass("mp-full-tabs", "mp-full-anc")); this.containerEl.removeClass("mp-full-leaf"); this.contentEl.empty(); }
 	private floatOff: (() => void) | null = null;
@@ -851,7 +920,14 @@ export class MedHubView extends ItemView {
 	private scrollMem = new Map<Page, number>();
 	private scrollToNext: number | null = null;
 
+	private rpTimes: number[] = [];
+	private rpWarned = false;
 	renderPage() {
+		if (this.softT) { window.clearTimeout(this.softT); this.softT = 0; }
+		this.softPending = false;
+		// 5.9.1: diagnosa — bila halaman digambar ulang terus-menerus, catat sekali di konsol (asal panggilannya)
+		const now = Date.now(); this.rpTimes = this.rpTimes.filter((t) => now - t < 4000); if (this.lastRendered === this.page) this.rpTimes.push(now);
+		if (this.rpTimes.length > 16 && !this.rpWarned) { this.rpWarned = true; console.warn(`[MedPro] halaman "${this.page}" digambar ulang ${this.rpTimes.length}× dalam 4 detik`, new Error("asal panggilan").stack); }
 		const m = this.bodyEl;
 		const keep = m.scrollTop;
 		sweepMaps(); m.empty(); sweepMaps();
@@ -898,6 +974,9 @@ export class MedHubView extends ItemView {
 		}
 		afterRender(this, page);
 		try { enhancePage(this, page); } catch (e) { console.error(e); }
+		// 5.9.1: digambar ulang di halaman yang sama (sinkron, memilih tab/opsi, mengubah isian) → tanpa animasi masuk.
+		// Dulu seluruh halaman memudar dari transparan setiap kali (.mp-page/.mp-k-card) = tampak berkedip/refresh.
+		if (!page.hasClass("mp-enter")) settleAnimations(m);
 		const toTop = this.scrollTopNext; this.scrollTopNext = false;
 		const to = this.scrollToNext ?? (toTop ? 0 : keep); this.scrollToNext = null;
 		// 4.5: langsung (tanpa animasi gulir halus) agar halaman baru tidak "meluncur" dari posisi lama

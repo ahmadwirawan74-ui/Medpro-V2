@@ -170,7 +170,12 @@ function pomodoroCard(hub: HubView, host: HTMLElement) {
 	const c = host.createEl("section", { cls: "mp-pomo2", attr: { "aria-label": "Pomodoro" } });
 	let timer = 0; let off: (() => void) | null = null;
 	const cleanup = () => { window.clearInterval(timer); off?.(); off = null; };
+	// 5.9.1: kartu hanya dibangun ulang bila keadaannya berubah (mulai/jeda/fase/durasi). Dulu dibangun ulang
+	// setiap detik selama sesi berjalan/menunggu → animasi tomat & tombol mulai dari awal terus = berkedip.
+	const sigOf = () => { const s = pomo(p); const r = s.run; return `${!!r}|${r?.waiting}|${r?.left !== undefined}|${r?.phase}|${r?.topic?.label ?? ""}|${s.preset}|${s.focus}`; };
+	let sig = "";
 	const draw = () => {
+		sig = sigOf();
 		c.empty();
 		const s = pomo(p); const r = s.run;
 		c.toggleClass("is-running", !!r && !r.waiting && r.left === undefined);
@@ -208,7 +213,7 @@ function pomodoroCard(hub: HubView, host: HTMLElement) {
 		c.appendChild(art("tomato", "mp-pomo2-art"));
 	};
 	draw();
-	off = onPomo(() => { if (!c.isConnected) { cleanup(); return; } draw(); });
+	off = onPomo(() => { if (!c.isConnected) { cleanup(); return; } if (sigOf() !== sig) draw(); });
 	timer = window.setInterval(() => {
 		if (!c.isConnected) { cleanup(); return; }
 		const r = pomo(p).run; if (!r || r.waiting || r.left !== undefined) return;
