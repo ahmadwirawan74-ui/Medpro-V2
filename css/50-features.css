@@ -88,17 +88,6 @@
 @container mp (max-width: 620px) { .mp-cb-timers { grid-template-columns: 1fr 1fr; } .mp-cb-t.is-main { grid-column: 1 / -1; } .mp-cb-rhythm { grid-template-columns: 1fr 1fr; } .mp-cb-t-v { font-size: 1.8em; } }
 
 /* ---------- atlas 3D: HD & mode klinis ---------- */
-.mp-a3-hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-radius: 13px; margin: 0 0 10px; font-size: .86em; background: var(--k-sunk); border: 1px solid var(--mp-line); }
-.mp-a3-hd.is-on { background: color-mix(in srgb, var(--k-green) 8%, var(--k-card)); border-color: color-mix(in srgb, var(--k-green) 30%, var(--mp-line)); }
-.mp-a3-hd-t { flex: 1 1 260px; display: flex; gap: 8px; align-items: center; color: var(--mp-mute); }
-.mp-a3-hd-badge { font-weight: 900; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--k-slate); color: #fff; letter-spacing: .05em; }
-.mp-a3-hd.is-on .mp-a3-hd-badge { background: var(--k-green); }
-.mp-a3-hd-a { display: flex; gap: 6px; flex-wrap: wrap; }
-.mp-a3-hd-s { flex: 1 1 100%; color: var(--mp-mute); }
-.mp-a3-hd-s:empty { display: none; }
-.mp-an-clinseg { margin-left: 0; }
-.mp-an-clinseg .mp-an-segb.is-on { background: linear-gradient(135deg, #f97316, #e11d48); color: #fff; }
-.mp-mode-clin .mp-a3-panel { padding: 12px; }
 .mp-clin-h { font-weight: 900; font-size: 1.08em; margin-bottom: 4px; }
 .mp-clin-h2 { font-weight: 850; margin: 14px 0 6px; }
 .mp-clin .mp-k-field { margin-bottom: 8px; }
@@ -186,19 +175,6 @@
 .mp-rxc-out { position: sticky; top: 60px; }
 
 /* ---------- diagnosis banding ---------- */
-.mp-ddx-sel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; border-radius: 14px; margin-bottom: 10px; min-height: 48px; background: color-mix(in srgb, var(--c) 7%, var(--k-card)); border: 1px dashed color-mix(in srgb, var(--c) 40%, var(--mp-line)); }
-.mp-ddx-pick { max-height: 330px; overflow-y: auto; padding: 4px 2px; margin-bottom: 10px; border-radius: 12px; }
-.mp-ddx-grp { margin-bottom: 6px; }
-.mp-ddx-grp-h { font-size: .75em; font-weight: 850; text-transform: uppercase; letter-spacing: .05em; color: var(--mp-faint); margin: 4px 2px; }
-.mp-ddx-row { display: flex; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--mp-line); align-items: flex-start; }
-.mp-ddx-n { width: 28px; height: 28px; flex: none; border-radius: 9px; display: grid; place-items: center; font-weight: 900; color: #fff; background: var(--c); }
-.mp-ddx-t { flex: 1; min-width: 0; }
-.mp-ddx-h { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.mp-ddx-h a { font-size: 1.04em; }
-.mp-ddx-bar { height: 5px; border-radius: 99px; background: var(--k-sunk); margin: 6px 0 4px; overflow: hidden; }
-.mp-ddx-bar-f { height: 100%; border-radius: 99px; background: var(--c); }
-.mp-ddx-lab { font-size: .86em; margin-top: 4px; color: var(--mp-mute); }
-.mp-ddx-pct { font-weight: 900; color: var(--c); font-variant-numeric: tabular-nums; }
 
 /* ---------- logbook, kontak, kalender, kartu saku ---------- */
 .mp-lb-prog { margin: 8px 0 12px; }

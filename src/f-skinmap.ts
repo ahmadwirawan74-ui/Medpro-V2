@@ -56,7 +56,7 @@ const R: [RegExp, Part, "a" | "p" | "g"][] = [
 	[/^Posterior region of neck$/, "neck", "p"], [/^Lateral region of neck$/, "neck", "g"],
 	[/^(Deltopectoral triangle|Infraclavicular fossa|Pectoral region|Presternal region|Mammary region|Inframammary region|Epigastric region|Hypochondriac region|Umbilical region|Umbilicus|Lateral region of abdomen|Inguinal region|Hypogastric region|Pubic hairs)$/, "trunk", "a"],
 	[/^(Vertebral region|Scapular region|Infrascapular region|Interscapular region|Lumbar region|Sacral region|Triangle of auscultation)$/, "trunk", "p"],
-	[/^Lateral region of thorax$/, "trunk", "g"],
+	[/^(Lateral region of thorax|Axillary region)$/, "trunk", "g"],
 	[/^(Gluteal region|Gluteal fold|Hip region)$/, "butt", "p"], [/^(Urogenital region|Anal region)$/, "gen", "a"],
 	[/^(Anterior region of arm|Medial bicipital groove|Lateral bicipital groove)$/, "uarm", "a"], [/^Posterior region of arm$/, "uarm", "p"], [/^Deltoid region$/, "uarm", "g"],
 	[/^(Anterior region of elbow|Cubital fossa|Anterior region of forearm|Anterior region of wrist)$/, "farm", "a"], [/^(Posterior region of elbow|Posterior region of forearm|Posterior region of wrist|Radial foveola)$/, "farm", "p"], [/^(Lateral border of forearm|Medial border of forearm)$/, "farm", "g"],

@@ -226,10 +226,7 @@
 .mp-k-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .mp-k-split.is-wide { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 @container mp (max-width: 760px) { .mp-k-split, .mp-k-split.is-wide { grid-template-columns: 1fr; } }
-.mp-k-mono { font-family: var(--font-monospace); font-size: .92em; }
-.mp-k-big { font-size: 2.6em; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
 .mp-k-muted { color: var(--mp-mute); font-size: .9em; }
-.mp-k-spacer { flex: 1; }
 .mp-k-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .mp .mp-k-chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 99px; font-size: .86em; font-weight: 650; color: var(--mp-mute); background: var(--k-card); border: 1px solid var(--mp-line); transition: all .12s; }
 .mp .mp-k-chip:hover { border-color: color-mix(in srgb, var(--c) 45%, var(--mp-line)); color: var(--mp-ink); }
@@ -246,7 +243,6 @@
 	.mp-k-card-b { padding: 11px 12px 13px; }
 	.mp-k-card-h { padding: 11px 12px 0; }
 	.mp-k-res-v { font-size: 1.35em; }
-	.mp-k-big { font-size: 2.1em; }
 }
 .mp .mp-k-sel { width: 100%; max-width: 100%; text-overflow: ellipsis; }
 .mp-k-inbox { min-width: 0; }

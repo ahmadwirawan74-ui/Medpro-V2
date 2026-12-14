@@ -161,7 +161,6 @@
 .mp[data-mp-theme] :is(.mp-ds-label) { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--ds-text-2); letter-spacing: 0; text-transform: none; }
 .mp[data-mp-theme^="pro"] :is(.mp-k-hint, .mp-ds-hint) { margin-top: 5px; font-size: 12px; color: var(--ds-text-3); }
 .mp[data-mp-theme] :is(.mp-ds-hint) { margin-top: 5px; font-size: 12px; color: var(--ds-text-3); }
-.mp[data-mp-theme] .mp-ds-hint.is-error { color: var(--ds-danger-text); }
 .mp[data-mp-theme^="pro"] .mp-k-inbox { border-radius: 10px; }
 .mp[data-mp-theme^="pro"] .mp-k-unit { color: var(--ds-text-3); font-size: 13px; font-weight: 500; }
 
@@ -572,8 +571,7 @@
 .mp[data-mp-theme^="pro"] .mp-md-p { color: var(--ds-text); line-height: 1.65; }
 .mp[data-mp-theme^="pro"] hr { border: 0; border-top: 1px solid var(--ds-border); }
 .mp[data-mp-theme^="pro"] mark, body.mp-theme-pro .mp-modal mark { background: color-mix(in srgb, #f5c542 42%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
-.mp[data-mp-theme^="pro"] kbd, .mp[data-mp-theme^="pro"] .mp-ds-kbd { display: inline-flex; align-items: center; min-width: 18px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 5px; border: 1px solid var(--ds-border-strong); border-bottom-width: 2px; background: var(--ds-surface); color: var(--ds-text-2); font-family: var(--ds-font); font-size: 11px; font-weight: 600; }
-.mp[data-mp-theme] .mp-ds-kbd { display: inline-flex; align-items: center; min-width: 18px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 5px; border: 1px solid var(--ds-border-strong); border-bottom-width: 2px; background: var(--ds-surface); color: var(--ds-text-2); font-family: var(--ds-font); font-size: 11px; font-weight: 600; }
+.mp[data-mp-theme^="pro"] kbd { display: inline-flex; align-items: center; min-width: 18px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 5px; border: 1px solid var(--ds-border-strong); border-bottom-width: 2px; background: var(--ds-surface); color: var(--ds-text-2); font-family: var(--ds-font); font-size: 11px; font-weight: 600; }
 
 /* ---------- Penimpaan gaya kit lama yang dipaksa (!important) di lapisan 4.5 ---------- */
 .mp[data-mp-theme^="pro"] .mp-k-card-ic { width: 34px; height: 34px; border-radius: 10px; color: var(--tone-text, color-mix(in srgb, var(--c, var(--ds-primary)) 82%, var(--ds-text))) !important; background: var(--tone-soft, color-mix(in srgb, var(--c, var(--ds-primary)) 12%, var(--ds-surface))) !important; box-shadow: none !important; }

@@ -9,6 +9,7 @@ Plugin ini membundel pustaka berikut. Masing-masing tetap berada di bawah lisens
 - **qrcode-generator** 1.4.4 (pembuat kode QR serah terima) — MIT, © Kazuhiko Arase — `licenses/LICENSE-qrcode-generator-1.4.4.txt`. "QR Code" adalah merek dagang terdaftar DENSO WAVE INCORPORATED.
 - **lz-string** 1.5.0 (dekompresi respons PCare BPJS) — MIT, © Pieroxy — `licenses/LICENSE-lz-string-1.5.0.txt`.
 - **jsQR** 1.4.0 (pembaca kode QR dari kamera/foto) — Apache-2.0 — `licenses/LICENSE-jsqr-1.4.0.txt`.
+- **MapLibre GL JS** 5.24.0 (peta Indonesia Health Map / GeoHealth) — BSD-3-Clause (termasuk bagian turunan Mapbox GL JS, BSD-3-Clause) — `licenses/LICENSE-maplibre-gl-5.24.0.txt`. Berkas dist resmi disimpan apa adanya di `vendor/maplibre-gl-5.24.0/` (SHA-256 `maplibre-gl.js` = `45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb`, `maplibre-gl.css` = `ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732`, sama dengan paket npm `maplibre-gl@5.24.0` menurut indeks jsDelivr), dibundel terkompresi ke `main.js` dan baru dijalankan saat peta dibuka.
 
 ## Model anatomi 3D — CC BY-SA 4.0
 File `assets/anat3d.bin` (juga tertanam di `main.js`) adalah **karya turunan** dari:
@@ -19,6 +20,27 @@ File `assets/anat3d.bin` (juga tertanam di `main.js`) adalah **karya turunan** d
 - **Nama Latin**: Terminologia Anatomica 2 (TA2), daftar dari Z-Anatomy.
 
 Perubahan oleh MedPro: konversi ke koordinat dunia, perbaikan orientasi segitiga objek cermin, kurva pembuluh/saraf diubah menjadi mesh, penyederhanaan poligon (±8,4 juta → ±1,5 juta segitiga untuk model tertanam; ±6,9 juta untuk model HD `anat3d-hd.bin`, yang sejak 3.0 juga tertanam di `main.js`), kuantisasi 16-bit, palet warna baru, dan kompresi. Paket HD memakai lisensi yang sama. Aset turunan ini **dibagikan ulang dengan lisensi CC BY-SA 4.0** (teks lengkap: `licenses/CC-BY-SA-4.0-legalcode.txt`). Kode plugin tetap MIT. Pipeline pembuatannya ada di `tools/anat3d-pipeline/`.
+
+## Model anatomi 3D perempuan tubuh lengkap — CC BY-SA 4.0 (5.7)
+File `assets/anat3d-female2.bin` (ringan) dan `assets/anat3d-female2-hd.bin` (HD) — dilampirkan di Release dan diunduh sekali oleh plugin — adalah **karya turunan gabungan** dari:
+- **Z-Anatomy / BodyParts3D** (lihat bagian di atas; CC BY-SA 4.0 / CC BY-SA 2.1 JP, termasuk syarat NonCommercial bagian telinga dalam & ginjal): seluruh kerangka, otot, sendi, pembuluh, saraf & indra, organ, limfoid, dan kulit — **dideformasi** dengan pendaftaran non-rigid + thin-plate spline agar mengikuti bentuk tubuh perempuan.
+- **HRA "united female" v1.5** (lihat bagian di bawah; CC BY 4.0): bentuk tubuh acuan, rahim, tuba, ovarium & ligamen, vagina, payudara, plasenta, amnion, tali pusat, a./v. uterina, tambalan kulit vulva & aksila.
+
+Perubahan oleh MedPro (`tools/anat3d-pipeline/female2/`): registrasi & warp bentuk, pembuangan organ kelamin pria, penambahan organ HRA, uretra perempuan prosedural, a./v. testikularis → a./v. ovarika, penyesuaian kulit, penamaan ulang grup, konversi ke format ZA3D. Hasil gabungan **dibagikan ulang dengan lisensi CC BY-SA 4.0**; atribusi CC BY 4.0 bagian HRA tetap dicantumkan di aplikasi dan di sini.
+
+## Model anatomi 3D perempuan HRA — CC BY 4.0 (5.6; tidak dipakai lagi sejak 5.7)
+File `anat3d-female.bin` (lampiran Release 5.6.0; dihapus otomatis oleh 5.7 setelah model baru terpasang) adalah **karya turunan** dari:
+- **Human Reference Atlas (HRA) 3D Reference Organ Library — "united female" v1.5** — Kristen Browne & Heidi Schlehlein, HuBMAP Consortium / NIH (2023), turunan **Visible Human Female** (U.S. National Library of Medicine). DOI [10.48539/HBM352.BTSQ.586](https://doi.org/10.48539/HBM352.BTSQ.586) — **CC BY 4.0** — `licenses/LICENSE-hra-female-CC-BY-4.0.md`.
+- Bentuk yang disederhanakan (galat relatif per struktur ≤0,2%) dari repositori [ashemag/human-atlas](https://github.com/ashemag/human-atlas) (commit `d72b4f6`; kode MIT — hanya data yang dipakai, data tetap CC BY 4.0).
+- Nama Latin sebagian struktur: kolom `ta2_latin` pada `manifest_female.json` milik [Nurkan1/Anatria-3D](https://github.com/Nurkan1/Anatria-3D) (data model perempuan berlisensi CC BY 4.0; kode aplikasinya BUSL-1.1 dan **tidak** dipakai) serta daftar TA2 Z-Anatomy. Istilah Latin berasal dari Terminologia Anatomica (FIPAT).
+
+Perubahan oleh MedPro: dikonversi dengan skrip sendiri (`tools/anat3d-pipeline/hra_female.py`) ke format ZA3D (kuantisasi 16-bit, urutan verteks, palet warna jaringan & warna fungsi lobus otak), dikelompokkan menjadi lapisan MedPro (termasuk "Reproduksi & payudara" dan "Kehamilan"), sisi kiri/kanan parsel otak atlas Allen disesuaikan dengan posisinya di tubuh, nama generik diganti nama konsep, serta diberi **nama Indonesia, penjelasan, dan relevansi klinis** (ditulis tim MedPro, `src/aid/a-female.ts`). Model ini berfokus pada organ; kerangka & otot hanya sebagian.
+
+## Data peta Indonesia (GeoHealth)
+Rincian lengkap: `assets/geo/SUMBER-DATA.md`.
+- **Geometri batas 38 provinsi & 514 kab/kota** — [Alf-Anas/batas-administrasi-indonesia](https://github.com/Alf-Anas/batas-administrasi-indonesia) (pembaruan 13-06-2023), diekstrak oleh pemilik repositori dari portal GIS Kemendagri (Dukcapil) dan BIG. Repositori tersebut tidak mencantumkan lisensi; data berasal dari instansi pemerintah. Diubah oleh MedPro: dipasang ke grid ±55 m, disederhanakan dengan topologi bersama, dan dikodekan ulang. Batas bersifat indikatif (bukan rujukan hukum).
+- **Kode & nama wilayah, jumlah penduduk** — Kepmendagri No 300.2.2-2138 Tahun 2025; **luas wilayah** — BIG (Surat Deputi IGD No B-16.10/DIGD-BIG/IGD.04.04/12/2024); keduanya melalui [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) — MIT, © 2017–2025 Cahya DSN.
+- **Peta dasar online (opsional, mati secara bawaan)** — [OpenFreeMap](https://openfreemap.org) (gaya Positron, skema OpenMapTiles, data © OpenStreetMap contributors, ODbL); atribusi tampil otomatis di peta saat dipakai. Bila dinyalakan, ubin dimuat dari `tiles.openfreemap.org`.
 
 ## Data klinis lain
 - **WHO Child Growth Standards (2006)** & **WHO Growth Reference 2007** — tabel LMS resmi © World Health Organization (diambil dari berkas xlsx WHO yang dibundel paket npm `who-growth`, ISC), dipakai di `src/f-ped-data.ts` untuk perhitungan z-score non-komersial.

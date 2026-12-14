@@ -6,6 +6,7 @@
  * Semua isi berasal dari data MedPro yang nyata: materi 815 penyakit, Arena (XP, kartu ulang), Pomodoro,
  * progres belajar, favorit/riwayat, CPPT, agenda. Tidak ada angka atau daftar karangan.
  */
+import { geoDashCard } from "../geo/widget";
 import type { HubView, Page } from "../hub-view";
 import { PAGES } from "../hub-view";
 import { arenaDays, arenaToday, dueCount, levelOf } from "../arena";
@@ -51,6 +52,8 @@ export function renderDashboard(hub: HubView, el: HTMLElement) {
 	if (!strips.childElementCount) strips.remove();
 
 	safe(() => quickTiles(hub, el));
+	// 5.5: Indonesia Health Map — peta Indonesia interaktif langsung di beranda (dimuat saat terlihat)
+	safe(() => geoDashCard(hub, el));
 	const r1 = el.createDiv("mp-dash-row3");
 	safe(() => diseaseCard(hub, r1));
 	safe(() => insightCard(hub, r1));
@@ -76,8 +79,8 @@ function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	const s = host.createDiv({ cls: "mp-strip is-new", attr: { role: "status" } });
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
-	t.createSpan({ cls: "mp-strip-b", text: "Baru di 5.3" });
-	t.createSpan({ text: "Tampilan lebih ringkas, animasi halus, dan kutipan yang berganti setiap hari." });
+	t.createSpan({ cls: "mp-strip-b", text: "Baru di 5.7" });
+	t.createSpan({ text: "Anatomi 3D: tubuh perempuan lengkap, regio mata–hidung–mulut–tenggorokan, saraf kranial, potongan padat & diseksi." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");

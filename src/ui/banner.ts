@@ -6,7 +6,6 @@
  */
 import { setIcon } from "obsidian";
 import type { HubView } from "../hub-view";
-import { isPro } from "../theme";
 import { art, PAGE_ART } from "./art";
 import { PF_TIPS, PHARMA_TIPS, QUOTES, quoteCard, type QuoteOpts } from "./quotes";
 
@@ -40,7 +39,6 @@ const KICK: Record<string, [string, string]> = {
 };
 
 export function applyBanner(hub: HubView, page: HTMLElement) {
-	if (!isPro(hub.plugin.data.settings.theme)) return;
 	const pid = hub.page as string;
 	const meta = PAGE_ART[pid]; if (!meta?.art || pid === "med") return;
 	if (pid === "mpomodoro") {

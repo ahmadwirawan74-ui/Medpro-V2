@@ -1,13 +1,19 @@
 /**
  * MedPro 3.2 — Paket data besar di luar main.js (agar instal lewat BRAT/Android tetap ringan):
- * - anat3d-hd.bin  : model anatomi HD (±22 MB)
- * - medpro-ocr.bin : mesin OCR luring (±4,4 MB)
+ * - anat3d-hd.bin     : model anatomi HD (±22 MB)
+ * - anat3d-female2.bin / anat3d-female2-hd.bin : 5.7 — model perempuan lengkap (ringan ±9 MB / HD ±24 MB)
+ * - medpro-ocr.bin    : mesin OCR luring (±4,4 MB)
  * Diunduh otomatis SEKALI dari GitHub Release versi yang sama, disimpan di folder plugin, lalu dipakai offline.
  */
 import { Notice, normalizePath, requestUrl } from "obsidian";
 import type MedProPlugin from "./main";
 
 export const HD_FILE = "anat3d-hd.bin";
+/** 5.7: model perempuan LENGKAP (ringan ±1,8 juta segitiga & HD ±7,2 juta segitiga). */
+export const FEMALE_FILE = "anat3d-female2.bin";
+export const FEMALE_HD_FILE = "anat3d-female2-hd.bin";
+/** 5.6: model organ perempuan lama (HRA saja) — dihapus otomatis setelah model 5.7 terpasang. */
+export const OLD_FEMALE_FILE = "anat3d-female.bin";
 export const OCR_FILE = "medpro-ocr.bin";
 const REPOS = ["ahmadwirawan74-ui/Medpro-V2", "ahmadwirawan74-ui/medpro-all-in-one"];
 export const packPath = (p: MedProPlugin, f: string) => normalizePath(`${p.manifest.dir ?? `${p.app.vault.configDir}/plugins/${p.manifest.id}`}/${f}`);

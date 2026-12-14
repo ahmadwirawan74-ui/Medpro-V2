@@ -98,8 +98,6 @@
 .mp .mp-pt-sch { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .mp .mp-pt-slot { font-size: 20px; padding: 10px 14px; border-radius: 12px; background: #ccfbf1; }
 .mp .mp-pt-when, .mp .mp-pt-days { font-size: 20px; }
-.mp .mp-edu-big { font-size: 20px; line-height: 1.5; }
-.mp .mp-edu-big .mp-edu-bt { font-size: 28px; font-weight: 800; margin: 10px 0; }
 .mp .mp-puy-row { border-bottom: 1px dashed var(--background-modifier-border); padding-bottom: 6px; }
 
 /* 2.1 EKG: anatomi & 12 sadapan */

@@ -34,10 +34,33 @@ export const clip = (s: string, n = 150) => { const t = s.replace(/\s+/g, " ").t
 const trimDot = (s: string) => s.replace(/\s+/g, " ").trim().replace(/[.;:,]+$/, "");
 const cap1 = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const nameWords = (d: Disease) => [d.name, d.en ?? "", d.name.replace(/\s*\(.*?\)\s*/g, " ")].join(" ").split(/[\s,()/–—&-]+/).filter((w) => w.length >= 5);
+/** 5.4: kata umum di nama penyakit yang TIDAK disamarkan (agar petunjuk tetap terbaca, mis. "bayi baru lahir"). */
+const MASK_KEEP = new Set(("gangguan penyakit sindrom sindroma infeksi akut kronik kronis primer sekunder kongenital bawaan sejak lahir bayi baru anak dewasa lansia " +
+	"neonatus neonatal wanita pria hamil kehamilan ringan sedang berat tanpa dengan disertai akibat karena pada yang dan atau tipe jenis derajat stadium fase lokal " +
+	"umum sistemik generalisata multipel tunggal kiri kanan bilateral unilateral atas bawah dalam luar tengah kelainan lesi benda asing luka cedera trauma " +
+	"demam nyeri sakit batuk sesak gatal kejang perdarahan pembesaran penurunan peningkatan kekurangan kelebihan defisiensi keracunan gigitan sengatan " +
+	"saluran kelenjar jantung paru ginjal hati kulit mata telinga hidung tenggorok darah tulang sendi otot saraf otak perut usus lambung kandung kemih kelamin " +
+	"payudara rahim leher kepala wajah mulut gigi lidah kaki tangan jari punggung pinggul dada vagina penis kronik-eksaserbasi pasca post akut-kronik " +
+	"disease syndrome acute chronic infection congenital neonatal newborn primary secondary with without type disorder injury loss failure").split(" "));
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const MASK = "[…]";
+/** Samarkan nama diagnosis di petunjuk kasus: frasa nama lengkap, singkatan, dan kata khasnya saja (bukan kata umum). */
 export function maskName(text: string, d: Disease): string {
+	const core = d.name.replace(/\s*\(.*?\)\s*/g, " ").trim();
+	const phrases = [core, d.en ?? ""].filter((p) => p.length >= 5);
+	const toks = new Set<string>();
+	for (const m of d.name.matchAll(/\(([^)]{2,40})\)/g)) { const inner = m[1].trim(); if (/^[A-Z0-9][A-Z0-9 .-]{1,12}$/.test(inner)) toks.add(inner); }
+	const coreWords = new Set(core.split(/[\s,()/–—&;:]+/));
+	for (const w of [core, d.en ?? "", ...[...d.name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])].join(" ").split(/[\s,()/–—&;:]+/)) {
+		const t = w.replace(/^[-'’]+|[-'’]+$/g, "");
+		if (t.length < 3 || MASK_KEEP.has(t.toLowerCase())) continue;
+		if (/^[A-Z0-9-]{2,}$/.test(t) || t.length >= 5 || (t.length === 4 && coreWords.has(w))) toks.add(t);
+	}
 	let s = text;
-	for (const w of new Set(nameWords(d))) s = s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "▢▢▢");
-	return s;
+	for (const p of phrases) s = s.replace(new RegExp(escRe(p), "gi"), MASK);
+	for (const t of [...toks].sort((a, b) => b.length - a.length)) s = s.replace(new RegExp(`(?<![A-Za-zÀ-ÿ0-9])${escRe(t)}${t.length <= 4 ? "(?![A-Za-zÀ-ÿ0-9])" : "[A-Za-zÀ-ÿ]*"}`, "gi"), MASK);
+	// beberapa samaran berurutan → satu
+	return s.replace(/\[…\](?:[\s/&-]*\[…\])+/g, MASK);
 }
 
 /** Ambil pengecoh: berbeda dari jawaban, tidak tumpang tindih dengan butir benar penyakit, panjang mirip. */
@@ -229,6 +252,6 @@ export function mysteryClues(d: Disease): [string, string][] {
 		["🧪 Penunjang", maskName(v.x.pj.length ? v.x.pj.slice(0, 2).map(([a, b]) => `${a}: ${b}`).map((x) => clip(x, 120)).join(" · ") : two(d.lab?.length ? d.lab : d.dx), d)],
 		["📊 Faktor risiko", maskName(two(d.etio.length ? d.etio : d.epi), d)],
 	];
-	return clues.filter(([, t]) => t.replace(/▢/g, "").trim().length > 10);
+	return clues.filter(([, t]) => t.replace(/\[…\]/g, "").trim().length > 10);
 }
 export function mysteryOpts(d: Disease, pool: Disease[], r: Rnd): string[] { return nameOpts(d, pool.length >= 20 ? pool : DISEASES, r); }

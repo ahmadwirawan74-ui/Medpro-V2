@@ -14,6 +14,7 @@ import { PAGES } from "./hub-view";
 import { isoDay } from "./kit";
 import { cpptDraftInfo, cpptResumeDraft } from "./med-cppt";
 import { enhanceReading } from "./reader";
+import { openAnatMode, openAnatRegion } from "./med-anat";
 
 type X = Record<string, unknown>;
 const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
@@ -230,25 +231,25 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "5.3"; hub.plugin.requestSave(); }
-	return v.seen === "5.3";
+	if (set) { v.seen = "5.7"; hub.plugin.requestSave(); }
+	return v.seen === "5.7";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.3" }); h.createSpan({ cls: "mp-v3-nt", text: "Lebih ringkas, lebih hidup, tetap mudah dipakai" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.7" }); h.createSpan({ cls: "mp-v3-nt", text: "Anatomi 3D tubuh lengkap — perempuan baru, regio lengkap, saraf kranial & tampilan baru" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("layout-dashboard", "Beranda satu layar", "Sapaan, Pomodoro, akses cepat, insight, daftar belajar, obat, kalkulator, dan tips tampil ringkas dalam satu layar PC.");
-	it("quote", "Kutipan & tips harian", "Kutipan semangat, tips farmakoterapi, dan tips pemeriksaan fisik yang berganti setiap hari.");
-	it("sparkles", "Animasi halus", "Kartu muncul bertahap, maskot bergerak, angka berjalan. Bisa dimatikan: menu profil → Animasi.");
-	it("search", "Cari apa saja (Ctrl K)", "Penyakit, obat, gejala, kalkulator, antidot, menu — dengan saringan kategori dan riwayat cari.");
+	it("person-standing", "Model perempuan tubuh lengkap", "Tidak kopong lagi: kerangka, ±1.800 struktur otot, saraf, pembuluh & organ seperti model laki-laki — ditambah rahim, ovarium, payudara, plasenta. Versi Ringan & HD; semua mode atlas kini bisa dipakai di model perempuan.");
+	it("compass", "Regio lengkap", "Mata & orbita, hidung & sinus, mulut & gigi (odontogram FDI), faring & laring (pandangan laringoskopi & krikotirotomi), telinga, leher & tiroid, lambung, kandung kemih, bahu, tangan, kaki, tulang belakang.");
+	it("brain", "Saraf kranial & jaras penglihatan", "12 saraf kranial menyala di 3D — fungsi, cara memeriksa, tanda lesi; simulasi lesi jaras penglihatan dengan gambar lapang pandang; kuis kasus.");
+	it("scissors", "Potongan padat & diseksi", "Bidang potong berwarna jaringan (bukan kopong), label irisan + level vertebra, diseksi lapis demi lapis, kubus orientasi, dok lapisan, nama saat kursor diam, pintasan keyboard (?).");
 	const row = c.createDiv("mp-v3-nrow");
-	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Kuis & latihan" });
-	const pf = row.createEl("button", { cls: "mp-v3-nok", text: "Lihat Favorit" });
+	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Regio tubuh" });
+	const pf = row.createEl("button", { cls: "mp-v3-nok", text: "Saraf kranial" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	go.onclick = () => { done(); hub.navigate("mlatihan"); };
-	pf.onclick = () => { done(); hub.navigate("mfavorit"); };
+	go.onclick = () => { done(); openAnatRegion(hub, "mata"); };
+	pf.onclick = () => { done(); openAnatMode(hub, "c:kranial"); };
 	ok.onclick = done;
 }

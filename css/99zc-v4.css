@@ -99,7 +99,6 @@
 .mp .mp-of-ins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mp .mp-of-in input{width:100%;box-sizing:border-box}
 .mp .mp-of-inl{font-size:.72em;font-weight:800}
-.mp .mp-of-inh{font-size:.66em;color:var(--text-muted)}
 .mp .mp-of-mut{font-size:.74em;color:var(--text-muted);margin-top:4px}
 .mp .mp-of-seg{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .mp .mp-of-segl{font-size:.74em;font-weight:800;min-width:84px}

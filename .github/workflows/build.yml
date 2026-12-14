@@ -73,7 +73,7 @@ jobs:
       - name: "📏 Laporan ukuran"
         run: |
           kb() { echo $(( $(stat -c%s "$1") / 1024 )); }
-          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); hd=$(kb assets/anat3d-hd.bin)
+          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); hd=$(kb assets/anat3d-hd.bin); fl=$(kb assets/anat3d-female2.bin); fhd=$(kb assets/anat3d-female2-hd.bin)
           {
             echo "### 📦 MedPro ${VERSI} — hasil build"
             echo ""
@@ -83,6 +83,8 @@ jobs:
             echo "| \`styles.css\` | ${css} KB | dipasang BRAT/Obsidian |"
             echo "| \`manifest.json\` | $(kb manifest.json) KB | dipasang BRAT/Obsidian |"
             echo "| \`anat3d-hd.bin\` | ${hd} KB | diunduh plugin saat dibutuhkan |"
+            echo "| \`anat3d-female2.bin\` | ${fl} KB | model perempuan ringan — diunduh plugin |"
+            echo "| \`anat3d-female2-hd.bin\` | ${fhd} KB | model perempuan HD — diunduh plugin |"
             echo "| \`medpro-ocr.bin\` | ${ocr} KB | diunduh plugin saat dibutuhkan |"
             echo ""
             echo "Commit \`${GITHUB_SHA::7}\` · cabang \`${GITHUB_REF_NAME}\`"

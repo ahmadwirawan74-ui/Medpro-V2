@@ -3,11 +3,11 @@
  */
 import type { HubView } from "../hub-view";
 import type { Atlas3D } from "../anat3d-viewer";
-import type { AObj } from "../anat3d-store";
+import { isFullFemale, type AObj } from "../anat3d-store";
 
-export type ModeCat = "jelajah" | "kuis" | "klinis" | "citra" | "animasi" | "belajar";
+export type ModeCat = "jelajah" | "regio" | "kuis" | "klinis" | "citra" | "animasi" | "belajar";
 export const CATS: [ModeCat, string, string][] = [
-	["jelajah", "🔍", "Jelajah"], ["kuis", "🎯", "Kuis"], ["klinis", "🩺", "Klinis"], ["citra", "🩻", "Pencitraan"], ["animasi", "🎬", "Animasi"], ["belajar", "🎓", "Belajar"],
+	["jelajah", "🔍", "Jelajah"], ["regio", "🧭", "Regio"], ["kuis", "🎯", "Kuis"], ["klinis", "🩺", "Klinis"], ["citra", "🩻", "Citra"], ["animasi", "🎬", "Animasi"], ["belajar", "🎓", "Belajar"],
 ];
 
 export interface Ctx {
@@ -29,6 +29,11 @@ export interface Ctx {
 
 export interface Mode {
 	id: string; cat: ModeCat; icon: string; label: string; desc: string;
+	/** 5.6: model yang didukung — "m" (laki-laki Z-Anatomy), "f" (perempuan HRA). Bawaan: hanya "m".
+	 *  5.7: model perempuan lengkap memiliki semua struktur model laki-laki, jadi mode "m" juga berjalan di sana kecuali `maleOnly`. */
+	models?: ("m" | "f")[];
+	/** 5.7: mode yang memang hanya bermakna pada tubuh laki-laki. */
+	maleOnly?: boolean;
 	/** Lapisan bawaan saat masuk mode. */
 	layers?: string[];
 	enter?(c: Ctx): void;
@@ -40,6 +45,13 @@ export interface Mode {
 export const MODES: Mode[] = [];
 export function regMode(m: Mode) { const i = MODES.findIndex((x) => x.id === m.id); if (i >= 0) MODES[i] = m; else MODES.push(m); }
 export const modeById = (id: string) => MODES.find((m) => m.id === id);
+/** Apakah mode dapat dipakai pada model ini. */
+export const modeFits = (m: Mode | undefined, model: "m" | "f") => {
+	if (!m) return true;
+	const ms = m.models ?? ["m"];
+	if (ms.includes(model)) return true;
+	return model === "f" && isFullFemale() && !m.maleOnly && ms.includes("m");
+};
 
 /** Utilitas kecil: cari objek berdasarkan nama dasar (opsional sisi). */
 export function findObj(objs: AObj[], base: string, side?: "l" | "r"): AObj | undefined {

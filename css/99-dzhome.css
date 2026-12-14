@@ -60,7 +60,7 @@
 .mp .mp-dzh-filter.is-open { display: flex; animation: mpDzhIn .18s ease; }
 @keyframes mpDzhIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .mp .mp-dzh-fl { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; }
-.mp .mp-dzh-filter .mp-chiprow, .mp .mp-dzh-filter .mp-dz-modes, .mp .mp-dzh-filter .mp-dz-lvls { flex-wrap: wrap; overflow: visible; margin: 0; }
+.mp .mp-dzh-filter .mp-dz-modes, .mp .mp-dzh-filter .mp-dz-lvls { flex-wrap: wrap; overflow: visible; margin: 0; }
 .mp .mp-dzh-set { display: flex; align-items: center; gap: 8px; }
 .mp .mp-dzh-end { gap: 6px; }
 .mp .mp-dzh-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px -6px; }

@@ -17,7 +17,6 @@ const rs = (hub: HubView): RS => {
 	r.marks ??= {}; if (r.size === undefined) r.size = 1; if (r.lh === undefined) r.lh = 1; if (r.hl === undefined) r.hl = true;
 	return r;
 };
-const SIZES = [14.5, 16, 17.5, 19];
 const LHS = [1.45, 1.65, 1.85];
 
 // ------------------------------------------------------------------ penekanan otomatis
@@ -67,35 +66,65 @@ function applyMarks(hub: HubView, page: HTMLElement) {
 }
 
 // ------------------------------------------------------------------ pengaturan "Aa"
-function sheet(hub: HubView, page: HTMLElement) {
-	const root = (hub.mainEl?.closest(".mp") as HTMLElement | null) ?? hub.containerEl;
-	root.querySelector(".mp-rd-sheet")?.remove();
+/** 5.4: skala isi materi (seluruh teks, tabel, kartu & kasus ikut membesar — bukan hanya sebagian kelas). */
+const ZOOM = [0.92, 1, 1.1, 1.22];
+const curPage = (hub: HubView) => hub.mainEl?.querySelector<HTMLElement>(":scope > .mp-page") ?? null;
+/** Lembar "Aa": selalu di dalam layar (HP: di atas navigasi bawah), pilihan langsung diterapkan ke halaman yang sedang terbuka. */
+function sheet(hub: HubView) {
+	const root = hub.contentEl;
+	const old = root.querySelector(".mp-rdx"); if (old) { old.remove(); return; }
 	const r = rs(hub);
-	const sh = root.createDiv("mp-rd-sheet");
-	const h = sh.createDiv("mp-rd-sh"); h.createSpan({ text: "Aa · Tampilan baca materi" }); const x = h.createEl("button", { text: "✕", attr: { "aria-label": "Tutup" } }); x.onclick = () => sh.remove();
-	const row = (label: string, opts: [string, boolean, () => void][]) => { const w = sh.createDiv("mp-rd-row"); w.createDiv({ cls: "mp-rd-l", text: label }); const g = w.createDiv("mp-rd-seg"); for (const [t, on, f] of opts) { const b = g.createEl("button", { cls: "mp-rd-sb" + (on ? " is-on" : ""), text: t }); b.onclick = () => { f(); hub.plugin.requestSave(); apply(hub, page); sheet(hub, page); }; } };
-	row("Ukuran huruf", SIZES.map((v, i) => [["A−", "A", "A+", "A++"][i], r.size === i, () => (r.size = i)] as [string, boolean, () => void]));
-	row("Jarak baris", LHS.map((v, i) => [["Rapat", "Nyaman", "Lega"][i], r.lh === i, () => (r.lh = i)] as [string, boolean, () => void]));
-	row("Jenis huruf", [["Sans", !r.serif, () => (r.serif = false)], ["Serif (buku)", r.serif, () => (r.serif = true)]]);
-	row("Penekanan otomatis", [["Aktif", r.hl, () => { if (!r.hl) { r.hl = true; hub.renderPage(); } }], ["Mati", !r.hl, () => { if (r.hl) { r.hl = false; hub.renderPage(); } }]]);
-	const lg = sh.createDiv("mp-rd-legend");
-	lg.createSpan({ text: "Contoh: " }); lg.appendChild(mk("b", "mp-hl mp-hl-num", "≥ 38,5 °C")); lg.createSpan({ text: " · " }); lg.appendChild(mk("mark", "mp-hl mp-hl-warn", "kontraindikasi")); lg.createSpan({ text: " · " }); lg.appendChild(mk("mark", "mp-hl mp-hl-key", "lini pertama")); lg.createSpan({ text: " · " }); lg.appendChild(mk("strong", "mp-hl mp-hl-lead", "Istilah:"));
-	const k = keyOf(hub, page); const n = (r.marks[k] ?? []).length;
-	const st = sh.createDiv("mp-rd-tip"); st.setText(`🖍️ Stabilo pribadi: ketuk dua kali sebuah butir untuk menandai/menghapus. ${n ? `${n} butir ditandai di materi ini.` : ""}`);
-	if (n) { const c = sh.createEl("button", { cls: "mp-rd-clear", text: "Hapus semua stabilo di materi ini" }); c.onclick = () => { delete r.marks[k]; hub.plugin.requestSave(); page.querySelectorAll(".is-mark").forEach((e) => e.removeClass("is-mark")); sheet(hub, page); }; }
+	const sh = root.createDiv({ cls: "mp-rdx", attr: { role: "dialog", "aria-label": "Tampilan baca materi" } });
+	const close = () => { sh.remove(); document.removeEventListener("pointerdown", off, true); };
+	const off = (e: Event) => { const t = e.target as HTMLElement; if (!sh.contains(t) && !t.closest?.(".mp-rd-btn")) close(); };
+	window.setTimeout(() => document.addEventListener("pointerdown", off, true), 0);
+	const h = sh.createDiv("mp-rdx-h");
+	const ht = h.createDiv("mp-rdx-ht"); ht.createDiv({ cls: "mp-rdx-t", text: "Tampilan baca" }); ht.createDiv({ cls: "mp-rdx-s", text: "Berlaku untuk semua materi penyakit, obat, pemeriksaan fisik & prosedur" });
+	const x = h.createEl("button", { cls: "mp-rdx-x", attr: { "aria-label": "Tutup" } }); setIcon(x, "x"); x.onclick = close;
+	// pratinjau langsung
+	const pv = sh.createDiv("mp-rdx-prev");
+	const pvt = pv.createDiv("mp-rdx-pvt");
+	pvt.appendChild(mk("strong", "mp-hl mp-hl-lead", "Tata laksana:")); pvt.appendText(" parasetamol bila demam "); pvt.appendChild(mk("b", "mp-hl mp-hl-num", "≥ 38,5 °C")); pvt.appendText("; "); pvt.appendChild(mk("mark", "mp-hl mp-hl-warn", "hindari")); pvt.appendText(" aspirin pada anak; "); pvt.appendChild(mk("mark", "mp-hl mp-hl-key", "rujuk segera")); pvt.appendText(" bila ada tanda bahaya.");
+	const paints: (() => void)[] = [];
+	const paintPrev = () => { pv.style.setProperty("--rd-z", String(ZOOM[r.size] ?? 1)); pv.style.setProperty("--rd-lh", String(LHS[r.lh] ?? 1.65)); pv.toggleClass("is-serif", !!r.serif); pv.toggleClass("is-plain", !r.hl); };
+	const commit = (rerender = false) => { hub.plugin.requestSave(); if (rerender) hub.renderPage(); else { const p = curPage(hub); if (p) apply(hub, p); } paintPrev(); paints.forEach((f) => f()); };
+	const row = (label: string, opts: [string, () => boolean, () => void, string?][], rerender = false) => {
+		const w = sh.createDiv("mp-rdx-row"); w.createDiv({ cls: "mp-rdx-l", text: label });
+		const g = w.createDiv("mp-rdx-seg");
+		for (const [t, on, f, title] of opts) {
+			const b = g.createEl("button", { cls: "mp-rdx-b", text: t, attr: title ? { title, "aria-label": title } : {} });
+			paints.push(() => { b.toggleClass("is-on", on()); b.setAttr("aria-pressed", String(on())); });
+			b.onclick = () => { if (on()) return; f(); commit(rerender); };
+		}
+	};
+	row("Ukuran", ZOOM.map((_, i) => [["A−", "A", "A+", "A++"][i], () => r.size === i, () => (r.size = i), ["Kecil", "Normal", "Besar", "Sangat besar"][i]] as [string, () => boolean, () => void, string]));
+	row("Jarak baris", LHS.map((_, i) => [["Rapat", "Nyaman", "Lega"][i], () => r.lh === i, () => (r.lh = i)] as [string, () => boolean, () => void]));
+	row("Huruf", [["Sans", () => !r.serif, () => (r.serif = false)], ["Serif (buku)", () => r.serif, () => (r.serif = true)]]);
+	row("Penekanan", [["Aktif", () => r.hl, () => (r.hl = true)], ["Mati", () => !r.hl, () => (r.hl = false)]], true);
+	const foot = sh.createDiv("mp-rdx-foot");
+	const page = curPage(hub);
+	const k = page ? keyOf(hub, page) : ""; const n = k ? (r.marks[k] ?? []).length : 0;
+	foot.createDiv({ cls: "mp-rdx-tip", text: `🖍️ Ketuk dua kali sebuah butir untuk menandai (stabilo pribadi).${n ? ` ${n} butir ditandai di materi ini.` : ""}` });
+	const fb = foot.createDiv("mp-rdx-fb");
+	if (n) { const c = fb.createEl("button", { cls: "mp-rdx-lnk", text: "Hapus stabilo materi ini" }); c.onclick = () => { delete r.marks[k]; hub.plugin.requestSave(); curPage(hub)?.querySelectorAll(".is-mark").forEach((e) => e.removeClass("is-mark")); c.remove(); }; }
+	const rs0 = fb.createEl("button", { cls: "mp-rdx-lnk", text: "Kembalikan bawaan" });
+	rs0.onclick = () => { const hl = r.hl; r.size = 1; r.lh = 1; r.serif = false; r.hl = true; commit(!hl); };
+	paintPrev(); paints.forEach((f) => f());
 }
 function apply(hub: HubView, page: HTMLElement) {
 	const r = rs(hub);
 	page.addClass("mp-rd");
-	page.style.setProperty("--rd-fs", `${SIZES[r.size] ?? 16}px`);
+	page.style.setProperty("--rd-fs", "16px");
+	page.style.setProperty("--rd-z", String(ZOOM[r.size] ?? 1));
 	page.style.setProperty("--rd-lh", String(LHS[r.lh] ?? 1.65));
 	page.toggleClass("is-serif", !!r.serif);
 	page.toggleClass("mp-rd-hl", !!r.hl);
+	page.toggleClass("rd-lh-set", r.lh !== 1);
 }
 
 const OBS = new WeakMap<HTMLElement, MutationObserver>();
 export function enhanceReading(hub: HubView, page: HTMLElement) {
-	if (!READ_PAGES.has(hub.page as string)) return;
+	if (!READ_PAGES.has(hub.page as string)) { hub.contentEl.querySelector(".mp-rdx")?.remove(); return; }
 	apply(hub, page);
 	const r = rs(hub);
 	const run = () => { if (r.hl) emphasize(page); applyMarks(hub, page); };
@@ -120,7 +149,7 @@ export function enhanceReading(hub: HubView, page: HTMLElement) {
 		if (bar) {
 			const b = document.createElement("button"); b.className = "mp-rd-btn" + (bar.hasClass("mp-k-head") ? " is-head" : ""); b.setAttribute("aria-label", "Tampilan baca (ukuran huruf, penekanan, stabilo)"); b.title = "Tampilan baca";
 			b.createSpan({ cls: "mp-rd-aa", text: "Aa" });
-			b.onclick = (e) => { e.stopPropagation(); sheet(hub, page); };
+			b.onclick = (e) => { e.stopPropagation(); sheet(hub); };
 			const more = bar.querySelector(".mp-mx-more, .mp-mx-more-btn");
 			if (more && more.parentElement === bar) bar.insertBefore(b, more); else bar.appendChild(b);
 		}

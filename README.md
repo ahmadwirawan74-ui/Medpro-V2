@@ -8,14 +8,14 @@
 ![lisensi](https://img.shields.io/badge/lisensi-MIT-green)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.4.0-0d9488)
 
-<img src="docs/screenshots/medpro53-beranda.png" width="760" alt="MedPro 5.3: Beranda ringkas satu layar dengan maskot dokter, kutipan hari ini, Pomodoro, akses cepat, dan kartu belajar">
+<img src="docs/screenshots/medpro57-perempuan.png" width="760" alt="MedPro 5.7: atlas anatomi 3D model perempuan tubuh lengkap (kerangka, pembuluh, organ, payudara) dengan kubus orientasi, dok lapisan, nama struktur saat kursor diam, dan panel Regio tubuh">
 
 </div>
 
 > **Pemberitahuan (disclosures):**
 > - **Perlu akun** untuk akses penuh — akun dibuat oleh admin MedPro setelah verifikasi STR/SIP/KTM (tidak ada pendaftaran mandiri).
 > - **Perlu langganan berbayar** untuk akses penuh (paket bulanan, 6 bulan, 1 tahun, atau seumur hidup).
-> - **Akses jaringan:** cek lisensi ke server Google Apps Script admin (tanpa data pasien); gambar medis berlisensi bebas dari Wikimedia Commons saat atlas pertama kali menampilkannya (lalu disimpan offline); gambar penyakit dari Wikipedia/Wikimedia Commons saat halaman penyakit dibuka (yang dikirim hanya nama penyakit, bisa dimatikan di menu ⋯ kartu Gambar); dan pengiriman ke SATUSEHAT/PCare **hanya** bila Anda mengisi kredensial dan menekan tombol kirim.
+> - **Akses jaringan:** cek lisensi ke server Google Apps Script admin (tanpa data pasien); gambar medis berlisensi bebas dari Wikimedia Commons saat atlas pertama kali menampilkannya (lalu disimpan offline); gambar penyakit dari Wikipedia/Wikimedia Commons saat halaman penyakit dibuka (yang dikirim hanya nama penyakit, bisa dimatikan di menu ⋯ kartu Gambar); dan pengiriman ke SATUSEHAT/PCare **hanya** bila Anda mengisi kredensial dan menekan tombol kirim. **Peta GeoHealth** bekerja tanpa internet; peta dasar online OpenFreeMap bersifat opsional (mati secara bawaan) dan bila dinyalakan memuat ubin peta dari `tiles.openfreemap.org`.
 
 ---
 
@@ -23,8 +23,12 @@
 
 | Bagian | Isi |
 |---|---|
+| 🫀 **Anatomi 3D 5.7 — tubuh lengkap, regio lengkap & tampilan baru** | **Model perempuan diganti dengan tubuh LENGKAP** (komposit Z-Anatomy/BodyParts3D yang dibentuk ulang ke tubuh perempuan + organ reproduksi, payudara & plasenta HRA; HD 7,2 juta / Ringan 1,8 juta segitiga, 1.847 struktur) — semua 40 mode kini jalan di model perempuan. **Penampang padat** (potongan berwarna jaringan, bukan kopong), potongan sagital diperbaiki, irisan aksial **seperti CT** + **label irisan** & level vertebra. **Regio lengkap**: mata & orbita, hidung & sinus, **mulut & gigi (odontogram FDI)**, **faring & laring (laringoskopi, krikotirotomi)**, telinga, leher & tiroid, lambung, kandung kemih, bahu, tangan, kaki, tulang belakang, KGB. Mode baru **Saraf kranial & jaras penglihatan** (12 saraf, cara periksa, tanda lesi, simulasi defek lapang pandang, kuis kasus). **Diseksi lapis demi lapis**, kubus orientasi 3D, dok lapisan, nama saat kursor diam, pintasan keyboard. |
+| 🫀 **Anatomi 3D 5.6 — model perempuan & fitur klinisi** | Tombol **♂/♀**: model organ perempuan **HRA/HuBMAP** (CC BY 4.0, 888 struktur: rahim, tuba, ovarium, payudara, plasenta & tali pusat, otak ±280 parsel, ginjal, hati per segmen, mata, lutut) dengan nama & penjelasan klinis Indonesia. **Studio organ** (penanda berlabel, urai/explode, kupas lapis, potong, putar otomatis, kuis ketuk bagian), **Penalaran klinis** (keluhan & 9 regio perut → diagnosis banding, tanda bahaya, pemeriksaan awal; organ menyala di 3D), **Obgin klinis** (ektopik, histerektomi & ureter, skrining serviks, SADANIS, perdarahan antepartum, torsio, prolaps, tinggi fundus), **Urai** di mode Jelajah, label penanda anti-tumpuk, panggung 3D lengket di HP. |
+| 🗺️ **Indonesia Health Map / GeoHealth (5.5)** | **Peta Indonesia interaktif di Beranda** (MapLibre GL JS, tanpa internet): 38 provinsi & 514 kab/kota, klik provinsi untuk masuk ke kab/kota, popup data wilayah, legenda dinamis, layar penuh, lokasi saya. Data nyata bawaan: **penduduk, luas, kepadatan, rasio jenis kelamin** (Kepmendagri 2025, BIG 2024). Halaman **GeoHealth**: sebaran penyakit (koroplet per 100.000, lingkaran jumlah kasus, heatmap), fasilitas kesehatan (kluster, area jangkauan, wilayah tanpa fasilitas), analitik epidemiologi, kesehatan lingkungan, perbandingan hingga 4 wilayah. Data penyakit/fasilitas **diimpor lewat CSV dengan sumber wajib**; contoh DEMO selalu berlabel. Hanya data agregat — tanpa lokasi pasien, angka kecil disamarkan |
+| 💊 **Obat lengkap & HP lebih ringan (5.4)** | Halaman obat dengan **alur kerja** (indikasi → dosis → keamanan → interaksi → resep → edukasi) yang otomatis memeriksa pasien aktif (hamil, menyusui, usia, eGFR, daftar cek interaksi); tab **⚙️ Farmakologi** dengan profil **109 golongan** (343 dari 347 obat — mekanisme, penggunaan, efek samping, perhatian, mutiara klinis; tanpa dosis karangan); tab **🩺 Pemakaian klinis** berisi semua penyakit + baris resep yang bisa dimuat sekali ketuk; FAQ & cek interaksi cepat · Tampilan **HP** diperbaiki (bilah atas, kartu tidak terpotong, layar penuh tanpa area putih, tombol **Aa** benar-benar mengubah isi materi, daftar panjang lebih ringan) · **tema lama dihapus** agar plugin lebih ringan. |
 | 📐 **Ringkas, kutipan harian & animasi (5.3)** | Beranda **muat satu layar PC**, kartu lebih kecil, banner modul lebih pendek; **kutipan & tips yang berganti setiap hari** (kutipan semangat, tips farmakoterapi, tips pemeriksaan fisik); **animasi halus** (kartu muncul bertahap, maskot melambai/berkedip, paru bernapas, jantung berdetak, angka berjalan) yang bisa dimatikan di menu profil. |
-| 🎨 **Tampilan baru "Klinis Ceria" (5.2)** | Tema **Klinis** terang/gelap/otomatis dengan huruf Inter & Poppins tertanam, sidebar navy yang bisa diciutkan jadi ikon, bilah atas (Ctrl K, notifikasi, profil), **dashboard belajar** (Pomodoro, insight 7H/30H/1T, daftar belajar hari ini, akses cepat bergambar), **maskot & ilustrasi orisinal**, ikon organ, halaman baru **Favorit** dan **Kuis & latihan**, navigasi bawah di HP. Tema lama tetap tersedia. |
+| 🎨 **Tampilan baru "Klinis Ceria" (5.2)** | Tema **Klinis** terang/gelap/otomatis dengan huruf Inter & Poppins tertanam, sidebar navy yang bisa diciutkan jadi ikon, bilah atas (Ctrl K, notifikasi, profil), **dashboard belajar** (Pomodoro, insight 7H/30H/1T, daftar belajar hari ini, akses cepat bergambar), **maskot & ilustrasi orisinal**, ikon organ, halaman baru **Favorit** dan **Kuis & latihan**, navigasi bawah di HP. (Sejak 5.4 tema lama dihapus.) |
 | 📘 **Materi lengkap penyakit & PF (5.1)** | Tab **📘 Materi lengkap** untuk **seluruh 815 penyakit** (14 bab: inti, epidemiologi, patofisiologi bertahap, gejala, PF terarah, penunjang & interpretasi, klasifikasi, diagnosis banding + pembeda, tata laksana bertahap, edukasi, komplikasi, rujukan, pearl, kasus latihan) dan **105 pemeriksaan fisik** (dasar teori, indikasi, contoh komunikasi, "💡 Mengapa?" di tiap langkah, interpretasi, kesalahan umum & tips OSCE, kasus, urutkan langkah, mode penguji); mode baca utuh atau bab per bab dengan uji cepat & progres; **kuis fokus ke penyakit** (15 jenis soal, tanpa soal kode ICD/tingkat SKDI) |
 | 🎮 **Pixel Clinic — game simulasi klinik (5.0)** | Bagian tersendiri (menu samping, paling akhir di Beranda, tab game terpisah): **530 kasus** dari seluruh penyakit SKDI 4A/3A/3B MedPro — anamnesis, PF (modul MedPro), penunjang, diagnosis ICD-10, resep (347 obat MedPro), tindakan, rujukan ke spesialis; pembahasan dengan resep panduan & tautan ke materi penyakit/obat/PF/prosedur; alur periksa bertahap (anamnesis seperti percakapan, tubuh pasien yang bisa diketuk, kertas resep, surat rujukan) dengan catatan klinis SOAP otomatis, tampilan nyaman di mata (tema terang/gelap, ukuran teks, filter mata), latar pemandangan dengan cuaca harian (hujan, badai, kabut) & lalu lintas, **Pusat Latihan** (mini-game ukur tensi Korotkoff, RJP & AED, baca EKG 12 ritme, kuis kilat diagnosis, cuci tangan WHO), 31 pencapaian & trofi, event harian, oleh-oleh pasien, karakter & 14 item rumah beranimasi, kucing kesayangan, 3 lagu latar, mode belajar 💡 (petunjuk ★ & peringatan ⚠), latihan langsung, pasien harian 🎯, XP belajar Arena, Buku Kasus & kompetensi per sistem |
 | 🏥 **Bagian klinis (4.7)** | 11 bagian (Psikiatri, Indera, Respirasi, Kardiovaskular, Gastro, Ginjal, Obgyn, Endokrin, Hemato-Imuno-Infeksi, Bedah, Integumen) dengan 36 alat interaktif bergambar, daftar penyakit per subbagian, keterampilan SKDI, dan latihan khusus tiap bagian |
@@ -51,14 +55,13 @@
 | 🏥 **Ekspor RME (2.3)** | FHIR R4 untuk **SATUSEHAT** (cari IHS via NIK, kirim beta), bridging **PCare BPJS** (cek peserta, pendaftaran, kunjungan), CSV untuk eClinic/DoctorTool/SIMKlinik/SIMRS lain |
 | 🖋️ **Kop surat & TTD (2.3)** | Logo klinik/RS, tanda tangan & stempel, format nomor surat — otomatis di semua PDF |
 | 🧠 **Patofisiologi & menu ringkas (2.5)** | Mindmap patofisiologi semua 797 penyakit (ekspor Canvas), atlas & latihan alur, mekanisme tanda klinis & EKG, 30 penyakit baru SKD 2026, profil kerja + mode menu ringkas |
-| 🌌 **Tema Biru Kaca, CPPT tim & sinkron (3.2)** | Tampilan baru navy-kaca: beranda dengan kartu fokus & karusel pasien, sidebar ubin, **navigasi bawah di HP** · **CPPT tim**: semua pasien tersinkron otomatis dengan rekan lewat Google Sheets milik Anda · kalender, to-do, kebiasaan, jadwal jaga & riwayat fokus **tersinkron antar perangkat via Obsidian Sync** · **Fokus** jadi menu utama tersendiri |
+| 🌌 **CPPT tim & sinkron (3.2)** | **Navigasi bawah di HP** · **CPPT tim**: semua pasien tersinkron otomatis dengan rekan lewat Google Sheets milik Anda · kalender, to-do, kebiasaan, jadwal jaga & riwayat fokus **tersinkron antar perangkat via Obsidian Sync** · **Fokus** jadi menu utama tersendiri |
 | 📅 **Kalender, Pomodoro & CPPT pintar (3.1)** | Kalender bulan/minggu/agenda + widget *Hari ini* (jaga, kontrol, ujian, stase, to-do, kebiasaan, pengingat, rekap bulanan & peta aktivitas) · Pomodoro dengan mini-timer melayang, kuis kilat & kartu ulang · OCR foto hasil lab luring · visite per ruangan/bed · statistik kasus SKDI · serah terima multi-pasien via Google Sheets |
 | 🫀 **Anatomi 3D 3.0** | Tampilan atlas baru bergaya atlas profesional: kanvas gelap, bilah alat, kubus pandang, potongan sekali ketuk, panel lapisan dengan opasitas per sistem, 36 mode (kuis, klinis, pencitraan, animasi, belajar), model HD dalam satu file |
 | 💊 **Dosis, puyer & cairan (2.6)** | Satu halaman dosis obat: puyer otomatis (dosis per BB, jumlah tablet, SL, resep dtd), 14 obat baru (ranitidin, triamsinolon, dll); kalkulator klinis terpadu dengan kalkulator cairan & infus anak/dewasa (rumatan, dehidrasi, syok, DBD, luka bakar, tetesan) |
 | 🏠 **Posyandu digital (2.4)** | Timbang dengan koma, BB/TB/LiLA/LK, status gizi Permenkes 2/2020 (BB/U, TB/U stunting, BB/TB wasting), grafik KMS, imunisasi, daftar rujukan, laporan SKDN PDF/CSV |
 | 🧰 **23 alat baru (2.3)** | Merek → generik, harga resep, obat tidak boleh digerus, jadwal obat puasa & WhatsApp, tabung O₂, dermatoskopi, olahraga, usia koreksi, checklist bedah WHO, SPIKES, posyandu SKDN, penjaringan sekolah & BIAS, kesling, mikrobiologi, peta endemis, SKP/SIP, lencana, kartu kasus medsos, layar ruang tunggu, sebelum tidur; kasus harian 71 |
 | 🔐 **Akun & langganan (2.2)** | Akun dibuat admin + bukti dokter/mahasiswa kedokteran, **login sekali per perangkat**, token paket sekali pakai (bulanan / 6 bulan / 1 tahun / seumur hidup), **token darurat 3 hari tanpa internet**, maks 2 perangkat per akun, ban/suspend dari admin — server gratis di Google Spreadsheet (lihat `PANDUAN-LISENSI.md`) |
-| 🎨 **Tema Klasik & Modern (2.2)** | Klasik (bawaan) atau Modern biru glossy gelap/terang, ganti seketika dari ikon 🎨 |
 | 🧩 **37 modul klinis baru (2.2)** | Skor klinis (GRACE, TIMI, SOFA/qSOFA, MELD-Na, GBS, PESI, NIHSS…), gigitan ular & SABU, cairan tubuh, antikoagulan perioperatif, opioid & paliatif, ortopedi, neonatologi (AAP 2022), endokrin, nefrologi, HIV & IMS, gigi, radiologi, imunisasi kejar, skrining kanker, KLB, kesehatan kerja, keluhan utama, vertigo & Epley 3D, hematologi, TPT, HT & gagal jantung, asma/PPOK, luka & kaki diabetik, berhenti merokok, kegawatan obstetri, ginekologi, urologi, MTBS/MTBM, enteral & parenteral, TDM antibiotik, simulasi prosedur, PPI & APD, kedokteran keluarga (genogram), etika & medikolegal, kasus klinis harian |
 | 🏠 **Beranda** | Pencarian universal (penyakit, obat, anatomi, pemeriksaan, nilai lab, irama EKG, pasien), pasien CPPT aktif, tugas jaga, kartu hafalan harian |
 | 🦠 **Penyakit** | Materi lengkap **960 penyakit** (semua 913 penyakit SKDI 2019 + 29 penyakit THT + 18 penyakit muskuloskeletal layanan primer seperti LBP, kini berlabel SKD 2026 *tuntas* / *awal & rujuk*): definisi, gambaran klinis, diagnosis & pemeriksaan fisik, tata laksana, resep per penyakit, edukasi pasien — kini dengan **anatomi terkait** |
@@ -103,25 +106,53 @@
 | 📒 **Logbook, kontak, kartu saku** | Logbook internsip/koas + PDF portofolio; kontak rujukan & konsulen (siapa jaga sekarang), kalender jaga & pengingat shift; kartu saku PDF siap cetak |
 | 🧮 **Kalkulator** | Kalkulator dosis (mL, tablet, syringe pump, CrCl/eGFR), kalkulator klinis (skor, konversi opioid/steroid), cek interaksi (aturan kurasi + 588 pasangan BNF 85), kartu darurat anak (PALS) |
 
-<details open><summary><b>📸 Tampilan 5.3</b></summary>
+<details open><summary><b>📸 Tampilan 5.7 — Anatomi 3D tubuh lengkap, regio & saraf kranial</b></summary>
 
-| Penyakit | Resep |
+| Saraf kranial & jaras penglihatan | Mulut & gigi: odontogram FDI |
 |---|---|
-| <img src="docs/screenshots/medpro53-penyakit.png" width="420" alt="Halaman Penyakit: banner ringkas berilustrasi paru, kutipan hari ini, dan ikon organ"> | <img src="docs/screenshots/medpro53-resep.png" width="420" alt="Halaman Resep: banner ringkas berilustrasi kertas resep dan tips farmakoterapi hari ini"> |
-| **Mode gelap** | **HP** |
-| <img src="docs/screenshots/medpro53-gelap.png" width="420" alt="Dashboard mode gelap"> | <img src="docs/screenshots/medpro53-hp.png" width="420" alt="Tampilan HP: Beranda dan Penyakit dengan navigasi bawah"> |
+| <img src="docs/screenshots/medpro57-kranial.png" width="420" alt="Mode saraf kranial: jaras penglihatan menyala dilihat dari atas, lesi kiasma optikum dan gambar hemianopia bitemporal"> | <img src="docs/screenshots/medpro57-regio.png" width="420" alt="Studio regio mulut: gigi 36 menyala di model 3D, odontogram FDI dengan kartu erupsi, akar, persarafan dan catatan klinis"> |
+| **Irisan aksial seperti CT + label irisan** | **HP: bilah potong ringkas, dok lapisan** |
+| <img src="docs/screenshots/medpro57-potongan.png" width="420" alt="Irisan aksial setinggi T5 dilihat dari kaki seperti CT, penampang padat dengan label paru, bronkus, skapula, humerus, vertebra"> | <img src="docs/screenshots/medpro57-hp.png" width="260" alt="Model perempuan di HP dengan potongan sagital berlabel dan dok lapisan"> |
 
 </details>
 
-Tampilan klasik yang sederhana: **pencarian di atas beranda**, menu samping per kategori yang **bisa dicari**, **favorit ☆** & menu terakhir dibuka, serta **cari cepat Ctrl/⌘ K** dari halaman mana pun — nyaman di desktop maupun HP.
+<details><summary><b>📸 Tampilan 5.6 — Anatomi 3D: model perempuan, Studio organ, fitur klinisi</b></summary>
+
+| Model perempuan (Jelajah) | Penalaran klinis: nyeri perut 9 regio |
+|---|---|
+| <img src="docs/screenshots/medpro56-perempuan.png" width="420" alt="Atlas 3D model perempuan HRA dengan tombol Laki-laki/Perempuan dan tautan cepat Studio organ, Obgin klinis, Penalaran klinis"> | <img src="docs/screenshots/medpro56-keluhan.png" width="420" alt="Penalaran klinis: regio iliaka kanan, diagnosis banding kehamilan ektopik terganggu dengan ciri pembeda dan pemeriksaan awal; organ terkait disorot"> |
+| **Obgin klinis: kehamilan ektopik** | **HP: panggung 3D tetap terlihat** |
+| <img src="docs/screenshots/medpro56-obgin.png" width="420" alt="Obgin klinis: lokasi kehamilan ektopik pada tuba dengan penanda berwarna dan legenda"> | <img src="docs/screenshots/medpro56-hp.png" width="260" alt="Studio organ jantung di HP: model tetap di atas saat panel kendali digulir"> |
+
+</details>
+
+<details><summary><b>📸 Tampilan 5.5 — Indonesia Health Map</b></summary>
+
+| Widget di Beranda | Sebaran penyakit (contoh DEMO) |
+|---|---|
+| <img src="docs/screenshots/medpro55-beranda.png" width="420" alt="Widget Indonesia Health Map di Beranda: filter penyakit, provinsi, tahun, indikator; statistik ringkas; peta kepadatan penduduk"> | <img src="docs/screenshots/medpro55-penyakit.png" width="420" alt="Disease Distribution dengan data DEMO berlabel: lingkaran jumlah kasus per provinsi dan peringkat dengan peringatan angka absolut"> |
+| **GeoHealth di HP** | |
+| <img src="docs/screenshots/medpro55-hp.png" width="260" alt="Halaman GeoHealth di HP: peta hampir layar penuh dengan kontrol mengambang"> | Data penyakit pada gambar kanan atas adalah **DEMO (simulasi)**, bukan data nyata. Peta & data bawaan lain (penduduk, luas, kepadatan) berasal dari Kepmendagri 2025 dan BIG — lihat [assets/geo/SUMBER-DATA.md](assets/geo/SUMBER-DATA.md) dan [docs/geohealth](docs/geohealth/README.md). |
+
+</details>
+
+<details><summary><b>📸 Tampilan 5.4</b></summary>
+
+| Farmakologi golongan | Pemakaian klinis |
+|---|---|
+| <img src="docs/screenshots/medpro54-farmakologi.png" width="420" alt="Tab Farmakologi: profil golongan dengan penggunaan klinis, efek samping khas, perhatian, dan mutiara klinis"> | <img src="docs/screenshots/medpro54-klinis.png" width="420" alt="Tab Pemakaian klinis: daftar penyakit dengan baris resep dan tombol pakai resep"> |
+| **Beranda** | **HP** |
+| <img src="docs/screenshots/medpro54-beranda.png" width="420" alt="Beranda ringkas satu layar"> | <img src="docs/screenshots/medpro54-hp.png" width="420" alt="Tampilan HP: halaman obat ringkas dan lembar tampilan baca Aa"> |
+
+</details>
+
+Navigasi yang sederhana: **pencarian di atas beranda**, menu samping per kategori yang **bisa dicari**, **favorit ☆** & menu terakhir dibuka, serta **cari cepat Ctrl/⌘ K** dari halaman mana pun — nyaman di desktop maupun HP.
 
 <table>
 <tr><td><img src="docs/screenshots/pixel-clinic-lobi.png" alt="Pixel Clinic: lobi rumah sakit dengan latar pemandangan (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-anamnesis.png" alt="Pixel Clinic: anamnesis berupa percakapan & catatan klinis otomatis (5.0)"></td></tr>
 <tr><td><img src="docs/screenshots/pixel-clinic-pemeriksaan.png" alt="Pixel Clinic: pemeriksaan fisik dengan tubuh pasien yang bisa diketuk (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-rekam-medis.png" alt="Pixel Clinic: kertas resep dengan aturan pakai dari MedPro (5.0)"></td></tr>
 <tr><td><img src="docs/screenshots/pixel-clinic-hujan.png" alt="Pixel Clinic: cuaca hujan, genangan, dokter berpayung & lalu lintas di kejauhan (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-rumah.png" alt="Pixel Clinic: rumah malam hari dengan item beranimasi & kucing tidur di kasurnya (5.0)"></td></tr>
 <tr><td><img src="docs/screenshots/pixel-clinic-baca-ekg.png" alt="Pixel Clinic: mini-game Baca EKG dengan monitor berjalan (5.0)"></td><td><img src="docs/screenshots/pixel-clinic-ukur-tensi.png" alt="Pixel Clinic: mini-game Ukur Tensi metode Korotkoff (5.0)"></td></tr>
-<tr><td colspan="2"><img src="docs/screenshots/v32-beranda-biru-kaca.png" alt="Beranda baru tema Biru Kaca (3.2)"></td></tr>
-<tr><td colspan="2"><img src="docs/screenshots/v32-hp-navigasi-bawah.png" alt="Tampilan HP dengan navigasi bawah (3.2)"></td></tr>
 <tr><td><img src="docs/screenshots/medpro211-menu.png" alt="Menu samping bisa dicari"></td><td><img src="docs/screenshots/medpro211-cari.png" alt="Cari cepat Ctrl K"></td></tr>
 <tr><td><img src="docs/screenshots/medpro211-gizi-menu.png" alt="Susun menu gizi sendiri"></td><td><img src="docs/screenshots/medpro21-ekg.png" alt="EKG 12 sadapan"></td></tr>
 <tr><td><img src="docs/screenshots/medpro211-elektroda.png" alt="Elektroda EKG di model 3D"></td><td><img src="docs/screenshots/medpro2-monitor.png" alt="Monitor tanda vital"></td></tr>
@@ -151,7 +182,7 @@ Tampilan klasik yang sederhana: **pencarian di atas beranda**, menu samping per 
 3. Masukkan `ahmadwirawan74-ui/Medpro-V2`, lalu aktifkan **MedPro All In One**.
 
 ### Model anatomi HD & mesin OCR (diunduh otomatis)
-Sejak 3.2 `main.js` dibuat ramping (±17 MB; ±19 MB sejak 5.0 karena game Pixel Clinic; ±21 MB sejak 5.1 karena materi lengkap penyakit & PF) agar bisa dipasang BRAT di Android. Model HD (±22 MB) dan mesin OCR (±4,4 MB) **diunduh otomatis sekali** dari Release GitHub saat pertama dibutuhkan, lalu tersimpan di folder plugin dan bisa dipakai offline (di HP, model HD menunggu Anda menekan **Unduh HD** agar kuota tidak terpakai diam-diam). Tanpa internet? Unduh `anat3d-hd.bin`/`medpro-ocr.bin` dari halaman Release lalu pakai tombol **Impor file**. Ganti ke **Ringan** dari tombol di halaman Anatomi 3D atau dari pengaturan bila HP terasa berat. Gambar medis asli (rontgen, CT, funduskopi) diambil dari Wikimedia Commons berlisensi bebas saat pertama kali dibuka lalu disimpan offline; tiap gambar mencantumkan sumber, penulis, lisensi, serta tombol **Buka di Radiopaedia**.
+Sejak 3.2 `main.js` dibuat ramping (±17 MB; ±19 MB sejak 5.0 karena game Pixel Clinic; ±21 MB sejak 5.1 karena materi lengkap penyakit & PF) agar bisa dipasang BRAT di Android. Model HD (±22 MB), model perempuan tubuh lengkap (HD ±23 MB atau ringan ±7,4 MB, sejak 5.7), dan mesin OCR (±4,4 MB) **diunduh otomatis sekali** dari Release GitHub saat pertama dibutuhkan, lalu tersimpan di folder plugin dan bisa dipakai offline (di HP, model HD menunggu Anda menekan **Unduh HD** agar kuota tidak terpakai diam-diam). Tanpa internet? Unduh `anat3d-hd.bin`/`anat3d-female2.bin`/`anat3d-female2-hd.bin`/`medpro-ocr.bin` dari halaman Release lalu pakai tombol **Impor file**. Ganti ke **Ringan** dari tombol di halaman Anatomi 3D atau dari pengaturan bila HP terasa berat. Gambar medis asli (rontgen, CT, funduskopi) diambil dari Wikimedia Commons berlisensi bebas saat pertama kali dibuka lalu disimpan offline; tiap gambar mencantumkan sumber, penulis, lisensi, serta tombol **Buka di Radiopaedia**.
 
 ### Manual
 1. Unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest).
@@ -171,6 +202,7 @@ Data lama **tidak hilang**. Saat MedPro pertama dibuka, muncul tombol **Impor se
 ## 🔒 Privasi
 
 - Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**), pengambilan gambar medis dari Wikimedia Commons (hanya saat atlas menampilkannya; tanpa data pasien), server **CPPT tim** Google Sheets **milik Anda sendiri** (opsional; bila diaktifkan, data pasien CPPT disinkronkan otomatis ke spreadsheet itu dan ke rekan yang memegang kunci ruangan yang sama), unduhan sekali paket model HD & mesin OCR dari Release GitHub MedPro (tanpa data apa pun), dan — **hanya bila Anda mengisi kredensial dan menekan tombol kirim** di halaman Ekspor RME — pengiriman data kunjungan ke **SATUSEHAT Kemenkes** (api-satusehat.kemkes.go.id) atau **PCare BPJS Kesehatan** (apijkn.bpjs-kesehatan.go.id). Selain itu data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR, memotret foto klinis/hasil lab (OCR berjalan di perangkat), atau menyalakan mode AR atlas (video kamera tidak disimpan); foto disimpan di vault Anda (`MedPro/Foto klinis/`). Sinkron kalender antar perangkat memakai Obsidian Sync Anda sendiri lewat file kecil di `MedPro/Sinkron/` (agenda, to-do umum, kebiasaan, jadwal jaga, riwayat fokus — **tanpa data pasien**).
+- **GeoHealth** hanya memetakan data **agregat per wilayah** (tidak ada identitas, alamat, atau titik lokasi pasien); jumlah kasus/kematian di bawah 5 disamarkan; data impor tersimpan lokal di `data.json`.
 - **Jangan pernah mengunggah `data.json`** ke GitHub atau tempat publik lain, karena berisi data pasien. `.gitignore` di repo ini sudah mengabaikannya.
 - Cadangan JSON (*Settings → MedPro All In One → Cadangkan data*, disimpan di folder `MedPro/`) dan PDF CPPT/resep/serah terima disimpan di vault kamu sendiri — perlakukan sebagai dokumen medis rahasia.
 
@@ -183,6 +215,8 @@ MedPro adalah **alat bantu referensi dan belajar**, bukan pengganti penilaian kl
 Materi medis ditulis ulang dengan bahasa sendiri dari referensi standar (SKDI 2019 & Standar Kompetensi Dokter 2026 KKI, Porth's Essentials of Pathophysiology, Huppert's Notes, Mechanisms of Clinical Signs, Rook's Dermatology Handbook, Clinical Parasitology, ECG Interpretation, PNPK/PPK Kemenkes, BNF 85, Macleod's Clinical Examination, Bates' Guide, CMDT, Moore *Clinically Oriented Anatomy*, Netter, Snell, Sobotta). Diagram anatomi dan strip EKG digambar sendiri secara prosedural.
 
 **Model 3D anatomi** berasal dari [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) (Gauthier Kervyn, Marcin Zielinski), turunan [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) © The Database Center for Life Science (CC BY-SA 2.1 JP). Model disederhanakan (decimate) dan dikonversi untuk MedPro, lalu **dibagikan ulang dengan lisensi CC BY-SA 4.0** — lihat [`assets/LICENSE-anat3d.md`](assets/LICENSE-anat3d.md). Definisi struktur berasal dari Wikipedia (CC BY-SA). Sebagian kecil model yang diadaptasi Z-Anatomy (ginjal, telinga dalam) berlisensi **NonCommercial**, jadi MedPro tidak boleh dijual.
+
+Peta memakai [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 (BSD-3-Clause); batas wilayah dari [Alf-Anas/batas-administrasi-indonesia](https://github.com/Alf-Anas/batas-administrasi-indonesia) (Kemendagri/BIG, indikatif), kode/penduduk/luas dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT; Kepmendagri 2025, BIG 2024).
 
 Ekspor PDF memakai [jsPDF](https://github.com/parallax/jsPDF) (MIT), tampilan 3D memakai [three.js](https://threejs.org) (MIT), dan dekompresi memakai [fflate](https://github.com/101arrowz/fflate) (MIT). Rincian di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dan folder [`licenses/`](licenses/).
 

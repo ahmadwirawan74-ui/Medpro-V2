@@ -152,8 +152,10 @@ const FLOWS: Flow[] = [
 	] },
 ];
 const FL = { sel: "makanan", speed: 1, idx: 0 };
+/** 5.7: simpul yang strukturnya ada pada model aktif (mis. prostat tidak ada pada model perempuan). */
+const liveNodes = (f: Flow) => f.nodes.filter((n) => !!O(n.b, n.side));
 function flowPts(f: Flow): { p: V3; o?: AObj; n: FNode }[] {
-	return f.nodes.map((n) => { const o = O(n.b, n.side); const p = n.at && o ? (ext(o, 1, n.at === "top") ?? o.c) : (o?.c ?? [0, 1, 0]); return { p: p as V3, o, n }; });
+	return liveNodes(f).map((n) => { const o = O(n.b, n.side); const p = n.at && o ? (ext(o, 1, n.at === "top") ?? o.c) : (o?.c ?? [0, 1, 0]); return { p: p as V3, o, n }; });
 }
 const ALIRAN: Mode = {
 	id: "a:aliran", cat: "animasi", icon: "🔀", label: "Jalur aliran", desc: "Ikuti perjalanan makanan, udara, urin, darah, empedu, dan cairan otak dari awal hingga akhir, lengkap dengan titik-titik obstruksi yang sering terjadi.",
@@ -166,9 +168,9 @@ const ALIRAN: Mode = {
 		const f = FLOWS.find((x) => x.id === FL.sel)!;
 		const r = el.createDiv("mp-x3-row"); r.createSpan({ text: "Kecepatan" });
 		const s = r.createEl("input", { type: "range", cls: "mp-x3-range", attr: { min: "0.3", max: "3", step: "0.1" } }); s.value = String(FL.speed); s.oninput = () => (FL.speed = Number(s.value));
-		el.createDiv({ cls: "mp-x3-phase", text: f.nodes[FL.idx]?.label ?? "" });
+		el.createDiv({ cls: "mp-x3-phase", text: liveNodes(f)[FL.idx]?.label ?? "" });
 		const ol = el.createEl("ol", { cls: "mp-x3-flow" });
-		f.nodes.forEach((n, i) => { const li = ol.createEl("li", { cls: i === FL.idx ? "is-on" : "" }); li.createDiv({ text: n.label ?? nameOf(n.b) }); if (n.obs) li.createDiv({ cls: "mp-x3-obs", text: "⚠️ " + n.obs }); li.onclick = () => { const o = O(n.b, n.side); if (o) c.select(o, true); }; });
+		liveNodes(f).forEach((n, i) => { const li = ol.createEl("li", { cls: i === FL.idx ? "is-on" : "" }); li.createDiv({ text: n.label ?? nameOf(n.b) }); if (n.obs) li.createDiv({ cls: "mp-x3-obs", text: "⚠️ " + n.obs }); li.onclick = () => { const o = O(n.b, n.side); if (o) c.select(o, true); }; });
 		el.createDiv({ cls: "mp-small mp-muted", text: f.note });
 	},
 };
@@ -201,10 +203,12 @@ const SICK: Sick[] = [
 	{ id: "hernia", name: "Hernia inguinalis indirek", bases: ["Inguinal ligament"], layers: ["4", "1", "9"], scale: [1, 1, 1], prop: () => { const t = O("Inguinal region", "r"); const p = t ? skinAt(t.c, [0, -0.2, 1], -0.004) : [-0.05, 0.86, 0.08] as V3; const m = new THREE.Mesh(new THREE.SphereGeometry(0.022, 24, 16), new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.5, transparent: true, opacity: 0.85 })); m.scale.set(0.8, 1.4, 0.9); m.position.set(p[0] + 0.015, p[1] - 0.04, p[2] + 0.012); return m; }, info: "Kantong peritoneum masuk anulus inguinalis profundus (lateral a. epigastrika inferior) menyusuri kanalis inguinalis hingga ke skrotum. Benjolan hilang saat berbaring; nyeri, tidak bisa masuk, muntah → inkarserata/strangulasi (operasi segera).", img: ["hernia"] },
 ];
 const SK = { sel: "kardio", sick: false, k: 0 };
+/** 5.7: hanya penyakit yang organnya ada pada model aktif (BPH tidak tampil pada model perempuan). */
+const sickList = () => SICK.filter((x) => findAll(objects(), x.bases).length > 0);
 let SRig: { m: THREE.Mesh; c: THREE.Vector3; col: THREE.Color }[] = []; let SProp: THREE.Object3D | null = null;
 function sickSetup(c: Ctx) {
 	c.v.onFrame = null; c.v.clearProps(); SRig = []; SProp = null;
-	const s = SICK.find((x) => x.id === SK.sel)!; c.setLayers(s.layers); if (s.layers.includes("9")) c.v.setOpacity("9", 0.35);
+	const s = sickList().find((x) => x.id === SK.sel) ?? sickList()[0]; SK.sel = s.id; c.setLayers(s.layers); if (s.layers.includes("9")) c.v.setOpacity("9", 0.35);
 	const os = findAll(objects(), s.bases);
 	if (s.scale.some((x) => x !== 1) || s.color) for (const o of os) { const m = c.v.rig([o]); if (m) { const top = s.pivot === "top" ? ext(o, 1, true) : null; SRig.push({ m, c: new THREE.Vector3(o.c[0], top ? top[1] : o.c[1], o.c[2]), col: (m.material as THREE.MeshStandardMaterial).color.clone() }); } }
 	if (os.length) c.v.focus(os);
@@ -224,8 +228,8 @@ const ORGAN: Mode = {
 	panel(c, el) {
 		el.createDiv({ cls: "mp-x3-ph", text: "🩺 Organ normal ⇄ sakit" });
 		const ch = el.createDiv("mp-x3-chips");
-		for (const s of SICK) { const b = ch.createEl("button", { cls: "mp-x3-chip" + (SK.sel === s.id ? " is-on" : ""), text: s.name }); b.onclick = () => { SK.sel = s.id; SK.sick = false; SK.k = 0; sickSetup(c); c.redraw(); }; }
-		const s = SICK.find((x) => x.id === SK.sel)!;
+		for (const s of sickList()) { const b = ch.createEl("button", { cls: "mp-x3-chip" + (SK.sel === s.id ? " is-on" : ""), text: s.name }); b.onclick = () => { SK.sel = s.id; SK.sick = false; SK.k = 0; sickSetup(c); c.redraw(); }; }
+		const s = sickList().find((x) => x.id === SK.sel) ?? sickList()[0];
 		const seg = el.createDiv("mp-x3-tabs");
 		for (const [v, l] of [[false, "✅ Normal"], [true, "⚠️ Sakit"]] as [boolean, string][]) { const b = seg.createEl("button", { cls: "mp-x3-tab" + (SK.sick === v ? " is-on" : ""), text: l }); b.onclick = () => { SK.sick = v; sickSetup(c); c.redraw(); }; }
 		const card = el.createDiv("mp-x3-card"); card.createEl("h3", { cls: "mp-x3-name", text: s.name }); card.createDiv({ cls: "mp-x3-desc", text: s.info });

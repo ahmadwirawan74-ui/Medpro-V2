@@ -1,5 +1,165 @@
 # Riwayat perubahan
 
+## 5.7.0 — Anatomi 3D tubuh lengkap: perempuan baru, regio lengkap, saraf kranial & tampilan baru
+
+### ♀ Model perempuan diganti — tubuh LENGKAP (tidak kopong lagi)
+- Model perempuan 5.6 (HRA) ternyata hanya berisi organ: kulit satu objek, **16 otot, 63 tulang** (tanpa tengkorak, iga, lengan, kaki), tanpa lambung/esofagus — sehingga terlihat kopong. Sejak 5.7 model perempuan adalah **komposit tubuh lengkap**: seluruh anatomi Z-Anatomy/BodyParts3D (**277 tulang, 683 otot, 413 sendi & ligamen, 674 pembuluh, 582 saraf & organ indra, organ dalam, limfoid, kulit**) yang **dibentuk ulang mengikuti tubuh perempuan** (Visible Human Female/HRA) dengan pendaftaran non-rigid + *thin-plate spline*, lalu ditambah **rahim, tuba, ovarium & ligamen, vagina, payudara, plasenta, amnion, tali pusat, a./v. uterina** dari HRA. Organ kelamin pria dibuang; **uretra perempuan**, **a./v. ovarika**, kulit vulva & aksila ditambahkan.
+- **Dua kualitas** seperti model laki-laki: **HD** 7,19 juta segitiga (±23 MB) dan **Ringan** 1,78 juta segitiga (±7,4 MB) — 3.216 objek, **1.847 struktur** bernama Latin + penjelasan Indonesia. Tombol **HD/Ringan** kini berlaku untuk kedua model; pilihan struktur dipertahankan saat berganti kualitas. Desktop mengunduh HD otomatis (sementara memakai versi ringan bila sudah ada); HP mengunduh versi ringan dan menawarkan HD.
+- **Semua 40 mode atlas** kini berjalan di model perempuan (dulu sebagian besar khusus laki-laki): injeksi, blok saraf, palpasi, nadi, NGT/kateter, nyeri alih, limfe, trauma, fraktur, ROM, jalur saraf, CT, rontgen, funduskopi, animasi, tur, kuis. Titik khusus laki-laki (blok n. dorsalis penis, kateter pria, animasi BPH, simpul prostat) otomatis disembunyikan; kateter perempuan hanya di model perempuan.
+- Paket model perempuan 5.6 (`anat3d-female.bin`) dihapus otomatis setelah model baru terpasang.
+
+### 🫀 "Kopong" diperbaiki di kedua model
+- **Penampang padat**: permukaan potongan diisi warna & tekstur jaringan — tulang berbintik, serat otot, lobulus lemak, substansia alba/grisea otak, organ, pembuluh — bukan lagi ruang kosong.
+- **Potongan sagital diperbaiki**: di 5.6 kamera melihat sisi luar setengah tubuh yang tersisa sehingga potongan tak pernah terlihat. Kini kamera otomatis menghadap bidang potong (sagital dari kiri, koronal dari depan, aksial dari atas — dibingkai rapat seperti irisan CT).
+- Falx cerebri, falx cerebelli, tentorium & diafragma sela otomatis disembunyikan saat memotong → otak terlihat utuh pada potongan midsagital.
+- Cahaya tepi (rim light) agar bentuk 3D lebih jelas.
+
+### 🧭 Regio lengkap (kategori baru **Regio** di dok)
+- Studio organ kini berisi **26 regio** dikelompokkan: kepala & leher, dada, perut, panggul & reproduksi, anggota gerak & punggung, imun.
+- **Baru**: 👃 **Hidung & sinus paranasal** · 🦷 **Mulut & gigi** dengan **odontogram FDI interaktif** (ketuk 11–47 → gigi menyala di 3D + erupsi, akar, persarafan, gigi susu, catatan klinis) · 🗣️ **Faring & laring (tenggorokan)** dengan pandangan **laringoskopi direk** (epiglotis, aritenoid, rima glotis) dan **krikotirotomi** (membran krikotiroid) · 🦒 **Leher & tiroid** · 🍲 **Esofagus & lambung** · 💧 **Kandung kemih & uretra** · 💪 **Sendi bahu & rotator cuff** · ✋ **Tangan & pergelangan** · 🦶 **Kaki & pergelangan kaki** · 🦴 **Tulang belakang & medula spinalis** · 🟢 **KGB & limfoid** (servikal, aksila, mediastinum, abdomen, inguinal, timus).
+- **Diperkaya**: 👁️ **Mata & orbita** (6 otot ekstraokular, levator palpebra, n. optikus, aparatus lakrimal) · 👂 **Telinga** (maleus, inkus, stapes, membran timpani, koklea, vestibulum, tuba auditiva, n. VIII). Semua dengan poin klinis berbahasa Indonesia.
+- Pemilih organ di Studio menjadi strip ringkas sehingga isi organ langsung terlihat.
+
+### 🧠 Saraf kranial & jaras penglihatan (mode baru)
+- 12 saraf kranial menyala di 3D: jenis serabut, tempat keluar tengkorak, fungsi, **cara memeriksa**, **tanda lesi**, dan catatan klinis (mis. paresis n. III dengan pupil melebar = kompresi).
+- **Simulasi lesi jaras penglihatan** (n. optikus, kiasma, traktus, radiasi temporal/parietal, korteks oksipital) dengan **gambar defek lapang pandang** dan penyebab tersering.
+- **Kuis kasus**: "saraf mana yang terkena?" (8 kasus acak).
+
+### ✨ Tampilan atlas baru
+- Kepala halaman dengan cip info (model, kualitas, jumlah segitiga, struktur, mode), pemilih ♂/♀ dan HD/Ringan.
+- **Kubus orientasi 3D** yang ikut berputar bersama kamera (ketuk sisinya untuk pandangan itu) + tombol zum & pas layar.
+- **Dok lapisan** di bawah model: ketuk = tampil/sembunyi, klik kanan/tekan lama = hanya lapisan itu.
+- **Diseksi lapis demi lapis**: penggeser kedalaman 0–8 cm dari kulit (Kulit · Superfisial · Dalam · Rongga) dan **jendela diseksi** di sekitar struktur terpilih.
+- **Label irisan**: struktur yang terpotong diberi label otomatis (ketuk label untuk kartunya), plus posisi bidang ("78 cm dari telapak · setinggi T5", "3 cm ke kiri pasien").
+- **Nama saat kursor diam** (desktop) beserta lapisan & nama Latin; dimatikan otomatis saat kuis.
+- **Pintasan keyboard** (1–6 pandangan, F fokus, I isolasi, H sembunyikan, X tembus, C potong, E urai, D diseksi, L label, / cari, ? bantuan) dan panel bantuan.
+- Sambutan baru (gerakan, regio tubuh, mode unggulan, topik acak), penyaring mode, opsi Tampilan (penampang padat, cahaya tepi, nama saat diam, label irisan).
+- Titik pin kini tepat di strukturnya (dulu seluruh pin — titik + teks — dipusatkan sehingga titik bergeser).
+
+### 🛠️ Perbaikan
+- Studio **Panggul** kosong sejak 5.6 (grup "Bony pelvis" tidak berisi objek) — kini os koksa, sakrum, koksigis, simfisis, ligamen sakroiliaka/sakrotuberosa/sakrospinosa & dasar panggul.
+- Studio **KGB** hanya ada di model perempuan lama — kini memakai sistem limfoid lengkap di kedua model.
+- Esofagus tidak terdeteksi di beberapa mode klinis ("Oesophagus"); patokan simfisis pubis untuk tinggi fundus.
+- Animasi aliran & organ sakit tidak lagi menunjuk struktur yang tidak ada di model aktif.
+- Peta kulit mengenali regio aksila.
+
+## 5.6.0 — Anatomi 3D: model perempuan, Studio organ & fitur klinisi
+
+> Rilis ini sudah mencakup seluruh perubahan **5.1.0–5.5.0** — lihat bagian di bawah.
+
+### ♀ Model anatomi perempuan (baru)
+- Tombol **♂ Laki-laki / ♀ Perempuan** di kepala halaman Anatomi 3D. Model perempuan berasal dari **Human Reference Atlas (HRA) "united female" v1.5** (HuBMAP/NIH, turunan Visible Human Female, **CC BY 4.0**): **888 struktur, 1,81 juta segitiga** — rahim (fundus, korpus, segmen bawah, serviks, ostium), tuba (infundibulum, fimbria, ampula, isthmus), ovarium & ligamen penyangga, vagina, **payudara** (lobus kelenjar, duktus & sinus laktiferus, puting, areola, ligamen Cooper, lemak), **plasenta, amnion & tali pusat**, otak rinci (±280 parsel: korteks, talamus, hipotalamus, amigdala, hipokampus, ganglia basalis, batang otak, serebelum), ginjal (korteks, piramida, papila, kaliks), hati per segmen Couinaud, pankreas, limpa, usus, jantung & koroner, paru per segmen bronkopulmonal, mata, lutut, panggul, tulang belakang, KGB rinci.
+- Semua 571 nama struktur punya **nama Indonesia**, sebagian besar dengan **penjelasan & relevansi klinis** yang ditulis tim MedPro (kamus baru `a-female.ts`, termasuk generator segmen medula spinalis, segmen bronkopulmonal, segmen hati, vertebra).
+- Dua lapisan khusus: **Reproduksi & payudara** dan **Kehamilan (plasenta)**; preset lapisan sendiri (Organ, Reproduksi, Kehamilan, Otak & mata…). Warna fungsi 🎨 mewarnai **lobus otak** sama seperti model laki-laki.
+- Paket ±8,6 MB diunduh **sekali** dari GitHub Release (atau impor file), lalu dipakai offline. Mode yang hanya ada di satu model diberi lencana ♂/♀ dan otomatis berganti model saat dibuka.
+
+### 🔬 Studio organ (baru — kedua model)
+- Pilih organ (jantung, paru, hati & empedu, ginjal, otak, mata, pankreas-duodenum-limpa, usus besar, lutut, panggul, laring; ♀ rahim & adneksa, payudara, plasenta, KGB; ♂ telinga, reproduksi pria) → organ tampil sendiri di panggung.
+- **Titik penanda (hotspot) berlabel** pada bagian-bagian terbesar; ketuk untuk kartu nama Latin, istilah awam, penjelasan, dan klinis.
+- **Urai (explode)**, **kupas lapis terluar** satu per satu, **potong** koronal/sagital/aksial dengan bidang yang mengikuti organ, **putar otomatis**, fokus ulang, daftar bagian, **mutiara klinis**, dan **kuis ketuk bagian** (5 soal).
+
+### 🧭 Penalaran klinis — keluhan → diagnosis banding (baru)
+- Nyeri perut dengan **peta 9 regio** yang bisa diketuk, nyeri dada, sesak napas, nyeri kepala (SNOOP), ♀ perdarahan pervaginam, ♀ benjolan payudara.
+- Tiap diagnosis banding: **ciri pembeda**, **pemeriksaan awal**, penanda 🚨 kegawatan, plus kotak **tanda bahaya** per regio; organ terkait **menyala** di model 3D (organ lain diredupkan). Diagnosis khusus perempuan/laki-laki diberi tanda ♀/♂.
+
+### 🤰 Obgin klinis (baru — model perempuan)
+- Kehamilan ektopik (lokasi tersering s.d. paling berbahaya), histerektomi & ureter ("air di bawah jembatan"), skrining kanker serviks (zona transformasi, IVA/Pap/HPV), SADANIS, perdarahan antepartum (previa, solusio, vasa previa), torsio ovarium, penyangga panggul & prolaps (level DeLancey), tinggi fundus uteri — bagian anatomi diberi penanda berwarna + legenda. Tanpa dosis obat (tata laksana mengikuti pedoman).
+
+### 🧩 Urai (explode) di mode Jelajah
+- Tombol **Urai** di bilah alat: pisahkan struktur terpilih (atau semua yang tampil) dari pusatnya dengan penggeser + tombol Rapat/Sedang/Lebar; label, sorotan, dan ketukan mengikuti posisi baru (urai kembali rapat saat ganti mode).
+
+### 🛠️ Perbaikan & UI/UX anatomi
+- **Label penanda tidak lagi bertumpuk**: label yang bertabrakan disembunyikan menjadi titik (teks muncul saat diarahkan) — berlaku juga untuk mode klinis lama (injeksi, blok saraf, palpasi, dll.).
+- Penanda bisa diketuk walau kamera sedang bergerak (aktif saat ditekan).
+- **HP:** panggung 3D tetap terlihat (lengket) saat panel digulir, kepala halaman membungkus rapi; target sentuh ≥40 px.
+- Label kategori mode tidak terpotong lagi ("Pencitraan" → "Citra").
+- Bidang potong mengikuti batas model aktif; kartu "apa yang baru" & strip Beranda diperbarui.
+
+## 5.5.0 — Indonesia Health Map (GeoHealth)
+
+
+### 🗺️ Peta Indonesia di Beranda
+- **Widget "Indonesia Health Map"** langsung di Beranda (setelah Akses cepat): peta 38 provinsi yang dibuka berpusat di Indonesia, dropdown **penyakit · provinsi · tahun · indikator**, tombol **layar penuh** dan **Explore Map**, 5 statistik ringkas (fasilitas terdaftar, wilayah dengan data, jumlah kasus dataset aktif, angka tertinggi, tanggal pembaruan), legenda dinamis, popup wilayah (provinsi, kab/kota, kasus, fasilitas, indikator, periode, sumber, tombol **Lihat Detail Wilayah**), keadaan memuat & galat.
+- **Drill-down** Indonesia → provinsi → kab/kota: klik provinsi (peta memperbesar otomatis ke provinsi itu, batas kab/kota muncul), klik kab/kota untuk statistiknya; jejak "Indonesia › provinsi › kab/kota".
+- Kontrol mengambang: perbesar, perkecil, atur ulang tampilan, kembali ke Indonesia, layar penuh, **lokasi saya** (izin perangkat; tidak disimpan).
+- Navigasi dibatasi ke Indonesia (menyesuaikan bentuk layar HP/PC); zoom minimum = seluruh Indonesia terlihat.
+- Pustaka & data peta baru dijalankan saat kartu terlihat — tidak menambah waktu buka MedPro.
+
+### 🧭 Halaman GeoHealth (menu Kesmas › 🗺️ GeoHealth)
+- 6 sub-halaman: **Indonesia Health Map · Disease Distribution · Healthcare Facilities · Epidemiology Analytics · Environmental Health · Regional Comparison**.
+- Peta besar, panel **lapisan & filter** (kiri di layar lebar; laci di layar sedang/HP), **detail wilayah** (kanan; bottom sheet di HP), **pencarian wilayah** (provinsi/kab/kota/kode), statistik, peringkat, tren antartahun, tabel semua wilayah, sebaran nilai per kelas, perbandingan hingga 4 wilayah berdampingan.
+- **Lapisan**: administrasi (provinsi, kab/kota), fasilitas kesehatan (6 jenis, dikelompokkan saat zoom jauh), sebaran penyakit (**koroplet** per 100.000 penduduk, **lingkaran proporsional** untuk jumlah absolut, **heatmap**), kesehatan masyarakat, kesehatan lingkungan, **aksesibilitas** (lingkaran jangkauan puskesmas/RS, kab/kota tanpa fasilitas). Setiap lapisan punya tombol nyala/mati, legenda, sumber data, dan indikator memuat; hanya batas provinsi yang dimuat di awal.
+- Jumlah kasus absolut **tidak** diwarnai sebagai "risiko" — tampil sebagai lingkaran dengan peringatan; perbandingan antarwilayah memakai angka per 100.000 (dihitung dengan penyebut dari sumber atau penduduk Kepmendagri 2025). Tooltip penjelasan tiap indikator.
+
+### 📊 Data
+- **Bawaan (nyata)**: batas 38 provinsi & 514 kab/kota (Kemendagri/BIG, via Alf-Anas 2023; disederhanakan dengan topologi bersama — tanpa celah antarwilayah), **kode & nama wilayah + jumlah penduduk** (Kepmendagri No 300.2.2-2138 Tahun 2025), **luas** (BIG 2024). Indikator siap pakai: kepadatan penduduk, jumlah penduduk, rasio jenis kelamin.
+- **Kelola data**: impor CSV indikator (provinsi/kab-kota, satu atau banyak tahun, penyebut opsional, angka gaya Indonesia/Inggris, kode Kemendagri/BPS atau nama) dengan **sumber wajib**; impor fasilitas (nama, jenis, koordinat; kab/kota ditentukan otomatis); tambah fasilitas sendiri; templat CSV semua kode wilayah.
+- **Contoh DEMO** (simulasi, selalu berlabel DEMO di peta, legenda, statistik, popup) untuk mencoba fitur — bisa dihapus sekali klik.
+- Data penyakit/fasilitas resmi, batas kecamatan & desa **belum** dibundel (butuh akses sistem instansi / terlalu besar) — lihat `docs/geohealth/README.md`.
+
+### 🔒 Privasi & keamanan
+- Hanya data **agregat per wilayah**; tidak ada identitas, alamat, atau lokasi pasien yang dipetakan.
+- **Penyamaran sel kecil**: jumlah kasus/kematian 1–4 tampil "<5", tidak diwarnai, dan tidak ikut dijumlahkan (ambang bisa diatur).
+- Peta dasar bawaan offline; **OpenFreeMap** (online) opsional dan mati secara bawaan. Tidak ada API key di aplikasi.
+
+### 🧰 Teknis
+- **MapLibre GL JS 5.24.0** (BSD-3-Clause) dibundel dari berkas dist resmi (SHA-256 sama dengan paket npm) — `vendor/maplibre-gl-5.24.0/`; dijalankan apa adanya saat peta pertama dibuka.
+- Pipeline data peta yang bisa diulang (`scripts/geo/`, hasil identik byte-per-byte) dan dokumentasi sumber (`assets/geo/SUMBER-DATA.md`).
+- Skema **PostgreSQL + PostGIS** untuk backend kelak (`docs/geohealth/schema-postgis.sql`): wilayah 4 tingkat, fasilitas, statistik penyakit, indikator epidemiologi & lingkungan, katalog lapisan, sumber data, peran + row-level security, view publik bersensor, fungsi ubin vektor.
+- Peta yang halamannya ditutup dilepas otomatis (konteks WebGL tidak menumpuk); tanpa WebGL → peta SVG sederhana.
+
+## 5.4.1 — Perbaikan layar berkedip di HP
+
+> Rilis ini sudah mencakup seluruh perubahan **5.1.0–5.4.0** — lihat bagian di bawah.
+
+- **Layar tidak lagi berkedip/"ter-refresh" sendiri** saat MedPro dibuka di HP (terutama dalam mode layar penuh). Penyebabnya: di 5.4.0, setiap kali Obsidian mengirim peristiwa tata letak, MedPro mengubah warna status bar Android dan melepas-pasang perbaikan layar penuh pada elemen induk Obsidian — keduanya memicu tata letak ulang yang kembali memicu peristiwa yang sama, sehingga layar berkedip terus.
+  - Warna status bar **tidak lagi diubah** (hanya warna ikon, dan hanya saat masuk/keluar layar penuh).
+  - Perbaikan layar penuh pada elemen induk Obsidian kini dipasang **sekali** saat masuk layar penuh, dan hanya bila MedPro memang belum menutup layar.
+  - Ada pengaman: bila Obsidian mengirim peristiwa tata letak beruntun tanpa henti, kerja berat dilewati.
+  - Bila ada lebih dari satu tampilan MedPro, keduanya tidak lagi saling menimpa status layar penuh.
+- **Daftar panjang dirender biasa lagi** (`content-visibility` dihapus) — di sebagian WebView Android, kartu yang baru masuk layar bisa tampak berkedip.
+- **Efek pudar di tepi baris yang bisa digeser dihapus** (`mask-image`) — di sebagian GPU Android efek ini ikut berkedip saat menggulir.
+- Fitur lain tidak berubah.
+
+## 5.4.0 — HP lebih rapi & ringan, materi obat jauh lebih lengkap
+
+> Rilis ini sudah mencakup seluruh perubahan **5.1.0–5.3.0** — lihat bagian di bawah.
+
+### 📱 Perbaikan tampilan HP
+- **Bilah atas tidak bertumpuk lagi**: judul halaman tidak tertimpa ikon cari; tombol ☰ disembunyikan bila tombol kembali ada (menu tetap di navigasi bawah); chip pasien aktif menjadi ikon rapi dengan titik hijau bila pasien sudah diatur.
+- **Kartu tidak terpotong**: kartu di halaman obat (mis. Indikasi) tidak lagi melebar keluar layar; chip panjang (nama penyakit, golongan) kini membungkus; bilah alat materi (← ☆ … Aa ⋯) muat di layar 360 px.
+- **Banner modul ringkas**: maskot kecil di pojok kanan atas, tanpa ruang kosong besar di atas judul dan tidak terpotong di tepi.
+- **Kepala materi lebih pendek**: ikon & cincin progres diperkecil, sediaan obat menjadi satu baris yang bisa digeser, tombol aksi 2 kolom.
+- **Layar penuh benar-benar penuh**: MedPro menutup seluruh layar dengan warna latar yang opak (tidak lagi tersisa area putih di atas), warna status bar Android ikut disamakan, dan layar penuh tetap berlaku saat MedPro sedang terlihat di HP.
+- **Lebih ringan & tidak macet**: blur latar dimatikan di HP, animasi maskot berulang tidak dijalankan di HP, 118 animasi "glow" pada kartu obat dihapus, dan daftar panjang (347 obat, 815 penyakit, 105 PF) hanya merender kartu yang terlihat.
+
+### 🔤 Tampilan baca (tombol Aa) diperbaiki
+- Lembar **Aa** kini selalu tampil utuh di dalam layar (sebelumnya terpotong di kanan) dan tidak menutup sendiri saat pilihan diganti.
+- **Ukuran huruf mengubah seluruh isi materi** — teks, tabel, kasus, kartu, dan langkah — bukan hanya sebagian daftar.
+- **Jarak baris** dan **huruf serif** berlaku luas; ada **pratinjau langsung** dan tombol *Kembalikan bawaan*.
+- Pilihan tetap bekerja setelah *Penekanan otomatis* dinyalakan/dimatikan.
+
+### 🧩 Kuis & kasus misteri
+- Bagian yang disamarkan tidak lagi tampil sebagai kotak kosong (▢▢▢); kini berupa label **“?”** yang jelas, disertai keterangan.
+- Hanya **nama diagnosis & kata khasnya** yang disamarkan — kata umum seperti *bayi baru lahir*, *demam*, *nyeri* tetap terbaca.
+- Perbaikan: skor **“undefined poin”** ketika semua 5 petunjuk sudah dibuka.
+
+### 💊 Materi obat lebih lengkap, interaktif & saling terhubung
+- **Alur kerja obat** di setiap halaman obat: Indikasi → Dosis → Keamanan → Interaksi → Resep → Edukasi. Bila pasien aktif sudah diatur, MedPro otomatis memeriksa **kehamilan, menyusui, usia minimal regimen, fungsi ginjal (eGFR), dan obat di daftar cek interaksi** — semuanya dari data ber-referensi yang sudah ada.
+- Tab baru **⚙️ Farmakologi**: mekanisme kerja, kartu identitas obat, **profil golongan** (mekanisme, penggunaan klinis, efek samping khas, perhatian & interaksi, mutiara klinis), obat segolongan + tombol bandingkan, pemantauan, serta toksisitas & antidot yang tertaut ke panduan Antidot.
+- **71 profil golongan baru** (total **109 golongan**): kini **343 dari 347 obat** punya profil farmakologi (sebelumnya 131) — antara lain nitroimidazol, kotrimoksazol, antivirus herpes & HIV/hepatitis, obat cacing, kortikosteroid inhalasi, mukolitik, H2 blocker, laksatif, antitiroid, obat gout, uterotonika, tokolitik, kontrasepsi hormonal, kortikosteroid topikal, skabisida, obat akne, antiseptik, obat mata & telinga, DMARD, hematinik, cairan & elektrolit, antidot, vaksin & antiserum. Profil golongan **tidak berisi dosis** — dosis tetap dari regimen ber-referensi.
+- Tab baru **🩺 Pemakaian klinis**: semua penyakit yang memakai obat itu, lengkap dengan **baris resep** (R/ … S …) dan **kutipan tata laksana** dari materi penyakit, saringan per sistem organ, kolom cari, dan tombol **📝 Pakai resep ini** yang langsung memuat resep penyakit tersebut.
+- **Pertanyaan yang sering muncul** di tab Ringkasan (untuk apa, cara pakai & makanan, hamil, menyusui, ginjal/hati, efek samping, kontraindikasi, keracunan, interaksi berbahaya) — disusun dari data obat.
+- **Cek interaksi cepat** di tab Interaksi: pilih obat kedua → hasil langsung (atau keterangan bahwa tidak ada yang tercatat — bukan jaminan aman), plus catatan makanan & minuman.
+- Halaman Obat: tombol cepat **📚 Golongan obat** menuju halaman Farmakologi; halaman Farmakologi kini punya kelompok baru (Obstetri & urologi, Kulit & topikal, Mata-telinga-hidung, Imunologi, Gizi-cairan-elektrolit).
+
+### 🧹 Lebih ringan: tema lama dihapus
+- Tema **Biru Kaca, Modern (gelap/terang), dan Klasik** dihapus. Pilihan tema kini: *Otomatis*, *Terang*, *Gelap*. Pengguna tema lama otomatis dipindahkan ke tema Klinis terdekat (gelap tetap gelap, terang tetap terang) — data tidak berubah.
+- Beranda klasik ikut dihapus; ±85 KB aturan CSS yang tidak pernah dipakai (tema lama & komponen usang) dibersihkan.
+
+### 🖥️ Perbaikan lain
+- Bilah atas laptop: judul halaman yang panjang (mis. *Cairan, transfusi & …*) tidak lagi mendorong tombol profil keluar layar.
+
 ## 5.3.0 — Lebih ringkas, kutipan harian, dan animasi halus
 
 > Rilis ini sudah mencakup seluruh perubahan **5.1.0** (materi lengkap penyakit & PF) dan **5.2.0** (tampilan baru Klinis Ceria) — lihat bagian di bawah.

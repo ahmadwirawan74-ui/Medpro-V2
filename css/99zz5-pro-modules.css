@@ -82,7 +82,6 @@
 
 /* ---------- Kalkulator & dosis ---------- */
 .mp[data-mp-theme^="pro"] :is(.mp-md-gauge, .mp-k-meter-bar) { border-radius: 99px; }
-.mp[data-mp-theme^="pro"] .mp-dose-res, .mp[data-mp-theme^="pro"] .mp-md-resbox { border-radius: var(--ds-r-lg) !important; }
 
 /* ---------- Bilah progres baca di bawah bilah atas ---------- */
 .mp[data-mp-theme^="pro"] .mp-v3-prog > div { background: var(--ds-primary) !important; background-image: none !important; box-shadow: none !important; }

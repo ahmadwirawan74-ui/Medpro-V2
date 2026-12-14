@@ -272,7 +272,6 @@
 .mp[data-mp-theme^="pro"] .mp-ar-gb.is-on { background: var(--ds-primary) !important; border-color: var(--ds-primary) !important; color: #fff !important; }
 @container mp (max-width: 560px) { .mp[data-mp-theme^="pro"] .mp-v3-nrow { justify-content: stretch; } .mp[data-mp-theme^="pro"] .mp-v3-nrow > * { flex: 1 1 auto !important; } }
 
-
 /* ---------- Kartu "Apa yang baru" (gaya Ceria) ---------- */
 .mp[data-mp-theme^="pro"] .mp-v3-new { padding: 20px 22px !important; border: 0 !important; background: var(--ds-surface) !important; background-image: none !important; }
 .mp[data-mp-theme^="pro"] .mp-v3-nh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }

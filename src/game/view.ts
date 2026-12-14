@@ -11,6 +11,7 @@ import type MedProPlugin from "../main";
 import { PixelClinicGame, pclInstall, pclCaseIdFor, type PclSaveData } from "pcl-engine";
 import { buildBridge } from "./bridge";
 import { renderLogin } from "../license-ui";
+import { themeAttr } from "../theme";
 
 export const VIEW_TYPE_PCL = "medpro-pixel-clinic";
 const SAVE_EVERY_MS = 30000;
@@ -40,7 +41,7 @@ export class ClinicGameView extends ItemView {
 		el.removeClass("mp", "pcl-view-content");
 		if (!this.plugin.lic.ok) {
 			el.addClass("mp");
-			el.setAttr("data-mp-theme", this.plugin.data.settings.theme === "glass" || !this.plugin.data.settings.theme ? "modern-dark" : this.plugin.data.settings.theme);
+			el.setAttr("data-mp-theme", themeAttr(this.plugin.data.settings.theme).attr);
 			renderLogin(this.plugin, el);
 			return;
 		}

@@ -10,7 +10,7 @@ import { dsEmpty, dsMenuItem, dsPopover } from "./ds";
 import { attention } from "../smart";
 import { dueCount } from "../arena";
 import { mmss, pomo, remaining } from "../pomo";
-import { DEFAULT_THEME, isDarkNow, isPro, THEME_OPTIONS, type MedProTheme } from "../theme";
+import { isDarkNow, normTheme, type MedProTheme } from "../theme";
 import { med } from "../medis";
 import { art } from "./art";
 import { profileOf } from "../nav-profile";
@@ -26,7 +26,7 @@ export const DAILY: [Page, string][] = [["magenda", "Kalender"], ["mpomodoro", "
 export const navLabel = (pg: Page) => PRIMARY.find((x) => x[0] === pg)?.[1] ?? DAILY.find((x) => x[0] === pg)?.[1] ?? PAGES[pg]?.label ?? pg;
 
 const ls = <T>(hub: HubView, k: string, d: T): T => { try { const v = hub.app.loadLocalStorage(k) as T | null; return v ?? d; } catch { return d; } };
-const themeOf = (hub: HubView): MedProTheme => hub.plugin.data.settings.theme ?? DEFAULT_THEME;
+const themeOf = (hub: HubView): MedProTheme => normTheme(hub.plugin.data.settings.theme);
 
 // ---------------------------------------------------------------- kolom cari bilah atas
 /** PC: kolom cari lebar dengan petunjuk Ctrl K. HP: tombol ikon. */
@@ -85,12 +85,11 @@ export function openNotifications(hub: HubView, anchor: HTMLElement) {
 
 // ---------------------------------------------------------------- profil & tampilan
 const ROLE: Record<string, string> = { koas: "Calon dokter", fktp: "Dokter umum · FKTP", igd: "Dokter jaga IGD", spesialis: "Pengguna MedPro" };
-/** Avatar maskot dokter (gaya Ceria) atau inisial (tema lama). */
+/** Avatar maskot dokter (gaya Ceria). */
 export function avatar(hub: HubView, host: HTMLElement, lg = false): HTMLElement {
-	const name = med(hub.plugin).doc?.name?.trim();
-	const av = host.createSpan({ cls: "mp-top-av" + (lg ? " is-lg" : "") });
-	if (isPro(themeOf(hub))) { av.addClass("has-art"); av.appendChild(art("doctor")); }
-	else av.setText((name?.replace(/^dr\.?\s*/i, "").trim()[0] ?? "M").toUpperCase());
+	void hub;
+	const av = host.createSpan({ cls: "mp-top-av has-art" + (lg ? " is-lg" : "") });
+	av.appendChild(art("doctor"));
 	return av;
 }
 export function avatarButton(hub: HubView, host: HTMLElement, narrow: boolean) {
@@ -98,7 +97,7 @@ export function avatarButton(hub: HubView, host: HTMLElement, narrow: boolean) {
 	const b = host.createEl("button", { cls: "mp-top-me", attr: { "aria-label": "Profil, tema & pengaturan", title: "Profil, tema & pengaturan", "aria-haspopup": "dialog", "aria-expanded": "false" } });
 	const card = b.createSpan("mp-top-mecard");
 	avatar(hub, card);
-	if (!narrow && isPro(themeOf(hub))) {
+	if (!narrow) {
 		const t = card.createSpan("mp-top-met");
 		t.createSpan({ cls: "mp-top-men", text: name ? (name.toLowerCase().startsWith("dr") ? name : `dr. ${name}`) : "Profil saya" });
 		t.createSpan({ cls: "mp-top-mes", text: ROLE[profileOf(hub)?.id ?? ""] ?? "Pengguna MedPro" });
@@ -126,10 +125,6 @@ export function openProfileMenu(hub: HubView, anchor: HTMLElement, narrow: boole
 			setIcon(x.createSpan({ attr: { "aria-hidden": "true" } }), icon); x.createSpan({ text: label });
 			x.onclick = () => { hub.plugin.applyTheme(id); close(); hub.renderPage(); };
 		}
-		if (!isPro(th)) pop.createDiv({ cls: "mp-ds-pop-lab is-note", text: `Sedang memakai tema lama: ${THEME_OPTIONS.find((x) => x[0] === th)?.[1] ?? th}` });
-		const legacy = pop.createEl("details", { cls: "mp-pf-legacy" });
-		legacy.createEl("summary", { text: "Tema lama" });
-		for (const [id, label, pro] of THEME_OPTIONS) if (!pro) dsMenuItem(legacy, { icon: id === th ? "check" : "palette", label: label.replace(" (tema lama)", ""), active: id === th, on: () => { hub.plugin.applyTheme(id); close(); hub.renderPage(); } });
 		// ukuran huruf
 		pop.createDiv({ cls: "mp-ds-pop-lab", text: "Ukuran huruf" });
 		const sz = ls<string>(hub, "medpro-a11y-size", "n");

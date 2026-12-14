@@ -6,7 +6,7 @@
  */
 import * as THREE from "three";
 import { Atlas3D } from "../anat3d-viewer";
-import { AObj, nameOf, objects, sysGeo } from "../anat3d-store";
+import { AObj, isFemale, nameOf, objects, sysGeo } from "../anat3d-store";
 import { aid } from "../aid/index";
 import { REFERRED } from "../f-skinmap";
 import { clinEnter, clinExit, dermRef } from "../f-clin3d";
@@ -48,17 +48,20 @@ const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export interface Site {
 	id: string; label: string; pin: string; color: string; at: () => V3; view?: "depan" | "belakang" | "kanan" | "kiri" | "atas";
 	glow?: string[]; side?: "l" | "r"; land: string; steps?: string[]; alat?: string; bahaya?: string; tips?: string; img?: string; red?: boolean;
+	/** 5.7: hanya untuk model laki-laki ("m") atau perempuan ("f"). */ sex?: "m" | "f";
 }
+/** 5.7: titik yang sesuai jenis kelamin model aktif. */
+const fitSex = (x: { sex?: "m" | "f" }) => !x.sex || x.sex === (isFemale() ? "f" : "m");
 interface SiteMapDef { id: string; icon: string; label: string; desc: string; layers: string[]; skinOpacity?: number; groups: { name: string; sites: Site[] }[]; extra?: (c: Ctx, el: HTMLElement) => void }
 const SM: Record<string, { sel: string; grp: number }> = {};
 
 function siteMode(def: SiteMapDef): Mode {
 	SM[def.id] ??= { sel: "", grp: 0 };
 	const st = SM[def.id];
-	const all = () => def.groups.flatMap((g) => g.sites);
+	const all = () => def.groups.flatMap((g) => g.sites.filter(fitSex));
 	const setPins = (c: Ctx) => {
 		const g = def.groups[st.grp] ?? def.groups[0];
-		c.v.pins = g.sites.map((s) => { let p: V3; try { p = s.at(); } catch { p = [0, 1, 0]; } return { c: p, text: s.pin, color: s.red ? "#dc2626" : s.color, big: true, id: "site:" + s.id }; });
+		c.v.pins = g.sites.filter(fitSex).map((s) => { let p: V3; try { p = s.at(); } catch { p = [0, 1, 0]; } return { c: p, text: s.pin, color: s.red ? "#dc2626" : s.color, big: true, id: "site:" + s.id }; });
 		c.v.requestRender();
 	};
 	const choose = (c: Ctx, s: Site) => {
@@ -71,7 +74,7 @@ function siteMode(def: SiteMapDef): Mode {
 	};
 	return {
 		id: def.id, cat: "klinis", icon: def.icon, label: def.label, desc: def.desc, layers: def.layers,
-		enter(c) { c.setLayers(def.layers); c.v.setOpacity("9", def.skinOpacity ?? 0.55); c.v.view(def.groups[st.grp]?.sites[0]?.view ?? "depan"); setPins(c); },
+		enter(c) { c.setLayers(def.layers); c.v.setOpacity("9", def.skinOpacity ?? 0.55); c.v.view(def.groups[st.grp]?.sites.filter(fitSex)[0]?.view ?? "depan"); setPins(c); },
 		exit(c) { c.v.pins = []; c.v.setGlow([]); c.v.setOpacity("9", 1); },
 		pin(c, id) { const s = all().find((x) => "site:" + x.id === id); if (s) choose(c, s); },
 		panel(c, el) {
@@ -79,11 +82,11 @@ function siteMode(def: SiteMapDef): Mode {
 			el.createDiv({ cls: "mp-small mp-muted", text: def.desc });
 			if (def.groups.length > 1) {
 				const tabs = el.createDiv("mp-x3-tabs");
-				def.groups.forEach((g, i) => { const b = tabs.createEl("button", { cls: "mp-x3-tab" + (i === st.grp ? " is-on" : ""), text: g.name }); b.onclick = () => { st.grp = i; st.sel = ""; setPins(c); c.v.setGlow([]); const f = g.sites[0]; if (f?.view) c.v.view(f.view); c.redraw(); }; });
+				def.groups.forEach((g, i) => { const b = tabs.createEl("button", { cls: "mp-x3-tab" + (i === st.grp ? " is-on" : ""), text: g.name }); b.onclick = () => { st.grp = i; st.sel = ""; setPins(c); c.v.setGlow([]); const f = g.sites.filter(fitSex)[0]; if (f?.view) c.v.view(f.view); c.redraw(); }; });
 			}
 			const g = def.groups[st.grp] ?? def.groups[0];
 			const list = el.createDiv("mp-x3-sites");
-			for (const s of g.sites) {
+			for (const s of g.sites.filter(fitSex)) {
 				const b = list.createEl("button", { cls: "mp-x3-site" + (st.sel === s.id ? " is-on" : "") + (s.red ? " is-red" : "") });
 				b.style.setProperty("--pc", s.red ? "#dc2626" : s.color);
 				b.createSpan({ cls: "mp-x3-site-pin", text: s.pin }); b.createSpan({ text: s.label });
@@ -217,7 +220,7 @@ const BLOK: SiteMapDef = {
 				land: "Foramen mentale di bawah premolar 2 bawah, pendekatan intraoral di forniks.", alat: "1–2 mL.", tips: "Bibir bawah dan dagu." },
 			{ id: "ian", label: "N. alveolaris inferior", pin: "W3", color: "#db2777", view: "depan", side: R, glow: ["Inferior alveolar nerve", "Lingual nerve", "Mandible"], at: () => { const m = C("Mandible", undefined, [0, 1.537, 0.043]); return skinAt([-0.035, m[1] + 0.005, m[2] - 0.02], [-0.6, 0, 0.8]); },
 				land: "Mukosa di medial ramus mandibula, di lateral raphe pterigomandibularis, setinggi bidang oklusal; jarum dari arah premolar sisi seberang.", alat: "1,5–1,8 mL (1 karpul) lidokain 2% + epinefrin.", bahaya: "Aspirasi (a./v. alveolaris inferior); terlalu posterior → parotis (paresis n. VII sementara).", tips: "Biasanya ikut menganestesi n. lingualis (setengah lidah)." },
-			{ id: "dpnb", label: "N. dorsalis penis", pin: "W4", color: "#0891b2", view: "depan", glow: ["Dorsal artery of penis", "Corpus cavernosum of penis"], at: () => { const u = C("Urogenital region", R, [-0.016, 0.781, 0.047]); return skinAt([0, u[1] + 0.02, u[2] + 0.02], FRONT); },
+			{ id: "dpnb", sex: "m", label: "N. dorsalis penis", pin: "W4", color: "#0891b2", view: "depan", glow: ["Dorsal artery of penis", "Corpus cavernosum of penis"], at: () => { const u = C("Urogenital region", R, [-0.016, 0.781, 0.047]); return skinAt([0, u[1] + 0.02, u[2] + 0.02], FRONT); },
 				land: "Pangkal penis pada posisi jam 10 dan jam 2, di bawah fasia Buck (atau blok cincin di pangkal).", alat: "1–2 mL tiap sisi lidokain 1% TANPA epinefrin.", bahaya: "Jangan memakai epinefrin; aspirasi (a. dan v. dorsalis)." },
 			{ id: "ic", label: "Blok interkostal", pin: "W5", color: "#ca8a04", view: "belakang", side: R, glow: ["Intercostal nerves", "Posterior intercostal arteries"], at: () => skinAt([-0.07, icsY(6), -0.1], BACK),
 				land: "Tepi bawah iga di angulus kosta (±7 cm dari garis tengah punggung); jarum menyentuh iga lalu digeser ke bawah 3 mm.", alat: "3–5 mL per sela iga.", bahaya: "Pneumotoraks; absorpsi sistemik paling tinggi di antara blok perifer — hitung dosis total bila banyak sela." },
@@ -337,8 +340,8 @@ const ALAT: SiteMapDef = {
 			{ id: "nex-x", label: "X — prosesus xifoideus", pin: "X", color: "#0891b2", view: "kanan", glow: ["Xiphoid process"], at: () => skinAt(C("Xiphoid process", undefined, [0, 1.232, 0.104]), FRONT), land: "Ujung bawah sternum. Panjang NEX dewasa umumnya 50–60 cm." },
 		] },
 		{ name: "Kateter urin", sites: [
-			{ id: "foley-m", label: "Kateter pria", pin: "♂", color: "#2563eb", view: "kanan", glow: ["Urethra", "Prostate", "Urinary bladder", "Corpus spongiosum of penis"], at: () => skinAt(C("Glans penis", undefined, [0, 0.76, 0.09]), FRONT), land: "Uretra pria ±20 cm dengan dua lengkung; bagian prostatika dan membranosa paling sempit.", alat: "Foley 14–16 Fr (dewasa); gel lidokain 2% 10 mL ke uretra, tunggu 3–5 menit.", steps: ["Teknik aseptik; tarik preputium", "Angkat penis 60–90° untuk meluruskan lengkung uretra", "Masukkan hingga percabangan (Y-port) — urin harus keluar sebelum balon dikembangkan", "Kembangkan balon dengan 10 mL aquades, tarik perlahan", "Kembalikan preputium (cegah parafimosis)"], bahaya: "Jangan memasang bila ada darah di meatus/hematoma perineum pascatrauma panggul (curiga ruptur uretra) — lakukan uretrogram atau pungsi suprapubik. Tahanan di prostat: coba Coudé, jangan dipaksa." },
-			{ id: "foley-f", label: "Kateter wanita", pin: "♀", color: "#db2777", view: "depan", glow: ["Urethra", "Urinary bladder"], at: () => skinAt(C("Urogenital region", R, [-0.016, 0.781, 0.047]), FRONT), land: "Meatus uretra wanita di antara klitoris dan introitus vagina; uretra pendek ±4 cm.", alat: "Foley 12–14 Fr.", steps: ["Posisi dorsal rekumben, lutut fleksi-abduksi", "Buka labia dengan tangan non-dominan (tangan itu tidak steril lagi)", "Masukkan 5–7 cm hingga urin keluar, lalu tambah 2–3 cm", "Kembangkan balon"], tips: "Bila kateter masuk ke vagina, biarkan sebagai penanda lalu pakai kateter baru." },
+			{ id: "foley-m", sex: "m", label: "Kateter pria", pin: "♂", color: "#2563eb", view: "kanan", glow: ["Urethra", "Prostate", "Urinary bladder", "Corpus spongiosum of penis"], at: () => skinAt(C("Glans penis", undefined, [0, 0.76, 0.09]), FRONT), land: "Uretra pria ±20 cm dengan dua lengkung; bagian prostatika dan membranosa paling sempit.", alat: "Foley 14–16 Fr (dewasa); gel lidokain 2% 10 mL ke uretra, tunggu 3–5 menit.", steps: ["Teknik aseptik; tarik preputium", "Angkat penis 60–90° untuk meluruskan lengkung uretra", "Masukkan hingga percabangan (Y-port) — urin harus keluar sebelum balon dikembangkan", "Kembangkan balon dengan 10 mL aquades, tarik perlahan", "Kembalikan preputium (cegah parafimosis)"], bahaya: "Jangan memasang bila ada darah di meatus/hematoma perineum pascatrauma panggul (curiga ruptur uretra) — lakukan uretrogram atau pungsi suprapubik. Tahanan di prostat: coba Coudé, jangan dipaksa." },
+			{ id: "foley-f", sex: "f", label: "Kateter wanita", pin: "♀", color: "#db2777", view: "depan", glow: ["Urethra", "Urinary bladder"], at: () => skinAt(C("Urogenital region", R, [-0.016, 0.781, 0.047]), FRONT), land: "Meatus uretra wanita di antara klitoris dan introitus vagina; uretra pendek ±4 cm.", alat: "Foley 12–14 Fr.", steps: ["Posisi dorsal rekumben, lutut fleksi-abduksi", "Buka labia dengan tangan non-dominan (tangan itu tidak steril lagi)", "Masukkan 5–7 cm hingga urin keluar, lalu tambah 2–3 cm", "Kembangkan balon"], tips: "Bila kateter masuk ke vagina, biarkan sebagai penanda lalu pakai kateter baru." },
 		] },
 		{ name: "Infus perifer", sites: [
 			{ id: "iv-h2", label: "Punggung tangan", pin: "1", color: "#2563eb", view: "belakang", side: R, glow: ["Dorsal venous network of hand"], at: () => skinAt(C("Dorsum of hand", R, [-0.274, 0.801, 0.031]), BACK), land: "Mulai dari vena paling distal.", alat: "Dewasa 18G (transfusi/resusitasi), 20G (umum), 22G (vena kecil/lansia); anak 22–24G." },

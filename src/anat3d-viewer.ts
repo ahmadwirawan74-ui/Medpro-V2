@@ -19,20 +19,63 @@ export interface ViewerOpts { onPick?: (o: AObj | null, ev: { x: number; y: numb
 const PICK_VS = `
 attribute float pid;
 varying vec3 vPid;
+varying vec3 vVP;
+#ifdef MP_INNER
+attribute float aInner;
+varying float vInner;
+#endif
 #include <clipping_planes_pars_vertex>
 void main() {
 	float id = pid;
 	vPid = vec3(mod(id, 256.0), mod(floor(id / 256.0), 256.0), floor(id / 65536.0)) / 255.0;
+	#ifdef MP_INNER
+	vInner = aInner;
+	#endif
 	#include <begin_vertex>
 	#include <project_vertex>
+	vVP = mvPosition.xyz;
 	#include <clipping_planes_vertex>
 }`;
 const PICK_FS = `
 varying vec3 vPid;
+varying vec3 vVP;
+#ifdef MP_INNER
+varying float vInner;
+#endif
 #include <clipping_planes_pars_fragment>
 void main() {
 	#include <clipping_planes_fragment>
 	gl_FragColor = vec4(vPid, 1.0);
+}`;
+/** 5.7: warna & tekstur penampang (cap) per jaringan — potongan tampak padat seperti irisan kadaver, bukan rongga. */
+const CAP_KIND: Record<string, number> = { "9": 1, "4": 2, "1": 3, "7": 4, "8": 5, "6": 5, "10": 5, "11": 5, "5": 6, "3": 7 };
+const CAP_GLSL = `
+float mpHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float mpNoise(vec3 x) { vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(mpHash(i), mpHash(i + vec3(1, 0, 0)), f.x), mix(mpHash(i + vec3(0, 1, 0)), mpHash(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(mpHash(i + vec3(0, 0, 1)), mpHash(i + vec3(1, 0, 1)), f.x), mix(mpHash(i + vec3(0, 1, 1)), mpHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+vec3 mpLin(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 mpCap(vec3 c, vec3 pw) {
+	float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	float n = mpNoise(pw * 900.0);
+	#if MP_CAP == 1
+		if (lum < 0.02) return c;
+		float n2 = mpNoise(pw * 240.0);
+		return mpLin(vec3(0.97, 0.86, 0.56)) * (0.9 + 0.1 * smoothstep(0.3, 0.7, n2)) * (0.96 + 0.04 * n);
+	#elif MP_CAP == 2
+		float f = 0.5 + 0.5 * sin(dot(pw, vec3(0.0, 1.0, 0.35)) * 2300.0 + n * 3.0);
+		return c * 0.92 * (0.86 + 0.14 * f);
+	#elif MP_CAP == 3
+		return mix(c, mpLin(vec3(0.95, 0.91, 0.80)), 0.35) * (0.88 + 0.12 * smoothstep(0.35, 0.65, n));
+	#elif MP_CAP == 4
+		if (lum > 0.62) return mpLin(vec3(0.96, 0.94, 0.88)) * (0.97 + 0.03 * n);
+		if (c.b > c.r * 0.9) return c;
+		return mix(c, mpLin(vec3(0.70, 0.56, 0.54)), 0.55) * (0.95 + 0.05 * n);
+	#elif MP_CAP == 6
+		return c * 0.9;
+	#else
+		return c * 0.84 * (0.94 + 0.06 * n);
+	#endif
 }`;
 
 export class Atlas3D {
@@ -74,11 +117,22 @@ export class Atlas3D {
 	private plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 	private pickTarget = new THREE.WebGLRenderTarget(1, 1);
 	private pickMat: THREE.ShaderMaterial;
+	private pickMatInner: THREE.ShaderMaterial;
+	/** 5.7: penampang padat (tutup potongan berwarna jaringan). */
+	solidCaps = true;
+	/** 5.7: cahaya tepi studio (tampilan lebih hidup). */
+	rimLight = true;
+	/** 5.7: struktur membran garis tengah yang otomatis disembunyikan saat memotong (falx menutupi otak di potongan sagital). */
+	private clipAutoHidden: AObj[] = [];
+	/** 5.7: dipanggil setiap selesai menggambar (gizmo orientasi, legenda). */
+	onAfterDraw: (() => void) | null = null;
 	private dirty = true;
 	private raf = 0;
 	private ro: ResizeObserver | null = null;
-	private anim: { from: THREE.Vector3; to: THREE.Vector3; cf: THREE.Vector3; ct: THREE.Vector3; t0: number; dur: number } | null = null;
+	private anim: { from: THREE.Vector3; to: THREE.Vector3; cf: THREE.Vector3; ct: THREE.Vector3; uf: THREE.Vector3; ut: THREE.Vector3; t0: number; dur: number } | null = null;
 	private bbox = new THREE.Box3(new THREE.Vector3(-0.35, 0, -0.15), new THREE.Vector3(0.35, 1.72, 0.15));
+	/** 5.6: batas bidang potong mengikuti model aktif (mis. model perempuan lebih lebar). */
+	setBounds(min: [number, number, number], max: [number, number, number]) { this.bbox.set(new THREE.Vector3(...min), new THREE.Vector3(...max)); }
 	opts: ViewerOpts;
 	ok = true;
 
@@ -93,6 +147,7 @@ export class Atlas3D {
 			console.warn("MedPro: WebGL tidak tersedia", e); this.ok = false;
 		}
 		this.pickMat = new THREE.ShaderMaterial({ vertexShader: PICK_VS, fragmentShader: PICK_FS, clipping: true, side: THREE.DoubleSide });
+		this.pickMatInner = new THREE.ShaderMaterial({ vertexShader: PICK_VS, fragmentShader: PICK_FS, clipping: true, side: THREE.DoubleSide, defines: { MP_INNER: 1 } });
 		if (!this.renderer) return;
 		const r = this.renderer;
 		r.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.mobile ? 1.5 : 2));
@@ -138,6 +193,7 @@ export class Atlas3D {
 			const k = Math.min(1, (performance.now() - this.anim.t0) / this.anim.dur), e = 1 - Math.pow(1 - k, 3);
 			this.controls.target.lerpVectors(this.anim.from, this.anim.to, e);
 			this.camera.position.lerpVectors(this.anim.cf, this.anim.ct, e);
+			this.camera.up.lerpVectors(this.anim.uf, this.anim.ut, e).normalize();
 			if (k >= 1) this.anim = null;
 			this.dirty = true;
 		}
@@ -150,6 +206,7 @@ export class Atlas3D {
 		if (!this.renderer) return;
 		this.renderer.render(this.scene, this.camera);
 		this.drawLabels();
+		try { this.onAfterDraw?.(); } catch { /* */ }
 	}
 
 	// ---------- sistem ----------
@@ -178,18 +235,22 @@ export class Atlas3D {
 		geo.computeVertexNormals();
 		geo.computeBoundingSphere();
 		const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [] });
-		// 3.0: sisi dalam yang terlihat lewat bidang potong diwarnai rata → tampak seperti penampang padat (cap)
-		mat.onBeforeCompile = (sh) => {
-			sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n\tif (!gl_FrontFacing) { gl_FragColor.rgb = vColor.rgb * 0.78 + vec3(0.10, 0.02, 0.03); }");
-		};
+		// 5.7: kulit — lapisan dalam (Skin-in) diperlakukan sebagai penampang agar badan tampak padat saat dipotong
+		let inner: Float32Array | null = null;
+		if (id === "9") {
+			const pi = new Set(pal.map((p, k) => (p.m === "Skin-in" ? k : -1)).filter((k) => k >= 0));
+			if (pi.size) { inner = new Float32Array(s.nv); for (let v = 0; v < s.nv; v++) if (pi.has(g.pal[v])) inner[v] = 1; geo.setAttribute("aInner", new THREE.BufferAttribute(inner, 1)); }
+		}
+		this.patchMaterial(mat, id, !!inner);
 		const mesh = new THREE.Mesh(geo, mat);
-		const pick = new THREE.Mesh(geo, this.pickMat);
+		const pick = new THREE.Mesh(geo, inner ? this.pickMatInner : this.pickMat);
 		mesh.renderOrder = id === "9" ? 10 : 0;
 		const sm: SysMesh = { id, mesh, pick, geo, col, base, idxAll: g.idx, ov: g.objOfVert, pos: g.pos, objs: s.objs, hidden: new Set(s.objs.map((o, k) => (o.defHidden ? k : -1)).filter((k) => k >= 0)), opacity: 1, mat };
 		this.sys.set(id, sm);
 		if (sm.hidden.size) this.rebuildIndex(sm);
 		this.applyClipTo(sm);
 		if (this.style === "xray") window.setTimeout(() => this.setStyle("xray"), 0);
+		if (this.explodeK) this.applyExplode(sm);
 		return sm;
 	}
 	setVisible(id: string, on: boolean) {
@@ -203,6 +264,7 @@ export class Atlas3D {
 		const sm = this.sys.get(id); if (!sm) return;
 		sm.opacity = a;
 		sm.mat.transparent = a < 0.999; sm.mat.opacity = a; sm.mat.depthWrite = a > 0.6;
+		this.syncCapDefine(sm);
 		sm.mat.needsUpdate = true;
 		this.dirty = true;
 	}
@@ -303,8 +365,10 @@ export class Atlas3D {
 	}
 
 	// ---------- kamera ----------
-	view(v: "depan" | "belakang" | "kiri" | "kanan" | "atas" | "bawah", animate = true) {
-		const t = new THREE.Vector3(0, 0.92, 0), d = 3.9;
+	/** Pandangan baku; `fit` (5.7) = pusat & jari-jari wilayah yang ingin dibingkai (mis. irisan aksial). */
+	view(v: "depan" | "belakang" | "kiri" | "kanan" | "atas" | "bawah", animate = true, fit?: { c: [number, number, number]; r: number }) {
+		const t = fit ? new THREE.Vector3(...fit.c) : new THREE.Vector3(0, 0.92, 0);
+		const d = fit ? Math.min(6, Math.max(0.18, (fit.r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.12)) : 3.9;
 		const dir = { depan: [0, 0.02, 1], belakang: [0, 0.02, -1], kiri: [1, 0.02, 0], kanan: [-1, 0.02, 0], atas: [0, 1, 0.001], bawah: [0, -1, 0.001] }[v];
 		const to = t.clone().add(new THREE.Vector3(dir[0], dir[1], dir[2]).normalize().multiplyScalar(d));
 		this.flyTo(t, to, animate);
@@ -313,16 +377,17 @@ export class Atlas3D {
 		if (!objs.length) return;
 		const box = new THREE.Box3();
 		const tmp = new THREE.Box3();
-		for (const o of objs) box.union(new THREE.Sphere(new THREE.Vector3(...o.c), o.r).getBoundingBox(tmp));
+		for (const o of objs) box.union(new THREE.Sphere(new THREE.Vector3(...this.cOf(o)), o.r).getBoundingBox(tmp));
 		const c = box.getCenter(new THREE.Vector3()); const r = Math.max(0.03, box.getSize(new THREE.Vector3()).length() / 2);
 		const dist = (r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.15;
 		const dir = this.camera.position.clone().sub(this.controls.target).normalize();
 		this.flyTo(c, c.clone().add(dir.multiplyScalar(Math.min(6, Math.max(0.12, dist)))), animate);
 	}
-	private flyTo(target: THREE.Vector3, pos: THREE.Vector3, animate: boolean) {
-		if (!this.controls) { this.camera.position.copy(pos); this.camera.lookAt(target); return; }
-		if (!animate) { this.controls.target.copy(target); this.camera.position.copy(pos); this.controls.update(); this.dirty = true; return; }
-		this.anim = { from: this.controls.target.clone(), to: target, cf: this.camera.position.clone(), ct: pos, t0: performance.now(), dur: 520 };
+	/** `up` (5.7) = arah "atas" layar, mis. anterior untuk pandangan laringoskopi; bawaan = superior (+y). */
+	private flyTo(target: THREE.Vector3, pos: THREE.Vector3, animate: boolean, up: THREE.Vector3 = new THREE.Vector3(0, 1, 0)) {
+		if (!this.controls) { this.camera.up.copy(up); this.camera.position.copy(pos); this.camera.lookAt(target); return; }
+		if (!animate) { this.camera.up.copy(up); this.controls.target.copy(target); this.camera.position.copy(pos); this.controls.update(); this.dirty = true; return; }
+		this.anim = { from: this.controls.target.clone(), to: target, cf: this.camera.position.clone(), ct: pos, uf: this.camera.up.clone(), ut: up.clone().normalize(), t0: performance.now(), dur: 520 };
 	}
 	zoom(f: number) {
 		const d = this.camera.position.clone().sub(this.controls.target);
@@ -340,8 +405,8 @@ export class Atlas3D {
 			this.plane.set(n, flip ? -v : v);
 		}
 		for (const sm of this.sys.values()) this.applyClipTo(sm);
-		this.pickMat.clippingPlanes = axis === "none" ? [] : [this.plane];
-		this.pickMat.needsUpdate = true;
+		for (const pm of [this.pickMat, this.pickMatInner]) { pm.clippingPlanes = axis === "none" ? [] : [this.plane]; pm.needsUpdate = true; }
+		this.autoHideForClip(axis !== "none");
 		for (const m of this.xmats.values()) { m.clippingPlanes = axis === "none" ? [] : [this.plane]; m.needsUpdate = true; }
 		this.dirty = true;
 	}
@@ -391,6 +456,7 @@ export class Atlas3D {
 		L.empty();
 		const rect0 = this.canvas.getBoundingClientRect();
 		const pv = new THREE.Vector3();
+		const placed: [number, number, number, number][] = [];
 		for (const pin of this.pins) {
 			pv.set(...pin.c).project(this.camera);
 			if (pv.z > 1 || pv.z < -1) continue;
@@ -399,7 +465,16 @@ export class Atlas3D {
 			if (pin.color) d.style.setProperty("--pc", pin.color);
 			if (pin.note) d.addClass("is-note");
 			d.createSpan({ cls: "mp-a3-pin-dot" }); if (pin.text) d.createSpan({ cls: "mp-a3-pin-t", text: pin.text });
-			if (pin.id && this.onPin) { const id = pin.id; d.addClass("is-click"); d.onclick = (e) => { e.stopPropagation(); this.onPin?.(id); }; }
+			// 5.6: label yang bertumpuk disembunyikan (tinggal titik; teks muncul saat diarahkan/ditekan) — tanpa memicu layout
+			if (pin.text) {
+				// 5.7: titik pin tepat di koordinatnya (label di kanan titik) — kotak tabrakan mengikuti
+				const x = (pv.x * 0.5 + 0.5) * rect0.width, y = (-pv.y * 0.5 + 0.5) * rect0.height, w = (pin.big ? 40 : 32) + pin.text.length * 6.4, h = 22, dx = pin.big ? 11 : 7;
+				const r: [number, number, number, number] = [x - dx, y - h / 2, x - dx + w, y + h / 2];
+				if (placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) { d.addClass("is-dot"); d.setAttr("title", pin.text); }
+				else placed.push(r);
+			}
+			// 5.6: aktif saat ditekan (elemen label dibuat ulang tiap bingkai saat kamera bergerak, sehingga "click" bisa hilang)
+			if (pin.id && this.onPin) { const id = pin.id; d.addClass("is-click"); d.onpointerdown = (e) => { e.stopPropagation(); e.preventDefault(); this.onPin?.(id); }; d.onclick = (e) => e.stopPropagation(); }
 		}
 		if (this.lines.length) {
 			const NS = "http://www.w3.org/2000/svg";
@@ -434,7 +509,7 @@ export class Atlas3D {
 		}
 		for (const { o, sel } of items) {
 			if (this.isHidden(o) || !this.visible.has(o.sys)) continue;
-			v.set(...o.c).project(this.camera);
+			v.set(...this.cOf(o)).project(this.camera);
 			if (v.z > 1 || v.z < -1) continue;
 			const x = (v.x * 0.5 + 0.5) * rect.width, y = (-v.y * 0.5 + 0.5) * rect.height;
 			if (x < -20 || y < -20 || x > rect.width + 20 || y > rect.height + 20) continue;
@@ -464,8 +539,71 @@ export class Atlas3D {
 		g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
 		return new THREE.Mesh(g, mat);
 	}
+	/** 5.6: bingkai semua struktur yang tampil (memperhitungkan urai). */
+	frameVisible() { const list = [...this.sys.values()].filter((sm) => this.visible.has(sm.id)).flatMap((sm) => sm.objs.filter((_o, j) => !sm.hidden.has(j))); if (list.length) this.focus(list); }
+	/** 5.6: putar otomatis (studio organ). */
+	setAutoRotate(on: boolean, speed = 1.4) { if (this.controls) { this.controls.autoRotate = on; this.controls.autoRotateSpeed = speed; } this.dirty = true; }
+	/** 5.6: titik pusat kamera saat ini (untuk menaruh hotspot menghadap kamera). */
+	camPos(): [number, number, number] { const p = this.camera.position; return [p.x, p.y, p.z]; }
+	// ================================================================ 5.6: urai (explode view)
+	/** Faktor urai 0–1. Objek bergeser menjauhi pusat sejauh (pusat objek − pusat) × k × 1,6. */
+	explodeK = 0;
+	private exC: [number, number, number] = [0, 0, 0];
+	private exSet: Set<number> | null = null;
+	private exRest = new Map<string, Float32Array>();
+	private glowArgs: [AObj[], number] | null = null;
+	/** Pusat objek yang sedang tampil (sudah termasuk pergeseran urai). */
+	cOf(o: AObj): [number, number, number] {
+		if (!this.explodeK || (this.exSet && !this.exSet.has(o.i))) return o.c;
+		const k = this.explodeK * 1.6, C = this.exC;
+		return [o.c[0] + (o.c[0] - C[0]) * k, o.c[1] + (o.c[1] - C[1]) * k, o.c[2] + (o.c[2] - C[2]) * k];
+	}
+	/** Atur urai. `objs` = objek yang diurai (pusat = pusat kotak mereka); null = semua yang tampil; undefined = target tetap. */
+	setExplode(k: number, objs?: AObj[] | null) {
+		k = Math.max(0, Math.min(1, k));
+		if (objs !== undefined) {
+			const list = objs && objs.length ? objs : [...this.sys.values()].filter((sm) => this.visible.has(sm.id)).flatMap((sm) => sm.objs.filter((_o, j) => !sm.hidden.has(j)));
+			this.exSet = objs && objs.length ? new Set(objs.map((o) => o.i)) : null;
+			if (list.length) {
+				const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+				for (const o of list) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], o.c[a]); mx[a] = Math.max(mx[a], o.c[a]); }
+				this.exC = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+			}
+		}
+		if (k === this.explodeK && objs === undefined) return;
+		this.explodeK = k;
+		for (const sm of this.sys.values()) this.applyExplode(sm);
+		if (this.glowArgs) this.setGlow(...this.glowArgs);
+		this.dirty = true; this.requestRender();
+	}
+	private applyExplode(sm: SysMesh) {
+		const attr = sm.geo.getAttribute("position") as THREE.BufferAttribute;
+		const arr = attr.array as Float32Array;
+		let rest = this.exRest.get(sm.id);
+		if (!this.explodeK) {
+			if (rest) { arr.set(rest); this.exRest.delete(sm.id); attr.needsUpdate = true; sm.geo.computeBoundingSphere(); }
+			return;
+		}
+		if (!rest) { rest = arr.slice(); this.exRest.set(sm.id, rest); }
+		const K = this.explodeK * 1.6, C = this.exC;
+		for (const o of sm.objs) {
+			const a = o.v0 * 3, b = (o.v0 + o.vn) * 3;
+			if (this.exSet && !this.exSet.has(o.i)) { arr.set(rest.subarray(a, b), a); continue; }
+			const dx = (o.c[0] - C[0]) * K, dy = (o.c[1] - C[1]) * K, dz = (o.c[2] - C[2]) * K;
+			for (let q = a; q < b; q += 3) { arr[q] = rest[q] + dx; arr[q + 1] = rest[q + 1] + dy; arr[q + 2] = rest[q + 2] + dz; }
+		}
+		attr.needsUpdate = true; sm.geo.computeBoundingSphere();
+	}
+	/** Kembalikan semua posisi asli (dipanggil saat ganti mode/dispose). */
+	restoreExplode() {
+		if (!this.explodeK && !this.exRest.size) return;
+		this.explodeK = 0; this.exSet = null;
+		for (const sm of this.sys.values()) this.applyExplode(sm);
+		this.exRest.clear(); this.dirty = true;
+	}
 	/** Sorot tembus: objek tetap terlihat (bercahaya) walau tertutup struktur lain. */
 	setGlow(objs: AObj[], color = 0x22d3ee) {
+		this.glowArgs = objs.length ? [objs, color] : null;
 		if (this.glow) { this.scene.remove(this.glow); this.glow.geometry.dispose(); (this.glow.material as THREE.Material).dispose(); this.glow = null; }
 		if (objs.length) {
 			const m = this.meshOf(objs, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
@@ -522,7 +660,9 @@ export class Atlas3D {
 	/** Arah pandang kamera (untuk lintasan trauma). */
 	viewDir(): THREE.Vector3 { return this.controls.target.clone().sub(this.camera.position).normalize(); }
 	getCam() { return { p: this.camera.position.toArray() as number[], t: this.controls.target.toArray() as number[] }; }
-	setCam(c: { p: number[]; t: number[] }, animate = true) { this.flyTo(new THREE.Vector3().fromArray(c.t), new THREE.Vector3().fromArray(c.p), animate); }
+	/** 5.7: kembalikan "atas" kamera ke superior (setelah pandangan laringoskopi). */
+	resetUp() { if (this.camera.up.y < 0.999) { this.camera.up.set(0, 1, 0); this.controls?.update(); this.dirty = true; } }
+	setCam(c: { p: number[]; t: number[]; up?: number[] }, animate = true) { this.flyTo(new THREE.Vector3().fromArray(c.t), new THREE.Vector3().fromArray(c.p), animate, c.up ? new THREE.Vector3().fromArray(c.up) : undefined); }
 	/** Gaya rontgen (pseudo-radiograf dari model 3D): tulang terang, jaringan lunak samar. */
 	setStyle(st: "normal" | "xray") {
 		this.style = st;
@@ -571,12 +711,194 @@ export class Atlas3D {
 		return c.toDataURL("image/png");
 	}
 
+
+	// ================================================================ 5.7: penampang padat, gaya render, sembunyi otomatis
+	private patchMaterial(mat: THREE.MeshStandardMaterial, sysId: string, inner: boolean) {
+		const kind = CAP_KIND[sysId] ?? 5;
+		mat.defines = { ...(mat.defines ?? {}), MP_CAP: kind };
+		if (inner) mat.defines.MP_INNER = 1;
+		if (this.solidCaps) mat.defines.MP_SOLID = 1;
+		if (this.rimLight) mat.defines.MP_RIM = 1;
+		mat.customProgramCacheKey = () => `mp57-${kind}-${inner ? 1 : 0}-${this.solidCaps ? 1 : 0}-${this.rimLight ? 1 : 0}-${mat.opacity < 0.999 ? 1 : 0}`;
+		mat.onBeforeCompile = (sh) => {
+			if (inner) {
+				sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aInner;\nvarying float vInner;").replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvInner = aInner;");
+				sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vInner;");
+			}
+			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + CAP_GLSL);
+			sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
+	#ifdef MP_RIM
+	if (gl_FrontFacing) { float rim = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); gl_FragColor.rgb += vec3(0.05, 0.075, 0.11) * pow(rim, 2.6); }
+	#endif
+	bool mpIsCap = !gl_FrontFacing;
+	#if defined(MP_INNER) && NUM_CLIPPING_PLANES > 0
+	mpIsCap = mpIsCap || vInner > 0.5;
+	#endif
+	if (mpIsCap) {
+		vec3 pv = -vViewPosition; vec3 dir = normalize(pv); float tP = length(pv);
+		#if NUM_CLIPPING_PLANES > 0
+		vec4 pl = clippingPlanes[0]; float dn = dot(dir, pl.xyz);
+		if (abs(dn) > 1e-5) { float t0 = -pl.w / dn; if (t0 > 0.0 && t0 < tP) tP = t0; }
+		#endif
+		mat3 vr = mat3(viewMatrix); vec3 pw = transpose(vr) * (dir * tP - viewMatrix[3].xyz);
+		#ifdef MP_SOLID
+		gl_FragColor.rgb = mpCap(vColor.rgb, pw);
+		#else
+		gl_FragColor.rgb = vColor.rgb * 0.78 + vec3(0.10, 0.02, 0.03);
+		#endif
+	}`);
+		};
+	}
+	private syncCapDefine(sm: SysMesh) {
+		const want = this.solidCaps && sm.opacity >= 0.999;
+		const d = sm.mat.defines ?? (sm.mat.defines = {});
+		if (want) d.MP_SOLID = 1; else delete d.MP_SOLID;
+		if (this.rimLight) d.MP_RIM = 1; else delete d.MP_RIM;
+	}
+	/** 5.7: nyalakan/matikan penampang padat & cahaya tepi. */
+	setRender(o: { solid?: boolean; rim?: boolean }) {
+		if (o.solid !== undefined) this.solidCaps = o.solid;
+		if (o.rim !== undefined) this.rimLight = o.rim;
+		for (const sm of this.sys.values()) { this.syncCapDefine(sm); sm.mat.needsUpdate = true; }
+		this.dirty = true;
+	}
+	/** Falx & tentorium (membran garis tengah) menutupi otak pada potongan — disembunyikan selama memotong. */
+	private autoHideForClip(on: boolean) {
+		if (!on) { if (this.clipAutoHidden.length) { this.show(this.clipAutoHidden); this.clipAutoHidden = []; } return; }
+		if (this.clipAutoHidden.length) return;
+		const os = objects().filter((o) => /^(Falx cerebri|Falx cerebelli|Tentorium cerebelli|Diaphragma sellae)$/.test(o.base) && this.sys.has(o.sys) && !this.isHidden(o));
+		if (os.length) { this.hide(os); this.clipAutoHidden = os; }
+	}
+	/** Kamera (posisi, sasaran, orientasi) untuk gizmo orientasi. */
+	camQuat(): [number, number, number, number] { const q = this.camera.quaternion; return [q.x, q.y, q.z, q.w]; }
+	/** 5.7: arah pandang terbaik untuk melihat permukaan potongan (kamera di sisi yang dibuang). */
+	clipViewFor(axis: "x" | "y" | "z", flip: boolean): "depan" | "belakang" | "kiri" | "kanan" | "atas" | "bawah" {
+		if (axis === "x") return flip ? "kanan" : "kiri";
+		if (axis === "z") return flip ? "belakang" : "depan";
+		return flip ? "bawah" : "atas";
+	}
+	// ================================================================ 5.7: label penampang
+	/** Struktur yang terpotong bidang aktif: titik tengah garis potong & panjang keliling (untuk label berurutan). */
+	sectionHits(max = 14): { o: AObj; c: [number, number, number]; len: number }[] {
+		if (this.clip.axis === "none") return [];
+		const n = this.plane.normal, w = this.plane.constant;
+		const out: { o: AObj; c: [number, number, number]; len: number }[] = [];
+		for (const [id, sm] of this.sys) {
+			if (!this.visible.has(id) || sm.opacity < 0.55) continue;
+			const P = (sm.geo.getAttribute("position") as THREE.BufferAttribute).array as Float32Array;
+			sm.objs.forEach((o, k) => {
+				if (sm.hidden.has(k) || o.defHidden) return;
+				const cc = this.cOf(o); const dc = n.x * cc[0] + n.y * cc[1] + n.z * cc[2] + w;
+				if (Math.abs(dc) > o.r * 1.05) return;
+				let L = 0, sx = 0, sy = 0, sz = 0;
+				const I = sm.idxAll;
+				for (let t = o.t0 * 3; t < (o.t0 + o.tn) * 3; t += 3) {
+					const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+					const da = n.x * P[a] + n.y * P[a + 1] + n.z * P[a + 2] + w, db = n.x * P[b] + n.y * P[b + 1] + n.z * P[b + 2] + w, dcc = n.x * P[c] + n.y * P[c + 1] + n.z * P[c + 2] + w;
+					const pos = (da > 0 ? 1 : 0) + (db > 0 ? 1 : 0) + (dcc > 0 ? 1 : 0);
+					if (pos === 0 || pos === 3) continue;
+					const pts: number[] = [];
+					const edge = (i: number, j: number, di: number, dj: number) => { if ((di > 0) === (dj > 0)) return; const tt = di / (di - dj); pts.push(P[i] + (P[j] - P[i]) * tt, P[i + 1] + (P[j + 1] - P[i + 1]) * tt, P[i + 2] + (P[j + 2] - P[i + 2]) * tt); };
+					edge(a, b, da, db); edge(b, c, db, dcc); edge(c, a, dcc, da);
+					if (pts.length < 6) continue;
+					const l = Math.hypot(pts[3] - pts[0], pts[4] - pts[1], pts[5] - pts[2]);
+					L += l; sx += (pts[0] + pts[3]) * 0.5 * l; sy += (pts[1] + pts[4]) * 0.5 * l; sz += (pts[2] + pts[5]) * 0.5 * l;
+				}
+				if (L > 0.004) out.push({ o, c: [sx / L, sy / L, sz / L], len: L });
+			});
+		}
+		out.sort((a, b) => b.len - a.len);
+		// satu label per nama dasar + sisi
+		const seen = new Set<string>(); const res: typeof out = [];
+		for (const h of out) { const k = h.o.base + h.o.side; if (seen.has(k)) continue; seen.add(k); res.push(h); if (res.length >= max) break; }
+		return res;
+	}
+	// ================================================================ 5.7: diseksi lapis demi lapis (kedalaman dari kulit)
+	private depthCache: Float32Array | null = null;
+	/** Kedalaman tiap objek (meter) dari permukaan kulit — dihitung sekali (grid ruang 2 cm). */
+	objectDepths(): Float32Array {
+		if (this.depthCache) return this.depthCache;
+		const O = objects(); const dep = new Float32Array(O.length);
+		const s9 = systems().find((x) => x.id === "9");
+		if (!s9) { this.depthCache = dep; return dep; }
+		const g9 = sysGeo("9"); const pal = palette();
+		const H = 0.02; const grid = new Map<number, number[]>();
+		const key = (x: number, y: number, z: number) => ((Math.floor(x / H) + 512) * 1024 + (Math.floor(y / H) + 512)) * 1024 + (Math.floor(z / H) + 512);
+		for (let v = 0; v < s9.nv; v += 2) {
+			const m = pal[g9.pal[v]]?.m ?? ""; if (m === "Skin-in" || m === "Black" || m === "Nail") continue;
+			const x = g9.pos[v * 3], y = g9.pos[v * 3 + 1], z = g9.pos[v * 3 + 2]; const k = key(x, y, z);
+			let a = grid.get(k); if (!a) { a = []; grid.set(k, a); } a.push(x, y, z);
+		}
+		const near = (x: number, y: number, z: number) => {
+			let best = Infinity;
+			for (let r = 0; r <= 4 && (best === Infinity || best > (r - 1) * H); r++) {
+				const cx = Math.floor(x / H), cy = Math.floor(y / H), cz = Math.floor(z / H);
+				for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) {
+					if (Math.max(Math.abs(i), Math.abs(j), Math.abs(k)) !== r) continue;
+					const a = grid.get(((cx + i + 512) * 1024 + (cy + j + 512)) * 1024 + (cz + k + 512)); if (!a) continue;
+					for (let q = 0; q < a.length; q += 3) { const d = (a[q] - x) ** 2 + (a[q + 1] - y) ** 2 + (a[q + 2] - z) ** 2; if (d < best) best = d; }
+				}
+			}
+			return best === Infinity ? 0.1 : Math.sqrt(best);
+		};
+		for (const sy of systems()) {
+			if (sy.id === "9") continue;
+			let gg: ReturnType<typeof sysGeo>; try { gg = sysGeo(sy.id); } catch { continue; }
+			for (const o of sy.objs) {
+				const step = Math.max(1, Math.floor(o.vn / 16)); const ds: number[] = [];
+				for (let v = o.v0; v < o.v0 + o.vn; v += step) ds.push(near(gg.pos[v * 3], gg.pos[v * 3 + 1], gg.pos[v * 3 + 2]));
+				ds.sort((a, b) => a - b); dep[o.i] = ds[Math.floor(ds.length * 0.3)] ?? 0;
+			}
+		}
+		this.depthCache = dep; return dep;
+	}
+	private peeled: AObj[] = [];
+	/** Sembunyikan struktur lebih dangkal dari `d` meter (kulit ikut tersembunyi bila d > 0). Bisa dibatasi pada wilayah (kotak). */
+	peelTo(d: number, box?: { min: [number, number, number]; max: [number, number, number] } | null) {
+		if (this.peeled.length) { this.show(this.peeled); this.peeled = []; }
+		if (d <= 0) { this.dirty = true; return; }
+		const dep = this.objectDepths(); const O = objects(); const hide: AObj[] = [];
+		const inBox = (o: AObj) => !box || (o.c[0] > box.min[0] && o.c[0] < box.max[0] && o.c[1] > box.min[1] && o.c[1] < box.max[1] && o.c[2] > box.min[2] && o.c[2] < box.max[2]);
+		for (const o of O) {
+			if (!this.visible.has(o.sys) || o.defHidden || this.isHidden(o) || !inBox(o)) continue;
+			if (o.sys === "9" ? true : dep[o.i] < d) hide.push(o);
+		}
+		this.hide(hide); this.peeled = hide; this.dirty = true;
+	}
+	resetPeel() { if (this.peeled.length) { this.show(this.peeled); this.peeled = []; } }
+	// ================================================================ 5.7: sorot saat kursor diam (desktop)
+	private hoverT = 0;
+	private hoverCb: ((o: AObj | null, x: number, y: number) => void) | null = null;
+	private hoverBound = false;
+	/** Panggil `cb` dengan struktur di bawah kursor setelah kursor diam ±260 ms (desktop; tidak saat menyeret).
+	 *  Aman dipanggil berulang (pendengar dipasang sekali; callback diganti). `null` = matikan. */
+	enableHover(cb: ((o: AObj | null, x: number, y: number) => void) | null) {
+		this.hoverCb = cb; window.clearTimeout(this.hoverT);
+		if (this.hoverBound) return; this.hoverBound = true;
+		let lx = 0, ly = 0, dragging = false;
+		const fire = (o: AObj | null, x: number, y: number) => { try { this.hoverCb?.(o, x, y); } catch { /* */ } };
+		this.canvas.addEventListener("pointerdown", () => { dragging = true; window.clearTimeout(this.hoverT); fire(null, 0, 0); });
+		this.canvas.addEventListener("pointerup", () => { dragging = false; });
+		this.canvas.addEventListener("pointerleave", () => { window.clearTimeout(this.hoverT); fire(null, 0, 0); });
+		this.canvas.addEventListener("wheel", () => { window.clearTimeout(this.hoverT); fire(null, 0, 0); }, { passive: true });
+		this.canvas.addEventListener("pointermove", (e) => {
+			if (!this.hoverCb || dragging || e.pointerType === "touch") return;
+			lx = e.clientX; ly = e.clientY; window.clearTimeout(this.hoverT); fire(null, 0, 0);
+			this.hoverT = window.setTimeout(() => { if (!dragging && this.canvas.isConnected && this.hoverCb) fire(this.pickAt(lx, ly), lx, ly); }, 260);
+		});
+	}
+	/** 5.7: koordinat dunia (meter) bidang potong aktif pada sumbunya. */
+	clipCoord(): number { const a = this.clip.axis; if (a === "none") return 0; const k = { x: 0, y: 1, z: 2 }[a]; return this.bbox.min.getComponent(k) + (this.bbox.max.getComponent(k) - this.bbox.min.getComponent(k)) * this.clip.t; }
+	/** 5.7: nilai t (0–1) untuk koordinat dunia pada sumbu tertentu. */
+	clipTFor(axis: "x" | "y" | "z", w: number): number { const k = { x: 0, y: 1, z: 2 }[axis]; const a = this.bbox.min.getComponent(k), b = this.bbox.max.getComponent(k); return Math.min(1, Math.max(0, (w - a) / (b - a || 1))); }
+
 	dispose() {
+		this.restoreExplode();
 		window.cancelAnimationFrame(this.raf); this.raf = 0;
 		this.ro?.disconnect();
 		for (const sm of this.sys.values()) { sm.geo.dispose(); sm.mat.dispose(); }
 		this.sys.clear();
-		this.pickMat.dispose(); this.pickTarget.dispose();
+		this.pickMat.dispose(); this.pickMatInner.dispose(); this.pickTarget.dispose();
 		this.controls?.dispose();
 		this.renderer?.dispose();
 		this.renderer?.forceContextLoss?.();

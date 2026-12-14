@@ -27,7 +27,7 @@ export interface ASys { id: string; name: string; nv: number; nt: number; off: [
 export interface AGroup { i: number; name: string; parent: number; children: number[]; objs: number[] }
 
 interface Head {
-	v: number; profile?: string; bmin: [number, number, number]; scale: [number, number, number]; palette: APal[];
+	v: number; profile?: string; /** 5.7: 1 = model perempuan lengkap (kerangka, otot, saraf, pembuluh, organ) */ full?: number; /** 5.7: generasi paket (2 = model 5.7) */ gen?: number; bmin: [number, number, number]; scale: [number, number, number]; palette: APal[];
 	systems: { id: string; name: string; nv: number; nt: number; off: [number, number, number]; objs: (string | number)[][]; i32?: number }[];
 	groups: [string, number][]; latin: Record<string, string>; defs: [number, number];
 }
@@ -43,12 +43,12 @@ let DEFS: Record<string, string> | null = null;
 function u32(b: Uint8Array, o: number) { return b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24) >>> 0; }
 
 /** Validasi cepat file model (header "ZA3D" + JSON terbaca). */
-export function checkSource(b: Uint8Array): { ok: boolean; profile?: string; err?: string; tris?: number } {
+export function checkSource(b: Uint8Array): { ok: boolean; profile?: string; err?: string; tris?: number; full?: boolean; gen?: number } {
 	try {
 		if (String.fromCharCode(b[0], b[1], b[2], b[3]) !== "ZA3D") return { ok: false, err: "Bukan file model MedPro (header salah)" };
 		const n = u32(b, 4);
 		const h = JSON.parse(strFromU8(unzlibSync(b.subarray(8, 8 + n)))) as Head;
-		return { ok: true, profile: h.profile ?? "lite", tris: h.systems.reduce((a, s) => a + s.nt, 0) };
+		return { ok: true, profile: h.profile ?? "lite", tris: h.systems.reduce((a, s) => a + s.nt, 0), full: h.full === 1, gen: h.gen ?? 1 };
 	} catch (e) { return { ok: false, err: (e as Error).message }; }
 }
 /** Ganti sumber model (mis. paket HD dari folder plugin). Semua cache direset. */
@@ -56,7 +56,22 @@ export function setSource(b: Uint8Array | null) {
 	SRC = b ?? BIN; H = null; GEO0 = 0; SYS = []; OBJ = []; GRP = []; DEFS = null; GEO.clear();
 }
 export const sourceProfile = () => load().profile ?? "lite";
-export const isHD = () => SRC !== BIN;
+/** 5.6: model aktif — "lite" (bawaan), "hd" (paket HD laki-laki), "female" (paket organ perempuan HRA). */
+export type ModelKind = "lite" | "hd" | "female";
+export const modelKind = (): ModelKind => (SRC === BIN ? "lite" : sourceProfile() === "female" ? "female" : "hd");
+export const isHD = () => modelKind() === "hd";
+export const isFemale = () => modelKind() === "female";
+/** 5.7: model perempuan lengkap (struktur & nama sama dengan model laki-laki + organ reproduksi perempuan). */
+export const isFullFemale = () => isFemale() && load().full === 1;
+/** 5.7: model perempuan lengkap versi HD (±7,2 juta segitiga). */
+export const isFemaleHD = () => isFullFemale() && load().systems.reduce((a, s) => a + s.nt, 0) > 3e6;
+/** 5.7: tubuh lengkap (kerangka, otot, saraf, pembuluh) — model laki-laki atau perempuan 5.7. */
+export const isCompleteBody = () => !isFemale() || isFullFemale();
+/** Batas koordinat model (meter) dari header. */
+export function modelBounds(): { min: [number, number, number]; max: [number, number, number] } {
+	const h = load();
+	return { min: [...h.bmin] as [number, number, number], max: [0, 1, 2].map((k) => h.bmin[k] + h.scale[k] * 65535) as [number, number, number] };
+}
 
 function load(): Head {
 	if (H) return H;
@@ -175,7 +190,13 @@ export function shortName(o: AObj | string): string {
 	return s.length >= 3 ? s : n;
 }
 export const hasIdName = (base: string) => base in NAME_ID || !!aid(base)?.id;
-export const groupName = (g: AGroup) => aid(g.name)?.id ?? NAME_ID[g.name] ?? (latinShort(g.name) || g.name);
+export const groupName = (g: AGroup) => {
+	// 5.6: grup model perempuan memakai akhiran "(kiri)/(kanan)"
+	const m = /^(.*) \((kiri|kanan)\)$/.exec(g.name);
+	const b = m ? m[1] : g.name;
+	const n = aid(b)?.id ?? NAME_ID[b] ?? (latinShort(b) || b);
+	return m ? `${n} ${m[2]}` : n;
+};
 /** Nama Latin: dari kamus 3.0 bila ada, lalu TA2. */
 export const latinFull = (base: string) => aid(base)?.la ?? latinOf(base);
 

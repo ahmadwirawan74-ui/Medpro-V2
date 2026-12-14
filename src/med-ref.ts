@@ -4,6 +4,8 @@
  * Top 100 Drugs) dan BNF 85; bukan salinan teks.
  */
 
+import { CLASS_GROUPS54, CLASSES54 } from "./med-ref54";
+
 export interface DrugClass {
 	id: string; name: string; icon: string; color: string; group: string;
 	/** Anggota diambil dari obat yang punya salah satu tag ini atau id ini. */
@@ -11,17 +13,18 @@ export interface DrugClass {
 	mech: string; proto: string; use: string[]; ae: string[]; caution: string[]; pearl: string;
 }
 
-export const CLASS_GROUPS = ["Antiinfeksi", "Kardiovaskular", "Endokrin & metabolik", "Analgesik & antiinflamasi", "Saraf & jiwa", "Saluran napas & alergi", "Saluran cerna", "Kegawatdaruratan"];
+export const CLASS_GROUPS_BASE = ["Antiinfeksi", "Kardiovaskular", "Endokrin & metabolik", "Analgesik & antiinflamasi", "Saraf & jiwa", "Saluran napas & alergi", "Saluran cerna", "Kegawatdaruratan"];
+export const CLASS_GROUPS = [...CLASS_GROUPS_BASE, ...CLASS_GROUPS54];
 
-export const CLASSES: DrugClass[] = [
+const CLASSES_BASE: DrugClass[] = [
 	// ---------------- antiinfeksi
-	{ id: "penisilin", name: "Penisilin", icon: "🦠", color: "#0ea5e9", group: "Antiinfeksi", tags: ["penisilin"],
+	{ id: "penisilin", name: "Penisilin", icon: "🦠", color: "#0ea5e9", group: "Antiinfeksi", tags: ["penisilin"], ids: ["prokainpenisilin"],
 		mech: "Beta-laktam: mengikat penicillin-binding protein sehingga transpeptidasi peptidoglikan terhenti → dinding sel bakteri lisis (bakterisidal, tergantung waktu di atas MIC).",
 		proto: "Amoksisilin", use: ["ISPA bakterial (faringitis, OMA, sinusitis)", "Pneumonia komunitas ringan", "Sifilis (benzatin penisilin)", "Infeksi kulit stafilokokus (dikloksasilin)"],
 		ae: ["Hipersensitivitas: ruam hingga anafilaksis", "Diare, kolitis C. difficile", "Ruam makulopapular bila diberikan pada mononukleosis", "Nefritis interstisial (jarang)"],
 		caution: ["Tanyakan riwayat alergi; reaksi silang dengan sefalosporin rendah (< 2%) kecuali rantai samping mirip", "Sesuaikan dosis pada gangguan ginjal berat"],
 		pearl: "Efektivitas ditentukan lamanya kadar di atas MIC, jadi jarak dosis yang teratur lebih penting daripada dosis besar sekaligus." },
-	{ id: "sefalosporin", name: "Sefalosporin", icon: "🦠", color: "#0284c7", group: "Antiinfeksi", tags: ["sefalosporin"],
+	{ id: "sefalosporin", name: "Sefalosporin", icon: "🦠", color: "#0284c7", group: "Antiinfeksi", tags: ["sefalosporin"], ids: ["sefaleksin"],
 		mech: "Beta-laktam seperti penisilin tetapi lebih tahan beta-laktamase; spektrum Gram-negatif bertambah dari generasi I ke III.",
 		proto: "Seftriakson", use: ["Gen I (sefadroksil): kulit, profilaksis bedah", "Gen II (sefuroksim): ISPA, ISK", "Gen III (seftriakson, sefotaksim, sefiksim): meningitis, tifoid, gonore, sepsis", "Antipseudomonas: seftazidim"],
 		ae: ["Hipersensitivitas", "Diare, C. difficile", "Pseudolitiasis bilier (seftriakson)", "Presipitasi seftriakson-kalsium pada neonatus"],
@@ -33,7 +36,7 @@ export const CLASSES: DrugClass[] = [
 		ae: ["Kejang (imipenem > meropenem)", "Diare, superinfeksi jamur/C. difficile", "Hipersensitivitas"],
 		caution: ["Menurunkan kadar asam valproat drastis", "Simpan sebagai cadangan untuk mencegah resistensi karbapenem"],
 		pearl: "Kombinasi dengan valproat dapat menjatuhkan kadar valproat hingga tak terdeteksi dalam sehari — ganti antiepilepsi atau antibiotik." },
-	{ id: "makrolida", name: "Makrolida", icon: "🧫", color: "#7c3aed", group: "Antiinfeksi", tags: ["makrolida"],
+	{ id: "makrolida", name: "Makrolida", icon: "🧫", color: "#7c3aed", group: "Antiinfeksi", tags: ["makrolida"], ids: ["spiramisin"],
 		mech: "Mengikat subunit ribosom 50S → menghambat translokasi sintesis protein (umumnya bakteriostatik).",
 		proto: "Azitromisin", use: ["Pneumonia atipik (Mycoplasma, Chlamydophila, Legionella)", "Pertusis", "Klamidia, chancroid", "Alternatif pada alergi penisilin", "Eradikasi H. pylori (klaritromisin)"],
 		ae: ["Gangguan GI (eritromisin terkuat — agonis motilin)", "Pemanjangan QT", "Hepatotoksisitas kolestatik", "Gangguan pendengaran reversibel (dosis tinggi)"],
@@ -57,7 +60,7 @@ export const CLASSES: DrugClass[] = [
 		ae: ["Esofagitis (minum dengan air banyak, tegak)", "Fotosensitivitas", "Perubahan warna gigi & gangguan tulang pada anak < 8 tahun dan janin"],
 		caution: ["Kelat dengan kalsium, besi, magnesium, antasida", "Hindari pada kehamilan & anak < 8 tahun (kecuali riketsia berat)"],
 		pearl: "Doksisiklin aman pada gangguan ginjal karena dieliminasi lewat usus." },
-	{ id: "azol", name: "Antijamur azol", icon: "🍄", color: "#65a30d", group: "Antiinfeksi", tags: ["azol"],
+	{ id: "azol", name: "Antijamur azol", icon: "🍄", color: "#65a30d", group: "Antiinfeksi", tags: ["azol"], ids: ["mikonazol", "ketokonazol", "klotrimazol", "itrakonazol"],
 		mech: "Menghambat lanosterol 14α-demetilase (CYP51 jamur) → sintesis ergosterol membran sel jamur terganggu.",
 		proto: "Flukonazol", use: ["Kandidiasis orofaring, esofagus, vagina", "Kandidemia (pasien stabil)", "Meningitis kriptokokus (konsolidasi)"],
 		ae: ["Hepatotoksisitas", "Pemanjangan QT", "Gangguan GI"],
@@ -189,7 +192,7 @@ export const CLASSES: DrugClass[] = [
 		pearl: "Lihat kalkulator ekuivalensi steroid di Kalkulator klinis untuk konversi antarsediaan." },
 
 	// ---------------- analgesik
-	{ id: "nsaid", name: "OAINS", icon: "🔥", color: "#ea580c", group: "Analgesik & antiinflamasi", tags: ["nsaid"],
+	{ id: "nsaid", name: "OAINS", icon: "🔥", color: "#ea580c", group: "Analgesik & antiinflamasi", tags: ["nsaid"], ids: ["diklofenakgel"],
 		mech: "Menghambat siklooksigenase (COX-1 & COX-2) → prostaglandin turun: analgesik, antipiretik, antiinflamasi. Celecoxib selektif COX-2.",
 		proto: "Ibuprofen", use: ["Nyeri ringan–sedang, dismenore", "Inflamasi muskuloskeletal, artritis", "Gout akut", "Demam (anak: ibuprofen)"],
 		ae: ["Ulkus & perdarahan GI", "Gangguan ginjal akut, retensi natrium, hiperkalemia", "Kenaikan tekanan darah, risiko kardiovaskular", "Bronkospasme pada asma sensitif aspirin"],
@@ -235,7 +238,7 @@ export const CLASSES: DrugClass[] = [
 		ae: ["Tremor, takikardia, palpitasi", "Hipokalemia", "Hiperglikemia, laktat naik (dosis tinggi)"],
 		caution: ["Asma: LABA tidak boleh tanpa kortikosteroid inhalasi"],
 		pearl: "GINA kini menganjurkan budesonid-formoterol saat perlu sebagai pelega, bukan SABA tunggal, untuk remaja & dewasa." },
-	{ id: "antihis", name: "Antihistamin H1", icon: "🤧", color: "#38bdf8", group: "Saluran napas & alergi", tags: ["antihis"],
+	{ id: "antihis", name: "Antihistamin H1", icon: "🤧", color: "#38bdf8", group: "Saluran napas & alergi", tags: ["antihis"], ids: ["hidroksizin"],
 		mech: "Agonis invers reseptor H1. Generasi I (CTM, difenhidramin, prometazin) menembus sawar darah otak — sedatif & antikolinergik; generasi II (setirizin, loratadin) minim sedasi.",
 		proto: "Setirizin", use: ["Rinitis alergi, urtikaria", "Adjuvan anafilaksis (bukan pengganti epinefrin)", "Mabuk perjalanan, mual (generasi I)"],
 		ae: ["Sedasi (generasi I)", "Efek antikolinergik: mulut kering, retensi urin", "Eksitasi paradoksal pada anak"],
@@ -254,6 +257,8 @@ export const CLASSES: DrugClass[] = [
 		caution: ["Metoklopramid: maks 5 hari, hindari < 1 tahun", "Parkinson: hindari metoklopramid; domperidon tidak menembus sawar darah otak"],
 		pearl: "Pada Parkinson dengan mual, domperidon adalah antiemetik yang paling aman." },
 ];
+/** 5.4: golongan dasar + golongan tambahan (med-ref54.ts) → hampir semua obat punya profil farmakologi. */
+export const CLASSES: DrugClass[] = [...CLASSES_BASE, ...CLASSES54];
 
 // ================================================================ antidot & keracunan
 export interface Antidote { tox: string; icon: string; sign: string; anti: string; dose: string; note?: string; cause?: string[]; tags?: string[]; cure?: string[] }

@@ -18,10 +18,19 @@ export const LAYERS: { id: string; label: string; icon: string; color: string }[
 	{ id: "7", label: "Saraf & indra", icon: "🧠", color: "#eab308" },
 	{ id: "8", label: "Organ dalam", icon: "🫁", color: "#0ea5e9" },
 	{ id: "6", label: "Limfoid", icon: "🟢", color: "#16a34a" },
+	// 5.6: khusus model perempuan (HRA)
+	{ id: "10", label: "Reproduksi & payudara", icon: "♀️", color: "#db2777" },
+	{ id: "11", label: "Kehamilan (plasenta)", icon: "🤰", color: "#a855f7" },
 ];
 export const PRESETS: { label: string; on: string[] }[] = [
 	{ label: "Kerangka", on: ["1"] }, { label: "Otot", on: ["4", "1"] }, { label: "Organ", on: ["8", "5", "1"] },
 	{ label: "Saraf", on: ["7", "1"] }, { label: "Sirkulasi", on: ["5", "8"] }, { label: "Kulit", on: ["9"] }, { label: "Semua", on: ["1", "3", "4", "5", "6", "7", "8"] },
+];
+/** 5.6: preset lapisan model perempuan. */
+export const PRESETS_F: { label: string; on: string[] }[] = [
+	{ label: "Kerangka", on: ["1"] }, { label: "Otot", on: ["4", "1"] }, { label: "Organ", on: ["8", "5", "10", "1"] }, { label: "Reproduksi", on: ["10", "1"] },
+	{ label: "Kehamilan", on: ["10", "11", "1"] }, { label: "Saraf", on: ["7", "1"] }, { label: "Sirkulasi", on: ["5", "8"] }, { label: "Kulit", on: ["9"] },
+	{ label: "Semua", on: ["1", "3", "4", "5", "6", "7", "8", "10"] },
 ];
 /** Kelompok topik materi (dari atlas versi 1.0). */
 export const TOPIC_META: Record<string, { name: string; icon: string; color: string }> = {
@@ -35,7 +44,7 @@ export const TOPIC_META: Record<string, { name: string; icon: string; color: str
 /** Lapisan yang sebaiknya tampil untuk tiap kelompok topik. */
 export const TOPIC_LAYERS: Record<string, string[]> = {
 	kulit: ["9"], otot: ["4", "1"], tulang: ["1"], saraf: ["7"], jantung: ["5"], paru: ["8", "1"], cerna: ["8"], ginjal: ["8", "5"],
-	"repro-w": ["8"], "repro-p": ["8", "1"], endokrin: ["8", "7"], mata: ["7"], telinga: ["7", "1"],
+	"repro-w": ["8", "10"], "repro-p": ["8", "1"], endokrin: ["8", "7"], mata: ["7"], telinga: ["7", "1"],
 };
 
 

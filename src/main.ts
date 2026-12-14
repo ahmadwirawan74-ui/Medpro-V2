@@ -3,6 +3,7 @@
  * penyakit SKDI, atlas anatomi 3D, pemeriksaan fisik, obat, CPPT, jaga & SBAR, resep, lab/AGD, EKG, antidot.
  * Semua data pasien disimpan lokal di data plugin (data.json) dan tidak pernah diunggah.
  */
+import { unloadGeo } from "./geo/lib";
 import { skpReminder } from "./f-pribadi";
 import { syncLetterhead } from "./letterhead";
 import { App, Notice, Plugin, PluginSettingTab, Setting, TFile, normalizePath } from "obsidian";
@@ -21,9 +22,9 @@ import { LicenseManager } from "./license";
 import { licenseSettings } from "./license-ui";
 import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./game/view";
 
-import { applyBodyTheme, DEFAULT_THEME, themeAttr, THEME_OPTIONS, type MedProTheme } from "./theme";
+import { applyBodyTheme, DEFAULT_THEME, normTheme, themeAttr, THEME_OPTIONS, type MedProTheme } from "./theme";
 export type { MedProTheme };
-export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; theme?: MedProTheme; gameRibbon?: boolean }
+export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; theme?: MedProTheme; gameRibbon?: boolean }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
 export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string; game?: unknown; pclImportChecked?: boolean }
 const DEFAULTS: MedProData = { settings: { sound: true, confetti: true, noteFolder: "MedPro", anatHD: true }, xp: 0 };
@@ -46,11 +47,11 @@ export default class MedProPlugin extends Plugin {
 		this.lic = new LicenseManager(this);
 		await this.lic.init();
 		this.lic.onChange(() => this.rebuildViews());
-		this.register(() => document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light", "mp-theme-glass"));
-		// 3.2: tema Biru Kaca jadi tampilan baru (sekali; bisa diganti lagi lewat tombol tema)
-		if (!(this.data as { glass32?: boolean }).glass32) { (this.data as { glass32?: boolean }).glass32 = true; this.data.settings.theme = "glass"; }
-		// 5.2: design system Klinis jadi tampilan bawaan (sekali); tema lama tetap bisa dipilih dari menu tema.
-		if (!(this.data as { ui52?: boolean }).ui52) { (this.data as { ui52?: boolean }).ui52 = true; const t = this.data.settings.theme; if (!t || t === "glass") this.data.settings.theme = DEFAULT_THEME; }
+		this.register(() => document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light", "mp-theme-glass", "mp-theme-pro", "mp-theme-pro-dark", "mp-theme-pro-auto"));
+		// 5.2: design system Klinis jadi tampilan bawaan (sekali)
+		if (!(this.data as { ui52?: boolean }).ui52) { (this.data as { ui52?: boolean }).ui52 = true; const t = this.data.settings.theme as string | undefined; if (!t || t === "glass") this.data.settings.theme = DEFAULT_THEME; }
+		// 5.4: tema lama dihapus → pilihan lama yang tersimpan dipetakan ke tema Klinis terdekat (gelap tetap gelap)
+		this.data.settings.theme = normTheme(this.data.settings.theme);
 		configureSound({ enabled: this.data.settings.sound, sfxVol: 0.6, musicVol: 0.4 });
 		this.registerView(VIEW_TYPE_MEDPRO, (leaf) => new MedHubView(leaf, this));
 		this.addRibbonIcon("stethoscope", "Buka MedPro", () => void this.open());
@@ -77,7 +78,7 @@ export default class MedProPlugin extends Plugin {
 		this.registerInterval(window.setInterval(() => { if (pomo(this).run) pomoTick(this); }, 1000));
 		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } });
 	}
-	onunload() {
+	onunload() { unloadGeo();
 		disposeAnat3D(); stopMusic(); void disposeOcr();
 		if (this.saveTimer) { window.clearTimeout(this.saveTimer); void this.saveData(this.data); }
 	}
@@ -109,10 +110,10 @@ export default class MedProPlugin extends Plugin {
 	}
 	/** Ganti tema seketika di semua tab MedPro tanpa memuat ulang (data & halaman terbuka tetap). */
 	applyTheme(t?: MedProTheme) {
-		if (t) { this.data.settings.theme = t; this.requestSave(); }
-		const th = this.data.settings.theme ?? DEFAULT_THEME;
+		if (t) { this.data.settings.theme = normTheme(t); this.requestSave(); }
+		const th = normTheme(this.data.settings.theme);
 		const r = themeAttr(th);
-		for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) { const el = (l.view as MedHubView).contentEl; el.setAttr("data-mp-theme", r.attr); el.toggleClass("mp-glass", r.glass); }
+		for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) { const el = (l.view as MedHubView).contentEl; el.setAttr("data-mp-theme", r.attr); el.removeClass("mp-glass"); }
 		applyBodyTheme(th);
 	}
 	rebuildViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) void (l.view as MedHubView).onOpen(); remountGames(this); }
@@ -224,12 +225,12 @@ class MedProSettingTab extends PluginSettingTab {
 		txt("Telepon", d.phone, (v) => (d.phone = v));
 		new Setting(el).setName("Kop surat, logo & tanda tangan").setDesc("Logo klinik/RS, tanda tangan, stempel, dan format nomor surat untuk semua PDF.").addButton((b) => b.setButtonText("Atur").onClick(() => { void p.open("mkop" as Page); }));
 		new Setting(el).setHeading().setName("Tampilan & suara");
-		new Setting(el).setName("Tema").setDesc("Bawaan 5.2: tampilan Klinis terang/gelap (otomatis ikut Obsidian). Tema lama tetap tersedia. Bisa diganti kapan saja dari menu profil di bilah atas; data & halaman yang terbuka tidak berubah.")
-			.addDropdown((dd) => { for (const [id, label] of THEME_OPTIONS) dd.addOption(id, label); dd.setValue(p.data.settings.theme ?? DEFAULT_THEME).onChange((v) => p.applyTheme(v as MedProTheme)); });
+		new Setting(el).setName("Tema").setDesc("Tampilan Klinis terang/gelap (Otomatis = ikut Obsidian). Bisa diganti kapan saja dari menu profil di bilah atas; data & halaman yang terbuka tidak berubah.")
+			.addDropdown((dd) => { for (const [id, label] of THEME_OPTIONS) dd.addOption(id, label); dd.setValue(normTheme(p.data.settings.theme)).onChange((v) => p.applyTheme(normTheme(v))); });
 		new Setting(el).setName("Efek suara").addToggle((t) => t.setValue(p.data.settings.sound).onChange((v) => { p.data.settings.sound = v; configureSound({ enabled: v, sfxVol: 0.6, musicVol: 0.4 }); p.requestSave(); }));
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));
-		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±6,9 juta segitiga, ±22 MB) diunduh otomatis sekali dari GitHub Release lalu dipakai offline. Matikan untuk mode ringan (lebih hemat memori & kuota di HP). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
+		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±7 juta segitiga; laki-laki ±22 MB, perempuan ±23 MB) diunduh sekali dari GitHub Release lalu dipakai offline. Matikan untuk mode ringan (lebih hemat memori & kuota di HP; perempuan ringan ±7,4 MB). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
 		new Setting(el).setHeading().setName("Pixel Clinic (game simulasi klinik)");
 		new Setting(el).setName("Ikon Pixel Clinic di ribbon").setDesc("Game berjalan di tab tersendiri dan memakai database penyakit, obat, pemeriksaan fisik & prosedur MedPro. Tetap bisa dibuka dari bagian 🎮 Pixel Clinic di menu samping, kartu paling akhir di Beranda, tombol Latih di halaman penyakit, atau perintah \"Buka Pixel Clinic\". Perubahan ikon berlaku setelah Obsidian dimuat ulang.")
 			.addToggle((t) => t.setValue(p.data.settings.gameRibbon !== false).onChange((v) => { p.data.settings.gameRibbon = v; p.requestSave(); }))

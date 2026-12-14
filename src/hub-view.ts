@@ -8,14 +8,15 @@ import { renderCairanHub } from "./cairan";
 import { herbalTab } from "./obat-x";
 import { setHubTab, tabHub } from "./tab-hub";
 import { renderKalkulator, setKalkTab } from "./f-kalk";
-import { ItemView, WorkspaceLeaf, setIcon } from "obsidian";
+import { ItemView, Platform, WorkspaceLeaf, setIcon } from "obsidian";
 import type MedProPlugin from "./main";
 import { renderMedDrugs, renderMedEmerg, renderMedInter } from "./medis";
 import { renderMedClass, renderMedQuiz, renderMedTox } from "./medis2";
 import { renderMedDisease, renderMedRx } from "./medis3";
-import { renderMedHome } from "./med-home";
 import { renderFavorit } from "./pages/favorit";
 import { renderDashboard } from "./pages/dashboard";
+import { renderGeoHealth } from "./geo/page";
+import { sweepMaps } from "./geo/lib";
 import { renderLatihan } from "./pages/latihan";
 import { renderRawat } from "./rawat";
 import { renderAlgo, renderResus } from "./resus";
@@ -127,8 +128,7 @@ import { renderKarier } from "./karier";
 import { enhancePage } from "./v45";
 import { SHORT, ofDay } from "./ui/quotes";
 import { renderLogin } from "./license-ui";
-import type { MedProTheme } from "./main";
-import { DEFAULT_THEME, isDarkNow, isPro, themeAttr } from "./theme";
+import { isDarkNow, themeAttr } from "./theme";
 import { chubby } from "./ui/art";
 import { dsRing } from "./ui/ds";
 import { learnedCount } from "./dz-learn";
@@ -141,7 +141,8 @@ export type Page = "med" | "medpenyakit" | "medanat" | "medpf" | "medobat" | "me
 	| "mdarurat" | "minfus" | "mventilator" | "mtransfusi" | "mcairan37" | "migd" | "mpoli" | "mgadar" | "mresus" | "malgo" | "mantrean" | "mpusat" | "minternsip" | "mkonsul" | "mrujuk" | "mbahasa" | "mbencana" | "mronde" | "masesmen" | "mfrasa" | "mkarier" | "mpasien" | "mbed" | "mdasbor" | "msteroid" | "mcekresep" | "mlabtren" | "mkronis" | "msurat" | "mddx" | "mprosedur" | "mauskultasi"
 	| "mobstetri" | "mpediatri" | "mimun" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
 	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop" | "msinkron" | "magenda" | "mpomodoro"
-	| "mgiziklinis" | "mdosis" | "mracik" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus" | "mbagian" | "mgame" | "mfavorit" | "mlatihan";
+	| "mgiziklinis" | "mdosis" | "mracik" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus" | "mbagian" | "mgame" | "mfavorit" | "mlatihan"
+	| "mgeo" | "mgeopenyakit" | "mgeofaskes" | "mgeoepid" | "mgeoling" | "mgeobanding";
 /** Halaman yang membuka atlas 3D pada mode klinis tertentu. */
 const ANAT_MODE: Partial<Record<Page, "bakar" | "dermatom" | "neuro" | "lead">> = { mlukabakar: "bakar", mdermatom: "dermatom", mneuro: "neuro", melektroda: "lead" };
 
@@ -202,6 +203,12 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mvaksin: { label: "Imunisasi kejar & vaksin dewasa", icon: "syringe", desc: "Jadwal kejar otomatis dari tanggal lahir & riwayat, vaksin dewasa, umrah/haji, profilaksis malaria", color: "#16a34a" },
 	mskrining: { label: "Skrining kanker", icon: "scan-search", desc: "IVA & Pap smear, SADANIS & mamografi, kolorektal FIT/kolonoskopi, alur rujukan", color: "#e11d48" },
 	mepid: { label: "Epidemiologi & KLB", icon: "trending-up", desc: "Langkah penyelidikan KLB, attack rate & CFR, kurva epidemi otomatis, laporan W1 & W2", color: "#ea580c" },
+	mgeo: { label: "Indonesia Health Map", icon: "map", desc: "GeoHealth: peta interaktif 38 provinsi & 514 kab/kota — penduduk & kepadatan (Kepmendagri 2025), data penyakit/fasilitas yang Anda impor", color: "#0b5bd3" },
+	mgeopenyakit: { label: "Disease Distribution", icon: "biohazard", desc: "GeoHealth: sebaran penyakit per wilayah — koroplet per 100.000 penduduk, lingkaran jumlah kasus, heatmap, tren & peringkat", color: "#dc2626" },
+	mgeofaskes: { label: "Healthcare Facilities", icon: "hospital", desc: "GeoHealth: titik fasilitas kesehatan (impor CSV) dengan kluster, area jangkauan, dan wilayah minim akses", color: "#2563eb" },
+	mgeoepid: { label: "Epidemiology Analytics", icon: "chart-line", desc: "GeoHealth: tabel & sebaran indikator semua wilayah, median/rentang, normalisasi per penduduk", color: "#7c3aed" },
+	mgeoling: { label: "Environmental Health", icon: "leaf", desc: "GeoHealth: indikator kesehatan lingkungan per wilayah (banjir, kualitas udara, air & sanitasi) dari data impor", color: "#16a34a" },
+	mgeobanding: { label: "Regional Comparison", icon: "git-compare", desc: "GeoHealth: bandingkan hingga 4 provinsi/kab-kota berdampingan pada semua indikator", color: "#0d9488" },
 	mkerja: { label: "Kesehatan kerja", icon: "hard-hat", desc: "Surat laik kerja, laik terbang, laik menyelam, penyakit akibat kerja, paparan bising NAB/TWA", color: "#ca8a04" },
 	mkeluhan: { label: "Pendekatan keluhan utama", icon: "git-branch", desc: "Algoritma bercabang: nyeri dada, sesak, sakit kepala (SNOOP10), sinkop, nyeri punggung, demam anak", color: "#2563eb" },
 	mvertigo: { label: "Vertigo", icon: "rotate-3d", desc: "HINTS sentral vs perifer, Dix-Hallpike, simulasi manuver Epley 3D", color: "#7c3aed" },
@@ -351,7 +358,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mbisa: "ular bisa sabu gigitan anjing kucing 20wbct", mcairan: "pleura lcs liquor asites saag urinalisis sperma", mskor: "grace timi hasbled chads sofa qsofa meld blatchford pesi nihss skor", mantikoag: "warfarin doac rivaroxaban apixaban dabigatran heparin bridging operasi stop",
 	mpaliatif: "morfin opioid fentanil konversi paliatif kanker nyeri", mortho: "fraktur patah tulang ottawa gips bidai kompartemen", mneonat: "bayi baru lahir kuning ikterus bilirubin fototerapi bblr nrp", mendo: "insulin dm ramadan puasa steroid tiroid",
 	mnefro: "aki ginjal kreatinin fena dialisis", mhiv: "hiv pep prep sifilis ims gonore arv", mgigi: "gigi pulpitis abses ludwig", mradio: "ct scan rontgen bno foto fraktur", mvaksin: "imunisasi vaksin kejar susulan dewasa haji umrah travel", mimun: "imunisasi jadwal idai 2027 vaksin bayi anak bcg polio dtp hib pcv rotavirus mr mmr hpv dengue tifoid varisela kia posyandu",
-	mskrining: "iva papsmear sadanis mamografi kanker", mepid: "klb wabah attack rate kurva epidemi w1 w2", mkerja: "laik kerja terbang menyelam bising okupasi", mkeluhan: "nyeri dada sesak sakit kepala sinkop pingsan nyeri punggung demam anak algoritma",
+	mskrining: "iva papsmear sadanis mamografi kanker", mepid: "klb wabah attack rate kurva epidemi w1 w2", mgeo: "peta indonesia geohealth health map provinsi kabupaten kota wilayah sebaran maplibre", mgeopenyakit: "peta penyakit sebaran tbc dbd malaria pneumonia heatmap koroplet", mgeofaskes: "peta fasilitas kesehatan puskesmas rumah sakit klinik apotek lab jangkauan akses", mgeoepid: "analitik epidemiologi insidensi prevalensi per 100.000 peringkat wilayah", mgeoling: "kesehatan lingkungan banjir kualitas udara air bersih sanitasi iklim peta", mgeobanding: "bandingkan wilayah provinsi kabupaten perbandingan indikator", mkerja: "laik kerja terbang menyelam bising okupasi", mkeluhan: "nyeri dada sesak sakit kepala sinkop pingsan nyeri punggung demam anak algoritma",
 	mvertigo: "pusing berputar hints epley dix hallpike", mhemato: "anemia mcv trombositopenia darah", mkardio: "hipertensi gagal jantung gdmt", mparu: "asma ppok inhaler rokok merokok", mluka: "ulkus kaki diabetik dekubitus balutan", mgine: "haid perdarahan uterus keputihan menopause kontrasepsi darurat",
 	mgame: "game pixel clinic simulasi klinik rumah sakit puskesmas rpg bermain latihan kasus pasien skdi 4a 3a 3b igd poli rawat inap farmasi lab radiologi belajar sambil bermain", mbagian: "bagian stase psikiatri indera mata tht respirasi paru kardiovaskular jantung gastro ginjal saluran kemih obgyn obstetri ginekologi endokrin metabolik nutrisi hematologi imunologi infeksi bedah integumen kulit garpu tala mata merah otoskopi spirometri pola napas ekg dipstik kdigo abortus tfu dengue pola demam alvarado hernia jahitan tetanus tinea skabies kusta akne ppdgj status mental", muro: "bph prostat kateter retensi batu ginjal", mmtbs: "balita sakit mtbs mtbm", mprosim: "ngt kateter infus jahit luka simulasi", mppi: "apd isolasi cuci tangan infeksi", mkeluarga: "genogram apgar kunjungan rumah keluarga", metik: "informed consent etik hukum rahasia uu visum", mkasus: "kasus harian latihan soal streak",
 	mpediatri: "anak bayi gizi stunting kurva tumbuh imunisasi f75 dosis anak", mobstetri: "hamil kehamilan kspr kb kontrasepsi partograf persalinan mgso4 oksitosin pph preeklamsia",
@@ -383,38 +390,6 @@ export class MedHubView extends ItemView {
 	getIcon() { return "stethoscope"; }
 	/** Data navigasi tersimpan: halaman favorit, halaman terakhir dibuka, grup menu yang dibuka. */
 	get navData() { const d = this.plugin.data as { favPages?: Page[]; recentPages?: Page[]; navOpen?: string[] }; d.favPages ??= []; d.recentPages ??= []; d.navOpen ??= []; d.favPages = d.favPages.filter((x) => PAGES[x]); d.recentPages = d.recentPages.filter((x) => PAGES[x]); return d as { favPages: Page[]; recentPages: Page[]; navOpen: string[] }; }
-	/** Pemilih tema kecil di bilah atas. */
-	/** Menu ⋯ di layar sempit: favorit, tema, layar penuh, beranda. */
-	morePop() {
-		const root = this.contentEl; const old = root.querySelector(".mp-more-pop"); if (old) { old.remove(); return; }
-		const pop = root.createDiv("mp-more-pop");
-		const off = (e: MouseEvent) => { if (!pop.contains(e.target as Node)) { pop.remove(); document.removeEventListener("click", off, true); } };
-		const item = (ic: string, label: string, on: () => void, active = false) => { const b = pop.createEl("button", { cls: "mp-more-it" + (active ? " is-on" : "") }); setIcon(b.createSpan("mp-more-ic"), ic); b.createSpan({ text: label }); b.onclick = (e) => { e.stopPropagation(); pop.remove(); document.removeEventListener("click", off, true); on(); }; };
-		if (this.page !== "med") item("star", this.isFav(this.page) ? "Hapus dari favorit" : "Tambahkan ke favorit", () => { this.toggleFav(this.page); this.renderPage(); }, this.isFav(this.page));
-		item("palette", "Tema, huruf & kontras", () => this.themePop());
-		item(this.fullMode ? "minimize-2" : "maximize-2", this.fullMode ? "Keluar layar penuh" : "Layar penuh", () => this.setFull(!this.fullMode), this.fullMode);
-		item("home", "Beranda", () => this.navigate("med"));
-		window.setTimeout(() => document.addEventListener("click", off, true), 0);
-	}
-	themePop() {
-		const root = this.contentEl; const old = root.querySelector(".mp-theme-pop"); if (old) { old.remove(); return; }
-		const pop = root.createDiv("mp-theme-pop");
-		const cur = this.plugin.data.settings.theme ?? DEFAULT_THEME;
-		for (const [id, label] of [["glass", "Biru Kaca"], ["modern-dark", "Modern — gelap"], ["modern-light", "Modern — terang"], ["classic", "Klasik"]] as [MedProTheme, string][]) {
-			const b = pop.createEl("button", { cls: "mp-theme-opt" + (cur === id ? " is-on" : "") });
-			b.createSpan("mp-theme-sw is-" + id); b.createSpan({ text: label });
-			if (cur === id) setIcon(b.createSpan("mp-theme-check"), "check");
-			b.onclick = () => { this.plugin.applyTheme(id); pop.remove(); };
-		}
-		// 4.0: aksesibilitas (per perangkat)
-		const a = pop.createDiv("mp-a11y"); a.createSpan({ cls: "mp-a11y-l", text: "Ukuran huruf" });
-		const sz = this.ls<string>("medpro-a11y-size", "n");
-		for (const [k, l] of [["n", "A"], ["big", "A+"], ["xl", "A++"]] as const) { const b = a.createEl("button", { cls: "mp-a11y-b" + (sz === k ? " is-on" : ""), text: l }); b.onclick = (e) => { e.stopPropagation(); this.app.saveLocalStorage("medpro-a11y-size", k === "n" ? null : k); this.applyA11y(); pop.remove(); this.themePop(); }; }
-		const hc = !!this.ls("medpro-a11y-hc", false);
-		const hb = a.createEl("button", { cls: "mp-a11y-b" + (hc ? " is-on" : ""), text: "◐ Kontras tinggi" }); hb.onclick = (e) => { e.stopPropagation(); this.app.saveLocalStorage("medpro-a11y-hc", hc ? null : true); this.applyA11y(); pop.remove(); this.themePop(); };
-		const off = (e: MouseEvent) => { if (!pop.contains(e.target as Node)) { pop.remove(); document.removeEventListener("click", off, true); } };
-		window.setTimeout(() => document.addEventListener("click", off, true), 0);
-	}
 	isFav(pg: Page) { return this.navData.favPages.includes(pg); }
 	/** 4.1: mode sederhana (default) — navigasi per Pusat; mode lengkap = daftar semua menu. */
 	get fullNav() { return !!(this.plugin.data as { fullNav?: boolean }).fullNav; }
@@ -426,7 +401,7 @@ export class MedHubView extends ItemView {
 		this.floatOff?.(); this.floatOff = null;
 		root.empty();
 		root.addClass("mp");
-		root.setAttr("data-mp-theme", themeAttr(this.plugin.data.settings.theme ?? DEFAULT_THEME).attr);
+		root.setAttr("data-mp-theme", themeAttr(this.plugin.data.settings.theme).attr);
 		this.plugin.applyTheme();
 		if (!this.plugin.lic.ok) { renderLogin(this.plugin, root); return; }
 		const shell = root.createDiv("mp-shell");
@@ -466,13 +441,19 @@ export class MedHubView extends ItemView {
 	setFull(on: boolean) { this.app.saveLocalStorage("medpro-full", on ? true : null); this.applyScreenModes(); this.renderPage(); }
 	setNavHidden(on: boolean) { this.app.saveLocalStorage("medpro-nav-hidden", on ? true : null); this.applyScreenModes(); this.renderNav(); this.renderPage(); }
 	/** 5.2: di tema Klinis, sidebar yang "disembunyikan" menjadi rail ikon (tetap bisa dinavigasi + tooltip). */
-	get railMode() { return isPro(this.plugin.data.settings.theme) && (this.navHidden || (this.autoRail && !this.railOverride)); }
+	get railMode() { return this.navHidden || (this.autoRail && !this.railOverride); }
 	/** 5.2: layar sedang (tablet/jendela sempit, 760–1080 px) → sidebar otomatis menjadi rail agar konten lega. */
 	get autoRail() { const w = this.contentEl.clientWidth; return w >= 760 && w < 1080; }
 	railOverride = false;
 	/** Tombol ciutkan/bentangkan: di layar sedang hanya menimpa rail otomatis untuk sesi ini. */
 	toggleRail() { if (this.autoRail && !this.navHidden) { this.railOverride = !this.railOverride; this.applyScreenModes(); this.renderNav(); this.renderPage(); } else this.setNavHidden(!this.navHidden); }
 	private isActiveLeaf() { const l = this.app.workspace.getActiveViewOfType(MedHubView); return l === this || (!l && this.containerEl.isShown()); }
+	/** 5.4: di HP hanya satu tab yang tampil → MedPro yang sedang terlihat di area utama dianggap aktif (layar penuh tetap berlaku walau fokus berpindah). */
+	private fullActive() {
+		if (!this.fullMode) return false;
+		if (this.isActiveLeaf()) return true;
+		try { return Platform.isMobile && this.containerEl.isShown() && this.leaf.getRoot() === this.app.workspace.rootSplit; } catch { return false; }
+	}
 	applyA11y() {
 		const root = this.contentEl; const sz = this.ls<string>("medpro-a11y-size", "n");
 		root.toggleClass("mp-a11y-big", sz === "big"); root.toggleClass("mp-a11y-xl", sz === "xl"); root.toggleClass("mp-a11y-hc", !!this.ls("medpro-a11y-hc", false));
@@ -480,34 +461,86 @@ export class MedHubView extends ItemView {
 		root.toggleClass("mp-no-motion", this.ls<string>("medpro-motion", "on") === "off");
 	}
 	applyScreenModes() {
+		// 5.4.1: pengaman — bila dipanggil beruntun tanpa henti (umpan balik dengan Obsidian), kerja berat dilewati
+		const now = Date.now();
+		this.smCalls = this.smCalls.filter((t) => now - t < 1000); this.smCalls.push(now);
 		this.applyA11y();
 		const root = this.contentEl; const full = this.fullMode;
 		root.toggleClass("mp-nav-hidden", this.navHidden && !this.railMode);
 		root.toggleClass("mp-nav-rail", this.railMode);
 		root.toggleClass("mp-full", full);
 		this.containerEl.toggleClass("mp-full-leaf", full);
-		const act = full && this.isActiveLeaf();
-		document.body.toggleClass("mp-full-on", act);
-		// bilah tab/judul di atas MedPro (grup tab tempat MedPro berada) ikut disembunyikan
-		document.querySelectorAll(".mp-full-tabs").forEach((e) => e.removeClass("mp-full-tabs"));
-		if (act) this.containerEl.closest(".workspace-tabs")?.addClass("mp-full-tabs");
+		const act = this.fullActive();
+		const changed = act !== this.lastAct; this.lastAct = act;
+		// kelas global hanya diubah oleh tampilan pemiliknya (tidak saling menimpa bila ada >1 tampilan MedPro)
+		if (act) { MedHubView.fullOwner = this; document.body.toggleClass("mp-full-on", true); }
+		else if (MedHubView.fullOwner === this || !MedHubView.fullOwner?.contentEl.isConnected) { MedHubView.fullOwner = null; document.body.toggleClass("mp-full-on", false); }
+		// bilah tab/judul di atas MedPro ikut disembunyikan — hanya diubah bila memang berubah
+		const tabs = act ? this.containerEl.closest<HTMLElement>(".workspace-tabs") : null;
+		if (this.fullTabs && this.fullTabs !== tabs) this.fullTabs.removeClass("mp-full-tabs");
+		if (tabs && !tabs.hasClass("mp-full-tabs")) tabs.addClass("mp-full-tabs");
+		this.fullTabs = tabs;
 		if (!full) root.removeClass("mp-top-hide");
-		this.fullPaint(act);
+		if (changed || this.smCalls.length <= 12) {
+			if (changed && act) this.sbStyle = "";
+			this.fullAncestors(act); this.fullPaint(act);
+		}
 		this.fitObNavbar();
 	}
-	/** Layar penuh di HP: MedPro menutup seluruh layar (termasuk area putih bekas bilah judul & status bar) dengan warna latarnya sendiri. */
+	private smCalls: number[] = [];
+	private lastAct: boolean | null = null;
+	private fullTabs: HTMLElement | null = null;
+	static fullOwner: MedHubView | null = null;
+	/** Layar penuh di HP: MedPro menutup seluruh layar (termasuk area putih bekas bilah judul & status bar) dengan warna latarnya sendiri.
+	 *  5.4.1: TIDAK lagi mengubah warna status bar Android (setBackgroundColor mengubah mode jendela → layar berkedip terus);
+	 *  hanya gaya ikon status bar, dan hanya bila nilainya berubah. */
 	private fullPaint(act: boolean) {
 		const root = this.contentEl;
-		const sb = (window as unknown as { Capacitor?: { Plugins?: { StatusBar?: { setStyle?: (o: { style: string }) => Promise<void>; setBackgroundColor?: (o: { color: string }) => Promise<void> } } } }).Capacitor?.Plugins?.StatusBar;
-		if (!act) { root.style.removeProperty("--mp-full-bg"); if (this.sbTouched) { this.sbTouched = false; const dark = document.body.hasClass("theme-dark"); void sb?.setStyle?.({ style: dark ? "DARK" : "LIGHT" }).catch(() => undefined); } return; }
-		const pick = (el: Element | null) => { if (!el) return ""; const c = getComputedStyle(el).backgroundColor; return c && c !== "transparent" && !/rgba\(0, 0, 0, 0\)/.test(c) ? c : ""; };
-		const bg = pick(root.querySelector(".mp-topbar")) || pick(root.querySelector(".mp-main")) || pick(root) || getComputedStyle(root).getPropertyValue("--background-primary").trim() || "#070e24";
-		root.style.setProperty("--mp-full-bg", bg);
-		const m = bg.match(/\d+(\.\d+)?/g)?.map(Number) ?? [7, 14, 36];
-		const dark = 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] < 140;
-		try { void sb?.setStyle?.({ style: dark ? "DARK" : "LIGHT" }).catch(() => undefined); this.sbTouched = true; } catch { /* bukan Capacitor */ }
+		const sb = (window as unknown as { Capacitor?: { Plugins?: { StatusBar?: { setStyle?: (o: { style: string }) => Promise<void> } } } }).Capacitor?.Plugins?.StatusBar;
+		const hex = (c: string) => { const m = c.match(/\d+(\.\d+)?/g)?.map(Number); if (!m || m.length < 3) return /^#[0-9a-f]{6}$/i.test(c.trim()) ? c.trim() : ""; return "#" + m.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join(""); };
+		const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
+		if (!act) {
+			if (root.style.getPropertyValue("--mp-full-bg")) root.style.removeProperty("--mp-full-bg");
+			if (this.sbStyle) {
+				this.sbStyle = "";
+				const dark = document.body.hasClass("theme-dark");
+				try { void sb?.setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch(() => undefined); } catch { /* bukan Capacitor */ }
+			}
+			return;
+		}
+		// warna latar penuh harus OPAK (warna bilah atas semi-transparan membuat area status bar tampak putih)
+		const tok = getComputedStyle(root).getPropertyValue("--ds-bg").trim();
+		const solid = (el: Element | null) => { if (!el) return ""; const c = getComputedStyle(el).backgroundColor; const a = c.match(/rgba\([^)]*,\s*([\d.]+)\)/); return c && c !== "transparent" && (!a || parseFloat(a[1]) >= 0.99) ? c : ""; };
+		const bg = hex(tok) || hex(solid(root.querySelector(".mp-main")) || solid(root)) || hex(getComputedStyle(root).getPropertyValue("--background-primary").trim()) || "#eef3fc";
+		if (root.style.getPropertyValue("--mp-full-bg").trim() !== bg) root.style.setProperty("--mp-full-bg", bg);
+		const style = lum(bg) < 140 ? "DARK" : "LIGHT";
+		if (sb?.setStyle && this.sbStyle !== style) {
+			this.sbStyle = style;
+			try { void sb.setStyle({ style })?.catch(() => undefined); } catch { /* bukan Capacitor */ }
+		}
 	}
-	private sbTouched = false;
+	private sbStyle = "";
+	/** 5.4: elemen induk Obsidian yang memakai transform/filter/contain membuat `position: fixed` MedPro tidak menutup layar
+	 *  (tersisa area putih di atas). 5.4.1: hanya diterapkan bila MedPro benar-benar tidak menutup layar, sekali saja,
+	 *  dan tidak dilepas-pasang di setiap peristiwa tata letak (itu memicu transisi/kedip). */
+	private fullAncestors(act: boolean) {
+		if (!act || !Platform.isMobile) {
+			if (this.ancFix.length) { for (const a of this.ancFix) a.removeClass("mp-full-anc"); this.ancFix = []; }
+			return;
+		}
+		if (this.ancFix.length && this.ancFix.every((a) => a.isConnected && a.contains(this.contentEl))) return;
+		for (const a of this.ancFix) a.removeClass("mp-full-anc");
+		this.ancFix = [];
+		const r = this.contentEl.getBoundingClientRect();
+		if (r.top <= 1 && r.left <= 1 && r.right >= window.innerWidth - 1 && r.bottom >= window.innerHeight - 1) return; // sudah menutup layar — tidak perlu apa-apa
+		for (let a = this.contentEl.parentElement; a && a !== document.body; a = a.parentElement) {
+			const cs = getComputedStyle(a); const bf = cs.getPropertyValue("backdrop-filter"); const ct = cs.getPropertyValue("container-type");
+			const cb = cs.transform !== "none" || cs.filter !== "none" || cs.perspective !== "none" || /paint|layout|strict|content/.test(cs.contain) || /transform|filter|perspective/.test(cs.willChange) || (!!bf && bf !== "none") || (!!ct && ct !== "normal");
+			if (cb) this.ancFix.push(a);
+		}
+		for (const a of this.ancFix) a.addClass("mp-full-anc");
+	}
+	private ancFix: HTMLElement[] = [];
 	/** halaman berikutnya dimulai dari atas (mis. membuka materi lain dari daftar) */
 	scrollTopNext = false;
 	/** Bila bilah bawah Obsidian HP terlihat & menimpa MedPro, angkat navigasi bawah MedPro di atasnya. */
@@ -518,7 +551,7 @@ export class MedHubView extends ItemView {
 			const a = nb.getBoundingClientRect(), b = root.getBoundingClientRect();
 			if (a.height > 0 && a.top < b.bottom && a.bottom > b.top) off = Math.max(0, Math.round(b.bottom - a.top));
 		}
-		root.style.setProperty("--mp-obnav", off + "px");
+		if (root.style.getPropertyValue("--mp-obnav") !== off + "px") root.style.setProperty("--mp-obnav", off + "px");
 	}
 	private mountScreenModes(root: HTMLElement) {
 		this.applyScreenModes();
@@ -527,7 +560,7 @@ export class MedHubView extends ItemView {
 		this.registerEvent(this.app.workspace.on("resize", () => this.fitObNavbar()));
 		const ro = new ResizeObserver(() => this.fitObNavbar()); ro.observe(root); this.register(() => ro.disconnect());
 		window.setTimeout(() => this.fitObNavbar(), 600);
-		this.register(() => { document.body.removeClass("mp-full-on"); this.containerEl.removeClass("mp-full-leaf"); document.querySelectorAll(".mp-full-tabs").forEach((e) => e.removeClass("mp-full-tabs")); });
+		this.register(() => { document.body.removeClass("mp-full-on"); this.containerEl.removeClass("mp-full-leaf"); document.querySelectorAll(".mp-full-tabs, .mp-full-anc").forEach((e) => e.removeClass("mp-full-tabs", "mp-full-anc")); this.ancFix = []; });
 		// layar penuh: bilah atas MedPro bersembunyi saat menggulir ke bawah, muncul lagi saat menggulir ke atas
 		let last = 0;
 		const onScroll = () => {
@@ -582,7 +615,7 @@ export class MedHubView extends ItemView {
 		this.register(onPomo(() => { const t = this.bnav?.querySelector(".mp-bnav-ft"); const r = pomo(this.plugin).run; if (t && r && !r.waiting) { t.textContent = mmss(remaining(r)); this.bnav!.querySelector<HTMLElement>(".mp-bnav-focus")?.style.setProperty("--f", String(Math.max(0, Math.min(1, 1 - remaining(r) / r.total)))); } else draw(); }));
 		this.onNav(draw);
 	}
-	async onClose() { this.floatOff?.(); this.floatOff = null; document.body.removeClass("mp-full-on"); document.querySelectorAll(".mp-full-tabs").forEach((e) => e.removeClass("mp-full-tabs")); this.containerEl.removeClass("mp-full-leaf"); this.contentEl.empty(); }
+	async onClose() { sweepMaps(true); this.floatOff?.(); this.floatOff = null; this.fullPaint(false); this.ancFix = []; this.fullTabs = null; if (MedHubView.fullOwner === this) MedHubView.fullOwner = null; document.body.removeClass("mp-full-on"); document.querySelectorAll(".mp-full-tabs, .mp-full-anc").forEach((e) => e.removeClass("mp-full-tabs", "mp-full-anc")); this.containerEl.removeClass("mp-full-leaf"); this.contentEl.empty(); }
 	private floatOff: (() => void) | null = null;
 	/** Penyimpan khusus halaman (form berbasis draf): dipakai tombol Simpan di bilah melayang & Ctrl/Cmd+S. */
 	pageSave: (() => void) | null = null;
@@ -604,8 +637,7 @@ export class MedHubView extends ItemView {
 		n.setAttr("aria-label", "Navigasi MedPro");
 		const brand = n.createDiv("mp-brand");
 		const mark = brand.createEl("button", { cls: "mp-brand-mark", attr: { "aria-label": "Beranda MedPro", title: "Beranda" } });
-		const pro = isPro(this.plugin.data.settings.theme);
-		const cbm = pro ? chubby("stethoscope") : null;
+		const cbm = chubby("stethoscope");
 		if (cbm) mark.appendChild(cbm); else setIcon(mark, "stethoscope");
 		mark.onclick = () => { this.navQ = ""; this.navigate("med"); this.toggleDrawer(false); };
 		const bt = brand.createDiv("mp-brand-t");
@@ -689,7 +721,7 @@ export class MedHubView extends ItemView {
 		};
 		drawList();
 		// 5.2 (gaya Ceria): kartu progres belajar + alat cepat di kaki sidebar
-		if (pro) {
+		{
 			try {
 				const L = learnedCount(this), N = DISEASES.length;
 				const pc = n.createEl("button", { cls: "mp-nav-prog", attr: { type: "button", "aria-label": `Progres materi: ${L} dari ${N} penyakit dipelajari` } });
@@ -710,11 +742,10 @@ export class MedHubView extends ItemView {
 		const mt = me.createSpan("mp-nav-met"); mt.createSpan({ cls: "mp-nav-men", text: md?.name ? (md.name.toLowerCase().startsWith("dr") ? md.name : `dr. ${md.name}`) : "Profil saya" });
 		mt.createSpan({ cls: "mp-nav-mes", text: "Pengaturan, tema & sinkron" });
 		me.onclick = () => this.plugin.openSettings();
-		if (pro && !rail) {
+		if (!rail) {
 			const tl = foot.createDiv("mp-nav-tools");
 			const st = tl.createEl("button", { attr: { "aria-label": "Pengaturan MedPro", title: "Pengaturan MedPro", type: "button" } }); setIcon(st, "settings"); st.onclick = () => this.plugin.openSettings();
-			const th = (this.plugin.data.settings.theme ?? DEFAULT_THEME);
-			const dark = isDarkNow(th);
+			const dark = isDarkNow(this.plugin.data.settings.theme);
 			const md = tl.createEl("button", { cls: "mp-nav-mode", attr: { "aria-label": dark ? "Ganti ke mode terang" : "Ganti ke mode gelap", title: dark ? "Mode terang" : "Mode gelap", type: "button" } });
 			setIcon(md.createSpan({ cls: dark ? "" : "is-on" }), "sun"); setIcon(md.createSpan({ cls: dark ? "is-on" : "" }), "moon");
 			md.onclick = () => { this.plugin.applyTheme(dark ? "pro-light" : "pro-dark"); this.renderNav(); this.renderPage(); };
@@ -823,11 +854,11 @@ export class MedHubView extends ItemView {
 	renderPage() {
 		const m = this.bodyEl;
 		const keep = m.scrollTop;
-		m.empty();
+		sweepMaps(); m.empty(); sweepMaps();
 		const top = m.createDiv({ cls: "mp-topbar", attr: { role: "banner" } });
 		const narrow = this.contentEl.hasClass("mp-narrow");
 		const tl = top.createDiv("mp-top-l");
-		const railNow = this.railMode || (this.navHidden && !isPro(this.plugin.data.settings.theme));
+		const railNow = this.railMode;
 		const menu = tl.createEl("button", { cls: "mp-menu-btn mp-side-btn", attr: { "aria-label": narrow ? "Menu" : railNow ? "Bentangkan sidebar" : "Ciutkan sidebar", title: narrow ? "Menu" : railNow ? "Bentangkan sidebar" : "Ciutkan sidebar" } });
 		setIcon(menu, narrow ? "menu" : railNow ? "panel-left-open" : "panel-left-close");
 		menu.onclick = () => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(true); else this.toggleRail(); };
@@ -887,7 +918,7 @@ export class MedHubView extends ItemView {
 	}
 	private route(page: HTMLElement) {
 		switch (this.page) {
-			case "med": return isPro(this.plugin.data.settings.theme) ? renderDashboard(this, page) : renderMedHome(this, page);
+			case "med": return renderDashboard(this, page);
 			case "mfavorit": return renderFavorit(this, page);
 			case "mlatihan": return renderLatihan(this, page);
 			case "medpenyakit": return renderMedDisease(this, page);
@@ -981,6 +1012,7 @@ export class MedHubView extends ItemView {
 			case "mvaksin": return renderVaksin(this, page);
 			case "mskrining": return renderSkrining(this, page);
 			case "mepid": return renderEpid(this, page);
+			case "mgeo": case "mgeopenyakit": case "mgeofaskes": case "mgeoepid": case "mgeoling": case "mgeobanding": return renderGeoHealth(this, page);
 			case "mkerja": return renderKerja(this, page);
 			case "mkeluhan": return renderKeluhan(this, page);
 			case "mvertigo": return renderVertigo(this, page);

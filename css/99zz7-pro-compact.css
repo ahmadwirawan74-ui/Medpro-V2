@@ -207,7 +207,6 @@
 .mp[data-mp-theme] .mp-qc-q { margin: 4px 0 0; font-family: var(--ds-display); font-style: italic; font-weight: 600; font-size: 14.5px; line-height: 1.45; color: var(--ds-text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .mp[data-mp-theme] .mp-qc-by { font-size: 11.5px; color: var(--ds-text-3); }
 .mp[data-mp-theme] .mp-qc-art { order: -1; flex: none; width: 64px; height: 70px; margin: -2px 2px -14px 2px; pointer-events: none; }
-.mp[data-mp-theme] .mp-qc-art-ring { display: none; }
 .mp[data-mp-theme] .mp-qc-art svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 14px rgba(20, 40, 110, .22)); }
 @container mp (max-width: 520px) { .mp[data-mp-theme] .mp-qc { padding: 8px 12px 8px 6px; gap: 8px; } .mp[data-mp-theme] .mp-qc-q { font-size: 13.5px; } .mp[data-mp-theme] .mp-qc-art { width: 52px; height: 58px; } }
 

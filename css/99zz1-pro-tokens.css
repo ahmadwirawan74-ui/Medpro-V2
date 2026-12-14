@@ -6,7 +6,7 @@
    ========================================================================== */
 
 /* ---------- Token terang (juga dasar untuk semua varian pro) ---------- */
-.mp[data-mp-theme^="pro"], body.mp-theme-pro .mp-modal, body.mp-theme-pro .mp-ds-portal {
+.mp[data-mp-theme^="pro"], body.mp-theme-pro .mp-modal {
 	/* merek */
 	--ds-primary: #1f5fd6; --ds-primary-hover: #1a52bb; --ds-primary-active: #15449c;
 	--ds-primary-soft: #eaf1fd; --ds-primary-soft-2: #d6e4fb; --ds-primary-text: #1a4fb2; --ds-on-primary: #ffffff;
@@ -83,8 +83,7 @@
 
 /* ---------- Token gelap ---------- */
 .mp[data-mp-theme="pro-dark"], body.theme-dark .mp[data-mp-theme="pro"],
-body.mp-theme-pro-dark .mp-modal, body.theme-dark.mp-theme-pro-auto .mp-modal,
-body.mp-theme-pro-dark .mp-ds-portal, body.theme-dark.mp-theme-pro-auto .mp-ds-portal {
+body.mp-theme-pro-dark .mp-modal, body.theme-dark.mp-theme-pro-auto .mp-modal {
 	--ds-primary: #3b76ea; --ds-primary-hover: #4f87f3; --ds-primary-active: #2f64cf;
 	--ds-primary-soft: rgba(91, 147, 255, .14); --ds-primary-soft-2: rgba(91, 147, 255, .24); --ds-primary-text: #8db4ff; --ds-on-primary: #ffffff;
 	--ds-sky: rgba(91, 147, 255, .08); --ds-sky-strong: rgba(91, 147, 255, .18);

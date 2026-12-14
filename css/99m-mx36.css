@@ -91,7 +91,7 @@
 	.mp .mp-mx-page .mp-mx-top { padding: 6px 8px; gap: 4px; }
 	.mp .mp-mx-page .mp-mx-top .mp-mx-ibtn { padding: 7px 9px; }
 	.mp .mp-mx-page .mp-mx-top .mp-mx-ibtn-l { display: none; }
-	.mp .mp-mx-page .mp-mx-top .mp-btn .mp-btn-t, .mp .mp-mx-page .mp-mx-top > .mp-btn span:not(:first-child) { display: none; }
+	.mp .mp-mx-page .mp-mx-top > .mp-btn span:not(:first-child) { display: none; }
 	.mp .mp-mx-page .mp-mx-hero { padding: 14px; gap: 12px; flex-wrap: wrap; border-radius: 20px; align-items: flex-start; }
 	.mp .mp-mx-page .mp-mx-hero-em { width: 46px; height: 46px; font-size: 24px; border-radius: 14px; }
 	.mp .mp-mx-page .mp-mx-hero.has-ring .mp-mx-hero-em { order: 1; }

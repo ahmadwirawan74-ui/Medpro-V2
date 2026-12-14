@@ -14,6 +14,7 @@ import { A_SARAF2 } from "./a-saraf2";
 import { A_ORGAN, GEN_ORGAN } from "./a-organ";
 import { A_LIMFE } from "./a-limfe";
 import { A_KULIT, GEN_KULIT } from "./a-kulit";
+import { A_FEMALE, GEN_FEMALE, ALIAS_FEMALE } from "./a-female";
 
 export interface AInfo {
 	la?: string; id?: string; aw?: string; d?: string; k?: string; j?: string;
@@ -34,7 +35,7 @@ let MAP: Map<string, AInfo> | null = null;
 function parse(): Map<string, AInfo> {
 	if (MAP) return MAP;
 	MAP = new Map();
-	for (const raw of [A_TULANG, A_SENDI, A_OTOT, A_OTOT2, A_PEMBULUH, A_PEMBULUH2, A_SARAF, A_SARAF2, A_ORGAN, A_LIMFE, A_KULIT]) {
+	for (const raw of [A_TULANG, A_SENDI, A_OTOT, A_OTOT2, A_PEMBULUH, A_PEMBULUH2, A_SARAF, A_SARAF2, A_ORGAN, A_LIMFE, A_KULIT, A_FEMALE]) {
 		for (const blk of raw.split(/\n@/)) {
 			const lines = blk.replace(/^@/, "").split("\n").filter((x) => x.trim());
 			if (lines.length < 2) continue;
@@ -150,17 +151,32 @@ function generate(base: string): AInfo | undefined {
 	return GEN_MORE(base);
 }
 /** Generator tambahan (didefinisikan di berkas sistem lain). */
-let GEN_MORE: (base: string) => AInfo | undefined = (b) => GEN_PEMBULUH(b) ?? GEN_ORGAN(b) ?? GEN_KULIT(b) ?? GEN_SARAF(b);
+let GEN_MORE: (base: string) => AInfo | undefined = (b) => GEN_PEMBULUH(b) ?? GEN_ORGAN(b) ?? GEN_KULIT(b) ?? GEN_SARAF(b) ?? GEN_FEMALE(b);
 export function registerGen(fn: (base: string) => AInfo | undefined) { const prev = GEN_MORE; GEN_MORE = (b) => fn(b) ?? prev(b); }
 
 const CACHE = new Map<string, AInfo | null>();
 /** Info Indonesia untuk struktur (nama dasar Inggris). */
 export function aid(base: string): AInfo | undefined {
 	if (CACHE.has(base)) return CACHE.get(base) ?? undefined;
+	CACHE.set(base, null);   // cegah rekursi alias
 	const m = parse();
 	let e = m.get(base) ?? m.get(base.replace(/\.$/, ""));
+	// 5.6: sinonim nama model perempuan (HRA) → entri model laki-laki
+	if (!e && ALIAS_FEMALE[base]) { const t = aid(ALIAS_FEMALE[base]); if (t) e = { ...t }; }
 	const g = e && !e.id ? generate(base) : e ? undefined : generate(base);
-	if (g) e = { ...g, ...(e ?? {}) };
+	if (g) {
+		const al = (g as AInfo & { alias?: string }).alias;
+		if (al) { const t = aid(al); if (t) e = { ...t, ...(e ?? {}) }; }
+		else e = { ...g, ...(e ?? {}) };
+	}
+	// 5.6: bagian bernomor ("Renal pyramid 3", "Descending aorta 1") → entri dasar + nomor
+	if (!e?.id) {
+		const n = /^(.*\D) (\d{1,2})$/.exec(base);
+		if (n) {
+			const t = aid(n[1]);
+			if (t?.id) e = { ...t, ...(e ?? {}), id: /calyx|pyramid|papilla|hilus|gyrus|condyle|vertebra/i.test(n[1]) ? `${t.id} ${n[2]}` : `${t.id} (bagian ${n[2]})` };
+		}
+	}
 	CACHE.set(base, e ?? null);
 	return e;
 }

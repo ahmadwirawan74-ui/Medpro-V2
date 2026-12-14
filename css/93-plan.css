@@ -123,12 +123,6 @@
 .mp .mp-sy-warn { font-size: 12px; line-height: 1.5; padding: 9px 11px; border-radius: 12px; background: color-mix(in srgb, var(--mp-warn) 9%, var(--mp-surface)); border: 1px solid color-mix(in srgb, var(--mp-warn) 30%, var(--mp-line)); }
 .mp .mp-sy-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .mp .mp-sy-err { color: var(--mp-bad); font-weight: 700; font-size: 13px; }
-.mp .mp-sy-shift { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #f59e0b 9%, var(--mp-surface)); border-left: 4px solid #f59e0b; }
-.mp .mp-sy-pre { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; margin-top: 4px; }
-.mp .mp-sy-list { display: flex; flex-direction: column; gap: 6px; }
-.mp .mp-sy-item { padding: 10px 12px; border-radius: 12px; background: var(--mp-panel); border: 1px solid var(--mp-line); }
-.mp .mp-sy-ih { display: flex; gap: 10px; align-items: flex-start; }
-.mp .mp-sy-ih input { width: 18px; height: 18px; margin-top: 2px; }
 @media (max-width: 640px) { .mp .mp-sy-form { grid-template-columns: 1fr; } .mp .mp-cpx-two { grid-template-columns: 1fr; } .mp .mp-jg-sell { display: none; } }
 
 /* ================================================================ Kalender */
@@ -313,9 +307,6 @@
 .mp .mp-tw-trow.is-done { opacity: .35; text-decoration: line-through; }
 .mp .mp-tw-empty { font-size: 12px; color: var(--text-faint); padding: 2px 4px; }
 .mp .mp-tw-mini { font-size: 11.5px; color: var(--text-muted); padding: 2px 4px; }
-.mp .mp-tw-prog { height: 6px; border-radius: 999px; background: var(--mp-surface); overflow: hidden; margin: 2px 0 4px; }
-.mp .mp-tw-prog > div { height: 100%; background: linear-gradient(90deg, #f43f5e, #f59e0b); border-radius: 999px; }
-.mp .mp-tw-go { all: unset; cursor: pointer; margin-top: auto; text-align: center; padding: 8px; border-radius: 10px; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #f43f5e, #e11d48); }
 .mp .mp-tw-habits { display: flex; flex-wrap: wrap; gap: 5px; }
 .mp .mp-tw-hb { all: unset; cursor: pointer; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--mp-panel); border: 1px solid var(--mp-line); }
 .mp .mp-tw-hb.is-on { background: color-mix(in srgb, var(--mp-ok) 15%, var(--mp-surface)); border-color: var(--mp-ok); color: var(--mp-ok); }

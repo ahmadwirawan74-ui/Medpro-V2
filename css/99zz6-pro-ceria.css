@@ -4,7 +4,7 @@
    ========================================================================== */
 
 /* ---------- Token ---------- */
-.mp[data-mp-theme^="pro"], body.mp-theme-pro .mp-modal, body.mp-theme-pro .mp-ds-portal {
+.mp[data-mp-theme^="pro"], body.mp-theme-pro .mp-modal {
 	--ds-primary: #2f66f0; --ds-primary-hover: #2556d6; --ds-primary-active: #1d47b8;
 	--ds-primary-soft: #e8f0ff; --ds-primary-soft-2: #d2e1ff; --ds-primary-text: #1f4fd1;
 	--ds-grad: linear-gradient(135deg, #4a8bff 0%, #2f66f0 48%, #2350d8 100%);
@@ -21,8 +21,7 @@
 	--ds-display: "MedPro Poppins", "Poppins", var(--ds-font);
 	--ds-nav-w: 248px; --ds-top-h: 72px;
 }
-.mp[data-mp-theme="pro-dark"], body.theme-dark .mp[data-mp-theme="pro"], body.mp-theme-pro-dark .mp-modal, body.theme-dark.mp-theme-pro-auto .mp-modal,
-body.mp-theme-pro-dark .mp-ds-portal, body.theme-dark.mp-theme-pro-auto .mp-ds-portal {
+.mp[data-mp-theme="pro-dark"], body.theme-dark .mp[data-mp-theme="pro"], body.mp-theme-pro-dark .mp-modal, body.theme-dark.mp-theme-pro-auto .mp-modal {
 	--ds-primary: #4b7dff; --ds-primary-hover: #6390ff; --ds-primary-active: #3a6ae8; --ds-primary-text: #9dbaff;
 	--ds-primary-soft: rgba(91, 147, 255, .15); --ds-primary-soft-2: rgba(91, 147, 255, .26);
 	--ds-text: #e9eefa; --ds-text-2: #aebad0; --ds-text-3: #8794ad;

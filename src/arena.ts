@@ -393,7 +393,7 @@ function urut(hub: HubView, dom: Dom, fixed?: Ord) {
 // ------------------------------------------------------------------ 🕵️ Kasus misteri
 function kasus(hub: HubView, dom: Dom) {
 	const sh = shell(hub, dom, "kasus");
-	const N = 5; const PTS = [100, 70, 45, 25]; let ci = 0, total = 0, xp = 0; const miss: Miss[] = [];
+	const N = 5; const PTS = [100, 70, 45, 25, 15]; const ptsAt = (n: number) => PTS[Math.max(0, Math.min(n, PTS.length - 1))]; let ci = 0, total = 0, xp = 0; const miss: Miss[] = [];
 	const play1 = () => {
 		sh.body.empty(); sh.body.className = "mp-ar-body";
 		setBar(sh, ci / N); sh.score.setText(`Kasus ${ci + 1}/${N} · ${total} poin`);
@@ -401,11 +401,17 @@ function kasus(hub: HubView, dom: Dom) {
 		const k = kasusOf(hub); if (!k) { sh.body.setText("Kasus tidak tersedia."); return; }
 		let shown = 1, lock = false;
 		const cl = sh.body.createDiv("mp-ar-clues");
-		const drawClues = () => { cl.empty(); k.clues.forEach(([t, v], j) => { const c = cl.createDiv("mp-ar-clue" + (j < shown ? " is-on" : "")); c.createDiv({ cls: "mp-ar-clt", text: j < shown ? t : `Petunjuk ${j + 1}` }); c.createDiv({ cls: "mp-ar-clv", text: j < shown ? v : "🔒 terkunci" }); }); };
+		// 5.4: bagian yang disamarkan tampil sebagai label "?" yang jelas (bukan kotak kosong) + keterangan singkat
+		const masked = (el: HTMLElement, v: string) => { v.split("[…]").forEach((p, i) => { if (i) el.createSpan({ cls: "mp-mask", text: "?", attr: { title: "Nama diagnosis disamarkan", "aria-label": "disamarkan" } }); if (p) el.appendText(p); }); };
+		const drawClues = () => {
+			cl.empty();
+			k.clues.forEach(([t, v], j) => { const c = cl.createDiv("mp-ar-clue" + (j < shown ? " is-on" : "")); c.createDiv({ cls: "mp-ar-clt", text: j < shown ? t : `Petunjuk ${j + 1}` }); const cv = c.createDiv("mp-ar-clv"); if (j < shown) masked(cv, v); else cv.setText("🔒 terkunci"); });
+			if (k.clues.slice(0, shown).some(([, v]) => v.includes("[…]"))) { const n = cl.createDiv("mp-ar-clnote"); n.createSpan({ cls: "mp-mask", text: "?" }); n.appendText(" = nama diagnosis disamarkan agar tidak membocorkan jawaban"); }
+		};
 		drawClues();
 		const pts = sh.body.createDiv("mp-ar-pts");
 		const more = sh.body.createEl("button", { cls: "mp-ar-btn mp-ar-more" });
-		const paintPts = () => { pts.setText(`Tebak sekarang: ${PTS[shown - 1]} poin`); more.setText(shown < k.clues.length ? `🔓 Buka petunjuk berikutnya (→ ${PTS[shown]} poin)` : "Semua petunjuk terbuka"); more.disabled = shown >= k.clues.length; };
+		const paintPts = () => { pts.setText(`Tebak sekarang: ${ptsAt(shown - 1)} poin`); more.setText(shown < k.clues.length ? `🔓 Buka petunjuk berikutnya (→ ${ptsAt(shown)} poin)` : "Semua petunjuk terbuka"); more.disabled = shown >= k.clues.length; };
 		more.onclick = () => { if (lock || shown >= k.clues.length) return; shown++; play("flip"); drawClues(); paintPts(); };
 		paintPts();
 		const g = sh.body.createDiv("mp-ar-opts");
@@ -413,7 +419,7 @@ function kasus(hub: HubView, dom: Dom) {
 		const guess = (i: number) => {
 			if (lock) return; lock = true; more.disabled = true;
 			btns[k.ans].addClass("is-right");
-			if (i === k.ans) { const p = PTS[shown - 1]; total += p; xp += Math.round(p / 5); floatTxt(btns[i], `+${p}`, "is-good"); play("correct"); }
+			if (i === k.ans) { const p = ptsAt(shown - 1); total += p; xp += Math.round(p / 5); floatTxt(btns[i], `+${p}`, "is-good"); play("correct"); }
 			else { btns[i].addClass("is-wrong"); play("wrong"); miss.push({ q: `Kasus: ${k.clues.map(([, v]) => v).slice(0, 1).join("")}`, a: k.name, open: k.open }); }
 			shown = k.clues.length; drawClues();
 			const w = sh.body.createDiv("mp-ar-why"); w.setText(`${k.name}: ${k.why}`);

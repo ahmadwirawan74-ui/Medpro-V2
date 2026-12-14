@@ -33,7 +33,6 @@
 .mp .mp-pr-search input { min-width: 0; }
 .mp .mp-k-unit { color: var(--text-muted); }
 .mp .mp-endemis-t { text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 2px rgba(0, 0, 0, .8); }
-.mp[data-mp-theme="modern-light"] :is(.mp-md-emdose, .mp-dz-lvl, .mp-md-res-k, .mp-gz-cat, .mp-sz-k) { color: color-mix(in srgb, var(--c, currentColor) 62%, #000); }
 .mp .mp-k-muted, .mp .mp-tw-empty { color: var(--text-muted); opacity: 1; }
 
 /* ---------- luapan yang ditemukan audit ---------- */
@@ -148,11 +147,6 @@
 .mp button.mp-demo-go { height: 40px; padding: 0 18px; border-radius: 12px; border: 0; background: linear-gradient(135deg, #a855f7, #14b8a6); color: #fff; font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px -12px #a855f7; }
 .mp .mp-demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 8px 8px 14px; margin-bottom: 12px; border-radius: 14px; font-size: 12.5px; font-weight: 700; background: color-mix(in srgb, #a855f7 12%, transparent); border: 1px dashed color-mix(in srgb, #a855f7 45%, transparent); }
 .mp .mp-demo-bar button { height: 30px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--background-primary); font-weight: 700; font-size: 12px; cursor: pointer; box-shadow: none; }
-.mp .mp-more-pop { position: absolute; top: 52px; right: 10px; z-index: 70; min-width: 230px; padding: 6px; border-radius: 18px; background: var(--background-primary); border: 1px solid var(--mp-line, var(--background-modifier-border)); box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .6); animation: mp-ds-pop .18s var(--ds-ease) both; }
-.mp button.mp-more-it { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: transparent; box-shadow: none; font-weight: 600; cursor: pointer; text-align: left; }
-.mp button.mp-more-it:hover { background: var(--background-modifier-hover); }
-.mp button.mp-more-it.is-on { color: var(--interactive-accent); }
-.mp .mp-more-ic { display: inline-flex; } .mp .mp-more-ic svg { width: 18px; height: 18px; }
 .mp button.mp-pr-qb.is-act { border-color: #14b8a6; background: color-mix(in srgb, #14b8a6 16%, var(--background-primary)); }
 /* bilah atas: judul diberi ruang lebih */
 .mp.mp-narrow .mp-topbar { gap: 4px; padding-left: 8px; padding-right: 8px; }
@@ -268,10 +262,6 @@
 .mp .mp-pzn-d { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mp button.mp-flow-all { float: right; height: 24px; padding: 0 10px; border-radius: 999px; border: 0; background: var(--background-primary); font-size: 11px; font-weight: 800; letter-spacing: 0; text-transform: none; cursor: pointer; box-shadow: none; margin-top: -4px; }
 .mp .mp-bnav-search .mp-bnav-fin svg { width: 24px; height: 24px; }
-.mp .mp-nav-hero.is-compact { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.mp .mp-nav-hero.is-compact .mp-nav-tile { flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; height: auto; padding: 8px 2px; border-radius: 14px; }
-.mp .mp-nav-hero.is-compact .mp-nav-tile-l { font-size: 11px; text-align: center; }
-.mp .mp-nav-hero.is-compact .mp-nav-tile-ic { width: 30px; height: 30px; }
 .mp .mp-ap-home:not(.is-set) .mp-ap-home-n { white-space: normal; }
 /* audit ulang: sisa temuan */
 .mp .mp-flow-n { font-size: 11px; }

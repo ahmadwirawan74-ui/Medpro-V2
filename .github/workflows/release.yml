@@ -1,5 +1,5 @@
-# 🚀 Rilis MedPro — membuat ATAU memperbarui GitHub Release dengan 5 lampiran:
-#   main.js, manifest.json, styles.css (dipasang BRAT/Obsidian) + anat3d-hd.bin & medpro-ocr.bin
+# 🚀 Rilis MedPro — membuat ATAU memperbarui GitHub Release dengan 7 lampiran (+ SHA256SUMS.txt):
+#   main.js, manifest.json, styles.css (dipasang BRAT/Obsidian) + anat3d-hd.bin, anat3d-female2.bin, anat3d-female2-hd.bin & medpro-ocr.bin
 #   (paket besar yang diunduh otomatis oleh plugin dari rilis ini — NAMA FILE JANGAN DIUBAH).
 # Pemicu: push tag versi (mis. 5.1.0), tombol "Run workflow" di tab Actions, atau dipanggil workflow "Siapkan versi baru".
 # 5.1: tidak gagal lagi bila Release sudah dibuat manual lebih dulu — lampiran diunggah ulang (--clobber).
@@ -90,11 +90,13 @@ jobs:
         run: |
           set -e
           test -f assets/anat3d-hd.bin || { echo "::error::assets/anat3d-hd.bin tidak ada"; exit 1; }
+          for f in anat3d-female2.bin anat3d-female2-hd.bin; do test -f assets/$f || { echo "::error::assets/$f tidak ada"; exit 1; }; done
           test -f assets/medpro-ocr.bin || { echo "::error::assets/medpro-ocr.bin tidak ada (gagal dibuat pack-ocr)"; exit 1; }
           # cegah pointer Git LFS terlampir sebagai model 3D
           if [ "$(stat -c%s assets/anat3d-hd.bin)" -lt 1000000 ]; then echo "::error::anat3d-hd.bin terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi
-          mkdir -p rilis && cp main.js manifest.json styles.css assets/anat3d-hd.bin assets/medpro-ocr.bin rilis/
-          (cd rilis && sha256sum main.js manifest.json styles.css anat3d-hd.bin medpro-ocr.bin > SHA256SUMS.txt)
+          for f in anat3d-female2.bin anat3d-female2-hd.bin; do if [ "$(stat -c%s assets/$f)" -lt 1000000 ]; then echo "::error::$f terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi; done
+          mkdir -p rilis && cp main.js manifest.json styles.css assets/anat3d-hd.bin assets/anat3d-female2.bin assets/anat3d-female2-hd.bin assets/medpro-ocr.bin rilis/
+          (cd rilis && sha256sum main.js manifest.json styles.css anat3d-hd.bin anat3d-female2.bin anat3d-female2-hd.bin medpro-ocr.bin > SHA256SUMS.txt)
           cat rilis/SHA256SUMS.txt
 
       - name: "📝 Susun catatan rilis dari CHANGELOG"
@@ -113,7 +115,7 @@ jobs:
             echo "### 📲 Cara memasang / memperbarui"
             echo "- **BRAT:** tambahkan \`${GITHUB_REPOSITORY}\` → BRAT otomatis memasang \`main.js\`, \`manifest.json\`, \`styles.css\`."
             echo "- **Manual:** unduh 3 berkas itu ke \`.obsidian/plugins/medpro-all-in-one/\` lalu muat ulang Obsidian."
-            echo "- \`anat3d-hd.bin\` (model anatomi HD) & \`medpro-ocr.bin\` (OCR foto lab) **diunduh otomatis oleh plugin** saat pertama dibutuhkan — tidak perlu dipasang manual."
+            echo "- \`anat3d-hd.bin\` (model laki-laki HD), \`anat3d-female2.bin\` / \`anat3d-female2-hd.bin\` (model perempuan tubuh lengkap, ringan/HD) & \`medpro-ocr.bin\` (OCR foto lab) **diunduh otomatis oleh plugin** saat pertama dibutuhkan — tidak perlu dipasang manual."
             echo "- Integritas berkas: lihat \`SHA256SUMS.txt\`."
           } >> catatan.md
           echo "----- catatan.md -----"; cat catatan.md
@@ -125,7 +127,7 @@ jobs:
           PRA: ${{ inputs.prarilis && 'true' || 'false' }}
         run: |
           set -e
-          files="rilis/main.js rilis/manifest.json rilis/styles.css rilis/anat3d-hd.bin rilis/medpro-ocr.bin rilis/SHA256SUMS.txt"
+          files="rilis/main.js rilis/manifest.json rilis/styles.css rilis/anat3d-hd.bin rilis/anat3d-female2.bin rilis/anat3d-female2-hd.bin rilis/medpro-ocr.bin rilis/SHA256SUMS.txt"
           if gh release view "$VERSI" >/dev/null 2>&1; then
             echo "ℹ️ Release $VERSI sudah ada (mis. dibuat manual) → lampiran diunggah ulang."
             gh release upload "$VERSI" $files --clobber

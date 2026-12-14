@@ -75,9 +75,6 @@
 .mp .mp-rak-tip { color: var(--mp-mute); font-size: .8em; padding: 4px 6px 12px; }
 .mp .mp-rak-tip code { font-size: .92em; white-space: normal; }
 .mp .mp-rak-hits { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-.mp .mp-mh-rakh { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px -4px; }
-.mp .mp-mh-rakh h3 { margin: 0; }
-.mp .mp-mh-rakgo { all: unset; cursor: pointer; color: var(--interactive-accent); font-weight: 700; font-size: .86em; }
 .mp .mp-mh-q.is-tri { --c: #b91c1c; } .mp .mp-mh-q.is-qr { --c: #0f766e; }
 
 /* ---------- Arsip map bertab ---------- */
@@ -119,7 +116,6 @@
 .mp .mp-arch-head-k { font: 700 .7em var(--f-mono); letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
 .mp .mp-arch-head-t { font: 800 1.35em/1.1 var(--f-serif); }
 .mp .mp-arch-head-n { font: 900 1.8em var(--f-mono); color: var(--c); }
-.mp .mp-cp-viewt { margin: 6px 0 2px; }
 
 /* ---------- Binder dua halaman ---------- */
 .mp .mp-bd-page { outline: none; }
@@ -457,7 +453,7 @@
 .mp .mp-arch-f::before { content: ""; position: absolute; top: 14px; right: 7%; width: 30%; height: 18px; border-radius: 3px 3px 0 0; background: #fffdf7; box-shadow: 0 -1px 3px rgba(0,0,0,.12); transform: rotate(1.2deg); }
 .mp .mp-arch-f:nth-child(even)::before { right: auto; left: 52%; transform: rotate(-1deg); }
 .mp .mp-arch-body { z-index: 1; border-top: 1px solid rgba(0,0,0,.08); }
-.mp .mp-cp-page, .mp .mp-pfx, .mp .mp-cp-viewt { --c: #0ea5e9; }
+.mp .mp-cp-page, .mp .mp-pfx { --c: #0ea5e9; }
 .mp .mp-ausk-pt .mp-pc-pin { width: auto !important; height: auto !important; min-width: 0; border-radius: 999px !important; font-size: .68em !important; padding: 3px 8px !important; align-self: flex-start; }
 .mp .mp-bk.is-flat .mp-bk-in { transform: none; transition: none; width: 100%; }
 .mp .mp-bk.is-flat .mp-bk-spine { visibility: hidden; }

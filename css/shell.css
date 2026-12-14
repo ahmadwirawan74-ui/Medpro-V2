@@ -21,10 +21,9 @@
 /* HP: navigasi jadi laci, topbar muncul */
 @container mp (max-width: 760px) {
 	.mp-nav { position: absolute; z-index: 30; top: 0; bottom: 0; left: 0; width: 260px; padding: 14px 10px; align-items: stretch; transform: translateX(-105%); transition: transform .25s ease; box-shadow: 10px 0 40px -20px rgba(0, 0, 0, .5); }
-	.mp-nav .mp-brand-t, .mp-nav .mp-nav-label, .mp-nav .mp-nav-group { display: flex; }
+	.mp-nav .mp-brand-t, .mp-nav .mp-nav-label { display: flex; }
 	.mp .mp-nav .mp-brand-t { flex-direction: column; }
 	.mp .mp-nav .mp-brand-name { display: block; }
-	.mp-nav .mp-nav-group { display: block; }
 	.mp .mp-nav-item { justify-content: flex-start; padding: 8px; }
 	.mp .mp-nav-count { position: static; font-size: 11px; padding: 0 7px; line-height: 18px; }
 	.mp .mp-nav-close { all: unset; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; color: var(--text-muted); }
@@ -41,12 +40,7 @@
 	.mp-mx-tabs { top: 94px; }
 }
 /* beranda MedPro: 6 ubin & 10 alat */
-.mp-mh-big { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.mp-mh-tools { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .mp-mh-import.is-hidden { display: none; }
-@container mp (max-width: 860px) { .mp-mh-tools { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@container mp (max-width: 620px) { .mp-mh-big { grid-template-columns: 1fr 1fr; } }
-@container mp (max-width: 420px) { .mp-mh-tools { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .mp .mp-mh-tool { padding: 8px 2px; } .mp-mh-tool-ic { width: 30px; height: 30px; font-size: 15px; } .mp-mh-tool-t { font-size: 9.5px; } }
 /* HP: judul halaman di baris sendiri, tombol aksi di bawahnya */
 @container mp (max-width: 560px) {
 	.mp .mp-mx-pagehead { flex-wrap: wrap; }
