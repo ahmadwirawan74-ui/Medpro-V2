@@ -79,8 +79,8 @@ function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	const s = host.createDiv({ cls: "mp-strip is-new", attr: { role: "status" } });
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
-	t.createSpan({ cls: "mp-strip-b", text: "Baru di 5.9" });
-	t.createSpan({ text: "Pixel Clinic 4.0: Kota Sentosa (gedung bisa dimasuki, lalu lintas, warga, toko, posyandu, UKS, kunjungan rumah) + anamnesis ±130 pertanyaan & pemeriksaan fisik per regio bersuara." });
+	t.createSpan({ cls: "mp-strip-b", text: "Baru di 5.10" });
+	t.createSpan({ text: "Peta kesehatan dengan data resmi Kemenkes per provinsi (13 topik), penyakit & bagian klinis terhubung ke peta, dan sidebar baru." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");

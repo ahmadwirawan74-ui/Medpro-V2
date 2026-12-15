@@ -1,0 +1,40 @@
+No|Provinsi|KabKota_Endemis|KabKota_Eliminasi|Pct_Eliminasi|KabKota_Belum|Pct_Belum|KabKota_POPM|Pct_POPM
+1|Aceh|12|11|91,7|1|8,3|1|8,3
+2|Sumatera Utara|9|9|100,0|0|0,0|3|33,3
+3|Sumatera Barat|10|10|100,0|0|0,0|7|70,0
+4|Riau|10|10|100,0|0|0,0|3|30,0
+5|Jambi|5|5|100,0|0|0,0|2|40,0
+6|Sumatera Selatan|9|9|100,0|0|0,0|1|11,1
+7|Bengkulu|5|5|100,0|0|0,0|1|20,0
+8|Lampung|1|1|100,0|0|0,0|1|100,0
+9|Kep. Bangka Belitung|7|5|71,4|2|28,6|3|42,9
+10|Kepulauan Riau|3|3|100,0|0|0,0|0|0,0
+11|DKI Jakarta|0|0|-|0|-|0|-
+12|Jawa Barat|11|11|100,0|0|0,0|8|72,7
+13|Jawa Tengah|9|9|100,0|0|0,0|3|33,3
+14|DI Yogyakarta|0|0|-|0|-|0|-
+15|Jawa Timur|0|0|-|0|-|0|-
+16|Banten|5|5|100,0|0|0,0|5|100,0
+17|Bali|0|0|-|0|-|0|-
+18|Nusa Tenggara Barat|0|0|-|0|-|0|-
+19|Nusa Tenggara Timur|18|18|100,0|0|0,0|2|11,1
+20|Kalimantan Barat|9|8|88,9|0|0,0|0|0,0
+21|Kalimantan Tengah|11|9|81,8|2|18,2|3|27,3
+22|Kalimantan Selatan|8|8|100,0|0|0,0|2|25,0
+23|Kalimantan Timur|6|6|100,0|0|0,0|0|0,0
+24|Kalimantan Utara|4|3|75,0|1|25,0|0|0,0
+25|Sulawesi Utara|0|0|-|0|-|0|-
+26|Sulawesi Tengah|9|9|100,0|0|0,0|1|11,1
+27|Sulawesi Selatan|4|4|100,0|0|0,0|3|75,0
+28|Sulawesi Tenggara|12|12|100,0|0|0,0|3|25,0
+29|Gorontalo|6|6|100,0|0|0,0|4|66,7
+30|Sulawesi Barat|4|4|100,0|0|0,0|1|25,0
+31|Maluku|8|8|100,0|0|0,0|0|0,0
+32|Maluku Utara|6|6|100,0|0|0,0|1|16,7
+33|Papua|9|6|66,7|2|22,2|3|33,3
+34|Papua Barat|6|1|16,7|4|66,7|0|0,0
+35|Papua Selatan|4|2|50,0|2|50,0|2|50,0
+36|Papua Tengah|5|2|40,0|1|20,0|0|0,0
+37|Papua Pegunungan|5|0|0,0|4|80,0|0|0,0
+38|Papua Barat Daya|6|1|16,7|1|16,7|0|0,0
+Indonesia|236|206|87,3|20|8,5|63|26,7

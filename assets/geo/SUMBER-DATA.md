@@ -41,8 +41,15 @@ Kode provinsi Papua mengikuti Kepmendagri terbaru: 91 Papua, 92 Papua Barat, 93 
 Karena busur dipakai bersama, peta tidak punya celah atau tumpang-tindih antarwilayah. Menjalankan ulang pipeline
 menghasilkan berkas yang identik byte-per-byte.
 
+## Data kesehatan bawaan (5.10)
+
+Data epidemiologi & fasilitas **per provinsi** dari *Profil Kesehatan Indonesia 2025* (Kemenkes) kini dibundel —
+TBC, malaria, HIV, kusta, pneumonia balita, leptospirosis, filariasis, kematian ibu, imunisasi, puskesmas, air minum,
+sanitasi & rumah layak huni. Rincian tabel, cara ekstraksi, validasi, dan batasannya: **SUMBER-DATA-KEMENKES.md**.
+
 ## Yang TIDAK dibundel
 
-Data penyakit, fasilitas kesehatan, kesehatan lingkungan, dan batas kecamatan/desa tidak dibundel — belum ada sumber resmi
-yang dapat diverifikasi tanpa koneksi ke sistem instansi (SATUSEHAT, Kemenkes, BPS, BNPB, KLHK, BMKG). Pengguna mengimpornya
-sendiri (CSV) dengan metadata sumber wajib, atau memuat contoh **DEMO** yang selalu berlabel DEMO.
+Data **per kabupaten/kota**, titik/daftar fasilitas kesehatan, DBD per provinsi, kualitas udara/banjir/iklim, dan batas
+kecamatan/desa tidak dibundel — belum ada sumber resmi yang dapat diverifikasi tanpa koneksi ke sistem instansi
+(SATUSEHAT, Kemenkes, BPS, BNPB, KLHK, BMKG). Pengguna mengimpornya sendiri (CSV) dengan metadata sumber wajib, atau
+memuat contoh **DEMO** yang selalu berlabel DEMO.

@@ -176,7 +176,7 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 			if (!ind) continue;
 			if ((lv === "kab") === !!drill) indActive = ind;
 			if (!ind.abs) {
-				const c = classify([...ind.values.values()]); cls[lv] = c;
+				const c = classify([...ind.values.values()], 5, ind.brk, ind.brkL); cls[lv] = c;
 				for (const [k, v] of ind.values) map.setFeatureState({ source: src, id: k }, { c: classOf(c, v), v });
 			}
 			for (const k of ind.suppressed) map.setFeatureState({ source: src, id: k }, { c: -2 });
@@ -198,6 +198,7 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 		map.getSource("pts")?.setData({ type: "FeatureCollection", features: feats });
 		map.setLayoutProperty("bubbles", "visibility", ind?.abs && viz !== "heatmap" ? "visible" : "none");
 		map.setLayoutProperty("heat", "visibility", ind && viz === "heatmap" ? "visible" : "none");
+		drillFill();
 		renderLegend(indActive ?? o.getInd(drill ? "kab" : "prov") ?? o.getInd("prov"));
 		demoBadge.toggleClass("is-on", !!(indActive?.demo || o.getInd("prov")?.demo) || (g.prefs.layers.fac && g.facsets.some((s) => s.demo)));
 		updateLimited();
@@ -230,12 +231,12 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 				legend.createDiv({ cls: "mp-geo-lg-note", text: "Jumlah absolut per wilayah — bukan ukuran risiko." });
 				if (open) more().createDiv({ cls: "mp-geo-lg-note", text: "Lingkaran merah = kasus agregat per wilayah (bukan lokasi pasien). Untuk membandingkan risiko antarwilayah gunakan angka per 100.000 penduduk." });
 			} else {
-				const c = cls[drill && kabOn && ind.level === "kab" ? "kab" : "prov"] ?? classify([...ind.values.values()]);
+				const c = cls[drill && kabOn && ind.level === "kab" ? "kab" : "prov"] ?? classify([...ind.values.values()], 5, ind.brk, ind.brkL);
 				const bar = legend.createDiv("mp-geo-lg-bar");
 				c.colors.forEach((col, i) => { const sw = bar.createSpan({ cls: "mp-geo-lg-seg", attr: { title: c.labels[i] } }); sw.style.background = col; });
 				const vals = [...ind.values.values()];
 				const ends = legend.createDiv("mp-geo-lg-ends"); ends.createSpan({ text: fmt(Math.min(...vals)) }); ends.createSpan({ text: fmt(Math.max(...vals)) });
-				if (open) { const list = more().createDiv("mp-geo-lg-cls"); c.labels.forEach((lab, i) => { const r = list.createDiv("mp-geo-lg-r"); r.createSpan("mp-geo-sw").style.background = c.colors[i]; r.createSpan({ text: lab }); }); more().createDiv({ cls: "mp-geo-lg-note", text: "Kelas kuantil: tiap warna berisi jumlah wilayah yang kira-kira sama. Warna menyatakan besar nilai, bukan tingkat risiko." }); }
+				if (open) { const list = more().createDiv("mp-geo-lg-cls"); c.labels.forEach((lab, i) => { const r = list.createDiv("mp-geo-lg-r"); r.createSpan("mp-geo-sw").style.background = c.colors[i]; r.createSpan({ text: lab }); }); more().createDiv({ cls: "mp-geo-lg-note", text: ind.brk ? "Kelas memakai ambang epidemiologis baku (bukan kuantil)." : "Kelas kuantil: tiap warna berisi jumlah wilayah yang kira-kira sama. Warna menyatakan besar nilai, bukan tingkat risiko." }); }
 			}
 			const lvNow: Lvl = drill && kabOn && ind.level === "kab" ? "kab" : "prov";
 			const scopeN = lvNow === "kab" && drill ? kabsOf(drill).length : Object.keys(ref().prov).length;
@@ -434,6 +435,17 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 	}
 
 	// ---------------------------------------------------------------- drill-down
+	/** 5.10: provinsi dibuka tetapi indikator hanya ada di tingkat provinsi (mis. data Kemenkes) → warna provinsi tetap
+	 *  tampil di bawah garis kab/kota, alih-alih kab/kota abu-abu "tidak ada data". */
+	function drillFill() {
+		if (!map || !drill || !kabOn) return;
+		const ik = o.getInd("kab"); const ip = o.getInd("prov");
+		const kabData = !!ik && [...ik.values.keys(), ...ik.suppressed].some((k) => k.startsWith(drill + "."));
+		const provOnly = !kabData && !!ip && !ip.abs && ip.values.has(drill);
+		const op = online() ? 0.78 : 1;
+		map.setPaintProperty("prov-fill", "fill-opacity", ["case", ["==", ["get", "kode"], drill], provOnly ? (online() ? 0.62 : 0.95) : 0, online() ? 0.35 : 0.55]);
+		map.setPaintProperty("kab-fill", "fill-opacity", provOnly ? ["case", ["boolean", ["feature-state", "hover"], false], 0.22, 0] : ["case", ["boolean", ["feature-state", "hover"], false], Math.min(1, op + 0.12), op]);
+	}
 	function showDrill() {
 		if (!map) return;
 		if (drill) ensureKab();
@@ -444,6 +456,7 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 			map.setFilter("provhi-line", ["==", ["get", "kode"], p]);
 		}
 		map.setPaintProperty("prov-fill", "fill-opacity", drill ? ["case", ["==", ["get", "kode"], p], 0, online() ? 0.35 : 0.55] : ["case", ["boolean", ["feature-state", "hover"], false], online() ? 0.84 : 1, online() ? 0.72 : 1]);
+		drillFill();
 		homeB.toggleClass("is-on", !!drill);
 		crumbs.empty();
 		if (drill) {
@@ -487,7 +500,7 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 	}
 	function svgPaint() {
 		if (!svgEl) return;
-		const ind = o.getInd("prov"); const c = ind && !ind.abs ? classify([...ind.values.values()]) : null;
+		const ind = o.getInd("prov"); const c = ind && !ind.abs ? classify([...ind.values.values()], 5, ind.brk, ind.brkL) : null;
 		svgEl.querySelectorAll("path").forEach((p) => {
 			const k = p.getAttribute("data-kode")!; const v = ind?.values.get(k);
 			p.style.fill = ind?.suppressed.has(k) ? pal.sup : c && v != null ? c.colors[classOf(c, v)] : ind?.abs ? pal.land : pal.nodata;
@@ -513,7 +526,7 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 		const m = map;
 		(m as unknown as { touchZoomRotate?: { disableRotation(): void } }).touchZoomRotate?.disableRotation();
 		untrack = trackMap(m, wrap, () => { document.removeEventListener("keydown", escKey, true); overlay?.remove(); popup?.remove(); for (const x of labels) x.remove(); for (const x of clusterMarks.values()) x.remove(); locMark?.remove(); });
-		attrib.setText(online() ? `© OpenFreeMap · © OpenMapTiles · © OpenStreetMap · ${SRC.kode.split(":")[0]}` : "Batas: Kemendagri/BIG (via Alf-Anas) · Data: Kepmendagri 2025");
+		attrib.setText(online() ? `© OpenFreeMap · © OpenMapTiles · © OpenStreetMap · ${SRC.kode.split(":")[0]}` : `Batas: Kemendagri/BIG (via Alf-Anas) · Data: Kepmendagri 2025${g.prefs.kmk !== false ? " · Kemenkes (Profil Kesehatan 2025)" : ""}`);
 		return await new Promise<boolean>((res) => {
 			let done = false;
 			const to = window.setTimeout(() => { if (!done) { done = true; fail(online() ? "Peta dasar online tidak merespons. Periksa internet, atau matikan peta dasar online." : "Peta tidak merespons."); res(false); } }, 20000);

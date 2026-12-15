@@ -95,6 +95,25 @@ export interface GeoDataset {
 	values: Record<string, number>;
 	/** Penyebut (penduduk) dari sumber yang sama, bila ada. */
 	pop?: Record<string, number>;
+	/** 5.10: data bawaan resmi (Kemenkes) — tidak disimpan di data.json dan tidak bisa dihapus (hanya disembunyikan). */
+	builtin?: boolean;
+	/** Nama indikator lengkap & singkat (dipakai di pilihan indikator, legenda, popup). */
+	label?: string;
+	short?: string;
+	/** Penjelasan indikator (tooltip). */
+	tip?: string;
+	/** Kunci deret untuk tren lintas tahun (bawaan: jenis ukuran). */
+	series?: string;
+	/** Urutan di pilihan indikator; `def` = indikator bawaan topik. */
+	ord?: number;
+	def?: number;
+	/** 1 = jangan tawarkan "per 100.000 (dihitung)" karena sudah ada angka resmi atau penyebutnya tidak tepat. */
+	norate?: number;
+	/** Satuan angka hitungan per penyebut, mis. "per 100.000 balita" (bawaan: per 100.000 penduduk). */
+	rateUnit?: string;
+	/** Batas kelas tetap (mis. API malaria <1 · 1–5 · >5) & labelnya — menggantikan kelas kuantil. */
+	brk?: number[];
+	brkL?: string[];
 }
 export type FacType = "rs" | "puskesmas" | "klinik" | "apotek" | "lab" | "lain";
 export interface GeoFacility { id: string; name: string; type: FacType; lat: number; lon: number; kode?: string; addr?: string }
@@ -115,6 +134,8 @@ export interface GeoPrefs {
 	radius: { puskesmas: number; rs: number };
 	viz: "choropleth" | "heatmap";
 	compare: string[];
+	/** 5.10: tampilkan data resmi Kemenkes bawaan (bawaan: ya). */
+	kmk?: boolean;
 }
 export interface GeoSel { topic?: string; prov?: string; year?: number; ind?: string; region?: string }
-export interface GeoStore { v: 1; datasets: GeoDataset[]; facsets: GeoFacSet[]; prefs: GeoPrefs }
+export interface GeoStore { v: 1; datasets: GeoDataset[]; facsets: GeoFacSet[]; prefs: GeoPrefs; /** 5.10: pilihan lama (tanpa data) sudah dipindah ke data Kemenkes */ kmkSeen?: number }

@@ -54,13 +54,21 @@ tidak menumpuk.
 - Indikator: jumlah kasus, kasus per 100.000 (dihitung), insidensi, prevalensi, kematian per 100.000 / CFR, cakupan.
   Jumlah absolut ditampilkan sebagai lingkaran (bukan warna) dan diberi peringatan agar tidak dibaca sebagai risiko.
 - Warna: palet sekuensial netral (biru muda → navy) dengan rentang angka — tidak memakai kata "risiko rendah/tinggi".
+- **5.10 — data resmi Kemenkes bawaan**: 13 topik per provinsi (Profil Kesehatan Indonesia 2025, tabel lampiran)
+  langsung tampil tanpa impor: TBC (CNR), malaria (API 2021–2025, ambang resmi), HIV, kusta (NCDR), pneumonia balita,
+  leptospirosis, filariasis, kematian ibu, imunisasi dasar lengkap, puskesmas, air minum, sanitasi, rumah layak huni;
+  DBD sebagai angka nasional. Kartu topik (KPI nasional, materi & bagian terkait, latihan Pixel Clinic), profil
+  kesehatan per provinsi di detail wilayah, tren antarprovinsi.
+- **5.10 — terhubung ke seluruh MedPro**: halaman penyakit (tombol "Peta Indonesia" + kartu "Situasi di Indonesia"),
+  bagian klinis ("Data Indonesia"), pencarian Ctrl K (topik peta & wilayah), dan kartu "Peta kesehatan" di sidebar.
 
 ## 4. Belum tersedia
 
 - **Batas kecamatan & desa/kelurahan** — data batasnya ±7.000 dan ±83.000 poligon; terlalu besar untuk dibundel.
   Butuh server ubin vektor (lihat skema SQL `mvt_districts`).
-- **Data penyakit & fasilitas resmi** (SATUSEHAT, Kemenkes, BPS, Dinkes) — butuh izin/akses integrasi. Sementara ini
-  diimpor sendiri lewat CSV dengan sumber wajib.
+- **Data per kabupaten/kota & titik fasilitas resmi** (SATUSEHAT, Dinkes) — butuh izin/akses integrasi. Sementara ini
+  diimpor sendiri lewat CSV dengan sumber wajib. (Data **per provinsi** dari Profil Kesehatan Indonesia 2025 sudah
+  dibundel sejak 5.10 — lihat `assets/geo/SUMBER-DATA-KEMENKES.md`.)
 - **RBAC berbasis server** — MedPro belum punya backend data; skema SQL menyiapkan peran & row-level security.
 - **Jarak tempuh nyata** — jangkauan memakai radius garis lurus; jarak tempuh butuh data jaringan jalan.
 

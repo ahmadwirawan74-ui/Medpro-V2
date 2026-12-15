@@ -7,15 +7,17 @@
  *    bersama (batas tetangga identik, tanpa celah). Batas bersifat indikatif — bukan rujukan hukum.
  *  • Kode & nama wilayah, jumlah penduduk: Kepmendagri No 300.2.2-2138 Tahun 2025 (via cahyadsn/wilayah, MIT).
  *  • Luas wilayah: BIG, Surat Deputi IGD No B-16.10/DIGD-BIG/IGD.04.04/12/2024 (via cahyadsn/wilayah, MIT).
- * Data penyakit/fasilitas TIDAK dibundel (belum ada sumber resmi yang bisa diverifikasi tanpa internet):
- * pengguna mengimpornya sendiri (CSV) dengan metadata sumber wajib, atau memuat contoh DEMO yang selalu berlabel DEMO.
+ * 5.10: data epidemiologi resmi Kemenkes (Profil Kesehatan Indonesia 2025, 13 topik × 38 provinsi, 2021–2025) dibundel
+ *  sebagai data bawaan (lihat kemenkes.ts). Data lain tetap bisa diimpor sendiri (CSV) dengan metadata sumber wajib,
+ *  atau dicoba dengan contoh DEMO yang selalu berlabel DEMO. Titik fasilitas kesehatan tetap tidak dibundel.
  */
 import type MedProPlugin from "../main";
 import LO from "../../assets/geo/idn-lo.json?gzb64";
 import HI from "../../assets/geo/idn-hi.json?gzb64";
 import REFZ from "../../assets/geo/idn-ref.json?gzb64";
 import { gunzipText } from "./lib";
-import type { FacType, GeoFacSet, GeoFacility, GeoKind, GeoMeasure, GeoRef, GeoSel, GeoStore, Lvl, RegionRef } from "./types";
+import { kmkDatasets, kmkOrder } from "./kemenkes";
+import type { FacType, GeoDataset, GeoFacSet, GeoFacility, GeoKind, GeoMeasure, GeoRef, GeoSel, GeoStore, Lvl, RegionRef } from "./types";
 
 // ------------------------------------------------------------------ sumber
 export const SRC = {
@@ -106,7 +108,7 @@ export function kabAt(lon: number, lat: number): string | null {
 }
 
 // ------------------------------------------------------------------ penyimpanan
-const DEF_PREFS = (): GeoStore["prefs"] => ({ basemap: "off", suppress: 5, dash: {}, page: {}, layers: { prov: true, kab: true, fac: false, choro: true, cov: false, limited: false }, facTypes: { rs: true, puskesmas: true, klinik: true, apotek: true, lab: true, lain: true }, radius: { puskesmas: 5, rs: 15 }, viz: "choropleth", compare: [] });
+const DEF_PREFS = (): GeoStore["prefs"] => ({ basemap: "off", suppress: 5, dash: {}, page: {}, layers: { prov: true, kab: true, fac: false, choro: true, cov: false, limited: false }, facTypes: { rs: true, puskesmas: true, klinik: true, apotek: true, lab: true, lain: true }, radius: { puskesmas: 5, rs: 15 }, viz: "choropleth", compare: [], kmk: true });
 export function geoStore(p: MedProPlugin): GeoStore {
 	const d = p.data as unknown as { geo?: GeoStore };
 	if (!d.geo || d.geo.v !== 1) d.geo = { v: 1, datasets: [], facsets: [], prefs: DEF_PREFS() };
@@ -117,8 +119,24 @@ export function geoStore(p: MedProPlugin): GeoStore {
 	g.prefs.facTypes = { ...def.facTypes, ...(g.prefs.facTypes ?? {}) };
 	g.prefs.radius = { ...def.radius, ...(g.prefs.radius ?? {}) };
 	g.prefs.dash ??= {}; g.prefs.page ??= {}; g.prefs.compare ??= [];
+	// 5.10: pengguna lama yang belum punya data penyakit (topik "Demografi") langsung diarahkan ke data Kemenkes
+	if (!g.kmkSeen) {
+		g.kmkSeen = 1;
+		for (const k of ["dash", "page"] as const) { const t = g.prefs[k].topic; if (!t || t === BUILTIN_TOPIC) g.prefs[k] = { prov: g.prefs[k].prov, region: g.prefs[k].region }; }
+	}
 	return g;
 }
+/** 5.10: semua dataset yang dipakai peta = data bawaan Kemenkes (bila tidak disembunyikan) + data impor/DEMO pengguna.
+ *  Data bawaan TIDAK disimpan di data.json. Untuk menulis/menghapus tetap pakai `g.datasets` (hanya data pengguna). */
+let ALL: { u: GeoDataset[]; n: number; on: boolean; out: GeoDataset[] } | null = null;
+export function dsAll(g: GeoStore): GeoDataset[] {
+	const on = g.prefs.kmk !== false;
+	if (ALL && ALL.u === g.datasets && ALL.n === g.datasets.length && ALL.on === on) return ALL.out;
+	const out = on ? [...kmkDatasets(), ...g.datasets] : g.datasets.slice();
+	ALL = { u: g.datasets, n: g.datasets.length, on, out };
+	return out;
+}
+export const seriesOf = (d: GeoDataset) => d.series ?? d.measure;
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // ------------------------------------------------------------------ indikator
@@ -148,6 +166,10 @@ export interface Ind {
 	/** Angka absolut (hitungan) → ditampilkan sebagai simbol proporsional, bukan warna wilayah. */
 	abs: boolean;
 	values: Map<string, number>; suppressed: Set<string>; tip: string; kind: GeoKind; topic?: string; dsId?: string; note?: string;
+	/** 5.10: data resmi bawaan (Kemenkes). */
+	builtin?: boolean;
+	/** 5.10: kelas warna tetap (ambang epidemiologis) bila ada. */
+	brk?: number[]; brkL?: string[];
 }
 export const BUILTIN_TOPIC = "Demografi (penduduk)";
 export interface IndOpt { key: string; label: string; enabled: boolean; group: string }
@@ -155,25 +177,54 @@ export interface IndOpt { key: string; label: string; enabled: boolean; group: s
 /** Pilihan indikator untuk topik & tahun tertentu (indikator tanpa data tetap tampil tetapi nonaktif). */
 export function indOptions(g: GeoStore, topic: string | undefined, year: number | undefined): IndOpt[] {
 	const out: IndOpt[] = [];
-	const ds = topic && topic !== BUILTIN_TOPIC ? g.datasets.filter((d) => d.topic === topic && (!year || d.year === year)) : [];
-	const has = (m: GeoMeasure) => ds.find((d) => d.measure === m);
+	const all = topic && topic !== BUILTIN_TOPIC ? dsAll(g).filter((d) => d.topic === topic) : [];
+	const ds = all.filter((d) => !year || d.year === year);
 	const grp = topic && topic !== BUILTIN_TOPIC ? topic : "Penyakit";
-	const k = has("kasus"); out.push({ key: k ? `ds:${k.id}` : "na:kasus", label: "Jumlah kasus", enabled: !!k, group: grp });
-	out.push({ key: k ? `ds:${k.id}:rate` : "na:rate", label: "Kasus per 100.000 penduduk", enabled: !!k, group: grp });
-	const inc = has("insidensi"); out.push({ key: inc ? `ds:${inc.id}` : "na:insidensi", label: "Insidensi", enabled: !!inc, group: grp });
-	const pre = has("prevalensi"); out.push({ key: pre ? `ds:${pre.id}` : "na:prevalensi", label: "Prevalensi", enabled: !!pre, group: grp });
-	const km = has("kematian"); const cfr = has("cfr");
-	out.push({ key: km ? `ds:${km.id}:rate` : cfr ? `ds:${cfr.id}` : "na:kematian", label: km ? "Kematian per 100.000 penduduk" : cfr ? "Case fatality rate (%)" : "Angka kematian", enabled: !!(km || cfr), group: grp });
-	const ck = has("cakupan"); out.push({ key: ck ? `ds:${ck.id}` : "na:cakupan", label: "Cakupan program kesehatan", enabled: !!ck, group: grp });
-	for (const d of ds) if (!["kasus", "insidensi", "prevalensi", "kematian", "cfr", "cakupan"].includes(d.measure)) out.push({ key: `ds:${d.id}`, label: `${MEASURE_LABEL[d.measure]} (${d.unit})`, enabled: true, group: grp });
+	if (ds.some((d) => d.label)) {
+		// 5.10: indikator berlabel (data resmi Kemenkes) — tampil apa adanya sesuai urutan sumber
+		for (const d of [...ds].sort((a, b) => (a.ord ?? 9) - (b.ord ?? 9))) {
+			out.push({ key: `ds:${d.id}`, label: d.label ?? `${MEASURE_LABEL[d.measure]} (${d.unit})`, enabled: true, group: grp });
+			if (isCount(d.measure) && !d.norate) out.push({ key: `ds:${d.id}:rate`, label: `${d.short ?? MEASURE_LABEL[d.measure]} ${d.rateUnit ?? "per 100.000 penduduk"} (dihitung)`, enabled: true, group: grp });
+		}
+		// indikator topik ini yang hanya ada di tahun lain → tampil nonaktif dengan keterangan tahunnya
+		const have = new Set(ds.map(seriesOf)); const seen = new Set<string>();
+		for (const d of all) {
+			const k = seriesOf(d); if (have.has(k) || seen.has(k)) continue; seen.add(k);
+			const ys = [...new Set(all.filter((x) => seriesOf(x) === k).map((x) => x.year))].sort().join(", ");
+			out.push({ key: `na:${k}`, label: `${d.label ?? MEASURE_LABEL[d.measure]} (ada untuk ${ys})`, enabled: false, group: grp });
+		}
+	} else {
+		const has = (m: GeoMeasure) => ds.find((d) => d.measure === m);
+		const k = has("kasus"); out.push({ key: k ? `ds:${k.id}` : "na:kasus", label: "Jumlah kasus", enabled: !!k, group: grp });
+		out.push({ key: k ? `ds:${k.id}:rate` : "na:rate", label: "Kasus per 100.000 penduduk", enabled: !!k, group: grp });
+		const inc = has("insidensi"); out.push({ key: inc ? `ds:${inc.id}` : "na:insidensi", label: "Insidensi", enabled: !!inc, group: grp });
+		const pre = has("prevalensi"); out.push({ key: pre ? `ds:${pre.id}` : "na:prevalensi", label: "Prevalensi", enabled: !!pre, group: grp });
+		const km = has("kematian"); const cfr = has("cfr");
+		out.push({ key: km ? `ds:${km.id}:rate` : cfr ? `ds:${cfr.id}` : "na:kematian", label: km ? "Kematian per 100.000 penduduk" : cfr ? "Case fatality rate (%)" : "Angka kematian", enabled: !!(km || cfr), group: grp });
+		const ck = has("cakupan"); out.push({ key: ck ? `ds:${ck.id}` : "na:cakupan", label: "Cakupan program kesehatan", enabled: !!ck, group: grp });
+		for (const d of ds) if (!["kasus", "insidensi", "prevalensi", "kematian", "cfr", "cakupan"].includes(d.measure)) out.push({ key: `ds:${d.id}`, label: `${MEASURE_LABEL[d.measure]} (${d.unit})`, enabled: true, group: grp });
+	}
 	out.push({ key: "kepadatan", label: "Kepadatan penduduk", enabled: true, group: "Demografi" });
 	out.push({ key: "penduduk", label: "Jumlah penduduk", enabled: true, group: "Demografi" });
 	out.push({ key: "rasio_jk", label: "Rasio jenis kelamin", enabled: true, group: "Demografi" });
 	return out;
 }
+/** Indikator bawaan untuk topik & tahun (data berlabel `def`, lalu angka per penduduk, lalu data pertama). */
+export function defaultInd(g: GeoStore, topic: string, year: number | undefined): string | undefined {
+	const ds = dsAll(g).filter((d) => d.topic === topic && (!year || d.year === year)).sort((a, b) => (a.ord ?? 9) - (b.ord ?? 9));
+	const d = ds.find((x) => x.def) ?? ds[0];
+	if (!d) return undefined;
+	return isCount(d.measure) && !d.norate && !d.def ? `ds:${d.id}:rate` : `ds:${d.id}`;
+}
 /** Semua topik yang punya data (urut), untuk dropdown "penyakit". */
-export function topics(g: GeoStore, kind?: GeoKind): string[] { return [...new Set(g.datasets.filter((d) => !kind || d.kind === kind).map((d) => d.topic))].sort((a, b) => a.localeCompare(b, "id")); }
-export function yearsOf(g: GeoStore, topic?: string): number[] { return [...new Set(g.datasets.filter((d) => !topic || d.topic === topic).map((d) => d.year))].sort((a, b) => b - a); }
+export function topics(g: GeoStore, kind?: GeoKind): string[] {
+	const ord = g.prefs.kmk === false ? [] : kmkOrder();
+	const pos = (t: string) => { const i = ord.indexOf(t); return i < 0 ? 999 : i; };
+	return [...new Set(dsAll(g).filter((d) => !kind || d.kind === kind).map((d) => d.topic))].sort((a, b) => pos(a) - pos(b) || a.localeCompare(b, "id"));
+}
+export function yearsOf(g: GeoStore, topic?: string): number[] { return [...new Set(dsAll(g).filter((d) => !topic || d.topic === topic).map((d) => d.year))].sort((a, b) => b - a); }
+/** Dataset menurut id (bawaan atau impor). */
+export const dsById = (g: GeoStore, id: string | undefined) => (id ? dsAll(g).find((d) => d.id === id) : undefined);
 
 /** Bangun indikator siap-tampil untuk level wilayah tertentu. */
 export function buildInd(g: GeoStore, key: string, level: Lvl): Ind | null {
@@ -191,7 +242,7 @@ export function buildInd(g: GeoStore, key: string, level: Lvl): Ind | null {
 		return { key, label, short: label, unit: key === "penduduk" ? "jiwa" : key === "kepadatan" ? "jiwa/km²" : "L per 100 P", level, year: 2025, source: key === "kepadatan" ? `${SRC.penduduk}; ${SRC.luas}` : SRC.penduduk, updated: "2025", demo: false, abs: key === "penduduk", values, suppressed: new Set(), tip: MEASURE_TIP[key], kind: "publik", topic: BUILTIN_TOPIC, note: key === "kepadatan" ? "Luas DKI Jakarta dijumlahkan dari kab/kota; 4 kabupaten tanpa data luas resmi." : undefined };
 	}
 	const m = key.match(/^ds:([^:]+)(:rate)?$/); if (!m) return null;
-	const d = g.datasets.find((x) => x.id === m[1]); if (!d) return null;
+	const d = dsAll(g).find((x) => x.id === m[1]); if (!d) return null;
 	const rate = !!m[2] && isCount(d.measure);
 	// data per kab bisa diringkas ke provinsi (jumlah untuk hitungan); tingkat/persen tidak dijumlahkan
 	let vals: Record<string, number> = d.values; let pops: Record<string, number> | undefined = d.pop;
@@ -216,12 +267,14 @@ export function buildInd(g: GeoStore, key: string, level: Lvl): Ind | null {
 		if (rate) { const p = pops?.[kode] ?? popOf(kode); if (!p) continue; values.set(kode, Math.round((x / p) * 100000 * 100) / 100); }
 		else values.set(kode, x);
 	}
-	const label = rate ? (d.measure === "kematian" ? "Kematian per 100.000 penduduk" : "Kasus per 100.000 penduduk") : MEASURE_LABEL[d.measure];
+	const rUnit = d.rateUnit ?? "per 100.000 penduduk";
+	const base = rate ? (d.short ? `${d.short} ${rUnit}` : d.measure === "kematian" ? "Kematian per 100.000 penduduk" : "Kasus per 100.000 penduduk") : d.short ?? MEASURE_LABEL[d.measure];
+	const full = rate ? `${base} · ${d.topic}` : d.label ?? `${base} · ${d.topic}`;
 	return {
-		key, label: `${label} · ${d.topic}`, short: label, unit: rate ? "per 100.000 penduduk" : d.unit, level, year: d.year, period: d.period,
-		source: d.source, url: d.url, updated: d.updated, demo: !!d.demo, abs: isCount(d.measure) && !rate, values, suppressed,
-		tip: rate ? MEASURE_TIP.rate : MEASURE_TIP[d.measure] ?? MEASURE_TIP.nilai, kind: d.kind, topic: d.topic, dsId: d.id,
-		note: [rate && !d.pop ? `Penyebut: penduduk Kepmendagri 2025${d.year !== 2025 ? ` (data tahun ${d.year})` : ""}.` : "", aggSkip ? `Total provinsi tidak termasuk ${aggSkip} kab/kota dengan jumlah <${k} (disamarkan).` : ""].filter(Boolean).join(" ") || undefined,
+		key, label: full, short: base, unit: rate ? rUnit : d.unit, level, year: d.year, period: d.period,
+		source: d.source, url: d.url, updated: d.updated, demo: !!d.demo, builtin: !!d.builtin, abs: isCount(d.measure) && !rate, values, suppressed, brk: rate ? undefined : d.brk, brkL: rate ? undefined : d.brkL,
+		tip: (rate ? undefined : d.tip) ?? (rate ? MEASURE_TIP.rate : MEASURE_TIP[d.measure] ?? MEASURE_TIP.nilai), kind: d.kind, topic: d.topic, dsId: d.id,
+		note: [d.note ?? "", rate && !d.pop ? `Penyebut: penduduk Kepmendagri 2025${d.year !== 2025 ? ` (data tahun ${d.year})` : ""}.` : "", rate && d.pop && d.builtin ? `Dihitung MedPro; penyebut ${d.rateUnit ? "jumlah balita" : "proyeksi penduduk 2025"} dari Profil Kesehatan Indonesia 2025.` : "", aggSkip ? `Total provinsi tidak termasuk ${aggSkip} kab/kota dengan jumlah <${k} (disamarkan).` : ""].filter(Boolean).join(" ") || undefined,
 	};
 }
 
@@ -229,9 +282,16 @@ export function buildInd(g: GeoStore, key: string, level: Lvl): Ind | null {
 /** Palet sekuensial netral (biru muda → navy): menyatakan BESAR NILAI, bukan tingkat risiko. */
 export const SEQ = ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#1e3a8a"];
 export interface Classes { breaks: number[]; colors: string[]; labels: string[] }
-export function classify(values: number[], n = 5): Classes {
+export function classify(values: number[], n = 5, fixed?: number[], fixedL?: string[]): Classes {
 	const v = values.filter(Number.isFinite).sort((a, b) => a - b);
 	if (!v.length) return { breaks: [], colors: [], labels: [] };
+	if (fixed?.length) {
+		// 5.10: ambang tetap (mis. API malaria) — label dari sumber/epidemiologi, bukan kuantil
+		const b2 = fixed.slice().sort((a, b) => a - b);
+		const colors = pickColors(b2.length + 1);
+		const labels = fixedL?.length === b2.length + 1 ? fixedL : [`<${fmt(b2[0])}`, ...b2.slice(0, -1).map((x, i) => `${fmt(x)} – <${fmt(b2[i + 1])}`), `≥${fmt(b2[b2.length - 1])}`];
+		return { breaks: b2, colors, labels };
+	}
 	const uniq = [...new Set(v)];
 	const k = Math.min(n, uniq.length);
 	const breaks: number[] = [];

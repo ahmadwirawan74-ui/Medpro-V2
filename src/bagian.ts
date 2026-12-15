@@ -4,6 +4,8 @@
  * (per subbagian & tingkat SKDI), keterampilan SKDI dengan centang "mahir", latihan Arena khusus bagian, dan tautan ke alat lama.
  */
 import { setIcon } from "obsidian";
+import { topicsForBagian } from "./geo/kemenkes";
+import { epiCard } from "./geo/epi-card";
 import type { HubView, Page } from "./hub-view";
 import { PAGES } from "./hub-view";
 import { isoDay, store } from "./kit";
@@ -210,6 +212,8 @@ function tabAlat(hub: HubView, el: HTMLElement, b: Bagian) {
 		const sh = el.createDiv("mp-bgn-sec"); sh.createSpan({ text: "Skor klinis terkait" });
 		const r = el.createDiv("mp-bgn-chips"); for (const [id, l] of b.skor) { const x = r.createEl("button", { cls: "mp-bgn-chip", text: "🧮 " + l }); x.onclick = () => openSkor(hub, id); }
 	}
+	// 5.10: epidemiologi Indonesia untuk bagian ini (data resmi Kemenkes) → peta
+	try { const tps = topicsForBagian(b.id); if (tps.length) { const sh = el.createDiv("mp-bgn-sec"); sh.createSpan({ text: "Situasi di Indonesia" }); epiCard(hub, el, tps, { title: `Data Indonesia · ${b.name}`, sub: "Kemenkes, per provinsi — ketuk untuk membuka peta" }); } } catch (e) { console.error(e); }
 	const pages = b.pages.filter((p) => PAGES[p]);
 	if (pages.length) {
 		const sh = el.createDiv("mp-bgn-sec"); sh.createSpan({ text: "Alat MedPro lain untuk bagian ini" });

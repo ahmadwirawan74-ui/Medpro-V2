@@ -3,9 +3,12 @@
  * dan laci "Kelola data" untuk impor CSV / contoh DEMO / privasi / peta dasar).
  */
 import { setIcon } from "obsidian";
+import { DISEASES } from "../med-dis";
+import { openDisease } from "../medis3";
 import type { MedHubView as HubView } from "../hub-view";
 import { dsBtn, dsConfirm, dsDrawer, dsToast } from "../ui/ds";
-import { allCodes, BUILTIN_TOPIC, buildInd, classify, clearDemo, facCount, FAC_LABEL, FAC_TEMPLATE, fmt, fmtShort, geoStore, hasDemo, importFacilities, importValues, indOptions, isCount, KIND_LABEL, luasOf, makeDemo, MEASURE_LABEL, MEASURE_TIP, popOf, ref, region, regionName, SRC, summarize, templateCsv, topics, uid, yearsOf, type Ind } from "./data";
+import { allCodes, BUILTIN_TOPIC, buildInd, classify, clearDemo, defaultInd, dsAll, facCount, FAC_LABEL, FAC_TEMPLATE, fmt, fmtShort, geoStore, hasDemo, importFacilities, importValues, indOptions, isCount, KIND_LABEL, luasOf, makeDemo, MEASURE_LABEL, MEASURE_TIP, popOf, ref, region, regionName, seriesOf, SRC, summarize, templateCsv, topics, uid, yearsOf, type Ind } from "./data";
+import { kmkDatasets, kmkOrder, kmkSource, kmkTopic } from "./kemenkes";
 import type { FacType, GeoDataset, GeoKind, GeoMeasure, GeoSel, GeoStore, Lvl } from "./types";
 
 // ------------------------------------------------------------------ pilihan (topik/tahun/indikator) yang konsisten
@@ -19,6 +22,7 @@ export function resolveSel(g: GeoStore, sel: GeoSel, kind?: GeoKind): Resolved {
 	const opts = indOptions(g, topic === BUILTIN_TOPIC ? undefined : topic, topic === BUILTIN_TOPIC ? undefined : year);
 	const ok = opts.filter((x) => x.enabled);
 	let ind = sel.ind && ok.some((x) => x.key === sel.ind) ? sel.ind : "";
+	if (!ind && topic !== BUILTIN_TOPIC) { const d = defaultInd(g, topic, year); if (d && ok.some((x) => x.key === d)) ind = d; }
 	if (!ind) ind = (topic === BUILTIN_TOPIC ? ok.find((x) => x.key === "kepadatan") : ok.find((x) => x.key.endsWith(":rate")) ?? ok.find((x) => x.key.startsWith("ds:")))?.key ?? "kepadatan";
 	return { topic, year, topics: tps, years, opts, ind };
 }
@@ -26,7 +30,7 @@ export function resolveSel(g: GeoStore, sel: GeoSel, kind?: GeoKind): Resolved {
 export function indCache(g: GeoStore) {
 	const c = new Map<string, Ind | null>(); let ver = "";
 	return (key: string, lvl: Lvl): Ind | null => {
-		const v = `${g.datasets.length}:${g.datasets.map((d) => d.id).join(",")}:${g.prefs.suppress}`;
+		const v = `${dsAll(g).length}:${g.datasets.map((d) => d.id).join(",")}:${g.prefs.suppress}:${g.prefs.kmk !== false}`;
 		if (v !== ver) { c.clear(); ver = v; }
 		const k = `${key}|${lvl}`; if (!c.has(k)) c.set(k, buildInd(g, key, lvl));
 		return c.get(k) ?? null;
@@ -49,6 +53,15 @@ export function selectRow(parent: HTMLElement, label: string, items: { v: string
 	return s;
 }
 
+/** 5.10: tingkat wilayah efektif — saat provinsi dibuka tetapi indikator hanya tersedia per provinsi, pakai tingkat provinsi. */
+export function effLevel(get: (lvl: Lvl) => Ind | null, drill: string | null | undefined): Lvl {
+	if (!drill) return "prov";
+	const ik = get("kab");
+	if (ik && [...ik.values.keys(), ...ik.suppressed].some((k) => k.startsWith(drill + "."))) return "kab";
+	const ip = get("prov");
+	return ip && (ip.values.has(drill) || ip.suppressed.has(drill)) ? "prov" : "kab";
+}
+
 // ------------------------------------------------------------------ baris info wilayah (popup)
 export function infoRows(g: GeoStore, kode: string, r: Resolved, getInd: (key: string, lvl: Lvl) => Ind | null, compact = false): [string, string][] {
 	const out: [string, string][] = [];
@@ -68,7 +81,7 @@ export function infoRows(g: GeoStore, kode: string, r: Resolved, getInd: (key: s
 	return out;
 }
 /** Dataset "jumlah kasus" untuk topik & tahun terpilih (bila ada). */
-export function kasusDs(g: GeoStore, r: Resolved) { return r.topic !== BUILTIN_TOPIC ? g.datasets.find((d) => d.topic === r.topic && d.year === r.year && d.measure === "kasus") : undefined; }
+export function kasusDs(g: GeoStore, r: Resolved) { return r.topic !== BUILTIN_TOPIC ? dsAll(g).find((d) => d.topic === r.topic && d.year === r.year && d.measure === "kasus") : undefined; }
 
 // ------------------------------------------------------------------ kartu statistik ringkas
 export function statChips(parent: HTMLElement, g: GeoStore, ind: Ind | null, scope: string | undefined, onImport?: () => void, kasus?: Ind | null) {
@@ -88,12 +101,17 @@ export function statChips(parent: HTMLElement, g: GeoStore, ind: Ind | null, sco
 		if (on) { c.setAttr("tabindex", "0"); c.setAttr("role", "button"); c.onclick = on; c.onkeydown = (e) => { if (e.key === "Enter") on(); }; }
 	};
 	const facDemo = g.facsets.some((x) => x.demo);
-	chip("hospital", "Fasilitas kesehatan terdaftar", g.facsets.length ? fmt(s.facilities) : "—", g.facsets.length ? (scope ? regionName(scope, true) : "dari data yang diimpor") : "belum ada data · impor", facDemo, g.facsets.length ? undefined : onImport);
+	// 5.10: tanpa data fasilitas impor → tampilkan jumlah puskesmas resmi (Kemenkes) agar kartu tidak kosong
+	const pkm = !g.facsets.length && g.prefs.kmk !== false ? dsAll(g).filter((d) => d.builtin && d.topic === "Puskesmas" && d.measure === "nilai" && d.def).sort((a, b) => b.year - a.year)[0] : undefined;
+	if (pkm) {
+		const pv = scope ? pkm.values[scope.slice(0, 2)] : Object.values(pkm.values).reduce((a, b) => a + b, 0);
+		chip("hospital", `Puskesmas ${pkm.year}`, pv != null ? fmt(pv) : "—", scope ? `${regionName(scope.slice(0, 2), true)} · Kemenkes` : "seluruh Indonesia · Kemenkes");
+	} else chip("hospital", "Fasilitas kesehatan terdaftar", g.facsets.length ? fmt(s.facilities) : "—", g.facsets.length ? (scope ? regionName(scope, true) : "dari data yang diimpor") : "belum ada data · impor", facDemo, g.facsets.length ? undefined : onImport);
 	chip("map", "Wilayah dengan data", ind ? fmt(s.regions) : "—", ind ? (ind.level === "kab" ? "kab/kota" : "provinsi") : undefined);
 	if (kasus) chip("activity", `Jumlah kasus · ${(kasus.topic ?? "").replace(/ \(DEMO\)$/, "")} ${kasus.year}`, fmtShort(kTot ?? 0), kSup ? `tanpa ${kSup} wilayah disamarkan` : scope ? regionName(scope, true) : "seluruh Indonesia", kasus.demo);
-	else chip("activity", "Jumlah kasus (dataset aktif)", "—", g.datasets.some((d) => d.measure === "kasus") ? "topik ini tanpa data jumlah kasus" : "belum ada data kasus", false);
+	else if (!["akses", "lingkungan"].includes(dsAll(g).find((d) => d.topic === ind?.topic)?.kind ?? "")) chip("activity", "Jumlah kasus (dataset aktif)", "—", dsAll(g).some((d) => d.measure === "kasus") ? "topik ini tanpa data jumlah kasus" : "belum ada data kasus", false);
 	chip("trophy", "Angka tertinggi", s.top ? regionName(s.top.kode, true) : "—", s.top ? `${fmt(s.top.v)} ${ind!.unit}` : undefined, !!ind?.demo);
-	chip("calendar-clock", "Data diperbarui", ind ? (ind.updated.length > 10 ? ind.updated.slice(0, 10) : ind.updated) : "—", ind ? (ind.demo ? "simulasi" : ind.source.split(/[;(]/)[0].slice(0, 40)) : undefined, !!ind?.demo);
+	chip("calendar-clock", ind?.builtin ? "Data resmi Kemenkes" : "Data diperbarui", ind ? (ind.builtin ? `Profil ${ind.year === 2025 ? "2025" : `2025 · data ${ind.year}`}` : ind.updated.length > 10 ? ind.updated.slice(0, 10) : ind.updated) : "—", ind ? (ind.demo ? "simulasi" : ind.builtin ? "terbit 1 Sep 2026 · tabel lampiran" : ind.source.split(/[;(]/)[0].slice(0, 40)) : undefined, !!ind?.demo);
 	return box;
 }
 
@@ -140,7 +158,7 @@ export function ranking(parent: HTMLElement, ind: Ind | null, scope: string | un
 	const rows = [...ind.values.entries()].filter(([k]) => !scope || k.startsWith(scope + ".") || k === scope).sort((a, b) => b[1] - a[1]);
 	if (!rows.length) { box.createDiv({ cls: "mp-geo-muted", text: "Tidak ada data untuk wilayah ini pada indikator terpilih." }); return box; }
 	if (ind.abs) box.createDiv({ cls: "mp-geo-warn", text: "Peringkat jumlah absolut — wilayah berpenduduk banyak wajar lebih tinggi. Untuk membandingkan risiko pakai angka per 100.000 penduduk." });
-	const c = classify(rows.map((r) => r[1]));
+	const c = classify(rows.map((r) => r[1]), 5, ind.brk, ind.brkL);
 	const top = rows.slice(0, n);
 	barList(box, top.map(([k, v], i) => ({ label: `${i + 1}. ${regionName(k, true)}`, v, color: ind.abs ? "#dc2626" : c.colors[Math.min(c.colors.length - 1, c.breaks.filter((b) => v >= b).length)], on: () => onPick(k) })), ind.unit);
 	if (rows.length > n * 2) {
@@ -151,7 +169,7 @@ export function ranking(parent: HTMLElement, ind: Ind | null, scope: string | un
 }
 
 // ------------------------------------------------------------------ detail wilayah
-export function regionDetail(parent: HTMLElement, hub: HubView, kode: string, r: Resolved, getInd: (key: string, lvl: Lvl) => Ind | null, acts: { compare?: () => void; drill?: () => void; pick?: (k: string) => void }) {
+export function regionDetail(parent: HTMLElement, hub: HubView, kode: string, r: Resolved, getInd: (key: string, lvl: Lvl) => Ind | null, acts: { compare?: () => void; drill?: () => void; pick?: (k: string) => void; show?: (topic: string, year: number, ind: string) => void }) {
 	const g = geoStore(hub.plugin);
 	const rg = region(kode); if (!rg) return;
 	const lvl: Lvl = kode.length > 2 ? "kab" : "prov";
@@ -190,33 +208,47 @@ export function regionDetail(parent: HTMLElement, hub: HubView, kode: string, r:
 		sec.createDiv({ cls: "mp-geo-det-s", text: `Periode ${ind.period ?? ind.year} · ${ind.demo ? "DEMO — data simulasi" : ind.source}` });
 		if (ind.note) sec.createDiv({ cls: "mp-geo-det-s", text: ind.note });
 		// tren lintas tahun (topik yang sama)
-		const ds = ind.dsId ? g.datasets.find((d) => d.id === ind.dsId) : undefined;
+		const ds = ind.dsId ? dsAll(g).find((d) => d.id === ind.dsId) : undefined;
 		if (ds) {
-			const same = g.datasets.filter((d) => d.topic === ds.topic && d.measure === ds.measure && d.kind === ds.kind).sort((a, b) => a.year - b.year);
+			const same = dsAll(g).filter((d) => d.topic === ds.topic && seriesOf(d) === seriesOf(ds) && d.kind === ds.kind).sort((a, b) => a.year - b.year);
 			if (same.length > 1) {
 				const rate = r.ind.endsWith(":rate");
 				const pts: [number, number][] = []; const nat: [number, number][] = [];
 				for (const d of same) {
 					const ii = getInd(`ds:${d.id}${rate ? ":rate" : ""}`, lvl); const x = ii?.values.get(kode); if (x != null) pts.push([d.year, x]);
 					if (rate) { let num = 0, den = 0; for (const [k, val] of Object.entries(d.values)) { if (k.length !== (d.level === "kab" ? 5 : 2)) continue; num += val; den += d.pop?.[k] ?? popOf(k) ?? 0; } if (den) nat.push([d.year, Math.round((num / den) * 100000 * 100) / 100]); }
+					else if (d.builtin && !isCount(d.measure) && d.measure !== "nilai" && d.unit.startsWith("%")) { /* persen: tanpa garis nasional (rata-rata provinsi tidak sama dengan angka nasional) */ }
 				}
-				const ts = box.createDiv("mp-geo-det-sec"); ts.createDiv({ cls: "mp-geo-det-st", text: `Tren ${ds.topic}` });
+				const ts = box.createDiv("mp-geo-det-sec"); ts.createDiv({ cls: "mp-geo-det-st", text: `Tren ${ds.short ?? ds.topic}` });
 				lineChart(ts, [{ name: regionName(kode, true), color: "#2563eb", pts }, ...(nat.length ? [{ name: "Nasional", color: "#94a3b8", pts: nat }] : [])], rate ? "per 100.000 penduduk" : ind.unit);
 			}
 		}
 	}
-	// semua data lain untuk wilayah ini (tahun terbaru per topik & ukuran)
+	// 5.10: profil kesehatan wilayah — semua indikator lain (tahun terbaru per topik & deret), dikelompokkan per topik;
+	//       ketuk baris untuk memetakan indikator itu.
 	const latest = new Map<string, GeoDataset>();
-	for (const d of g.datasets) { const key = `${d.topic}|${d.measure}`; const cur = latest.get(key); if (!cur || d.year > cur.year) latest.set(key, d); }
+	for (const d of dsAll(g)) { if (lvl === "kab" && d.level === "prov") continue; const key = `${d.topic}|${seriesOf(d)}`; const cur = latest.get(key); if (!cur || d.year > cur.year) latest.set(key, d); }
 	const others = [...latest.values()].filter((d) => !ind || d.id !== ind.dsId);
 	if (others.length) {
-		const os = box.createDiv("mp-geo-det-sec"); os.createDiv({ cls: "mp-geo-det-st", text: "Data lain untuk wilayah ini" });
-		for (const d of others) {
-			const ii = getInd(`ds:${d.id}`, lvl); const v = ii?.values.get(kode);
-			const rr = os.createDiv("mp-geo-kv-r");
-			rr.createSpan({ cls: "mp-geo-kv-a", text: `${d.topic} · ${MEASURE_LABEL[d.measure]} ${d.year}` });
-			rr.createSpan({ cls: "mp-geo-kv-b", text: ii?.suppressed.has(kode) ? `<${g.prefs.suppress}` : v != null ? `${fmt(v)} ${d.unit}` : "—" });
-			if (d.demo) rr.createSpan({ cls: "mp-geo-chip is-demo", text: "DEMO" });
+		const os = box.createDiv("mp-geo-det-sec mp-geo-prof"); os.createDiv({ cls: "mp-geo-det-st", text: lvl === "prov" ? "Profil kesehatan provinsi" : "Data lain untuk wilayah ini" });
+		const byTopic = new Map<string, GeoDataset[]>();
+		for (const d of others) { const l = byTopic.get(d.topic) ?? []; l.push(d); byTopic.set(d.topic, l); }
+		const ord = kmkOrder(); const pos = (t: string) => { const i = ord.indexOf(t); return i < 0 ? 999 : i; };
+		for (const [t, list] of [...byTopic.entries()].sort((a, b) => pos(a[0]) - pos(b[0]) || a[0].localeCompare(b[0], "id"))) {
+			const tm = kmkTopic(t);
+			const grp = os.createDiv("mp-geo-prof-g");
+			const gh = grp.createDiv("mp-geo-prof-h"); gh.createSpan({ cls: "mp-geo-prof-e", text: tm?.ic ?? "📊" }); gh.createSpan({ cls: "mp-geo-prof-t", text: t });
+			// 5.10: dari angka wilayah langsung ke materinya
+			const dz0 = tm?.dz.find((id) => DISEASES.some((x) => x.id === id));
+			if (dz0) { const lb = gh.createEl("button", { cls: "mp-geo-prof-learn", attr: { type: "button", title: `Buka materi: ${DISEASES.find((x) => x.id === dz0)!.name}`, "aria-label": `Buka materi ${t}` } }); setIcon(lb.createSpan({ attr: { "aria-hidden": "true" } }), "book-open"); lb.createSpan({ text: "Materi" }); lb.onclick = () => openDisease(hub, dz0); }
+			for (const d of list.sort((a, b) => (a.ord ?? 9) - (b.ord ?? 9))) {
+				const ii = getInd(`ds:${d.id}`, lvl); const v = ii?.values.get(kode);
+				const rr = grp.createEl("button", { cls: "mp-geo-kv-r mp-geo-prof-r", attr: { type: "button", title: `Petakan: ${d.label ?? MEASURE_LABEL[d.measure]}` } });
+				rr.createSpan({ cls: "mp-geo-kv-a", text: `${d.short ?? MEASURE_LABEL[d.measure]} · ${d.year}` });
+				rr.createSpan({ cls: "mp-geo-kv-b", text: ii?.suppressed.has(kode) ? `<${g.prefs.suppress}` : v != null ? `${fmt(v)} ${d.unit}` : "—" });
+				if (d.demo) rr.createSpan({ cls: "mp-geo-chip is-demo", text: "DEMO" });
+				if (acts.show) rr.onclick = () => acts.show!(d.topic, d.year, `ds:${d.id}`); else rr.disabled = true;
+			}
 		}
 	}
 	const a = box.createDiv("mp-geo-det-a");
@@ -254,7 +286,19 @@ export function openDataManager(hub: HubView, onChange: () => void, focus?: "ind
 		const builtin = list.createDiv("mp-geo-dm-item is-builtin");
 		builtin.createDiv({ cls: "mp-geo-dm-t", text: "Bawaan: batas wilayah, penduduk & luas" });
 		builtin.createDiv({ cls: "mp-geo-dm-s", text: `38 provinsi · 514 kab/kota. ${SRC.kode}; ${SRC.luas}.` });
-		if (!g.datasets.length && !g.facsets.length) list.createDiv({ cls: "mp-geo-muted", text: "Belum ada data penyakit, kesehatan masyarakat, lingkungan, atau fasilitas. Impor CSV di bawah, atau muat contoh DEMO untuk mencoba." });
+		// 5.10: data resmi Kemenkes bawaan
+		{
+			const ks = kmkSource(); const on = g.prefs.kmk !== false;
+			const kd = list.createDiv("mp-geo-dm-item is-builtin is-kmk");
+			const kt = kd.createDiv("mp-geo-dm-t"); kt.createSpan({ text: "Bawaan: data epidemiologi resmi Kemenkes" }); kt.createSpan({ cls: "mp-geo-chip is-kmk", text: "RESMI" });
+			const tps = [...new Set(kmkDatasets().map((d) => d.topic))];
+			kd.createDiv({ cls: "mp-geo-dm-s", text: `${tps.length} topik · ${kmkDatasets().length} tabel indikator · 38 provinsi · 2021–2025. ${ks.name} (terbit ${ks.published.split("-").reverse().join("-")}), tabel lampiran per provinsi.` });
+			kd.createDiv({ cls: "mp-geo-dm-s", text: tps.join(" · ") });
+			const ka = kd.createDiv("mp-geo-dm-a");
+			dsBtn(ka, on ? "Sembunyikan data Kemenkes" : "Tampilkan data Kemenkes", { icon: on ? "eye-off" : "eye", size: "sm", variant: on ? "ghost" : "soft", on: () => { g.prefs.kmk = !on; save(); close(); openDataManager(hub, onChange); } });
+			const lk = ka.createEl("a", { cls: "mp-geo-link", text: "Buka PDF sumber", attr: { href: ks.url, target: "_blank", rel: "noopener" } }); void lk;
+		}
+		if (!g.datasets.length && !g.facsets.length) list.createDiv({ cls: "mp-geo-muted", text: "Belum ada data impor atau fasilitas. Impor CSV di bawah (mis. data dinkes kab/kota), atau muat contoh DEMO untuk mencoba." });
 		const kinds: GeoKind[] = ["penyakit", "publik", "lingkungan", "akses"];
 		for (const k of kinds) {
 			const ds = g.datasets.filter((d) => d.kind === k).sort((a, b) => a.topic.localeCompare(b.topic) || b.year - a.year);

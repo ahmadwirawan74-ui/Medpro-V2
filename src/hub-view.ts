@@ -117,7 +117,7 @@ import { renderAnestesi } from "./f-anestesi";
 import { renderNeuroDx } from "./f-neurodx";
 import { openQuickSearch } from "./nav-search";
 import { afterRender, ctxChip, ctxPop } from "./smart";
-import { openPusat, pusatNav, pusatOf, renderPusat } from "./pusat";
+import { openPusat, pusatOf, renderPusat } from "./pusat";
 import { renderIntern } from "./internsip";
 import { renderBahasa } from "./bahasa";
 import { renderBencana } from "./bencana";
@@ -133,7 +133,8 @@ import { chubby } from "./ui/art";
 import { dsRing } from "./ui/ds";
 import { learnedCount } from "./dz-learn";
 import { DISEASES } from "./med-dis";
-import { avatarButton, bellButton, DAILY, navLabel, notifications, PRIMARY, topSearch } from "./ui/shell";
+import { avatarButton, bellButton, navLabel, notifications, topSearch } from "./ui/shell";
+import { NAV_SECTIONS, navBlock, navGeoCard, navPusatGrid, navRecent } from "./ui/sidenav";
 
 export const VIEW_TYPE_MEDPRO = "medpro-all-in-one";
 
@@ -203,11 +204,11 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mvaksin: { label: "Imunisasi kejar & vaksin dewasa", icon: "syringe", desc: "Jadwal kejar otomatis dari tanggal lahir & riwayat, vaksin dewasa, umrah/haji, profilaksis malaria", color: "#16a34a" },
 	mskrining: { label: "Skrining kanker", icon: "scan-search", desc: "IVA & Pap smear, SADANIS & mamografi, kolorektal FIT/kolonoskopi, alur rujukan", color: "#e11d48" },
 	mepid: { label: "Epidemiologi & KLB", icon: "trending-up", desc: "Langkah penyelidikan KLB, attack rate & CFR, kurva epidemi otomatis, laporan W1 & W2", color: "#ea580c" },
-	mgeo: { label: "Indonesia Health Map", icon: "map", desc: "GeoHealth: peta interaktif 38 provinsi & 514 kab/kota — penduduk & kepadatan (Kepmendagri 2025), data penyakit/fasilitas yang Anda impor", color: "#0b5bd3" },
+	mgeo: { label: "Indonesia Health Map", icon: "map", desc: "GeoHealth: peta interaktif 38 provinsi & 514 kab/kota dengan data epidemiologi resmi Kemenkes 2021–2025 (TBC, malaria, HIV, kusta, KIA, lingkungan)", color: "#0b5bd3" },
 	mgeopenyakit: { label: "Disease Distribution", icon: "biohazard", desc: "GeoHealth: sebaran penyakit per wilayah — koroplet per 100.000 penduduk, lingkaran jumlah kasus, heatmap, tren & peringkat", color: "#dc2626" },
-	mgeofaskes: { label: "Healthcare Facilities", icon: "hospital", desc: "GeoHealth: titik fasilitas kesehatan (impor CSV) dengan kluster, area jangkauan, dan wilayah minim akses", color: "#2563eb" },
+	mgeofaskes: { label: "Healthcare Facilities", icon: "hospital", desc: "GeoHealth: jumlah & rasio puskesmas per provinsi (Kemenkes 2021–2025), titik fasilitas impor, area jangkauan, wilayah minim akses", color: "#2563eb" },
 	mgeoepid: { label: "Epidemiology Analytics", icon: "chart-line", desc: "GeoHealth: tabel & sebaran indikator semua wilayah, median/rentang, normalisasi per penduduk", color: "#7c3aed" },
-	mgeoling: { label: "Environmental Health", icon: "leaf", desc: "GeoHealth: indikator kesehatan lingkungan per wilayah (banjir, kualitas udara, air & sanitasi) dari data impor", color: "#16a34a" },
+	mgeoling: { label: "Environmental Health", icon: "leaf", desc: "GeoHealth: air minum layak, sanitasi layak & rumah layak huni per provinsi 2023–2025, ditambah data impor", color: "#16a34a" },
 	mgeobanding: { label: "Regional Comparison", icon: "git-compare", desc: "GeoHealth: bandingkan hingga 4 provinsi/kab-kota berdampingan pada semua indikator", color: "#0d9488" },
 	mkerja: { label: "Kesehatan kerja", icon: "hard-hat", desc: "Surat laik kerja, laik terbang, laik menyelam, penyakit akibat kerja, paparan bising NAB/TWA", color: "#ca8a04" },
 	mkeluhan: { label: "Pendekatan keluhan utama", icon: "git-branch", desc: "Algoritma bercabang: nyeri dada, sesak, sakit kepala (SNOOP10), sinkop, nyeri punggung, demam anak", color: "#2563eb" },
@@ -358,7 +359,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mbisa: "ular bisa sabu gigitan anjing kucing 20wbct", mcairan: "pleura lcs liquor asites saag urinalisis sperma", mskor: "grace timi hasbled chads sofa qsofa meld blatchford pesi nihss skor", mantikoag: "warfarin doac rivaroxaban apixaban dabigatran heparin bridging operasi stop",
 	mpaliatif: "morfin opioid fentanil konversi paliatif kanker nyeri", mortho: "fraktur patah tulang ottawa gips bidai kompartemen", mneonat: "bayi baru lahir kuning ikterus bilirubin fototerapi bblr nrp", mendo: "insulin dm ramadan puasa steroid tiroid",
 	mnefro: "aki ginjal kreatinin fena dialisis", mhiv: "hiv pep prep sifilis ims gonore arv", mgigi: "gigi pulpitis abses ludwig", mradio: "ct scan rontgen bno foto fraktur", mvaksin: "imunisasi vaksin kejar susulan dewasa haji umrah travel", mimun: "imunisasi jadwal idai 2027 vaksin bayi anak bcg polio dtp hib pcv rotavirus mr mmr hpv dengue tifoid varisela kia posyandu",
-	mskrining: "iva papsmear sadanis mamografi kanker", mepid: "klb wabah attack rate kurva epidemi w1 w2", mgeo: "peta indonesia geohealth health map provinsi kabupaten kota wilayah sebaran maplibre", mgeopenyakit: "peta penyakit sebaran tbc dbd malaria pneumonia heatmap koroplet", mgeofaskes: "peta fasilitas kesehatan puskesmas rumah sakit klinik apotek lab jangkauan akses", mgeoepid: "analitik epidemiologi insidensi prevalensi per 100.000 peringkat wilayah", mgeoling: "kesehatan lingkungan banjir kualitas udara air bersih sanitasi iklim peta", mgeobanding: "bandingkan wilayah provinsi kabupaten perbandingan indikator", mkerja: "laik kerja terbang menyelam bising okupasi", mkeluhan: "nyeri dada sesak sakit kepala sinkop pingsan nyeri punggung demam anak algoritma",
+	mskrining: "iva papsmear sadanis mamografi kanker", mepid: "klb wabah attack rate kurva epidemi w1 w2", mgeo: "peta indonesia geohealth health map provinsi kabupaten kota wilayah sebaran maplibre kemenkes profil kesehatan epidemiologi data resmi", mgeopenyakit: "peta penyakit sebaran tbc dbd malaria pneumonia heatmap koroplet", mgeofaskes: "peta fasilitas kesehatan puskesmas rumah sakit klinik apotek lab jangkauan akses", mgeoepid: "analitik epidemiologi insidensi prevalensi per 100.000 peringkat wilayah", mgeoling: "kesehatan lingkungan banjir kualitas udara air bersih sanitasi iklim peta", mgeobanding: "bandingkan wilayah provinsi kabupaten perbandingan indikator", mkerja: "laik kerja terbang menyelam bising okupasi", mkeluhan: "nyeri dada sesak sakit kepala sinkop pingsan nyeri punggung demam anak algoritma",
 	mvertigo: "pusing berputar hints epley dix hallpike", mhemato: "anemia mcv trombositopenia darah", mkardio: "hipertensi gagal jantung gdmt", mparu: "asma ppok inhaler rokok merokok", mluka: "ulkus kaki diabetik dekubitus balutan", mgine: "haid perdarahan uterus keputihan menopause kontrasepsi darurat",
 	mgame: "game pixel clinic simulasi klinik rumah sakit puskesmas rpg bermain latihan kasus pasien skdi 4a 3a 3b igd poli rawat inap farmasi lab radiologi belajar sambil bermain", mbagian: "bagian stase psikiatri indera mata tht respirasi paru kardiovaskular jantung gastro ginjal saluran kemih obgyn obstetri ginekologi endokrin metabolik nutrisi hematologi imunologi infeksi bedah integumen kulit garpu tala mata merah otoskopi spirometri pola napas ekg dipstik kdigo abortus tfu dengue pola demam alvarado hernia jahitan tetanus tinea skabies kusta akne ppdgj status mental", muro: "bph prostat kateter retensi batu ginjal", mmtbs: "balita sakit mtbs mtbm", mprosim: "ngt kateter infus jahit luka simulasi", mppi: "apd isolasi cuci tangan infeksi", mkeluarga: "genogram apgar kunjungan rumah keluarga", metik: "informed consent etik hukum rahasia uu visum", mkasus: "kasus harian latihan soal streak",
 	mpediatri: "anak bayi gizi stunting kurva tumbuh imunisasi f75 dosis anak", mobstetri: "hamil kehamilan kspr kb kontrasepsi partograf persalinan mgso4 oksitosin pph preeklamsia",
@@ -695,7 +696,7 @@ export class MedHubView extends ItemView {
 
 	toggleDrawer(open = !this.drawerOpen) { this.drawerOpen = open; this.contentEl.toggleClass("mp-drawer-open", open); }
 
-	private navQ = "";
+	navQ = "";
 	refreshNav() { this.renderNav(); }
 	private renderNav() {
 		const n = this.navEl;
@@ -743,7 +744,6 @@ export class MedHubView extends ItemView {
 			}
 			it.onclick = () => { this.navQ = ""; this.navigate(pg); this.toggleDrawer(false); };
 		};
-		const head = (text: string) => list.createDiv({ cls: "mp-nav-h", text });
 		const drawList = () => {
 			list.empty();
 			const q = this.navQ.trim().toLowerCase();
@@ -755,24 +755,32 @@ export class MedHubView extends ItemView {
 				for (const pg of hits) item(list, pg, true);
 				return;
 			}
-			// 5.2: modul utama + kerja harian (selalu tampil, juga di rail)
-			head("Menu utama");
-			const main = list.createDiv({ cls: "mp-nav-grp", attr: { role: "list" } });
-			for (const [pg, l] of PRIMARY) if (!isHidden(this, pg) || pg === "med") item(main, pg, false, l);
-			head("Kerja harian");
-			const daily = list.createDiv({ cls: "mp-nav-grp", attr: { role: "list" } });
-			for (const [pg, l] of DAILY) if (!isHidden(this, pg)) item(daily, pg, false, l);
+			// 5.10: menu dikelompokkan per tujuan (bisa diciutkan) + ikon berwarna; rail = ikon saja per kelompok
+			const close = () => { this.navQ = ""; this.toggleDrawer(false); };
+			if (!rail) { try { navRecent(this, list, close); } catch (e) { console.error(e); } }
+			for (const S of NAV_SECTIONS) {
+				const its = S.items.filter(([pg]) => PAGES[pg] && (!isHidden(this, pg) || pg === "med"));
+				if (!its.length) continue;
+				const host = rail ? list : navBlock(this, list, S.id, S.t, its.length, its.some(([pg]) => pg === this.page));
+				const grp = host.createDiv({ cls: "mp-nav-grp", attr: { role: "list" } });
+				for (const [pg, l] of its) item(grp, pg, false, l);
+				if (S.id === "klinik") {
+					if (rail) { const gg = list.createDiv({ cls: "mp-nav-grp", attr: { role: "list" } }); item(gg, "mgeo", false, "Peta kesehatan Indonesia"); }
+					else { try { navGeoCard(this, list, close); } catch (e) { console.error(e); } }
+				}
+			}
 			if (rail) {
 				list.createDiv("mp-nav-sep");
 				item(list, "mpusat", false, "Semua alat (Pusat kerja)");
 				return;
 			}
 			if (!this.fullNav) {
-				pusatNav(this, list, () => { this.navQ = ""; this.toggleDrawer(false); });
-				try { gameNav(this, list, () => { this.navQ = ""; this.toggleDrawer(false); }); } catch (e) { console.error(e); }
+				navPusatGrid(this, list, close);
+				try { gameNav(this, list, close); } catch (e) { console.error(e); }
 				const fv = this.navData.favPages.filter((x) => PAGES[x]);
-				if (fv.length) { head("Favorit cepat"); const g = list.createDiv("mp-nav-grp"); for (const pg of fv) item(g, pg); }
-				const tg = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" }); setIcon(tg.createSpan("mp-nav-ic"), "list"); tg.createSpan({ cls: "mp-nav-label", text: "Tampilkan semua menu (mode lengkap)" });
+				if (fv.length) { const fb = navBlock(this, list, "fav", "Favorit cepat", fv.length, fv.includes(this.page)); const g = fb.createDiv("mp-nav-grp"); for (const pg of fv) item(g, pg); }
+				const tg = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" }); setIcon(tg.createSpan("mp-nav-ic"), "list"); tg.createSpan({ cls: "mp-nav-label", text: "Mode menu lengkap" });
+				tg.setAttr("title", "Tampilkan semua menu per ruang kerja");
 				tg.onclick = () => this.setFullNav(true);
 			} else {
 				this.drawSpaces(list, item);
@@ -795,9 +803,9 @@ export class MedHubView extends ItemView {
 				const L = learnedCount(this), N = DISEASES.length;
 				const pc = n.createEl("button", { cls: "mp-nav-prog", attr: { type: "button", "aria-label": `Progres materi: ${L} dari ${N} penyakit dipelajari` } });
 				if (rail) pc.setAttr("data-tooltip-position", "right");
-				dsRing(pc, L / N, `${Math.round((L / N) * 100)}%`, "", { size: 52, width: 6 });
+				dsRing(pc, L / N, `${Math.round((L / N) * 100)}%`, "", { size: rail ? 44 : 42, width: 5 });
 				const pt = pc.createSpan("mp-nav-prog-t"); pt.createSpan({ cls: "mp-nav-prog-h", text: "Progres belajar" });
-				pt.createSpan({ cls: "mp-nav-prog-s", text: L ? `${L}/${N} penyakit dipelajari` : "Tandai materi yang sudah dipelajari" });
+				pt.createSpan({ cls: "mp-nav-prog-s", text: `${L}/${N} penyakit dipelajari` });
 				// 5.3: kalimat penyemangat harian (berganti tiap hari)
 				pt.createSpan({ cls: "mp-nav-prog-q", text: `“${ofDay(SHORT, 0)}”` });
 				pc.onclick = () => { this.navigate("medpenyakit"); this.toggleDrawer(false); };

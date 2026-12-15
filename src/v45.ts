@@ -275,23 +275,23 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "5.9"; hub.plugin.requestSave(); }
-	return v.seen === "5.9";
+	if (set) { v.seen = "5.10"; hub.plugin.requestSave(); }
+	return v.seen === "5.10";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.9" }); h.createSpan({ cls: "mp-v3-nt", text: "Pixel Clinic 4.0: Kota Sentosa + anamnesis & pemeriksaan fisik baru" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.10" }); h.createSpan({ cls: "mp-v3-nt", text: "Peta kesehatan Indonesia dengan data resmi Kemenkes + MedPro makin terhubung" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("message-circle", "Anamnesis seperti bertanya langsung", "±130 pertanyaan dalam 23 kategori (OLDCARTS, gejala per sistem, riwayat dahulu/keluarga/obat/alergi, sosial, haid & kehamilan) dengan kotak cari; jawaban pasien berbahasa awam dan konsisten dengan kasusnya.");
-	it("stethoscope", "Pemeriksaan fisik per regio", "Ketuk regio tubuh, pilih teknik (lihat, raba, ketuk, dengar, tes khusus, ukur) — ±80 pemeriksaan dengan temuan normal sesuai usia/jenis kelamin dan suara auskultasi yang bisa didengar.");
-	it("map", "Kota Sentosa", "Dunia baru yang luas: jalan raya, lampu lalu lintas, kendaraan & warga. Masuk ke toko kelontong, apotek, warung, sekolah, balai warga, RSUD, dan rumah warga; peta kota & ojek.");
-	it("heart-handshake", "Kesehatan masyarakat", "Posyandu (status KMS N/T/2T), penjaringan UKS, kunjungan rumah, warga sakit di jalan yang bisa diajak berobat, plester/oralit/masker untuk ditolong — semua benda bisa dilihat & disentuh.");
+	it("map", "Data Kemenkes langsung di peta", "13 topik per provinsi dari Profil Kesehatan Indonesia 2025 — TBC, malaria (2021–2025), HIV, kusta, pneumonia balita, leptospirosis, filariasis, kematian ibu, imunisasi, puskesmas, air minum, sanitasi, rumah layak huni. Tanpa impor.");
+	it("link", "Semua fitur saling terhubung", "Halaman penyakit & bagian klinis menampilkan \"Situasi di Indonesia\"; dari peta langsung ke materi, bagian, atau latihan Pixel Clinic; Ctrl K menemukan topik peta & provinsi.");
+	it("panel-left", "Sidebar baru", "Menu dikelompokkan (Belajar, Klinik & obat, Kerja harian) dan bisa diciutkan, ikon berwarna, \"Terakhir dibuka\", kartu Peta kesehatan, Pusat kerja berbentuk kisi.");
+	it("hospital", "Profil kesehatan provinsi", "Ketuk provinsi untuk melihat semua indikatornya sekaligus, tren antarprovinsi, dan jumlah puskesmas resmi.");
 	const row = c.createDiv("mp-v3-nrow");
-	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Jelajahi Kota Sentosa" });
+	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka peta kesehatan" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	go.onclick = () => { done(); void hub.plugin.openGame(); };
+	go.onclick = () => { done(); hub.navigate("mgeopenyakit"); };
 	ok.onclick = done;
 }

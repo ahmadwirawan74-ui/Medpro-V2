@@ -2,6 +2,8 @@
  * Bagian Medis v20: Penyakit (SKDI 2019 + materi lengkap), Pemeriksaan Fisik (Macleod), dan Resep lengkap.
  */
 import { dzGallery } from "./dz-img";
+import { kmkNational, topicsForDisease } from "./geo/kemenkes";
+import { epiCard, openGeoTopic } from "./geo/epi-card";
 import { arenaPanel, practiceStrip } from "./arena";
 import { bagianStrip } from "./bagian";
 import { Notice, TFile } from "obsidian";
@@ -309,8 +311,12 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 	if (d.rx.length) qb("📝", "Tulis resep", "untuk pasien aktif, dosis otomatis", () => rxForDisease(hub, d), "is-rx");
 	// 5.0: latih kasus penyakit ini sebagai pasien di Pixel Clinic (tab game tersendiri)
 	if (["4", "4A", "3A", "3B"].includes(d.lvl)) qb("🎮", "Latih di Pixel Clinic", "jadi pasien di game simulasi", () => void hub.plugin.openGame(d.id), "is-game");
+	// 5.10: penyakit ini di peta Indonesia (data resmi Kemenkes per provinsi)
+	const geoT = (() => { try { return topicsForDisease(d.id); } catch { return []; } })();
+	if (geoT.length) qb("🗺️", "Peta Indonesia", kmkNational().some(([t]) => t === geoT[0]) ? `${geoT[0]}: angka nasional (Kemenkes)` : `${geoT[0]} per provinsi (Kemenkes)`, () => openGeoTopic(hub, geoT[0]), "is-geo");
 	try { practiceStrip(hub, el, "penyakit", d.id); } catch (e) { console.error(e); }
 	redFlagBox(el, d);
+	if (geoT.length) { try { epiCard(hub, el, geoT, { title: "Situasi di Indonesia", sub: "Data resmi Kemenkes per provinsi — ketuk untuk melihat peta" }); } catch (e) { console.error(e); } }
 
 	let st: ReturnType<typeof studyTabs> | undefined;
 	let body: HTMLElement = el;

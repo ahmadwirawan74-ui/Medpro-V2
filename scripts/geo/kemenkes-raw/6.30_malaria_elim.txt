@@ -1,0 +1,40 @@
+No|Provinsi|KabKota_Bebas_Malaria|Endemis_Rendah_API_lt1|Endemis_Sedang_API_1_5|Endemis_Tinggi_API_gt5|Persen_Eliminasi
+1|Aceh|23|0|0|0|100
+2|Sumatera Utara|26|2|5|0|79
+3|Sumatera Barat|19|0|0|0|100
+4|Riau|12|0|0|0|100
+5|Jambi|8|3|0|0|73
+6|Sumatera Selatan|17|0|0|0|100
+7|Bengkulu|10|0|0|0|100
+8|Lampung|14|0|1|0|93
+9|Kepulauan Bangka Belitung|6|1|0|0|86
+10|Kepulauan Riau|7|0|0|0|100
+11|DKI Jakarta|6|0|0|0|100
+12|Jawa Barat|27|0|0|0|100
+13|Jawa Tengah|34|1|0|0|97
+14|DI Yogyakarta|5|0|0|0|100
+15|Jawa Timur|38|0|0|0|100
+16|Banten|8|0|0|0|100
+17|Bali|9|0|0|0|100
+18|Nusa Tenggara Barat|8|2|0|0|80
+19|Nusa Tenggara Timur|11|7|3|1|50
+20|Kalimantan Barat|12|2|0|0|86
+21|Kalimantan Tengah|12|1|1|0|86
+22|Kalimantan Selatan|12|1|0|0|92
+23|Kalimantan Timur|5|5|0|0|50
+24|Kalimantan Utara|4|1|0|0|80
+25|Sulawesi Utara|10|4|1|0|67
+26|Sulawesi Tengah|8|2|3|0|62
+27|Sulawesi Selatan|23|0|1|0|96
+28|Sulawesi Tenggara|15|2|0|0|88
+29|Gorontalo|5|1|0|0|83
+30|Sulawesi Barat|5|1|0|0|83
+31|Maluku|4|3|2|2|36
+32|Maluku Utara|6|3|1|0|60
+33|Papua|0|0|0|9|0
+34|Papua Barat|1|0|1|5|14
+35|Papua Selatan|0|0|0|4|0
+36|Papua Tengah|0|2|2|4|0
+37|Papua Pegunungan|0|0|2|6|0
+38|Papua Barat Daya|2|0|0|4|33
+Indonesia|;12|;;|23|35|80

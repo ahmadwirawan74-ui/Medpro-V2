@@ -1,5 +1,33 @@
 # Riwayat perubahan
 
+## 5.10.0 — Data resmi Kemenkes di peta, fitur saling terhubung & sidebar baru
+
+### 🗺️ Data epidemiologi Kemenkes langsung di peta (tanpa impor)
+- **13 topik per provinsi (38 provinsi)** dari *Profil Kesehatan Indonesia 2025* (Kemenkes, terbit 1 September 2026, tabel lampiran): **Tuberkulosis** (CNR per 100.000, kasus ditemukan, treatment coverage), **Malaria** (API 2021–2025 dengan ambang resmi <0,1 · 0,1–1 · 1–5 · 5–50 · ≥50, kasus positif, % kab/kota eliminasi), **HIV** (kasus ditemukan), **Kusta** (NCDR, kasus baru, % MB), **Pneumonia balita** (cakupan penemuan, kasus per 100.000 balita, kematian), **Leptospirosis** 2023–2025, **Filariasis** (% eliminasi, kab/kota endemis), **Kematian ibu** 2023–2025, **Imunisasi dasar lengkap**, **Puskesmas** 2021–2025 (jumlah, % rawat inap, rasio per 100.000), **Air minum layak**, **Sanitasi layak**, **Rumah layak huni** 2023–2025. **DBD** ditampilkan sebagai angka nasional (161.752 kasus, IR 50,23/100.000, CFR 0,42%) karena Profil 2025 belum menyajikan tabel per provinsi.
+- **Divalidasi**: jumlah provinsi dicocokkan dengan baris nasional di tiap tabel, rate dihitung ulang dari pembilang & penyebut, L+P = total, kab/kota eliminasi malaria = jumlah kab/kota Kepmendagri. Dibundel terkompresi (±51 KB → diurai hanya saat peta dibuka).
+- **Indikator berlabel jelas** (definisi & catatan cara membaca), indikator utama per topik dipilih otomatis; jumlah absolut tetap ditampilkan sebagai lingkaran, rate yang dihitung MedPro diberi keterangan penyebutnya.
+- **Kartu topik**: ringkasan nasional (KPI), *Materi terkait*, *Lanjutkan* ke bagian klinis & latihan Pixel Clinic, tautan PDF sumber. **Tren antarprovinsi** (tertinggi/median/terendah) hanya untuk tahun dengan cakupan provinsi lengkap.
+- **Profil kesehatan provinsi** di detail wilayah: semua indikator provinsi itu dikelompokkan per topik, ketuk untuk memetakannya, tombol **Materi** ke halaman penyakitnya.
+- Masuk ke provinsi yang datanya hanya tingkat provinsi kini tetap berwarna (tidak kosong) dan statistiknya tidak lagi "0 wilayah".
+- Beranda: widget peta menampilkan chip topik Kemenkes; **Healthcare Facilities** langsung memetakan puskesmas; kartu statistik menampilkan **jumlah puskesmas resmi** bila belum ada data fasilitas impor.
+- **Kelola data → Bawaan**: data Kemenkes bisa disembunyikan/ditampilkan; data impor Anda tetap berjalan seperti sebelumnya.
+
+### 🔗 Semua fitur saling terhubung
+- **Halaman penyakit**: tombol cepat **🗺️ Peta Indonesia** dan kartu **Situasi di Indonesia** (angka nasional + 3 provinsi tertinggi) untuk TBC, malaria, HIV, kusta, pneumonia, leptospirosis, filariasis, campak/difteri/rubela (imunisasi), diare (air & sanitasi), preeklamsia/eklamsia (kematian ibu), dengue.
+- **Bagian klinis**: kartu **Data Indonesia** per bagian (Respirasi, Hematologi-Imunologi-Infeksi, Integumen, Obgyn, Gastro).
+- **Cari (Ctrl K)**: grup baru **Peta kesehatan Indonesia** — ketik "malaria", "kusta", "puskesmas", atau nama provinsi/kab/kota untuk langsung membuka petanya.
+- Dari peta ke materi, bagian klinis, dan latihan kasus Pixel Clinic dengan satu ketukan.
+
+### 🧭 Sidebar baru
+- Menu dikelompokkan **Belajar · Klinik & obat · Kerja harian**, tiap kelompok bisa diciutkan (diingat), **ikon berwarna** per menu.
+- **Terakhir dibuka** (4 halaman), kartu **Peta kesehatan** dengan pintasan topik, **Bagian klinis** di menu utama, **Pusat kerja** berbentuk kisi 2 kolom, kartu progres yang lebih ringkas.
+- Mode ringkas (rail) ikut memakai ikon berwarna per kelompok. **HP**: navigasi bawah menyingkir saat laci menu dibuka sehingga tombol pengaturan/tema/notifikasi di kaki laci tidak lagi tertutup.
+
+### Batasan yang perlu diketahui
+- Data bawaan **per provinsi** saja (belum ada kab/kota). Hipertensi, diabetes, JKN, dan DBD per provinsi belum disertakan.
+- Untuk 2021–2022 (malaria API, puskesmas) dan 2023 (air minum/sanitasi/rumah), angka Papua masih memakai batas lama sehingga provinsi pemekaran Papua tidak dipetakan pada tahun itu.
+- Rincian sumber, validasi & batasan: `assets/geo/SUMBER-DATA-KEMENKES.md`.
+
 ## 5.9.1 — Perbaikan MedPro berkedip / "terrefresh" berulang
 
 > Rilis ini sudah mencakup seluruh perubahan **5.9.0** — lihat bagian di bawah. Perbarui MedPro di **semua perangkat** (PC, HP, iPad): selama masih ada perangkat dengan versi lama yang terbuka, perangkat itu sendiri masih bisa terrefresh.

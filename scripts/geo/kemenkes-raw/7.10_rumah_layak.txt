@@ -1,0 +1,40 @@
+No|Provinsi|Y2023|Y2024|Y2025
+1|Aceh|65,91|67,76|71,15
+2|Sumatera Utara|70,95|73,47|76,89
+3|Sumatera Barat|59,85|62,29|63,70
+4|Riau|71,53|74,80|80,22
+5|Jambi|64,12|66,21|68,42
+6|Sumatera Selatan|61,82|63,21|65,74
+7|Bengkulu|54,74|56,52|57,97
+8|Lampung|63,15|65,96|68,78
+9|Kepulauan Bangka Belitung|32,57|30,72|33,13
+10|Kepulauan Riau|54,21|57,19|59,03
+11|DKI Jakarta|38,80|39,00|37,71
+12|Jawa Barat|54,17|56,25|58,46
+13|Jawa Tengah|68,85|71,76|74,74
+14|DI Yogyakarta|85,79|86,68|88,31
+15|Jawa Timur|70,74|73,40|76,68
+16|Banten|63,06|64,94|69,14
+17|Bali|84,26|85,99|85,73
+18|Nusa Tenggara Barat|66,31|67,74|71,49
+19|Nusa Tenggara Timur|42,70|46,88|62,27
+20|Kalimantan Barat|64,16|65,70|74,26
+21|Kalimantan Tengah|56,49|59,92|66,44
+22|Kalimantan Selatan|57,50|60,60|63,40
+23|Kalimantan Timur|75,82|76,77|76,87
+24|Kalimantan Utara|71,43|69,65|74,86
+25|Sulawesi Utara|72,39|74,21|76,84
+26|Sulawesi Tengah|59,60|62,59|65,19
+27|Sulawesi Selatan|71,88|71,86|78,67
+28|Sulawesi Tenggara|74,01|76,67|80,11
+29|Gorontalo|70,75|72,04|75,75
+30|Sulawesi Barat|59,28|59,95|66,28
+31|Maluku|63,61|66,13|69,15
+32|Maluku Utara|68,17|68,05|74,49
+33|Papua|29,01|62,15|58,41
+34|Papua Barat|56,92|58,22|59,11
+35|Papua Selatan|-|38,34|43,88
+36|Papua Tengah|-|26,79|30,95
+37|Papua Pegunungan|-|4,44|9,53
+38|Papua Barat Daya|-|58,25|57,76
+Indonesia|63,15|65,25|68,40

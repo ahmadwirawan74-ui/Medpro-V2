@@ -5,10 +5,11 @@
 import { setIcon } from "obsidian";
 import type { MedHubView as HubView } from "../hub-view";
 import { dsBtn } from "../ui/ds";
-import { BUILTIN_TOPIC, geoStore, hasDemo, ref, regionName, SRC } from "./data";
+import { BUILTIN_TOPIC, dsAll, geoStore, hasDemo, KIND_LABEL, ref, regionName, SRC } from "./data";
+import { kmkDatasets, kmkSource, kmkTopic } from "./kemenkes";
 import { createGeoMap, type GeoMapCtl } from "./map";
 import { setGeoFocus } from "./page";
-import { indCache, infoRows, kasusDs, openDataManager, resolveSel, selectRow, statChips } from "./ui";
+import { effLevel, indCache, infoRows, kasusDs, openDataManager, resolveSel, selectRow, statChips } from "./ui";
 import type { Lvl } from "./types";
 
 export function geoDashCard(hub: HubView, host: HTMLElement) {
@@ -18,12 +19,15 @@ export function geoDashCard(hub: HubView, host: HTMLElement) {
 	const ic = head.createDiv({ cls: "mp-geo-card-ic", attr: { "aria-hidden": "true" } }); setIcon(ic, "map");
 	const tw = head.createDiv("mp-geo-card-tw");
 	tw.createEl("h2", { cls: "mp-geo-card-t", text: "Indonesia Health Map", attr: { id: "mp-geo-card-t" } });
-	tw.createDiv({ cls: "mp-geo-card-s", text: "Explore healthcare data across Indonesia." });
+	const kOn = () => g.prefs.kmk !== false;
+	const sub = tw.createDiv({ cls: "mp-geo-card-s", text: kOn() ? `Data resmi Kemenkes — ${new Set(kmkDatasets().map((d) => d.topic)).size} topik kesehatan, 38 provinsi, 2021–2025.` : "Explore healthcare data across Indonesia." });
+	if (kOn()) sub.createSpan({ cls: "mp-geo-chip is-kmk", text: "RESMI" });
 	const acts = head.createDiv("mp-geo-card-a");
 	let ctl: GeoMapCtl | null = null;
 	dsBtn(acts, "", { icon: "maximize-2", size: "sm", variant: "ghost", title: "Layar penuh", on: () => ctl?.expand(true) });
 	dsBtn(acts, "Explore Map", { icon: "compass", size: "sm", variant: "primary", title: "Buka halaman GeoHealth", on: () => { setGeoFocus(ctl?.selected ?? ctl?.drill ?? null); hub.navigate("mgeo"); } });
 
+	const chips = card.createDiv({ cls: "mp-geo-tchips", attr: { role: "tablist", "aria-label": "Topik peta" } });
 	const filters = card.createDiv("mp-geo-filters");
 	const stats = card.createDiv("mp-geo-statw");
 	const mapHost = card.createDiv("mp-geo-maphost");
@@ -32,28 +36,42 @@ export function geoDashCard(hub: HubView, host: HTMLElement) {
 	const sel = g.prefs.dash;
 	const ind = indCache(g);
 	let r = resolveSel(g, sel);
-	const level = (): Lvl => (ctl?.drill ? "kab" : "prov");
 	const getInd = (lvl: Lvl) => ind(r.ind, lvl);
 	const save = () => { g.prefs.dash = { ...sel }; hub.plugin.requestSave(); };
 
 	const drawFilters = () => {
 		filters.empty();
 		r = resolveSel(g, sel);
-		const tItems = [...r.topics.map((t) => ({ v: t, t, grp: "Penyakit & indikator" })), { v: BUILTIN_TOPIC, t: "Demografi (tanpa penyakit)", grp: "Bawaan" }];
-		selectRow(filters, "Penyakit", r.topics.length ? tItems : [{ v: BUILTIN_TOPIC, t: "Belum ada data penyakit", grp: "" }], r.topic, (v) => { sel.topic = v; sel.ind = undefined; save(); drawFilters(); refresh(); }, "Pilih penyakit/topik dari data yang diimpor");
+		const kindOf = (t: string) => dsAll(g).find((d) => d.topic === t)?.kind ?? "penyakit";
+		const tItems = [...r.topics.map((t) => ({ v: t, t: `${kmkTopic(t)?.ic ?? "📊"} ${t}`, grp: KIND_LABEL[kindOf(t)] })), { v: BUILTIN_TOPIC, t: "Demografi (penduduk)", grp: "Bawaan" }];
+		selectRow(filters, "Penyakit / topik", r.topics.length ? tItems.sort((a, b) => (a.grp === b.grp ? 0 : a.grp === "Sebaran penyakit" ? -1 : b.grp === "Sebaran penyakit" ? 1 : 0)) : [{ v: BUILTIN_TOPIC, t: "Belum ada data penyakit", grp: "" }], r.topic, (v) => pickTopic(v), "Pilih penyakit atau indikator kesehatan");
+		drawChips();
 		const P = ref().prov;
 		selectRow(filters, "Provinsi", [{ v: "", t: "Seluruh Indonesia" }, ...Object.keys(P).sort((a, b) => P[a].n.localeCompare(P[b].n, "id")).map((k) => ({ v: k, t: regionName(k, true) }))], sel.prov ?? "", (v) => { sel.prov = v || undefined; save(); if (v) ctl?.focus(v); else ctl?.reset(); refresh(); });
 		selectRow(filters, "Tahun", r.years.map((y) => ({ v: String(y), t: String(y) })), String(r.year ?? ""), (v) => { sel.year = Number(v); sel.ind = undefined; save(); drawFilters(); refresh(); });
 		selectRow(filters, "Indikator", r.opts.map((o) => ({ v: o.key, t: o.label, dis: !o.enabled, grp: o.group })), r.ind, (v) => { sel.ind = v; save(); refresh(); }, "Angka absolut (jumlah) ditampilkan sebagai lingkaran; angka per penduduk sebagai warna wilayah");
 	};
-	const drawStats = () => { stats.empty(); const kd = kasusDs(g, r); statChips(stats, g, getInd(level()), ctl?.drill ?? sel.prov, () => openDataManager(hub, onData, "fac"), kd ? ind(`ds:${kd.id}`, level()) : null); };
+	const pickTopic = (v: string) => { sel.topic = v; sel.year = undefined; sel.ind = undefined; save(); drawFilters(); refresh(); };
+	/** 5.10: chip topik cepat (gulir mendatar) — ganti penyakit sekali ketuk. */
+	const drawChips = () => {
+		chips.empty();
+		if (!r.topics.length) { chips.remove(); return; }
+		for (const t of r.topics.slice(0, 14)) {
+			const on = r.topic === t;
+			const b = chips.createEl("button", { cls: "mp-geo-tchip" + (on ? " is-on" : ""), attr: { type: "button", role: "tab", "aria-selected": String(on) } });
+			b.createSpan({ cls: "mp-geo-tchip-e", text: kmkTopic(t)?.ic ?? "📊" }); b.createSpan({ text: t });
+			b.onclick = () => pickTopic(t);
+		}
+	};
+	const drawStats = () => { stats.empty(); const kd = kasusDs(g, r); const lv = effLevel(getInd, ctl?.drill); statChips(stats, g, getInd(lv), ctl?.drill ?? sel.prov, () => openDataManager(hub, onData, "fac"), kd ? ind(`ds:${kd.id}`, lv) : null); };
 	const drawFoot = () => {
 		foot.empty();
 		const src = foot.createDiv("mp-geo-card-src");
-		src.createSpan({ text: `${SRC.kode.split(":")[0]} · luas BIG 2024 · batas Kemendagri/BIG (indikatif)` });
+		if (kOn()) { const ks = kmkSource(); src.createSpan({ text: `${ks.name.split(",")[0]} (Kemenkes, terbit ${ks.published.slice(0, 4)}) · ` }); }
+		src.createSpan({ text: `${SRC.kode.split(":")[0]} · batas Kemendagri/BIG (indikatif)` });
 		if (hasDemo(g)) src.createSpan({ cls: "mp-geo-chip is-demo", text: "Ada data DEMO" });
 		const a = foot.createDiv("mp-geo-card-fa");
-		const m = a.createEl("button", { cls: "mp-geo-link", text: g.datasets.length ? "Kelola data" : "Impor data / contoh DEMO" }); m.onclick = () => openDataManager(hub, onData, g.datasets.length ? undefined : "ind");
+		const m = a.createEl("button", { cls: "mp-geo-link", text: "Kelola data" }); m.onclick = () => openDataManager(hub, onData);
 	};
 	const refresh = () => { r = resolveSel(g, sel); ctl?.refresh(); drawStats(); };
 	const onData = () => { drawFilters(); drawFoot(); if (ctl) { ctl.applyLayers(); } refresh(); };
