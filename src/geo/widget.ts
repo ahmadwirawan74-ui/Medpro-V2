@@ -6,7 +6,7 @@ import { setIcon } from "obsidian";
 import type { MedHubView as HubView } from "../hub-view";
 import { dsBtn } from "../ui/ds";
 import { BUILTIN_TOPIC, dsAll, geoStore, hasDemo, KIND_LABEL, ref, regionName, SRC } from "./data";
-import { kmkDatasets, kmkSource, kmkTopic } from "./kemenkes";
+import { kmkDatasets, kmkSources, kmkTopic, srcShort } from "./kemenkes";
 import { createGeoMap, type GeoMapCtl } from "./map";
 import { setGeoFocus } from "./page";
 import { effLevel, indCache, infoRows, kasusDs, openDataManager, resolveSel, selectRow, statChips } from "./ui";
@@ -20,7 +20,7 @@ export function geoDashCard(hub: HubView, host: HTMLElement) {
 	const tw = head.createDiv("mp-geo-card-tw");
 	tw.createEl("h2", { cls: "mp-geo-card-t", text: "Indonesia Health Map", attr: { id: "mp-geo-card-t" } });
 	const kOn = () => g.prefs.kmk !== false;
-	const sub = tw.createDiv({ cls: "mp-geo-card-s", text: kOn() ? `Data resmi Kemenkes — ${new Set(kmkDatasets().map((d) => d.topic)).size} topik kesehatan, 38 provinsi, 2021–2025.` : "Explore healthcare data across Indonesia." });
+	const sub = tw.createDiv({ cls: "mp-geo-card-s", text: kOn() ? `Data resmi Kemenkes — ${new Set(kmkDatasets().map((d) => d.topic)).size} topik kesehatan, 38 provinsi, ${Math.min(...kmkDatasets().map((d) => d.year))}–${Math.max(...kmkDatasets().map((d) => d.year))}.` : "Explore healthcare data across Indonesia." });
 	if (kOn()) sub.createSpan({ cls: "mp-geo-chip is-kmk", text: "RESMI" });
 	const acts = head.createDiv("mp-geo-card-a");
 	let ctl: GeoMapCtl | null = null;
@@ -56,7 +56,7 @@ export function geoDashCard(hub: HubView, host: HTMLElement) {
 	const drawChips = () => {
 		chips.empty();
 		if (!r.topics.length) { chips.remove(); return; }
-		for (const t of r.topics.slice(0, 14)) {
+		for (const t of r.topics.slice(0, 24)) {
 			const on = r.topic === t;
 			const b = chips.createEl("button", { cls: "mp-geo-tchip" + (on ? " is-on" : ""), attr: { type: "button", role: "tab", "aria-selected": String(on) } });
 			b.createSpan({ cls: "mp-geo-tchip-e", text: kmkTopic(t)?.ic ?? "📊" }); b.createSpan({ text: t });
@@ -67,7 +67,7 @@ export function geoDashCard(hub: HubView, host: HTMLElement) {
 	const drawFoot = () => {
 		foot.empty();
 		const src = foot.createDiv("mp-geo-card-src");
-		if (kOn()) { const ks = kmkSource(); src.createSpan({ text: `${ks.name.split(",")[0]} (Kemenkes, terbit ${ks.published.slice(0, 4)}) · ` }); }
+		if (kOn()) { const tm = kmkTopic(r.topic); src.createSpan({ text: tm?.src ? `${srcShort(tm.src)} (Kemenkes) · ` : `${kmkSources().map((s) => srcShort(s.name)).join(" & ")} (Kemenkes) · ` }); }
 		src.createSpan({ text: `${SRC.kode.split(":")[0]} · batas Kemendagri/BIG (indikatif)` });
 		if (hasDemo(g)) src.createSpan({ cls: "mp-geo-chip is-demo", text: "Ada data DEMO" });
 		const a = foot.createDiv("mp-geo-card-fa");

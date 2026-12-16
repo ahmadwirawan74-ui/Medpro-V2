@@ -856,7 +856,7 @@ Object.assign(PixelClinicGame.prototype, {
     this.openPanel('talk', q.name, 'note', (b) => {
       const box = h('div', 'pcl-town-talk');
       const av = makeCanvas(CHAR_W, 15);
-      av.getContext('2d').drawImage(getCharSprite(q.look, 'down', 0, '').canvas, 0, q.look.build === 'child' ? -7 : 0);
+      av.getContext('2d').drawImage(getHeadSprite(q.look).canvas, 0, 0);
       av.className = 'pcl-town-av';
       box.append(av, h('div', 'pcl-town-line', line));
       b.appendChild(box);

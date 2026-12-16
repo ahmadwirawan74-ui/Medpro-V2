@@ -6,6 +6,7 @@
 import { setIcon } from "obsidian";
 import { topicsForBagian } from "./geo/kemenkes";
 import { epiCard } from "./geo/epi-card";
+import { rnBagianCard } from "./rn/ui";
 import type { HubView, Page } from "./hub-view";
 import { PAGES } from "./hub-view";
 import { isoDay, store } from "./kit";
@@ -214,6 +215,8 @@ function tabAlat(hub: HubView, el: HTMLElement, b: Bagian) {
 	}
 	// 5.10: epidemiologi Indonesia untuk bagian ini (data resmi Kemenkes) → peta
 	try { const tps = topicsForBagian(b.id); if (tps.length) { const sh = el.createDiv("mp-bgn-sec"); sh.createSpan({ text: "Situasi di Indonesia" }); epiCard(hub, el, tps, { title: `Data Indonesia · ${b.name}`, sub: "Kemenkes, per provinsi — ketuk untuk membuka peta" }); } } catch (e) { console.error(e); }
+	// 5.12: catatan RemNote pengguna untuk spesialisasi ini
+	try { rnBagianCard(hub, el, b.id, b.name); } catch (e) { console.error(e); }
 	const pages = b.pages.filter((p) => PAGES[p]);
 	if (pages.length) {
 		const sh = el.createDiv("mp-bgn-sec"); sh.createSpan({ text: "Alat MedPro lain untuk bagian ini" });

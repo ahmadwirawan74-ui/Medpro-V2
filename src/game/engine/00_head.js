@@ -12,7 +12,7 @@
 import { Platform } from 'obsidian';
 
 const PlatformInfo = Platform || { isMobile: false };
-const PCL_VERSION = '4.0.0';
+const PCL_VERSION = '5.1.0';
 
 /**
  * Jembatan ke MedPro (diisi pclInstall dari bridge.ts). null = mode mandiri/pengujian.

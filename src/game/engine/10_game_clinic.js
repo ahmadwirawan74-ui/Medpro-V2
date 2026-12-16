@@ -382,7 +382,7 @@ Object.assign(PixelClinicGame.prototype, {
   callNext(by) {
     const waiting = this.patients.filter((p) => p.state === 'wait' && p.unit === 'poli').sort((p, q) => p.q - q.q);
     if (!waiting.length) {
-      if (by !== 'auto') this.toast(this.clinicOpenNow() ? 'Belum ada pasien di ruang tunggu.' : 'Poli buka pukul 07:00–21:00.');
+      if (by !== 'auto') this.toast(this.clinicOpenNow() ? 'Belum ada pasien di ruang tunggu.' : this.opsClosedText ? this.opsClosedText() : 'Poli buka pukul 07:00–21:00.');
       return false;
     }
     return this.callToPoli(waiting[0], by);

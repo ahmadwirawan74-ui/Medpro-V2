@@ -1,0 +1,36 @@
+# Gambar 5.3 Prevalensi hipertensi berdasarkan pengukuran tekanan darah, penduduk ≥18 tahun, Riskesdas 2018 & SKI 2023 (hal. 73) — 34 provinsi (batas lama) — provinsi|2018|2023
+Kalimantan Tengah|34,5|40,7
+Kalimantan Selatan|44,1|35,8
+Jawa Barat|39,6|34,4
+Jawa Timur|36,3|34,3
+Jawa Tengah|37,6|32,9
+DI Yogyakarta|32,9|31,8
+Sulawesi Selatan|31,7|31,3
+DKI Jakarta|33,4|30,9
+Kalimantan Barat|37,0|30,9
+Kalimantan Timur|39,3|30,9
+INDONESIA|34,1|30,8
+Sulawesi Tengah|29,8|30,4
+Kalimantan Utara|33,0|29,8
+Lampung|29,9|29,7
+Sulawesi Tenggara|29,8|29,3
+Sulawesi Utara|33,1|29,2
+Banten|29,5|28,5
+Sulawesi Barat|34,8|28,4
+Nusa Tenggara Timur|27,7|28,2
+Gorontalo|29,6|28,0
+Maluku|29,0|27,3
+Kepulauan Bangka Belitung|29,9|27,3
+Kepulauan Riau|25,8|26,6
+Sumatera Selatan|30,4|26,5
+Papua Barat (induk)|25,9|26,4
+Nusa Tenggara Barat|27,8|25,9
+Riau|29,1|25,6
+Sumatera Utara|29,2|25,4
+Bengkulu|28,1|24,8
+Sumatera Barat|25,2|24,1
+Jambi|29,0|23,6
+Bali|30,0|22,8
+Aceh|26,5|22,6
+Papua (induk)|22,2|22,6
+Maluku Utara|24,7|22,0

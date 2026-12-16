@@ -1,0 +1,40 @@
+# Gambar 2.3 Proporsi kepemilikan jaminan kesehatan menurut provinsi, SKI 2023 (hal. 13) — provinsi|1 jaminan|>1 jaminan|tidak punya
+INDONESIA|71,3|0,9|27,8
+Papua Pegunungan|43,3|1,3|55,4
+Papua Tengah|55,3|2,0|42,7
+Maluku Utara|57,7|0,8|41,5
+Maluku|60,0|0,6|39,4
+Jambi|62,4|0,6|37,0
+Kalimantan Barat|64,1|0,6|35,4
+Papua Selatan|64,1|1,0|34,8
+Lampung|64,5|0,8|34,7
+Nusa Tenggara Barat|65,2|0,7|34,1
+Jawa Timur|65,8|0,8|33,5
+Jawa Barat|66,7|1,3|32,0
+Sumatera Selatan|67,4|0,7|31,9
+Jawa Tengah|68,2|0,8|31,1
+Riau|68,6|0,7|30,6
+Sumatera Utara|68,8|0,7|30,5
+Papua Barat|68,7|1,1|30,1
+Nusa Tenggara Timur|69,3|0,7|30,0
+Kalimantan Tengah|70,2|0,8|29,0
+Banten|71,5|1,4|27,1
+Kalimantan Selatan|73,6|0,7|25,7
+Sumatera Barat|73,6|0,8|25,6
+Bengkulu|75,1|0,7|24,2
+Papua|76,8|1,2|22,0
+Papua Barat Daya|79,3|0,6|20,1
+Sulawesi Tenggara|79,4|0,6|20,0
+Kepulauan Bangka Belitung|80,3|0,7|19,0
+Sulawesi Tengah|80,8|0,6|18,6
+Sulawesi Utara|84,6|1,0|14,4
+Sulawesi Barat|84,6|1,0|14,4
+Sulawesi Selatan|85,2|0,8|14,1
+Kepulauan Riau|85,3|0,9|13,9
+DI Yogyakarta|86,1|1,0|12,9
+Kalimantan Timur|86,6|1,5|11,9
+Gorontalo|87,9|1,0|11,1
+Bali|90,3|0,6|9,1
+Kalimantan Utara|92,7|0,9|6,3
+DKI Jakarta|94,1|1,8|4,1
+Aceh|98,5|0,7|0,8

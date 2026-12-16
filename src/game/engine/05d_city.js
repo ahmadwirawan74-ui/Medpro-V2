@@ -138,8 +138,11 @@ defItem('b_klinik', {
   draw(P, v) {
     const ph = varPhase(v);
     const tier = parseInt(baseVar(v), 10) || 0;
+    const shut = /x/.test(baseVar(v));
     const w = 12, d = 8, h = 64;
-    const B = facade(P, w, d);
+    const B0 = facade(P, w, d);
+    // 5.11: saat klinik tutup, sebagian besar jendela gelap di malam hari
+    const B = shut ? Object.assign({}, B0, { win: (f, s0, s1, z0, z1, p, o) => B0.win(f, s0, s1, z0, z1, p, Object.assign({}, o || {}, { litP: 0.08 })) }) : B0;
     bldWalls(P, w, d, h, '#eef4f6', '#d3dfe4');
     for (let z = 8; z < h; z += 8) B.band(z, z + 1, '#d6e2e6');
     B.band(0, 12, '#9fd6c8', '#86c2b4');
@@ -154,6 +157,8 @@ defItem('b_klinik', {
     for (let i = 0; i < 3; i++) B.win('S', 0.6 + i * 1.3, 1.5 + i * 1.3, 22, 40, ph, { seed: 5 });
     // pintu utama + kanopi
     B.door('F', 5.25, 6.75, 34, 'kaca', ph);
+    if (shut && ph === 'malam') B.F(5.25, 6.75, 1, 34, '#1d2840');
+    B.sign('F', shut ? 'TUTUP' : 'BUKA', 6.0, 30, shut ? '#c0392b' : '#2f9e5a');
     P.box(4.75, d, 7.25, d + 0.9, 38, 41, '#3fb6b0', { top: '#6fd0c8' });
     P.box(4.8, d + 0.75, 4.95, d + 0.9, 0, 38, '#9aa3ae');
     P.box(7.05, d + 0.75, 7.2, d + 0.9, 0, 38, '#9aa3ae');

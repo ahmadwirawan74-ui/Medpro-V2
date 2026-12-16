@@ -5,7 +5,7 @@
 import { setIcon } from "obsidian";
 import type { MedHubView as HubView, Page } from "../hub-view";
 import { buildInd, defaultInd, dsAll, fmt, geoStore, regionName, searchRegions, yearsOf } from "./data";
-import { kmkNational, kmkSource, kmkTopic } from "./kemenkes";
+import { kmkNational, kmkTopic, srcShort } from "./kemenkes";
 
 /** Halaman GeoHealth yang paling cocok untuk satu topik. */
 export function geoPageFor(hub: HubView, topic: string): Page {
@@ -62,8 +62,11 @@ export function epiCard(hub: HubView, host: HTMLElement, topics: string[], o: Ep
 		} else b.createDiv({ cls: "mp-epi-it-u", text: "Belum ada tabel per provinsi — lihat ringkasan nasional di peta" });
 		b.onclick = () => openGeoTopic(hub, t);
 	}
-	const natSrc = ts.filter((t) => nat.has(t)).map((t) => nat.get(t)!.src);
-	card.createDiv({ cls: "mp-epi-src", text: `Sumber: ${[...(allNat ? [] : [`${kmkSource().name} (tabel lampiran per provinsi)`]), ...natSrc].join("; ")}.` });
+	// 5.12: sumber per topik (Profil Kesehatan 2025 / SKI 2023 / angka nasional)
+	const srcs: string[] = [];
+	for (const t of ts) { const s = nat.has(t) ? nat.get(t)!.src : kmkTopic(t)?.src; if (s && !srcs.includes(s)) srcs.push(s); }
+	card.createDiv({ cls: "mp-epi-src", text: `Sumber: ${srcs.map((s) => (/Survei Kesehatan Indonesia/.test(s) ? `${s} (grafik per provinsi)` : /Profil Kesehatan/.test(s) ? `${s} (tabel lampiran per provinsi)` : s)).join("; ")}.` });
+	void srcShort;
 	return card;
 }
 
@@ -75,6 +78,11 @@ const ALIAS: Record<string, string> = {
 	"Imunisasi dasar lengkap": "imunisasi idl vaksin vaksinasi bayi", Puskesmas: "puskesmas faskes fasilitas kesehatan rawat inap",
 	"Air minum layak": "air minum bersih layak", "Sanitasi layak": "sanitasi jamban layak", "Rumah layak huni": "rumah layak huni perumahan",
 	"Demam berdarah dengue": "dbd dengue demam berdarah",
+	// 5.12: SKI 2023
+	"Stunting balita": "stunting pendek gizi balita tb/u ssgi ski gagal tumbuh", Hipertensi: "hipertensi darah tinggi tekanan darah ht ptm ski riskesdas",
+	"Diabetes melitus": "diabetes dm kencing manis gula darah ptm ski riskesdas", Depresi: "depresi jiwa mental kesehatan jiwa mini ski",
+	"Kesehatan gigi & mulut": "gigi mulut karies gigi berlubang gusi ski", "Antimikroba tanpa resep": "antibiotik antimikroba amr resistensi tanpa resep ski",
+	"Jaminan kesehatan": "jkn bpjs jaminan kesehatan asuransi ski",
 };
 export interface GeoHit { t: string; s: string; ic: string; c: string; go: () => void; svg?: string }
 export function geoSearch(hub: HubView, Q: string): GeoHit[] {

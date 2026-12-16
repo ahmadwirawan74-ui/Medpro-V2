@@ -4,6 +4,8 @@
 import { dzGallery } from "./dz-img";
 import { kmkNational, topicsForDisease } from "./geo/kemenkes";
 import { epiCard, openGeoTopic } from "./geo/epi-card";
+import { rnHasDz } from "./rn/store";
+import { rnDiseaseTab, rnQuizBox } from "./rn/ui";
 import { arenaPanel, practiceStrip } from "./arena";
 import { bagianStrip } from "./bagian";
 import { Notice, TFile } from "obsidian";
@@ -405,8 +407,13 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			const go = body.createDiv("mp-dz-links");
 			if (d.rx.length) btn(go, { text: "Lihat resep lengkap", icon: "file-text", cls: "mp-btn-primary", onClick: () => { DZ.tab = "rx"; hub.renderPage(); } });
 			btn(go, { text: "Pakai di CPPT", icon: "clipboard-plus", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: [...d.farm.slice(0, 3), ...d.edu.slice(0, 2)].join("\n") }) });
+		} else if (DZ.tab === "rn") {
+			tools.remove();
+			rnDiseaseTab(hub, body, d.id);
+			return;
 		} else if (DZ.tab === "quiz") {
 			tools.remove();
+			try { rnQuizBox(hub, body, d.id, d.name); } catch (e) { console.error(e); }
 			const cs = cardsOf(d); const due = dueCards(hub, [d.id]);
 			const sk = acc(body, "🗂️", `Kartu hafalan berjeda — ${due.length} jatuh tempo dari ${cs.length} kartu`, true, "is-accent");
 			srsPanel(hub, sk, due, d.name);
@@ -447,7 +454,11 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			if (MEMO) ibtn(tools, "eye", "Ungkap semua", () => body.querySelectorAll(".mp-mx-list li").forEach((x) => x.addClass("is-shown")), "mp-mx-sm");
 		} else tools.remove();
 	};
-	st = studyTabs(hub, el, { key: `dz:${d.id}`, color, tabs: TABS, cur: DZ.tab, counts: cnt, set: (id) => { DZ.tab = id; }, render: (b) => { body = b; draw(); }, onProgress: (n, t) => ring((n / t) * 100, lr ? "dipelajari ✓" : `${n}/${t} bagian`) });
+	// 5.12: tab catatan RemNote bila ada catatan pengguna yang tertaut ke penyakit ini
+	const rnOn = rnHasDz(hub, d.id);
+	const tabs: [string, string, string][] = rnOn ? [...TABS.slice(0, 1), ["rn", "Catatan RemNote", "📒"], ...TABS.slice(1)] : TABS;
+	if (!rnOn && DZ.tab === "rn") DZ.tab = "buku";
+	st = studyTabs(hub, el, { key: `dz:${d.id}`, color, tabs, cur: DZ.tab, counts: cnt, set: (id) => { DZ.tab = id; }, render: (b) => { body = b; draw(); }, onProgress: (n, t) => ring((n / t) * 100, lr ? "dipelajari ✓" : `${n}/${t} bagian`) });
 	if (prev || next) {
 		const pn = el.createDiv("mp-mx-prevnext");
 		for (const [x, lbl, cls] of [[prev, "← Penyakit sebelumnya", "is-prev"], [next, "Penyakit berikutnya →", "is-next"]] as const) {

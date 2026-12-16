@@ -1,0 +1,40 @@
+# Gambar 4.2 Prevalensi stunting balita menurut provinsi, SSGI 2022 & SKI 2023 (hal. 51) — provinsi|2022|2023 ("-" = tidak ada data 2022)
+Papua Tengah|-|39,4
+Nusa Tenggara Timur|35,3|37,9
+Papua Pegunungan|-|37,3
+Papua Barat Daya|-|31,0
+Sulawesi Barat|35,0|30,3
+Sulawesi Tenggara|27,7|30,0
+Aceh|31,2|29,4
+Papua|34,6|28,6
+Maluku|26,1|28,4
+Sulawesi Selatan|27,2|27,4
+Sulawesi Tengah|28,2|27,2
+Gorontalo|23,8|26,9
+Papua Selatan|-|25,0
+Papua Barat|30,0|24,8
+Kalimantan Selatan|24,6|24,7
+Nusa Tenggara Barat|32,7|24,6
+Kalimantan Barat|27,8|24,5
+Banten|20,0|24,0
+Maluku Utara|26,1|23,7
+Sumatera Barat|25,2|23,6
+Kalimantan Tengah|26,9|23,5
+Kalimantan Timur|23,9|22,9
+Jawa Barat|20,2|21,7
+INDONESIA|21,6|21,5
+Sulawesi Utara|20,5|21,3
+Jawa Tengah|20,8|20,7
+Kepulauan Bangka Belitung|18,5|20,6
+Sumatera Selatan|18,6|20,3
+Bengkulu|19,8|20,2
+Sumatera Utara|21,1|18,9
+DI Yogyakarta|16,4|18,0
+Jawa Timur|19,2|17,7
+DKI Jakarta|14,8|17,6
+Kalimantan Utara|22,1|17,4
+Kepulauan Riau|15,4|16,8
+Lampung|15,2|14,9
+Riau|17,0|13,6
+Jambi|18,0|13,5
+Bali|8,0|7,2

@@ -133,6 +133,67 @@ function addOutline(canvas, color, diagonal) {
   return canvas;
 }
 
+/**
+ * 5.11 (Pixel Clinic 5): garis tepi SELEKTIF + sorot tepi.
+ * - Garis tepi mengikuti warna benda di sebelahnya (gelap & sedikit berwarna) — tidak lagi hitam seragam,
+ *   sehingga benda terlihat lebih halus seperti pixel-art buatan tangan.
+ * - Sorot tepi (rim light) pada tepi atas/kiri (arah cahaya game) dan bayang tipis di tepi bawah.
+ * Dipakai sprite benda (buildIsoSprite) & karakter (getCharSprite); hasilnya di-cache.
+ */
+function polishOutline(canvas, color, o) {
+  o = o || {};
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const src = new Uint8ClampedArray(d);
+  const [or, og, ob] = hexToRgb(color || OUTLINE_COL);
+  const A = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : src[(y * w + x) * 4 + 3]);
+  const rim = o.rim == null ? 0.16 : o.rim;
+  const low = o.low == null ? 0.12 : o.low;
+  const tint = o.tint == null ? 0.42 : o.tint;
+  if (rim > 0 || low > 0) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (src[i + 3] < 200) continue;
+        const up = A(x, y - 1) < 60;
+        const lf = A(x - 1, y) < 60;
+        if (up || lf) {
+          const k = up && lf ? rim * 1.25 : up ? rim : rim * 0.6;
+          d[i] = d[i] + (255 - d[i]) * k;
+          d[i + 1] = d[i + 1] + (255 - d[i + 1]) * k;
+          d[i + 2] = d[i + 2] + (255 - d[i + 2]) * k;
+        } else if (low > 0 && A(x, y + 1) < 60) {
+          d[i] *= 1 - low;
+          d[i + 1] *= 1 - low;
+          d[i + 2] *= 1 - low * 0.6;
+        }
+      }
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (src[i + 3] > 0) continue;
+      let j = -1;
+      if (A(x + 1, y) > 60) j = (y * w + x + 1) * 4;
+      else if (A(x - 1, y) > 60) j = (y * w + x - 1) * 4;
+      else if (A(x, y + 1) > 60) j = ((y + 1) * w + x) * 4;
+      else if (A(x, y - 1) > 60) j = ((y - 1) * w + x) * 4;
+      if (j < 0) continue;
+      // warna tepi = campuran garis gelap dasar dengan warna tetangga yang digelapkan
+      d[i] = or + (src[j] * 0.3 - or) * tint;
+      d[i + 1] = og + (src[j + 1] * 0.3 - og) * tint;
+      d[i + 2] = ob + (src[j + 2] * 0.34 - ob) * tint;
+      d[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
+
 function alphaMask(canvas) {
   const w = canvas.width;
   const h = canvas.height;

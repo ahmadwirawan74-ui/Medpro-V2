@@ -33,7 +33,7 @@ export const SPACES: Space[] = [
 	{ id: "belajar", e: "🎓", t: "Belajar & latihan", short: "Belajar", d: "Materi, keterampilan klinis, latihan kasus & kuis", c: "#ea580c", icon: "graduation-cap", subs: [
 		["📖", "Materi", ["mbagian", "mpato", "mtanda", "medanat", "mmikro"]],
 		["🫀", "Keterampilan klinis", ["medpf", "mprosedur", "mprosim", "mauskultasi", "mspikes"]],
-		["🏆", "Latihan & ujian", ["mlatihan", "mkasus", "mvpasien", "medquiz", "medclass", "mrak", "mtidur"]],
+		["🏆", "Latihan & ujian", ["mlatihan", "mremnote", "mkasus", "mvpasien", "medquiz", "medclass", "mrak", "mtidur"]],
 	] },
 	{ id: "kesmas", e: "🌏", t: "Kesmas & komunitas", short: "Kesmas", d: "GeoHealth (peta Indonesia), skrining, posyandu, sekolah, epidemiologi, lingkungan, keluarga", c: "#16a34a", icon: "globe-2", subs: [
 		["🗺️", "GeoHealth", ["mgeo", "mgeopenyakit", "mgeofaskes", "mgeoepid", "mgeoling", "mgeobanding"]],

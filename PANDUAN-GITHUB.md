@@ -118,10 +118,10 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 
 ### Pilihan manual (paling pasti)
 1. Di repo, klik **Releases** (kolom kanan) → **Create a new release**.
-2. **Choose a tag:** ketik `5.10.0` → klik **Create new tag: 5.10.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
-3. **Release title:** `5.10.0`.
-4. **Description:** salin bagian `## 5.10.0` dari `CHANGELOG.md` (opsional).
-5. Di kotak **Attach binaries**, seret **ketujuh file** dari folder `lampiran` (zip GitHub-Rilis 5.10.0):
+2. **Choose a tag:** ketik `5.12.0` → klik **Create new tag: 5.12.0 on publish**. Tulis **tanpa huruf `v`**, dan harus sama dengan `"version"` di `manifest.json`.
+3. **Release title:** `5.12.0`.
+4. **Description:** salin bagian `## 5.12.0` dari `CHANGELOG.md` (opsional).
+5. Di kotak **Attach binaries**, seret **ketujuh file** dari folder `lampiran` (zip GitHub-Rilis 5.12.0):
    - `main.js` (±23 MB)
    - `styles.css`
    - `manifest.json`
@@ -134,7 +134,7 @@ Obsidian dan BRAT memasang plugin dari **Release**, bukan dari kode. Pilih salah
 6. Klik **Publish release**. 🎉
 
 ### Pilihan otomatis (GitHub Actions) — direkomendasikan sejak 5.1
-Bila folder `.github` sudah ada di repo, cukup buat tag `5.10.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±2–4 menit sampai workflow **🚀 Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`, `anat3d-female2.bin`, `anat3d-female2-hd.bin`, `medpro-ocr.bin`, dan `SHA256SUMS.txt`.
+Bila folder `.github` sudah ada di repo, cukup buat tag `5.12.0` (lewat Cara C, atau lewat halaman *Create a new release* tanpa melampirkan file lalu **Publish**). Buka tab **Actions** dan tunggu ±2–4 menit sampai workflow **🚀 Rilis plugin** berwarna hijau. Release akan berisi `main.js`, `manifest.json`, `styles.css`, `anat3d-hd.bin`, `anat3d-female2.bin`, `anat3d-female2-hd.bin`, `medpro-ocr.bin`, dan `SHA256SUMS.txt`.
 
 Sejak 5.1 ada tiga workflow:
 

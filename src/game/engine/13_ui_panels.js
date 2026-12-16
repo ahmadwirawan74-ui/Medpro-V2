@@ -742,6 +742,11 @@ Object.assign(PixelClinicGame.prototype, {
         this.btn('Pusat Latihan', '', () => this.openTraining(), 'skill'),
         this.btn('Pencapaian', '', () => this.openAchievements(), 'trophy'),
         this.btn('Ambil Foto (P)', '', () => this.takePhoto(), 'eye'),
+        this.btn('Studio Foto', '', () => this.openStudio(), 'eye'),
+        this.btn('Album Pasien (J)', '', () => this.openAlbum(), 'book'),
+        this.btn('Rapor Mingguan', '', () => this.openRapor(), 'note'),
+        this.btn('Fitur Baru 5.1', 'pcl-btn-ok', () => this.openHub51(), 'star'),
+        this.btn(this._full ? 'Keluar Layar Penuh (F)' : 'Layar Penuh (F)', '', () => (this.closePanel(true), this.toggleFull()), 'eye'),
         this.btn('Papan Tugas & Peta', '', () => this.openTasks(), 'map'),
         this.btn('Bantuan & Kontrol', '', () => this.openHelp(), 'question'),
         this.btn('Pengaturan', '', () => this.openSettings(), 'sound'),
@@ -851,6 +856,14 @@ Object.assign(PixelClinicGame.prototype, {
       b.appendChild(h('div', 'pcl-sub', 'Tampilan & kenyamanan mata'));
       row('Tema jendela', seg([['auto', 'Ikuti Obsidian'], ['light', 'Terang hangat'], ['dark', 'Gelap lembut']], s.uiTheme, (k) => (s.uiTheme = k)));
       row('Ukuran teks', seg([['s', 'Kecil'], ['m', 'Sedang'], ['l', 'Besar']], s.uiSize, (k) => (s.uiSize = k)));
+      row('Gaya karakter', seg([['chibi', 'Chibi (baru)'], ['klasik', 'Klasik']], s.charStyle === 'klasik' ? 'klasik' : 'chibi', (k) => {
+        s.charStyle = k;
+        if (this.applyCharStyle) this.applyCharStyle();
+      }));
+      row('Layar penuh otomatis saat main di HP/tablet', seg([[true, 'Nyala'], [false, 'Mati']], !!s.autoFull, (k) => (s.autoFull = k)));
+      row('HUD ringkas (sembunyikan chip & tombol yang jarang dipakai)', seg([[true, 'Nyala'], [false, 'Mati']], !!s.hudMin, (k) => {
+        if (this.toggleHudMin) this.toggleHudMin(k);
+      }));
       row('Filter nyaman mata (layar game sedikit diredupkan & dihangatkan)', seg([[true, 'Nyala'], [false, 'Mati']], s.eye, (k) => (s.eye = k)));
       row('Kurangi animasi (tanpa efek gerak & kedip)', seg([[false, 'Normal'], [true, 'Kurangi']], s.calm, (k) => (s.calm = k)));
       row('Pengingat istirahat mata tiap 30 menit bermain', seg([[true, 'Nyala'], [false, 'Mati']], s.eyeBreak !== false, (k) => (s.eyeBreak = k)));

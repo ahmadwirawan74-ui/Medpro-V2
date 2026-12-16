@@ -526,7 +526,7 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 		const m = map;
 		(m as unknown as { touchZoomRotate?: { disableRotation(): void } }).touchZoomRotate?.disableRotation();
 		untrack = trackMap(m, wrap, () => { document.removeEventListener("keydown", escKey, true); overlay?.remove(); popup?.remove(); for (const x of labels) x.remove(); for (const x of clusterMarks.values()) x.remove(); locMark?.remove(); });
-		attrib.setText(online() ? `© OpenFreeMap · © OpenMapTiles · © OpenStreetMap · ${SRC.kode.split(":")[0]}` : `Batas: Kemendagri/BIG (via Alf-Anas) · Data: Kepmendagri 2025${g.prefs.kmk !== false ? " · Kemenkes (Profil Kesehatan 2025)" : ""}`);
+		attrib.setText(online() ? `© OpenFreeMap · © OpenMapTiles · © OpenStreetMap · ${SRC.kode.split(":")[0]}` : `Batas: Kemendagri/BIG (via Alf-Anas) · Data: Kepmendagri 2025${g.prefs.kmk !== false ? " · Kemenkes (Profil Kesehatan 2025, SKI 2023)" : ""}`);
 		return await new Promise<boolean>((res) => {
 			let done = false;
 			const to = window.setTimeout(() => { if (!done) { done = true; fail(online() ? "Peta dasar online tidak merespons. Periksa internet, atau matikan peta dasar online." : "Peta tidak merespons."); res(false); } }, 20000);

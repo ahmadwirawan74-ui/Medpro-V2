@@ -459,6 +459,15 @@ function hospitalLayout(id, st) {
     add('sanitizer', 0, 6, 1);
     add('plant', 0, 9, 1);
     add('plant', 12, 9, 0);
+    add('open_sign', 3, 9, 0, { role: 'opsign' });
+    add('cleaning_cart', 11, 9, 0);
+    add('ac_stand', 12, 1, 0);
+    // 5.12 (Pixel Clinic 5.1): fasilitas ruang tunggu baru
+    add('radio_lobi', 7, 0, 0, { role: 'radio' });
+    add('health_board', 2, 3, 0, { role: 'penyuluhan' });
+    add('kids_corner', 2, 7, 0, { role: 'kids' });
+    add('suggestion_box', 8, 6, 0, { role: 'saran' });
+    add('campaign_banner', 4, 9, 0, { role: 'pekan', variant: typeof pekanTheme === 'function' ? pekanTheme(st).id : '' });
     const seats = [[4, 3], [5, 3], [6, 3], [4, 5], [5, 5], [6, 5]];
     if (f.chairs >= 10) seats.push([7, 3], [7, 5], [4, 7], [5, 7]);
     seats.forEach(([a, b], i) => add('chair_wait', a, b, 0, { spot: 'L' + i }));
@@ -471,9 +480,12 @@ function hospitalLayout(id, st) {
     if (f.poliBeds >= 2) add('exam_bed', 7, 0, 0, { spot: 'P1' });
     else add('screen_fold', 7, 0, 0);
     add('scale_height', 8, 0, 0);
+    add('ac_stand', 3, 0, 0);
     add('desk_doctor', 2, 4, 0);
-    add('chair_office', 3, 3, 0);
-    add('monstera', 8, 6, 0);
+    // 5.12: kursi dokter menghadap pasien + kursi pasien di depan meja
+    add('chair_doc', 3, 3, 0, { role: 'docchair' });
+    add('chair_guest', 2, 5, 0);
+    add('monstera', 2, 0, 0);
     add('plant', 0, 3, 1);
   } else if (id === 'farmasi') {
     add('med_shelf', 0, 0, 0);
@@ -486,18 +498,20 @@ function hospitalLayout(id, st) {
     add('chair_wait', 3, 5, 0, { spot: 'F0' });
     add('chair_wait', 4, 5, 0, { spot: 'F1' });
     add('chair_wait', 5, 5, 0, { spot: 'F2' });
-    add('plant', 8, 6, 0);
+    add('plant', 0, 3, 1);
   } else if (id === 'lab') {
     add('biohazard', 0, 0, 0);
     add('analyzer_hema', 1, 0, 0);
     add('analyzer_chem', 2, 0, 0);
     add('centrifuge', 3, 0, 0);
     add('microscope', 4, 0, 0);
+    // 5.12: kursi sampling merapat ke dinding, meja pewarnaan Gram di tengah
+    add('phlebo_chair', 5, 0, 0);
     add('reagent_fridge', 6, 0, 0);
     add('sink', 7, 0, 0);
+    add('plant', 8, 0, 0);
     add('cabinet_med', 0, 2, 1);
-    add('phlebo_chair', 3, 4, 0);
-    add('plant', 8, 6, 0);
+    add('lab_bench', 3, 3, 0, { role: 'gram' });
   } else if (id === 'rad') {
     add('apron_rack', 0, 0, 1);
     add('xray_table', 2, 0, 0);
@@ -508,7 +522,7 @@ function hospitalLayout(id, st) {
       add('exam_bed', 7, 0, 0);
     }
     if (f.ct) add('ct_scanner', 8, 0, 0);
-    add('plant', 9, 6, 0);
+    add('plant', 5, 0, 0);
   } else if (id === 'igd') {
     add('iv_pole', 0, 0, 0);
     add('brankar', 1, 0, 0, { spot: 'I0' });
@@ -544,7 +558,8 @@ function hospitalLayout(id, st) {
     add('sink', 0, 2, 1);
     add('wheelchair', 0, 3, 1);
     add('nurse_station', 5, 5, 0);
-    add('plant', 11, 7, 0);
+    if (beds < 4) add('plant', 11, 0, 0);
+    else add('plant', 11, 7, 0);
   }
   return L;
 }
@@ -698,6 +713,17 @@ function drawHospitalWalls(P, id, def, st, phase) {
   capWalls(P, W, H, WH, '#ffffff', S.end);
 }
 
+/** Gradasi gelap tipis di lantai sepanjang dinding belakang (kesan ruang lebih dalam). */
+function floorAO(P, W, H) {
+  const c = 'rgba(24,18,34,';
+  P.top(0, 0, W, 0.125, 0, c + '0.13)');
+  P.top(0, 0.125, W, 0.3125, 0, c + '0.06)');
+  P.top(0, 0.3125, W, 0.5, 0, c + '0.025)');
+  P.top(0, 0, 0.125, H, 0, c + '0.11)');
+  P.top(0.125, 0, 0.3125, H, 0, c + '0.05)');
+  P.top(0.3125, 0, 0.5, H, 0, c + '0.02)');
+}
+
 function renderSceneBg(sceneId, st, phase, objects) {
   _BG_CLOCKS = [];
   const def = SCENE_DEFS[sceneId];
@@ -761,6 +787,9 @@ function renderSceneBg(sceneId, st, phase, objects) {
     P.fl(-t, W, H, -2, 0, '#5f9f45');
     P.fr(-t, H, W, -2, 0, '#4f8f3a');
   }
+
+  // 5.12: bayangan lembut (ambient occlusion) di kaki dinding belakang
+  if (def.indoor) floorAO(P, W, H);
 
   if (objects) {
     for (const o of objects) {

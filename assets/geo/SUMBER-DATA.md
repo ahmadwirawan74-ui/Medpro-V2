@@ -47,6 +47,10 @@ Data epidemiologi & fasilitas **per provinsi** dari *Profil Kesehatan Indonesia 
 TBC, malaria, HIV, kusta, pneumonia balita, leptospirosis, filariasis, kematian ibu, imunisasi, puskesmas, air minum,
 sanitasi & rumah layak huni. Rincian tabel, cara ekstraksi, validasi, dan batasannya: **SUMBER-DATA-KEMENKES.md**.
 
+Sejak 5.12 ditambah 7 topik dari *Laporan Tematik Survei Kesehatan Indonesia (SKI) 2023* (Kemenkes/BKPK): stunting balita,
+hipertensi, diabetes, depresi, masalah gigi & mulut, antimikroba tanpa resep, dan jaminan kesehatan. Rinciannya:
+**SUMBER-DATA-SKI2023.md**.
+
 ## Yang TIDAK dibundel
 
 Data **per kabupaten/kota**, titik/daftar fasilitas kesehatan, DBD per provinsi, kualitas udara/banjir/iklim, dan batas

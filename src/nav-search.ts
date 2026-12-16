@@ -5,6 +5,7 @@
  */
 import { bagianSearch } from "./bagian";
 import { geoSearch } from "./geo/epi-card";
+import { rnSearchHits } from "./rn/ui";
 import { setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { PAGES, PAGE_KEYS } from "./hub-view";
@@ -49,6 +50,7 @@ export function searchAll(hub: HubView, Q: string): Group[] {
 	groups.push(["Menu & alat", searchPages(Q).slice(0, 6).map((pg) => ({ t: PAGES[pg]!.label, s: PAGES[pg]!.desc, ic: "", svg: PAGES[pg]!.icon, c: PAGES[pg]!.color, go: () => hub.navigate(pg) }))]);
 	try { groups.push(["Bagian & alat interaktif", bagianSearch(hub, Q)]); } catch (e) { console.warn("MedPro: pencarian bagian dilewati", e); }
 	try { groups.push(["Peta kesehatan Indonesia", geoSearch(hub, Q)]); } catch (e) { console.warn("MedPro: pencarian peta dilewati", e); }
+	try { groups.push(["Catatan RemNote", rnSearchHits(hub, Q)]); } catch (e) { console.warn("MedPro: pencarian catatan RemNote dilewati", e); }
 	const dz = DISEASES.map((d) => ({ d, n: nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`) })).filter((x) => ws.every((w) => x.n.includes(w))).slice(0, 6);
 	groups.push(["Penyakit", dz.map(({ d }) => ({ t: d.name, s: [d.icd, `SKDI ${d.lvl}`].filter(Boolean).join(" · "), ic: "🩺", c: sysColor(d.sys), go: () => openDisease(hub, d.id) }))]);
 	const dr = searchDrugs(Q, allDrugs(hub.plugin)).slice(0, 6);

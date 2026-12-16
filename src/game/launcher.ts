@@ -77,6 +77,7 @@ export function renderGameLauncher(hub: HubView, el: HTMLElement) {
 	});
 	const qa = quickRow(root);
 	qa("▶", S ? "Lanjutkan main" : "Mulai main", () => void openPixelClinic(p), "is-primary");
+	qa("⛶", "Main layar penuh", () => void openPixelClinic(p, undefined, { full: true }));
 	if (S && S.weak.length) qa("🔁", "Ulangi kasus lemah", () => void openPixelClinic(p, S.weak[0].mp));
 	qa("🎲", "Kasus acak", () => void openPixelClinic(p, randomCase()));
 
@@ -116,6 +117,11 @@ export function renderGameLauncher(hub: HubView, el: HTMLElement) {
 		"Latihan langsung: dari MedPro atau Buku Kasus, kasus yang belum bisa datang ke fasilitasmu (mis. kasus IGD sebelum IGD dibangun) dibuka langsung di rekam medis — tanpa koin, tetap dapat XP & tercatat.",
 		"Buku Kasus (tombol L): cari penyakit, lihat kompetensi, atur Fokus belajar per sistem/tingkat, atau Latih kasus tertentu. Dari halaman penyakit MedPro juga ada tombol 🎮 Latih di Pixel Clinic.",
 		"Mode belajar 💡: tombol Petunjuk di rekam medis menandai ★ langkah kunci dan ⚠ obat berbahaya untuk pasien itu (nilai −15%). Cocok untuk pertama kali mempelajari suatu penyakit.",
+		"Pixel Clinic 5: buka–tutup klinik kapan saja lewat Papan Jam Praktik di lobi atau tombol O — atur jam praktik, istirahat siang, hari libur, lembur, dan janji temu besok bagi pasien yang belum terlayani.",
+		"Jaga kebersihan (noda & sampah muncul dari lalu-lalang pasien), penuhi pasien yang haus/bosan, dan kumpulkan rating ★ — rating tinggi mendatangkan lebih banyak pasien.",
+		"Hampir semua alat bisa dipakai: 11 mini-game alat (limbah medis, rantai dingin vaksin, stok FEFO, mikroskop BTA, sentrifus, flebotomi, tetesan infus, terapi oksigen, IMT, kuis tulang, sterilisasi) di Pusat Latihan & langsung dari alatnya.",
+		"Pixel Clinic 5.1: main di HP? Ketuk ⛶ (atau tombol F) untuk layar penuh dan 👁 (H) untuk HUD ringkas. Bisa juga langsung lewat tombol \"Layar penuh\" di halaman ini.",
+		"8 mini-game baru (jahit luka, triase START, Gram, CTR, sirup anak, Isi Piringku, senam, susun balok) & 12 sistem baru — lihat Menu → Fitur Baru 5.1. Emote: V · Album pasien: J.",
 	]) ul.createEl("li", { text: x });
 	root.createDiv({ cls: "mp-muted mp-small", text: `Pixel Clinic ${PCL_VERSION} · bagian dari MedPro ${p.manifest.version}` });
 }
@@ -180,6 +186,7 @@ export function gameHomeCard(hub: HubView, el: HTMLElement) {
 	tx.createDiv({ cls: "mp-pcl-home-daily", text: D.done ? `✅ Pasien harian selesai (nilai ${D.score})${D.streak > 1 ? ` · 🔥 ${D.streak} hari` : ""}` : `🎯 Pasien harian: ${SYS_NAME[D.sys] ?? D.sys} · SKDI ${D.lv} · bonus +${D.bonus} XP` });
 	const act = tx.createDiv("mp-pcl-home-act");
 	btn(act, S ? "Lanjutkan main" : "Mulai main", "play", () => void openPixelClinic(p), "primary");
+	btn(act, "Layar penuh", "maximize-2", () => void openPixelClinic(p, undefined, { full: true }), "soft");
 	if (!D.done) btn(act, "Pasien harian", "target", () => void openPixelClinic(p, D.mp), "soft");
 	if (S && S.weak.length) btn(act, `Ulangi: ${S.weak[0].name.length > 22 ? S.weak[0].name.slice(0, 21) + "…" : S.weak[0].name}`, "rotate-ccw", () => void openPixelClinic(p, S.weak[0].mp), "soft");
 	else if (D.done) btn(act, "Kasus acak", "shuffle", () => void openPixelClinic(p, randomCase()), "soft");

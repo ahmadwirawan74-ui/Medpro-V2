@@ -54,6 +54,9 @@ tidak menumpuk.
 - Indikator: jumlah kasus, kasus per 100.000 (dihitung), insidensi, prevalensi, kematian per 100.000 / CFR, cakupan.
   Jumlah absolut ditampilkan sebagai lingkaran (bukan warna) dan diberi peringatan agar tidak dibaca sebagai risiko.
 - Warna: palet sekuensial netral (biru muda → navy) dengan rentang angka — tidak memakai kata "risiko rendah/tinggi".
+- **5.12 — data SKI 2023**: 7 topik per provinsi dari Laporan Tematik Survei Kesehatan Indonesia 2023 (stunting balita +
+  SSGI 2022, hipertensi & diabetes 2023 vs Riskesdas 2018, depresi, masalah gigi & mulut, antimikroba tanpa resep,
+  jaminan kesehatan). Sumber ditulis per topik; rincian di `assets/geo/SUMBER-DATA-SKI2023.md`.
 - **5.10 — data resmi Kemenkes bawaan**: 13 topik per provinsi (Profil Kesehatan Indonesia 2025, tabel lampiran)
   langsung tampil tanpa impor: TBC (CNR), malaria (API 2021–2025, ambang resmi), HIV, kusta (NCDR), pneumonia balita,
   leptospirosis, filariasis, kematian ibu, imunisasi dasar lengkap, puskesmas, air minum, sanitasi, rumah layak huni;

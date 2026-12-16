@@ -12,6 +12,7 @@ import { DISEASES } from "../med-dis";
 import { SKDI_SYS } from "../med-skdi";
 import { sysColor } from "../med-ui";
 import { dsBtn, dsCard, dsProgress, dsRing, dsSection, dsTabs } from "../ui/ds";
+import { rnPracticePanel } from "../rn/ui";
 
 let DOMAIN: Dom = "penyakit";
 let SYS = "";
@@ -62,6 +63,10 @@ export function renderLatihan(hub: HubView, el: HTMLElement) {
 		dsBtn(row, "Kasus misteri", { icon: "search", on: () => startArenaPool(hub, "kasus", pool) });
 		dsBtn(row, "Kartu flash", { icon: "layers", on: () => startArenaPool(hub, "kartu", pool) });
 	}
+
+	// 5.12: catatan RemNote pengguna (kartu, cloze, image occlusion, kuis dari catatan)
+	dsSection(el, "Catatan RemNote-mu", { sub: "Kartu hafalan & kuis dari catatanmu sendiri" });
+	try { rnPracticePanel(hub, el); } catch (e) { console.error(e); }
 
 	// mode latihan lain (halaman yang sudah ada)
 	dsSection(el, "Mode latihan lain");

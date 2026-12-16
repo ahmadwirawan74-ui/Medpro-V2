@@ -275,23 +275,27 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "5.10"; hub.plugin.requestSave(); }
-	return v.seen === "5.10";
+	if (set) { v.seen = "5.12"; hub.plugin.requestSave(); }
+	return v.seen === "5.12";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.10" }); h.createSpan({ cls: "mp-v3-nt", text: "Peta kesehatan Indonesia dengan data resmi Kemenkes + MedPro makin terhubung" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.12" }); h.createSpan({ cls: "mp-v3-nt", text: "Catatan RemNote + image occlusion, data SKI 2023 di peta, dan Pixel Clinic 5.1" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("map", "Data Kemenkes langsung di peta", "13 topik per provinsi dari Profil Kesehatan Indonesia 2025 — TBC, malaria (2021–2025), HIV, kusta, pneumonia balita, leptospirosis, filariasis, kematian ibu, imunisasi, puskesmas, air minum, sanitasi, rumah layak huni. Tanpa impor.");
-	it("link", "Semua fitur saling terhubung", "Halaman penyakit & bagian klinis menampilkan \"Situasi di Indonesia\"; dari peta langsung ke materi, bagian, atau latihan Pixel Clinic; Ctrl K menemukan topik peta & provinsi.");
-	it("panel-left", "Sidebar baru", "Menu dikelompokkan (Belajar, Klinik & obat, Kerja harian) dan bisa diciutkan, ikon berwarna, \"Terakhir dibuka\", kartu Peta kesehatan, Pusat kerja berbentuk kisi.");
-	it("hospital", "Profil kesehatan provinsi", "Ketuk provinsi untuk melihat semua indikatornya sekaligus, tren antarprovinsi, dan jumlah puskesmas resmi.");
+	it("book-marked", "Catatan RemNote & image occlusion", "Impor ekspor RemNote: catatanmu jadi materi tambahan di halaman penyakit yang cocok, kartu hafalan (cloze & image occlusion, jadwal RemNote ikut dipakai) dan kuis dari catatan. Bisa juga membuat image occlusion sendiri dari gambar apa saja.");
+	it("map", "Data SKI 2023 di peta", "Stunting, hipertensi, diabetes, depresi, kesehatan gigi & mulut, antibiotik tanpa resep, dan jaminan kesehatan per provinsi (Laporan Tematik SKI 2023, Kemenkes).");
+	it("smile", "Karakter chibi & furnitur baru", "Semua karakter digambar ulang bergaya chibi (bisa kembali ke Klasik). Rak buku, rak obat, lemari, meja & kursi baru; benda yang salah tempat dirapikan.");
+	it("gamepad-2", "8 mini-game baru", "Jahit luka, triase massal START, pewarnaan Gram, ukur CTR rontgen, dosis sirup anak, Isi Piringku, senam pagi berirama & susun balok di pojok bermain anak.");
+	it("sparkles", "12 sistem interaktif baru", "Telekonsultasi, penyuluhan ruang tunggu, kotak saran, hadiah pasien, album pasien, emote, antrean prioritas, radio lobi, rapor mingguan, studio foto, kebun TOGA & pekan kesehatan.");
+	it("maximize-2", "Layar penuh & HUD ringkas", "Tombol ⛶ (F) membuat game menutupi seluruh layar HP — bilah tab & navigasi Obsidian tidak lagi menutupi; 👁 (H) menyembunyikan chip & tombol yang jarang dipakai.");
 	const row = c.createDiv("mp-v3-nrow");
-	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka peta kesehatan" });
+	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Catatan RemNote" });
+	const go = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Pixel Clinic" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	go.onclick = () => { done(); hub.navigate("mgeopenyakit"); };
+	go.onclick = () => { done(); void hub.plugin.openGame(); };
+	rn.onclick = () => { done(); hub.navigate("mremnote"); };
 	ok.onclick = done;
 }

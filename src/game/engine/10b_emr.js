@@ -553,8 +553,8 @@ Object.assign(PixelClinicGame.prototype, {
       const a = h('div', 'pcl-ex-bav');
       if (pt.child || c.dead) a.textContent = c.dead ? '🧑' : '👩';
       else {
-        const cv = makeCanvas(CHAR_W, 13);
-        cv.getContext('2d').drawImage(getCharSprite(pt.look, 'down', 0, '').canvas, 0, 0);
+        const cv = makeCanvas(CHAR_W, 15);
+        cv.getContext('2d').drawImage(getHeadSprite(pt.look).canvas, 0, 0);
         cv.className = 'pcl-ex-bavc';
         a.appendChild(cv);
       }

@@ -8,7 +8,7 @@ import { openDisease } from "../medis3";
 import type { MedHubView as HubView } from "../hub-view";
 import { dsBtn, dsConfirm, dsDrawer, dsToast } from "../ui/ds";
 import { allCodes, BUILTIN_TOPIC, buildInd, classify, clearDemo, defaultInd, dsAll, facCount, FAC_LABEL, FAC_TEMPLATE, fmt, fmtShort, geoStore, hasDemo, importFacilities, importValues, indOptions, isCount, KIND_LABEL, luasOf, makeDemo, MEASURE_LABEL, MEASURE_TIP, popOf, ref, region, regionName, seriesOf, SRC, summarize, templateCsv, topics, uid, yearsOf, type Ind } from "./data";
-import { kmkDatasets, kmkOrder, kmkSource, kmkTopic } from "./kemenkes";
+import { kmkDatasets, kmkOrder, kmkSources, kmkTopic } from "./kemenkes";
 import type { FacType, GeoDataset, GeoKind, GeoMeasure, GeoSel, GeoStore, Lvl } from "./types";
 
 // ------------------------------------------------------------------ pilihan (topik/tahun/indikator) yang konsisten
@@ -111,7 +111,10 @@ export function statChips(parent: HTMLElement, g: GeoStore, ind: Ind | null, sco
 	if (kasus) chip("activity", `Jumlah kasus · ${(kasus.topic ?? "").replace(/ \(DEMO\)$/, "")} ${kasus.year}`, fmtShort(kTot ?? 0), kSup ? `tanpa ${kSup} wilayah disamarkan` : scope ? regionName(scope, true) : "seluruh Indonesia", kasus.demo);
 	else if (!["akses", "lingkungan"].includes(dsAll(g).find((d) => d.topic === ind?.topic)?.kind ?? "")) chip("activity", "Jumlah kasus (dataset aktif)", "—", dsAll(g).some((d) => d.measure === "kasus") ? "topik ini tanpa data jumlah kasus" : "belum ada data kasus", false);
 	chip("trophy", "Angka tertinggi", s.top ? regionName(s.top.kode, true) : "—", s.top ? `${fmt(s.top.v)} ${ind!.unit}` : undefined, !!ind?.demo);
-	chip("calendar-clock", ind?.builtin ? "Data resmi Kemenkes" : "Data diperbarui", ind ? (ind.builtin ? `Profil ${ind.year === 2025 ? "2025" : `2025 · data ${ind.year}`}` : ind.updated.length > 10 ? ind.updated.slice(0, 10) : ind.updated) : "—", ind ? (ind.demo ? "simulasi" : ind.builtin ? "terbit 1 Sep 2026 · tabel lampiran" : ind.source.split(/[;(]/)[0].slice(0, 40)) : undefined, !!ind?.demo);
+	// 5.12: data bawaan bisa dari Profil Kesehatan 2025 atau Laporan Tematik SKI 2023
+	const ski = !!ind?.builtin && /Survei Kesehatan Indonesia/.test(ind.source);
+	const bv = (ind: Ind) => (ski ? `SKI ${ind.year === 2023 ? "2023" : `2023 · data ${ind.year}`}` : `Profil ${ind.year === 2025 ? "2025" : `2025 · data ${ind.year}`}`);
+	chip("calendar-clock", ind?.builtin ? "Data resmi Kemenkes" : "Data diperbarui", ind ? (ind.builtin ? bv(ind) : ind.updated.length > 10 ? ind.updated.slice(0, 10) : ind.updated) : "—", ind ? (ind.demo ? "simulasi" : ind.builtin ? (ski ? "terbit 2024 · grafik per provinsi" : "terbit 1 Sep 2026 · tabel lampiran") : ind.source.split(/[;(]/)[0].slice(0, 40)) : undefined, !!ind?.demo);
 	return box;
 }
 
@@ -288,15 +291,23 @@ export function openDataManager(hub: HubView, onChange: () => void, focus?: "ind
 		builtin.createDiv({ cls: "mp-geo-dm-s", text: `38 provinsi · 514 kab/kota. ${SRC.kode}; ${SRC.luas}.` });
 		// 5.10: data resmi Kemenkes bawaan
 		{
-			const ks = kmkSource(); const on = g.prefs.kmk !== false;
+			const on = g.prefs.kmk !== false;
 			const kd = list.createDiv("mp-geo-dm-item is-builtin is-kmk");
 			const kt = kd.createDiv("mp-geo-dm-t"); kt.createSpan({ text: "Bawaan: data epidemiologi resmi Kemenkes" }); kt.createSpan({ cls: "mp-geo-chip is-kmk", text: "RESMI" });
-			const tps = [...new Set(kmkDatasets().map((d) => d.topic))];
-			kd.createDiv({ cls: "mp-geo-dm-s", text: `${tps.length} topik · ${kmkDatasets().length} tabel indikator · 38 provinsi · 2021–2025. ${ks.name} (terbit ${ks.published.split("-").reverse().join("-")}), tabel lampiran per provinsi.` });
-			kd.createDiv({ cls: "mp-geo-dm-s", text: tps.join(" · ") });
+			const all = kmkDatasets(); const tps = [...new Set(all.map((d) => d.topic))];
+			const yrs = all.map((d) => d.year);
+			kd.createDiv({ cls: "mp-geo-dm-s", text: `${tps.length} topik · ${all.length} tabel indikator · 38 provinsi · ${Math.min(...yrs)}–${Math.max(...yrs)}.` });
+			// 5.12: dua sumber — Profil Kesehatan Indonesia 2025 & Laporan Tematik SKI 2023
+			for (const ks of kmkSources()) {
+				const mine = all.filter((d) => d.source.startsWith(ks.name.split(",")[0].split(":")[0]));
+				const tt = [...new Set(mine.map((d) => d.topic))];
+				const row = kd.createDiv({ cls: "mp-geo-dm-s" });
+				row.createEl("b", { text: ks.name });
+				row.appendText(` (terbit ${ks.published.split("-").reverse().join("-")}) — ${/Survei Kesehatan Indonesia/.test(ks.name) ? "grafik per provinsi" : "tabel lampiran per provinsi"}: ${tt.join(" · ")}. `);
+				row.createEl("a", { cls: "mp-geo-link", text: "Buka sumber", attr: { href: ks.url, target: "_blank", rel: "noopener" } });
+			}
 			const ka = kd.createDiv("mp-geo-dm-a");
 			dsBtn(ka, on ? "Sembunyikan data Kemenkes" : "Tampilkan data Kemenkes", { icon: on ? "eye-off" : "eye", size: "sm", variant: on ? "ghost" : "soft", on: () => { g.prefs.kmk = !on; save(); close(); openDataManager(hub, onChange); } });
-			const lk = ka.createEl("a", { cls: "mp-geo-link", text: "Buka PDF sumber", attr: { href: ks.url, target: "_blank", rel: "noopener" } }); void lk;
 		}
 		if (!g.datasets.length && !g.facsets.length) list.createDiv({ cls: "mp-geo-muted", text: "Belum ada data impor atau fasilitas. Impor CSV di bawah (mis. data dinkes kab/kota), atau muat contoh DEMO untuk mencoba." });
 		const kinds: GeoKind[] = ["penyakit", "publik", "lingkungan", "akses"];

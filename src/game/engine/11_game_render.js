@@ -116,7 +116,7 @@ function getCatSprite(dir, frame, state) {
       if (up) R(6, 6, 1, 1, '#ff8fb5');
     }
   }
-  addOutline(cv, OUTLINE_COL);
+  polishOutline(cv, OUTLINE_COL, { rim: 0.1, low: 0, tint: 0.3 });
   if (flip) cv = flipCanvas(cv);
   s = { canvas: cv };
   SPRITE_CACHE.set(key, s);
@@ -172,6 +172,7 @@ Object.assign(PixelClinicGame.prototype, {
     this.drawClocks(ctx);
     this.drawFloorOverlay(ctx);
     this.drawWeatherFloor(ctx);
+    if (this.drawFloorFx) this.drawFloorFx(ctx);
     const sorted = isoSort(this.collectDrawables());
     this.drawList = sorted;
     for (const d of sorted) d.draw(ctx);
@@ -293,7 +294,7 @@ Object.assign(PixelClinicGame.prototype, {
     let x = Math.round(hx);
     if (flip) x = 2 * X - x;
     const head = getHeadSprite(asleep ? Object.assign({}, look, { sick: 'tired' }) : look);
-    ctx.drawImage(head.canvas, x - 9, Math.round(hy) - 11);
+    ctx.drawImage(head.canvas, x - 9, Math.round(hy) - (CHAR_STYLE === 'chibi' ? 12 : 11));
     const bl = sl.blanket;
     P.box(bl[0], bl[1], bl[2], bl[3], bl[4], bl[5], blanket);
     P.top(bl[0], bl[1], bl[2], bl[1] + 0.125, bl[5], '#ffffff');
@@ -318,9 +319,13 @@ Object.assign(PixelClinicGame.prototype, {
       draw: (ctx) => {
         const sx = Math.round(X + this.offX);
         const sy = Math.round(Y + this.offY);
-        ctx.fillStyle = 'rgba(20,10,30,0.26)';
-        ctx.fillRect(sx - 5, sy - 2, 10, 3);
-        ctx.fillRect(sx - 6, sy - 1, 12, 1);
+        // 5.11: bayangan elips berlapis (lebih lembut dari kotak)
+        ctx.fillStyle = 'rgba(20,10,30,0.16)';
+        ctx.fillRect(sx - 4, sy - 3, 8, 1);
+        ctx.fillRect(sx - 6, sy - 2, 12, 3);
+        ctx.fillRect(sx - 4, sy + 1, 8, 1);
+        ctx.fillStyle = 'rgba(20,10,30,0.14)';
+        ctx.fillRect(sx - 4, sy - 2, 8, 3);
         let alpha = 1;
         if (ch.state === 'leave' && ch.via && ch.via.to === 'yard' && ch.path && ch.path.length <= 1) alpha = 0.6;
         ctx.globalAlpha = alpha;

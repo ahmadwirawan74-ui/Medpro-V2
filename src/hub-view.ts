@@ -18,6 +18,7 @@ import { renderDashboard } from "./pages/dashboard";
 import { renderGeoHealth } from "./geo/page";
 import { sweepMaps } from "./geo/lib";
 import { renderLatihan } from "./pages/latihan";
+import { renderRemNote } from "./rn/ui";
 import { renderRawat } from "./rawat";
 import { renderAlgo, renderResus } from "./resus";
 import { renderAntrean } from "./antrean";
@@ -143,7 +144,7 @@ export type Page = "med" | "medpenyakit" | "medanat" | "medpf" | "medobat" | "me
 	| "mobstetri" | "mpediatri" | "mimun" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
 	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop" | "msinkron" | "magenda" | "mpomodoro"
 	| "mgiziklinis" | "mdosis" | "mracik" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus" | "mbagian" | "mgame" | "mfavorit" | "mlatihan"
-	| "mgeo" | "mgeopenyakit" | "mgeofaskes" | "mgeoepid" | "mgeoling" | "mgeobanding";
+	| "mgeo" | "mgeopenyakit" | "mgeofaskes" | "mgeoepid" | "mgeoling" | "mgeobanding" | "mremnote";
 /** Halaman yang membuka atlas 3D pada mode klinis tertentu. */
 const ANAT_MODE: Partial<Record<Page, "bakar" | "dermatom" | "neuro" | "lead">> = { mlukabakar: "bakar", mdermatom: "dermatom", mneuro: "neuro", melektroda: "lead" };
 
@@ -227,6 +228,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mkasus: { label: "Kasus klinis harian", icon: "calendar-check", desc: "71 kasus bergilir: 1 kasus setiap hari lintas spesialisasi, pembahasan, streak & XP", color: "#ea580c" },
 	mgame: { label: "Pixel Clinic (game)", icon: "gamepad-2", desc: "Game simulasi klinik: semua penyakit SKDI 4A/3A/3B jadi pasien — anamnesis, PF, penunjang, resep, tindakan & rujukan (tab tersendiri)", color: "#7c3aed" },
 	mfavorit: { label: "Favorit", icon: "star", desc: "Semua yang Anda simpan: penyakit, obat, alat & kalkulator, kartu darurat, plus terakhir dibuka", color: "#d97706" },
+	mremnote: { label: "Catatan RemNote", icon: "book-marked", desc: "Catatan RemNote-mu sebagai materi tambahan: tertaut ke penyakit, kartu hafalan (cloze & image occlusion), kuis dari catatan", color: "#7c3aed" },
 	mlatihan: { label: "Kuis & latihan", icon: "list-checks", desc: "Arena kuis penyakit, obat, PF & prosedur: kuis kilat, benar/salah, kasus misteri, kartu ulang berjarak, latihan per sistem", color: "#0f9488" },
 	mbagian: { label: "Bagian klinis", icon: "layout-grid", desc: "11 bagian (Psikiatri s.d. Integumen): 36 alat interaktif bergambar, penyakit, keterampilan SKDI & latihan per bagian", color: "#7c3aed" },
 	msetmenu: { label: "Atur menu", icon: "sliders-horizontal", desc: "Pilih profil kerja, sembunyikan menu yang tidak dipakai, mode ringkas", color: "#475569" },
@@ -305,6 +307,7 @@ export const NAV: [string, Page[]][] = [["", ["med", "magenda", "mpomodoro"]], .
 export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	msetmenu: "atur menu profil sembunyikan ringkas compact pengaturan tampilan bingung",
 	mfavorit: "favorit bookmark simpan tersimpan bintang star penanda koleksi terakhir dibuka riwayat",
+	mremnote: "remnote catatan saya impor flashcard kartu hafalan cloze image occlusion oklusi gambar highyield ukmppd anki spaced repetition",
 	mlatihan: "kuis latihan soal ujian ukmppd cbt mcq flashcard kartu ulang spaced repetition berjarak tryout skor xp level streak arena benar salah kasus misteri",
 	mtanda: "mekanisme tanda klinis gejala sign semiologi ekg mengapa why",
 	mpato: "patofisiologi mindmap mekanisme alur peta pikiran pathophysiology latihan ukmppd",
@@ -1008,6 +1011,7 @@ export class MedHubView extends ItemView {
 			case "med": return renderDashboard(this, page);
 			case "mfavorit": return renderFavorit(this, page);
 			case "mlatihan": return renderLatihan(this, page);
+			case "mremnote": return renderRemNote(this, page);
 			case "medpenyakit": return renderMedDisease(this, page);
 			case "medanat": return renderAnatomy(this, page);
 			case "medpf": return renderMedPf(this, page);

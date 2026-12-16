@@ -1,5 +1,112 @@
 # Riwayat perubahan
 
+## 5.12.0 — Catatan RemNote + image occlusion, data SKI 2023 di peta, Pixel Clinic 5.1
+
+### 📒 Catatan RemNote jadi materi & kuis penyakit
+- **Halaman baru "Catatan RemNote"** (menu Belajar): impor ekspor RemNote (.zip berformat JSON, atau rem.json). Semua diproses di perangkat; catatan disimpan di vault (`MedPro/RemNote/`), bukan di data.json. Email, id akun & nama perangkat dari ekspor **tidak** ikut disimpan.
+- **Tertaut otomatis ke penyakit MedPro**: judul topik dicocokkan dengan nama penyakit (ejaan Inggris/Indonesia, singkatan resmi seperti PPOK/GERD/OMSK, salah ketik ringan, judul gabungan "Dispepsia dan GERD"). Halaman penyakit yang cocok mendapat tab **📒 Catatan RemNote** (garis besar yang bisa dilipat, gambar, mode hafalan "ketuk untuk lihat"). Spesialisasi (Kulit, GEH, Kardiologi, …) tertaut ke **Bagian klinis**.
+- **Kartu hafalan RemNote di MedPro**: tanya-jawab, balik, daftar (jawaban berupa anak catatan), **cloze** dan **image occlusion** — jadwal ulangan dari RemNote ikut dipakai, lalu dilanjutkan penjadwal MedPro (1→3→7→14→30→60→120 hari). Progres di `MedPro/RemNote/progres.json`.
+- **Kuis dari catatan**: soal pilihan ganda dibuat dari catatan berformat "label :: jawaban"; pengecoh diambil dari saudara satu induk (mis. NYHA I–IV, warm/cold) dan label yang sama di topik lain. Ada di tab **Kuis & kartu** tiap penyakit, halaman Catatan RemNote, halaman Kuis & latihan, dan bagian klinis.
+- **Image occlusion**: kotak occlusion RemNote ditampilkan di atas gambar (tutup semua, tebak satu — atau hanya kotak yang ditanya). Di mode baca, tombol 🙈 menutup semua label untuk latihan cepat.
+- **Image occlusion buatan sendiri** (tanpa RemNote): pilih/tempel gambar, tarik kotak di atas label, beri label opsional & tautkan ke penyakit, lalu latih dengan ulangan berjarak.
+- Gambar RemNote dimuat dari server RemNote; tombol **Simpan gambar offline** menyalinnya ke vault. Pencarian Ctrl K juga mencari judul catatan.
+
+### 🗺️ Data SKI 2023 di GeoHealth
+- 7 topik baru per provinsi dari **Laporan Tematik Survei Kesehatan Indonesia (SKI) 2023** (BKPK Kemenkes): **stunting balita** (2023 + SSGI 2022), **hipertensi** (pengukuran, 2023 vs Riskesdas 2018), **diabetes** (diagnosis dokter, 2023 vs 2018), **depresi**, **masalah gigi & mulut**, **antimikroba oral tanpa resep**, **jaminan kesehatan** (punya / tanpa).
+- Tersambung ke halaman penyakit (Situasi di Indonesia: stunting, hipertensi, DM tipe 2, depresi, karies gigi) dan bagian klinis; sumber ditulis per topik; pencarian Ctrl K mengenali "stunting", "bpjs", "antibiotik", dll.
+- Grafik tanpa label angka (depresi, gigi & mulut, antimikroba) dibaca dari tinggi batang PDF lalu dicocokkan dengan angka di teks laporan. Grafik berbatas 34 provinsi tidak mewarnai 6 provinsi Papua (angka induk tercantum di catatan). Rincian: `assets/geo/SUMBER-DATA-SKI2023.md`.
+
+### 🎮 Pixel Clinic 5.1
+
+#### 🎨 Karakter & benda digambar ulang
+- **Semua karakter bergaya chibi**: kepala bulat besar, mata berkilau, rambut bervolume dengan sorot & poni, badan mungil berbayang — tetap mendukung 10 gaya rambut + botak & hijab, 12 pakaian, topi dokter/perawat/bedah, kacamata, masker, kumis/jenggot, gendongan lengan, tongkat, hamil, anak, ekspresi & tanda sakit, serta pose duduk. Gaya lama tetap tersedia: **Pengaturan → Gaya karakter: Klasik**.
+- **Rak buku, rak buku besar, rak obat, lemari alat medis, lemari trofi** digambar ulang dengan rongga yang benar-benar dalam (panel belakang, sisi dalam, papan bersorot), buku tebal bervariasi dengan halaman krem, tumpukan buku, hiasan mini (tanaman, globe, bingkai foto, jam, trofi), botol & kotak obat berlabel, dan **kaca bening dengan pantulan**.
+- **Meja & kursi baru**: kursi kantor berbintang lima, kursi tunggu krom bersambung, meja dokter berpanel kayu (berkas, stetoskop, papan nama), meja makan + 2 kursi bersandaran & piring Isi Piringku, meja kopi, meja belajar + kursi, kursi goyang, meja rias bercermin oval, kursi sampling darah, kursi roda beroda jeruji, meja & kursi siswa, meja posyandu bertaplak batik; **lemari pakaian** (laci, panel bevel, cermin) dan **sofa** (bantal, lengan membulat, selimut rajut) lebih detail.
+- **Benda dirapikan ke tempat semestinya**: kursi dokter kini menghadap pasien di belakang meja + kursi pasien di depannya; tanaman yang "melayang" di pojok depan ruangan dipindah ke dinding; kursi sampling darah merapat ke dinding lab; lantai mendapat bayangan lembut di kaki dinding.
+
+#### 🎮 8 mini-game baru
+1. **Jahit Luka** (brankar kosong di IGD) — posisi tusukan & jarak tepi luka, benang & waktu angkat jahitan.
+2. **Triase Massal START** (Nurse Station IGD) — pilah 8 korban kecelakaan bus: hijau/kuning/merah/hitam dalam batas waktu.
+3. **Pewarnaan Gram** (meja Gram baru di Lab) — urutan reagen, dekolorisasi tepat waktu, kenali morfologi bakteri.
+4. **Ukur CTR Rontgen** (konsol/bucky Radiologi) — tandai batas jantung & toraks, hitung CTR, putuskan kardiomegali.
+5. **Dosis Sirup Anak** (Loket Obat Farmasi) — mg/kgBB → mL, isi spuit oral, edukasi aman.
+6. **Masak Isi Piringku** (dapur rumah) — susun piring gizi seimbang + minuman; bonus energi.
+7. **Senam Pagi** (karpet rumah, lapangan kota) — permainan ritme mengikuti irama.
+8. **Susun Balok** (Pojok Bermain Anak di lobi) — anak-anak yang menunggu ikut gembira.
+
+#### 🏥 12 sistem interaktif baru
+9. **Kebun TOGA** — pot tanaman obat keluarga (jahe, kunyit, serai, lidah buaya, kencur): tanam, siram tiap hari, panen, seduh minuman herbal. 1 pot gratis di tas dekorasi.
+10. **Telekonsultasi** — 3 pesan pasien per hari di Meja Dokter saat antrean kosong: gali info, lalu sarankan IGD/klinik/rawat di rumah (DBD, SKA, stroke, preeklamsia, dehidrasi, dll.).
+11. **Penyuluhan ruang tunggu** — papan penyuluhan di lobi: 8 topik, sampaikan poin & tanya-jawab; pasien yang menunggu jadi lebih sabar.
+12. **Kotak Saran** — saran pasien tiap pagi sesuai kondisi klinik (lantai kotor, panas, antre lama…) yang bisa ditindaklanjuti.
+13. **Hadiah dari pasien** — pasien yang sangat puas menitipkan hadiah di meja pendaftaran (kue, buah, surat, bunga…).
+14. **Album Pasien** (tombol J) — potret & catatan setiap pasien yang kamu tangani + koleksi kasus.
+15. **Emote & gestur** (tombol V) — pasien, staf & kucing di dekatmu ikut bereaksi; pasien yang bosan terhibur.
+16. **Antrean prioritas** — lansia, ibu hamil, balita & pasien bertongkat didahulukan (tanda ungu), atur di Mesin Antrean.
+17. **Radio lobi** — musik santai atau info kesehatan berkala; pasien lebih lambat bosan.
+18. **Rapor & target mingguan** — nilai A–E tiap 7 hari + pilih satu target minggu ini (hadiah koin & XP).
+19. **Studio Foto** — bingkai (polaroid, klinik, TV retro, rol film), filter (hangat, sepia, malam, pastel, hitam-putih), keterangan & cap hari.
+20. **Pekan Kesehatan** — tema berganti tiap pekan (TOSS TBC, 3M Plus, CERDIK, Gizi, Imunisasi, Gawat Darurat…) dengan banner di lobi, misi pekan & XP ganda penyuluhan bertema.
+
+#### 📱 Layar penuh & HUD ringkas
+- Tombol **⛶ Layar penuh** (atau **F**) di HUD: game menutupi seluruh layar — bilah tab & navigasi bawah Obsidian HP tidak lagi menutupi; bila perangkat mengizinkan, status bar ikut disembunyikan.
+- Tombol **👁 HUD ringkas** (atau **H**): sembunyikan chip & tombol yang jarang dipakai (energi, jam, menu & layar penuh tetap tampil).
+- Pengaturan **Layar penuh otomatis saat main di HP/tablet**, dan tombol **"Main layar penuh"** di halaman Pixel Clinic MedPro.
+
+#### Lainnya
+- Benda yang dulu hanya "lihat" kini bisa dipakai: duduk di kursi tunggu & kursi dokter, sekat lipat dibuka/ditutup, lampu pohon cemara, meja kopi, kaktus, buket bunga, rumah kucing, ayunan, perosotan, tiang bendera, lapangan, baliho, pohon, bunga, motor & lampu lalu lintas di kota.
+- 8 pencapaian baru, menu **Fitur Baru 5.1**, dan kartu "Baru di Pixel Clinic 5.1".
+
+## 5.11.0 — Pixel Clinic 5: klinik hidup (35 fitur baru)
+
+### 🏥 Operasional klinik — buka & tutup kapan saja
+1. **Papan Jam Praktik** di lobi (dekat pintu masuk) yang berganti BUKA / TUTUP / REHAT / LEMBUR beserta jam praktiknya; ketuk untuk membuka panel operasional.
+2. **Chip status klinik di HUD** (titik hijau/merah/oranye/ungu + jam tutup) dan tombol **O** untuk membuka panel dari mana saja.
+3. **Panel Operasional Klinik**: status, hari & jam, jumlah pasien menunggu / sedang dilayani / janji temu / terdaftar hari ini.
+4. **Jam praktik bisa diatur** (buka & tutup per 30 menit) plus **istirahat siang** opsional dengan jam rehat sendiri.
+5. **Hari libur mingguan** (pilih hari) dan sakelar **buka otomatis sesuai jadwal** — matikan bila ingin membuka klinik secara manual setiap hari.
+6. **Tutup kapan saja** dengan dua pilihan: *selesaikan antrean dulu* (pasien baru berhenti datang) atau *tutup sekarang*.
+7. **Janji temu**: pasien yang dipulangkan saat tutup datang lagi keesokan paginya lebih dulu, dengan nama & penampilan yang sama.
+8. **Buka kapan saja / lembur** di luar jadwal (pagi buta, malam, hari libur): pasien membayar **+15%**.
+9. **Klinik tutup terasa nyata**: staf pulang, lampu plafon padam tinggal lampu EXIT, layar antrean menampilkan "KLINIK TUTUP · BUKA 07:00", gedung klinik di Kota Sentosa berpapan TUTUP/BUKA dan jendelanya gelap di malam hari.
+10. **Hari dalam seminggu** (Senin–Minggu) di HUD & ringkasan pagi, pengingat 30 menit sebelum tutup, dan **ritme kedatangan realistis**: ramai pagi (07.30–10.30) & sore (16.00–19.00), sepi siang & malam, Senin paling padat, hujan membuat pasien berkurang.
+
+### 🧽 Kebersihan, kebutuhan & ulasan pasien
+11. **Noda & sampah** muncul dari lalu-lalang pasien: jejak sepatu, lumpur (lebih banyak saat hujan), tisu, gelas plastik, dan tumpahan air yang licin.
+12. **Bersih-bersih**: dekati noda lalu tekan E (atau ketuk nodanya) — kilau ✨, XP kecil; lantai rumah sakit berkilau saat ruangannya bersih.
+13. **Troli Kebersihan** di lobi: meter kebersihan setiap ruangan dan tombol membersihkan satu ruangan sekaligus.
+14. **Petugas kebersihan (CS)** bisa direkrut: membersihkan otomatis sepanjang hari & semalam, dengan gaji harian.
+15. **Kebutuhan pasien**: yang menunggu lama bisa **haus 💧** atau **bosan 📖** — bagikan air dari dispenser dan brosur dari rak brosur.
+16. **Rating ★ & ulasan pasien** dari ketepatan diagnosis, lama antre, kebersihan, kebutuhan, AC & higiene; tampil di ringkasan pagi & panel kebersihan. Rata-rata ≥4,5 menaikkan reputasi, ≤2,5 menurunkannya, dan rating tinggi mendatangkan lebih banyak pasien.
+
+### 🛠️ Benda yang bisa dipakai
+17. **Handrub** di hand sanitizer: bonus "Higiene" 2 jam (+5% XP, pasien lebih puas).
+18. **Dispenser air**: minum (+energi) atau bagikan ke pasien yang haus.
+19. **Lampu** lantai, periksa & lava bisa dinyalakan/dimatikan — cahaya malam ikut berubah dan statusnya tersimpan.
+20. **Kipas angin** dan **AC Berdiri** baru (juga di Katalog rumah) bisa nyala/mati dengan animasi embusan angin; AC di lobi membuat pasien lebih betah.
+21. **Layar antrean** bisa langsung memanggil pasien berikutnya.
+22. **Rak brosur**: 8 leaflet promosi kesehatan Kemenkes — CERDIK, 3M Plus, TOSS TBC, Isi Piringku, imunisasi rutin, CTPS 5 waktu penting, hipertensi & "SeGeRa Ke RS", PHBS.
+23. **Ganti alas ranjang** periksa/brankar/rawat inap, dan **monitor jantung** membuka latihan Baca EKG.
+24. **Lemari trofi** membuka koleksi pencapaian, **air mancur** untuk koin harapan, **mesin cuci** untuk jas bersih (+3% XP), serta tips klinis dari kursi roda, apron timbal, kulkas reagen & lemari pasien.
+
+### 🎮 11 mini-game dari alatnya (juga di Pusat Latihan)
+25. **Pilah Limbah Medis** (tempat limbah medis): kuning infeksius & patologis, safety box tajam, cokelat farmasi & kimia, ungu sitotoksik, merah radioaktif, hitam non-medis.
+26. **Rantai Dingin Vaksin** (lemari es vaksin): jaga 2–8°C saat pintu dibuka, listrik padam & termostat macet, lalu baca Vaccine Vial Monitor.
+27. **Stok Opname FEFO** (rak obat): karantina obat kedaluwarsa lalu susun stok *First Expired, First Out*.
+28. **Mikroskop BTA** (mikroskop): temukan basil tahan asam pada sediaan Ziehl-Neelsen & tentukan gradasi IUATLD (negatif, scanty, 1+, 2+, 3+).
+29. **Seimbangkan Sentrifus** (sentrifus): rotor 6 & 8 lubang, jumlah ganjil, tabung penyeimbang berisi air.
+30. **Urutan Tabung Flebotomi** (kursi sampling): kultur → sitrat → serum → heparin → EDTA → fluorida sesuai permintaan lab.
+31. **Hitung Tetesan Infus** (tiang infus): rumus tetes/menit untuk set makro & mikro, lalu atur roller clamp dan hitung tetesan 15 detik × 4.
+32. **Terapi Oksigen** (tabung O₂ & nebulizer): nasal kanul, sungkup sederhana, NRM, Venturi atau tanpa O₂ — target SpO₂ 94–98% atau 88–92% (PPOK), termasuk jebakan keracunan CO.
+33. **Ukur IMT & Status Gizi** (timbangan & pengukur TB): catat berat saat stabil, ukur tinggi, klasifikasi Kemenkes (P2PTM) & obesitas sentral.
+34. **Kuis Tulang Kerangka** (model kerangka): tunjuk 8 tulang pada kerangka pixel — radius/ulna, tibia/fibula, klavikula, patela, dan lainnya.
+35. **Sterilisasi Alat** (lemari alat medis): alur dekontaminasi → cuci → kering → kemas + indikator → autoklaf → simpan, serta keputusan saat indikator gagal atau kemasan rusak.
+
+### ✨ Plus
+- **Tampilan lebih halus**: garis tepi selektif (mengikuti warna benda) dan sorot tepi pada semua benda, gedung & karakter; bayangan lembut di bawah setiap benda; bayangan karakter berbentuk elips; debu cahaya di ruangan siang hari.
+- **6 pencapaian baru**: Serba Bisa, Perfeksionis Alat, Klinik Kinclong, Bintang Lima, Dokter Lembur, Tepat Janji.
+- Kartu **"Baru di Pixel Clinic 5"** sekali saat pertama bermain versi ini; panduan di halaman Pixel Clinic MedPro diperbarui.
+
 ## 5.10.0 — Data resmi Kemenkes di peta, fitur saling terhubung & sidebar baru
 
 ### 🗺️ Data epidemiologi Kemenkes langsung di peta (tanpa impor)

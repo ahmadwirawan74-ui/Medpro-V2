@@ -21,6 +21,10 @@ declare module "pcl-engine" {
 		closePanel(silent?: boolean): void;
 		/** Terapkan tema jendela, ukuran teks, filter mata & gerak dikurangi. */
 		applyUiSettings(): void;
+		/** 5.12: layar penuh (menutupi bilah Obsidian; Fullscreen API bila diizinkan). */
+		toggleFull(on?: boolean): void;
+		/** 5.12: HUD ringkas. */
+		toggleHudMin(on?: boolean): void;
 		title: unknown;
 	}
 	/** Data mentah progres (lihat pclSummary di engine/99_exports.js). */

@@ -977,13 +977,15 @@ function charLookKey(L) {
 function getCharSprite(L, dir, frame, pose) {
   const flip = dir === 'right';
   const d = flip ? 'left' : dir;
-  const key = 'C|' + charLookKey(L) + '|' + d + '|' + frame + '|' + (pose || '') + '|' + (flip ? 1 : 0);
+  const key = 'C|' + CHAR_STYLE + '|' + charLookKey(L) + '|' + d + '|' + frame + '|' + (pose || '') + '|' + (flip ? 1 : 0);
   let s = SPRITE_CACHE.get(key);
   if (s) return s;
   if (SPRITE_CACHE.size > 3000) SPRITE_CACHE.clear();
   let cv = makeCanvas(CHAR_W, CHAR_H);
-  drawCharSprite(cv.getContext('2d'), L, d, frame, pose);
-  addOutline(cv, OUTLINE_COL);
+  // 5.12: gaya "chibi" baru (04b) atau gaya klasik
+  if (CHAR_STYLE === 'chibi') drawChibi(cv.getContext('2d'), L, d, frame, pose);
+  else drawCharSprite(cv.getContext('2d'), L, d, frame, pose);
+  polishOutline(cv, OUTLINE_COL, { rim: CHAR_STYLE === 'chibi' ? 0.08 : 0.1, low: 0, tint: CHAR_STYLE === 'chibi' ? 0.38 : 0.3 });
   if (flip) cv = flipCanvas(cv);
   s = { canvas: cv, ax: CHAR_AX, ay: CHAR_AY };
   SPRITE_CACHE.set(key, s);
@@ -992,14 +994,15 @@ function getCharSprite(L, dir, frame, pose) {
 
 /** Kepala saja (untuk pasien yang berbaring di ranjang / dokter tidur). */
 function getHeadSprite(L) {
-  const key = 'H|' + charLookKey(L);
+  const key = 'H|' + CHAR_STYLE + '|' + charLookKey(L);
   let s = SPRITE_CACHE.get(key);
   if (s) return s;
   const full = getCharSprite(L, 'down', 0, '');
   const kid = L.build === 'child';
   const y0 = kid ? 4 : 0;
-  const cv = makeCanvas(CHAR_W, 14);
-  cv.getContext('2d').drawImage(full.canvas, 0, y0, CHAR_W, 13, 0, 0, CHAR_W, 13);
+  const hh = CHAR_STYLE === 'chibi' ? 15 : 13;
+  const cv = makeCanvas(CHAR_W, 15);
+  cv.getContext('2d').drawImage(full.canvas, 0, y0, CHAR_W, hh, 0, 0, CHAR_W, hh);
   s = { canvas: cv };
   SPRITE_CACHE.set(key, s);
   return s;

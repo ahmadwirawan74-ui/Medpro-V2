@@ -291,8 +291,10 @@ export function renderGeoHealth(hub: HubView, el: HTMLElement) {
 			if (dz.length && DISEASES.some((d) => d.id === dz[0] && ["4", "4A", "3A", "3B"].includes(d.lvl))) { const b = row.createEl("button", { cls: "mp-geo-chipb", attr: { type: "button" } }); setIcon(b.createSpan({ cls: "mp-geo-chipi", attr: { "aria-hidden": "true" } }), "gamepad-2"); b.createSpan({ text: "Latih kasusnya (Pixel Clinic)" }); b.onclick = () => void hub.plugin.openGame(dz[0]); }
 		}
 		const src = card.createDiv({ cls: "mp-geo-dm-s" }); const ks = kmkSource();
-		src.appendText(`Sumber: ${ks.name}, tabel lampiran per provinsi. `);
-		src.createEl("a", { text: "Buka PDF", attr: { href: ks.url, target: "_blank", rel: "noopener" } });
+		const ski = /Survei Kesehatan Indonesia/.test(tm.src ?? "");
+		src.appendText(`Sumber: ${tm.src ?? ks.name}, ${ski ? "grafik per provinsi" : "tabel lampiran per provinsi"}. `);
+		if (cur?.builtin && cur.note) src.createDiv({ cls: "mp-geo-dm-s", text: cur.note });
+		src.createEl("a", { text: ski ? "Buka laporan" : "Buka PDF", attr: { href: tm.url ?? ks.url, target: "_blank", rel: "noopener" } });
 	}
 	/** Topik yang baru punya angka nasional (mis. DBD) — tetap ditampilkan agar konteks lengkap. */
 	function nationalOnly(box: HTMLElement) {

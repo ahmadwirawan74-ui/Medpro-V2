@@ -19,7 +19,7 @@ import { profileOf } from "../nav-profile";
 export const PRIMARY: [Page, string][] = [
 	["med", "Beranda"], ["medpenyakit", "Penyakit"], ["medobat", "Obat & farmakologi"], ["medresep", "Resep"],
 	["medpf", "Pemeriksaan fisik"], ["mdosis", "Kalkulator dosis"], ["medtools", "Kalkulator klinis"], ["medinter", "Interaksi obat"],
-	["mgadar", "Kartu darurat"], ["medtox", "Antidot"], ["mlatihan", "Kuis & latihan"], ["mrak", "Catatan saya"], ["mfavorit", "Favorit"],
+	["mgadar", "Kartu darurat"], ["medtox", "Antidot"], ["mlatihan", "Kuis & latihan"], ["mrak", "Catatan saya"], ["mremnote", "Catatan RemNote"], ["mfavorit", "Favorit"],
 ];
 /** Kerja harian (di bawah modul utama). */
 export const DAILY: [Page, string][] = [["magenda", "Kalender"], ["mpomodoro", "Fokus"], ["medcppt", "Rawat & CPPT"], ["mpasien", "Pasien"]];

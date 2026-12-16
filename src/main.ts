@@ -36,6 +36,8 @@ export default class MedProPlugin extends Plugin {
 	lic!: LicenseManager;
 	/** 5.0: penyakit yang menunggu dilatih saat tab Pixel Clinic siap. */
 	pclPending: string | null = null;
+	/** 5.12: buka game langsung dalam mode layar penuh. */
+	pclFullPending = false;
 	private saveTimer: number | null = null;
 
 	async onload() {

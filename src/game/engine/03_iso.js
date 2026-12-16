@@ -194,7 +194,7 @@ function buildIsoSprite(key, w, d, h, pad, drawFn, flip, outline) {
   const ctx = cv.getContext('2d');
   const P = new Painter(ctx, ox, oy, false);
   drawFn(P);
-  if (outline !== false) addOutline(cv, outline || OUTLINE_COL);
+  if (outline !== false) polishOutline(cv, outline || OUTLINE_COL);
   let oxx = ox;
   if (flip) {
     cv = flipCanvas(cv);

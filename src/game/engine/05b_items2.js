@@ -415,6 +415,13 @@ defItem('tv_queue', {
   anim(ctx, P, t, o) {
     const q = (o && o.data && o.data.q) || 0;
     const [x, y] = P.pt(0.5, 0.58, 52);
+    if (o && o.data && o.data.closed) {
+      // 5.11: klinik tutup → layar menampilkan status & jam buka berikutnya
+      const alt = Math.floor(t / 3) % 2;
+      drawPixelText(ctx, alt ? 'BUKA' : 'KLINIK', Math.round(x), Math.round(y) - 1, alt ? '#9fe0ff' : '#ff9a9a', null, 'center');
+      drawPixelText(ctx, alt ? o.data.openAt || '--:--' : o.data.closed, Math.round(x), Math.round(y) + 6, alt ? '#ffffff' : '#ff6b6b', null, 'center');
+      return;
+    }
     // 5.0: bergantian antara nomor antrean & pesan kesehatan singkat
     const TIPS = [['CUCI', 'TANGAN', '#7fffd4'], ['3M', 'PLUS', '#ffd84d'], ['CEK', 'TENSI', '#ff9a9a'], ['MINUM', 'AIR', '#9fe0ff'], ['PAKAI', 'MASKER', '#c9a7ff'], ['IMUNI', 'SASI', '#9fd6a0']];
     const slot = Math.floor(t / 4) % 4;

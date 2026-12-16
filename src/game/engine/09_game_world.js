@@ -175,7 +175,7 @@ Object.assign(PixelClinicGame.prototype, {
         this.st.daily.clinicVisit = true;
         const nm = FAC_TIERS[this.st.fac.tier].name;
         if (this.clinicOpenNow()) this.toast(nm + ' buka! Pasien mendaftar di lobi — periksa mereka di Poli Umum.');
-        else this.toast('Poli buka pukul 07:00–21:00' + (this.st.fac.igd ? ', IGD 06:30–23:00.' : '.'));
+        else this.toast(this.opsClosedText ? this.opsClosedText() : 'Poli buka pukul 07:00–21:00' + (this.st.fac.igd ? ', IGD 06:30–23:00.' : '.'));
       }
     }
     if (to === 'house' && this.decorPending) {
@@ -420,9 +420,9 @@ Object.assign(PixelClinicGame.prototype, {
       this.audio.setNight(ph === 'malam');
       if (ph === 'malam') this.toast('Malam tiba. Jangan lupa tidur sebelum jam 24:00!');
       if (ph === 'siang') this.toast('Selamat siang, Dok!');
-      if (ph === 'sore') this.toast('Sore hari — klinik tutup pukul 21:00.');
+      if (ph === 'sore') this.toast(this.opsSoreText ? this.opsSoreText() : 'Sore hari — klinik tutup pukul 21:00.');
     }
-    if (!st.daily.closeWarn && st.time >= CLINIC_CLOSE) {
+    if (!this.opsTick && !st.daily.closeWarn && st.time >= CLINIC_CLOSE) {
       st.daily.closeWarn = true;
       this.toast('Klinik tutup. Pasien baru tidak datang lagi hari ini.');
     }
