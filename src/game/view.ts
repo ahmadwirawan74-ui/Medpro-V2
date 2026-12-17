@@ -10,6 +10,7 @@ import { ItemView, Notice, WorkspaceLeaf, normalizePath } from "obsidian";
 import type MedProPlugin from "../main";
 import { PixelClinicGame, pclInstall, pclCaseIdFor, type PclSaveData } from "pcl-engine";
 import { buildBridge } from "./bridge";
+import { takeStudyCoins } from "../fc/review";
 import { renderLogin } from "../license-ui";
 import { themeAttr } from "../theme";
 
@@ -60,6 +61,8 @@ export class ClinicGameView extends ItemView {
 			photoDir: (this.plugin.data.settings.noteFolder || "MedPro").replace(/\/+$/, "") + "/Pixel Clinic",
 			onSave: (d, now) => this.onGameSave(d, !!now),
 		});
+		// 5.13: koin dari ulangan flashcard di MedPro (dicek berkala selama game terbuka)
+		this.registerInterval(window.setInterval(() => { const n = takeStudyCoins(); if (n && this.game) this.game.studyReward(n); }, 4000));
 		const pend = this.plugin.pclPending;
 		if (pend) { this.plugin.pclPending = null; window.setTimeout(() => this.practice(pend), 400); }
 		if (this.plugin.pclFullPending) { this.plugin.pclFullPending = false; const g = this.game; window.setTimeout(() => g?.toggleFull?.(true), 250); }

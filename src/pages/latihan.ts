@@ -5,6 +5,8 @@
  * Semua soal dibuat otomatis dari database MedPro — tidak ada soal karangan baru.
  */
 import type { HubView } from "../hub-view";
+import { fcInit, fcSet } from "../fc/store";
+import { summary } from "../fc/stats";
 import { PAGES } from "../hub-view";
 import { arenaPanel, arenaStreak, arenaToday, dueCount, dueCountIds, levelOf, startArenaPool, type Dom } from "../arena";
 import { pageHead, tile } from "../kit";
@@ -62,6 +64,15 @@ export function renderLatihan(hub: HubView, el: HTMLElement) {
 		dsBtn(row, "Benar atau salah", { icon: "check-check", on: () => startArenaPool(hub, "bs", pool) });
 		dsBtn(row, "Kasus misteri", { icon: "search", on: () => startArenaPool(hub, "kasus", pool) });
 		dsBtn(row, "Kartu flash", { icon: "layers", on: () => startArenaPool(hub, "kartu", pool) });
+	}
+
+	// 5.13: Studio Flashcard (FSRS, materi apa saja) & mode ujian UKMPPD
+	dsSection(el, "Flashcard & ujian", { sub: "Jadwal FSRS lintas materi · ujian berwaktu campuran semua sistem" });
+	{
+		const g2 = el.createDiv("mp-lt-fc");
+		const c1 = dsCard(g2, { title: "Studio Flashcard", sub: "Pilih materi apa saja (penyakit, obat, pemfis, RemNote, catatan Obsidian, gambar) — berurutan atau acak, dengan pengingat", icon: "layers", cls: "mp-lt-fccard", on: () => hub.navigate("mflash") });
+		void fcInit(hub.plugin).then(() => { const sm = summary(fcSet().leech); const due = sm.due + sm.dueNow; c1.createDiv({ cls: "mp-small mp-strong", text: due ? `🔥 ${due} kartu jatuh tempo hari ini` : sm.total ? "✓ Tidak ada yang jatuh tempo" : "Belum ada kartu terjadwal — buat dek pertama" }); });
+		dsCard(g2, { title: "Ujian UKMPPD", sub: "20–200 soal berwaktu, sebaran per sistem SKDI, skor per sistem + pembahasan. Ikut soal dari catatanmu.", icon: "timer", cls: "mp-lt-fccard", on: () => void import("../fc/exam").then(({ openExamSetup }) => openExamSetup(hub)) });
 	}
 
 	// 5.12: catatan RemNote pengguna (kartu, cloze, image occlusion, kuis dari catatan)

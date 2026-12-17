@@ -23,6 +23,7 @@ import { anatForDisease, openAnat } from "./med-anat";
 import { mlist } from "./med-ui";
 import { store, save } from "./kit";
 import { play } from "./sound";
+import { rnChapterBox } from "./rn/ui";
 
 interface BookState { done: Record<string, string[]>; mode: "utuh" | "bab"; at: Record<string, number>; q: Record<string, number> }
 const bs = (hub: HubView) => { const s = store<BookState>(hub, "dzBook", () => ({ done: {}, mode: "utuh", at: {}, q: {} })); s.done ??= {}; s.at ??= {}; s.q ??= {}; s.mode ??= "utuh"; return s; };
@@ -350,6 +351,7 @@ export function dzBookTab(hub: HubView, body: HTMLElement, d: Disease, nav: Book
 		const ok = h.createSpan({ cls: "mp-ml-chok" }); setIcon(ok, "check-circle-2");
 		const b = sec.createDiv("mp-ml-chb");
 		try { c.draw(b); } catch (e) { console.error(e); b.createDiv({ cls: "mp-small mp-muted", text: "Bab ini gagal ditampilkan." }); }
+		try { rnChapterBox(hub, b, d.id, c.id); } catch (e) { console.error(e); }
 		const f = sec.createDiv("mp-ml-chf");
 		const qb = f.createEl("button", { cls: "mp-ml-mini", text: "🧠 Uji cepat" });
 		const pk = f.createEl("button", { cls: "mp-ml-mini mp-ml-pk" + (done.has(c.id) ? " is-on" : ""), text: done.has(c.id) ? "✓ Sudah paham" : "Saya paham bab ini" });

@@ -1,10 +1,10 @@
-MedPro All In One 5.12.0 — lampiran GitHub Release
+MedPro All In One 5.13.0 — lampiran GitHub Release
 
 Sejak 5.1 lampiran dibuat OTOMATIS oleh GitHub Actions:
-  • Dorong tag 5.12.0 (tanpa huruf v) — atau jalankan workflow
+  • Dorong tag 5.13.0 (tanpa huruf v) — atau jalankan workflow
     "🔖 Siapkan versi baru" / "🚀 Rilis plugin" dari tab Actions.
-  • Workflow membangun dan melampirkan file berikut ke Release 5.12.0.
-    Bila Release 5.12.0 sudah dibuat manual, aset cukup diunggah ulang —
+  • Workflow membangun dan melampirkan file berikut ke Release 5.13.0.
+    Bila Release 5.13.0 sudah dibuat manual, aset cukup diunggah ulang —
     workflow tidak gagal.
 
 Isi Release:
@@ -19,7 +19,12 @@ Isi Release:
 
 BRAT hanya memasang file 1–3. File 4–7 diunduh otomatis oleh plugin dari
 Release versi yang sama saat pertama dibutuhkan — jadi NAMA FILE JANGAN DIUBAH.
-Bila mengunggah manual, lampirkan ketujuh file 1–7 ke Release dengan tag 5.12.0.
+Bila mengunggah manual, lampirkan ketujuh file 1–7 ke Release dengan tag 5.13.0.
+
+Catatan 5.13.0: file .bin TIDAK berubah, tetapi tetap WAJIB dilampirkan ke Release 5.13.0.
+Studio Flashcard (FSRS), pengingat, sinkron & cadangan, dan 20 fitur catatan RemNote
+seluruhnya ada di main.js. Data pengguna (progres kartu, dek, image occlusion) dibuat di vault
+pengguna sendiri (folder MedPro/Kartu) — tidak ada yang dibundel.
 
 Catatan 5.12.0: file .bin TIDAK berubah, tetapi tetap WAJIB dilampirkan ke Release 5.12.0
 (plugin mengunduhnya dari Release bertag versi yang sama). Pixel Clinic 5.1, data SKI 2023

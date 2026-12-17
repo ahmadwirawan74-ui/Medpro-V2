@@ -4,6 +4,10 @@
  * abnormal, kuis temuan, dokumentasi siap salin / kirim ke CPPT. Alur per sistem (Macleod) tetap tersedia.
  */
 import type { HubView } from "./hub-view";
+import { rnMentions, rnOsceBox } from "./rn/ui";
+import { studySel } from "./fc/studio";
+/** Istilah khas materi (eponim di nama) untuk mencari catatan OSCE. */
+const pfTerms = (x: { name: string }) => (x.name.match(/\b[A-Z][a-zà-ÿ]{3,}(?:[- ][A-Z][a-zà-ÿ]+)?/g) ?? []).filter((w) => !/^(Pemeriksaan|Palpasi|Inspeksi|Perkusi|Auskultasi|Tanda|Tes|Uji|Refleks|Penilaian|Pengukuran)$/.test(w));
 import { arenaPanel, practiceStrip } from "./arena";
 import { ttsButton } from "./f-tts";
 import { PF, PREP } from "./med-pf";
@@ -229,6 +233,7 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 
 	if (S.osce) return osce(hub, el, x);
 	try { practiceStrip(hub, el, "pf", x.id); } catch (e) { console.error(e); }
+	{ const fr = el.createDiv("mp-pf-fcrow"); btn(fr, { text: "Flashcard langkah & temuan (FSRS)", icon: "layers", cls: "mp-btn-sm", onClick: () => void studySel(hub, [{ k: "pf", id: x.id }], x.name, { icon: "🩻", order: "urut" }) }); }
 
 	let st: ReturnType<typeof studyTabs> | undefined;
 	glance(el, [
@@ -238,9 +243,9 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	]);
 	const best = m.pfBest[x.id];
 	st = studyTabs(hub, el, { key: `pf:${x.id}`, color, tabs: TABS, cur: S.tab, set: (id) => { S.tab = id; }, bodyCls: "mp-pf-body", render: (body, id) => {
-		if (id === "buku") pfBookTab(hub, body, x, { goTab: (t) => { if (t === "__osce") { S.osce = true; hub.renderPage(); } else st?.go(t, true); }, openDz: (dz) => openDisease(hub, dz), onAllDone: () => { m.pfDone![x.id] ??= Date.now(); p.requestSave(); } }, color);
+		if (id === "buku") { rnMentions(hub, body, "pf", x.id, x.name); } if (id === "buku") pfBookTab(hub, body, x, { goTab: (t) => { if (t === "__osce") { S.osce = true; hub.renderPage(); } else st?.go(t, true); }, openDz: (dz) => openDisease(hub, dz), onAllDone: () => { m.pfDone![x.id] ??= Date.now(); p.requestSave(); } }, color);
 		else if (id === "alur") pfFlowTab(hub, body, x);
-		else if (id === "latih") latihTab(hub, body, x);
+		else if (id === "latih") { latihTab(hub, body, x); rnOsceBox(hub, body, [x.name, ...pfTerms(x)]); }
 		else if (id === "langkah") stepsTab(hub, body, x);
 		else if (id === "temuan") findingsTab(body, x);
 		else if (id === "doc") docTab(hub, body, x);

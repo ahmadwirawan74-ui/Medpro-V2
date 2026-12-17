@@ -189,6 +189,19 @@ export async function savePlate(h: UXHost, light: boolean) {
 	await vlt.createBinary(path, bin.buffer); new Notice("🖼️ Pelat atlas disimpan: " + path);
 	try { const a = document.createElement("a"); a.href = url; a.download = path.split("/").pop()!; if (!Platform.isMobile) a.click(); } catch { /* */ }
 }
+/** 5.13: pelat atlas → image occlusion (setiap label tertutup otomatis; jawaban = nama struktur). */
+export function plateToIo(h: UXHost) {
+	const sel = h.v.selected; const title = sel ? nameOf(sel) : "Atlas anatomi 3D";
+	const boxes: { x: number; y: number; w: number; h: number; t: string }[] = [];
+	const url = h.v.plate({ title, light: true, numbered: false, boxes });
+	if (!url) { new Notice("Gagal membuat gambar dari atlas."); return; }
+	if (!boxes.length) { new Notice("Belum ada label di layar — tampilkan label/pin struktur dulu, lalu coba lagi."); return; }
+	const img = new Image(); img.onload = () => {
+		const rects = boxes.map((b, i) => ({ x: +Math.max(0, b.x).toFixed(4), y: +Math.max(0, b.y).toFixed(4), w: +Math.min(1, b.w).toFixed(4), h: +Math.min(1, b.h).toFixed(4), id: `a${i}${Date.now().toString(36).slice(-3)}`, l: b.t }));
+		void import("../rn/io").then(({ openIoEditor }) => openIoEditor(h.hub, undefined, undefined, { img: url, t: `Anatomi 3D · ${title}`, rects, w: img.naturalWidth, h: img.naturalHeight }));
+	};
+	img.src = url;
+}
 const LICENSE_TXT = "Model anatomi 3D: Z-Anatomy (BodyParts3D © The Database Center for Life Science, CC BY-SA 2.1 JP; Z-Anatomy CC BY-SA 4.0). Model perempuan: komposit MedPro dari Z-Anatomy + Human Reference Atlas (HRA, CC BY 4.0), dirilis CC BY-SA 4.0. Bila dibagikan/diubah, sertakan atribusi ini dan gunakan lisensi yang sama (share-alike).";
 export async function export3D(h: UXHost, objs: AObj[], fmt: "glb" | "stl", name: string) {
 	if (!objs.length) { new Notice("Tidak ada struktur untuk diekspor"); return; }
@@ -239,6 +252,7 @@ export function uxOptions(el: HTMLElement, h: UXHost, opt: (lbl: string, desc: s
 	const r = el.createDiv("mp-x3-row mp-58-row");
 	const b1 = r.createEl("button", { cls: "mp-btn mp-btn-sm", text: "🖼️ Ekspor pelat (latar terang)" }); b1.onclick = () => void savePlate(h, true);
 	const b2 = r.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "Pelat latar gelap" }); b2.onclick = () => void savePlate(h, false);
+	const b3 = r.createEl("button", { cls: "mp-btn mp-btn-sm", text: "🧩 Jadikan image occlusion" }); b3.onclick = () => plateToIo(h);
 	const r2 = el.createDiv("mp-x3-row mp-58-row");
 	const vis = () => objects().filter((o) => h.v.visible.has(o.sys) && !h.v.isHidden(o));
 	const e1 = r2.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "📦 Ekspor yang terlihat (GLB)" }); e1.onclick = () => { const os = vis(); if (os.length > 1500 && !window.confirm(`${os.length} struktur akan diekspor (berkas besar). Lanjutkan?`)) return; void export3D(h, os, "glb", "Atlas MedPro " + new Date().toISOString().slice(0, 10)); };

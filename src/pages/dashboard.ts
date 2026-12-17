@@ -6,6 +6,9 @@
  * Semua isi berasal dari data MedPro yang nyata: materi 815 penyakit, Arena (XP, kartu ulang), Pomodoro,
  * progres belajar, favorit/riwayat, CPPT, agenda. Tidak ada angka atau daftar karangan.
  */
+import { fcInit, fcSet, streak, todayCounts } from "../fc/store";
+import { summary } from "../fc/stats";
+import { studyDue } from "../fc/studio";
 import { geoDashCard } from "../geo/widget";
 import type { HubView, Page } from "../hub-view";
 import { PAGES } from "../hub-view";
@@ -49,7 +52,7 @@ export function renderDashboard(hub: HubView, el: HTMLElement) {
 	if (!prefs(hub).profile) safe(() => profileStrip(hub, strips));
 	safe(() => importBanner(hub, strips));
 	safe(() => attentionCard(hub, strips));
-	if (!strips.childElementCount) strips.remove();
+	safe(() => fcStrip(hub, strips));
 
 	safe(() => quickTiles(hub, el));
 	// 5.5: Indonesia Health Map — peta Indonesia interaktif langsung di beranda (dimuat saat terlihat)
@@ -73,14 +76,31 @@ export function renderDashboard(hub: HubView, el: HTMLElement) {
 	safe(() => countUp(el));
 }
 
+/** 5.13: flashcard jatuh tempo hari ini (Studio Flashcard, semua perangkat). */
+function fcStrip(hub: HubView, host: HTMLElement) {
+	const slot = host.createDiv("mp-fc-dashslot");
+	void fcInit(hub.plugin).then(() => {
+		if (!slot.isConnected) return;
+		const sm = summary(fcSet().leech); const due = sm.due + sm.dueNow; const tc = todayCounts();
+		if (!due && !tc.rev && !sm.total) { slot.remove(); return; }
+		const s = slot.createDiv({ cls: "mp-strip is-fc", attr: { role: "status" } });
+		setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "layers");
+		const t = s.createDiv("mp-strip-t");
+		t.createSpan({ cls: "mp-strip-b", text: due ? `${due} kartu` : "Flashcard ✓" });
+		t.createSpan({ text: due ? `jatuh tempo hari ini${tc.rev ? ` · sudah ${tc.rev} ulangan` : ""} · 🔥 ${streak()} hari beruntun` : `Semua kartu hari ini beres — ${tc.rev} ulangan · 🔥 ${streak()} hari` });
+		const a = s.createDiv("mp-strip-a");
+		if (due) dsBtn(a, "Mulai", { size: "sm", variant: "primary", on: () => studyDue(hub) });
+		dsBtn(a, "Studio", { size: "sm", on: () => hub.navigate("mflash") });
+	});
+}
 /** Pengumuman versi dalam satu baris; detail lengkap di panel samping. */
 function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	if (whatsNewSeen(hub)) return;
 	const s = host.createDiv({ cls: "mp-strip is-new", attr: { role: "status" } });
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
-	t.createSpan({ cls: "mp-strip-b", text: "Baru di 5.12" });
-	t.createSpan({ text: "Catatan RemNote jadi materi & kuis penyakit (dengan image occlusion), data SKI 2023 di peta, dan Pixel Clinic 5.1 dengan karakter chibi, 20 fitur baru & layar penuh." });
+	t.createSpan({ cls: "mp-strip-b", text: "Baru di 5.13" });
+	t.createSpan({ text: "Studio Flashcard: pilih materi apa saja, berurutan atau acak, jadwal FSRS (menit → jam → hari → bulan), pengingat, sinkron HP ↔ laptop + cadangan. Plus 20 fitur catatan RemNote." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");

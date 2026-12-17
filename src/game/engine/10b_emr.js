@@ -1534,6 +1534,9 @@ Object.assign(PixelClinicGame.prototype, {
       wrap.appendChild(t);
     };
     chip('📖 ' + c.name, () => mpOpen('disease', c.mp), 'pcl-mpchip-main');
+    // 5.13: catatan RemNote/flashcard pemain untuk penyakit ini
+    try { if (mpHas('rn') && PCL_BRIDGE.rnHas && PCL_BRIDGE.rnHas(c.mp)) chip('📒 Catatanku', () => mpOpen('rn', c.mp), 'pcl-mpchip-rn'); } catch (e) { /* tanpa catatan */ }
+    if (mpHas('cards')) chip('🗂️ Flashcard', () => mpOpen('cards', c.mp), 'pcl-mpchip-rn');
     const keyPf = Object.keys(c.pf || {}).filter((k) => c.pf[k][1] && MED_PF[k]);
     for (const k of keyPf) chip('🩺 PF: ' + MED_PF[k].name, () => mpOpenPf(k));
     const procs = flatIds((c.tx && c.tx.need) || []).filter((p) => MED_PROCS[p] && MED_PROCS[p][2]);

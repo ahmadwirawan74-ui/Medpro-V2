@@ -25,6 +25,8 @@ declare module "pcl-engine" {
 		toggleFull(on?: boolean): void;
 		/** 5.12: HUD ringkas. */
 		toggleHudMin(on?: boolean): void;
+		/** 5.13: koin dari belajar flashcard MedPro. */
+		studyReward(n: number): void;
 		title: unknown;
 	}
 	/** Data mentah progres (lihat pclSummary di engine/99_exports.js). */

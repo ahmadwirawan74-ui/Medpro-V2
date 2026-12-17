@@ -8,6 +8,8 @@ import { QT_KNOWN, QT_POSS } from "./obat-x-data";
 import { HIGH_ALERT, RENAL } from "./rx-data";
 import { App, Modal, Notice, TFile, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
+import { rnMentions } from "./rn/ui";
+import { studySel } from "./fc/studio";
 import { pregCat } from "./f-preg";
 import { ttsButton } from "./f-tts";
 import type FlashcardPlugin from "./main";
@@ -382,6 +384,7 @@ function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 	btn(acts, { text: "Tulis resep", icon: "file-plus-2", cls: "mp-btn-primary", onClick: () => { void import("./rx-pro").then((x) => x.addDrugToRx(hub, d.id, undefined, true)); } });
 	if (RACIK_DRUGS.has(d.id)) btn(acts, { text: "Racik salep", icon: "flask-conical", cls: "", onClick: () => racikWith(hub, d.id) });
 	btn(acts, { text: "Hitung dosis", icon: "calculator", cls: "", onClick: () => calcDrug(hub, d.id) });
+	btn(acts, { text: "Flashcard", icon: "layers", cls: "mp-btn-sm", onClick: () => void studySel(hub, [{ k: "obat", id: d.id }], d.name, { icon: "💊", order: "urut" }) });
 	btn(acts, { text: inList ? "Cek interaksi" : "+ Cek interaksi", icon: "zap", cls: "mp-btn-sm", onClick: () => { if (!inList) { m.inter.push(d.id); p.requestSave(); } hub.navigate("medinter"); } });
 
 	let st: ReturnType<typeof studyTabs> | undefined;
@@ -403,7 +406,7 @@ function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 	// 5.4: tab Farmakologi (mekanisme + profil golongan) & Pemakaian klinis (penyakit + baris resep) — materi lebih lengkap & terhubung
 	const T: [string, string, string][] = [["ring", "Ringkasan", "📋"], ["farm", "Farmakologi", "⚙️"], ["klinis", "Pemakaian klinis", "🩺"], ["dosis", "Dosis", "💊"], ["aman", "Keamanan", "🛡️"], ["ix", "Interaksi", "⚡"], ["edu", "Edukasi & waktu minum", "🗣️"], ["note", "Catatan", "📝"]];
 	st = studyTabs(hub, el, { key: `drug:${d.id}`, color: c.color, tabs: T, cur: tab, counts: { klinis: usesOf(d).length, ix: nIx, dosis: d.regs.length }, set: (id) => { tab = id as typeof tab; }, bodyCls: "mp-md-tabbody", render: (body, id) => {
-		if (id === "ring") { tabRingkasan(body, d, hub, (t) => st?.go(t, true)); drugFaq(hub, body, d); }
+		if (id === "ring") { tabRingkasan(body, d, hub, (t) => st?.go(t, true)); drugFaq(hub, body, d); rnMentions(hub, body, "obat", d.id, d.name); }
 		else if (id === "farm") tabFarmakologi(hub, body, d);
 		else if (id === "klinis") tabKlinis(hub, body, d);
 		else if (id === "edu") drugEduTab(hub, body, d, eduBig, () => { eduBig = !eduBig; st?.go("edu", false); });

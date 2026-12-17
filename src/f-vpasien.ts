@@ -3,6 +3,7 @@
  * simulasi dan mengubah fisiologi; tanpa tindakan yang tepat pasien memburuk. Diakhiri debriefing & skor.
  */
 import type { HubView } from "./hub-view";
+import { rnOsceBox } from "./rn/ui";
 import { alertBox, btn, bullets, card, empty, fmtN, note, pageHead, store } from "./kit";
 import { play } from "./sound";
 
@@ -243,6 +244,7 @@ function debrief(hub: HubView, el: HTMLElement, st: Sim, c: Case) {
 	for (const a of keys) k.createDiv({ cls: "mp-vp-key" + (st.done.has(a.id) ? " is-ok" : ""), text: `${st.done.has(a.id) ? "✓" : "✗"} ${a.l}${st.done.has(a.id) ? ` — T+${st.times[a.id]}` : ""}` });
 	if (st.bad.length) alertBox(el, "amber", "Pelajaran dari kesalahan", st.bad);
 	const p = card(el, { title: "Poin pembelajaran", icon: "graduation-cap" }); bullets(p, c.points);
+	rnOsceBox(hub, el, [c.t, ...c.t.split(/\s+/).filter((w) => w.length >= 6)], "Catatan OSCE/kegawatanmu terkait kasus ini");
 	const r = el.createDiv("mp-k-row");
 	btn(r, "Ulangi kasus", "rotate-ccw", () => { SIM = newSim(c); hub.renderPage(); }, "primary");
 	btn(r, "Kasus lain", "layout-grid", () => { SIM = null; hub.renderPage(); }, "soft");

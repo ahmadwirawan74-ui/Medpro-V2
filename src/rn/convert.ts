@@ -170,6 +170,16 @@ export function convertRemNote(rems: RemDoc[], cards: CardDoc[], o: ConvertOpt =
 		else continue;
 		const id = `${c.rId}.${suf}`; if (seen.has(id)) continue; seen.add(id);
 		const card: RnCard = { id, n, k, ...(z ? { z } : {}) };
+		// 5.13: simpan riwayat ulangan (nilai RemNote 0/0,5/1/1,5 → FSRS 1/2/3/4; "lewati" diabaikan)
+		if (Array.isArray(c.h)) {
+			const hist: [number, number][] = [];
+			for (const e of c.h as { date?: unknown; score?: unknown }[]) {
+				const t = typeof e?.date === "number" ? e.date : 0; const sc = typeof e?.score === "number" ? e.score : -1;
+				if (!t || sc < 0 || (sc > 0 && sc < 0.25)) continue;
+				hist.push([Math.round(t), sc < 0.25 ? 1 : sc < 0.75 ? 2 : sc < 1.25 ? 3 : 4]);
+			}
+			if (hist.length) card.h = hist.sort((a, b) => a[0] - b[0]);
+		}
 		if (Array.isArray(c.h) && c.h.length && typeof c.n === "number" && c.n > 0) {
 			card.due = dayOf(c.n);
 			const gap = typeof c.l === "number" && c.l > 0 ? (c.n - c.l) / 864e5 : 1;
@@ -178,7 +188,9 @@ export function convertRemNote(rems: RemDoc[], cards: CardDoc[], o: ConvertOpt =
 		}
 		out.push(card);
 	}
-	return { v: 1, name: o.name ?? "RemNote", made: o.now ?? Date.now(), ...(o.exported ? { exp: o.exported } : {}), mv: 0, roots: nodes.map((n, i) => (n.p < 0 ? i : -1)).filter((i) => i >= 0), nodes, img, cards: out, topics: [], bag: [] };
+	// sidik isi per node (FNV-1a dari teks kunci+nilai) untuk membandingkan impor ulang
+	const hx = nodes.map((n) => { const s = JSON.stringify([n.k, n.v ?? null]); let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; });
+	return { v: 1, name: o.name ?? "RemNote", made: o.now ?? Date.now(), ...(o.exported ? { exp: o.exported } : {}), mv: 0, roots: nodes.map((n, i) => (n.p < 0 ? i : -1)).filter((i) => i >= 0), nodes, img, cards: out, topics: [], bag: [], rid: order.map((r) => r._id), hx };
 }
 
 // ------------------------------------------------------------------ teks dari paket

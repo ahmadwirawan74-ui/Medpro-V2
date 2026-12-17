@@ -1,5 +1,50 @@
 # Riwayat perubahan
 
+## 5.13.0 — Studio Flashcard (FSRS), sinkron & cadangan, 20 fitur catatan RemNote
+
+### 🗂️ Studio Flashcard (halaman baru, menu Belajar)
+- **Pilih materi apa saja** lalu campur dalam satu dek: penyakit, bagian klinis, obat (per obat atau per golongan), pemeriksaan fisik (per materi atau per sistem), catatan RemNote (seluruhnya atau per judul/subjudul), catatan Obsidian bertag `#flashcards`, image occlusion buatan sendiri, serta kartu *sering lupa* dan *berbintang*.
+- **Urutan**: *Berurutan* (sesuai urutan materi/catatan), *Acak*, atau *Jatuh tempo dulu* (kartu paling mudah lupa didahulukan). **Cakupan**: sesuai jadwal FSRS, semua kartu dari awal (latihan), atau hanya kartu baru. Dek disimpan (ikon, warna, batas kartu baru per sesi).
+- **Jadwal FSRS-5** menggantikan sistem kotak lama: kartu baru muncul lagi **10 menit → 1 jam** (langkah belajar, bisa diatur), lalu **hari → minggu → bulan** sesuai kekuatan ingatan; target ingatan (80–97%), selang maksimum, langkah belajar ulang dan batas harian bisa diatur. Tombol **Lagi · Sulit · Bisa · Mudah** menampilkan kapan kartu akan kembali.
+- **Satu antrean untuk semua sumber**: kartu penyakit MedPro, obat, pemfis, RemNote, catatan Obsidian dan image occlusion dijadwalkan di tempat yang sama — tombol **Mulai belajar** mengulang semua yang jatuh tempo. Riwayat ulangan RemNote diputar ulang dengan FSRS; jadwal kotak lama (5.12 & kartu penyakit) dipindahkan otomatis.
+- **Layar kartu baru**: kartu membalik 3D, **geser kiri = Lagi / kanan = Bisa** di HP, pintasan keyboard (Spasi, 1–4, U, S, T, Esc), **urungkan**, **bintang**, **tangguhkan**, buka materi sumber, **ketik jawaban**, **bacakan kartu** (suara perangkat), ringkasan sesi (persentase ingat, waktu, kartu baru, hari beruntun, XP) dan *latih lagi yang lupa*.
+- **Statistik**: kalender aktivitas 26 minggu, prakiraan jatuh tempo 30 hari, perkiraan ingatan, kartu matang/muda, penguasaan per spesialisasi, daftar kartu paling sering lupa.
+- **Flashcard Obsidian**: membaca format plugin *Flashcard Hafalan* (`Tanya :: Jawab`, `:::` dua arah, `{{cloze|petunjuk}}`, baris `?`/`??`, daftar, pilihan ganda `- [x]`, tabel) di catatan bertag `#flashcards` / `#flashcards/<topik>` (tag bisa diganti).
+
+### 🔔 Pengingat
+- Pemberitahuan "N kartu jatuh tempo" saat Obsidian dibuka (sekali sehari), **pengingat harian** pada jam pilihan, angka kartu di status bar (desktop), notifikasi sistem opsional (desktop), dan **berkas .ics** berisi pengingat harian berulang untuk Google Calendar/Kalender HP. Perintah baru: *Studio Flashcard: ulang kartu jatuh tempo*.
+
+### 🔄 Sinkron antarperangkat, log & cadangan
+- Progres kartu, dek, image occlusion, tautan manual & pengaturan disimpan sebagai catatan di `MedPro/Kartu/` (bukan .json) sehingga ikut **Obsidian Sync, iCloud, Google Drive, Syncthing** tanpa pengaturan tambahan. Tiap perangkat menulis berkasnya sendiri lalu digabung (ulangan terbaru per kartu menang, log harian dijumlahkan) — HP dan laptop tidak saling menimpa.
+- Catatan RemNote kini disimpan sebagai `MedPro/RemNote/catatan-remnote.md` (terkompresi, ±0,5 MB) dan **dikenali otomatis** di perangkat lain — cukup impor sekali.
+- **Log penyimpanan** (kapan, di perangkat mana, berapa kartu; penurunan mendadak ditandai ⚠️), **cadangan harian otomatis** (14 hari per perangkat + sebelum impor/pemulihan) dengan tombol **Pulihkan** (menggabungkan, tidak menghapus progres baru), **peringatan bila progres tampak tereset**, dan cadangan harian data MedPro lain (`data.json`, 7 hari) di folder plugin — sengaja tidak disinkron karena berisi data pasien.
+
+### 📒 20 fitur catatan RemNote
+1. Nama **obat** di catatan jadi tautan ke halaman Obat; halaman obat menampilkan **"Ada di catatanmu"**.
+2. Nama **pemeriksaan fisik** (Rinne, Kernig, Murphy, Leopold, rhonki, kaku kuduk, …) jadi tautan "cara periksa"; halaman pemfis menampilkan sebutan di catatan.
+3. **Catatan per bab** di *Materi lengkap*: sub-judul Etiologi/Manifestasi/PF/Penunjang/Tatalaksana/Komplikasi… muncul di bab yang sama.
+4. **Tautkan sendiri / lepas tautan** catatan ↔ penyakit, dengan saran otomatis dan daftar topik yang belum tertaut; tetap ada walau diimpor ulang dan ikut tersinkron.
+5. **Label SKDI** (4, 3B, 3A…) pada penyakit tertaut, diurutkan menurut prioritas.
+6. **Catatan OSCE** muncul di tab latihan pemeriksaan fisik dan di pembahasan Pasien virtual.
+7. **Pixel Clinic**: chip **📒 Catatanku** & **🗂️ Flashcard** di rekam medis, dan **koin dari ulangan kartu** di MedPro.
+8. **Pencarian Ctrl K** dengan ejaan disamakan (tuberculosis = tuberkulosis, haemorrhoid = hemoroid) untuk penyakit, pemfis dan catatan.
+9. **Sesi fokus 15 menit** per penyakit: ringkasan → catatanmu → kartu FSRS → kuis → skor penguasaan.
+10. **Soal kasus (vignette)** dari catatan klinismu — tebak diagnosisnya.
+11. **Bandingkan penyakit**: tabel diagnosis banding berdampingan dari catatanmu (📒) dilengkapi materi MedPro.
+12. Kartu **sering lupa** (≥ 4 kali lupa, bisa diatur) jadi dek sendiri dan ditandai di halaman penyakit.
+13. **Mode ujian UKMPPD**: 20–200 soal berwaktu, sebaran per sistem SKDI (perkiraan, bukan kisi-kisi resmi), tandai soal, skor per sistem + pembahasan; ikut soal dari catatanmu.
+14. **Dengarkan catatan** (suara perangkat) di halaman catatan & tab penyakit.
+15. **Satu antrean** dengan flashcard catatan Obsidian (format Flashcard Hafalan).
+16. **Image occlusion dari gambar vault** dan **dari Atlas 3D** (label tertutup otomatis, nama struktur jadi jawaban).
+17. **Image occlusion lebih lengkap**: oval, gabung beberapa kotak jadi satu kartu, mode berurutan, ketik jawaban, cubit dua jari/roda tetikus untuk zoom & geser.
+18. **Dasbor progres**: statistik di Studio, strip "kartu jatuh tempo" di Beranda, kartu Studio & Ujian di Kuis & latihan.
+19. **Target belajar** dari daftar "Hal yang perlu dipelajari" di RemNote — tercentang otomatis saat kartunya dikuasai.
+20. **Impor ulang cerdas**: progres & tautan manual tetap, daftar catatan baru/berubah/dihapus, dan **ekspor kartu MedPro ke format RemNote** (`>>` / `>>>`).
+
+### Lainnya
+- Kartu hafalan di tab *Kuis & kartu* penyakit, halaman obat (tombol **Flashcard**) dan halaman pemeriksaan fisik memakai layar kartu FSRS yang baru.
+- Cadangan otomatis dibuat sebelum impor/hapus catatan RemNote dan sebelum pemulihan.
+
 ## 5.12.0 — Catatan RemNote + image occlusion, data SKI 2023 di peta, Pixel Clinic 5.1
 
 ### 📒 Catatan RemNote jadi materi & kuis penyakit

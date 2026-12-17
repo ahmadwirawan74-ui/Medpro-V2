@@ -33,4 +33,11 @@ function pclCaseIdFor(mp) {
 PixelClinicGame.prototype.dbg = function () {
   return { PCL_CASES, PCL_CASE_BY_ID, MED_TESTS, MED_DRUGS, MED_PROCS, MED_DISPO, MED_TRIASE, MED_PF, MED_HX, MED_SPES, EMR_TIME, HOSPITAL_SCENES, ROOM_INFO, SCENE_DEFS, PATIENT_WALK, FAC_TIERS, maxEnergy, caseLevel, caseSys, specialistFor, getCharSprite, getItemSprite, ITEMS, HAIR_STYLES, OUTFITS, ACCESSORIES, SPRITE_CACHE, makeCanvas, drawBalloon, iconSprite, ICONS };
 };
+/** 5.13: koin dari belajar flashcard di MedPro (dipanggil MedPro berkala saat game terbuka). */
+PixelClinicGame.prototype.studyReward = function (n) {
+  if (!n || !this.st) return;
+  const c = Math.max(1, Math.min(200, Math.round(n)));
+  this.addCoins(c);
+  try { this.toast('🪙 +' + c + ' koin dari belajar flashcard di MedPro'); } catch (e) { /* */ }
+};
 export { PixelClinicGame, pclInstall, pclCuratedMp, pclSummary, pclCaseIdFor, PCL_VERSION };

@@ -31,6 +31,7 @@ import { ILLUS, illusFor } from "./dz-illus";
 
 import { PLUS } from "./dz-plus-all";
 import { deepOf } from "./dz51/index";
+import { allCards as fcAll } from "./fc/store";
 export { PLUS };
 export const PLUS_REVIEWED = "Desember 2026";
 
@@ -444,7 +445,6 @@ async function sharePng(hub: HubView, d: Disease) {
 }
 
 // ------------------------------------------------------------------ KARTU HAFALAN berjeda (Leitner)
-const BOX = [0, 1, 3, 7, 14, 30, 60];
 interface Card { id: string; q: string; a: string }
 export function cardsOf(d: Disease): Card[] {
 	const p = PLUS[d.id];
@@ -467,35 +467,33 @@ export function cardsOf(d: Disease): Card[] {
 	if (v.man.pearl) v.x.pearl.slice(0, 3).forEach((t, i) => { const m = t.match(/^([^:]{3,70}):\s*(.+)$/); if (m) C.push({ id: `${d.id}#pl${i}`, q: `${m[1]}?`, a: m[2] }); });
 	return C;
 }
+/** 5.13: kartu penyakit dijadwalkan FSRS (Studio Flashcard). Kartu jatuh tempo hari ini (+ kartu baru bila penyakit dipilih). */
 export function dueCards(hub: HubView, ids?: string[]): { d: Disease; c: Card }[] {
-	const s = xs(hub); const now = Date.now();
-	const pool = ids ? ids.map((i) => diseaseById(i)).filter((x): x is Disease => !!x) : DISEASES.filter((d) => Object.keys(s.srs).some((k) => k.startsWith(d.id + "#")));
-	return pool.flatMap((d) => cardsOf(d).map((c) => ({ d, c }))).filter(({ c }) => !s.srs[c.id] || s.srs[c.id].due <= now);
+	const rows = fcAll(); const eod = new Date(); eod.setHours(23, 59, 59, 999); const end = eod.getTime();
+	const started = new Set<string>(); for (const k of rows.keys()) { const i = k.indexOf("#"); if (i > 0) started.add(k.slice(0, i)); }
+	const pool = ids ? ids.map((i) => diseaseById(i)).filter((x): x is Disease => !!x) : DISEASES.filter((d) => started.has(d.id));
+	return pool.flatMap((d) => cardsOf(d).map((c) => ({ d, c }))).filter(({ c }) => { const r = rows.get(c.id); if (!r || !r[6]) return !!ids; return r[2] <= end; });
 }
+/** Panel ringkas: mulai ulang kartu penyakit di layar kartu FSRS (balik 3D, 4 tombol, geser di HP). */
 export function srsPanel(hub: HubView, el: HTMLElement, items: { d: Disease; c: Card }[], title: string) {
-	const s = xs(hub);
-	const box = el.createDiv("mp-dzx-srs");
-	let i = 0, shown = false;
-	const draw = () => {
-		box.empty();
-		const head = box.createDiv("mp-dzx-srsh");
-		head.createSpan({ cls: "mp-strong", text: `🗂️ ${title}` });
-		head.createSpan({ cls: "mp-small mp-muted", text: `${Math.min(i, items.length)}/${items.length}` });
-		if (i >= items.length) { box.createDiv({ cls: "mp-dzx-srsdone", text: items.length ? "🎉 Selesai! Kartu berikutnya dijadwalkan otomatis (1, 3, 7, 14, 30, 60 hari)." : "Tidak ada kartu jatuh tempo. Kembali lagi besok." }); return; }
-		const { d, c } = items[i];
-		const card = box.createDiv("mp-dzx-card" + (shown ? " is-flip" : ""));
-		card.createDiv({ cls: "mp-small mp-muted", text: d.name });
-		card.createDiv({ cls: "mp-dzx-cq", text: c.q });
-		if (shown) card.createDiv({ cls: "mp-dzx-ca", text: c.a });
-		else { const b = card.createEl("button", { cls: "mp-dzx-show", text: "Tampilkan jawaban" }); b.onclick = () => { shown = true; draw(); }; }
-		if (shown) {
-			const r = box.createDiv("mp-dzx-srsb");
-			const grade = (g: 0 | 1 | 2) => { const cur = s.srs[c.id]?.b ?? 0; const nb = g === 0 ? 0 : g === 1 ? Math.max(1, cur) : Math.min(BOX.length - 1, cur + 1); s.srs[c.id] = { b: nb, due: Date.now() + BOX[nb] * 864e5 - 36e5 }; sv(hub); i++; shown = false; draw(); };
-			const mk = (t: string, cls: string, g: 0 | 1 | 2) => { const b = r.createEl("button", { cls: "mp-dzx-gb " + cls, text: t }); b.onclick = () => grade(g); };
-			mk("😵 Lupa", "is-red", 0); mk("🤔 Sulit", "is-amber", 1); mk("😎 Ingat", "is-green", 2);
-		}
-	};
-	draw();
+	const box = el.createDiv("mp-dzx-srs mp-fc-mini");
+	const head = box.createDiv("mp-dzx-srsh");
+	head.createSpan({ cls: "mp-strong", text: `🗂️ ${title}` });
+	const rows = fcAll(); const fresh = items.filter(({ c }) => !rows.get(c.id)?.[6]).length;
+	head.createSpan({ cls: "mp-small mp-muted", text: items.length ? `${items.length - fresh} jatuh tempo · ${fresh} baru` : "tidak ada yang jatuh tempo" });
+	const ids = [...new Set(items.map((x) => x.d.id))];
+	const row = box.createDiv("mp-rn-prow");
+	const go = (practice: boolean) => void (async () => {
+		const { dzItems } = await import("./fc/sources"); const { openReview } = await import("./fc/review");
+		const all = ids.flatMap((id) => { const d = diseaseById(id); return d ? dzItems(hub, d) : []; });
+		const want = new Set(items.map((x) => x.c.id));
+		const q = practice ? all : all.filter((x) => want.has(x.id));
+		if (!q.length) { new Notice("Tidak ada kartu jatuh tempo — kembali lagi nanti, atau latih semua kartu."); return; }
+		await openReview(hub, { title, icon: "🩺", items: all, queue: q, q: { order: "urut", scope: practice ? "semua" : "jadwal", newMax: 20, revMax: 200, practice } });
+	})();
+	const b1 = row.createEl("button", { cls: "mp-ds-btn is-primary is-sm", text: items.length ? `▶ Mulai (${items.length} kartu)` : "Tidak ada yang jatuh tempo" }); b1.disabled = !items.length; b1.onclick = () => go(false);
+	if (ids.length) { const b2 = row.createEl("button", { cls: "mp-ds-btn is-sm", text: "Latihan semua kartu (berurutan)" }); b2.onclick = () => go(true); }
+	box.createDiv({ cls: "mp-small mp-muted", text: "Dijadwalkan FSRS: kartu muncul lagi dalam menit → jam → hari → bulan sesuai seberapa kuat ingatanmu. Atur di Studio Flashcard." });
 }
 
 // ------------------------------------------------------------------ halaman daftar: target harian & endemik

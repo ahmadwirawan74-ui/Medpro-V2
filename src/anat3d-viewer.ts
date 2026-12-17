@@ -1027,7 +1027,7 @@ export class Atlas3D {
 		}
 	}
 	/** Ekspor pelat bergaya atlas (latar terang/gelap, judul, label berpenunjuk atau bernomor + legenda). */
-	plate(opts: { title?: string; light?: boolean; numbered?: boolean; scale?: number } = {}): string {
+	plate(opts: { title?: string; light?: boolean; numbered?: boolean; scale?: number; boxes?: { x: number; y: number; w: number; h: number; t: string }[] } = {}): string {
 		if (!this.renderer) return "";
 		const r = this.renderer; const was = this.atlasLabels; this.atlasLabels = true; this.atlasNumbered = !!opts.numbered;
 		const bgc = opts.light ? "#ffffff" : "#0b1220", fg = opts.light ? "#0f172a" : "#f1f5f9", line = opts.light ? "#334155" : "#cbd5e1";
@@ -1049,6 +1049,8 @@ export class Atlas3D {
 			g.fillStyle = a.l.color ?? "#f59e0b"; g.beginPath(); g.arc(x0, y0, 3 * k, 0, Math.PI * 2); g.fill();
 			const t = opts.numbered ? String(a.l.n) : a.l.text; g.fillStyle = fg;
 			g.textAlign = a.side === "l" ? "right" : "left"; g.fillText(t, lx, ly);
+			// 5.13: kotak label (pecahan ukuran gambar) untuk image occlusion otomatis
+			if (opts.boxes && a.l.text) { const tw = g.measureText(t).width; const pad = 4 * k; const x0b = (a.side === "l" ? lx - tw : lx) - pad; opts.boxes.push({ x: x0b / c.width, y: (ly - 10 * k) / c.height, w: (tw + pad * 2) / c.width, h: (20 * k) / c.height, t: a.l.text }); }
 		}
 		g.textAlign = "left";
 		if (opts.title) { g.fillStyle = fg; g.font = `600 ${Math.round(20 * k)}px Inter, system-ui, sans-serif`; g.fillText(opts.title, 18 * k, top / 2); }

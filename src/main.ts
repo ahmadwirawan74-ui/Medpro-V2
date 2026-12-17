@@ -12,6 +12,11 @@ import { disposeAnat3D } from "./med-anat";
 import { MedHubView, Page, PAGES, VIEW_TYPE_MEDPRO } from "./hub-view";
 import { med, MedState } from "./medis";
 import { configureSound, stopMusic } from "./sound";
+import { fcInit, migrateLegacy } from "./fc/store";
+import { fcReminderTick, fcStartup, fcStatusBar } from "./fc/remind";
+import { legacyRnProgress, rnDetect, RN_DIR } from "./rn/store";
+import { RN_GAP } from "./rn/convert";
+import type { HubView } from "./hub-view";
 import { agendaReminders } from "./agenda";
 import { mmss, onPomo, PHASE, pomo, pomoTick, remaining, setPhaseEndHandler } from "./pomo";
 import { onPomoPhaseEnd } from "./f-pomo";
@@ -76,7 +81,10 @@ export default class MedProPlugin extends Plugin {
 		};
 		this.registerObsidianProtocolHandler("medpro-anat", (params) => { const st = params.s ? decState(params.s) : null; if (st) void openAnatState(st); else void this.open("medanat" as Page); });
 		this.registerMarkdownCodeBlockProcessor("medpro-anat", (src, el) => renderAnatBlock(src, el, (st) => void openAnatState(st)));
-		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); agendaReminders(this); } }, 30000));
+		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); agendaReminders(this); fcReminderTick(this); } }, 30000));
+		// 5.13: Studio Flashcard — jadwal FSRS bersama (MedPro/Kartu/*.md, ikut sinkron), pengingat & status bar
+		fcStatusBar(this);
+		this.addCommand({ id: "flashcard-due", name: "Studio Flashcard: ulang kartu jatuh tempo", callback: async () => { const v = await this.open("mflash" as Page); const { studyDue } = await import("./fc/studio"); void studyDue(v as unknown as HubView); } });
 		// CPPT tim: sinkron otomatis tiap ±60 detik (hanya bila sudah dihubungkan)
 		this.registerInterval(window.setInterval(() => { if (this.lic.ok && teamReady(this)) void teamSync(this); if (this.lic.ok && vsCfg(this).on) void vaultSync(this); }, 60000));
 		watchVault(this);
@@ -86,9 +94,21 @@ export default class MedProPlugin extends Plugin {
 		const drawSb = () => { const s = pomo(this); const r = s.run; if (!r) { sb.setText(""); sb.style.display = "none"; return; } sb.style.display = ""; sb.setText(`${PHASE[r.phase].icon} ${r.waiting ? "siap" : mmss(remaining(r))}${r.left !== undefined ? " ⏸" : ""}`); sb.setAttr("aria-label", "Pomodoro MedPro"); };
 		this.register(onPomo(drawSb)); drawSb();
 		this.registerInterval(window.setInterval(() => { if (pomo(this).run) pomoTick(this); }, 1000));
-		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } });
+		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } void this.flashcardStartup(); });
 	}
-	onunload() { unloadGeo();
+	/** 5.13: muat jadwal flashcard, pindahkan jadwal lama (kotak) ke FSRS sekali, kenali catatan RemNote dari perangkat lain. */
+	private async flashcardStartup() {
+		try {
+			await fcInit(this);
+			const fake = { plugin: this } as unknown as HubView;
+			const m = med(this) as unknown as { srs?: Record<string, { b: number; due: number }> };
+			await migrateLegacy(this, { rnProg: await legacyRnProgress(this), dzSrs: m.srs, gapsRn: RN_GAP, gapsDz: [1, 1, 3, 7, 14, 30, 60] });
+			window.setTimeout(() => void rnDetect(fake), 4000);
+			this.registerEvent(this.app.vault.on("create", (f) => { if (f.path === `${RN_DIR}/catatan-remnote.md`) window.setTimeout(() => void rnDetect(fake), 1500); }));
+			await fcStartup(this);
+		} catch (e) { console.error("MedPro flashcard: gagal memulai", e); }
+	}
+	onunload() { void import("./fc/store").then(({ fcFlush }) => fcFlush()); unloadGeo();
 		disposeAnat3D(); stopMusic(); void disposeOcr();
 		if (this.saveTimer) { window.clearTimeout(this.saveTimer); void this.saveData(this.data); }
 	}

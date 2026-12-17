@@ -1,59 +1,44 @@
 /**
- * MedPro 5.12 — Catatan RemNote: impor, simpan, jadwal ulangan & gambar offline.
+ * MedPro 5.12–5.13 — Catatan RemNote: impor, simpan, dan gambar offline.
  *
- * Penyimpanan (di vault, ikut tersinkron bersama vault):
- *   MedPro/RemNote/catatan.json  — paket catatan hasil impor (±1–2 MB)
- *   MedPro/RemNote/progres.json  — jadwal ulangan kartu di MedPro
- *   MedPro/RemNote/gambar/       — salinan gambar untuk dipakai tanpa internet (opsional)
- * data.json hanya menyimpan ringkasan kecil (RnIndex) agar halaman penyakit tahu ada catatan tanpa membaca paket.
+ * 5.13: paket disimpan sebagai catatan .md terkompresi (MedPro/RemNote/catatan-remnote.md) agar ikut tersinkron
+ * ke HP/laptop lain lewat Obsidian Sync/iCloud/Drive. Perangkat lain otomatis mengenali paketnya.
+ * Jadwal ulangan kartu dipindah ke penyimpanan flashcard bersama (src/fc/store.ts, penjadwal FSRS).
+ *   MedPro/RemNote/gambar/   — salinan gambar untuk dipakai tanpa internet (opsional)
  */
 import { Notice, normalizePath, requestUrl } from "obsidian";
 import { strFromU8, unzipSync } from "fflate";
 import type { HubView } from "../hub-view";
 import type MedProPlugin from "../main";
-import { isoDay, store } from "../kit";
+import { store } from "../kit";
 import { convertRemNote, nodeTitle, RN_GAP, type CardDoc, type RemDoc } from "./convert";
 import { linkPack, MATCH_VERSION } from "./match";
-import type { RnCard, RnIndex, RnPack } from "./types";
+import type { RnIndex, RnPack } from "./types";
+import { decGz, decMd, encGz, ensureDir, fcInit, getCard, putCard, snapshot } from "../fc/store";
+import { replay, type Rating } from "../fc/fsrs";
+import { fcSet } from "../fc/store";
+import { applyOverrides } from "./links";
 
 export const RN_DIR = "MedPro/RemNote";
-const PACK = `${RN_DIR}/catatan.json`;
-const PROG = `${RN_DIR}/progres.json`;
+const PACK_MD = `${RN_DIR}/catatan-remnote.md`;
+const PACK_OLD = `${RN_DIR}/catatan.json`;
+const PROG_OLD = `${RN_DIR}/progres.json`;
 const IMG_DIR = `${RN_DIR}/gambar`;
+export { RN_GAP };
 
-interface RnState { idx: RnIndex | null; daily: number; newPer: number; ioAll: boolean }
-export const rnState = (hub: HubView) => store<RnState>(hub, "rn", () => ({ idx: null, daily: 20, newPer: 10, ioAll: true }));
+interface RnState { idx: RnIndex | null; ioAll: boolean; ioMode?: "all" | "one" | "seq"; diff?: { t: number; add: number; chg: number; del: number; addT: string[] } }
+export const rnState = (hub: HubView) => store<RnState>(hub, "rn", () => ({ idx: null, ioAll: true }));
 export const rnIndex = (hub: HubView): RnIndex | null => rnState(hub).idx;
 export const rnHasDz = (hub: HubView, id: string) => !!rnIndex(hub)?.dz[id];
 
 // ------------------------------------------------------------------ paket
 let PK: RnPack | null = null;
-let PK_FILE = "";
+let PK_MADE = 0;
 let LOADING: Promise<RnPack | null> | null = null;
 export const rnCached = (): RnPack | null => PK;
-
-async function ensureDir(p: MedProPlugin, dir: string) {
-	const a = p.app.vault.adapter; let cur = "";
-	for (const part of normalizePath(dir).split("/")) { cur = cur ? `${cur}/${part}` : part; if (!(await a.exists(cur))) { try { await a.mkdir(cur); } catch { /* sudah ada */ } } }
-}
-/** Muat paket (sekali per sesi; dihitung ulang tautannya bila aturan pencocok MedPro berubah). */
-export function rnLoad(hub: HubView): Promise<RnPack | null> {
-	const idx = rnIndex(hub); if (!idx) return Promise.resolve(null);
-	if (PK && PK_FILE === idx.file) return Promise.resolve(PK);
-	if (LOADING) return LOADING;
-	LOADING = (async () => {
-		try {
-			const a = hub.plugin.app.vault.adapter; const f = normalizePath(idx.file);
-			if (!(await a.exists(f))) { new Notice("Catatan RemNote tidak ditemukan di vault — impor ulang dari halaman Catatan RemNote."); return null; }
-			const pk = JSON.parse(await a.read(f)) as RnPack;
-			if (pk.mv !== MATCH_VERSION) { linkPack(pk); await a.write(f, JSON.stringify(pk)); rnState(hub).idx = indexOf(pk, idx.file); hub.plugin.requestSave(); }
-			PK = pk; PK_FILE = idx.file; await loadImgCache(hub.plugin);
-			return pk;
-		} catch (e) { console.error("MedPro RemNote: gagal memuat", e); new Notice("Catatan RemNote gagal dibaca."); return null; }
-		finally { LOADING = null; }
-	})();
-	return LOADING;
-}
+const packListeners = new Set<(pk: RnPack) => void>();
+/** Dipanggil setiap paket dimuat/diubah (mis. untuk membangun indeks tautan obat/pemfis). */
+export const onPack = (f: (pk: RnPack) => void) => { packListeners.add(f); if (PK) f(PK); return () => packListeners.delete(f); };
 
 function indexOf(pk: RnPack, file: string): RnIndex {
 	const dz: Record<string, number> = {};
@@ -63,8 +48,58 @@ function indexOf(pk: RnPack, file: string): RnIndex {
 	let occ = 0; for (const c of pk.cards) if (c.k === "o") occ++;
 	return { file, made: pk.made, exp: pk.exp, nodes: pk.nodes.length, cards: pk.cards.length, occ, img: pk.img.length, dz, bag, tops: pk.roots.map((r) => nodeTitle(pk, r)).slice(0, 8) };
 }
+async function writePack(p: MedProPlugin, pk: RnPack) {
+	await ensureDir(p, RN_DIR);
+	const idx = indexOf(pk, PACK_MD);
+	const sum = `**Catatan RemNote untuk MedPro** · ${idx.nodes} catatan · ${idx.cards} kartu · ${idx.occ} image occlusion · tertaut ke ${Object.keys(idx.dz).length} penyakit. Buka dari MedPro → Catatan RemNote.\n\n\`\`\`json\n${JSON.stringify({ made: idx.made, exp: idx.exp, nodes: idx.nodes, cards: idx.cards })}\n\`\`\``;
+	await p.app.vault.adapter.write(normalizePath(PACK_MD), encGz("catatan RemNote (terkompresi)", pk, sum));
+}
+/** Perangkat lain: paket sudah tersinkron tetapi belum dikenali → kenali otomatis. */
+export async function rnDetect(hub: HubView): Promise<boolean> {
+	const a = hub.plugin.app.vault.adapter; const st = rnState(hub);
+	try {
+		if (await a.exists(normalizePath(PACK_MD))) {
+			const head = decMd<{ made: number }>((await a.read(normalizePath(PACK_MD))).slice(0, 2000));
+			if (!st.idx || st.idx.file !== PACK_MD || (head && head.made !== st.idx.made)) { PK = null; const pk = await loadFile(hub.plugin); if (pk) { st.idx = indexOf(pk, PACK_MD); hub.plugin.requestSave(); return true; } }
+			return !!st.idx;
+		}
+		if (await a.exists(normalizePath(PACK_OLD))) { const pk = JSON.parse(await a.read(normalizePath(PACK_OLD))) as RnPack; await writePack(hub.plugin, pk); st.idx = indexOf(pk, PACK_MD); hub.plugin.requestSave(); PK = null; return true; }
+		if (st.idx) { st.idx = null; hub.plugin.requestSave(); }
+	} catch (e) { console.error("MedPro RemNote: deteksi paket gagal", e); }
+	return !!st.idx;
+}
+async function loadFile(p: MedProPlugin): Promise<RnPack | null> {
+	const a = p.app.vault.adapter;
+	if (await a.exists(normalizePath(PACK_MD))) return decGz<RnPack>(await a.read(normalizePath(PACK_MD)));
+	if (await a.exists(normalizePath(PACK_OLD))) return JSON.parse(await a.read(normalizePath(PACK_OLD))) as RnPack;
+	return null;
+}
+/** Muat paket (sekali per sesi; tautan dihitung ulang bila aturan pencocok MedPro berubah). */
+export function rnLoad(hub: HubView): Promise<RnPack | null> {
+	const idx = rnIndex(hub);
+	if (PK && idx && PK_MADE === idx.made) return Promise.resolve(PK);
+	if (LOADING) return LOADING;
+	LOADING = (async () => {
+		try {
+			if (!idx && !(await rnDetect(hub))) return null;
+			const pk = PK ?? (await loadFile(hub.plugin));
+			if (!pk) { new Notice("Catatan RemNote tidak ditemukan di vault — impor ulang dari halaman Catatan RemNote."); return null; }
+			await fcInit(hub.plugin);
+			if (pk.mv !== MATCH_VERSION) { linkPack(pk); applyOverrides(pk); await writePack(hub.plugin, pk); }
+			else applyOverrides(pk);
+			rnState(hub).idx = indexOf(pk, PACK_MD); hub.plugin.requestSave();
+			PK = pk; PK_MADE = pk.made; await loadImgCache(hub.plugin);
+			for (const f of [...packListeners]) { try { f(pk); } catch (e) { console.error(e); } }
+			return pk;
+		} catch (e) { console.error("MedPro RemNote: gagal memuat", e); new Notice("Catatan RemNote gagal dibaca."); return null; }
+		finally { LOADING = null; }
+	})();
+	return LOADING;
+}
+/** Simpan ulang indeks setelah tautan manual berubah. */
+export function rnReindex(hub: HubView) { if (PK) { rnState(hub).idx = indexOf(PK, PACK_MD); hub.plugin.requestSave(); for (const f of [...packListeners]) { try { f(PK); } catch { /* */ } } } }
 
-/** Impor ekspor RemNote: .zip (berisi rem.json & cards.json), rem.json saja, atau paket MedPro (.json). */
+/** Impor ekspor RemNote: .zip (berisi rem.json & cards.json), rem.json saja, atau paket MedPro. */
 export async function rnImport(hub: HubView, file: File, onStatus?: (t: string) => void): Promise<RnPack | null> {
 	const buf = new Uint8Array(await file.arrayBuffer());
 	let remTxt = "", cardTxt = "";
@@ -84,61 +119,52 @@ export async function rnImport(hub: HubView, file: File, onStatus?: (t: string) 
 		const exp = typeof (remJ as { exportDate?: unknown }).exportDate === "string" ? String((remJ as { exportDate: string }).exportDate).slice(0, 10) : undefined;
 		pk = convertRemNote(docs, cards, { name: "RemNote", exported: exp });
 	}
+	await fcInit(hub.plugin);
+	await snapshot("sebelum-impor-remnote");
 	onStatus?.("Menautkan ke penyakit MedPro…");
 	linkPack(pk);
-	await ensureDir(hub.plugin, RN_DIR);
-	await hub.plugin.app.vault.adapter.write(normalizePath(PACK), JSON.stringify(pk));
-	const st = rnState(hub); st.idx = indexOf(pk, PACK); hub.plugin.requestSave();
-	PK = pk; PK_FILE = PACK; await loadImgCache(hub.plugin);
+	(pk as RnPack & { auto?: unknown }).auto = undefined;
+	applyOverrides(pk);
+	// 5.13: bandingkan dengan impor sebelumnya (catatan baru / berubah / dihapus)
+	const old = PK ?? (await loadFile(hub.plugin).catch(() => null));
+	if (old?.rid && pk.rid) {
+		const om = new Map<string, number>(); old.rid.forEach((r, i) => om.set(r, old.hx?.[i] ?? 0));
+		const nm = new Set(pk.rid); let add = 0, chg = 0; const addT: string[] = [];
+		pk.rid.forEach((r, i) => { const h = om.get(r); if (h === undefined) { add++; if (addT.length < 12 && pk.nodes[i].c?.length) addT.push(nodeTitle(pk, i)); } else if (h !== (pk.hx?.[i] ?? 0)) chg++; });
+		const del = old.rid.filter((r) => !nm.has(r)).length;
+		rnState(hub).diff = { t: Date.now(), add, chg, del, addT };
+	} else rnState(hub).diff = undefined;
+	// 5.13: jadwal RemNote → FSRS (diputar ulang dari riwayatmu) untuk kartu yang belum punya jadwal di MedPro
+	onStatus?.("Menghitung jadwal FSRS dari riwayat RemNote…");
+	seedFsrs(pk);
+	await writePack(hub.plugin, pk);
+	const st = rnState(hub); st.idx = indexOf(pk, PACK_MD); hub.plugin.requestSave();
+	PK = pk; PK_MADE = pk.made; await loadImgCache(hub.plugin);
+	for (const f of [...packListeners]) { try { f(pk); } catch (e) { console.error(e); } }
 	return pk;
 }
-export async function rnRemove(hub: HubView, withProgress: boolean) {
+/** Kartu yang punya riwayat di RemNote tetapi belum pernah diulang di MedPro: hitung status FSRS dari riwayatnya. */
+export function seedFsrs(pk: RnPack): number {
+	const p = fcSet().p; let n = 0;
+	for (const c of pk.cards) {
+		if (getCard(c.id)) continue;
+		let fs = c.h?.length ? replay(p, c.h.map(([t, g]) => ({ t, g: g as Rating })), c.id) : null;
+		if (!fs && c.due) { const due = new Date(`${c.due}T08:00:00`).getTime(); const s = RN_GAP[c.b ?? 0] ?? 1; fs = { s, d: 5, due, last: due - s * 864e5, reps: 1, lapses: 0, st: 2, step: 0 }; }
+		if (fs) { putCard(c.id, fs, 0); n++; }
+	}
+	return n;
+}
+export async function rnRemove(hub: HubView) {
 	const a = hub.plugin.app.vault.adapter;
-	try { if (await a.exists(normalizePath(PACK))) await a.remove(normalizePath(PACK)); } catch (e) { console.error(e); }
-	if (withProgress) { try { if (await a.exists(normalizePath(PROG))) await a.remove(normalizePath(PROG)); } catch (e) { console.error(e); } PROG_DATA = null; }
-	rnState(hub).idx = null; hub.plugin.requestSave(); PK = null; PK_FILE = "";
+	await snapshot("sebelum-hapus-remnote");
+	for (const f of [PACK_MD, PACK_OLD]) { try { if (await a.exists(normalizePath(f))) await a.remove(normalizePath(f)); } catch (e) { console.error(e); } }
+	rnState(hub).idx = null; hub.plugin.requestSave(); PK = null; PK_MADE = 0;
 }
-
-// ------------------------------------------------------------------ jadwal ulangan
-interface Prog { v: 1; s: Record<string, [number, string]>; days: Record<string, number> }
-let PROG_DATA: Prog | null = null; let progTimer = 0; let progPlugin: MedProPlugin | null = null;
-export async function rnProg(hub: HubView): Promise<Prog> {
-	if (PROG_DATA) return PROG_DATA;
-	try { const a = hub.plugin.app.vault.adapter; const f = normalizePath(PROG); if (await a.exists(f)) { const p = JSON.parse(await a.read(f)) as Prog; p.s ??= {}; p.days ??= {}; PROG_DATA = p; return p; } } catch (e) { console.error(e); }
-	PROG_DATA = { v: 1, s: {}, days: {} }; return PROG_DATA;
+/** Jadwal kotak lama (5.12) untuk dipindahkan ke FSRS. */
+export async function legacyRnProgress(p: MedProPlugin): Promise<Record<string, [number, string]> | undefined> {
+	try { const a = p.app.vault.adapter; if (await a.exists(normalizePath(PROG_OLD))) return (JSON.parse(await a.read(normalizePath(PROG_OLD))) as { s?: Record<string, [number, string]> }).s; } catch { /* */ }
+	return undefined;
 }
-export const rnProgSync = () => PROG_DATA;
-function saveProgSoon(p: MedProPlugin) {
-	progPlugin = p; window.clearTimeout(progTimer);
-	progTimer = window.setTimeout(() => void flushProg(), 1500);
-}
-export async function flushProg() {
-	window.clearTimeout(progTimer); const p = progPlugin; if (!p || !PROG_DATA) return;
-	try { await ensureDir(p, RN_DIR); await p.app.vault.adapter.write(normalizePath(PROG), JSON.stringify(PROG_DATA)); } catch (e) { console.error("MedPro RemNote: progres gagal disimpan", e); }
-}
-const addDays = (d: string, k: number) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + k); return isoDay(x); };
-/** Status kartu: [kotak, jatuh tempo] — progres MedPro menang atas jadwal bawaan RemNote. */
-export function cardState(c: RnCard, p: Prog | null): { b: number; due?: string; fresh: boolean } {
-	const s = p?.s[c.id]; if (s) return { b: s[0], due: s[1], fresh: false };
-	if (c.due) return { b: c.b ?? 0, due: c.due, fresh: false };
-	return { b: 0, fresh: true };
-}
-export type Grade = 0 | 1 | 2;
-/** Selang berikutnya (hari) untuk tiap nilai — untuk label tombol. */
-export function nextGaps(c: RnCard, p: Prog | null): [number, number, number] {
-	const s = cardState(c, p); const b = s.fresh ? 0 : s.b;
-	return [1, Math.max(1, Math.round(RN_GAP[b] / 2)), RN_GAP[Math.min(RN_GAP.length - 1, b + 1)]];
-}
-export function rnGrade(hub: HubView, p: Prog, c: RnCard, g: Grade) {
-	const s = cardState(c, p); const today = isoDay();
-	// kartu baru yang langsung diingat naik ke kotak 2 (3 hari); yang ragu tetap di kotaknya
-	const b = g === 0 ? 0 : g === 1 ? s.b : Math.min(RN_GAP.length - 1, s.b + 1);
-	const gap = g === 0 ? 1 : g === 1 ? Math.max(1, Math.round(RN_GAP[s.b] / 2)) : RN_GAP[b];
-	p.s[c.id] = [b, addDays(today, gap)];
-	p.days[today] = (p.days[today] ?? 0) + 1;
-	saveProgSoon(hub.plugin);
-}
-export function isDue(c: RnCard, p: Prog | null, today = isoDay()) { const s = cardState(c, p); return !s.fresh && !!s.due && s.due <= today; }
 
 // ------------------------------------------------------------------ gambar (online atau salinan offline di vault)
 const CACHED = new Set<string>();
@@ -152,12 +178,13 @@ async function loadImgCache(p: MedProPlugin) {
 	try { const a = p.app.vault.adapter; if (await a.exists(normalizePath(IMG_DIR))) for (const f of (await a.list(normalizePath(IMG_DIR))).files) CACHED.add(f.split("/").pop()!); } catch { /* */ }
 }
 export function rnImgSrc(p: MedProPlugin, url: string): string {
+	if (url.startsWith("vault:")) return p.app.vault.adapter.getResourcePath(normalizePath(url.slice(6)));
 	const f = fname(url);
 	if (CACHED.has(f)) return p.app.vault.adapter.getResourcePath(normalizePath(`${IMG_DIR}/${f}`));
 	return url;
 }
 export const rnImgCachedCount = (pk: RnPack) => pk.img.filter((u) => CACHED.has(fname(u))).length;
-/** Unduh semua gambar ke vault agar bisa dibuka tanpa internet. */
+/** Unduh semua gambar ke vault agar bisa dibuka tanpa internet (dan ikut tersinkron ke perangkat lain). */
 export async function rnCacheImages(hub: HubView, pk: RnPack, onProg: (done: number, total: number, fail: number) => void): Promise<{ ok: number; fail: number }> {
 	await ensureDir(hub.plugin, IMG_DIR);
 	let ok = 0, fail = 0, done = 0; const todo = pk.img.filter((u) => !CACHED.has(fname(u)));

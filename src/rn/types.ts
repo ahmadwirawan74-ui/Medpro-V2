@@ -18,7 +18,7 @@ export type Seg =
 	| { s: 1 };
 
 /** Kotak image occlusion — koordinat pecahan (0–1) terhadap ukuran gambar. */
-export interface Occ { x: number; y: number; w: number; h: number; id: string; l?: string }
+export interface Occ { x: number; y: number; w: number; h: number; id: string; l?: string; /** 1 = oval */ e?: 1; /** grup: kotak bergrup sama = satu kartu */ g?: string }
 
 export interface RnNode {
 	/** isi utama (kiri "::") */
@@ -46,6 +46,8 @@ export interface RnCard {
 	/** jadwal dari RemNote: hari jatuh tempo (YYYY-MM-DD) & kotak 0–5 */
 	due?: string;
 	b?: number;
+	/** 5.13: riwayat ulangan RemNote [waktu ms, nilai 1–4] — diputar ulang dengan FSRS */
+	h?: [number, number][];
 }
 
 /** Topik catatan yang tertaut ke penyakit MedPro. */
@@ -67,6 +69,10 @@ export interface RnPack {
 	topics: RnTopic[];
 	/** node → id bagian klinis MedPro (spesialisasi) */
 	bag: [number, string][];
+	/** 5.13: id rem asli per node (stabil antar-impor) — untuk tautan manual & perbandingan impor ulang */
+	rid?: string[];
+	/** 5.13: sidik isi per node (untuk "yang berubah sejak impor terakhir") */
+	hx?: number[];
 }
 
 /** Ringkasan kecil di data.json (agar halaman penyakit tahu ada catatan tanpa membaca paket). */

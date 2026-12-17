@@ -6,6 +6,9 @@
 import { bagianSearch } from "./bagian";
 import { geoSearch } from "./geo/epi-card";
 import { rnSearchHits } from "./rn/ui";
+import { fold } from "./rn/match";
+let DZF: string[] | null = null;
+const foldedDz = () => (DZF ??= DISEASES.map((d) => ` ${fold(`${d.name} ${d.en ?? ""}`)} `));
 import { setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { PAGES, PAGE_KEYS } from "./hub-view";
@@ -51,11 +54,13 @@ export function searchAll(hub: HubView, Q: string): Group[] {
 	try { groups.push(["Bagian & alat interaktif", bagianSearch(hub, Q)]); } catch (e) { console.warn("MedPro: pencarian bagian dilewati", e); }
 	try { groups.push(["Peta kesehatan Indonesia", geoSearch(hub, Q)]); } catch (e) { console.warn("MedPro: pencarian peta dilewati", e); }
 	try { groups.push(["Catatan RemNote", rnSearchHits(hub, Q)]); } catch (e) { console.warn("MedPro: pencarian catatan RemNote dilewati", e); }
-	const dz = DISEASES.map((d) => ({ d, n: nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`) })).filter((x) => ws.every((w) => x.n.includes(w))).slice(0, 6);
+	// 5.13: ejaan disamakan (tuberculosis = tuberkulosis, haemorrhoid = hemoroid, dll.) bila pencarian biasa tidak cocok
+	const fq = fold(Q).split(" ").filter(Boolean); const DF = foldedDz();
+	const dz = DISEASES.map((d, i) => ({ d, n: nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`), f: DF[i] })).filter((x) => ws.every((w) => x.n.includes(w)) || (fq.length > 0 && fq.every((w) => x.f.includes(` ${w}`)))).slice(0, 6);
 	groups.push(["Penyakit", dz.map(({ d }) => ({ t: d.name, s: [d.icd, `SKDI ${d.lvl}`].filter(Boolean).join(" · "), ic: "🩺", c: sysColor(d.sys), go: () => openDisease(hub, d.id) }))]);
 	const dr = searchDrugs(Q, allDrugs(hub.plugin)).slice(0, 6);
 	groups.push(["Obat", dr.map((d) => ({ t: d.name, s: d.cls, ic: catOf(d.cat).icon, c: catOf(d.cat).color, go: () => openDrug(hub, d.id) }))]);
-	const pf = PFM.filter((x) => { const n = nrm(x.name + " " + x.steps.map((s) => s[0]).join(" ")); return ws.every((w) => n.includes(w)); }).slice(0, 5);
+	const pf = PFM.filter((x) => { const n = nrm(x.name + " " + x.steps.map((s) => s[0]).join(" ")); return ws.every((w) => n.includes(w)) || (fq.length > 0 && fq.every((w) => ` ${fold(x.name)}`.includes(` ${w}`))); }).slice(0, 5);
 	groups.push(["Pemeriksaan fisik", pf.map((x) => ({ t: x.name, s: pfGroup(x.g).name, ic: pfGroup(x.g).icon, c: sysColor(x.g), go: () => openPfMat(hub, x.id) }))]);
 	// 5.2: satu sumber gagal (mis. aset anatomi 3D belum termuat) tidak boleh menggagalkan seluruh pencarian
 	let an: ReturnType<typeof anatSearch> = []; try { an = anatSearch(Q).slice(0, 5); } catch (e) { console.warn("MedPro: pencarian anatomi dilewati", e); }

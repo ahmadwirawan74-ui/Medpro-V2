@@ -415,9 +415,9 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			tools.remove();
 			try { rnQuizBox(hub, body, d.id, d.name); } catch (e) { console.error(e); }
 			const cs = cardsOf(d); const due = dueCards(hub, [d.id]);
-			const sk = acc(body, "🗂️", `Kartu hafalan berjeda — ${due.length} jatuh tempo dari ${cs.length} kartu`, true, "is-accent");
+			const sk = acc(body, "🗂️", `Kartu hafalan FSRS — ${due.length} siap diulang dari ${cs.length} kartu`, true, "is-accent");
 			srsPanel(hub, sk, due, d.name);
-			sk.createDiv({ cls: "mp-small mp-muted", text: "Jawab dalam hati, buka jawaban, lalu nilai diri. Kartu yang diingat muncul lagi 1→3→7→14→30→60 hari kemudian; yang lupa diulang hari ini." });
+			sk.createDiv({ cls: "mp-small mp-muted", text: "Jawab dalam hati, balik kartu, lalu nilai: Lagi · Sulit · Bisa · Mudah. Kartu baru muncul lagi dalam 10 menit → 1 jam, lalu hari → minggu → bulan sesuai kekuatan ingatanmu." });
 			dzQuiz(hub, body, d, (ch) => { bookJump(ch); st?.go("buku", true); }); return;
 		} else if (DZ.tab === "pop") {
 			popTab(hub, body, d);

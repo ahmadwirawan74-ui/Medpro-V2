@@ -17,6 +17,8 @@ import { generateCases, levelOf, skdOf } from "./casegen";
 import { pclCaseIdFor, pclCuratedMp } from "pcl-engine";
 import { Notice } from "obsidian";
 import { arenaAddXp } from "../arena";
+import { rnHasDz } from "../rn/store";
+import { studySel } from "../fc/studio";
 import type { HubView } from "../hub-view";
 import { isLearned, toggleLearned } from "../dz-learn";
 import { DAILY_BONUS, dailyCase, markDailyDone } from "./daily";
@@ -86,7 +88,12 @@ export function buildBridge(plugin: MedProPlugin) {
 			pfGroup: (g: string) => { const m = PFM.find((x) => x.g === g); if (m) withHub((hub) => openPfMat(hub, m.id)); },
 			proc: (id: string) => withHub((hub) => openProc(hub, id)),
 			page: (pg: string) => withHub((hub) => hub.navigate(pg as Page)),
+			/** 5.13: catatan RemNote-mu untuk penyakit ini */
+			rn: (id: string) => withHub((hub) => openDisease(hub, id, "rn")),
+			/** 5.13: flashcard penyakit ini (FSRS) */
+			cards: (id: string) => withHub((hub) => { const d = diseaseById(id); void studySel(hub, [{ k: "dz", id }], d?.name ?? "Flashcard", { icon: "🎮" }); }),
 		},
+		rnHas: (mp: string): boolean => rnHasDz(H, mp),
 		/** Progres belajar MedPro: penyakit ditandai "sudah dipelajari" (tampil di halaman penyakit & progres per sistem). */
 		learned: (mp: string): boolean => isLearned(H, mp),
 		setLearned: (mp: string, on: boolean) => toggleLearned(H, mp, on),
