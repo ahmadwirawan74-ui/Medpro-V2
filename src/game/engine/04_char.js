@@ -37,7 +37,7 @@ function outfitStyle(L) {
     case 'coat':
       return { top: '#f7f7f3', bottom: '#4b5164', shoe: '#2e2a33', sleeve: 'long', coat: '#f7f7f3', inner: '#a9d3f5', tie: '#3d5fae', steth: true };
     case 'scrub':
-      return { top: '#36a3a6', bottom: '#36a3a6', shoe: '#f2f2f2', sleeve: 'short', vneck: true, pocket: true };
+      return { top: L.top || '#36a3a6', bottom: L.top || '#36a3a6', shoe: '#f2f2f2', sleeve: 'short', vneck: true, pocket: true };
     case 'gold':
       return { top: '#fff1cb', bottom: '#2e3a5c', shoe: '#6b3f22', sleeve: 'long', coat: '#fff1cb', inner: '#ffffff', trim: '#e2ab27', bow: '#d8443c', steth: true };
     case 'nurse':

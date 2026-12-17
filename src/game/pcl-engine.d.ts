@@ -1,9 +1,10 @@
 /** Deklarasi tipe untuk modul virtual "pcl-engine" (lihat pclEnginePlugin di esbuild.config.mjs). */
 declare module "pcl-engine" {
-	export interface PclSaveData { save?: unknown; settings?: Record<string, unknown> }
+	export interface PclSaveData { slots61?: unknown[]; save?: unknown; settings?: Record<string, unknown> }
 	export interface PclGameOpts {
 		data?: PclSaveData;
 		app?: unknown;
+        onRestore?: (d:PclSaveData)=>void;
 		photoDir?: string;
 		/** Dipanggil saat game menyimpan; `now` = penyimpanan penting (manual / akhir hari). */
 		onSave?: (d: PclSaveData, now?: boolean) => unknown;

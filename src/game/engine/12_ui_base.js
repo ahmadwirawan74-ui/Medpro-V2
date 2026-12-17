@@ -113,9 +113,13 @@ Object.assign(PixelClinicGame.prototype, {
       id, wrap, body, build, opts,
       refresh: () => {
         const sc = body.scrollTop;
+        const scroll61 = ['.p6-main','.p6-case','.p6-list','.p6-exbar'].map(q=>[q,body.querySelector(q)?.scrollTop||0,body.querySelector(q)?.scrollLeft||0]);
+        const tool61=body.dataset.tool61;
         clearEl(body);
         build(body, panel);
         body.scrollTop = sc;
+        if(tool61===(panel.tool61||''))for(const [q,y,x] of scroll61){const v=body.querySelector(q);if(v){v.scrollTop=y;v.scrollLeft=x}}
+        body.dataset.tool61=panel.tool61||'';
       },
     };
     this.panel = panel;
@@ -457,6 +461,7 @@ Object.assign(PixelClinicGame.prototype, {
 
   askNewGame() {
     const doIt = () => {
+      this.focus61 = this.drillPt = null;
       this.st = defaultState();
       this.patients = [];
       this.jobs = [];
@@ -480,9 +485,9 @@ Object.assign(PixelClinicGame.prototype, {
     };
     if (this.title && this.title.parentNode) this.title.parentNode.removeChild(this.title);
     this.title = null;
-    this.confirm('Mulai permainan baru?', 'Semua progres (koin, level, rumah, fasilitas, pasien rawat inap, buku kasus) akan dihapus. Tidak bisa dibatalkan!', 'Hapus & Mulai Baru', doIt, 'Kembali');
+    this.confirm('Mulai permainan baru?', 'Progres otomatis akan dihapus, termasuk koin, level, rumah, fasilitas dan riwayat pasien. Tiga slot manual tetap tersedia. Tindakan ini tidak dapat dibatalkan.', 'Hapus & Mulai Baru', doIt, 'Kembali');
     this.panel.opts.onClose = () => {
-      if (!this.title) this.showTitle();
+      if (!this.title && !this.panel?.screen61) this.showTitle();
     };
   },
 
@@ -492,7 +497,7 @@ Object.assign(PixelClinicGame.prototype, {
       const ul = h('ul', 'pcl-list');
       [
         'Keluar rumah lewat keset → jalan Kota Sentosa → ikuti trotoar ke barat sampai Klinik (atau naik ojek dari halte). Pasien mendaftar & antre di Lobi.',
-        'Kota hidup: belanja di Toko Kelontong, Apotek & Pasar pagi, makan di Warung, bantu Posyandu & UKS, kunjungan rumah, dan sapa warga — ada yang sedang sakit! (G = Tas, N = Peta Kota)',
+        'Kota hidup: belanja di Toko Kelontong, Apotek & Pasar pagi, makan di Warung, bantu Posyandu & UKS, kunjungan rumah, dan sapa warga — ada yang sedang sakit! (Y = Sentosa, G = Tas, N = Peta Kota)',
         'Di Poli Umum, panggil pasien dari Meja Dokter, lalu buka Rekam Medis di ranjang periksa.',
         'Tidak ada batas waktu tunggu: yang dinilai adalah ketepatan pemeriksaan, diagnosis (ICD-10), resep & disposisi.',
         'Order lab/radiologi lalu proses di ruangannya; resep diracik di Farmasi lalu diserahkan ke pasien.',

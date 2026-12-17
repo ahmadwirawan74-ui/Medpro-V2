@@ -22,6 +22,7 @@ Object.assign(PixelClinicGame.prototype, {
     if (!c) return false;
     const fresh = !this.st.started;
     if (this.title) this.startFromTitle();
+    if(this.panel?.screen61){this.closePanel(true);this.st.started=true}
     if (this.canPracticeInWorld(c)) {
       // permainan baru: biarkan sambutan tetap tampil — pasien menunggu di lobi/IGD
       if (!fresh) this.closePanel(true);
@@ -49,13 +50,16 @@ Object.assign(PixelClinicGame.prototype, {
   drillCase(id) {
     const c = PCL_CASE_BY_ID[id];
     if (!c) return false;
-    const pt = this.makePatient(c, this.scene, 0, 0);
+    const pt = this.makePatient(c, this.scene.id, 0, 0);
     pt.drill = true;
     pt.state = 'inRoom';
     pt.emr.opened = true;
     pt.emr.tab = c.unit === 'igd' ? 'survey' : 'hx';
     if (this.settings.hints) pt.emr.hint = true;
     if (c.unit === 'igd') pt.emr.triase = '';
+    return this.run61(pt,c);
+  },
+  run61(pt,c) {
     this.drillPt = pt;
     this.audio.play('paper');
     this.openPanel(
@@ -66,7 +70,7 @@ Object.assign(PixelClinicGame.prototype, {
         onClose: () => {
           if (pt.finishing || pt.result) return;
           if (this.drillPt === pt) this.drillPt = null;
-          this.toast('Latihan langsung ditutup. Buka lagi dari Buku Kasus atau MedPro.');
+          this.toast('Latihan dijeda. Pilih Lanjutkan kasus di Sentosa.');
         },
       }
     );

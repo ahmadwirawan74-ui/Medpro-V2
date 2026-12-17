@@ -275,27 +275,25 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "5.13"; hub.plugin.requestSave(); }
-	return v.seen === "5.13";
+	if (set) { v.seen = "6.1.0"; hub.plugin.requestSave(); }
+	return v.seen === "6.1.0";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 5.13" }); h.createSpan({ cls: "mp-v3-nt", text: "Studio Flashcard dengan FSRS, sinkron HP ↔ laptop + cadangan, dan 20 fitur catatan RemNote" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 6.1.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Pixel Clinic · Jelajah Sentosa" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("layers", "Studio Flashcard", "Pilih materi apa saja — penyakit, bagian, obat, pemeriksaan fisik, catatan RemNote, catatan Obsidian #flashcards, gambar — lalu belajar berurutan, acak, atau yang paling mudah lupa dulu. Simpan sebagai dek.");
-	it("brain", "Jadwal FSRS (menit → jam → hari → bulan)", "Kartu baru muncul lagi 10 menit & 1 jam, lalu harian–bulanan sesuai kekuatan ingatan. Tombol Lagi · Sulit · Bisa · Mudah menampilkan kapan kartu kembali; riwayat RemNote ikut dihitung.");
-	it("bell", "Pengingat", "Pemberitahuan kartu jatuh tempo saat Obsidian dibuka, pengingat harian pada jam pilihanmu, angka di status bar, dan berkas .ics untuk kalender HP.");
-	it("refresh-cw", "Sinkron & cadangan", "Progres, dek & image occlusion tersimpan di MedPro/Kartu — ikut sinkron ke HP/laptop lain. Log penyimpanan, cadangan harian otomatis, dan tombol Pulihkan bila data tampak tereset.");
-	it("book-marked", "20 fitur catatan RemNote", "Nama obat & pemeriksaan fisik di catatan jadi tautan, catatan per bab di Materi lengkap, tautkan sendiri, sesi fokus 15 menit, soal kasus, bandingkan penyakit, ujian UKMPPD berwaktu, dan lainnya.");
-	it("image", "Image occlusion lebih lengkap", "Oval, gabung beberapa kotak jadi satu kartu, mode berurutan, ketik jawaban, cubit untuk zoom, gambar dari vault, dan dari Atlas 3D (label tertutup otomatis).");
+	it("map","Keliling Sentosa","Pilih satu dari 12 wilayah, atur perjalanan dan ikuti misi kesehatan.");
+	it("hospital","Rancang rumah sakit","Buat lantai tambahan, tata peralatan, lalu atur tim jaga dan anggaran.");
+	it("stethoscope","Konsultasi interaktif","Tanya pasien, periksa per regio, ambil spesimen dan hubungkan bukti ke diagnosis banding.");
+	it("graduation-cap","Akademi klinis","Latih OSCE, prosedur dan kuis. Buka kembali kronologi dan pelajari kartu kesalahan.");
 	const row = c.createDiv("mp-v3-nrow");
-	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Studio Flashcard" });
-	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Catatan RemNote" });
+	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Pixel Clinic" });
+	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Studio Flashcard" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	fc.onclick = () => { done(); hub.navigate("mflash"); };
-	rn.onclick = () => { done(); hub.navigate("mremnote"); };
+	fc.onclick = () => { done(); hub.navigate("mgame"); };
+	rn.onclick = () => { done(); hub.navigate("mflash"); };
 	ok.onclick = done;
 }

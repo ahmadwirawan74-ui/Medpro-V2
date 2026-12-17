@@ -1,11 +1,5 @@
-/**
- * MedPro 5.2/5.3 — Dashboard gaya "Ceria": banner sapaan bermaskot + Pomodoro bertomat, akses cepat ikon 3D lembut,
- * kartu penyakit, insight belajar, daftar belajar hari ini, obat, kalkulator cepat, dan tips harian.
- * 5.3: tata letak ringkas satu layar (seperti rancangan), kutipan harian dari pustaka kutipan, pengumuman ringkas,
- * dan animasi masuk/angka berjalan (bisa dimatikan di menu profil → Animasi).
- * Semua isi berasal dari data MedPro yang nyata: materi 815 penyakit, Arena (XP, kartu ulang), Pomodoro,
- * progres belajar, favorit/riwayat, CPPT, agenda. Tidak ada angka atau daftar karangan.
- */
+/** MedPro 6.1.0. Shared home modules, native study progress and Pomodoro. */
+import { workspace, quickOrder } from "../ui/v6/workspace";
 import { fcInit, fcSet, streak, todayCounts } from "../fc/store";
 import { summary } from "../fc/stats";
 import { studyDue } from "../fc/studio";
@@ -42,25 +36,23 @@ let INS: 7 | 30 | 365 = 7;
 
 export function renderDashboard(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-dash");
-	const top = el.createDiv("mp-dash-top");
-	safe(() => heroBanner(hub, top));
-	safe(() => pomodoroCard(hub, top));
-
-	// pengumuman ringkas (satu baris) — isi lengkap dibuka di panel samping agar beranda tetap padat
+	const critical = el.createDiv("m6-critical");
+	safe(() => attentionCard(hub, critical));
+	if (!critical.childElementCount) critical.remove();
+	safe(() => workspace(hub,el, host => planCard(hub,host), host => pomodoroCard(hub,host)));
+	safe(() => quickTiles(hub, el));
+	safe(() => heroBanner(hub, el));
 	const strips = el.createDiv("mp-dash-strips");
 	safe(() => whatsNewStrip(hub, strips));
 	if (!prefs(hub).profile) safe(() => profileStrip(hub, strips));
 	safe(() => importBanner(hub, strips));
-	safe(() => attentionCard(hub, strips));
 	safe(() => fcStrip(hub, strips));
-
-	safe(() => quickTiles(hub, el));
 	// 5.5: Indonesia Health Map — peta Indonesia interaktif langsung di beranda (dimuat saat terlihat)
 	safe(() => geoDashCard(hub, el));
 	const r1 = el.createDiv("mp-dash-row3");
 	safe(() => diseaseCard(hub, r1));
 	safe(() => insightCard(hub, r1));
-	safe(() => planCard(hub, r1));
+	if (el.hasClass("m6-clinical")) safe(() => planCard(hub, r1)); else r1.addClass("m6-pair");
 	const r2 = el.createDiv("mp-dash-row3 is-low");
 	safe(() => drugCard(hub, r2));
 	safe(() => calcCard(hub, r2));
@@ -99,8 +91,8 @@ function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	const s = host.createDiv({ cls: "mp-strip is-new", attr: { role: "status" } });
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
-	t.createSpan({ cls: "mp-strip-b", text: "Baru di 5.13" });
-	t.createSpan({ text: "Studio Flashcard: pilih materi apa saja, berurutan atau acak, jadwal FSRS (menit → jam → hari → bulan), pengingat, sinkron HP ↔ laptop + cadangan. Plus 20 fitur catatan RemNote." });
+	t.createSpan({ cls: "mp-strip-b", text: "Baru di 6.1.0" });
+	t.createSpan({ text: "Pixel Clinic kini punya peta Sentosa, pasien simulasi, latihan OSCE dan evaluasi belajar." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");
@@ -148,29 +140,16 @@ function card(parent: HTMLElement, o: { title: string; icon: string; cls?: strin
 
 // ---------------------------------------------------------------- banner sapaan
 function heroBanner(hub: HubView, host: HTMLElement) {
-	const h = new Date().getHours();
-	const greet = h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam";
-	const nm = med(hub.plugin).doc?.name?.trim();
-	const dn = nm ? (nm.toLowerCase().startsWith("dr") ? nm : `dr. ${nm.split(/\s+/)[0]}`) : "Dokter";
-	const b = host.createEl("section", { cls: "mp-hero2", attr: { "aria-label": "Sapaan & pencarian" } });
-	// dekorasi (lingkaran, rumah sakit, EKG, maskot) dipotong di dalam pembungkus sendiri → hasil pencarian boleh keluar banner
-	const deco = b.createDiv({ cls: "mp-hero2-deco", attr: { "aria-hidden": "true" } });
-	const a = deco.createDiv("mp-hero2-art");
-	a.appendChild(art("hospital", "mp-hero2-hosp"));
-	a.appendChild(art("ecg", "mp-hero2-ecg"));
-	a.appendChild(art("doctor", "mp-hero2-doc"));
-	const t = b.createDiv("mp-hero2-t");
-	const dl = t.createDiv("mp-hero2-date");
-	dl.createSpan({ text: new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" }) });
-	dl.createSpan({ cls: "mp-hero2-qlab", text: "Kutipan hari ini" });
-	t.createEl("h1", { cls: "mp-hero2-hi", text: `${greet}, ${dn}! 👋` });
-	t.createEl("p", { cls: "mp-hero2-q", text: `“${ofDay(QUOTES, 0)}”` });
-	const row = t.createDiv("mp-hero2-act");
+	const b = host.createEl("section", { cls:"m6-extra", attr:{"aria-label":"Cari berdasarkan gejala"} });
+	const t=b.createDiv("m6-quote");
+	t.createSpan({text:"Kutipan hari ini",cls:"m6-over"});
+	t.createEl("p",{text:"“"+ofDay(QUOTES,0)+"”"});
+	const row=b.createDiv("m6-extra-row");
 	const next = nextStep(hub);
-	const go = row.createEl("button", { cls: "mp-hero2-go", attr: { type: "button", title: next.why } });
+	const go = row.createEl("button", { cls: "m6-btn m6-solid", attr: { type: "button", title: next.why } });
 	go.createSpan({ text: next.label }); setIcon(go.createSpan({ attr: { "aria-hidden": "true" } }), "arrow-right");
 	go.onclick = next.go;
-	homeSearch(hub, row.createDiv("mp-hero2-search"));
+	homeSearch(hub, row.createDiv("m6-symptoms"));
 }
 
 /** Langkah belajar berikutnya yang paling berguna (dari data nyata). */
@@ -200,13 +179,13 @@ function pomodoroCard(hub: HubView, host: HTMLElement) {
 		const s = pomo(p); const r = s.run;
 		c.toggleClass("is-running", !!r && !r.waiting && r.left === undefined);
 		const h = c.createDiv("mp-pomo2-h");
-		const ti = chubby("tomato", "mp-pomo2-ic"); if (ti) h.appendChild(ti);
+		setIcon(h.createSpan("mp-pomo2-ic"),"timer");
 		h.createSpan({ cls: "mp-pomo2-n", text: "Pomodoro" });
 		const fm = h.createEl("button", { cls: "mp-pomo2-fm", text: "Mode fokus", attr: { type: "button", title: "Layar penuh + halaman Fokus (topik, musik, kuis kilat)" } });
 		fm.onclick = () => { if (!hub.fullMode) hub.setFull(true); hub.navigate("mpomodoro"); };
 		const left = r ? (r.waiting ? r.total : remaining(r)) : s.focus * 60e3;
 		const ph = r ? PHASE[r.phase] : PHASE.focus;
-		c.createDiv({ cls: "mp-pomo2-time", text: mmss(left), attr: { "aria-live": "off" } });
+		c.createDiv({ cls: "mp-pomo2-time" + (left >= 3600000 ? " m6-hours" : ""), text: mmss(left), attr: { "aria-live": "off" } });
 		c.createDiv({ cls: "mp-pomo2-s", text: !r ? "Fokus belajar yuk!" : r.waiting ? "Siap untuk sesi berikutnya?" : r.left !== undefined ? "Dijeda — lanjutkan kapan saja" : r.phase === "focus" ? `Sedang fokus${r.topic ? ` · ${r.topic.label}` : ""}` : `${ph.label} — tarik napas dulu` });
 		const ctl = c.createDiv("mp-pomo2-ctl");
 		const main = ctl.createEl("button", { cls: "mp-pomo2-main", attr: { type: "button" } });
@@ -230,14 +209,14 @@ function pomodoroCard(hub: HubView, host: HTMLElement) {
 			}
 		}
 		const bar = c.createDiv("mp-pomo2-bar"); bar.createDiv().style.width = `${r && !r.waiting ? (1 - left / r.total) * 100 : 0}%`;
-		c.appendChild(art("tomato", "mp-pomo2-art"));
+
 	};
 	draw();
 	off = onPomo(() => { if (!c.isConnected) { cleanup(); return; } if (sigOf() !== sig) draw(); });
 	timer = window.setInterval(() => {
 		if (!c.isConnected) { cleanup(); return; }
 		const r = pomo(p).run; if (!r || r.waiting || r.left !== undefined) return;
-		const t = c.querySelector<HTMLElement>(".mp-pomo2-time"); if (t) t.setText(mmss(remaining(r)));
+		const t = c.querySelector<HTMLElement>(".mp-pomo2-time"); if (t) { t.setText(mmss(remaining(r))); t.toggleClass("m6-hours", remaining(r) >= 3600000); }
 		const f = c.querySelector<HTMLElement>(".mp-pomo2-bar > div"); if (f) f.style.width = `${Math.max(0, Math.min(1, 1 - remaining(r) / r.total)) * 100}%`;
 	}, 1000);
 }
@@ -246,10 +225,12 @@ function pomodoroCard(hub: HubView, host: HTMLElement) {
 const QUICK: [Page, string, string][] = [["medpenyakit", "Penyakit", "book"], ["medobat", "Obat & farmakologi", "capsule"], ["medresep", "Resep", "clipboard"], ["medpf", "Pemeriksaan fisik", "stethoscope"], ["mdosis", "Kalkulator dosis", "calculator"], ["medtools", "Kalkulator klinis", "chart"], ["mgadar", "Kartu darurat", "firstaid"], ["medinter", "Interaksi obat", "interaction"], ["medtox", "Antidot", "flask"], ["mlatihan", "Kuis & latihan", "checklist"]];
 function quickTiles(hub: HubView, host: HTMLElement) {
 	const g = host.createEl("nav", { cls: "mp-qtiles", attr: { "aria-label": "Akses cepat modul" } });
-	for (const [pg, label, icon] of QUICK) {
+	const clinical:[Page,string,string][] = [["mpasien","Pasien","users"],["medresep","Resep","clipboard"],["mdosis","Dosis","calculator"],["medlab","Laboratorium","flask"],["medtools","Kalkulator","chart"],["medtox","Antidot","firstaid"],["medobat","Obat","capsule"],["medinter","Interaksi","interaction"],["medpf","Pemfis","stethoscope"],["medekg","EKG","activity"]];
+	for (const [pg, label, icon] of quickOrder(hub,host,host.hasClass("m6-clinical")?clinical:QUICK)) {
 		const meta = PAGES[pg]; if (!meta) continue;
 		const b = g.createEl("button", { cls: "mp-qtile", attr: { type: "button", title: meta.desc } });
-		const ic = chubby(icon, "mp-qtile-ic"); if (ic) b.appendChild(ic);
+		const ic = icon ? chubby(icon, "mp-qtile-ic") : null; if (ic) b.appendChild(ic); else setIcon(b.createSpan("mp-qtile-ic"),meta.icon);
+		b.setAttr("data-pg",pg);
 		b.createSpan({ cls: "mp-qtile-t", text: label });
 		const n = hub.badge(pg); if (n) b.createSpan({ cls: "mp-qtile-n", text: n });
 		b.onclick = () => hub.navigate(pg);
@@ -356,7 +337,7 @@ function studyPlan(hub: HubView): Step[] {
 function planCard(hub: HubView, host: HTMLElement) {
 	const plan = studyPlan(hub);
 	const done = plan.filter((x) => x.done).length;
-	const b = card(host, { title: "Daftar belajar hari ini", icon: "calendar", cls: "mp-plan-card", right: (r) => r.createSpan({ cls: "mp-plan-n", text: `${done}/${plan.length}` }) });
+	const b = card(host, { title: "Agenda belajar", icon: "calendar", cls: "mp-plan-card", right: (r) => r.createSpan({ cls: "mp-plan-n", text: `${done}/${plan.length}` }) });
 	const ul = b.createDiv({ cls: "mp-plan", attr: { role: "list" } });
 	for (const it of plan) {
 		const r = ul.createEl("button", { cls: "mp-plan-it" + (it.done ? " is-done" : ""), attr: { role: "listitem", type: "button", "aria-label": `${it.t}${it.done ? " (selesai)" : ""}` } });

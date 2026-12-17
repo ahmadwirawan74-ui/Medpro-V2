@@ -1,5 +1,28 @@
 # Riwayat perubahan
 
+## 6.1.0 — Pixel Clinic · Jelajah Sentosa
+
+Satu pembaruan berisi 25 pengembangan untuk Pixel Clinic. Buka **MedPro → Pixel Clinic (game)** dan pilih **Kota Sentosa**, **Pasien**, **Rumah sakit**, **Akademi**, atau **Karier**.
+
+- Jelajahi 12 wilayah, ubah cuaca, rancang hingga sembilan lantai tambahan dan kelola tim beserta anggarannya.
+- Latih konsultasi dari bank 530 kasus. Tujuh panel menghubungkan dialog, pemeriksaan tubuh, spesimen, penalaran, farmasi, monitor simulasi dan serah terima SBAR.
+- Coba koordinasi tim IGD, latihan OSCE berbatas waktu, kuis diagnosis, studi 22 prosedur, penampil radiologi dan surveilans fiktif.
+- Lanjutkan sesi yang dijeda, jadwalkan kontrol, telusuri kronologi dan ulangi kartu kesalahan dengan FSRS.
+- Atur kualitas grafis dan kontrol sentuh. Gunakan tiga slot manual untuk menyimpan salinan atau memindahkan progres lewat vault.
+
+Saat berjalan, tekan **Y** atau ketuk **Sentosa** untuk menu melingkar. **G** tetap membuka tas.
+
+Gunakan data fiktif. Materi ini untuk latihan simulasi. Pengunduhan referensi radiologi memerlukan internet. Cadangkan vault sebelum memperbarui dan pertahankan `data.json`.
+
+## 6.0.0 — Beranda Belajar dan Klinis
+
+- **Belajar** menampilkan progres XP tujuh hari, agenda, Pomodoro, Studio Flashcard, dan pintasan materi serta kuis dari ilustrasi jantung, paru-paru, dan otak.
+- **Klinis** menghubungkan antrean, catatan CPPT, visite, serah terima SBAR, alat per sistem, farmasi, dan kegawatdaruratan.
+- **Atur** menyimpan hingga sepuluh pintasan per mode di perangkat. Gunakan **Semua fitur** untuk menemukan modul lain. Navigasi, formulir, kartu, dan tema terang atau gelap memakai gaya bersama di desktop dan HP.
+- Ilustrasi organ di beranda adalah penunjuk topik. Gunakan **Atlas 3D** untuk membuka model anatomi interaktif.
+
+Pergantian tema mempertahankan isian formulir pada halaman yang sedang dibuka. ID plugin, sumber materi, aturan lisensi, serta berkas model dan OCR tetap sama seperti versi 5.13.0.
+
 ## 5.13.0 — Studio Flashcard (FSRS), sinkron & cadangan, 20 fitur catatan RemNote
 
 ### 🗂️ Studio Flashcard (halaman baru, menu Belajar)

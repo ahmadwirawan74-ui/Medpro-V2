@@ -120,8 +120,8 @@ export function renderGameLauncher(hub: HubView, el: HTMLElement) {
 		"Pixel Clinic 5: buka–tutup klinik kapan saja lewat Papan Jam Praktik di lobi atau tombol O — atur jam praktik, istirahat siang, hari libur, lembur, dan janji temu besok bagi pasien yang belum terlayani.",
 		"Jaga kebersihan (noda & sampah muncul dari lalu-lalang pasien), penuhi pasien yang haus/bosan, dan kumpulkan rating ★ — rating tinggi mendatangkan lebih banyak pasien.",
 		"Hampir semua alat bisa dipakai: 11 mini-game alat (limbah medis, rantai dingin vaksin, stok FEFO, mikroskop BTA, sentrifus, flebotomi, tetesan infus, terapi oksigen, IMT, kuis tulang, sterilisasi) di Pusat Latihan & langsung dari alatnya.",
-		"Pixel Clinic 5.1: main di HP? Ketuk ⛶ (atau tombol F) untuk layar penuh dan 👁 (H) untuk HUD ringkas. Bisa juga langsung lewat tombol \"Layar penuh\" di halaman ini.",
-		"8 mini-game baru (jahit luka, triase START, Gram, CTR, sirup anak, Isi Piringku, senam, susun balok) & 12 sistem baru — lihat Menu → Fitur Baru 5.1. Emote: V · Album pasien: J.",
+		"Sentosa 6.1.0 · Ketuk salah satu pin pada peta kota. Di dalam game, tekan Y atau tombol Sentosa untuk membuka menu melingkar. G membuka Tas, F untuk layar penuh dan H untuk HUD ringkas.",
+		"Pilih Akademi untuk latihan OSCE, kuis, prosedur dan radiologi. Di menu Pasien, lanjutkan konsultasi yang tersimpan atau jadwalkan kontrol.",
 	]) ul.createEl("li", { text: x });
 	root.createDiv({ cls: "mp-muted mp-small", text: `Pixel Clinic ${PCL_VERSION} · bagian dari MedPro ${p.manifest.version}` });
 }

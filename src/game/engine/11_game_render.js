@@ -172,6 +172,7 @@ Object.assign(PixelClinicGame.prototype, {
     this.drawClocks(ctx);
     this.drawFloorOverlay(ctx);
     this.drawWeatherFloor(ctx);
+    this.light61(ctx);
     if (this.drawFloorFx) this.drawFloorFx(ctx);
     const sorted = isoSort(this.collectDrawables());
     this.drawList = sorted;
@@ -329,7 +330,7 @@ Object.assign(PixelClinicGame.prototype, {
         let alpha = 1;
         if (ch.state === 'leave' && ch.via && ch.via.to === 'yard' && ch.path && ch.path.length <= 1) alpha = 0.6;
         ctx.globalAlpha = alpha;
-        ctx.drawImage(spr.canvas, sx - 9, sy - 27);
+        this.person61(ctx,ch,look,spr,sx,sy,isPlayer);
         if (isPlayer && this.wx && this.wx.rain > 0.15 && !this.scene.def.indoor && this.wxFx() && this.hasUmbrella()) drawUmbrella(ctx, sx, sy, ch.dir);
         if (look.balloon && !isPlayer) {
           const bob = frame === 1 || frame === 3 || frame === 4 ? 1 : 0;

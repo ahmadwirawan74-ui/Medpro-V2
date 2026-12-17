@@ -1327,45 +1327,6 @@ function composePhoto(snap, o, k) {
     }, { wide: true, cls: 'pcl-doc' });
   };
 
-  /* ---------- kartu "Baru di 5.1" + hadiah pot TOGA ---------- */
-  const _sft = P.startFromTitle;
-  P.startFromTitle = function () {
-    const r = _sft.apply(this, arguments);
-    const D = X(this);
-    if (!D.togaGift) {
-      D.togaGift = true;
-      this.st.house.inv.toga_pot = (this.st.house.inv.toga_pot || 0) + 1;
-    }
-    if (!D.seen) {
-      D.seen = true;
-      const fresh = (this.st.day || 1) <= 1 && !(this.st.level > 1);
-      if (!fresh) {
-        const show = (tries) => {
-          if (this.panel) {
-            if (tries < 12) setTimeout(() => show(tries + 1), 700);
-            return;
-          }
-          this.openPanel('new51', 'Baru di Pixel Clinic 5.1', 'star', (b) => {
-            const row = h('div', 'pcl-x51-newchars');
-            const looks = [this.st.look, { hairStyle: 'hijab', hair: '#c45a7a', outfit: 'nurse', skin: SKIN_TONES[2] }, { hairStyle: 'ikal', hair: '#e9e9f2', glasses: true, beard: 'jenggot', cane: true, skin: SKIN_TONES[3] }, { hairStyle: 'kuncir', build: 'child', top: '#f0c050', mood: 'happy' }];
-            for (const L of looks) {
-              const cv = makeCanvas(CHAR_W, CHAR_H);
-              cv.getContext('2d').drawImage(getCharSprite(L || {}, 'down', 0, '').canvas, 0, 0);
-              cv.className = 'pcl-x51-newav';
-              row.appendChild(cv);
-            }
-            b.appendChild(row);
-            for (const t of ['🎨 Karakter gaya chibi baru (bisa kembali ke klasik di Pengaturan).', '🪑 Rak buku, rak obat, lemari, meja & kursi digambar ulang; benda yang salah tempat dirapikan.', '🎮 8 mini-game baru: jahit luka, triase START, Gram, CTR, sirup anak, Isi Piringku, senam, susun balok.', '🏥 12 sistem baru: telekonsultasi, penyuluhan, kotak saran, hadiah pasien, album, emote, antrean prioritas, radio, rapor mingguan, studio foto, kebun TOGA, pekan kesehatan.', '🌿 Hadiah: 1 Pot TOGA gratis di tas dekorasi rumah.']) b.appendChild(h('div', 'pcl-x51-newli', t));
-            const r2 = h('div', 'pcl-row pcl-center pcl-mg-endrow');
-            r2.appendChild(this.btn('Lihat 20 fitur baru', 'pcl-btn-ok', () => this.openHub51(), 'star'));
-            b.appendChild(r2);
-          });
-        };
-        setTimeout(() => show(0), 1200);
-      }
-    }
-    return r;
-  };
 }
 
 /* ---------------- pencapaian 5.1 ---------------- */

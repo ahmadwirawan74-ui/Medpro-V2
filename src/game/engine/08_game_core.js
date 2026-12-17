@@ -84,6 +84,7 @@ class PixelClinicGame {
     this.bindInput();
     this.resize(true);
     this.applyTouchSetting();
+    this.boot61();
     this.updateHUD(true);
     this.updateContextBar();
     this.updateCarry();
@@ -294,7 +295,7 @@ class PixelClinicGame {
   resize(force) {
     const r = this.root.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, this.settings.eco61 ? 1 : [1,1.5,2,3][this.settings.gfx61??2] || 2);
     const pw = Math.round(r.width * dpr);
     const ph = Math.round(r.height * dpr);
     if (!force && pw === this.pw && ph === this.ph) return;
@@ -332,11 +333,16 @@ class PixelClinicGame {
   frame(ts) {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this._frame);
+    const limit = this.settings.eco61 ? 20 : [24,30,48,60][this.settings.gfx61??2] || 48;
+    if(ts-this.last < 1000/limit-1) return;
     let dt = (ts - this.last) / 1000;
     this.last = ts;
     if (!(dt > 0)) dt = 0;
     if (dt > 0.1) dt = 0.1;
-    if (!this.root.isConnected || this.root.offsetWidth === 0) return;
+    if (!this.root.isConnected || this.root.offsetWidth === 0) {
+      if(this.panel?.id==='emr') this.panel.at61=0;
+      return;
+    }
     this.resizeT -= dt;
     if (this.resizeT <= 0) {
       this.resizeT = 0.6;
@@ -344,7 +350,7 @@ class PixelClinicGame {
     }
     try {
       this.update(dt);
-      this.render();
+      if (!this.panel?.screen61) this.render();
     } catch (err) {
       console.error('[Pixel Clinic]', err);
       this.errCount = (this.errCount || 0) + 1;
@@ -379,7 +385,7 @@ class PixelClinicGame {
       if (!this.title) this.checkAch();
     }
     if (!paused) {
-      this.updateTime(dt);
+      this.updateTime(dt * (this.settings.speed61 || 1));
       this.updatePlayer(dt);
       this.updateClinic(dt);
       this.updateCat(dt);
@@ -551,6 +557,7 @@ class PixelClinicGame {
   /* ---------- Simpan ---------- */
   serialize() {
     const st = this.st;
+    this.snapshot61();
     st.player.a = Math.round(this.player.a * 100) / 100;
     st.player.b = Math.round(this.player.b * 100) / 100;
     st.player.dir = this.player.dir;
@@ -559,6 +566,7 @@ class PixelClinicGame {
     return JSON.parse(JSON.stringify(st));
   }
   requestSave(now) {
+    if(!this.running) return;
     clearTimeout(this.saveTO);
     if (now) this._saveNow = true;
     this.saveTO = setTimeout(() => this.doSave(), now ? 10 : 900);
@@ -568,7 +576,7 @@ class PixelClinicGame {
     const now = !!this._saveNow;
     this._saveNow = false;
     try {
-      const r = this.opts.onSave({ save: this.serialize(), settings: Object.assign({}, this.settings) }, now);
+      const r = this.opts.onSave({ save: this.serialize(), settings: Object.assign({}, this.settings), slots61: this.slots61 || [] }, now);
       if (r && r.catch) r.catch((err) => console.error('[Pixel Clinic] gagal menyimpan', err));
     } catch (err) {
       console.error('[Pixel Clinic] gagal menyimpan', err);

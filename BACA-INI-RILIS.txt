@@ -1,50 +1,40 @@
-MedPro All In One 5.13.0 — lampiran GitHub Release
+MedPro 6.1.0 — Panduan pengelola
 
-Sejak 5.1 lampiran dibuat OTOMATIS oleh GitHub Actions:
-  • Dorong tag 5.13.0 (tanpa huruf v) — atau jalankan workflow
-    "🔖 Siapkan versi baru" / "🚀 Rilis plugin" dari tab Actions.
-  • Workflow membangun dan melampirkan file berikut ke Release 5.13.0.
-    Bila Release 5.13.0 sudah dibuat manual, aset cukup diunggah ulang —
-    workflow tidak gagal.
+Lihat PANDUAN-GITHUB.md untuk mengunggah kode dan merilis plugin.
+Deskripsi rilis siap salin terdapat di docs/RILIS-6.1.0.md.
 
-Isi Release:
-  1. main.js               (±23 MB; data Kemenkes 5.10 sudah di dalamnya)
+MEDPRO 6.1.0  /  GITHUB RELEASE
+Repositori   https://github.com/ahmadwirawan74-ui/Medpro-V2
+Tag          6.1.0
+Judul        MedPro 6.1.0 — Pixel Clinic · Jelajah Sentosa
+
+Unggah isi folder medpro-all-in-one-github dari paket kode sumber
+ke akar repositori dan simpan perubahan sebagai commit terlebih dahulu.
+Pastikan manifest.json di akar repositori menunjukkan versi 6.1.0.
+
+Jika rilis otomatis sudah berhasil, periksa kedelapan lampiran di GitHub.
+Untuk rilis manual, pilih commit versi 6.1.0 sebagai target tag 6.1.0
+tanpa awalan v. Buka halaman rilis berikut.
+https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new
+
+Lampirkan 8 berkas berikut satu per satu dengan nama asli. Anda juga
+bisa memilih kedelapannya sekaligus setelah mengekstrak ZIP.
+
+  1. main.js
   2. manifest.json
-  3. styles.css            (±1,9 MB: tampilan Klinis + font Inter & Poppins tertanam)
-  4. anat3d-hd.bin         (±22 MB, model anatomi HD laki-laki)
-  5. anat3d-female2.bin    (±7,4 MB, model perempuan tubuh lengkap — ringan; sama dengan 5.8)
-  6. anat3d-female2-hd.bin (±23 MB, model perempuan tubuh lengkap — HD; sama dengan 5.8)
-  7. medpro-ocr.bin        (±4,4 MB, mesin OCR foto lab)
-  8. SHA256SUMS.txt        (cek integritas)
+  3. styles.css
+  4. anat3d-hd.bin
+  5. anat3d-female2.bin
+  6. anat3d-female2-hd.bin
+  7. medpro-ocr.bin
+  8. SHA256SUMS.txt
 
-BRAT hanya memasang file 1–3. File 4–7 diunduh otomatis oleh plugin dari
-Release versi yang sama saat pertama dibutuhkan — jadi NAMA FILE JANGAN DIUBAH.
-Bila mengunggah manual, lampirkan ketujuh file 1–7 ke Release dengan tag 5.13.0.
+BACA-INI.txt hanya untuk pengelola. Jangan unggah berkas panduan ini
+atau mengganti lampiran individual dengan satu ZIP. Plugin menggunakan
+nama berkas dan tag versi untuk mengambil paket tambahan.
 
-Catatan 5.13.0: file .bin TIDAK berubah, tetapi tetap WAJIB dilampirkan ke Release 5.13.0.
-Studio Flashcard (FSRS), pengingat, sinkron & cadangan, dan 20 fitur catatan RemNote
-seluruhnya ada di main.js. Data pengguna (progres kartu, dek, image occlusion) dibuat di vault
-pengguna sendiri (folder MedPro/Kartu) — tidak ada yang dibundel.
+Verifikasi lokal dari folder rilis dengan sha256sum -c SHA256SUMS.txt
+atau gunakan Get-FileHash di PowerShell dan bandingkan hasilnya.
+Setelah terbit, periksa nama delapan lampiran di halaman rilis.
+Jangan mengunggah data.json, catatan pasien atau kunci lisensi privat.
 
-Catatan 5.12.0: file .bin TIDAK berubah, tetapi tetap WAJIB dilampirkan ke Release 5.12.0
-(plugin mengunduhnya dari Release bertag versi yang sama). Pixel Clinic 5.1, data SKI 2023
-dan fitur Catatan RemNote seluruhnya ada di main.js — tidak ada file tambahan. Catatan
-RemNote pengguna TIDAK ikut dibundel: tiap pengguna mengimpor ekspor RemNote-nya sendiri.
-
-Catatan 5.10.0: file .bin TIDAK berubah dari 5.9.x, tetapi tetap WAJIB dilampirkan ke
-Release 5.10.0 (plugin mengunduhnya dari Release bertag versi yang sama). Data epidemiologi
-Kemenkes per provinsi dibundel di main.js — tidak ada file tambahan.
-
-Catatan 5.9.1: file .bin TIDAK berubah dari 5.8/5.9.0, tetapi tetap WAJIB dilampirkan ke
-Release 5.9.1 (plugin mengunduhnya dari Release bertag versi yang sama). Pasang 5.9.1 di
-SEMUA perangkat (PC, HP, iPad) — perbaikan "berkedip/terrefresh" juga menyangkut sinkron
-antarperangkat.
-
-Catatan 5.8: kedua file model perempuan (5 & 6) DIPERBARUI (gen 3: laring & trakea
-berproporsi perempuan, kulit ketiak dirapikan, pembuluh tidak menembus kulit). Pengguna
-5.7 tetap bisa memakai paket lamanya; atlas menampilkan tombol "Perbarui" yang
-mengunduh file 5 / 6 dari Release versi yang terpasang (kini 5.12.0) — jadi pastikan yang
-dilampirkan adalah file versi 5.8/5.9 dari zip ini (bukan salinan 5.7).
-
-Catatan 5.7: anat3d-female.bin (model organ perempuan 5.6) TIDAK dipakai lagi dan
-tidak perlu dilampirkan; plugin menghapus salinan lamanya setelah model baru terpasang.

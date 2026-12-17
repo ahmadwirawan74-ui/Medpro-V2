@@ -710,7 +710,7 @@ Object.assign(PixelClinicGame.prototype, {
     if (n > 0) this.queueFly('xp', n);
     st.today.xp += n;
     let up = 0;
-    while (st.xp >= xpToNext(st.level) && st.level < 60) {
+    while (st.xp >= xpToNext(st.level) && st.level < 100) {
       st.xp -= xpToNext(st.level);
       st.level++;
       st.skillPts++;

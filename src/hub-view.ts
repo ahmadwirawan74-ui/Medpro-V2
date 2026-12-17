@@ -131,7 +131,7 @@ import { enhancePage, settleAnimations } from "./v45";
 import { SHORT, ofDay } from "./ui/quotes";
 import { renderLogin } from "./license-ui";
 import { isDarkNow, themeAttr } from "./theme";
-import { chubby } from "./ui/art";
+import { moduleTools, workspaceHeader } from "./ui/v6/workspace";
 import { dsRing } from "./ui/ds";
 import { learnedCount } from "./dz-learn";
 import { DISEASES } from "./med-dis";
@@ -435,7 +435,7 @@ export class MedHubView extends ItemView {
 		// menumpuk (dulu tiap tumpukan menggambar ulang halaman sekali lagi saat lebar layar berubah)
 		for (const f of this.remounts.splice(0)) { try { f(); } catch { /* */ } }
 		root.empty();
-		root.addClass("mp");
+		root.addClass("mp", "mp6");
 		root.setAttr("data-mp-theme", themeAttr(this.plugin.data.settings.theme).attr);
 		this.plugin.applyTheme();
 		if (!this.plugin.lic.ok) { renderLogin(this.plugin, root); return; }
@@ -466,7 +466,7 @@ export class MedHubView extends ItemView {
 		this.bodyEl = this.mainEl;
 		this.page = (this.plugin.data.lastPage as Page) || "med";
 		// 5.2: tentukan mode HP sebelum render pertama agar bilah atas langsung versi HP
-		root.toggleClass("mp-narrow", root.clientWidth > 0 && root.clientWidth < 760);
+		root.toggleClass("mp-narrow", root.clientWidth > 0 && root.clientWidth <= 760);
 		this.renderNav();
 		this.renderPage();
 		this.floatOff = mountFloat(this);
@@ -476,17 +476,17 @@ export class MedHubView extends ItemView {
 	// ---------------------------------------------------------------- layar penuh & sembunyikan sidebar (per perangkat)
 	private ls<T>(k: string, d: T): T { try { const v = this.app.loadLocalStorage(k) as T | null; return v ?? d; } catch { return d; } }
 	get fullMode() { return !!this.ls("medpro-full", false); }
-	get navHidden() { return !!this.ls("medpro-nav-hidden", false); }
+	get navHidden() { return !!this.ls<boolean>("medpro-nav-hidden", true); }
 	/** Layar penuh: sembunyikan bilah bawah Obsidian HP (kembali/maju/cari/+/tab/menu) & kepala tab MedPro — hanya saat MedPro aktif. */
 	setFull(on: boolean) { this.app.saveLocalStorage("medpro-full", on ? true : null); this.applyScreenModes(); this.renderPage(); }
-	setNavHidden(on: boolean) { this.app.saveLocalStorage("medpro-nav-hidden", on ? true : null); this.applyScreenModes(); this.renderNav(); this.renderPage(); }
+	setNavHidden(on: boolean) { this.app.saveLocalStorage("medpro-nav-hidden", on); this.applyScreenModes(); this.renderNav(); this.renderPage(); }
 	/** 5.2: di tema Klinis, sidebar yang "disembunyikan" menjadi rail ikon (tetap bisa dinavigasi + tooltip). */
-	get railMode() { return this.navHidden || (this.autoRail && !this.railOverride); }
+	get railMode() { return this.autoRail ? !this.railOverride : this.navHidden; }
 	/** 5.2: layar sedang (tablet/jendela sempit, 760–1080 px) → sidebar otomatis menjadi rail agar konten lega. */
-	get autoRail() { const w = this.contentEl.clientWidth; return w >= 760 && w < 1080; }
+	get autoRail() { const w = this.contentEl.clientWidth; return w > 760 && w < 1080; }
 	railOverride = false;
 	/** Tombol ciutkan/bentangkan: di layar sedang hanya menimpa rail otomatis untuk sesi ini. */
-	toggleRail() { if (this.autoRail && !this.navHidden) { this.railOverride = !this.railOverride; this.applyScreenModes(); this.renderNav(); this.renderPage(); } else this.setNavHidden(!this.navHidden); }
+	toggleRail() { if (this.autoRail) { this.railOverride = this.railMode; this.applyScreenModes(); this.renderNav(); this.renderPage(); } else this.setNavHidden(!this.navHidden); }
 	private isActiveLeaf() { const l = this.app.workspace.getActiveViewOfType(MedHubView); return l === this || (!l && this.containerEl.isShown()); }
 	/** 5.4: di HP hanya satu tab yang tampil → MedPro yang sedang terlihat di area utama dianggap aktif (layar penuh tetap berlaku walau fokus berpindah). */
 	private fullActive() {
@@ -507,7 +507,7 @@ export class MedHubView extends ItemView {
 		this.smCalls = this.smCalls.filter((t) => now - t < 1000); this.smCalls.push(now);
 		this.applyA11y();
 		const root = this.contentEl; const full = this.fullMode;
-		root.toggleClass("mp-nav-hidden", this.navHidden && !this.railMode);
+		root.removeClass("mp-nav-hidden");
 		root.toggleClass("mp-nav-rail", this.railMode);
 		root.toggleClass("mp-full", full);
 		this.containerEl.toggleClass("mp-full-leaf", full);
@@ -635,13 +635,13 @@ export class MedHubView extends ItemView {
 		let roT = 0; let flips: number[] = [];
 		const relayout = () => {
 			roT = 0; if (!root.clientWidth) return;
-			const n = root.clientWidth < 760; const m = this.autoRail;
+			const n = root.clientWidth <= 760; const m = this.autoRail;
 			if (n === root.hasClass("mp-narrow") && m === mid) return;
 			flips.push(Date.now()); mid = m; root.toggleClass("mp-narrow", n); if (!n) this.toggleDrawer(false); this.applyScreenModes(); this.renderNav(); this.renderPage();
 		};
 		const ro = new ResizeObserver(() => {
 			if (!root.clientWidth) return;
-			const n = root.clientWidth < 760; const m = this.autoRail;
+			const n = root.clientWidth <= 760; const m = this.autoRail;
 			if (n === root.hasClass("mp-narrow") && m === mid) return;
 			// 5.9.1: lebar yang bolak-balik di sekitar batas HP/tablet → tunggu stabil (tidak menggambar ulang berulang)
 			const now = Date.now(); flips = flips.filter((t) => now - t < 3000);
@@ -649,7 +649,7 @@ export class MedHubView extends ItemView {
 		});
 		ro.observe(root); this.register(() => ro.disconnect());
 		this.remounts.push(() => { ro.disconnect(); window.clearTimeout(roT); });
-		if (root.clientWidth) root.toggleClass("mp-narrow", root.clientWidth < 760);
+		if (root.clientWidth) root.toggleClass("mp-narrow", root.clientWidth <= 760);
 		const draw = () => {
 			bn.empty();
 			const tab = (pg: Page | "menu", icon: string, label: string) => {
@@ -666,7 +666,7 @@ export class MedHubView extends ItemView {
 			if (!r || r.waiting) {
 				const c = bn.createEl("button", { cls: "mp-bnav-focus mp-bnav-search", attr: { "aria-label": "Cari & perintah cepat" } });
 				setIcon(c.createSpan("mp-bnav-fin"), "search"); c.onclick = () => openQuickSearch(this);
-				tab("medresep", "pill", "Obat"); tab("menu", "layout-grid", "Menu");
+				tab("medobat", "pill", "Obat"); tab("menu", "layout-grid", "Menu");
 				return;
 			}
 			const f = bn.createEl("button", { cls: "mp-bnav-focus" + (this.page === "mpomodoro" ? " is-on" : "") + (r && !r.waiting && r.left === undefined ? " is-run" : ""), attr: { "aria-label": "Fokus" } });
@@ -674,7 +674,7 @@ export class MedHubView extends ItemView {
 			f.style.setProperty("--f", String(frac)); if (r) f.style.setProperty("--pc", PHASE[r.phase].color);
 			const fi = f.createSpan("mp-bnav-fin"); if (r && !r.waiting) fi.createSpan({ cls: "mp-bnav-ft", text: mmss(remaining(r)) }); else setIcon(fi, "timer");
 			f.onclick = () => this.navigate("mpomodoro");
-			tab("medresep", "pill", "Obat"); tab("menu", "layout-grid", "Menu");
+			tab("medobat", "pill", "Obat"); tab("menu", "layout-grid", "Menu");
 		};
 		// 5.9.1: navigasi bawah hanya dibangun ulang bila keadaan Pomodoro/halaman berubah — sebelumnya dibangun
 		// ulang SETIAP DETIK selama sesi menunggu "Lanjut" (bilah bawah HP tampak berkedip terus)
@@ -713,12 +713,11 @@ export class MedHubView extends ItemView {
 		n.setAttr("aria-label", "Navigasi MedPro");
 		const brand = n.createDiv("mp-brand");
 		const mark = brand.createEl("button", { cls: "mp-brand-mark", attr: { "aria-label": "Beranda MedPro", title: "Beranda" } });
-		const cbm = chubby("stethoscope");
-		if (cbm) mark.appendChild(cbm); else setIcon(mark, "stethoscope");
+		mark.createSpan({text:"M"}); mark.createEl("sup",{text:"+"});
 		mark.onclick = () => { this.navQ = ""; this.navigate("med"); this.toggleDrawer(false); };
 		const bt = brand.createDiv("mp-brand-t");
 		bt.createDiv({ cls: "mp-brand-name", text: "MedPro" });
-		bt.createDiv({ cls: "mp-brand-sub", text: "Study smarter, be a better doctor" });
+		bt.createDiv({ cls: "mp-brand-sub", text: "Belajar & klinis · 6.1.0" });
 		const close = brand.createEl("button", { cls: "mp-nav-close", attr: { "aria-label": narrowNow ? "Tutup menu" : rail ? "Bentangkan sidebar" : "Ciutkan sidebar", title: narrowNow ? "Tutup menu" : rail ? "Bentangkan sidebar" : "Ciutkan sidebar" } });
 		setIcon(close, narrowNow ? "x" : rail ? "panel-left-open" : "panel-left-close");
 		close.onclick = () => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(false); else this.toggleRail(); };
@@ -967,7 +966,13 @@ export class MedHubView extends ItemView {
 			else if (this.page !== "mpusat" && this.page !== "med") { const where = spaceOf(this.page); if (where) { const gb = t.createEl("button", { cls: "mp-topbar-grp", attr: { title: `${where.sp.t} › ${where.sub}` } }); setIcon(gb.createSpan({ cls: "mp-topbar-gic", attr: { "aria-hidden": "true" } }), where.sp.icon ?? "layout-grid"); gb.createSpan({ text: where.sp.short }); gb.onclick = () => { (this.navData as { navSpace?: string }).navSpace = where.sp.id; this.toggleDrawer(true); this.renderNav(); }; setIcon(t.createSpan({ cls: "mp-topbar-sep", attr: { "aria-hidden": "true" } }), "chevron-right"); } }
 			setIcon(t.createSpan({ cls: "mp-topbar-ic", attr: { "aria-hidden": "true" } }), meta.icon); t.createSpan({ cls: "mp-topbar-name", text: navLabel(this.page), attr: { "aria-current": "page" } });
 		}
+		if (this.page === "med") {
+			t.empty();
+			t.createSpan({cls:"m6-wordmark",text:"MedPro"});
+			t.createSpan({cls:"m6-version",text:this.plugin.manifest.version});
+		}
 		const tr = top.createDiv("mp-top-r");
+		moduleTools(this, tr);
 		topSearch(this, tr, narrow, () => openQuickSearch(this));
 		ctxChip(this, tr, narrow);
 		if (!narrow && this.page !== "med") {
@@ -975,6 +980,7 @@ export class MedHubView extends ItemView {
 			setIcon(fav, "star");
 			fav.onclick = () => { this.toggleFav(this.page); fav.toggleClass("is-on", this.isFav(this.page)); fav.setAttr("aria-pressed", String(this.isFav(this.page))); fav.setAttr("title", this.isFav(this.page) ? "Hapus dari favorit" : "Tambahkan ke favorit (muncul di beranda & menu)"); };
 		}
+		if (!narrow || this.page === "med") workspaceHeader(this, tr);
 		bellButton(this, tr);
 		avatarButton(this, tr, narrow);
 		this.pageSave = null;

@@ -2,15 +2,46 @@
 
 # 🩺 MedPro All In One
 
-**Plugin Obsidian untuk dokter & mahasiswa kedokteran Indonesia:** penyakit dengan label **Standar Kompetensi Dokter 2026**, **atlas anatomi 3D** (luka bakar, dermatom, lesi neurologis), **Code Blue**, prosedur klinis, obstetri, pediatri, penyakit tropis, ICD-10 & Fornas, CPPT, surat medis, resep pintar, lab, EKG — semua di satu tempat dan **bekerja tanpa internet**.
+**Plugin Obsidian untuk dokter & mahasiswa kedokteran Indonesia:** penyakit dengan label **Standar Kompetensi Dokter 2026**, **atlas anatomi 3D** (luka bakar, dermatom, lesi neurologis), **Code Blue**, prosedur klinis, obstetri, pediatri, penyakit tropis, ICD-10 & Fornas, CPPT, surat medis, resep pintar, lab, EKG — semua di satu tempat dengan materi utama yang dapat digunakan luring.
 
 ![versi](https://img.shields.io/github/v/release/ahmadwirawan74-ui/Medpro-V2?label=versi)
 ![lisensi](https://img.shields.io/badge/lisensi-MIT-green)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.4.0-0d9488)
 
-<img src="docs/screenshots/medpro57-perempuan.png" width="760" alt="MedPro 5.7: atlas anatomi 3D model perempuan tubuh lengkap (kerangka, pembuluh, organ, payudara) dengan kubus orientasi, dok lapisan, nama struktur saat kursor diam, dan panel Regio tubuh">
-
+<img src="docs/screenshots/medpro61-sentosa.png" width="900" alt="Pixel Clinic 6.1.0 dengan peta interaktif Kota Sentosa">
 </div>
+
+## 6.1.0 — Pixel Clinic · Jelajah Sentosa
+
+[Panduan 25 pembaruan](docs/PIXEL-CLINIC-6.1.0.md) · [Rilis 6.1.0](docs/RILIS-6.1.0.md) · [Pengujian](docs/UJI-6.1.0.md) · [GitHub](PANDUAN-GITHUB.md)
+
+Pilih **Pixel Clinic (game)** di MedPro. Buka **Pasien** untuk latihan dari bank 530 kasus atau pilih **Akademi** untuk OSCE, kuis, prosedur dan evaluasi. Saat berjalan, tekan **Y** atau ketuk **Sentosa**. Tombol **G** membuka tas.
+
+- Jelajahi 12 wilayah, kelola gedung tambahan dan rekrut tim jaga.
+- Lakukan konsultasi dari dialog sampai SBAR, jadwalkan kontrol lalu tinjau kronologi dan kartu kesalahan dengan FSRS.
+- Atur kualitas grafis dan joystick. Pindahkan progres secara manual melalui tiga slot vault.
+
+Game memakai skenario pendidikan dan data fiktif. Referensi radiologi daring bersifat opsional. Progres latihan disimpan terpisah dari rekam medis dan resep klinis.
+
+<img src="docs/screenshots/medpro61-rumahsakit.png" width="900" alt="Editor rumah sakit Pixel Clinic">
+
+## 6.0.0 — Beranda Belajar dan Klinis
+
+[Panduan GitHub](PANDUAN-GITHUB.md) · [Catatan rilis 6.0.0](docs/RILIS-6.0.0.md)
+
+- **Belajar** menampilkan progres XP tujuh hari, agenda, Pomodoro, Studio Flashcard, dan pintasan materi serta kuis dari ilustrasi jantung, paru-paru, dan otak.
+- **Klinis** menghubungkan antrean, catatan CPPT, visite, serah terima SBAR, alat per sistem, farmasi, dan kegawatdaruratan.
+- **Atur** menyimpan hingga sepuluh pintasan per mode di perangkat. Gunakan **Semua fitur** untuk menemukan modul lain. Navigasi, formulir, kartu, dan tema terang atau gelap memakai gaya bersama di desktop dan HP.
+- Ilustrasi organ di beranda adalah penunjuk topik. Gunakan **Atlas 3D** untuk membuka model anatomi interaktif.
+
+<img src="docs/screenshots/medpro60-klinis.png" width="900" alt="Beranda Klinis dengan tema gelap, alat respirasi dan pintasan pelayanan">
+
+Kedua gambar menggunakan data contoh dalam simulasi tampilan Obsidian di Chromium.
+
+**Pembaruan dari versi sebelumnya** — Cadangkan vault, nonaktifkan plugin, lalu salin tujuh berkas aplikasi ke `.obsidian/plugins/medpro-all-in-one/` tanpa menghapus `data.json`. Lihat [petunjuk pemasangan](BACA-INI-RILIS.txt) dan [cakupan pengujian](docs/UJI-6.1.0.md).
+
+Untuk membangun dari kode sumber, jalankan `npm ci`, `bash build-css.sh`, `npm run validate`, lalu `npm run build` dari akar proyek.
+
 
 > **Pemberitahuan (disclosures):**
 > - **Perlu akun** untuk akses penuh — akun dibuat oleh admin MedPro setelah verifikasi STR/SIP/KTM (tidak ada pendaftaran mandiri).

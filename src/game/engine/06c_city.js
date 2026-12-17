@@ -228,6 +228,7 @@ SCENE_DEFS.house.exits[0].label = 'Keluar ke Kota';
 
 /** Tata letak interior gedung kota. */
 function townLayout(id, st) {
+  if (/^(reg61|ward61)_/.test(id)) return pc6.layout(id,st);
   const L = [];
   const add = (type, a, b, rot, extra) => L.push(Object.assign({ type, a, b, rot: rot || 0 }, extra || {}));
   if (id === 'toko') {

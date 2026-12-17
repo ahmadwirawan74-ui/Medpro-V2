@@ -199,6 +199,8 @@ Object.assign(PixelClinicGame.prototype, {
 
   buildEMR(b, pnl, pt, c) {
     const E = pt.emr;
+    this.track61(pt,c,pnl);
+    if(pnl.tool61) return this.tools61(b,pnl,pt,c);
     const igd = c.unit === 'igd';
     const steps = this.emrSteps(c);
     if (!E.tab || !steps.includes(E.tab)) E.tab = steps[0];
@@ -233,6 +235,7 @@ Object.assign(PixelClinicGame.prototype, {
       nav.appendChild(bt);
     });
     wrap.appendChild(nav);
+    this.bar61(wrap,pnl,pt,c);
     const centerStep = () => {
       const cur = nav.querySelector('.pcl-cur');
       if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2);
@@ -324,7 +327,7 @@ Object.assign(PixelClinicGame.prototype, {
       this.audio.play('paper');
       setTimeout(() => {
         E._stamping = false;
-        if (this.panel && this.panel.id === 'emr') this.emrFinish(pt);
+        if (this.running && this.panel?.id === 'emr' && this.focus61===pt && !pt.finishing && !pt.result) this.emrFinish(pt);
       }, 520);
       return;
     }
@@ -1379,6 +1382,7 @@ Object.assign(PixelClinicGame.prototype, {
     this.openPanel(
       'debrief', 'Pembahasan Kasus', 'book',
       (b) => {
+        this.feedback61(b,pt,c,res);
         /* --- nilai & hadiah --- */
         const hero = h('div', 'pcl-db-hero');
         const md = h('div', 'pcl-db-medal', res.grade.g);

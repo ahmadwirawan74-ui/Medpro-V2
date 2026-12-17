@@ -27,6 +27,7 @@ export class ClinicGameView extends ItemView {
 	getIcon() { return "gamepad-2"; }
 
 	private cssHooked = false;
+    private rewardTimer: number | null = null;
 	async onOpen() {
 		// tema jendela "Ikuti Obsidian": perbarui saat tema Obsidian diganti
 		if (!this.cssHooked) { this.cssHooked = true; this.registerEvent(this.app.workspace.on("css-change", () => this.game?.applyUiSettings())); }
@@ -60,15 +61,22 @@ export class ClinicGameView extends ItemView {
 			app: this.app,
 			photoDir: (this.plugin.data.settings.noteFolder || "MedPro").replace(/\/+$/, "") + "/Pixel Clinic",
 			onSave: (d, now) => this.onGameSave(d, !!now),
+            onRestore: (d) => {
+                this.unmount();
+                this.plugin.data.game=d;
+                this.plugin.requestSave();
+                void this.mount();
+            },
 		});
 		// 5.13: koin dari ulangan flashcard di MedPro (dicek berkala selama game terbuka)
-		this.registerInterval(window.setInterval(() => { const n = takeStudyCoins(); if (n && this.game) this.game.studyReward(n); }, 4000));
+		this.rewardTimer = window.setInterval(() => { if (this.game) { const n = takeStudyCoins(); if(n) this.game.studyReward(n); } }, 4000);
 		const pend = this.plugin.pclPending;
 		if (pend) { this.plugin.pclPending = null; window.setTimeout(() => this.practice(pend), 400); }
 		if (this.plugin.pclFullPending) { this.plugin.pclFullPending = false; const g = this.game; window.setTimeout(() => g?.toggleFull?.(true), 250); }
 	}
 
 	unmount() {
+        if (this.rewardTimer !== null) {window.clearInterval(this.rewardTimer); this.rewardTimer=null;}
 		if (this.game) {
 			const g = this.game;
 			this.game = null;

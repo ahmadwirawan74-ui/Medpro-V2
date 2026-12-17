@@ -118,7 +118,7 @@ function phaseOf(t) {
 const PHASE_NAME = { pagi: 'Pagi', siang: 'Siang', sore: 'Sore', malam: 'Malam' };
 
 function xpToNext(lvl) {
-  return Math.round(60 + 40 * Math.pow(lvl, 1.55));
+  return Math.round(60 + 40 * Math.pow(Math.min(9,lvl), 1.55) + 3 * Math.max(0, lvl - 9));
 }
 
 function cozyPoints(st) {
@@ -306,6 +306,7 @@ function defaultState() {
 function deepMerge(base, extra) {
   if (!extra || typeof extra !== 'object') return base;
   for (const k of Object.keys(extra)) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
     const v = extra[k];
     if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) deepMerge(base[k], v);
     else base[k] = v;

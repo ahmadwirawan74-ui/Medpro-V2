@@ -1,3 +1,4 @@
+import { illustrations } from "./v6/illustrations";
 /**
  * MedPro 5.2 — banner modul gaya "Ceria": kepala halaman modul utama diubah menjadi banner gradien biru
  * dengan pil keterangan dan maskot/ilustrasi di kanan (seperti referensi desain). Hanya tema Klinis (pro);
@@ -59,7 +60,9 @@ export function applyBanner(hub: HubView, page: HTMLElement) {
 		h.prepend(kk);
 	}
 	const a = h.createDiv({ cls: "mp-ban-art", attr: { "aria-hidden": "true" } });
-	a.appendChild(art(meta.art));
+	const image: Record<string,number> = { medpenyakit:0, medobat:3, medresep:3, medinter:3, mdosis:3, mlatihan:2, mflash:2, medpf:1 };
+	if (pid in image) a.createEl("img",{cls:"m6-banner-img",attr:{src:illustrations[image[pid]],alt:""}});
+	else a.appendChild(art(meta.art));
 	if (meta.tone !== "red") h.appendChild(art("ecg", "mp-ban-ecg"));
 	try { placeQuote(page, pid); } catch (e) { console.error(e); }
 }

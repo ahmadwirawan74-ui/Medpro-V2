@@ -1,9 +1,15 @@
 /**
- * MedPro 5.0 — jembatan Pixel Clinic ↔ MedPro.
+ * MedPro 6.1.0 — jembatan Pixel Clinic ↔ MedPro.
  * Mengisi game dengan data MedPro (obat, kategori obat, kasus SKDI otomatis, metadata penyakit) dan
  * menyediakan navigasi "Pelajari di MedPro" (penyakit, obat, pemeriksaan fisik, prosedur, halaman).
  * Game berjalan di tab sendiri; navigasi membuka/menampilkan tab MedPro tanpa menutup game.
  */
+import { PROCS } from "../f-proc-data";
+import { checkIx } from "../med-engine";
+import { encMd, decMd, ensureDir } from "../fc/store";
+import { normalizePath } from "obsidian";
+import { CAT, setImgPlugin, resolveImg, srcOf, seriesFiles, sliceImg } from "../anat3/img3";
+import { newCard, schedule, FS_DEFAULT, type FsCard, type Rating } from "../fc/fsrs";
 import type MedProPlugin from "../main";
 import type { MedHubView, Page } from "../hub-view";
 import { DRUGS, CATS, type Reg } from "../med-data";
@@ -69,6 +75,36 @@ export function buildBridge(plugin: MedProPlugin) {
 	for (const c of CATS) cats[c.id] = c.name;
 	return {
 		source: "MedPro " + plugin.manifest.version,
+        procedures61: PROCS,
+        vault61: async (slot: number, value?: unknown) => {
+            if (![1,2,3].includes(slot)) throw Error("Slot tidak valid");
+            const dir = normalizePath((plugin.data.settings.noteFolder || "MedPro") + "/Pixel Clinic");
+            const path = dir + "/Progres-"+slot+".md", adapter = plugin.app.vault.adapter;
+            const existing = await adapter.exists(path) ? await adapter.read(path) : "";
+            if(existing && !existing.startsWith("<!-- MedPro · Pixel Clinic 6.1")) throw Error("Nama berkas sudah digunakan");
+            if(value) {
+                await ensureDir(plugin,dir);
+                await adapter.write(path, encMd("Pixel Clinic 6.1", value, "# Pixel Clinic · Slot "+slot));
+                return path;
+            }
+            if(existing.length>8000000) throw Error("Berkas terlalu besar");
+            return decMd(existing);
+        },
+        rx61:(id:string)=>DRUGS.find(d=>d.id===id)?.preps.map(p=>p.label)??[],
+
+        fsrs61: (card: FsCard | null, rating: Rating, id: string) => schedule(FS_DEFAULT, card || newCard(), rating, Date.now(), id).card,
+        img61: async (id: string, pos: number) => {
+            setImgPlugin(plugin);
+            const series = id.startsWith("series-") ? id.substring(7) : "";
+            const files = series ? await seriesFiles(series) : [];
+            const i = series ? (files[pos] ? await sliceImg(series, files[pos]) : null) : await resolveImg(id);
+            return i ? { src: srcOf(i), label: CAT[id]?.cap || i.title, credit: [i.artist, i.lic].filter(Boolean).join(" · "), link: i.page, n: files.length || 1 } : null;
+        },
+        ix61: (ids: string[]) => {
+            const list = DRUGS.filter(d => ids.includes(d.id));
+            const {hits, dupes, triple} = checkIx(list);
+            return [...hits.map(h => h.a.name+" × "+h.b.name+" · "+h.rule.sev+" · "+h.rule.eff), ...dupes.map(d => d.label+" · "+d.drugs.map(x => x.name).join(", ")), ...(triple ? ["Kombinasi rangkap · "+triple.map(x=>x.name).join(", ")] : []), ...ids.filter(id=>!list.some(d=>d.id===id)).map(id=>"Belum diperiksa · "+id)];
+        },
 		cats,
 		drugs,
 		cases: generateCases(pclCuratedMp()),
