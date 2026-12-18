@@ -1,0 +1,48 @@
+/* Sentosa — notebook and pixel controls */
+.p6 .j63-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;width:min(100%,1140px);margin:auto;align-items:start}
+.p6 .j63-wide{grid-column:1/-1}
+.p6 .j63-nav{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 8px;max-width:1140px;margin:0 auto 6px;width:100%;scrollbar-width:thin}
+.p6 .j63-nav button.p6-btn{white-space:nowrap;flex:none;border:1px solid #bacdd8;border-radius:7px;box-shadow:0 3px #b2c5d4;padding:9px 15px;font-size:13px}
+.p6 .j63-nav button.active{background:#185c61;color:#fff;box-shadow:0 3px #103e47}
+.p6 .j63-card.p6-card{background:#fffef7;border:2px solid #38596b;border-radius:9px;box-shadow:0 4px 0 #adc6d5;padding:17px;color:#19334a;gap:10px}
+.p6 .j63-card .p6-h{font-size:17px;letter-spacing:-.35px;font-weight:800}
+.p6 .j63-card .p6-note{color:#476377;font-size:13px;line-height:1.45}
+.p6 .j63-card button.p6-btn,.p6 .j63-detail button.p6-btn{font-size:13px;border-radius:7px;border:1px solid #bbd0da;box-shadow:0 2px #c3d5d7;white-space:normal;height:auto;min-height:36px;line-height:1.28;justify-content:flex-start}
+.p6 .j63-card button.j63-sos{background:#ffe8d4;color:#9a3b29;border-color:#e6b998}
+.p6 .j63-card.j63-banner{padding:0;overflow:hidden;gap:0}
+.p6 .j63-sky{display:block;width:100%;image-rendering:pixelated;aspect-ratio:480/112}
+.p6 .j63-strip{padding:10px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:700 13px monospace;background:#153a4b;color:#ffedc6}
+.p6 .j63-slots,.p6 .j63-options,.p6 .j63-inputs{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.p6 .j63-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+.p6 .j63-slots button.p6-btn{padding:6px;font-size:11px;justify-content:center}
+.p6 .j63-heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+.p6 .j63-heat div{text-align:center;line-height:32px;border-radius:4px;font-weight:700;font-size:12px}
+.p6 .j63-chart{width:100%;height:auto;background:#f1f9f8;border-radius:9px}
+.p6 .j63-detail{width:100%;background:#f4fafb;padding:12px;border:1px solid #b9d1d8;border-radius:8px;color:#1b354b;overflow-wrap:anywhere}
+.p6 .j63-detail summary{cursor:pointer;font-weight:700}
+.p6 .j63-inputs{margin:12px 0}
+.p6 .j63-paper{white-space:pre-wrap;padding:16px;background:#fffdf1;border-left:4px solid #147c75;color:#203749;font:14px/1.6 monospace;overflow-wrap:anywhere}
+.p6 button.j63-park{position:absolute;z-index:6;top:65px;right:18px;background:#20465d;color:white}
+.p6 button.j63-park[hidden],.p6.pcl-has-panel .j63-park,.p6.pcl-hud-min .j63-park{display:none!important}
+.p6 .p6-screen .p6-main{background-color:#eaf3f8;background-image:radial-gradient(#c8dce4 0.85px,transparent 1px);background-size:14px 14px}
+.p6 .p6-screen .p6-main .p6-title{letter-spacing:-.8px}
+.p6 .p6-mapbox,.p6 .pc62-home,.p6 .p6-card:not(.j63-card){border-radius:11px}
+.p6 .pc62-app .p6-icon{border-radius:7px;box-shadow:inset 0 -4px #11243b36,0 2px #ffffff90}
+.p6 .p6-screen .p6-tabs button.p6-btn{font-size:12px;padding:8px;min-width:fit-content}
+@container(max-width:820px){
+.p6 .j63-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.p6 .j63-card.p6-card{padding:12px}
+.p6 .j63-card.j63-banner{padding:0}
+.p6 .j63-strip{font-size:11px;padding:8px 10px}
+.p6 .j63-heat{grid-template-columns:repeat(7,1fr)}
+.p6 .j63-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p6 .p6-screen .p6-tabs button.p6-btn{min-width:48px;font-size:10px;padding:5px}
+.p6 .j63-nav button.p6-btn{padding:8px 10px}
+.p6 .j63-options,.p6 .j63-inputs{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}
+}
+@container(max-width:540px){
+.p6 .p6-screen .p6-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;width:100%;max-width:100%;padding:0}
+.p6 .p6-screen .p6-tabs button.p6-btn{min-width:0;font-size:9px;padding:3px 0;white-space:normal;line-height:1.08;height:49px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:center}
+.p6 .j63-nav{flex-wrap:wrap;justify-content:center;gap:6px}
+.p6 .j63-nav button.p6-btn{padding:6px 8px;font-size:11px}
+}

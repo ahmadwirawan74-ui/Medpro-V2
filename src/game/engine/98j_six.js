@@ -1,4 +1,4 @@
-// MedPro 6.1.0. Semua sesi fiktif dipisahkan dari data pasien dan resep di vault.
+// MedPro 6.5.0. Semua sesi fiktif dipisahkan dari data pasien dan resep di vault.
 const pc6 = {
 	copy: (x) => JSON.parse(JSON.stringify(x)),
 	el(parent, cls, txt, tag = 'div') {
@@ -84,14 +84,13 @@ const pc6 = {
 	roles: [
 		[1, 'Mahasiswa kedokteran'],
 		[6, 'Koas'],
-		[11, 'Peserta UKNPDPD'],
 		[16, 'Dokter internship'],
-		[21, 'Dokter umum'],
-		[31, 'Kepala puskesmas'],
-		[41, 'Residen'],
-		[51, 'Dokter spesialis'],
-		[61, 'Konsultan'],
-		[76, 'Direktur rumah sakit'],
+		[26, 'Dokter umum'],
+		[41, 'Dokter umum senior'],
+		[56, 'Residen'],
+		[71, 'Dokter spesialis'],
+		[86, 'Konsultan'],
+		[96, 'Direktur rumah sakit'],
 	],
 	role(n) {
 		return this.roles.filter((r) => n >= r[0]).at(-1)[1];
@@ -342,7 +341,9 @@ const pc6 = {
 		}
 		if (this.settings.autoFull && !this._full && (this.touchDetected || this.root.classList.contains('pcl-narrow')))
 			this.toggleFull(true);
-		this.screen61('city');
+		this.startFromTitle();
+        if(!this.st.started){this.st.started=true;this.switchScene('duty64',[5.5,4,'down']);}
+        this.updateContextBar();this.cam.init=false;this.showSceneLabel();
 	};
 	P.play61 = function () {
 		this.audio.unlock();
@@ -383,7 +384,7 @@ const pc6 = {
 					logo = U.btn(head, '', () => nav('city'), 'p6-brand');
 				U.icon(logo, 'gamepad-2');
 				U.el(logo, '', 'Pixel Clinic');
-				U.el(logo, 'p6-ver', '6.1.0');
+				U.el(logo, 'p6-ver', '6.5.0');
 				const tabs = U.el(head, 'p6-tabs'),
 					active =
 						{
@@ -400,7 +401,7 @@ const pc6 = {
 							records: 'clinic',
 							codeteam: 'clinic',
 						}[id] || id;
-				for (let k of ['city', 'clinic', 'build', 'learn', 'career'])
+				for (let k of ['city', 'journey', 'phone', 'clinic', 'build', 'learn', 'career'])
 					U.btn(tabs, U.page[k][0], () => nav(k), active === k ? 'active' : '', U.page[k][1]);
 				const tools = U.el(head, 'p6-tools');
 				const ava = U.btn(tools, '', () => nav('profile'), 'p6-ava');
@@ -427,7 +428,7 @@ const pc6 = {
 					title,
 					'p6-title',
 					{
-						city: 'Jelajah Sentosa',
+						journey: 'Buku jaga', city: 'Jelajah Sentosa',
 						clinic: 'Pelayanan pasien',
 						build: 'Desain rumah sakit',
 						learn: 'Akademi klinis',
@@ -475,7 +476,7 @@ const pc6 = {
 		if (b) {
 			const r = U.row(b);
 			b.prepend(r);
-			U.btn(r, 'Sentosa 6.1', () => this.screen61(), 'active', 'map');
+			U.btn(r, 'Sentosa 6.5', () => this.screen61(), 'active', 'map');
 			U.btn(r, 'Progres', () => this.screen61('save'), '', 'save');
 		}
 	};

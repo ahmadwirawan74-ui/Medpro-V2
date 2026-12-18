@@ -270,7 +270,8 @@
 		const key = a.id + '-' + a.slice,
 			store = (s.films ??= {}),
 			marks = (store[key] ??= { pins: [], ruler: [] });
-		const img = a.id === 'demo' ? null : a.pic;
+		U.field(r,'Interpretasi latihan',marks.note63||'',t=>{marks.note63=t;g.requestSave()});
+        const img = a.id === 'demo' ? null : a.pic;
 		function draw() {
 			ctx.fillStyle = '#07111d';
 			ctx.fillRect(0, 0, 900, 566);

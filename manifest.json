@@ -1,7 +1,7 @@
 {
 	"id": "medpro-all-in-one",
 	"name": "MedPro All In One",
-	"version": "6.1.0",
+	"version": "6.5.0",
 	"minAppVersion": "1.4.0",
 	"description": "Dua ruang kerja Belajar dan Klinis. Materi SKDI, atlas 3D, kuis, flashcard, Pomodoro, obat, resep, CPPT, SBAR, kalkulator, GeoHealth dan Pixel Clinic. Perlu akun dari admin.",
 	"author": "Ahmad Wirawan",

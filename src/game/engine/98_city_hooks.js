@@ -29,6 +29,16 @@
     void ins;
     const view = big ? [-this.offX - 40, -this.offY - 60, -this.offX + this.vw + 40, -this.offY + this.vh + 160] : null;
     for (const o of sc.objects) {
+      if (o.type === 'guide61') {
+        const guide = o.guide ??= {a:o.a+.5,b:o.b+.5,dir:'down',
+          look:{...this.st.look,skin:SKIN_TONES[o.region%3],hair:HAIR_COLORS[0],
+            hairStyle:o.region%2?'hijab':'pendek',outfit:o.region%2?'nurse':'scrubv',
+            glasses:false,beard:'',mask:false,balloon:null}};
+        const d=this.charDrawable(guide,guide.look,this.anim%4>3.8?5:0,false);
+        d.obj=o;
+        out.push(d);
+        continue;
+      }
       if (o.def.flat) continue;
       const v = o.def.phased ? (o.variant || '') + '@' + this.phase : o.variant || '';
       const s = getItemSprite(o.type, !!o.rot, v);
@@ -53,7 +63,7 @@
     }
     for (const s of this.staff) {
       if (s.scene !== sc.id || (s.hours && !this.staffHere(s))) continue;
-      out.push(this.charDrawable(s, s.look, s.t % 3.2 > 2.6 ? 4 : s.t % 5 > 4.85 ? 5 : 0, false));
+      out.push(this.charDrawable(s, s.look, s.walk65 ? this.walkFrame(s,true) : s.t % 3.2 > 2.6 ? 4 : s.t % 5 > 4.85 ? 5 : 0, false));
     }
     if (this.cat && (this.cat.scene || 'yard') === sc.id) {
       const c = this.cat;
@@ -347,7 +357,6 @@
     if (!sc || !(sc.def.city || sc.def.town) || this.title || this.decor) return _ucb.call(this);
     clearEl(this.ctxBar);
     this._qaSig = null;
-    this.ctxBar.appendChild(this.btn('Peta Kota', 'pcl-btn-ctx', () => this.openTownMap(), 'map'));
     this.ctxBar.appendChild(this.btn('Tugas', 'pcl-btn-ctx', () => this.openTasks(), 'clip'));
     this.refreshQuickActions();
   };

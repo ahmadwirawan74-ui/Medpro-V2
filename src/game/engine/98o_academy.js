@@ -116,6 +116,7 @@
 				if (flags.length) x.osce = Math.min(59, x.osce);
 			}
 			s.log.unshift(x);
+			U.finished62(this,pt,c,res);
 			s.log = s.log.slice(0, 60);
 			s.appointments = s.appointments.filter((ap) => s.log.some((y) => y.fid === ap.fid));
 			if (!flags.length && res.dxOk && res.dpOk && !pt.drill) {
@@ -346,7 +347,7 @@
 			l = U.card(
 				grid,
 				'Instruksi peserta',
-				'Lakukan wawancara, minta izin, pilih pemeriksaan, tentukan diagnosis dan rencana penanganan pada pasien simulasi. Akhiri dengan serah terima SBAR. Gunakan tab Dialog untuk komunikasi.',
+				'Lakukan wawancara, minta izin, pilih pemeriksaan, tentukan diagnosis dan rencana penanganan pada pasien simulasi. Akhiri dengan serah terima SBAR. Gunakan tombol komunikasi di Anamnesis.',
 				'p6-focus',
 			);
 		U.img(l, 'exam_bed', 'p6-building');

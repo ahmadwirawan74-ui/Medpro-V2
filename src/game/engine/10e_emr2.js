@@ -79,12 +79,12 @@ Object.assign(PixelClinicGame.prototype, {
     const order = E.hxOrder;
     const who = c.dead ? 'Pengantar' : pt.age < 12 ? (pt.age < 2 ? 'Ibu bayi' : 'Ibu pasien') : pt.name;
     const chat = h('div', 'pcl-ex-chat pcl-scroll');
-    const avatar = () => {
+    const avatar = (text) => {
       const a = h('div', 'pcl-ex-bav');
       if (pt.age < 12 || c.dead) a.textContent = c.dead ? '🧑' : '👩';
       else {
         const cv = makeCanvas(CHAR_W, 15);
-        cv.getContext('2d').drawImage(getHeadSprite(pt.look).canvas, 0, 0);
+        cv.getContext('2d').drawImage(getHeadSprite({...pt.look,mood:/takut|khawatir|sakit sekali|cemas/i.test(text)?"angry":/terima kasih|membaik|sudah baik/i.test(text)?"happy":pt.look.mood}).canvas, 0, 0);
         cv.className = 'pcl-ex-bavc';
         a.appendChild(cv);
       }
@@ -92,7 +92,7 @@ Object.assign(PixelClinicGame.prototype, {
     };
     const ptMsg = (text, fresh, rel) => {
       const row = h('div', 'pcl-ex-msg pcl-from-pt');
-      row.appendChild(avatar());
+      row.appendChild(avatar(text));
       const bub = h('div', 'pcl-ex-bub' + (fresh ? ' pcl-fresh' : '') + (rel ? ' pcl-rel' : ''));
       bub.appendChild(h('div', 'pcl-ex-who', who));
       if (fresh) {
@@ -230,6 +230,7 @@ Object.assign(PixelClinicGame.prototype, {
       if (!it) return;
       if (it.consent && !E.consent) {
         E.consent = true;
+        pc6.enc(pt).notes[2] = 1;
         this.toast('🤝 Persetujuan pasien diminta & pendamping (chaperone) hadir.', 'good');
       }
       if (!E.pf[id]) {
@@ -305,6 +306,32 @@ Object.assign(PixelClinicGame.prototype, {
       }
     }
     stageWrap.appendChild(stage);
+    const sounds65=items.filter(it=>it.snd&&kx.ex[it.id]?.[2]);
+    if(sounds65.length&&!c.dead){
+      const menu=h('details','scope65');
+      menu.open=!!E.scope65;
+      menu.ontoggle=()=>E.scope65=menu.open;
+      menu.append(h('summary',null,'Stetoskop · pilih area'));
+      const torso=h('div','torso65');
+      const fig65=makeCanvas(CHAR_W,CHAR_H);
+      fig65.getContext('2d').drawImage(getCharSprite(pt.look,'down',0,'').canvas,0,0);
+      torso.append(fig65);
+      sounds65.forEach((it,n)=>{
+        const side=/jantung|djj/i.test(it.id),lung=/paru|dada/i.test(it.id);
+        const btn=h('button','spot65',it.name);btn.type='button';
+        btn.style.top=(lung?39:side?52:70)+'%';btn.style[side?'right':'left']='1%';
+        btn.classList.toggle('side65',side);btn.classList.toggle('done65',!!E.pf[it.id]);
+        btn.onclick=()=>{
+          this.audio.unlock();E.scope65=true;
+          if(!E.pf[it.id])examine(it.id);
+          else this.audio.ausc(kx.ex[it.id][2],{hr:c.ttv[1],rr:c.ttv[2]});
+          if(this.audio.muted)this.toast('Suara game sedang dimatikan.')
+        };
+        torso.append(btn);
+      });
+      menu.append(torso,h('small',null,'Suara simulasi per area. Ketuk kembali untuk memutar ulang.'));
+      stageWrap.append(menu)
+    }
     /* seluruh tubuh */
     const whole = h('div', 'pcl-ex-whole');
     whole.appendChild(h('div', 'pcl-ex-qg', 'Seluruh tubuh'));
@@ -345,6 +372,13 @@ Object.assign(PixelClinicGame.prototype, {
       });
       head.appendChild(x);
       box.appendChild(head);
+      const tools=[...new Set(items.filter(i=>regs.includes(i.reg)).map(i=>i.tool).filter(Boolean))];
+      if(tools.length>1){
+        const sel=h('select');sel.setAttribute('aria-label','Filter alat pemeriksaan');
+        for(const name of ['',...tools]){const opt=h('option',null,name||'Semua alat');opt.value=name;sel.appendChild(opt)}
+        sel.onchange=()=>{for(const button of box.querySelectorAll('.pcl-pf2-item'))button.style.display=!sel.value||button.dataset.tool===sel.value?'':'none'};
+        box.appendChild(sel);
+      }
       for (const r of regs) {
         const list = items.filter((it) => it.reg === r);
         if (!list.length) continue;
@@ -354,6 +388,7 @@ Object.assign(PixelClinicGame.prototype, {
           const kk = isKey(it.id);
           const bt = h('button', 'pcl-pf2-item' + (done ? ' pcl-done' : '') + (kk ? ' pcl-hintk' : ''));
           bt.type = 'button';
+          bt.dataset.tool=it.tool||'';
           const tx = h('span', 'pcl-pf2-itx');
           tx.append(h('span', 'pcl-pf2-in', (kk ? '★ ' : '') + it.name), h('span', 'pcl-pf2-ia', (PFX_TECH_IC[it.tech] || '') + ' ' + B.tech[it.tech] + (it.consent ? ' · perlu persetujuan' : '') + (done ? ' · ✓ sudah' : ' · ' + (it.min || 1) + ' mnt')));
           bt.append(h('span', 'pcl-pf2-it', it.tool), tx);
@@ -364,6 +399,13 @@ Object.assign(PixelClinicGame.prototype, {
       right.appendChild(box);
     }
     const res = h('div', 'pcl-ex-findings');
+    if(order.length&&!c.dead){
+      const a=h('div','pc62-procedure');
+      res.appendChild(a);
+      const it=byId[E._pfFocus]||byId[order[order.length-1]];
+      pc6.stage61(this,a,'exam62',pt,it);
+      a.appendChild(h('span',null,it.name));
+    }
     res.appendChild(h('div', 'pcl-ex-sub', 'Hasil pemeriksaan' + (order.length ? ' (' + order.length + ')' : '')));
     if (E.hint) res.appendChild(h('div', 'pcl-hintnote', '💡 ★ = pemeriksaan kunci untuk kasus ini.'));
     if (!order.length) res.appendChild(h('div', 'pcl-ex-empty', 'Pilih bagian tubuh atau "Seluruh tubuh", lalu pilih pemeriksaannya. Mulai dari keadaan umum, lalu fokus pada keluhan utama.'));

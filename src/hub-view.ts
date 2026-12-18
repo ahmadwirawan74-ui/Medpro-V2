@@ -717,7 +717,7 @@ export class MedHubView extends ItemView {
 		mark.onclick = () => { this.navQ = ""; this.navigate("med"); this.toggleDrawer(false); };
 		const bt = brand.createDiv("mp-brand-t");
 		bt.createDiv({ cls: "mp-brand-name", text: "MedPro" });
-		bt.createDiv({ cls: "mp-brand-sub", text: "Belajar & klinis · 6.1.0" });
+		bt.createDiv({ cls: "mp-brand-sub", text: "Belajar & klinis · 6.3.0" });
 		const close = brand.createEl("button", { cls: "mp-nav-close", attr: { "aria-label": narrowNow ? "Tutup menu" : rail ? "Bentangkan sidebar" : "Ciutkan sidebar", title: narrowNow ? "Tutup menu" : rail ? "Bentangkan sidebar" : "Ciutkan sidebar" } });
 		setIcon(close, narrowNow ? "x" : rail ? "panel-left-open" : "panel-left-close");
 		close.onclick = () => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(false); else this.toggleRail(); };

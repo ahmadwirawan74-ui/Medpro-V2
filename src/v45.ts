@@ -275,20 +275,20 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "6.1.0"; hub.plugin.requestSave(); }
-	return v.seen === "6.1.0";
+	if (set) { v.seen = "6.5.0"; hub.plugin.requestSave(); }
+	return v.seen === "6.5.0";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 6.1.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Pixel Clinic · Jelajah Sentosa" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 6.5.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Pixel Clinic · Living Medical City" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("map","Keliling Sentosa","Pilih satu dari 12 wilayah, atur perjalanan dan ikuti misi kesehatan.");
-	it("hospital","Rancang rumah sakit","Buat lantai tambahan, tata peralatan, lalu atur tim jaga dan anggaran.");
-	it("stethoscope","Konsultasi interaktif","Tanya pasien, periksa per regio, ambil spesimen dan hubungkan bukti ke diagnosis banding.");
-	it("graduation-cap","Akademi klinis","Latih OSCE, prosedur dan kuis. Buka kembali kronologi dan pelajari kartu kesalahan.");
-	const row = c.createDiv("mp-v3-nrow");
+ it("bike","Motor dan helm","Pilih warna helm dan kendaraan di bengkel. Helm dipakai otomatis.");
+ it("map","Jalan Sentosa","Ikuti marka jalan, pilih tujuan di peta, dan gunakan rem untuk membatalkan rute.");
+ it("hospital","Ronde bangsal","Dekati tempat tidur pasien, cek antrean atau pilih area stetoskop dalam pemeriksaan.");
+ it("ambulance","Penjemputan","Buka Ponsel, terima panggilan darurat dan antar pasien ke IGD.");
+ const row = c.createDiv("mp-v3-nrow");
 	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Pixel Clinic" });
 	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Studio Flashcard" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });

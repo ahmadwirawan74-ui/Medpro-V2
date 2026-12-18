@@ -8,22 +8,24 @@
 ![lisensi](https://img.shields.io/badge/lisensi-MIT-green)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.4.0-0d9488)
 
-<img src="docs/screenshots/medpro61-sentosa.png" width="900" alt="Pixel Clinic 6.1.0 dengan peta interaktif Kota Sentosa">
+<img src="docs/screenshots/medpro65-motor.png" width="900" alt="Pixel Clinic 6.5.0 dengan motor dan helm">
 </div>
 
-## 6.1.0 — Pixel Clinic · Jelajah Sentosa
+## 6.5.0 — Pixel Clinic · Living Medical City
 
-[Panduan 25 pembaruan](docs/PIXEL-CLINIC-6.1.0.md) · [Rilis 6.1.0](docs/RILIS-6.1.0.md) · [Pengujian](docs/UJI-6.1.0.md) · [GitHub](PANDUAN-GITHUB.md)
+[Panduan dan cakupan fitur](docs/PIXEL-CLINIC-6.5.0.md) · [Rilis 6.5.0](docs/RILIS-6.5.0.md) · [Pengujian](docs/UJI-6.5.0.md) · [GitHub](PANDUAN-GITHUB.md)
 
 Pilih **Pixel Clinic (game)** di MedPro. Buka **Pasien** untuk latihan dari bank 530 kasus atau pilih **Akademi** untuk OSCE, kuis, prosedur dan evaluasi. Saat berjalan, tekan **Y** atau ketuk **Sentosa**. Tombol **G** membuka tas.
 
-- Jelajahi 12 wilayah, kelola gedung tambahan dan rekrut tim jaga.
+- Di **Garasi → Bengkel**, atur cat motor dan mobil serta warna helm. Di **Ponsel → Darurat**, terima panggilan untuk menjalankan misi ambulans.
+- Ketuk **Jaga** lalu pilih penanda **Sif** atau **Garasi**. Gunakan **Bangsal** untuk visite dan **Ponsel → GPS** untuk mencari gedung di timur.
+- Buka Ponsel untuk panggilan lapangan, GPS, relasi petugas, antrean dan jurnal. Jelajahi enam ruang tambahan.
 - Lakukan konsultasi dari dialog sampai SBAR, jadwalkan kontrol lalu tinjau kronologi dan kartu kesalahan dengan FSRS.
 - Atur kualitas grafis dan joystick. Pindahkan progres secara manual melalui tiga slot vault.
 
 Game memakai skenario pendidikan dan data fiktif. Referensi radiologi daring bersifat opsional. Progres latihan disimpan terpisah dari rekam medis dan resep klinis.
 
-<img src="docs/screenshots/medpro61-rumahsakit.png" width="900" alt="Editor rumah sakit Pixel Clinic">
+<img src="docs/screenshots/medpro62-editor.png" width="900" alt="Editor rumah sakit Pixel Clinic">
 
 ## 6.0.0 — Beranda Belajar dan Klinis
 
@@ -38,7 +40,7 @@ Game memakai skenario pendidikan dan data fiktif. Referensi radiologi daring ber
 
 Kedua gambar menggunakan data contoh dalam simulasi tampilan Obsidian di Chromium.
 
-**Pembaruan dari versi sebelumnya** — Cadangkan vault, nonaktifkan plugin, lalu salin tujuh berkas aplikasi ke `.obsidian/plugins/medpro-all-in-one/` tanpa menghapus `data.json`. Lihat [petunjuk pemasangan](BACA-INI-RILIS.txt) dan [cakupan pengujian](docs/UJI-6.1.0.md).
+**Pembaruan dari versi sebelumnya** — Cadangkan vault, nonaktifkan plugin, lalu salin tujuh berkas aplikasi ke `.obsidian/plugins/medpro-all-in-one/` tanpa menghapus `data.json`. Lihat [petunjuk pemasangan](BACA-INI-RILIS.txt) dan [cakupan pengujian](docs/UJI-6.5.0.md).
 
 Untuk membangun dari kode sumber, jalankan `npm ci`, `bash build-css.sh`, `npm run validate`, lalu `npm run build` dari akar proyek.
 

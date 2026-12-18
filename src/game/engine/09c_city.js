@@ -252,10 +252,10 @@ Object.assign(PixelClinicGame.prototype, {
         const along = L.axis === 'a' ? q.a : q.b;
         const side = L.axis === 'a' ? q.b : q.a;
         if (Math.abs(side - L.c) > 0.75) continue;
-        const ahead = (along - front) * dir;
+        const ahead = (along - front) * dir - (q===p&&this.mount63?VEH_KINDS[this.mount63].L/2:0);
         if (ahead > -0.2 && ahead < 1.6) {
           target = 0;
-          if (q === p && (C.honkT -= dt) <= 0) {
+          if (q === p && !this.mount63 && (C.honkT -= dt) <= 0) {
             C.honkT = 2.5;
             this.audio.play('error');
             if (Math.random() < 0.5) this.toast('🚗 TIN TIN! Menyeberanglah lewat zebra cross saat lampu kendaraan merah.');
@@ -326,6 +326,10 @@ Object.assign(PixelClinicGame.prototype, {
     const g = this.cityGrid();
     if (!g) return;
     const goals = [];
+    if(!force&&ped.id%3===0){
+      const hour=this.st.time/60;
+      force=hour<8?'warung':hour<14?(ped.kid?'sekolah':['rsud','balai','toko','klinik'][ped.id%4]):hour<18?'toko':'warga'
+    }
     if (force && CITY_BY[force]) goals.push(CITY_BY[force].front);
     else {
       const r = Math.random();
@@ -477,6 +481,12 @@ Object.assign(PixelClinicGame.prototype, {
       npc(1, 'toko', 2.5, 1.45, 'up', 'pak', [420, 1260], 61),
       npc(2, 'toko', 5.5, 5.4, 'right', 'kid', [900, 1080], 62),
     ];
+    for(let i=0;i<12;i++){
+      const scene='reg61_'+i;
+      extra.push(npc(1,scene,3.5,2.5,'right',i%2?'ibu':'pak',[360,1080],80+i),
+                 npc(2,scene,7.5,6.5,'up',i===0?'kid':'pak',[480,1260],98+i));
+      if(pc6.annex62[i])extra.push(npc(3,'annex62_'+i,4.5,2.5,'left','ibu',[360,1140],120+i));
+    }
     return extra.concat([
       add('t_toko', 'toko', 6.9, 3.45, { skin: SKIN_TONES[2], hair: HAIR_COLORS[0], hairStyle: 'cepak', outfit: 'casual', top: '#d8443c', bottom: '#2f3242', shoe: '#3a2a2a' }, 'Pak Bambang'),
       add('t_apotek', 'apotek', 5.5, 1.45, { skin: SKIN_TONES[1], hair: '#6c9a5a', hairStyle: 'hijab', outfit: 'coat' }, 'Apt. Rina'),
@@ -596,7 +606,7 @@ Object.assign(PixelClinicGame.prototype, {
       const alongA = L.axis === 'a';
       const a0 = alongA ? v.pos - v.L / 2 : L.c - 0.5;
       const b0 = alongA ? L.c - 0.5 : v.pos - v.L / 2;
-      const s = getVehicleSprite(v.kind, v.col, !alongA);
+      const s = getVehicleSprite(v.kind, v.col,!alongA,L.dir<0);
       const X = isoX(a0, b0);
       const Y = isoY(a0, b0, 0);
       const wx0 = X - s.ox;

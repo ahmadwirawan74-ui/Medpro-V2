@@ -2,6 +2,32 @@
 {
 	const U = pc6,
 		P = PixelClinicGame.prototype;
+	for (const air of [false,true]) {
+		const color = air ? '#245699' : '#087d72';
+		defItem(air?'b_terminal':'b_dinkes',{
+			name:air?'Terminal Sentosa':'Dinas Kesehatan',cat:'kota',building:true,buyable:false,
+			w:8,d:6,h:100,pad:18,phased:true,
+			draw(P,v){
+				const B=facade(P,8,6),ph=varPhase(v),h=air?40:66;
+				bldWalls(P,8,6,h,'#e2edf3','#a7bbd0');
+				B.band(0,5,color);
+				for(let z=9;z<h-14;z+=29) {
+					for(let x of [0.4,1.8,4.9,6.3]) B.win('F',x,x+1.25,z,z+18,ph,{seed:x});
+					for(let x of [0.4,2.3,4.2]) B.win('S',x,x+1.5,z,z+18,ph,{seed:x});
+				}
+				B.door('F',3.25,4.75,29,'kaca',ph);
+				P.box(-.2,-.2,8.2,6.2,h,h+5,color);
+				if(air){
+					P.box(5,1,6,2,h+5,75,'#b4ccd9');
+					P.box(4.6,.6,6.4,2.4,75,87,'#387599');
+					P.box(4.4,.4,6.6,2.6,87,90,'#eff6ff');
+				} else {
+					B.F(3.7,4.3,44,62,color); B.F(3.2,4.8,50,56,color);
+				}
+				B.sign('F',air?'BANDARA':'DINKES',4,36,color,'#ffffff',8);
+			}
+		});
+	}
 	const regions = (U.regions = [
 		['Desa Pinus', 'b_rumahwarga', 'trees', 'Posyandu keliling', 'reproduksi', 'health_board', 'dacin'],
 		['Kampus Medika', 'b_sekolah', 'graduation-cap', 'Ujian keterampilan', 'exam', 'study_desk', 'skeleton'],
@@ -9,8 +35,8 @@
 		['Kawasan industri', 'b_toko', 'factory', 'Kesehatan kerja', 'muskulo', 'desk_pc', 'tensimeter'],
 		['Pustu Melati', 'b_apotek', 'pill', 'Kunjungan desa', 'kulit', 'cabinet_med', 'exam_bed'],
 		['RS Pendidikan', 'b_rsud', 'hospital', 'Poli dan layanan jaga', 'clinic', 'reception', 'monitor_cart'],
-		['Dinas Kesehatan', 'b_balai', 'radar', 'Lacak klaster', 'outbreak', 'whiteboard', 'desk_pc'],
-		['Bandara Sentosa', 'b_balai', 'plane', 'Pos kesehatan bandara', 'respirasi', 'kiosk_queue', 'wheelchair'],
+		['Dinas Kesehatan', 'b_dinkes', 'radar', 'Lacak klaster', 'outbreak', 'whiteboard', 'desk_pc'],
+		['Bandara Sentosa', 'b_terminal', 'plane', 'Pos kesehatan bandara', 'respirasi', 'kiosk_queue', 'wheelchair'],
 		['Pulau Karang', 'b_warung', 'waves', 'Klinik pesisir', 'hemato', 'phlebo_chair', 'microscope'],
 		['Pasar Pagi', 'b_toko', 'shopping-bag', 'Keamanan pangan', 'gi', 'market_stall', 'sink'],
 		['Gelanggang', 'b_sekolah', 'dumbbell', 'Kesehatan olahraga', 'kardio', 'treadmill', 'scale_height'],
@@ -156,7 +182,9 @@
 				);
 			pin.style.left = x / 6.4 + '%';
 			pin.style.top = (y - 31) / 3.75 + '%';
-			pin.title = label;
+			const call=U.event62(g);
+            if(!heat&&call.event[0]===i&&call.q.status!=='selesai')pin.classList.add('pc62-sos');
+            pin.title = label;
 			pin.setAttribute('aria-label', label);
 		});
 		g.paint61 = (t) => {
@@ -234,7 +262,21 @@
 				if (f === 1) g.route61 = null;
 			}
 			if (g.route61 && s.ride) {
-				sprite(ctx, s.ride === 1 ? 'motor_parked' : 'brankar', x, y + 12, 32, 27);
+				if(s.ride===1)sprite(ctx,'motor_parked',x,y+12,32,27);
+                else if(s.ride===7){
+                    rect(x-20,y,40,5,'#f6fcff');rect(x-6,y-9,7,23,'#acc5ed');rect(x-20,y-6,6,9,'#2962aa');
+                }else if(s.ride===6){
+                    rect(x-16,y,32,5,'#24496e');rect(x-10,y-7,20,7,'#fff9e2');rect(x+2,y-12,4,5,'#d14d4d');
+                }else if(s.ride===3){
+                    for(const z of [-10,10]){rect(x+z-5,y,10,10,'#183449');rect(x+z-3,y+2,6,6,'#b9ead8')}
+                    rect(x-10,y,20,3,'#e45e39');
+                }else{
+                    const clr=s.ride===2?'#f1f8fc':s.ride===5?'#eba041':'#207db6';
+                    rect(x-16,y-9,32,16,clr);rect(x+6,y-7,8,6,'#235773');
+                    for(const z of [-11,7])rect(x+z,y+5,6,5,'#263b5a');
+                    if(s.ride===2){rect(x-12,y-3,11,3,'#dc3546');rect(x-8,y-7,3,11,'#dc3546');rect(x+3,y-12,6,3,'#438ef9')}
+                }
+                return;
 			}
 			rect(x - 12, y + 20, 24, 3, '#1b304890');
 			ctx.drawImage(
@@ -250,14 +292,7 @@
 			r = regions[i],
 			wx = U.weather(g, s),
 			here = i === s.loc;
-		const main = U.el(b, 'p6-columns'),
-			left = U.el(main, 'p6-stack'),
-			right = U.el(main, 'p6-stack');
-		const zone = U.el(left, 'p6-mapbox');
-		U.paintMap(g, s, zone, i, (k) => {
-			a.idx = k;
-			R();
-		});
+        const left=b,right=b,zone=U.el(b,'missionTools');
 		const strip = U.el(zone, 'p6-mapstrip');
 		U.btn(
 			strip,
@@ -271,9 +306,10 @@
 			'',
 			'cloud-sun',
 		);
-		U.btn(
-			strip,
-			'GPS',
+		U.btn(strip,'Rute',()=>g.screen61('phone',{app:1}),'','navigation');
+        U.btn(
+            strip,
+            'GPS',
 			() => {
 				a.idx = s.loc;
 				R();
@@ -283,7 +319,8 @@
 		);
 		const footer = U.el(zone, 'p6-between p6-mapfoot');
 		U.el(footer, '', Object.keys(s.visits).length + ' / 12 wilayah dikunjungi');
-		U.el(footer, '', 'Pilih pin tujuan');
+		const {event,q}=U.event62(g);
+        U.btn(footer,q.status==='selesai'?'Laporan diterima':'SOS · '+regions[event[0]][0],()=>g.screen61('phone',{app:0}),'pc62-small','siren');
 		const block = U.card(right, '', '', 'p6-focus');
 		U.head(block, here ? 'LOKASI ANDA' : 'TUJUAN BARU');
 		U.el(block, 'p6-big', r[0]);
@@ -306,17 +343,22 @@
 			);
 			U.btn(block, 'Mulai misi', () => g.screen61('trip'), 'glass wide', 'flag');
 		} else {
-			U.choose(block, ['Jalan', 'Motor', 'Tim medis'], s.ride, (k) => {
+			const rides=['Jalan','Motor','Ambulans','Sepeda','Mobil','Bus','Kapal','Pesawat'];
+            if(!rides[s.ride])s.ride=0;
+            U.select(block,'Transportasi',rides.map((x,j)=>[j,x]),s.ride,(k) => {
+                k=+k;
 				s.ride = k;
 				R();
 			});
 			const closed = wx === 'banjir' && [8, 9, 10, 11].includes(i) && s.ride !== 2,
-				delay = [20, 6, 10][s.ride] + (['kabut', 'badai', 'hujan', 'padam'].includes(wx) ? 8 : 0);
+				fare=[0,2,0,0,5,1,4,10][s.ride],
+                delay = [20,6,5,12,7,14,18,3][s.ride] + (['kabut', 'badai', 'hujan', 'padam'].includes(wx) ? 8 : 0);
 			const go = U.btn(
 				block,
-				closed ? 'Banjir · pilih tim medis' : 'Berangkat · ' + delay + ' menit',
+				closed ? 'Banjir · pilih ambulans' : 'Berangkat · ' + delay + ' menit'+(fare?' · '+fare+' koin':''),
 				() => {
-					g.route61 = { old: s.loc, start: g.anim };
+					if(fare&&!U.record(g,rides[s.ride]+' · '+regions[i][0],-fare))return;
+                    g.route61 = { old: s.loc, start: g.anim };
 					s.loc = i;
 					s.visits[i] = true;
 					g.st.time += delay;
@@ -332,20 +374,9 @@
 			if (g.st.time + delay >= 1440)
 				U.text(block, 'Waktu perjalanan melewati tengah malam. Istirahat di rumah sebelum berangkat.');
 		}
-		const prof = U.card(right),
-			mix = U.el(prof, 'p6-profile');
-		U.char(mix, g.st.look);
-		let name = U.el(mix, '');
-		U.head(name, U.role(g.st.level));
-		U.el(name, 'p6-h', s.name);
-		U.text(name, g.st.xp + ' / ' + xpToNext(g.st.level) + ' XP');
-		U.meter(prof, (g.st.xp * 100) / xpToNext(g.st.level));
-		U.btn(prof, g.st.started ? 'Lanjutkan permainan' : 'Mulai dari rumah', () => g.play61(), 'active wide', 'play');
-		if (s.book.length) U.btn(prof, 'Lanjutkan kasus', () => g.resume61(s.book[0]), 'wide', 'history');
-		let quick = U.el(left, 'p6-grid three');
-		U.tile(quick, 'Pasien', 'Buka poli', 'desk_doctor', () => g.screen61('clinic'), 'minty');
-		U.tile(quick, 'Code Blue', 'Koordinasi tim', 'crash_cart', () => g.screen61('codeteam'), 'coral');
-		U.tile(quick, 'Surveilans', 'Peta klaster', 'microscope', () => g.screen61('outbreak'), 'lilac');
+        if(s.book.length)U.btn(right,'Lanjutkan kasus',()=>g.resume61(s.book[0]),'wide','history');
+        U.btn(right,'Peta kota',()=>g.openTownMap(),'','map');
+        U.btn(right,'Surveilans',()=>g.screen61('outbreak'),'','radar');
 		U.select(
 			right,
 			'Tujuan',
@@ -358,16 +389,17 @@
 		);
 	};
 	U.trip = function (g, b, s, R, a) {
-		const [name, type, , title, mode] = regions[s.loc];
+		const index = regions[a.region] ? a.region : s.loc;
+		const [name, type, , title, mode] = regions[index];
 		const v = U.card(b, name, title, 'p6-focus');
 		U.img(v, type, 'p6-building');
-		U.text(v, 'Mulai tugas di sini. Selesaikan kasus atau tantangan terkait untuk mendapatkan XP.');
+		U.text(v, U.briefs[index]);
 		let r = U.row(v);
 		U.btn(
 			r,
 			'Mulai tugas',
 			() => {
-				s.visits[s.loc] = true;
+				s.visits[index] = true;
 				g.requestSave(true);
 				if (mode === 'triase') g.startMG(mode);
 				else if (U.page[mode]) g.screen61(mode);
@@ -518,7 +550,18 @@
 			c.fillStyle = wx === 'kabut' ? '#d3d2b782' : '#3aa1cf55';
 			c.fillRect(0, 0, this.vw, this.vh);
 		}
-		if (wx === 'padam' || wx === 'malam') {
+		if(!this.scene.def.indoor && !this.settings.calm && (this.wx?.rain>.18||wx==='hujan'||wx==='badai')){
+            const time=this.anim;
+            for(let j=0;j<24;j++){
+              const x=(j*67+this.offX+2000)%this.vw, y=(j*127+this.offY+2000)%this.vh;
+              const r=(time*1.45+j*.39)%1;
+              c.fillStyle='rgba(172,224,249,.16)';
+              c.fillRect(x-6,y,12,2);
+              c.fillStyle='rgba(235,252,255,'+((1-r)*.7)+')';
+              c.fillRect(x-r*6,y-r*2,2,1);c.fillRect(x+r*6,y-r*2,2,1);
+            }
+        }
+        if (wx === 'padam' || wx === 'malam') {
 			c.fillStyle = '#07113888';
 			c.fillRect(0, 0, this.vw, this.vh);
 		}

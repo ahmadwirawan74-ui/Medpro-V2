@@ -632,93 +632,114 @@ defItem('gerobak', {
 });
 
 /** Sepeda motor (skuter) sepanjang sumbu a, mulai di a0. */
-function drawScooter(P, a0, col) {
-  const A = (x) => a0 + x;
-  // roda + velg
-  P.box(A(0.05), 0.44, A(0.41), 0.56, 0, 7, '#22222a');
-  P.box(A(1.09), 0.44, A(1.45), 0.56, 0, 7, '#22222a');
-  P.fl(A(0.18), A(0.28), 0.56, 2, 5, '#9aa0aa');
-  P.fl(A(1.22), A(1.32), 0.56, 2, 5, '#9aa0aa');
-  // bodi, pijakan kaki, jok
-  P.box(A(0.22), 0.4, A(0.66), 0.6, 5, 12, col, { right: shade(col, -0.22) });
-  P.box(A(0.6), 0.37, A(1.06), 0.63, 4, 6, '#3a3a44');
-  P.box(A(0.2), 0.41, A(0.68), 0.59, 12, 14, '#2a2a33');
-  P.box(A(0.16), 0.45, A(0.22), 0.55, 9, 11, '#e5484d');
-  // tameng depan, setang & lampu
-  P.box(A(1.02), 0.41, A(1.2), 0.59, 6, 18, col, { right: shade(col, -0.22) });
-  P.box(A(1.06), 0.3, A(1.14), 0.7, 18, 19, '#4a525a');
-  P.fr(0.45, 0.55, A(1.2), 14, 16, '#fff6c0');
-}
 defItem('motor_parked', {
   name: 'Motor Parkir', cat: 'kota', w: 2, d: 1, h: 22, buyable: false, interact: 'look', desc: 'Motor warga diparkir rapi. Pakai helm SNI setiap berkendara, ya!',
   draw(P, v) {
     const col = { a: '#d8443c', b: '#2f6fd0', c: '#2a2a33', d: '#f4f6fa' }[baseVar(v) || 'a'] || '#d8443c';
-    drawScooter(P, 0.25, col);
+    bike65(P,col,false,false,undefined,.12);
   },
 });
 
 /* ======================= KENDARAAN (bergerak) ======================= */
-function drawVehicle(P, kind, col) {
-  if (kind === 'motor') {
-    drawScooter(P, 0.02, col);
-    // pengendara: celana, jaket, lengan ke setang, kepala & helm
-    const jk = ['#4f6a8a', '#6a4f8a', '#3f7f5f', '#8a5a3f', '#5a5f6a'][(col.charCodeAt(2) + col.charCodeAt(4)) % 5];
-    P.box(0.5, 0.36, 0.86, 0.64, 10, 15, '#3a4256');
-    P.box(0.42, 0.38, 0.7, 0.62, 14, 25, jk, { right: shade(jk, -0.2) });
-    P.box(0.7, 0.36, 1.08, 0.43, 19, 21, jk);
-    P.box(0.7, 0.57, 1.08, 0.64, 19, 21, jk);
-    P.box(0.46, 0.42, 0.68, 0.58, 25, 29, '#f0c8a0');
-    P.box(0.42, 0.39, 0.7, 0.61, 28, 33, col, { top: shade(col, 0.2) });
-    P.fr(0.42, 0.58, 0.7, 28, 30, '#2a3a4a');
-    return;
-  }
-  const L = kind === 'angkot' ? 2.6 : kind === 'pickup' ? 2.4 : kind === 'ambulans' ? 2.6 : 2;
-  const H = kind === 'angkot' || kind === 'ambulans' ? 24 : 18;
-  const wheel = (a) => {
-    P.box(a, 0.08, a + 0.32, 0.18, 0, 6, '#22222a');
-    P.box(a, 0.82, a + 0.32, 0.92, 0, 6, '#22222a');
-  };
-  wheel(0.25);
-  wheel(L - 0.6);
-  P.box(0.05, 0.12, L - 0.05, 0.88, 4, 11, col, { right: shade(col, -0.2) });
-  if (kind === 'pickup') {
-    P.box(1.25, 0.12, L - 0.05, 0.88, 11, 13, shade(col, -0.1));
-    P.box(1.35, 0.2, L - 0.15, 0.8, 11, 16, '#5fae48');
-    P.box(0.1, 0.15, 1.2, 0.85, 11, H, col);
-    P.fl(0.75, 1.15, 0.85, 12, H - 2, '#2a3a4a');
-    P.top(0.15, 0.2, 1.15, 0.8, H, shade(col, 0.15));
-    return;
-  }
-  const c0 = kind === 'angkot' || kind === 'ambulans' ? 0.15 : 0.45;
-  const c1 = kind === 'angkot' || kind === 'ambulans' ? L - 0.2 : L - 0.45;
-  P.box(c0, 0.16, c1, 0.84, 11, H, kind === 'ambulans' ? '#f4f6fa' : col, { right: shade(kind === 'ambulans' ? '#f4f6fa' : col, -0.2) });
-  for (let a = c0 + 0.12; a < c1 - 0.25; a += 0.5) P.fl(a, a + 0.38, 0.84, 13, H - 2, '#2a3a4a');
-  P.fr(0.2, 0.8, c1, 13, H - 2, '#33475a');
-  if (kind === 'angkot') {
-    P.fl(0.1, L - 0.1, 0.88, 7, 9, '#ffd84d');
-    P.top(c0 + 0.2, 0.35, c0 + 0.6, 0.65, H + 1, '#ffd84d');
-  }
-  if (kind === 'ambulans') {
-    P.fl(0.3, L - 0.3, 0.88, 6, 9, '#e5484d');
-    P.box(c0 + 0.6, 0.35, c0 + 1.0, 0.65, H, H + 3, '#e5484d');
-    P.fl(1.0, 1.3, 0.84, 15, 21, '#e5484d');
-    P.fl(1.1, 1.2, 0.84, 13, 23, '#e5484d');
-  }
-  P.top(L - 0.12, 0.2, L - 0.05, 0.35, 8, '#fff6c0');
-  P.top(L - 0.12, 0.65, L - 0.05, 0.8, 8, '#fff6c0');
+// Piksel lokal sepanjang sumbu kendaraan. Tampak depan dan belakang digambar terpisah.
+function wheel65(P,x,y,r=4){
+ const strip=(a,b,w,h,c)=>P.rect(Math.round(x+a),Math.round(y+b),w,h,c);
+ for(let j=-r;j<=r;j++){
+   const w=Math.round(Math.sqrt(r*r-j*j)*.82);
+   strip(-w,j,w*2+1,1,'#152137');
+   if(j<0)strip(-w,j,1,1,'#46526b');
+ }
+ strip(-2,-2,4,5,'#8495a7');strip(-1,-2,3,4,'#d2e4e6');strip(-1,-1,2,2,'#364153');
+}
+function bike65(P,col,back=false,rider=false,helm='#ffca42',dx=0){
+ const [x,y]=P.pt(.88+dx,.5,0);
+ const rect=(a,b,w,h,c)=>P.rect(Math.round(x+(back?-a-w:a)),Math.round(y+b),w,h,c);
+ const line=(a,b,u,v,w,c)=>{
+   const n=Math.max(1,Math.abs(a-u),Math.abs(b-v));
+   for(let i=0;i<=n;i++)rect(a+(u-a)*i/n,b+(v-b)*i/n,w,w,c)
+ };
+ const dark='#18253a',metal='#8faec4',light='#e1f5fa',deep=shade(col,-.34);
+ for(const s of [-1,1])wheel65(P,x+10*s,y+5*s-4,5);
+ if(back){
+   line(-11,-8,9,-1,3,dark);line(-10,-7,8,-1,1,metal);
+   line(-13,-10,-3,-16,4,deep);line(-12,-10,-3,-15,2,col);
+   line(3,-14,9,0,2,metal);line(0,-14,7,-6,4,col);
+   rect(-4,-13,8,9,deep);rect(-3,-9,6,5,dark);
+   line(-8,-10,3,-5,2,light);line(3,-5,12,-1,2,metal);
+   line(-5,-19,-8,-10,2,dark);line(-10,-19,-1,-15,4,dark);
+   rect(-13,-13,8,4,col);rect(-13,-12,6,2,'#ff5152');rect(-12,-10,4,2,light);
+   line(4,-15,10,-12,3,dark);line(7,-17,9,-9,2,col);
+   line(5,-15,5,-20,1,dark);rect(4,-21,4,2,metal)
+ }else{
+ line(-10,-11,7,-3,3,dark);line(-11,-12,4,-5,2,metal);
+ rect(-5,-12,10,8,deep);rect(-3,-8,8,4,dark);rect(-2,-7,6,2,metal);
+ line(-13,-17,-3,-12,5,col);line(-13,-18,-2,-13,2,shade(col,.28));
+ rect(-14,-17,4,3,'#ff5355');line(-11,-9,-4,-6,2,light);
+ line(-10,-19,-1,-15,4,dark);line(-10,-19,-1,-15,1,'#4b5363');
+ line(7,-13,10,0,2,metal);line(7,-14,4,-7,4,col);line(6,-7,12,-4,2,col);
+ line(4,-15,10,-12,3,dark);rect(8,-14,5,4,back?deep:light);rect(9,-13,3,2,back?col:'#fffabb');
+ line(5,-15,5,-20,1,dark);rect(4,-21,4,2,metal);
+ }
+ if(!rider){line(-2,-5,-4,0,1,dark);return}
+ const jacket='#197d8a';
+ line(-4,-19,2,-15,5,'#293b58');line(2,-14,1,-7,3,'#344c70');rect(1,-6,6,2,dark);
+ rect(-7,-27,10,10,dark);rect(-6,-27,9,9,jacket);rect(-6,-21,8,2,'#f3f574');
+ line(-2,-25,2,-19,3,'#40acb3');line(2,-19,7,-16,2,'#d6f0ee');rect(6,-17,3,3,dark);
+ if(back){rect(-6,-26,6,4,'#f1ffff');rect(-4,-26,2,4,'#e44143');rect(-5,-25,4,2,'#e44143')}
+ // Cangkang helm, garis reflektif dan visor.
+ rect(-8,-35,14,9,dark);rect(-6,-37,10,12,dark);rect(-4,-38,6,1,dark);
+ rect(-7,-35,12,7,helm);rect(-5,-36,9,10,helm);rect(-4,-37,6,1,helm);
+ rect(-5,-35,6,2,shade(helm,.5));rect(-7,-30,12,2,light);
+ if(!back){rect(-1,-34,8,6,dark);rect(0,-33,6,3,'#316384');rect(2,-33,4,1,'#b9eeff');rect(2,-28,4,2,helm)}
+ else {rect(-5,-32,7,2,dark);rect(-4,-31,5,1,'#e8faf8')}
+ rect(-4,-31,2,2,'#506377');
+}
+function drawVehicle(P,kind,col,back=false,rider=false,helm){
+ if(kind==='motor')return bike65(P,col,back,rider,helm);
+ const van=kind==='ambulans',L=van?2.75:kind==='angkot'?2.6:kind==='pickup'?2.4:2.25;
+ const body=van?'#eef6fa':col,glass='#183750',window='#376585',silver='#a6bdca';
+ const side=(a,b,z,h,c)=>P.fl(a,b,.94,z,h,c),nose=(a,b,z,h,c)=>P.fr(a,b,L,z,h,c);
+ P.box(.04,.1,L-.04,.9,3,6,'#243448');
+ P.box(0,.06,L,.94,5,12,body,{right:shade(body,-.25),top:shade(body,.23)});
+ side(.02,L-.02,5,6,shade(body,-.32));side(.04,L-.04,10,11,shade(body,.18));
+ const lo=back?.68:.22,hi=L-(back?.22:.68),z=van?26:kind==='angkot'?22:19;
+ if(!back){
+    P.top(hi,.1,L-.1,.9,12,shade(body,.11));
+    for(let i=0;i<4;i++)P.box(hi+i*.096,.15,hi+(i+1)*.096,.85,12,18-i*1.5,i===0?'#77aac4':glass);
+ }
+ P.box(lo,.12,hi,.88,12,z,body,{top:shade(body,.23)});
+ const bar=van?(back?1.13:L-1.13):(lo+hi)/2;
+ for(const [a,b] of [[lo+.05,bar-.04],[bar+.04,hi-.05]]){
+   P.fl(a,b,.88,12,18,glass);P.fl(a+.05,b-.05,.88,14,18,window);P.fl(a+.05,b-.05,.88,17,18,'#7cc8dc');
+   side(a+.06,a+.23,9,10,'#334664')
+ }
+ P.fr(.17,.83,hi,12,18,glass);P.fr(.24,.78,hi,14,17,window);P.fr(.27,.42,hi,15,17,'#77bace');
+ P.top(lo+.06,.17,hi-.06,.83,z,shade(body,.33));
+ nose(.07,.93,4,6,'#253446');nose(.31,.69,6,9,glass);nose(.39,.61,6,7,silver);
+ for(const b of [.09,.7]){nose(b,b+.21,9,11,back?'#ef3545':'#fffad1');nose(b,b+.1,8,9,'#ffae4a')}
+ side(back?L-.18:0,back?L:.18,8,11,'#cd3947');
+ if(van){
+   side(.01,L-.01,7,10,'#e34143');nose(.08,.92,7,8,'#dd393e');
+   const a=back?1.94:.8;
+   P.fl(a-.42,a+.42,.89,12,25,'#fffaf1');P.fl(a-.1,a+.1,.9,14,24,'#e23b47');P.fl(a-.31,a+.31,.9,18,21,'#e23b47');
+   P.top(1.02,.39,1.7,.61,z,'#de333e');P.top(1.25,.19,1.47,.81,z,'#de333e');
+   const t=back?.67:L-.83;
+   P.box(t,.18,t+.16,.82,z,z+2,'#2e3949');P.box(t,.18,t+.16,.48,z+2,z+4,'#fe4354');P.box(t,.52,t+.16,.82,z+2,z+4,'#358cff')
+ }
+ for(const a of [.39,L-.39]){const [x,y]=P.pt(a,.94,4);wheel65(P,x,y)}
 }
 const VEH_KINDS = {
-  sedan: { L: 2, cols: ['#d8443c', '#2f6fd0', '#f4f6fa', '#3a3a44', '#f0c050', '#5fae48'] },
+  sedan: { L: 2.25, cols: ['#d8443c', '#2f6fd0', '#f4f6fa', '#3a3a44', '#f0c050', '#5fae48'] },
   angkot: { L: 2.6, cols: ['#2fa0d8', '#3fae6a', '#e8c43a'] },
-  motor: { L: 1.5, cols: ['#d8443c', '#2f6fd0', '#2a2a33', '#f39a3d', '#a77fe0'] },
+  motor: { L: 1.76, cols: ['#d8443c', '#2f6fd0', '#2a2a33', '#f39a3d', '#a77fe0'] },
   pickup: { L: 2.4, cols: ['#8a9aa8', '#c0392b', '#2f6a4a'] },
-  ambulans: { L: 2.6, cols: ['#f4f6fa'] },
+  ambulans: { L: 2.75, cols: ['#f4f6fa'] },
 };
 /** Sprite kendaraan sepanjang sumbu a (flip = sepanjang sumbu b). */
-function getVehicleSprite(kind, col, flip) {
+function getVehicleSprite(kind,col,flip,back=false,helm='#ffca42') {
   const L = VEH_KINDS[kind].L;
-  const key = 'VEH|' + kind + '|' + col + '|' + (flip ? 1 : 0);
-  return buildIsoSprite(key, Math.ceil(L), 1, 40, 4, (P) => drawVehicle(P, kind, col), flip);
+  const key = 'VEH|'+back+'|'+helm+'|' + kind + '|' + col + '|' + (flip ? 1 : 0);
+  return buildIsoSprite(key, Math.ceil(L), 1, 40, 4, (P) => drawVehicle(P,kind,col,back,true,helm), flip);
 }
 
 /* ======================= INTERIOR TOKO/APOTEK/WARUNG/SEKOLAH/BALAI ======================= */

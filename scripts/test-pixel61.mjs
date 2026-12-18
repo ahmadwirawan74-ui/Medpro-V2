@@ -30,7 +30,7 @@ const manifest = json('manifest.json');
 assert.equal(PCL_VERSION, manifest.version);
 assert.equal(json('package.json').version, PCL_VERSION);
 assert.equal(json('versions.json')[PCL_VERSION], manifest.minAppVersion);
-assert.equal(Object.keys(U.page).length, 19);
+assert.equal(Object.keys(U.page).length, 21);
 for (const id of Object.keys(U.page)) assert.equal(typeof U[id], 'function', id);
 assert.equal(U.regions.length, 12);
 for (const [i, r] of U.regions.entries()) {
@@ -63,7 +63,7 @@ const s = U.start(g);
 assert.equal(g.st.day, 9);
 assert.equal(g.st.level, 16);
 assert.equal(s.log.length, 0);
-assert.equal(U.roles.length, 10);
+assert.deepEqual(Array.from(U.roles,r=>r[0]),[1,6,16,26,41,56,71,86,96]);
 assert.equal(U.role(100), U.roles.at(-1)[1]);
 for (let l = 1; l <= 100; l++) assert.ok(xpToNext(l) > 0);
 for (let i = 1; i <= 8; i++) {
@@ -86,3 +86,49 @@ assert.equal(U.duty(g, { shift: 1, fatigue: 0 }), true);
 assert.equal(U.duty(g, { shift: 2, fatigue: 0 }), false);
 assert.equal(U.duty(g, { shift: 1, fatigue: 99 }), false);
 console.log('Pixel Clinic ' + PCL_VERSION + ' lulus. Menu, wilayah, templat, migrasi, sesi, karier, kas dan sif.');
+for(let i=0;i<12;i++){
+ const items=U.layout('reg61_'+i,defaultState());
+ assert.ok(U.valid61({door:5,floor:0,items}), 'Jalur '+U.regions[i][0]);
+ assert.ok(items.some(o=>o.six==='trip'));
+ assert.ok(items.every(o=>o.six==='decor'||U.page[o.six]));
+}
+for(const idx of Object.keys(U.annex62)){
+ const id='annex62_'+idx,from='reg61_'+idx;
+ assert.equal(SCENE_DEFS[id].exits[0].to,from);
+ assert.ok(U.layout(from,defaultState()).some(o=>o.door62));
+ assert.ok(U.valid61({door:5,floor:0,items:U.layout(id,defaultState())}),id);
+}
+const worldGame={st:defaultState()};
+worldGame.st.day=1;
+const w=U.state62(worldGame);
+assert.equal(U.event62(worldGame).event[0],7);
+w.friends[0]={points:25,last:1};w.today.cases=3;w.weekly.help=1;
+w.call.status='selesai';worldGame.st.day=2;
+assert.equal(U.event62(worldGame).event[0],9);
+assert.equal(w.friends[0].points,25);assert.equal(w.today.cases,0);assert.equal(w.weekly.help,1);
+worldGame.st.day=8;assert.equal(U.state62(worldGame).weekly.help,0);
+console.log('6.2 • 6 ruang tambahan, 12 wilayah, siklus misi dan pertemanan lulus.');
+for (const key of Object.keys(U.props63)) {
+ const items=U.layout('home63_'+key,defaultState());
+ assert.ok(U.valid61({door:5,floor:0,items}),key);
+}
+assert.ok(U.shift63(1,360)&&!U.shift63(1,840)&&U.shift63(2,840)&&U.shift63(3,1380)&&U.shift63(3,230)&&!U.shift63(4,440));
+assert.equal(U.stat63([]).count,0);
+assert.equal(U.j63(worldGame).stress,0);
+console.log('6.3 • Properti, pergantian sif, inisialisasi buku jaga lulus.');
+assert.equal(U.east63.length,12);assert.equal(U.museum63().length,11);
+for(const id of ['garage64','duty64','museum63','reg61_6','reg61_7']){
+ const items=id==='museum63'?U.museum63():id.includes('64')?U.room64(id):U.layout(id,defaultState());
+ assert.ok(U.valid61({door:5,floor:0,items}),id)
+}
+console.log('6.4 • Ruang jaga, garasi, museum, Dinkes dan bandara lulus uji denah.')
+assert.equal(U.links65.length,4);
+for(const {id,ex} of U.links65){
+ assert.ok(SCENE_DEFS[ex.to].exits.some(x=>x.to===id&&x.link65));
+ assert.ok(ex.door[0]>=0&&ex.door[0]<SCENE_DEFS[id].W);
+}
+const fake65={scene:{id:'yard'},mount63:'motor',player:{a:21.5,b:20.5,path:[[22,20]]},tlState:()=>({a:'r',b:'g'})};
+assert.equal(PixelClinicGame.prototype.followPath.call(fake65),null);
+fake65.tlState=()=>({a:'g',b:'r'});
+assert.ok(PixelClinicGame.prototype.followPath.call(fake65)[0]>0);
+console.log('6.5 • Pintu dua arah dan lampu lalu lintas lulus.');

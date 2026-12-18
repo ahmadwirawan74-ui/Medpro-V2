@@ -5,17 +5,17 @@
  *       sekolah/UKS, balai warga/posyandu, RSUD, rumah warga) & lantainya.
  * =================================================================== */
 
-const CITY_W = 52;
+const CITY_W = 120;
 const CITY_H = 44;
 const CT = { GRASS: 0, ROAD: 1, WALK: 2, PLAZA: 3, PATH: 4, FIELD: 5, PARK: 6, CROSS: 7, LOT: 8, SAND: 9, SOIL: 10, MARKET: 11 };
 /** Lajur jalan: sumbu, koordinat tengah lajur, arah gerak (+1/−1), titik henti sebelum persimpangan. */
 const CITY_LANES = [
-  { id: 'r1w', axis: 'a', c: 19.5, dir: -1 },
-  { id: 'r1e', axis: 'a', c: 20.5, dir: 1 },
-  { id: 'r2w', axis: 'a', c: 39.5, dir: -1 },
-  { id: 'r2e', axis: 'a', c: 40.5, dir: 1 },
-  { id: 'v1n', axis: 'b', c: 23.5, dir: -1 },
-  { id: 'v1s', axis: 'b', c: 24.5, dir: 1 },
+  { id: 'r1w', axis: 'a', c: 19.28, dir: -1 },
+  { id: 'r1e', axis: 'a', c: 20.72, dir: 1 },
+  { id: 'r2w', axis: 'a', c: 39.28, dir: -1 },
+  { id: 'r2e', axis: 'a', c: 40.72, dir: 1 },
+  { id: 'v1n', axis: 'b', c: 23.28, dir: -1 },
+  { id: 'v1s', axis: 'b', c: 24.72, dir: 1 },
 ];
 /** Persimpangan (kotak jalan) — kendaraan berhenti sebelum kotak saat lampu merah. */
 const CITY_X = [
@@ -82,6 +82,7 @@ const CITY_TILES = (() => {
   set(26, 37, 52, 38, CT.PLAZA);
   set(40, 31, 42, 37, CT.PLAZA);
   set(50, 31, 52, 37, CT.PLAZA);
+  set(52,0,W,43,CT.PARK);set(52,14,W,18,CT.PLAZA);set(52,34,W,38,CT.PLAZA);set(85,0,87,43,CT.PATH);set(97,22,W,27,CT.SAND);
   // trotoar & jalan
   set(0, 18, W, 19, CT.WALK);
   set(0, 21, W, 22, CT.WALK);
@@ -92,6 +93,7 @@ const CITY_TILES = (() => {
   set(0, 19, W, 21, CT.ROAD);
   set(0, 39, W, 41, CT.ROAD);
   set(23, 0, 25, H, CT.ROAD);
+  for(const x of [8,45,58,69,80,91,102,113])for(const y of [19,39])set(x,y,x+1,y+2,CT.CROSS);
   // zebra cross
   for (const bb of [19, 20, 39, 40]) for (const aa of [22, 25]) set(aa, bb, aa + 1, bb + 1, CT.CROSS);
   for (const bb of [18, 21, 38, 41]) set(23, bb, 25, bb + 1, CT.CROSS);
@@ -112,6 +114,8 @@ function cityLayout(st) {
   const L = [];
   const add = (type, a, b, rot, extra) => L.push(Object.assign({ type, a, b, rot: rot || 0 }, extra || {}));
   for (const B of CITY_BLD) add(B.type, B.a, B.b, 0, { variant: B.id === 'klinik' ? String(st.fac.tier || 0) : B.variant || '', bld: B.id });
+  for(let a=53;a<119;a+=11){ for(const b of [3,7,13,24,30,35])add('tree',a,b,0);for(const b of [17,37]){add('streetlamp',a,b,0);add('bench',a+2,b-1,0,{role:'bench'});add('flowerbed',a+8,b-1,0)} }
+  add('fountain_big',63,24,0);add('swing',72,24,0);add('slide',77,24,0);add('market_stall',92,24,0,{variant:'obat',stall:'jamu'});add('halte',107,22,0);
   // pohon latar (di belakang gedung)
   for (const a of [1, 4, 7, 10, 13, 16, 19]) add('tree', a, a % 2 ? 1 : 3, 0);
   for (const a of [27, 30, 33, 36, 39]) add('tree', a, a % 2 ? 2 : 4, 0);
@@ -228,7 +232,9 @@ SCENE_DEFS.house.exits[0].label = 'Keluar ke Kota';
 
 /** Tata letak interior gedung kota. */
 function townLayout(id, st) {
-  if (/^(reg61|ward61)_/.test(id)) return pc6.layout(id,st);
+  if(id==='duty64'||id==='garage64')return pc6.room64(id);
+  if(id==='museum63')return pc6.museum63();
+  if (/^(reg61|ward61|annex62|home63)_/.test(id)) return pc6.layout(id,st);
   const L = [];
   const add = (type, a, b, rot, extra) => L.push(Object.assign({ type, a, b, rot: rot || 0 }, extra || {}));
   if (id === 'toko') {
@@ -312,7 +318,8 @@ function townLayout(id, st) {
 /* ---------- Render lantai & dinding interior kota ---------- */
 function drawTownFloor(P, id, W, H) {
   const S = ROOM_STYLE[id];
-  if (id === 'rumahwarga' || id === 'warung') drawPlanks(P, W, H, id === 'warung' ? ['#c9a878', '#bf9c6c', '#cfae80', '#c4a272'] : ['#d8c09c', '#cfb690', '#dcc6a4', '#d2ba96'], id === 'warung' ? '#a8885c' : '#b09878', 1.5);
+  if (id==='duty64'||id==='museum63') drawPlanks(P,W,H,['#dea776','#ebb880','#eab07a','#e5ae78'],'#bc875e',1.75);
+  else if (id === 'rumahwarga' || id === 'warung') drawPlanks(P, W, H, id === 'warung' ? ['#c9a878', '#bf9c6c', '#cfae80', '#c4a272'] : ['#d8c09c', '#cfb690', '#dcc6a4', '#d2ba96'], id === 'warung' ? '#a8885c' : '#b09878', 1.5);
   else {
     for (let a = 0; a < W; a++) {
       for (let b = 0; b < H; b++) {
@@ -322,6 +329,12 @@ function drawTownFloor(P, id, W, H) {
     }
   }
   const R = TOWN_ROOMS[id];
+  if (id==='duty64'||id==='museum63'){
+    for(const [pad,col] of [[0,'#754b43'],[.08,'#ffe4a0'],[.16,'#146169'],[.32,'#349595'],[.43,'#287c80']])
+      P.top(2.3+pad,2.2+pad,8.6-pad,6.4-pad,0,col);
+    for(let i=0;i<9;i++)for(const b of [2.45,6])P.top(2.8+i*.63,b,3+i*.63,b+.12,0,'#ffd382');
+  }
+  if(id==='garage64')for(const y of [1,3.5,6]){P.top(.3,y-.4,4.7,y+1.35,0,'#52687b');for(const b of [y-.4,y+1.24])P.top(.3,b,4.7,b+.11,0,'#ffcf62');for(let i=0;i<6;i++)P.top(6.2,i+1,6.36,i+1.55,0,'#f7ae44')}
   // keset pintu masuk
   P.top(R.ea - 0.6, H - 0.8, R.ea + 0.6, H - 0.05, 0, '#4a3a33');
   for (let i = 0; i < 5; i++) P.top(R.ea - 0.55 + i * 0.24, H - 0.75, R.ea - 0.45 + i * 0.24, H - 0.1, 0, '#6b5a50');
@@ -330,6 +343,7 @@ function drawTownFloor(P, id, W, H) {
   P.fr(-t, H, W, -SLAB, 0, '#6f6050');
 }
 function drawTownWalls(P, id, def, st, phase) {
+  if (/^(garage64|duty64|museum63|reg61_|ward61_|annex62_|home63_)/.test(id))return pc6.walls64(P,id,def,phase);
   const S = ROOM_STYLE[id];
   const W = def.W;
   const H = def.H;
@@ -349,9 +363,7 @@ function drawTownWalls(P, id, def, st, phase) {
     P.fl(c - tw / 2, c + tw / 2, 0, 44, 51, R.sign[1]);
     P.wallText(R.sign[0], c - tw / 2 + 3 / 16, 0, 50, 'L', '#ffffff');
   }
-  if (id === 'toko') {
-    drawWindow(P, 'L', 3.2, 4.6, 22, 40, phase);
-  } else if (id === 'apotek') {
+  if (id === 'apotek') {
     drawPosterX(P, 'R', 6.4, 7.3, 22, 38, 'pills');
     drawPosterX(P, 'L', 4.4, 5.3, 22, 38, 'drop');
   } else if (id === 'warung') {
@@ -395,7 +407,11 @@ function drawCityGround(P, phase) {
       switch (t) {
         case CT.ROAD:
         case CT.CROSS:
-          P.top(a, b, a + 1, b + 1, 0, (a * 7 + b * 3) % 5 ? '#5a6068' : '#565c64');
+          P.top(a, b, a + 1, b + 1, 0, '#424e62');
+          for(let n=0;n<3;n++){
+            const x=a+((n*3+a+b*3)%12)/16,y=b+((n*5+b+a*7)%14)/16;
+            P.top(x,y,x+.125,y+.0625,0,n?'#47566b':'#3a475c')
+          }
           break;
         case CT.WALK:
           P.top(a, b, a + 1, b + 1, 2, '#b8b2a6');
@@ -453,22 +469,41 @@ function drawCityGround(P, phase) {
       if (right >= 0 && right !== CT.WALK) P.fr(b, b + 1, a + 1, 0, 2, '#7f796d');
     }
   }
-  // marka jalan
-  for (let a = 0; a < W; a++) {
-    if (a >= 22 && a <= 25) continue;
-    if (a % 2 === 0) {
-      P.top(a + 0.15, 19.97, a + 0.75, 20.03, 0, '#f4f4f4');
-      P.top(a + 0.15, 39.97, a + 0.75, 40.03, 0, '#f4f4f4');
+  // Lajur, kanstin, garis henti dan jalur pemandu.
+  for(const [vertical,len,center] of [[false,W,20],[false,W,40],[true,H,24]]){
+    const box=(x,y,u,v,z,col)=>vertical?P.top(y,x,v,u,z,col):P.top(x,y,u,v,z,col);
+    for(let x=0;x<len;x++){
+      const tile=vertical?cityTile(center,x):cityTile(x,center);
+      const delta=vertical?Math.min(Math.abs(x+.5-20),Math.abs(x+.5-40)):Math.abs(x+.5-24);
+      if(delta<=2||tile===CT.CROSS)continue;
+      box(x,center-1.36,x+1,center+1.36,2,'#414d60');
+      for(const d of [-.72,.72])for(const u of [-.29,.29])box(x,center+d+u-.05,x+1,center+d+u+.05,2,'#3e485b');
+      if(x%3===1)box(x+.12,center-.25,x+.22,center-.19,2,'#516076');
+      for(const sign of [-1,1]){
+        const line=(d,w,h,col)=>box(x,center+sign*d-w,x+1,center+sign*d+w,h,col);
+        line(1.26,.05,0,'#e6eadc');line(1.43,.085,2,x%2?'#334059':'#f0f0db');
+        line(1.78,.07,2,'#edaf46');
+        if(x%7===3)for(let k=0;k<4;k++)box(x+.08+k*.21,center+sign*1.61-.09,x+.19+k*.21,center+sign*1.61+.09,2,'#44586a');
+      }
+      if(x%2===0)box(x+.05,center-.078,x+.95,center+.078,0,'#fff3b6');
+      if(delta===2.5)box(x+.36,center-1.23,x+.57,center+1.23,0,'#f4f0de');
+      if(x%12===3&&delta>4)for(const d of [-1,1]){
+        const mid=center+d*.72;
+        box(x-.38,mid-.075,x+.4,mid+.075,0,'#dbe4dc');
+        for(let j=0;j<4;j++){const a=x+d*(.25+j*.1);box(a,mid-.25+j*.05,a+.12,mid+.25-j*.05,0,'#dbe4dc')}
+      }
     }
-  }
-  for (let b = 0; b < H; b++) {
-    if ((b >= 18 && b <= 21) || (b >= 38 && b <= 41)) continue;
-    if (b % 2 === 0) P.top(23.97, b + 0.15, 24.03, b + 0.75, 0, '#f4f4f4');
   }
   // zebra cross
   for (let a = 0; a < W; a++) {
     for (let b = 0; b < H; b++) {
       if (CITY_TILES[b * W + a] !== CT.CROSS) continue;
+      if([19,39].includes(b)&&![22,25].includes(a)){
+        P.top(a,b-.36,a+1,b+2.36,2,'#414d60');
+        for(let j=0;j<8;j++)P.top(a+.07,b-.28+j*.33,a+.93,b-.09+j*.33,2,'#f7f3d5');
+        continue;
+      }
+      if([20,40].includes(b)&&![22,25].includes(a))continue;
       const alongB = b === 18 || b === 21 || b === 38 || b === 41;
       if (alongB) for (let k = 0; k < 4; k++) P.top(a + 0.06 + k * 0.25, b + 0.1, a + 0.18 + k * 0.25, b + 0.9, 0, '#f4f4f4');
       else for (let k = 0; k < 4; k++) P.top(a + 0.1, b + 0.06 + k * 0.25, a + 0.9, b + 0.18 + k * 0.25, 0, '#f4f4f4');

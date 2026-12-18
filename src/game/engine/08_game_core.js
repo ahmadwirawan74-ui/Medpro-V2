@@ -306,7 +306,7 @@ class PixelClinicGame {
     this.cssH = r.height;
     this.canvas.width = pw;
     this.canvas.height = ph;
-    const S = Math.max(1, Math.floor(Math.min(pw / 256, ph / 250)));
+    const S = Math.max(1, Math.floor(Math.min(pw / 256, ph / 250)) + (this.st.six?.journey63?.zoom || 0));
     this.S = S;
     this.vw = Math.ceil(pw / S);
     this.vh = Math.ceil(ph / S);
@@ -333,7 +333,7 @@ class PixelClinicGame {
   frame(ts) {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this._frame);
-    const limit = this.settings.eco61 ? 20 : [24,30,48,60][this.settings.gfx61??2] || 48;
+    const limit = this.settings.eco61 ? 20 : [24,30,45,60][this.settings.gfx61??2] || 48;
     if(ts-this.last < 1000/limit-1) return;
     let dt = (ts - this.last) / 1000;
     this.last = ts;

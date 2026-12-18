@@ -3,8 +3,6 @@
 	const P = PixelClinicGame.prototype,
 		U = pc6;
 	const tool = {
-		talk: ['Dialog', 'messages-square'],
-		body: ['Tubuh', 'person-standing'],
 		lab: ['Sampel', 'test-tubes'],
 		board: ['Penalaran', 'network'],
 		rx: ['Farmasi', 'pill'],
@@ -153,7 +151,10 @@
 					if (p.tool61 === 'pulse') p.refresh();
 				}
 			}
-			if (p.tool61 === 'lab') {
+			for(const x of d.samples)if(!x.received&&!x.alert62&&Date.now()>=x.end){
+                x.alert62=true;this.toast('Hasil siap · '+MED_TESTS[x.t].name,'good');
+            }
+            if (p.tool61 === 'lab') {
 				const ts = p.body.querySelectorAll('[data-eta]');
 				ts.forEach(
 					(v) =>
@@ -174,7 +175,32 @@
 			const hb = wrap.querySelector('.pcl-hintbtn');
 			if (hb) hb.remove();
 		}
+		const tab = pt.emr.tab;
+		if ((tab === 'hx' || tab === 'pf') && !c.dead) {
+			for (const [j, label, answer, pts] of [
+				[0, 'Perkenalan', 'Baik, Dok. Silakan.', 10],
+				[1, 'Empati', 'Terima kasih sudah mendengarkan.', 15],
+				[2, 'Minta izin', 'Saya setuju, Dok.', 15],
+			]) {
+				if (tab === 'pf' && (j !== 2 || d.notes[j])) continue;
+				const done = !!d.notes[j];
+				const btn = U.btn(row, done ? '✓ ' + (j === 2 ? 'Izin' : label) : label, () => {
+					if (d.notes[j]) return;
+					d.notes[j] = 1;
+					if (j === 2) pt.emr.consent = true;
+					d.belief = clamp(d.belief + pts, 0, 100);
+					d.lines.push([label,answer]);
+					record(pt,label);
+					this.toast(answer);
+					this.requestSave();
+					p.refresh();
+				},done?'active':'');
+				btn.disabled = done;
+			}
+		}
+		const extra = {tests:'lab',dx:'board',tx:'rx',dispo:'handover'}[tab];
 		for (const [k, [name, icon]] of Object.entries(tool)) {
+			if (k !== 'pulse' && k !== extra) continue;
 			const b = U.btn(
 				row,
 				name,
@@ -211,159 +237,6 @@
 		if (d.exam) U.el(r, 'p6-count', U.time(Math.ceil(d.left)));
 		if (d.exam && p.tool61 === 'pulse') d.running = true;
 		U[p.tool61](this, v, s, R, pt, c, e, d, k, p);
-	};
-	U.talk = function (g, v, s, R, pt, c, e, d, k) {
-		const grid = U.el(v, 'p6-grid'),
-			l = U.card(grid, 'Percakapan', g.kxCc(pt, c)),
-			r = U.card(grid, 'Tanya pasien');
-		U.stage61(g, l, 'talk', pt);
-		const info = U.el(l, 'p6-profile');
-		const family = pt.child || c.dead ? 'Pendamping' : 'Pasien',
-			style = ['cemas', 'pendiam', 'terbuka'][pt.id % 3];
-		U.el(info, 'p6-h', family + ' · ' + (d.belief >= 75 ? 'nyaman' : style));
-		U.text(l, 'Kepercayaan ' + d.belief + '%');
-		U.meter(l, d.belief);
-		d.lines.slice(-4).forEach(([q, ans]) => {
-			U.el(l, 'p6-q', q);
-			U.text(l, ans);
-		});
-		const qs = k ? g.kxQuestions(pt, k) : Object.keys(MED_HX).map((id) => ({ id, q: MED_HX[id].q }));
-		let input = U.field(r, 'Ketik kalimat untuk mencari pertanyaan', d.draft || '', (txt) => {
-			d.draft = txt;
-			search();
-		});
-		input.placeholder = 'Sejak kapan keluhan muncul?';
-		U.text(r, 'Pilih pertanyaan yang cocok. Jawaban berasal dari bank kasus lokal.');
-		const list = U.el(r, 'p6-list');
-		const add = (q, ans, w) => {
-			d.belief = clamp(d.belief + w, 0, 100);
-			d.lines.push([q, ans]);
-			d.lines = d.lines.slice(-20);
-			d.draft = '';
-			R();
-		};
-		function search() {
-			const words = input.value
-				.toLowerCase()
-				.split(/[^a-z0-9]+/)
-				.filter((t) => t.length > 2 && !['apa', 'dan', 'ibu', 'bapak', 'ada', 'yang'].includes(t));
-			list.textContent = '';
-			const items = qs
-				.filter((q) => !e.hx[q.id] && (!k || k.qa[q.id]))
-				.map((q) => [
-					q,
-					words.reduce((n, w) => n + Number((q.q + ' ' + q.tag + ' ' + q.s).toLowerCase().includes(w)), 0),
-				])
-				.filter(([, n]) => !words.length || n)
-				.sort((a, b) => b[1] - a[1])
-				.slice(0, 7);
-			if (!items.length) U.text(list, 'Coba kata kunci lain atau cek riwayat pertanyaan.');
-			for (let [q] of items)
-				U.btn(
-					list,
-					q.q,
-					() => {
-						e.hx[q.id] = true;
-						(e.hxOrder ??= []).push(q.id);
-						g.emrTime(pt, 1);
-						let ans = k ? k.qa[q.id][0] : g.emrAnswer(pt, c, q.id);
-						add(q.q, (style === 'cemas' && d.belief < 65 ? 'Saya khawatir, Dok. ' : '') + ans, 1);
-					},
-					'wide',
-				);
-		}
-		search();
-		let consent = U.row(l);
-		for (let [j, txt, ans, pts] of [
-			[0, 'Perkenalan', 'Baik, Dok. Silakan.', 10],
-			[1, 'Tunjukkan empati', 'Terima kasih sudah mendengarkan.', 15],
-			[2, 'Minta izin pemeriksaan', 'Saya setuju, Dok.', 15],
-			[3, 'Menyela', 'Boleh saya selesaikan dulu?', -12],
-		]) {
-			U.btn(consent, txt, () => {
-				d.notes[j] = 1;
-				record(pt, txt);
-				add(txt, ans, pts);
-			}).disabled = !!d.notes[j];
-		}
-	};
-	U.body = function (g, v, s, R, pt, c, e, d, k, p) {
-		const grid = U.el(v, 'p6-grid'),
-			left = U.card(grid, 'Pemeriksaan per regio', 'Pilih bagian tubuh dan alat pemeriksaan.', 'p6-focus'),
-			right = U.card(grid, 'Temuan');
-		const stage = U.el(left, 'p6-body');
-		U.char(stage, pt.look, ['down', 'left', 'up', 'right'][d.dir || 0]).style.height = (d.zoom ? 335 : 260) + 'px';
-		const reg = ['kepala', 'dada', 'perut', 'lengan', 'tungkai', 'punggung', 'leher', 'panggul'];
-		d.reg ??= 'dada';
-		reg.forEach((id, i) => {
-			let bt = U.btn(
-				stage,
-				PFX_GROUPS[id].t,
-				() => {
-					d.reg = id;
-					d.selected = '';
-					R();
-				},
-				d.reg === id ? 'mint' : 'glass',
-			);
-			bt.style[i % 2 ? 'right' : 'left'] = '1%';
-			bt.style.top = i * 10 + 6 + '%';
-		});
-		const line = U.row(left);
-		U.btn(
-			line,
-			'Putar',
-			() => {
-				d.dir = ((d.dir || 0) + 1) % 4;
-				R();
-			},
-			'glass',
-			'rotate-cw',
-		);
-		U.btn(
-			line,
-			'Zoom',
-			() => {
-				d.zoom = !d.zoom;
-				R();
-			},
-			'glass',
-			'zoom-in',
-		);
-		U.btn(line, 'Atlas 3D', () => U.med(g, 'page', 'medanat'), 'mint', 'box');
-		U.head(right, PFX_GROUPS[d.reg].t);
-		if (!k) {
-			U.text(right, 'Buka tab Pemeriksaan fisik pada rekam medis untuk kasus ini.');
-			return;
-		}
-		const B = g.kxBank(),
-			items = g.kxItems(pt, k).filter((o) => PFX_GROUPS[d.reg].regs.includes(o.reg));
-		function examine(it) {
-			if (it.consent && !d.notes[2]) {
-				U.warn(g, 'Minta izin melalui Dialog terlebih dahulu.');
-				return;
-			}
-			if (!e.pf[it.id]) {
-				e.pf[it.id] = true;
-				(e.pfOrder ??= []).push(it.id);
-				g.emrTime(pt, it.min || 1);
-			}
-			const snd = k.ex[it.id][2];
-			if (it.snd && snd && g.audio.ausc) g.audio.ausc(snd, { hr: c.ttv[1], rr: c.ttv[2] });
-			if (it.tech === 'ketuk') g.audio.play('click');
-			d.selected = it.id;
-			R();
-		}
-		if (d.selected) U.card(right, items.find((o) => o.id === d.selected)?.name, k.ex[d.selected]?.[0], 'minty');
-		const list = U.el(right, 'p6-list');
-		for (let it of items)
-			U.btn(
-				list,
-				(e.pf[it.id] ? '✓ ' : '') + it.tool + ' ' + it.name + ' · ' + B.tech[it.tech],
-				() => examine(it),
-				'wide',
-			);
-		if (!items.length) U.text(right, 'Tidak ada pemeriksaan regio ini untuk skenario terpilih.');
 	};
 	U.board = function (g, v, s, R, pt, c, e, d, k) {
 		const grid = U.el(v, 'p6-grid'),
@@ -453,7 +326,8 @@
 		const grid = U.el(v, 'p6-grid'),
 			l = U.card(grid, 'Meja pengambilan', 'Latihan sampel tambahan. Waktu dan mutu spesimen disimulasikan.'),
 			r = U.card(grid, 'Antrean spesimen');
-		const ids = Object.keys(MED_TESTS).filter((id) => MED_TESTS[id].room === 'lab' && (pt.drill || g.testAvail(id).ok));
+		U.stage61(g,r,'lab62',pt);
+        const ids = Object.keys(MED_TESTS).filter((id) => MED_TESTS[id].room === 'lab' && (pt.drill || g.testAvail(id).ok));
 		if (!ids.length) {
 			U.text(
 				l,

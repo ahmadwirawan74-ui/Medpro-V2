@@ -1106,3 +1106,46 @@
 		transition: none;
 	}
 }
+.p6 .p6-exbar button.p6-btn.active:disabled {
+  background:#dcf5ec;
+  color:#095848;
+  opacity:1;
+}
+@media (max-width:520px) {
+ .p6 .p6-exbar button.p6-btn {font-size:11px;padding:5px 7px}
+}
+/* 6.2 • Layar ponsel, penanda panggilan dan panel pemeriksaan */
+.p6 .pc62-home{width:min(100%,670px);margin:auto;display:grid;gap:14px}
+.p6 .pc62-hero{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:linear-gradient(108deg,#123745,#145d76);color:white;border-radius:18px;overflow:hidden}
+.p6 .pc62-hero .p6-label,.p6 .pc62-hero .p6-note{color:#d5f2fb}
+.p6 .pc62-hero .p6-sprite{height:86px;width:auto;image-rendering:pixelated}
+.p6 .pc62-title{font-size:24px;font-weight:800;line-height:1.4}
+.p6 .pc62-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:#ffffffb0;border-radius:18px}
+.p6 .pc62-apps button.pc62-app{display:flex;flex-direction:column;gap:7px;background:transparent;box-shadow:none;border:none;color:#17344c;padding:10px 0;font-size:13px;min-width:0;border-radius:13px;min-height:82px}
+.p6 .pc62-apps button.pc62-app:hover{background:#e1eef9}
+.p6 .pc62-app .p6-icon{height:42px;width:42px;display:grid;place-items:center;color:white;border-radius:13px;background:var(--app62);box-shadow:inset 0 -4px #0002}
+.p6 .pc62-app .p6-icon svg{width:22px;height:22px}
+.p6 button.pc62-alert{background:#ffebdf;color:#943725;padding:12px;white-space:normal;height:auto}
+.p6 button.pc62-fab{position:absolute;bottom:67px;right:184px;z-index:6;background:#17364b;color:white;padding:10px;border-radius:50%;width:42px;height:42px;box-shadow:0 3px 9px #12233844;border:1px solid #ffffff66}
+.p6.pcl-touch-on button.pc62-fab{bottom:164px}
+.p6:is(.pcl-has-panel,.pcl-hud-min,.p6-open) .pc62-fab,.p6 .p6-minimap[hidden]{display:none!important}
+.p6 .pc62-procedure{position:relative;background:#e4f4f7;color:#18465c;border-radius:12px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;padding:5px;margin-bottom:7px}
+.p6 .pc62-procedure .p6-stage{width:58%;max-width:255px;border-radius:8px}
+.p6 .p6-pin.pc62-sos:after{content:"SOS";position:absolute;right:-12px;top:-10px;font-size:9px;font-weight:800;border:1px solid white;color:white;background:#be2647;padding:2px 4px;border-radius:5px}
+.p6 .p6-mapfoot button.pc62-small{color:#a1203a;background:#fff0f2;font-size:11px;padding:4px 7px;min-height:26px;white-space:normal}
+.p6 .p6-tabs{min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+@container(max-width:600px){
+.p6 .pc62-home{gap:8px}
+.p6 .pc62-apps{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px}
+.p6 .pc62-apps button.pc62-app{font-size:11px;min-height:69px;padding:5px 0}
+.p6 .pc62-hero{padding:10px 14px}
+.p6 .pc62-title{font-size:19px}
+.p6 .p6-tabs button.p6-btn{min-width:40px}
+.p6 .p6-mapfoot{flex-wrap:wrap}
+}
+@media(max-width:710px){.p6 button.pc62-fab{right:82px}}
+.p6 button.pc62-lift{position:absolute;right:18px;top:75px;z-index:6;background:#174762;color:white}
+.p6.pcl-has-panel .pc62-lift,.p6.pcl-hud-min .pc62-lift,.p6 button.pc62-lift[hidden]{display:none!important}
+.p6 .pc62-home .pc62-hero .p6-note{color:#d9f0ff}
+.p6 button.pc62-fab{right:calc(18px + 170px)}
+@media(max-width:820px){.p6 button.pc62-fab{right:83px}.p6 button.p6-fab span{display:none}.p6 button.p6-fab{padding:4px}.p6 .p6-minimap{width:44px;height:44px}}

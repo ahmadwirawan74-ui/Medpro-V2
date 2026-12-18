@@ -1,19 +1,19 @@
-MedPro 6.1.0 — Panduan pengelola
+MedPro 6.5.0 — Panduan pengelola
 
 Lihat PANDUAN-GITHUB.md untuk mengunggah kode dan merilis plugin.
-Deskripsi rilis siap salin terdapat di docs/RILIS-6.1.0.md.
+Deskripsi rilis siap salin terdapat di docs/RILIS-6.5.0.md.
 
-MEDPRO 6.1.0  /  GITHUB RELEASE
+MEDPRO 6.5.0  /  GITHUB RELEASE
 Repositori   https://github.com/ahmadwirawan74-ui/Medpro-V2
-Tag          6.1.0
-Judul        MedPro 6.1.0 — Pixel Clinic · Jelajah Sentosa
+Tag          6.5.0
+Judul        MedPro 6.5.0 — Pixel Clinic · Living Medical City
 
 Unggah isi folder medpro-all-in-one-github dari paket kode sumber
 ke akar repositori dan simpan perubahan sebagai commit terlebih dahulu.
-Pastikan manifest.json di akar repositori menunjukkan versi 6.1.0.
+Pastikan manifest.json di akar repositori menunjukkan versi 6.5.0.
 
 Jika rilis otomatis sudah berhasil, periksa kedelapan lampiran di GitHub.
-Untuk rilis manual, pilih commit versi 6.1.0 sebagai target tag 6.1.0
+Untuk rilis manual, pilih commit versi 6.5.0 sebagai target tag 6.5.0
 tanpa awalan v. Buka halaman rilis berikut.
 https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new
 

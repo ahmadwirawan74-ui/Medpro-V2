@@ -51,6 +51,78 @@
 			].map(([type, a, b]) => ({ type, a, b, rot: 0 })),
 		};
 	}
+	defItem('guide61',{name:'Petugas wilayah',w:1,d:1,h:30,buyable:false,draw(){}});
+	defItem('flight61',{name:'Jadwal penerbangan',w:2,d:1,h:36,buyable:false,draw(P){
+		P.box(.8,.3,1.2,.6,0,18,'#53677d');
+		P.box(0,.2,2,.7,12,34,'#142942');
+		for(let i=0;i<4;i++){
+			P.fl(.15,.55,.7,15+i*5,17+i*5,'#ffc552');
+			P.fl(.72,1.4,.7,15+i*5,17+i*5,'#bce7fc');
+			P.fl(1.6,1.85,.7,15+i*5,17+i*5,i===1?'#fc7752':'#50ddae');
+		}
+	}});
+	defItem('bags61',{name:'Bagasi',w:1,d:1,h:21,buyable:false,draw(P){
+		P.box(.2,.32,.65,.52,12,19,'#455467');
+		P.box(.04,.22,.84,.7,1,15,'#e98f33');
+		P.box(.24,.48,.98,.96,0,10,'#267c99');
+	}});
+	defItem('zones61',{name:'Peta klaster',w:2,d:1,h:35,buyable:false,draw(P){
+		for(let x of [.2,1.7]) P.box(x,.2,x+.1,.5,0,19,'#586b84');
+		P.box(0,.1,2,.5,10,34,'#166258');
+		P.fl(.1,1.9,.5,12,32,'#dcf5ff');
+		for(let i=0;i<12;i++){
+			const a=.2+i%4*.4,z=14+Math.floor(i/4)*6;
+			P.fl(a,a+.32,.5,z,z+4,[3,7,6].includes(i)?'#df5d44':'#47ab83');
+		}
+	}});
+	U.briefs=[
+		'Di posyandu desa, temui pasien dalam skenario kesehatan reproduksi.',
+		'Pilih stasiun OSCE dan mulai ujian dengan batas waktu.',
+		'Koordinasikan tim penyelamat melalui latihan Code Blue.',
+		'Wawancarai pekerja dalam latihan kasus muskuloskeletal.',
+		'Buka konsultasi keluhan kulit di ruang periksa desa.',
+		'Pilih pasien dan lanjutkan konsultasi di poli.',
+		'Bandingkan jumlah kasus tiap wilayah di peta surveilans, lalu pilih respons tim.',
+		'Di pos kesehatan terminal, buka simulasi pasien dengan keluhan pernapasan.',
+		'Mulai latihan kasus hematologi di klinik pulau.',
+		'Selidiki keluhan pencernaan dalam simulasi konsultasi pasar.',
+		'Buka kasus kardiovaskular di pos kesehatan olahraga.',
+		'Mulai latihan triase korban di pos darurat pelabuhan.'
+	];
+	// Kolom kelima menjadi jalur bebas dari pintu ke sisi belakang.
+	const rooms = [
+		'meja_posyandu dacin scale_height kids_corner health_board chair_guest chair_guest meja_posyandu sanitizer water_disp plant',
+		'papan_tulis skeleton bookshelf_big study_desk trophy_case meja_siswa meja_siswa chair_doc chair_guest chair_guest bookshelf',
+		'o2_tank brankar cabinet_med crash_cart radio_lobi bench wheelchair iv_pole screen_fold water_disp sanitizer',
+		'desk_pc tensimeter cabinet_med exam_bed info_board chair_doc chair_guest scale_height sink chair_wait sanitizer',
+		'cabinet_med sink exam_bed screen_fold lamp_exam desk_doctor chair_doc med_shelf sanitizer chair_guest plant',
+		'reception_long monitor_cart nurse_station ward_bed tv_queue chair_wait chair_wait kiosk_queue wheelchair iv_pole sanitizer',
+		'zones61 whiteboard bookshelf_big desk_pc campaign_banner chair_office chair_office desk_pc suggestion_box water_disp flagpole',
+		'flight61 kiosk_queue reception_long wheelchair info_board chair_wait chair_wait bench bags61 sanitizer bags61',
+		'lab_bench microscope reagent_fridge phlebo_chair analyzer_hema sink biohazard lab_bench centrifuge chair_wait sanitizer',
+		'market_stall sink rak_toko gerobak karung_beras etalase_lauk kasir_toko market_stall trash_bin kulkas_minum sanitizer',
+		'trophy_case treadmill scale_height exam_bed tensimeter bench bench desk_doctor water_disp chair_doc sanitizer',
+		'crash_cart brankar nurse_station iv_pole o2_tank wheelchair brankar screen_fold monitor_cart sanitizer radio_lobi'
+	];
+	function district(n){
+		const places=[[1,0],[4,0],[6,0],[9,1],[0,2],[1,4],[3,4],[7,4],[10,5],[1,6],[9,7]];
+		if(n===6){places[1]=[3,0];places[2]=[8,0];places[3]=[9,2];places.splice(5,3,[2,4],[3,4],[7,3]);}
+		if(n===7) places.splice(5,3,[2,3],[3,3],[1,5]);
+		if(n===1) places.splice(5,2,[2,3],[7,3]);
+		if(n===9) places.splice(5,3,[1,3],[3,5],[7,3]);
+		const layout = rooms[n].split(' ').map((type,i)=>{
+			const [a,b]=places[i];
+			const action=type==='zones61'?'outbreak':type==='flight61'?'city':i===0||i===3?'trip':
+				({desk_pc:n===6?'outbreak':'records',whiteboard:'outbreak',flight61:'city',kiosk_queue:'trip',
+				info_board:'city',monitor_cart:'codeteam',nurse_station:'staff',study_desk:'learn',skeleton:'exam',
+				bookshelf_big:'learn',crash_cart:'codeteam',radio_lobi:'staff',lab_bench:'proc',campaign_banner:'outbreak',
+				kasir_toko:'money',desk_doctor:'trip',meja_posyandu:'trip',meja_siswa:'quiz',reception_long:'trip',
+				treadmill:'trip',market_stall:'trip',phlebo_chair:'trip',exam_bed:'trip',dacin:'trip',tensimeter:'trip'})[type];
+			return {type,a,b,rot:0,region:n,six:action||'decor'};
+		});
+		layout.push({type:'guide61',a:6,b:2,rot:0,region:n,six:'trip'});
+		return layout;
+	}
 	function style(id, s) {
 		const R = TOWN_ROOMS[id],
 			def = SCENE_DEFS[id],
@@ -67,16 +139,12 @@
 		R.ea = reg ? 5.5 : floor.door + 0.5;
 		Object.assign(def.exits[0], { a0: R.ea - 0.55, a1: R.ea + 0.55, pa: R.ea, door: [Math.floor(R.ea), 7] });
 		if (reg) {
-			let r = U.regions[n];
-			return [
-				[r[4] === 'exam' ? 'papan_tulis' : r[5], 2, 0],
-				[r[6], 7, 1],
-				['desk_doctor', 2, 4],
-				['chair_guest', 3, 6],
-				['plant', 0, 5],
-				['health_board', 9, 4],
-				['palm_pot', 10, 7],
-			].map(([type, a, b]) => ({ type, a, b, six: 'trip' }));
+			if(n===6||n===7) {
+				R.wa=R.trim=n===6?'#087d72':'#245699';
+				R.waL=shade(R.wa,-.18);
+				R.sign=[n===6?'DINKES':'BANDARA',R.wa];
+			}
+			return district(n);
 		}
 		return floor.items.map((o) => ({ ...o, six: t[5] }));
 	}
@@ -84,6 +152,12 @@
 	const obj = P.objAction;
 	P.objAction = function (o) {
 		if (o?.six) {
+			if(o.six==='decor'||['plant','palm_pot','chair_wait','chair_doc','sanitizer','p6wall'].includes(o.type)) return null;
+			if(Number.isInteger(o.region)){
+				const to=o.six;
+				return {label:to==='trip'?U.regions[o.region][3]:ITEMS[o.type].name+' · '+U.page[to][0],
+					fn:()=>this.screen61(to,to==='trip'?{region:o.region}:to==='city'?{idx:o.region}:{})};
+			}
 			const to =
 				{
 					ct_scanner: 'xray',
@@ -143,6 +217,17 @@
 			id = key(a.n),
 			t = types[f.kind];
 		let top = U.row(b);
+        const hist=(a.hist??={})[a.n]??={past:[],future:[]};
+        const remember=(fee=0)=>{
+          hist.past.push({room:U.copy(f),fee}); if(hist.past.length>30)hist.past.shift();
+          hist.future=[];
+        };
+        const undo=(back)=>{
+          const from=back?hist.past:hist.future,to=back?hist.future:hist.past;
+          const h=from.at(-1);if(!h||!valid(h.room))return;
+          if(h.fee&&!U.record(g,back?'Batalkan perabot':'Ulangi perabot',back?h.fee:-h.fee))return;
+          to.push({room:U.copy(f),fee:h.fee});from.pop();Object.assign(f,h.room);a.item=null;a.template=null;commit();
+        };
 		const commit = () => {
 			g.rebuildScene(id);
 			if (g.scene.id === id) g.fixPlayerPosition();
@@ -241,7 +326,8 @@
 				return draw();
 			}
 			if (isNew && ITEMS[a.item] && !U.record(g, 'Perabot · ' + ITEMS[a.item].name, -5)) return;
-			Object.assign(f, v);
+			remember(isNew&&ITEMS[a.item]?5:0);
+            Object.assign(f, v);
 			a.item = null;
 			commit();
 		}
@@ -284,6 +370,20 @@
 		};
 		const base = U.el(wrap, 'p6-between');
 		U.el(base, 'p6-h', t[0]);
+        const plans=U.j63(g).plans??={};
+        U.btn(base,'Simpan denah',()=>{plans[a.n]=U.copy(f);g.requestSave(true);R()},'','save');
+        const plan=plans[a.n];
+        if(plan&&valid(plan)){
+          const cost=5*Math.max(0,plan.items.length-f.items.length);
+          U.btn(base,'Terapkan denah'+(cost?' · '+cost+' koin':''),()=>{
+            if(cost&&!U.record(g,'Pulihkan denah',-cost))return;
+            remember(cost);Object.assign(f,U.copy(plan));a.item=null;a.template=null;commit();
+          },'','map');
+        }
+        U.btn(base,'Urungkan',()=>undo(true),'','undo-2').disabled=!hist.past.length;
+        U.btn(base,'Ulangi',()=>undo(false),'','redo-2').disabled=!hist.future.length;
+        const missing=t.slice(1,4).filter(x=>!f.items.some(o=>o.type===x));
+        if(missing.length)U.text(wrap,'Perlengkapan templat belum lengkap · '+missing.map(x=>ITEMS[x].name).join(', '));
 		U.btn(
 			base,
 			'Masuk ruangan',
@@ -315,7 +415,7 @@
 				opts,
 				'Ganti isi lantai dengan templat ' + types[a.template][0],
 				() => {
-					Object.assign(f, preset(a.template));
+					remember();Object.assign(f, preset(a.template));
 					a.template = null;
 					commit();
 				},
@@ -328,7 +428,7 @@
 				colors,
 				k === f.floor ? '✓' : '',
 				() => {
-					f.floor = k;
+					remember();f.floor = k;
 					commit();
 				},
 				'p6-swatch',

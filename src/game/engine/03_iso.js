@@ -212,7 +212,7 @@ function spriteHit(s, x, y) {
 }
 
 /* ---------- Pathfinding A* pada grid ubin ---------- */
-function findPath(W, H, blocked, sa, sb, goals, allowGoalBlocked) {
+function findPath(W, H, blocked, sa, sb, goals, allowGoalBlocked, drive65=false) {
   const idx = (a, b) => b * W + a;
   const goalSet = new Set();
   for (const g of goals) if (g[0] >= 0 && g[1] >= 0 && g[0] < W && g[1] < H) goalSet.add(idx(g[0], g[1]));
@@ -236,7 +236,7 @@ function findPath(W, H, blocked, sa, sb, goals, allowGoalBlocked) {
     return !blocked[i];
   };
   let iter = 0;
-  while (open.length && iter++ < 4000) {
+  while (open.length && iter++ < (drive65?W*H:4000)) {
     let bi = 0;
     for (let i = 1; i < open.length; i++) if (f.get(open[i]) < f.get(open[bi])) bi = i;
     const cur = open.splice(bi, 1)[0];
@@ -261,7 +261,14 @@ function findPath(W, H, blocked, sa, sb, goals, allowGoalBlocked) {
         if (da && db && (!isFree(ca + da, cb) || !isFree(ca, cb + db))) continue;
         const ni = idx(na, nb);
         if (closed.has(ni)) continue;
-        const ng = g.get(cur) + (da && db ? 1.414 : 1);
+        let cost=da&&db?1.414:1;
+        if(drive65){
+          const tile=cityTile(na,nb);
+          if(tile!==CT.ROAD&&tile!==CT.CROSS)cost*=tile===CT.PLAZA||tile===CT.PATH?3:5;
+          else if(da&&db)cost+=.35;
+          else if((da&&[19,20,39,40].includes(nb)&&Math.sign(da)!==(nb%2?-1:1))||(db&&[23,24].includes(na)&&Math.sign(db)!==(na%2?-1:1)))cost+=2
+        }
+        const ng = g.get(cur) + cost;
         if (!g.has(ni) || ng < g.get(ni)) {
           g.set(ni, ng);
           f.set(ni, ng + hFn(na, nb));

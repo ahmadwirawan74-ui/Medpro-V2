@@ -134,7 +134,7 @@
 			U.icon(el, !open ? 'lock' : n >= next ? 'check-circle' : 'star');
 			U.el(el, 'p6-h', label);
 			U.text(el, 'Lv ' + lv + '–' + (next - 1));
-			let dest = ['clinic', 'proc', 'exam', 'codeteam', 'xray', 'outbreak', 'quiz', 'staff', 'replay', 'money'][i];
+			let dest = ['clinic', 'proc', 'exam', 'codeteam', 'xray', 'outbreak', 'quiz', 'replay', 'money'][i];
 			if (open) U.btn(el, U.page[dest][0], () => g.screen61(dest), '', 'arrow-up-right');
 		});
 		const card = U.card(right, s.name, U.role(n), 'p6-focus');
@@ -352,7 +352,7 @@
 			R();
 		}
 		U.choose(v, ['Low', 'Medium', 'High', 'Ultra'], prefs.gfx61 ?? 2, (k) => change('gfx61', k));
-		U.text(v, (prefs.eco61 ? 20 : [24, 30, 48, 60][prefs.gfx61 ?? 2]) + ' FPS maksimum');
+		U.text(v, (prefs.eco61 ? 20 : [24, 30, 45, 60][prefs.gfx61 ?? 2]) + ' FPS maksimum');
 		for (const [k, n] of [
 			['eco61', 'Hemat baterai'],
 			['calm', 'Kurangi gerakan'],

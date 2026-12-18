@@ -200,6 +200,10 @@ Object.assign(PixelClinicGame.prototype, {
   buildEMR(b, pnl, pt, c) {
     const E = pt.emr;
     this.track61(pt,c,pnl);
+    if (['talk','body'].includes(pnl.tool61)) {
+      E.tab = pnl.tool61 === 'talk' ? 'hx' : 'pf';
+      pnl.tool61 = null;
+    }
     if(pnl.tool61) return this.tools61(b,pnl,pt,c);
     const igd = c.unit === 'igd';
     const steps = this.emrSteps(c);
@@ -1597,6 +1601,7 @@ Object.assign(PixelClinicGame.prototype, {
         note.appendChild(h('div', null, course[Math.min(w.day, course.length - 1)] || (ready ? 'Keluhan membaik, tanda vital stabil, toleransi makan baik — layak pulang.' : 'Klinis membaik bertahap, terapi dilanjutkan, tanda vital dalam pemantauan.')));
         if (w.missed) note.appendChild(h('div', 'pcl-bad pcl-small', 'Catatan: ' + w.missed + ' hari tidak divisite (reputasi turun).'));
         b.appendChild(note);
+        pc6.ward63(this,b,w);
         if (w.visited) {
           b.appendChild(h('p', 'pcl-p pcl-good', 'Pasien sudah divisite hari ini. Kembali besok pagi.'));
           const row = h('div', 'pcl-row pcl-end');
@@ -1642,6 +1647,9 @@ Object.assign(PixelClinicGame.prototype, {
       this.gainXP(Math.round(25 * (1 + b.xp)));
       st.rep = Math.min(999, st.rep + 2);
       st.stats.discharged++;
+      const history=pc6.j63(this).archive;
+      history.unshift({name:w.name,day:st.day,diagnosis:PCL_CASE_BY_ID[w.caseId]?.name||'',notes:pc6.copy(w.notes63||[])});
+      history.splice(30);
       st.ward = st.ward.filter((x) => x !== w);
       const o = this.spotObj('inap', w.bed);
       const pt = this.makePatient(c, 'inap', o ? o.a + 0.5 : 1.5, o ? o.b + 2.5 : 3.5);

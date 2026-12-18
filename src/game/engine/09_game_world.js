@@ -235,8 +235,13 @@ Object.assign(PixelClinicGame.prototype, {
       const b = this.buffs();
       // 5.9: kota luas → langkah sedikit lebih cepat
       let speed = 2.5 * (1 + b.walk) * (this.scene.def.city ? 1.45 : 1);
-      if (this.keys.run) speed *= 1.55;
-      if (mv && mv.mag > 0.9 && this.touchVec.active) speed *= 1.3;
+      if(this.mount63&&this.scene.id==="yard"){const tile=cityTile(Math.floor(p.a),Math.floor(p.b));const fast=[CT.ROAD,CT.CROSS].includes(tile);
+        const limit=fast?({motor:7.3,sedan:6.7,ambulans:8.2}[this.mount63]||6):2.8;
+        this.driveSpeed65=Math.min(limit,(this.driveSpeed65||0)+dt*12);
+        speed=this.brake65?0:this.driveSpeed65;
+        if(p.path?.length) speed=Math.min(speed,Math.hypot(p.path[0][0]+.5-p.a,p.path[0][1]+.5-p.b)/Math.max(dt,.001));
+        }else if (this.keys.run) speed *= 1.55;
+      if (!this.mount63 && mv && mv.mag > 0.9 && this.touchVec.active) speed *= 1.3;
       const oa = p.a;
       const ob = p.b;
       this.movePlayer(ia * speed * dt, ib * speed * dt);
@@ -252,7 +257,7 @@ Object.assign(PixelClinicGame.prototype, {
         const stepIdx = Math.floor(p.walkT * 8);
         if (stepIdx !== p.lastStep) {
           p.lastStep = stepIdx;
-          if (stepIdx % 2 === 0) {
+          if (!this.mount63 && stepIdx % 2 === 0) {
             this.audio.play('step');
             this.st.stats.steps++;
             this.questEvent('walk', 1);
@@ -331,7 +336,7 @@ Object.assign(PixelClinicGame.prototype, {
     const sc = this.scene;
     const sa = clamp(Math.floor(p.a), 0, sc.W - 1);
     const sb = clamp(Math.floor(p.b), 0, sc.H - 1);
-    const path = findPath(sc.W, sc.H, sc.solid, sa, sb, goals, false);
+    const path = findPath(sc.W, sc.H, sc.solid, sa, sb, goals, false, !!this.mount63&&sc.id==='yard');
     if (!path) {
       this.toast('Tidak bisa ke sana.');
       return false;

@@ -164,7 +164,7 @@ Object.assign(PixelClinicGame.prototype, {
       sc.bgPhase = bgKey;
     }
     const offX = Math.round(vw / 2 - this.cam.x);
-    const offY = Math.round((this.viewCY || vh / 2) - this.cam.y);
+    const offY = Math.round((this.viewCY || vh / 2) - this.cam.y - (this.panel?.id==='atlas64'?vh*.085:0));
     this.offX = offX;
     this.offY = offY;
     this.drawBackdrop(ctx);

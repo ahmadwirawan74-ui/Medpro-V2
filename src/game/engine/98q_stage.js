@@ -97,11 +97,41 @@
 				box(dx - 2, dy - 7 + beat, 4, 3, '#447fb2');
 			}
 		};
-		const draw = (t) => {
+		const stamp=g.anim;
+        const draw = (t) => {
 			c.drawImage(base, 0, 0);
 			const r = (t * 0.9) % 6,
 				stage = Math.floor(t / 2) % 3;
-			if (solo) {
+			if(mode==='exam62'){
+                const sec=g.settings.calm||g.settings.eco61?1.2:clamp(t-stamp,0,3.4);
+                const dx=Math.round(69+55*Math.min(1,sec*1.45));
+                item('cabinet_med',35,74,46);item('monitor_cart',222,77,44);
+                pose(pt.look,158,77,'left',t,'idle',2);
+                pose(doctor,dx,77,'right',t,sec<.7?'walk':sec>2.9?'write':'idle',2);
+                if(sec>=.65&&sec<2.9){
+                   const text=(turn.name+' '+turn.tech).toLowerCase();
+                   const target=/mata|pupil|telinga|kepala|mulut|hidung|suhu/.test(text)?42:/abdomen|perut|hepar/.test(text)?60:/kaki|lutut|patela/.test(text)?70:53;
+                   const y=target+Math.round(Math.sin(sec*7)*1.6);
+                   box(133,y,13,5,'#e6eef9');box(144,y,6,4,'#dcac86');
+                   if(/ausk|jantung|napas|nafas|paru|bunyi/.test(text)){
+                      box(130,49,2,16,'#203951');box(130,64,22,2,'#203951');box(150,y,2,15,'#203951');box(148,y,6,6,'#2a7393');
+                   }else if(/tekanan|tensi/.test(text)){
+                      box(146,51,12,8,'#225b87');box(139,57,9,2,'#24364e');
+                   }else if(target===42){box(137,41,11,4,'#233951');box(148,41,7,4,'#fff2a0')}
+                   else {box(147,y-1,6,5,'#87dfdf')}
+                }
+                return;
+            }
+            if(mode==='lab62'){
+                item('lab_bench',44,76,47);item('analyzer_hema',202,77,57);
+                const sample=pt.e61.samples.find(x=>!x.received);
+                const progress=!sample?0:clamp(1-(sample.end-Date.now())/8000,0,1);
+                pose(tech,Math.round(85+78*progress),78,'right',t,sample&&progress<1?'walk':'idle',2);
+                box(42,81,176,4,'#aec2ce');box(42,81,Math.round(progress*176),4,'#087e70');
+                box(98+78*progress,49,5,12,'#f9feff');box(98+78*progress,54,5,7,'#ba4450');
+                return;
+            }
+            if (solo) {
 				item('plant', 28, 74, 40);
 				item('study_desk', 218, 80, 49);
 				pose(doctor, 132, 84, ['down', 'left', 'up', 'right'][turn], t, 'idle', 3);

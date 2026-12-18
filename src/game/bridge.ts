@@ -1,5 +1,5 @@
 /**
- * MedPro 6.1.0 — jembatan Pixel Clinic ↔ MedPro.
+ * MedPro 6.5.0 — jembatan Pixel Clinic ↔ MedPro.
  * Mengisi game dengan data MedPro (obat, kategori obat, kasus SKDI otomatis, metadata penyakit) dan
  * menyediakan navigasi "Pelajari di MedPro" (penyakit, obat, pemeriksaan fisik, prosedur, halaman).
  * Game berjalan di tab sendiri; navigasi membuka/menampilkan tab MedPro tanpa menutup game.
@@ -24,8 +24,10 @@ import { pclCaseIdFor, pclCuratedMp } from "pcl-engine";
 import { Notice } from "obsidian";
 import { arenaAddXp } from "../arena";
 import { rnHasDz } from "../rn/store";
+import { todayCounts as pixelCards } from "../fc/store";
 import { studySel } from "../fc/studio";
 import type { HubView } from "../hub-view";
+import { pomo as pixelPomo, todayCount as pixelFocus } from "../pomo";
 import { isLearned, toggleLearned } from "../dz-learn";
 import { DAILY_BONUS, dailyCase, markDailyDone } from "./daily";
 import { enrichCase, KLINIS_BANK } from "./klinis/enrich";
@@ -131,6 +133,7 @@ export function buildBridge(plugin: MedProPlugin) {
 		},
 		rnHas: (mp: string): boolean => rnHasDz(H, mp),
 		/** Progres belajar MedPro: penyakit ditandai "sudah dipelajari" (tampil di halaman penyakit & progres per sistem). */
+		study62: () => { const p = pixelPomo(plugin), d = new Date(); const key = [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); return { key, focus: pixelFocus(p), reviews: pixelCards().rev + (p.reviews[key] || 0) }; },
 		learned: (mp: string): boolean => isLearned(H, mp),
 		setLearned: (mp: string, on: boolean) => toggleLearned(H, mp, on),
 		/** Pasien harian (sama dengan yang tampil di beranda MedPro). */
