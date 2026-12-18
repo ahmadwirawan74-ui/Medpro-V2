@@ -1,5 +1,34 @@
 # Riwayat perubahan
 
+## 7.0.0 — Beranda yang bisa diatur · Rehab & Olahraga
+
+### Beranda
+- Beranda baru berbasis widget dengan susunan bento otomatis. **Sesuaikan beranda** membuka mode sunting: seret pegangan (atau tombol panah) untuk memindah, ubah ukuran S/M/L/XL, sembunyikan, dan tambah widget dari galeri.
+- Tujuh preset (Belajar harian, UKMPPD intensif, Koas di bangsal, Jaga IGD, Puskesmas/FKTP, Rehab & kebugaran, Minimalis) dan menu **Gaya**: enam latar sapaan, kerapatan, sudut kartu, nama panggilan, tampil/sembunyi ringkasan angka.
+- Tata letak tersimpan per mode (Belajar/Klinis) dan per bentuk layar (HP/layar lebar) di data plugin sehingga ikut tersinkron.
+- Sapaan menampilkan salam sesuai waktu dan ringkasan angka yang bisa diketuk. Widget baru **Catatan cepat** (simpan ke catatan) dan **Rehab & olahraga**. Pintasan “Atur” (10 pintasan per mode) tetap berfungsi di widget Akses cepat.
+
+### Logo
+- Logo MedPro baru (huruf M berdenyut EKG dengan tanda tambah medis) di sidebar, bilah atas beranda, layar masuk, ikon ribbon dan ikon tab. Berkas logo: `docs/logo/`.
+
+### Rehab & Olahraga (halaman baru `mrehab`)
+- 23 program rehabilitasi bertahap (2–3 fase) dengan tujuan, kriteria naik fase, tanda bahaya, kehati-hatian, edukasi dan rujukan pedoman.
+- 89 latihan terkurasi berbahasa Indonesia (langkah, catatan keamanan, dosis) dan pustaka 1.185 latihan dari paket `medpro-rehab.bin` (RepDB + MoveKit), lengkap dengan filter dan detail otot bergambar.
+- Pemutar sesi, rutinitas cepat & rutinitas sendiri, catat aktivitas (MET & kalori), jurnal dengan grafik 8 minggu dan tren nyeri, ekspor jurnal ke catatan.
+- Resep latihan (skrining ACSM, zona Karvonen, FITT-VP, kalori, IMT, 1RM) dan 8 tes fungsional dengan stopwatch serta riwayat.
+- Program untuk pasien: simpan nama, cetak PDF handout berkop, bagikan ke WhatsApp. Tombol **Rehab & latihan** di halaman penyakit yang relevan.
+
+### Lainnya
+- Lampiran rilis bertambah: `medpro-rehab.bin` (±8 MB, diunduh sekali saat membuka Pustaka lengkap).
+- Pengumuman “Apa yang baru” diperbarui untuk 7.0.0.
+
+## 6.5.0 — Pixel Clinic · Living Medical City
+
+- Motor dan helm: pilih warna helm dan kendaraan di bengkel; helm dipakai otomatis.
+- Jalan Sentosa: ikuti marka jalan, pilih tujuan di peta, rem untuk membatalkan rute.
+- Ronde bangsal: dekati tempat tidur pasien, cek antrean atau pilih area stetoskop dalam pemeriksaan.
+- Penjemputan: buka Ponsel, terima panggilan darurat dan antar pasien ke IGD.
+
 ## 6.1.0 — Pixel Clinic · Jelajah Sentosa
 
 Satu pembaruan berisi 25 pengembangan untuk Pixel Clinic. Buka **MedPro → Pixel Clinic (game)** dan pilih **Kota Sentosa**, **Pasien**, **Rumah sakit**, **Akademi**, atau **Karier**.

@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🩺 MedPro All In One
+<img src="docs/logo/medpro-logo.svg" width="96" alt="Logo MedPro">
+
+# MedPro All In One
 
 **Plugin Obsidian untuk dokter & mahasiswa kedokteran Indonesia:** penyakit dengan label **Standar Kompetensi Dokter 2026**, **atlas anatomi 3D** (luka bakar, dermatom, lesi neurologis), **Code Blue**, prosedur klinis, obstetri, pediatri, penyakit tropis, ICD-10 & Fornas, CPPT, surat medis, resep pintar, lab, EKG — semua di satu tempat dengan materi utama yang dapat digunakan luring.
 
@@ -8,8 +10,24 @@
 ![lisensi](https://img.shields.io/badge/lisensi-MIT-green)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.4.0-0d9488)
 
-<img src="docs/screenshots/medpro65-motor.png" width="900" alt="Pixel Clinic 6.5.0 dengan motor dan helm">
+<img src="docs/screenshots/medpro70-beranda.png" width="900" alt="Beranda MedPro 7.0 yang bisa diatur">
 </div>
+
+## 7.0.0 — Beranda yang bisa diatur · Rehab & Olahraga
+
+[Catatan rilis 7.0.0](docs/RILIS-7.0.0.md) · [Panduan Rehab & Olahraga](docs/REHAB-7.0.0.md)
+
+- **Beranda baru berbasis widget.** Ketuk **Sesuaikan beranda** untuk menyeret widget, mengubah ukuran (kecil, sedang, besar, penuh), menyembunyikan, atau menambah widget dari galeri. Pilih **Preset** (Belajar harian, UKMPPD intensif, Koas di bangsal, Jaga IGD, Puskesmas/FKTP, Rehab & kebugaran, Minimalis) dan **Gaya** (enam latar sapaan, kerapatan, sudut kartu, nama panggilan). Tata letak disimpan per mode Belajar/Klinis dan terpisah untuk HP dan layar lebar.
+- **Sapaan dengan ringkasan angka**: XP hari ini, hari beruntun, kartu jatuh tempo dan menit latihan minggu ini (mode Klinis: pasien aktif, antrean poli, IGD). Widget baru: **Catatan cepat** dan **Rehab & olahraga**.
+- **Logo MedPro baru**: huruf “M” yang sekaligus gelombang EKG di sidebar, bilah atas, layar masuk dan ikon ribbon/tab Obsidian.
+- **Rehab & Olahraga** (menu Klinik & obat): 23 program rehabilitasi bertahap berbahasa Indonesia (punggung bawah, leher, bahu, frozen shoulder, tennis elbow, OA lutut, patelofemoral, ACL, sprain, fasiitis plantaris, Achilles, pascastroke, Parkinson, jantung, paru, diabetes, hipertensi, obesitas, osteoporosis, lansia, kehamilan, kanker, dekondisi) lengkap dengan tanda bahaya, kriteria naik fase dan rujukan pedoman.
+- **Pemutar sesi** dengan set/repetisi, timer tahan dan istirahat, ganti sisi, bacakan langkah, skala nyeri dan RPE, layar tetap menyala, XP dan jurnal.
+- **Pustaka 1.185 latihan**: 89 latihan rehab berbahasa Indonesia + 708 latihan berilustrasi RepDB (pose awal/puncak, otot, alat, keamanan) + 477 metadata MoveKit. Filter kelompok otot bergambar, alat, tingkat, keamanan lutut/punggung/bahu dan “ramah rehab”. Paket gambar (±8 MB) diunduh sekali dari Release lalu dipakai luring.
+- **Resep latihan**: skrining pra-partisipasi ACSM, zona Karvonen + RPE + uji bicara, tabel FITT-VP (aerobik, kekuatan, kelenturan, neuromotor), catatan per penyakit, kalori MET, IMT Asia-Pasifik dan perkiraan 1RM.
+- **Tes fungsional** dengan stopwatch: 6MWT (prediksi Enright & Sherrill), TUG, 30-second chair stand (norma STEADI), 5× sit-to-stand, kecepatan jalan, kekuatan genggam & SPPB (AWGS 2019), SARC-F/SARC-CalF. **Jurnal**: grafik menit aerobik 8 minggu, tren nyeri, ekspor ke catatan.
+- Program bisa **diberikan ke pasien** dan dicetak sebagai **PDF handout** berkop klinik, disalin ke WhatsApp, atau disimpan sebagai rutinitas sendiri. Halaman penyakit terkait kini punya tombol **Rehab & latihan**.
+
+<img src="docs/screenshots/medpro70-rehab.png" width="900" alt="Rehab & Olahraga: program, pustaka bergambar dan pemutar sesi">
 
 ## 6.5.0 — Pixel Clinic · Living Medical City
 
@@ -273,6 +291,8 @@ Materi medis ditulis ulang dengan bahasa sendiri dari referensi standar (SKDI 20
 Peta memakai [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 (BSD-3-Clause); batas wilayah dari [Alf-Anas/batas-administrasi-indonesia](https://github.com/Alf-Anas/batas-administrasi-indonesia) (Kemendagri/BIG, indikatif), kode/penduduk/luas dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT; Kepmendagri 2025, BIG 2024).
 
 Ekspor PDF memakai [jsPDF](https://github.com/parallax/jsPDF) (MIT), tampilan 3D memakai [three.js](https://threejs.org) (MIT), dan dekompresi memakai [fflate](https://github.com/101arrowz/fflate) (MIT). Rincian di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dan folder [`licenses/`](licenses/).
+
+**Pustaka latihan** (Rehab & Olahraga): Exercise data by [RepDB (repdb.co)](https://repdb.co) — RepDB Free Tier License v1.0, hanya untuk pemakaian di dalam aplikasi dengan atribusi, tidak boleh dipublikasikan ulang sebagai dataset; dan Exercise data by [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (metadata saja; media MoveKit tidak dibundel). [ExerciseDB](https://github.com/ExerciseDB/exercisedb-api) tidak dibundel karena datanya berupa API berbayar. Program rehab dan teks latihan berbahasa Indonesia ditulis oleh MedPro berdasarkan pedoman yang dicantumkan di tiap program.
 
 ## 🛠️ Pengembangan
 

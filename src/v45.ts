@@ -275,25 +275,25 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "6.5.0"; hub.plugin.requestSave(); }
-	return v.seen === "6.5.0";
+	if (set) { v.seen = "7.0.0"; hub.plugin.requestSave(); }
+	return v.seen === "7.0.0";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 6.5.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Pixel Clinic · Living Medical City" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 7.0.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Beranda baru · Rehab & Olahraga" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
- it("bike","Motor dan helm","Pilih warna helm dan kendaraan di bengkel. Helm dipakai otomatis.");
- it("map","Jalan Sentosa","Ikuti marka jalan, pilih tujuan di peta, dan gunakan rem untuk membatalkan rute.");
- it("hospital","Ronde bangsal","Dekati tempat tidur pasien, cek antrean atau pilih area stetoskop dalam pemeriksaan.");
- it("ambulance","Penjemputan","Buka Ponsel, terima panggilan darurat dan antar pasien ke IGD.");
- const row = c.createDiv("mp-v3-nrow");
-	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Pixel Clinic" });
-	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Studio Flashcard" });
+	it("layout-dashboard", "Beranda bisa diatur", "Ketuk “Sesuaikan beranda”: seret widget, ubah ukuran, sembunyikan, tambah widget, pilih preset atau gaya.");
+	it("dumbbell", "Rehab & Olahraga", "23 program rehabilitasi bertahap, pemutar sesi dengan timer, resep FITT-VP, tes fungsional dan jurnal.");
+	it("library", "1.185 latihan bergambar", "Pustaka RepDB & MoveKit dengan filter otot, alat dan tingkat; diunduh sekali lalu luring.");
+	it("badge-check", "Logo MedPro baru", "Tanda “M” berdenyut EKG di sidebar, bilah atas dan ikon ribbon.");
+	const row = c.createDiv("mp-v3-nrow");
+	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Rehab & Olahraga" });
+	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Sesuaikan beranda" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	fc.onclick = () => { done(); hub.navigate("mgame"); };
-	rn.onclick = () => { done(); hub.navigate("mflash"); };
+	fc.onclick = () => { done(); hub.navigate("mrehab"); };
+	rn.onclick = () => { done(); if (hub.page !== "med") hub.navigate("med"); window.setTimeout(() => hub.bodyEl.querySelector<HTMLButtonElement>(".m7-edit-btn")?.click(), 120); };
 	ok.onclick = done;
 }

@@ -9,6 +9,7 @@ import { herbalTab } from "./obat-x";
 import { setHubTab, tabHub } from "./tab-hub";
 import { renderKalkulator, setKalkTab } from "./f-kalk";
 import { ItemView, Platform, WorkspaceLeaf, setIcon } from "obsidian";
+import { logoLockup, logoMark } from "./ui/logo";
 import type MedProPlugin from "./main";
 import { renderMedDrugs, renderMedEmerg, renderMedInter } from "./medis";
 import { renderMedClass, renderMedQuiz, renderMedTox } from "./medis2";
@@ -103,6 +104,7 @@ import { renderKesling } from "./f-g7b";
 import { renderSekolah } from "./f-g7b";
 import { renderPosyandu } from "./f-posyandu";
 import { renderSpikes } from "./f-g7a";
+import { renderRehab } from "./rehab/ui";
 import { renderBedahWho } from "./f-g7a";
 import { renderKoreksi } from "./f-g7a";
 import { renderOlahraga } from "./f-g7a";
@@ -143,7 +145,7 @@ export const VIEW_TYPE_MEDPRO = "medpro-all-in-one";
 export type Page = "med" | "medpenyakit" | "medanat" | "medpf" | "medobat" | "medclass" | "medcppt" | "medjaga" | "medresep" | "medlab" | "medekg" | "medcalc" | "medtools" | "medtox" | "medinter" | "medemerg" | "medquiz"
 	| "mdarurat" | "minfus" | "mventilator" | "mtransfusi" | "mcairan37" | "migd" | "mpoli" | "mgadar" | "mresus" | "malgo" | "mantrean" | "mpusat" | "minternsip" | "mkonsul" | "mrujuk" | "mbahasa" | "mbencana" | "mronde" | "masesmen" | "mfrasa" | "mkarier" | "mpasien" | "mbed" | "mdasbor" | "msteroid" | "mcekresep" | "mlabtren" | "mkronis" | "msurat" | "mddx" | "mprosedur" | "mauskultasi"
 	| "mobstetri" | "mpediatri" | "mimun" | "mtropis" | "mantibiotik" | "mlukabakar" | "mdermatom" | "mneuro" | "micd" | "mkartusaku" | "mlogbook" | "mkontak"
-	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop" | "msinkron" | "magenda" | "mpomodoro"
+	| "mrak" | "mbinder" | "mlaut" | "mtriase" | "mpocus" | "mvpasien" | "mvisum" | "mkematian" | "mjiwa" | "mgeriatri" | "mkulit" | "malat" | "mleaflet" | "mqr" | "mlayar" | "msetmenu" | "mtanda" | "mpato" | "mskd" | "mtidur" | "mkios" | "mkartu" | "mlevel" | "mskp" | "mendemis" | "mmikro" | "mkesling" | "msekolah" | "mposyandu" | "mspikes" | "mbedahwho" | "mkoreksi" | "molahraga" | "mrehab" | "mdermo" | "mo2" | "mjadwalwa" | "mpuasa" | "mgerus" | "mharga" | "mmerek" | "mrme" | "mkop" | "msinkron" | "magenda" | "mpomodoro"
 	| "mgiziklinis" | "mdosis" | "mracik" | "manestesi" | "mneurodx" | "melektroda" | "mbisa" | "mcairan" | "mskor" | "mantikoag" | "mpaliatif" | "mortho" | "mneonat" | "mendo" | "mnefro" | "mhiv" | "mgigi" | "mradio" | "mvaksin" | "mskrining" | "mepid" | "mkerja" | "mkeluhan" | "mvertigo" | "mhemato" | "mkardio" | "mparu" | "mluka" | "mgine" | "muro" | "mmtbs" | "mprosim" | "mppi" | "mkeluarga" | "metik" | "mkasus" | "mbagian" | "mgame" | "mfavorit" | "mlatihan"
 	| "mgeo" | "mgeopenyakit" | "mgeofaskes" | "mgeoepid" | "mgeoling" | "mgeobanding" | "mremnote" | "mflash";
 /** Halaman yang membuka atlas 3D pada mode klinis tertentu. */
@@ -250,6 +252,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mspikes: { label: "Kabar buruk & surat empati", icon: "heart-handshake", desc: "SPIKES, kalimat empatik, permintaan maaf terbuka, surat ucapan duka", color: "#be185d" },
 	mbedahwho: { label: "Checklist keselamatan bedah WHO", icon: "shield-check", desc: "Sign in, time out, sign out interaktif → PDF", color: "#0f766e" },
 	mkoreksi: { label: "Usia koreksi bayi prematur", icon: "baby", desc: "Usia kronologis, PMA & usia koreksi untuk tumbuh kembang dan imunisasi", color: "#db2777" },
+	mrehab: { label: "Rehab & olahraga", icon: "dumbbell", desc: "Program rehabilitasi 23 kondisi, pustaka 1.185 latihan bergambar, pemutar sesi, resep FITT-VP, tes fungsional & jurnal", color: "#0d9488" },
 	molahraga: { label: "Kedokteran olahraga", icon: "dumbbell", desc: "PAR-Q+, evaluasi pra-partisipasi, resep FITT & zona denyut, cedera olahraga", color: "#ea580c" },
 	mdermo: { label: "Dermatoskopi", icon: "scan-search", desc: "ABCD (Total Dermoscopy Score) & 7-point checklist — lesi jinak vs ganas", color: "#a16207" },
 	mo2: { label: "Durasi tabung oksigen", icon: "cylinder", desc: "Berapa menit tabung O₂ bertahan pada aliran tertentu — transport & rujukan", color: "#0284c7" },
@@ -330,6 +333,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mspikes: "spikes kabar buruk empati duka meninggal permintaan maaf komunikasi",
 	mbedahwho: "who surgical safety checklist time out sign in operasi bedah",
 	mkoreksi: "prematur usia koreksi corrected age pma tumbuh kembang bblr",
+	mrehab: "rehab rehabilitasi fisioterapi latihan olahraga senam peregangan program pemutar sesi lbp nyeri punggung lutut bahu stroke jantung ppok diabetes hamil lansia jatuh sarkopenia 6mwt tug sppb fitt kalori 1rm exercise workout",
 	molahraga: "olahraga atlet fitt latihan karvonen parq cedera sprain gegar otak heat stroke",
 	mdermo: "dermoskopi dermatoskop melanoma tahi lalat nevus abcd tds",
 	mo2: "oksigen tabung o2 transport rujukan ambulans durasi psi bar",
@@ -419,7 +423,7 @@ export class MedHubView extends ItemView {
 	constructor(leaf: WorkspaceLeaf, public plugin: MedProPlugin) { super(leaf); }
 	getViewType() { return VIEW_TYPE_MEDPRO; }
 	getDisplayText() { return "MedPro"; }
-	getIcon() { return "stethoscope"; }
+	getIcon() { return "medpro-logo"; }
 	/** Data navigasi tersimpan: halaman favorit, halaman terakhir dibuka, grup menu yang dibuka. */
 	get navData() { const d = this.plugin.data as { favPages?: Page[]; recentPages?: Page[]; navOpen?: string[] }; d.favPages ??= []; d.recentPages ??= []; d.navOpen ??= []; d.favPages = d.favPages.filter((x) => PAGES[x]); d.recentPages = d.recentPages.filter((x) => PAGES[x]); return d as { favPages: Page[]; recentPages: Page[]; navOpen: string[] }; }
 	isFav(pg: Page) { return this.navData.favPages.includes(pg); }
@@ -713,11 +717,11 @@ export class MedHubView extends ItemView {
 		n.setAttr("aria-label", "Navigasi MedPro");
 		const brand = n.createDiv("mp-brand");
 		const mark = brand.createEl("button", { cls: "mp-brand-mark", attr: { "aria-label": "Beranda MedPro", title: "Beranda" } });
-		mark.createSpan({text:"M"}); mark.createEl("sup",{text:"+"});
+		logoMark(mark, 40);
 		mark.onclick = () => { this.navQ = ""; this.navigate("med"); this.toggleDrawer(false); };
 		const bt = brand.createDiv("mp-brand-t");
 		bt.createDiv({ cls: "mp-brand-name", text: "MedPro" });
-		bt.createDiv({ cls: "mp-brand-sub", text: "Belajar & klinis · 6.3.0" });
+		bt.createDiv({ cls: "mp-brand-sub", text: "All in One · " + this.plugin.manifest.version });
 		const close = brand.createEl("button", { cls: "mp-nav-close", attr: { "aria-label": narrowNow ? "Tutup menu" : rail ? "Bentangkan sidebar" : "Ciutkan sidebar", title: narrowNow ? "Tutup menu" : rail ? "Bentangkan sidebar" : "Ciutkan sidebar" } });
 		setIcon(close, narrowNow ? "x" : rail ? "panel-left-open" : "panel-left-close");
 		close.onclick = () => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(false); else this.toggleRail(); };
@@ -968,8 +972,7 @@ export class MedHubView extends ItemView {
 		}
 		if (this.page === "med") {
 			t.empty();
-			t.createSpan({cls:"m6-wordmark",text:"MedPro"});
-			t.createSpan({cls:"m6-version",text:this.plugin.manifest.version});
+			logoLockup(t, { size: narrow ? 28 : 32, version: this.plugin.manifest.version });
 		}
 		const tr = top.createDiv("mp-top-r");
 		moduleTools(this, tr);
@@ -1150,6 +1153,7 @@ export class MedHubView extends ItemView {
 			case "mspikes": return renderSpikes(this, page);
 			case "mbedahwho": return renderBedahWho(this, page);
 			case "mkoreksi": return renderKoreksi(this, page);
+			case "mrehab": return renderRehab(this, page);
 			case "molahraga": return renderOlahraga(this, page);
 			case "mdermo": return renderDermo(this, page);
 			case "mo2": return renderO2(this, page);

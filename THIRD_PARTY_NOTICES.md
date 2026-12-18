@@ -79,3 +79,11 @@ Radiopaedia.org hanya ditautkan (tombol **Buka di Radiopaedia** / **Cari di Radi
 - [Tesseract.js](https://github.com/naptha/tesseract.js) dan [tesseract.js-core](https://github.com/naptha/tesseract.js-core) — Apache License 2.0.
 - Model bahasa Inggris `eng.traineddata` (tessdata "best", versi integer) dari [tesseract-ocr/tessdata_best](https://github.com/tesseract-ocr/tessdata_best) melalui paket `@tesseract.js-data/eng` — Apache License 2.0.
 Semuanya dibundel di `main.js` (terkompresi) dan dijalankan di perangkat; foto hasil lab tidak pernah diunggah.
+
+## Pustaka latihan Rehab & Olahraga (7.0)
+File `medpro-rehab.bin` (dilampirkan di Release, diunduh sekali oleh plugin; dibuat dengan `tools/rehab/pack_rehab.py`) berisi:
+- **RepDB Exercise Dataset (free tier)** — https://github.com/RepDB/exercise-dataset · https://repdb.co — **RepDB Free Tier License v1.0**: boleh dipakai di dalam aplikasi (personal & komersial) dengan atribusi “Exercise data by RepDB (repdb.co)”; **tidak boleh dipublikasikan ulang, dijual, atau dikemas ulang sebagai dataset/API**; gambar boleh diperkecil untuk pemakaian di dalam aplikasi; gambar tidak boleh dipakai sebagai masukan/pelatihan AI generatif. Disediakan “as is”, bukan nasihat medis. Perubahan oleh MedPro: gambar diperkecil ke 384 px (WebP), hanya teks bahasa Inggris yang disertakan, dikemas dalam satu berkas biner untuk pemakaian di dalam plugin.
+- **MoveKit Exercise Database** — https://github.com/movekit-dev/exercise-database — data (`data/`) berlisensi **CC BY 4.0**: “Exercise data by MoveKit, licensed under CC BY 4.0”. Hanya metadata (nama, alias, otot, alat, pola gerak, tingkat, MET, tautan halaman) untuk latihan yang tidak ada di RepDB. **Media MoveKit (video, poster, pratinjau) dan teks pelatihan tidak dibundel.**
+- **ExerciseDB** (https://github.com/ExerciseDB/exercisedb-api, AGPL-3.0) **tidak dibundel**: repositorinya hanya berisi README dan datanya disediakan lewat API berbayar dengan syarat penggunaan tersendiri.
+
+Atribusi ditampilkan di halaman Rehab & Olahraga. Program rehabilitasi, 89 latihan terkurasi, dan semua teks bahasa Indonesia ditulis oleh MedPro (MIT) dengan merujuk pedoman yang dicantumkan di tiap program.

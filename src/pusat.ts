@@ -45,7 +45,7 @@ export const PUSAT: Pusat[] = [
 		groups: [
 			["Penyakit dalam", ["mendo", "mnefro", "mhemato", "mhiv", "mtropis"]],
 			["Saraf", ["mneurodx", "mneuro", "mvertigo", "mdermatom"]],
-			["Bedah, kulit & gigi", ["mortho", "mluka", "muro", "manestesi", "mbedahwho", "mkulit", "mdermo", "mgigi"]],
+			["Bedah, kulit & gigi", ["mortho", "mrehab", "mluka", "muro", "manestesi", "mbedahwho", "mkulit", "mdermo", "mgigi"]],
 			["Lansia & paliatif", ["mgeriatri", "mpaliatif"]],
 		] },
 	{ id: "dok", e: "📄", t: "Surat & Dokumen", short: "Dokumen", d: "Surat medis, kop & tanda tangan, leaflet, kartu saku, medikolegal", c: "#475569", icon: "file-text",
@@ -59,7 +59,7 @@ export const PUSAT: Pusat[] = [
 		] },
 	{ id: "kesmas", e: "🌏", t: "Kesmas & Komunitas", short: "Kesmas", d: "Skrining, posyandu, sekolah, epidemiologi, lingkungan, keluarga", c: "#16a34a", icon: "globe-2",
 		main: ["mskrining", "mposyandu", "mepid"],
-		groups: [["Bencana & KLB", ["mbencana"]], ["Program & lingkungan", ["msekolah", "mendemis", "mkesling", "mppi", "mkeluarga", "mkerja", "molahraga"]]] },
+		groups: [["Bencana & KLB", ["mbencana"]], ["Program & lingkungan", ["msekolah", "mendemis", "mkesling", "mppi", "mkeluarga", "mkerja", "mrehab", "molahraga"]]] },
 	{ id: "saya", e: "🎖️", t: "Internsip & Karier", short: "Internsip", d: "Internsip PIDI, logbook, kalender jaga, SKP, kontak, sinkron & pengaturan", c: "#0f766e", icon: "graduation-cap",
 		main: ["minternsip", "mkarier", "mlogbook", "mskp"],
 		groups: [["Alat kerja", ["mfrasa", "mkonsul", "mrujuk", "magenda", "mpomodoro", "mkontak"]], ["Data & pengaturan", ["msinkron", "msetmenu"]]] },

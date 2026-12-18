@@ -2,9 +2,10 @@
  * MedPro — layar masuk (login sekali per perangkat), layar terkunci (ban/suspend/kedaluwarsa/perlu online),
  * token darurat, dan bagian "Akun & langganan" di pengaturan.
  */
+import { logoMark } from "./ui/logo";
 import { illustrations } from "./ui/v6/illustrations";
 import { LICENSE_ENDPOINT } from "./license-config";
-import { Notice, Setting, setIcon } from "obsidian";
+import { Notice, Setting } from "obsidian";
 import type MedProPlugin from "./main";
 import type { LicStatus } from "./license";
 
@@ -33,7 +34,7 @@ export function renderLogin(plugin: MedProPlugin, root: HTMLElement) {
 	artwork.createEl("img", { attr: { alt: "", src: illustrations[0] } });
 	const card = entry.createDiv("mp-lic-card");
 	const brand = card.createDiv("mp-lic-brand");
-	setIcon(brand.createDiv("mp-brand-mark"), "stethoscope");
+	logoMark(brand.createDiv("mp-brand-mark"), 44);
 	const bt = brand.createDiv(); bt.createDiv({ cls: "mp-lic-name", text: "MedPro" }); bt.createDiv({ cls: "mp-lic-sub", text: "All In One · untuk dokter & mahasiswa kedokteran" });
 	const [title, sub] = TITLES[st.code] ?? ["MedPro terkunci", ""];
 	card.createEl("h2", { cls: "mp-lic-title", text: title });

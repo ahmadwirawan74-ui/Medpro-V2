@@ -1,6 +1,8 @@
 /**
  * Bagian Medis v20: Penyakit (SKDI 2019 + materi lengkap), Pemeriksaan Fisik (Macleod), dan Resep lengkap.
  */
+import { progForDisease } from "./rehab/data";
+import { openRehabFromLink } from "./rehab/link";
 import { dzGallery } from "./dz-img";
 import { kmkNational, topicsForDisease } from "./geo/kemenkes";
 import { epiCard, openGeoTopic } from "./geo/epi-card";
@@ -316,6 +318,8 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 	// 5.10: penyakit ini di peta Indonesia (data resmi Kemenkes per provinsi)
 	const geoT = (() => { try { return topicsForDisease(d.id); } catch { return []; } })();
 	if (geoT.length) qb("🗺️", "Peta Indonesia", kmkNational().some(([t]) => t === geoT[0]) ? `${geoT[0]}: angka nasional (Kemenkes)` : `${geoT[0]} per provinsi (Kemenkes)`, () => openGeoTopic(hub, geoT[0]), "is-geo");
+	// 7.0: program rehabilitasi & latihan untuk penyakit ini
+	for (const rp of progForDisease(d.id).slice(0, 2)) qb("🏃", "Rehab & latihan", rp.t + " — program bertahap", () => openRehabFromLink(hub, rp.id), "is-rehab");
 	try { practiceStrip(hub, el, "penyakit", d.id); } catch (e) { console.error(e); }
 	redFlagBox(el, d);
 	if (geoT.length) { try { epiCard(hub, el, geoT, { title: "Situasi di Indonesia", sub: "Data resmi Kemenkes per provinsi — ketuk untuk melihat peta" }); } catch (e) { console.error(e); } }

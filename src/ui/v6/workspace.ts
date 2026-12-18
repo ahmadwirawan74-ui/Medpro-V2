@@ -224,7 +224,7 @@ function topic(h: HubView, id: string) {
 		read.focus();
 	});
 }
-function atlas(h: HubView, root: HTMLElement, clinic: boolean) {
+export function atlas(h: HubView, root: HTMLElement, clinic: boolean) {
 	const shell = root.createEl("section", { cls: "m6-atlas", attr: { "aria-label": "Jelajah organ" } });
 	const title = shell.createDiv("m6-row m6-atitle");
 	const lab = title.createDiv();
@@ -273,7 +273,7 @@ function atlas(h: HubView, root: HTMLElement, clinic: boolean) {
 		{ passive: true },
 	);
 }
-function progress(h: HubView, root: HTMLElement) {
+export function progress(h: HubView, root: HTMLElement) {
 	const xp = arenaToday(h),
 		streak = arenaStreak(h);
 	const b = root.createEl("section", { cls: "m6-xp" });
@@ -313,7 +313,7 @@ function progress(h: HubView, root: HTMLElement) {
 		c.createSpan({ text: day.toLocaleDateString("id-ID", { weekday: "short" }).slice(0, 3) });
 	});
 }
-function review(h: HubView, root: HTMLElement, clinic: boolean) {
+export function review(h: HubView, root: HTMLElement, clinic: boolean) {
 	const box = root.createDiv("m6-review");
 	picture(box, clinic ? 3 : 2, "m6-brain");
 	box.createDiv({ cls: "m6-kicker", text: clinic ? "FARMASI" : "ULANGAN HARI INI" });
@@ -339,7 +339,7 @@ function review(h: HubView, root: HTMLElement, clinic: boolean) {
 			})
 			.catch(() => msg.setText("Buka studio untuk memuat"));
 }
-function clinicTools(h: HubView, el: HTMLElement) {
+export function clinicTools(h: HubView, el: HTMLElement) {
 	const panel = el.createDiv("m6-rounds");
 	const head = panel.createDiv("m6-row");
 	head.createSpan({ cls: "m6-title", text: "Ringkasan klinis" });

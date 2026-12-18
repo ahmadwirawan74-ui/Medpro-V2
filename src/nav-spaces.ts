@@ -21,7 +21,7 @@ export const SPACES: Space[] = [
 		["🏥", "Bagian klinis (11 stase)", ["mbagian"]],
 		["❤️", "Penyakit dalam", ["mkardio", "mparu", "mendo", "mnefro", "mhemato", "mhiv", "mtropis"]],
 		["🧠", "Saraf & jiwa", ["mneurodx", "mneuro", "mvertigo", "mdermatom", "mjiwa"]],
-		["🔪", "Bedah, kulit & gigi", ["mortho", "mluka", "muro", "manestesi", "mbedahwho", "mkulit", "mdermo", "mgigi"]],
+		["🔪", "Bedah, kulit & gigi", ["mortho", "mrehab", "mluka", "muro", "manestesi", "mbedahwho", "mkulit", "mdermo", "mgigi"]],
 		["🤰", "Ibu & anak", ["mobstetri", "mgine", "mpediatri", "mneonat", "mmtbs", "mimun", "mvaksin", "mkoreksi"]],
 		["🧓", "Lansia & paliatif", ["mgeriatri", "mpaliatif"]],
 	] },
@@ -39,7 +39,7 @@ export const SPACES: Space[] = [
 		["🗺️", "GeoHealth", ["mgeo", "mgeopenyakit", "mgeofaskes", "mgeoepid", "mgeoling", "mgeobanding"]],
 		["🔎", "Skrining & program", ["mskrining", "mposyandu", "msekolah", "mendemis"]],
 		["📈", "Epidemiologi & lingkungan", ["mepid", "mkesling", "mppi"]],
-		["👨‍👩‍👧", "Keluarga, kerja & olahraga", ["mkeluarga", "mkerja", "molahraga"]],
+		["👨‍👩‍👧", "Keluarga, kerja & olahraga", ["mkeluarga", "mkerja", "mrehab", "molahraga"]],
 	] },
 	// 5.0: Pixel Clinic — bagian tersendiri (game simulasi klinik)
 	{ id: "game", e: "🎮", t: "Pixel Clinic (game)", short: "Game", d: "Game simulasi klinik — semua penyakit SKDI 4A/3A/3B jadi pasien; belajar sambil bermain", c: "#7c3aed", icon: "gamepad-2", subs: [

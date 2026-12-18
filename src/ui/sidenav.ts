@@ -15,7 +15,7 @@ export interface NavSec { id: string; t: string; items: [Page, string][] }
 /** Kelompok menu utama (urutan = urutan di sidebar). */
 export const NAV_SECTIONS: NavSec[] = [
 	{ id: "belajar", t: "Belajar", items: [["med", "Beranda"], ["medpenyakit", "Penyakit"], ["mbagian", "Bagian klinis"], ["medpf", "Pemeriksaan fisik"], ["mlatihan", "Kuis & latihan"], ["mrak", "Catatan saya"], ["mflash", "Studio Flashcard"], ["mremnote", "Catatan RemNote"], ["mfavorit", "Favorit"]] },
-	{ id: "klinik", t: "Klinik & obat", items: [["medobat", "Obat & farmakologi"], ["medresep", "Resep"], ["mdosis", "Kalkulator dosis"], ["medtools", "Kalkulator klinis"], ["medinter", "Interaksi obat"], ["mgadar", "Kartu darurat"], ["medtox", "Antidot"]] },
+	{ id: "klinik", t: "Klinik & obat", items: [["medobat", "Obat & farmakologi"], ["medresep", "Resep"], ["mdosis", "Kalkulator dosis"], ["medtools", "Kalkulator klinis"], ["medinter", "Interaksi obat"], ["mgadar", "Kartu darurat"], ["medtox", "Antidot"], ["mrehab", "Rehab & olahraga"]] },
 	{ id: "harian", t: "Kerja harian", items: DAILY },
 ];
 

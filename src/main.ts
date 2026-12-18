@@ -7,7 +7,8 @@ import { unloadGeo } from "./geo/lib";
 import { decState, packManager, renderAnatBlock, setPendingState, type AState } from "./anat3/ux58";
 import { skpReminder } from "./f-pribadi";
 import { syncLetterhead } from "./letterhead";
-import { App, Notice, Plugin, PluginSettingTab, Setting, TFile, normalizePath } from "obsidian";
+import { App, Notice, Plugin, PluginSettingTab, Setting, TFile, addIcon, normalizePath } from "obsidian";
+import { LOGO_RIBBON } from "./ui/logo";
 import { disposeAnat3D } from "./med-anat";
 import { MedHubView, Page, PAGES, VIEW_TYPE_MEDPRO } from "./hub-view";
 import { med, MedState } from "./medis";
@@ -62,7 +63,9 @@ export default class MedProPlugin extends Plugin {
 		this.data.settings.theme = normTheme(this.data.settings.theme);
 		configureSound({ enabled: this.data.settings.sound, sfxVol: 0.6, musicVol: 0.4 });
 		this.registerView(VIEW_TYPE_MEDPRO, (leaf) => new MedHubView(leaf, this));
-		this.addRibbonIcon("stethoscope", "Buka MedPro", () => void this.open());
+		// 7.0: logo MedPro sebagai ikon ribbon & tab
+		addIcon("medpro-logo", LOGO_RIBBON);
+		this.addRibbonIcon("medpro-logo", "Buka MedPro", () => void this.open());
 		this.addCommand({ id: "open", name: "Buka MedPro", callback: () => void this.open() });
 		// 5.0: Pixel Clinic — game simulasi klinik di tab tersendiri
 		this.registerView(VIEW_TYPE_PCL, (leaf) => new ClinicGameView(leaf, this));

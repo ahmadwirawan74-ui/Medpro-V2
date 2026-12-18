@@ -1,24 +1,24 @@
-MedPro 6.5.0 — Panduan pengelola
+MedPro 7.0.0 — Panduan pengelola
 
 Lihat PANDUAN-GITHUB.md untuk mengunggah kode dan merilis plugin.
-Deskripsi rilis siap salin terdapat di docs/RILIS-6.5.0.md.
+Deskripsi rilis siap salin terdapat di docs/RILIS-7.0.0.md.
 
-MEDPRO 6.5.0  /  GITHUB RELEASE
+MEDPRO 7.0.0  /  GITHUB RELEASE
 Repositori   https://github.com/ahmadwirawan74-ui/Medpro-V2
-Tag          6.5.0
-Judul        MedPro 6.5.0 — Pixel Clinic · Living Medical City
+Tag          7.0.0
+Judul        MedPro 7.0.0 — Beranda yang bisa diatur · Rehab & Olahraga
 
 Unggah isi folder medpro-all-in-one-github dari paket kode sumber
 ke akar repositori dan simpan perubahan sebagai commit terlebih dahulu.
-Pastikan manifest.json di akar repositori menunjukkan versi 6.5.0.
+Pastikan manifest.json di akar repositori menunjukkan versi 7.0.0.
 
-Jika rilis otomatis sudah berhasil, periksa kedelapan lampiran di GitHub.
-Untuk rilis manual, pilih commit versi 6.5.0 sebagai target tag 6.5.0
+Jika rilis otomatis sudah berhasil, periksa kesembilan lampiran di GitHub.
+Untuk rilis manual, pilih commit versi 7.0.0 sebagai target tag 7.0.0
 tanpa awalan v. Buka halaman rilis berikut.
 https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new
 
-Lampirkan 8 berkas berikut satu per satu dengan nama asli. Anda juga
-bisa memilih kedelapannya sekaligus setelah mengekstrak ZIP.
+Lampirkan 9 berkas berikut satu per satu dengan nama asli. Anda juga
+bisa memilih kesembilannya sekaligus setelah mengekstrak ZIP.
 
   1. main.js
   2. manifest.json
@@ -27,14 +27,19 @@ bisa memilih kedelapannya sekaligus setelah mengekstrak ZIP.
   5. anat3d-female2.bin
   6. anat3d-female2-hd.bin
   7. medpro-ocr.bin
-  8. SHA256SUMS.txt
+  8. medpro-rehab.bin      (BARU 7.0 — pustaka latihan bergambar ±8 MB)
+  9. SHA256SUMS.txt
 
 BACA-INI.txt hanya untuk pengelola. Jangan unggah berkas panduan ini
 atau mengganti lampiran individual dengan satu ZIP. Plugin menggunakan
 nama berkas dan tag versi untuk mengambil paket tambahan.
 
+Lisensi medpro-rehab.bin: data RepDB hanya boleh dipakai di dalam
+aplikasi dengan atribusi (tidak boleh diunggah ulang sebagai dataset
+terpisah) dan metadata MoveKit berlisensi CC BY 4.0. Lampirkan hanya
+sebagai aset rilis plugin. Lihat THIRD_PARTY_NOTICES.md.
+
 Verifikasi lokal dari folder rilis dengan sha256sum -c SHA256SUMS.txt
 atau gunakan Get-FileHash di PowerShell dan bandingkan hasilnya.
-Setelah terbit, periksa nama delapan lampiran di halaman rilis.
+Setelah terbit, periksa nama sembilan lampiran di halaman rilis.
 Jangan mengunggah data.json, catatan pasien atau kunci lisensi privat.
-

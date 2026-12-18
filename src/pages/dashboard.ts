@@ -1,12 +1,15 @@
-/** MedPro 6.1.0. Shared home modules, native study progress and Pomodoro. */
-import { workspace, quickOrder } from "../ui/v6/workspace";
+/** MedPro 7.0.0 — beranda widget yang bisa diatur; modul bersama, progres belajar dan Pomodoro. */
+import { atlas, clinicTools, progress, quickOrder, review } from "../ui/v6/workspace";
+import { homeMode, noteWidget, renderHome7, type Chip, type Size, type Widget } from "../ui/v7/home";
+import { rehabWeekMin, rehabWidget } from "../rehab/ui";
+import { openPusat } from "../pusat";
 import { fcInit, fcSet, streak, todayCounts } from "../fc/store";
 import { summary } from "../fc/stats";
 import { studyDue } from "../fc/studio";
 import { geoDashCard } from "../geo/widget";
 import type { HubView, Page } from "../hub-view";
 import { PAGES } from "../hub-view";
-import { arenaDays, arenaToday, dueCount, levelOf } from "../arena";
+import { arenaDays, arenaStreak, arenaToday, dueCount, levelOf } from "../arena";
 import { DISEASES } from "../med-dis";
 import { SKDI_SYS } from "../med-skdi";
 import { allDrugs, disclaimer, med, openDrug } from "../medis";
@@ -39,33 +42,87 @@ export function renderDashboard(hub: HubView, el: HTMLElement) {
 	const critical = el.createDiv("m6-critical");
 	safe(() => attentionCard(hub, critical));
 	if (!critical.childElementCount) critical.remove();
-	safe(() => workspace(hub,el, host => planCard(hub,host), host => pomodoroCard(hub,host)));
-	safe(() => quickTiles(hub, el));
-	safe(() => heroBanner(hub, el));
-	const strips = el.createDiv("mp-dash-strips");
-	safe(() => whatsNewStrip(hub, strips));
-	if (!prefs(hub).profile) safe(() => profileStrip(hub, strips));
-	safe(() => importBanner(hub, strips));
-	safe(() => fcStrip(hub, strips));
-	// 5.5: Indonesia Health Map — peta Indonesia interaktif langsung di beranda (dimuat saat terlihat)
-	safe(() => geoDashCard(hub, el));
-	const r1 = el.createDiv("mp-dash-row3");
-	safe(() => diseaseCard(hub, r1));
-	safe(() => insightCard(hub, r1));
-	if (el.hasClass("m6-clinical")) safe(() => planCard(hub, r1)); else r1.addClass("m6-pair");
-	const r2 = el.createDiv("mp-dash-row3 is-low");
-	safe(() => drugCard(hub, r2));
-	safe(() => calcCard(hub, r2));
-	safe(() => tipCard(hub, r2));
-
-	const notices = el.createDiv("mp-dash-notices");
-	safe(() => resumeCard(hub, notices));
-	if (!notices.childElementCount) notices.remove();
-	safe(() => todayRow(hub, el));
-	if (hub.fullNav) { safe(() => clinicPulse(hub, el)); safe(() => spaceLauncher(hub, el)); }
-	safe(() => gameHomeCard(hub, el));
+	// 7.0: beranda berbasis widget yang bisa diatur (urutan, ukuran, tampil/sembunyi, preset, gaya)
+	const W: Widget[] = [
+		{ id: "atlas", t: "Jelajah organ", icon: "heart-pulse", desc: "Ilustrasi organ interaktif: topik penyakit (Belajar) atau alat per sistem (Klinis).", size: "l", sizes: ["m", "l", "xl"], full: true, render: (b, c) => atlas(hub, b, c.clinic) },
+		{ id: "xp", t: "Aktivitas belajar", icon: "flame", desc: "XP hari ini, target harian dan grafik tujuh hari.", modes: ["learn"], size: "s", sizes: ["s", "m"], render: (b) => progress(hub, b) },
+		{ id: "review", t: "Ulangan & farmasi", icon: "layers", desc: "Flashcard jatuh tempo (Belajar) atau cek obat dan resep (Klinis).", size: "s", sizes: ["s", "m"], render: (b, c) => review(hub, b, c.clinic) },
+		{ id: "pomodoro", t: "Pomodoro", icon: "timer", desc: "Timer fokus 25/5, 50/10 dan 90/20 beserta statistik sesi.", modes: ["learn"], size: "s", sizes: ["s", "m", "l"], full: true, render: (b) => pomodoroCard(hub, b) },
+		{ id: "agenda", t: "Agenda belajar", icon: "list-checks", desc: "Rencana belajar hari ini yang disusun dari data Anda.", modes: ["learn"], size: "s", sizes: ["s", "m", "l"], full: true, render: (b) => planCard(hub, b) },
+		{ id: "quick", t: "Akses cepat", icon: "layout-grid", desc: "Hingga sepuluh pintasan fitur pilihan Anda.", size: "xl", sizes: ["l", "xl"], full: true, render: (b, c) => quickWidget(hub, b, c.clinic) },
+		{ id: "clinic", t: "Ringkasan klinis", icon: "stethoscope", desc: "Pasien aktif, antrean, IGD, alur pelayanan dan pintasan gawat darurat.", modes: ["clinic"], size: "l", sizes: ["m", "l", "xl"], full: true, render: (b) => clinicTools(hub, b.createDiv("m7-clinic")) },
+		{ id: "rehab", t: "Rehab & olahraga", icon: "dumbbell", desc: "Sesi latihan hari ini, menit aktif minggu ini dan program rehabilitasi.", size: "m", sizes: ["s", "m", "l"], full: true, render: (b) => rehabWidget(hub, b) },
+		{ id: "today", t: "Hari ini", icon: "calendar-days", desc: "Agenda, jadwal dan pasien hari ini.", modes: ["clinic"], size: "m", sizes: ["m", "l", "xl"], full: true, render: (b) => todayRow(hub, b) },
+		{ id: "disease", t: "Penyakit", icon: "book-open", desc: "Penyakit yang sering ditemui dan yang terakhir dipelajari.", size: "m", sizes: ["s", "m", "l"], full: true, render: (b) => diseaseCard(hub, b) },
+		{ id: "insight", t: "Statistik belajar", icon: "chart-column", desc: "Ringkasan kemajuan 7, 30 atau 365 hari.", modes: ["learn"], size: "m", sizes: ["m", "l", "xl"], full: true, render: (b) => insightCard(hub, b) },
+		{ id: "drug", t: "Obat", icon: "pill", desc: "Obat yang sering diresepkan, langsung ke monografi.", modes: ["clinic"], size: "s", sizes: ["s", "m"], render: (b) => drugCard(hub, b) },
+		{ id: "calc", t: "Kalkulator", icon: "calculator", desc: "Kalkulator klinis yang paling sering dipakai.", modes: ["clinic"], size: "s", sizes: ["s", "m"], render: (b) => calcCard(hub, b) },
+		{ id: "tip", t: "Mutiara klinis", icon: "lightbulb", desc: "Satu mutiara klinis setiap hari.", size: "s", sizes: ["s", "m"], render: (b) => tipCard(hub, b) },
+		{ id: "note", t: "Catatan cepat", icon: "sticky-note", desc: "Tulis pengingat singkat; tersimpan otomatis dan bisa dipindah ke catatan.", size: "m", sizes: ["s", "m", "l"], full: true, render: (b) => noteWidget(hub, b) },
+		{ id: "quote", t: "Kutipan & cari gejala", icon: "quote", desc: "Kutipan harian, langkah belajar berikutnya dan pencarian gejala.", size: "xl", sizes: ["m", "l", "xl"], full: true, render: (b) => heroBanner(hub, b) },
+		{ id: "map", t: "Peta Kesehatan Indonesia", icon: "map", desc: "Peta interaktif data resmi Kemenkes per provinsi.", size: "xl", sizes: ["l", "xl"], full: true, render: (b) => geoDashCard(hub, b) },
+		{ id: "game", t: "Pixel Clinic", icon: "gamepad-2", desc: "Game simulasi klinik: kasus, OSCE dan peta Sentosa.", size: "xl", sizes: ["m", "l", "xl"], full: true, render: (b) => gameHomeCard(hub, b) },
+	];
+	if (hub.fullNav) W.push(
+		{ id: "pulse", t: "Denyut klinik", icon: "activity", desc: "Ringkasan pekerjaan klinis yang sedang berjalan.", modes: ["clinic"], size: "xl", sizes: ["l", "xl"], full: true, render: (b) => clinicPulse(hub, b) },
+		{ id: "spaces", t: "Ruang kerja", icon: "panels-top-left", desc: "Peluncur ruang kerja per kebutuhan.", size: "xl", sizes: ["l", "xl"], full: true, render: (b) => spaceLauncher(hub, b) },
+	);
+	const L = (x: string) => x.split(" ").map((p) => p.split(":") as [string, Size]);
+	renderHome7(hub, el, {
+		widgets: W,
+		defaults: {
+			learn: L("atlas:l xp:s review:s quick:xl pomodoro:s agenda:s tip:s rehab:m insight:m disease:m note:m map:xl game:xl"),
+			clinic: L("clinic:l review:s calc:s quick:xl today:m rehab:m drug:s note:s tip:s atlas:m disease:m map:xl"),
+		},
+		presets: [
+			{ id: "belajar", t: "Belajar harian", icon: "graduation-cap", desc: "Organ interaktif, XP, ulangan, Pomodoro dan agenda.", mode: "learn", items: L("atlas:l xp:s review:s quick:xl pomodoro:s agenda:s tip:s rehab:m insight:m disease:m note:m map:xl game:xl") },
+			{ id: "ukmppd", t: "UKMPPD intensif", icon: "target", desc: "Ulangan, target harian dan statistik di bagian atas.", mode: "learn", items: L("xp:s review:s agenda:s pomodoro:m insight:m disease:m note:m quick:xl tip:s") },
+			{ id: "koas", t: "Koas di bangsal", icon: "bed", desc: "Ringkasan pasien, kalkulator, obat dan catatan cepat.", mode: "clinic", items: L("clinic:l review:s calc:s quick:xl drug:s note:s tip:s today:m disease:m") },
+			{ id: "igd", t: "Jaga IGD", icon: "siren", desc: "Pintasan gawat darurat, kalkulator dan obat di depan.", mode: "clinic", items: L("clinic:xl calc:s drug:s note:s quick:xl today:m atlas:m") },
+			{ id: "fktp", t: "Puskesmas / FKTP", icon: "building-2", desc: "Pasien, obat, penyakit tersering dan peta kesehatan.", mode: "clinic", items: L("clinic:l review:s calc:s quick:xl today:m disease:m drug:s note:s tip:s map:xl") },
+			{ id: "rehab", t: "Rehab & kebugaran", icon: "dumbbell", desc: "Program latihan, menit aktif dan Pomodoro.", mode: "learn", items: L("rehab:l xp:s pomodoro:s quick:xl note:m tip:s") },
+			{ id: "minimal", t: "Minimalis", icon: "minimize-2", desc: "Hanya pintasan, ulangan dan catatan.", mode: "learn", items: L("quick:xl review:s xp:s note:m") },
+		],
+		chips: (c) => {
+			const week = (): Chip => ({ icon: "dumbbell", label: "latihan minggu ini", value: rehabWeekMin(hub) + " mnt", go: () => hub.navigate("mrehab") });
+			if (c.clinic) return [
+				{ icon: "users", label: "pasien aktif", value: hub.badge("medcppt") || "0", go: () => hub.navigate("medcppt") },
+				{ icon: "clock", label: "tunggu poli", value: hub.badge("mpoli") || "0", go: () => hub.navigate("mpoli") },
+				{ icon: "siren", label: "di IGD", value: hub.badge("migd") || "0", go: () => hub.navigate("migd") },
+				week(),
+			];
+			const xp = arenaToday(hub);
+			return [
+				{ icon: "zap", label: "XP hari ini", value: `${xp.xp}/${xp.goal}`, go: () => hub.navigate("mlatihan") },
+				{ icon: "flame", label: "hari beruntun", value: String(Math.max(streakSafe(), 0)), go: () => hub.navigate("mlatihan") },
+				{ icon: "layers", label: "kartu jatuh tempo", value: fcInit(hub.plugin).then(() => { const sm = summary(fcSet().leech); return String(sm.due + sm.dueNow); }), go: () => hub.navigate("mflash") },
+				week(),
+			];
+		},
+		notices: (n) => {
+			n.addClass("mp-dash-strips");
+			safe(() => whatsNewStrip(hub, n));
+			if (!prefs(hub).profile) safe(() => profileStrip(hub, n));
+			safe(() => importBanner(hub, n));
+			if (homeMode(hub) === "learn") safe(() => fcStrip(hub, n));
+			safe(() => resumeCard(hub, n));
+		},
+	});
 	disclaimer(el);
 	safe(() => countUp(el));
+	function streakSafe() { try { return arenaStreak(hub); } catch { return 0; } }
+}
+
+/** 7.0: akses cepat sebagai widget (tombol "Atur" tetap menyimpan 10 pintasan per mode). */
+function quickWidget(hub: HubView, host: HTMLElement, clinic: boolean) {
+	const w = host.createDiv("m7-quick" + (clinic ? " m6-clinical" : ""));
+	const line = w.createDiv("m6-line");
+	line.createEl("h2", { text: clinic ? "Alat klinis" : "Akses cepat" });
+	const all = line.createEl("button", { cls: "m6-btn m6-all", attr: { type: "button", "aria-label": "Semua fitur", title: "Semua fitur" } });
+	setIcon(all.createSpan({ cls: "m6-icon", attr: { "aria-hidden": "true" } }), "layout-grid");
+	all.createSpan({ text: "Semua fitur" });
+	all.onclick = () => openPusat(hub);
+	quickTiles(hub, w);
 }
 
 /** 5.13: flashcard jatuh tempo hari ini (Studio Flashcard, semua perangkat). */
@@ -91,8 +148,8 @@ function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	const s = host.createDiv({ cls: "mp-strip is-new", attr: { role: "status" } });
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
-	t.createSpan({ cls: "mp-strip-b", text: "Baru di 6.1.0" });
-	t.createSpan({ text: "Pixel Clinic kini punya peta Sentosa, pasien simulasi, latihan OSCE dan evaluasi belajar." });
+	t.createSpan({ cls: "mp-strip-b", text: "Baru di 7.0.0" });
+	t.createSpan({ text: "Beranda bisa diatur sesuka Anda, logo MedPro baru, dan fitur Rehab & Olahraga dengan 1.185 latihan." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");
