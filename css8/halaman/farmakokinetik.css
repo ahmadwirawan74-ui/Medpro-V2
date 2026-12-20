@@ -1,0 +1,62 @@
+/* 7.5 · Penjelajah farmakokinetik (simulasi pendidikan) */
+.mp.mp8 .mp-pk { display: flex; flex-direction: column; gap: 14px; }
+.mp.mp8 .mp-pk-flag { padding: 10px 14px; border-radius: 14px; background: repeating-linear-gradient(135deg, color-mix(in srgb, #f59e0b 14%, var(--mp-surface)) 0 14px, color-mix(in srgb, #f59e0b 8%, var(--mp-surface)) 14px 28px); border: 1px solid color-mix(in srgb, #f59e0b 40%, transparent); color: var(--mp-text); font-size: 13px; }
+.mp.mp8 .mp-pk-flag b { color: #b45309; letter-spacing: .04em; }
+.mp.mp8 .mp-pk-adme { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 6px; align-items: stretch; }
+.mp.mp8 .mp-pk-ad { padding: 10px 12px; border-radius: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, var(--mp-surface)), var(--mp-surface)); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); transition: transform .15s, box-shadow .15s; }
+.mp.mp8 .mp-pk-ad.is-lit { transform: translateY(-2px); box-shadow: 0 10px 22px -14px var(--c); border-color: var(--c); }
+.mp.mp8 .mp-pk-ad .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800; font-size: 12px; }
+.mp.mp8 .mp-pk-ad .t { font-weight: 800; color: color-mix(in srgb, var(--c) 70%, var(--mp-text)); margin: 4px 0 2px; }
+.mp.mp8 .mp-pk-ad .d { font-size: 12px; color: var(--mp-text-2); line-height: 1.45; }
+.mp.mp8 .mp-pk-ar { align-self: center; color: var(--mp-text-3); font-weight: 800; }
+.mp.mp8 .mp-pk-g { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.mp.mp8 .mp-pk-ctl { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--mp-surface); border: 1px solid var(--mp-line); }
+.mp.mp8 .mp-pk-pre { display: flex; flex-wrap: wrap; gap: 5px; }
+.mp.mp8 .mp-pk-chip { height: auto; padding: 3px 10px; border-radius: 99px; font-size: 12px; border: 1px solid color-mix(in srgb, #6366f1 25%, var(--mp-line)); background: color-mix(in srgb, #6366f1 7%, var(--mp-surface)); color: #4f46e5; cursor: pointer; box-shadow: none; }
+.mp.mp8 .mp-pk-sl .h { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.mp.mp8 .mp-pk-sl .l { color: var(--mp-text-2); font-weight: 600; }
+.mp.mp8 .mp-pk-sl .v { font-weight: 800; color: #4f46e5; font-variant-numeric: tabular-nums; }
+.mp.mp8 .mp-pk-sl input[type="range"] { width: 100%; accent-color: #6366f1; }
+.mp.mp8 .mp-pk-sl.is-off { opacity: .4; }
+.mp.mp8 .mp-pk-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.mp.mp8 .mp-pk-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.mp.mp8 .mp-pk-bar .is-hidden { display: none; }
+.mp.mp8 .mp-pk-chart { position: relative; padding: 8px; border-radius: 18px; background: var(--mp-surface); border: 1px solid var(--mp-line); color: var(--mp-text); }
+.mp.mp8 .mp-pk-chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.mp.mp8 .mp-pk-tip { position: absolute; top: 6px; transform: translateX(-50%); padding: 4px 10px; border-radius: 10px; background: #1e1b4b; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .1s; }
+.mp.mp8 .mp-pk-tip.is-on { opacity: .95; }
+.mp.mp8 .mp-pk-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.mp.mp8 .mp-pk-st { padding: 10px 12px; border-radius: 14px; background: linear-gradient(150deg, color-mix(in srgb, var(--c) 12%, var(--mp-surface)), var(--mp-surface) 80%); border: 1px solid color-mix(in srgb, var(--c) 24%, transparent); }
+.mp.mp8 .mp-pk-st .l { font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, var(--mp-text-2)); }
+.mp.mp8 .mp-pk-st .v { font-size: 18px; font-weight: 800; color: var(--mp-text); font-variant-numeric: tabular-nums; }
+.mp.mp8 .mp-pk-st .s { font-size: 11.5px; color: var(--mp-text-2); }
+.mp.mp8 .mp-pk-how { padding: 10px 14px; border-radius: 14px; background: var(--mp-surface); border: 1px solid var(--mp-line); }
+.mp.mp8 .mp-pk-how summary { cursor: pointer; font-weight: 700; }
+.mp.mp8 .mp-pk-how li { margin: 4px 0; font-size: 13px; }
+@container tengah (max-width: 700px) { .mp.mp8 .mp-pk-g { grid-template-columns: 1fr; } .mp.mp8 .mp-pk-adme { grid-template-columns: 1fr 1fr; } .mp.mp8 .mp-pk-ar { display: none; } }
+.mp.mp8.mp-narrow .mp-pk-g { grid-template-columns: 1fr; } .mp.mp8.mp-narrow .mp-pk-adme { grid-template-columns: 1fr 1fr; } .mp.mp8.mp-narrow .mp-pk-ar { display: none; }
+@media (prefers-reduced-motion: reduce) { .mp.mp8 .mp-pk-ad { transition: none; } }
+
+/* 7.5 · diagram mekanisme kerja */
+.mp.mp8 .mp-moa { margin: 0 0 14px; padding: 14px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 25%, var(--mp-line)); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 8%, var(--mp-surface)), var(--mp-surface) 55%); }
+.mp.mp8 .mp-moa-h h3 { margin: 0 0 2px; color: color-mix(in srgb, var(--c) 70%, var(--mp-text)); }
+.mp.mp8 .mp-moa-tg { margin: 10px 0; display: inline-flex; flex-wrap: wrap; }
+.mp.mp8 .mp-moa-s { border-radius: 16px; background: var(--mp-surface); padding: 6px; color: var(--mp-text); }
+.mp.mp8 .mp-moa-s svg { display: block; width: 100%; height: auto; font-family: var(--mp-font, sans-serif); }
+.mp.mp8 .mp-moa-s [data-k] { transition: opacity .25s; }
+.mp.mp8 .mp-moa-s [data-k].is-dim { opacity: .2; }
+.mp.mp8 .mp-moa-s .mo-drug, .mp.mp8 .mp-moa-s .mo-blk { opacity: 0; transition: opacity .25s, transform .25s; }
+.mp.mp8 .mp-moa-s svg.is-drug .mo-drug, .mp.mp8 .mp-moa-s svg.is-drug .mo-blk { opacity: 1; }
+.mp.mp8 .mp-moa-s svg:not(.is-drug) .mo-flow .mo-ion { animation: mp-moa-bob 1.6s ease-in-out infinite; }
+.mp.mp8 .mp-moa-s svg.is-drug .mo-flow .mo-ion { opacity: .35; }
+@keyframes mp-moa-bob { 50% { transform: translateY(6px); } }
+.mp.mp8 .mp-moa-t { margin: 10px 2px; min-height: 2.8em; font-size: 14px; line-height: 1.55; }
+.mp.mp8 .mp-moa-n { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mp.mp8 .mp-moa-dots { display: flex; gap: 5px; margin-right: auto; }
+.mp.mp8 .mp-moa-dots .d { width: 12px; height: 12px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: none; cursor: pointer; }
+.mp.mp8 .mp-moa-dots .d.is-on { background: var(--c); width: 26px; border-radius: 6px; }
+.mp.mp8 .mp-moa-cl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 12px; }
+.mp.mp8 .mp-moa-cl .c { padding: 10px 12px; border-radius: 14px; background: var(--mp-surface); border: 1px solid var(--mp-line); font-size: 13px; }
+.mp.mp8 .mp-moa-cl .c .l { font-weight: 800; margin-bottom: 4px; } .mp.mp8 .mp-moa-cl .is-use .l { color: #0f766e; } .mp.mp8 .mp-moa-cl .is-ae .l { color: #b45309; }
+.mp.mp8 .mp-moa-cl ul { margin: 0; padding-left: 18px; }
+@media (prefers-reduced-motion: reduce) { .mp.mp8 .mp-moa-s .mo-ion { animation: none !important; } .mp.mp8 .mp-moa-s [data-k], .mp.mp8 .mp-moa-s .mo-drug { transition: none; } }

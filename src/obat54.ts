@@ -8,6 +8,8 @@
  *  • Pertanyaan yang sering muncul (dari data obat) & cek interaksi cepat dengan obat lain.
  * Tidak ada dosis atau interaksi baru yang dikarang — semua teks diambil dari database yang sudah ada.
  */
+import { moaDiagram } from "./obat/mekanisme";
+import { tile } from "./ui/tiles";
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import type { Drug, Reg } from "./med-data";
@@ -107,24 +109,24 @@ export function drugFlow(hub: HubView, el: HTMLElement, d: Drug, go: (tab: strin
 		const b = row.createEl("button", { cls: "mp-ob-step" + (tone ? " is-" + tone : ""), attr: { type: "button", "aria-label": label ?? `${title}: ${sub}` } });
 		const top = b.createDiv("mp-ob-step-top");
 		top.createSpan({ cls: "mp-ob-step-n", text: String(n) });
-		top.createSpan({ cls: "mp-ob-step-ic", text: icon });
+		const ic = top.createSpan({ cls: "mp-ob-step-ic" }); if (!tile(ic, icon, 28)) ic.setText(icon);
 		b.createDiv({ cls: "mp-ob-step-t", text: title });
 		b.createDiv({ cls: "mp-ob-step-s", text: sub });
 		b.onclick = on;
 	};
 	const uses = usesOf(d);
-	step(1, "🎯", "Indikasi", `${d.ind.length} indikasi · ${uses.length} penyakit`, "", () => go("klinis"));
+	step(1, "buku", "Indikasi", `${d.ind.length} indikasi · ${uses.length} penyakit`, "", () => go("klinis"));
 	const mine = set ? d.regs.filter((r) => r.who === p.type && r.kind !== "text") : [];
-	step(2, "💊", "Dosis", set ? (mine.length ? `Hitung untuk ${ptShort(p)}` : "Lihat regimen di database") : `${d.regs.length} regimen ber-referensi`, "", () => { if (mine.length) calcDrug(hub, d.id, d.regs.indexOf(mine[0])); else go("dosis"); });
+	step(2, "tablet", "Dosis", set ? (mine.length ? `Hitung untuk ${ptShort(p)}` : "Lihat regimen di database") : `${d.regs.length} regimen ber-referensi`, "", () => { if (mine.length) calcDrug(hub, d.id, d.regs.indexOf(mine[0])); else go("dosis"); });
 	const flags = patientFlags(hub, d).filter((f) => !f.t.startsWith("Interaksi"));
 	const st = flags.length ? worst(flags.map((f) => f.tone)) : "";
-	step(3, "🛡️", "Keamanan", set ? (flags.length ? flags.map((f) => f.t).slice(0, 2).join(" · ") : "Tidak ada peringatan untuk pasien aktif") : `${d.ci.length} kontraindikasi · ${d.warn.length} peringatan`, set ? (st || "ok") : "", () => go("aman"));
+	step(3, "antidot", "Keamanan", set ? (flags.length ? flags.map((f) => f.t).slice(0, 2).join(" · ") : "Tidak ada peringatan untuk pasien aktif") : `${d.ci.length} kontraindikasi · ${d.warn.length} peringatan`, set ? (st || "ok") : "", () => go("aman"));
 	const ixAll = ixOf(d, allDrugs(hub.plugin));
 	const nBig = ixAll.filter((x) => x.rule.sev === "kontra" || x.rule.sev === "mayor").length;
 	const ixFlag = patientFlags(hub, d).find((f) => f.t.startsWith("Interaksi"));
-	step(4, "⚡", "Interaksi", ixFlag ? ixFlag.t : nBig ? `${nBig} interaksi mayor/kontra` : ixAll.length ? `${ixAll.length} interaksi tercatat` : "Tidak ada yang tercatat", ixFlag ? ixFlag.tone : nBig ? "warn" : "", () => go("ix"));
-	step(5, "📝", "Resep", "Tambahkan ke resep yang sedang ditulis", "", () => { void import("./rx-pro").then((x) => x.addDrugToRx(hub, d.id)); });
-	step(6, "🗣️", "Edukasi", "Waktu minum & pesan untuk pasien", "", () => go("edu"));
+	step(4, "interaksi", "Interaksi", ixFlag ? ixFlag.t : nBig ? `${nBig} interaksi mayor/kontra` : ixAll.length ? `${ixAll.length} interaksi tercatat` : "Tidak ada yang tercatat", ixFlag ? ixFlag.tone : nBig ? "warn" : "", () => go("ix"));
+	step(5, "resep", "Resep", "Tambahkan ke resep yang sedang ditulis", "", () => { void import("./rx-pro").then((x) => x.addDrugToRx(hub, d.id)); });
+	step(6, "pasien", "Edukasi", "Waktu minum & pesan untuk pasien", "", () => go("edu"));
 	if (set && flags.some((f) => f.tone === "bad")) {
 		const w = wrap.createDiv("mp-ob-alert");
 		setIcon(w.createSpan({ cls: "mp-ob-alert-ic", attr: { "aria-hidden": "true" } }), "triangle-alert");
@@ -135,6 +137,7 @@ export function drugFlow(hub: HubView, el: HTMLElement, d: Drug, go: (tab: strin
 // ------------------------------------------------------------------ tab Farmakologi
 export function tabFarmakologi(hub: HubView, el: HTMLElement, d: Drug) {
 	const c = classOfDrug(d);
+	if (c) try { moaDiagram(el, c); } catch (e) { console.error(e); }
 	const g = el.createDiv("mp-md-two");
 	const s1 = section(g, "⚙️", "Mekanisme kerja", "is-teal");
 	s1.createDiv({ cls: "mp-md-p", text: d.mech ?? c?.mech ?? "Belum ada uraian mekanisme di database." });

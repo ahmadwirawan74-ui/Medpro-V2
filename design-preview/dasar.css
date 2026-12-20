@@ -1,0 +1,12 @@
+/* Dasar bersama pratinjau: reset ringan + pemilih desain. Gaya tiap desain ada di a.css, b.css, c.css. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.ic{flex:none;display:block}
+.pv-switch{position:fixed;z-index:999;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px);background:#0f172a;color:#e2e8f0;padding:6px;border-radius:14px;box-shadow:0 8px 30px rgba(15,23,42,.35);font-size:12px}
+.pv-switch b{padding:0 6px;font-weight:600;opacity:.8}
+.pv-switch button{border:0;background:#1e293b;color:#e2e8f0;padding:6px 10px;border-radius:9px;font-weight:600}
+.pv-switch button.on{background:#38bdf8;color:#0f172a}
+.pv-hide .pv-switch{display:none}

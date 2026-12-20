@@ -16,6 +16,8 @@ import { DRUGS2 } from "./med-data2";
 import { DRUGS5 } from "./med-data5";
 import { moreTools } from "./medis2";
 import { btn } from "./util";
+import { ixMatrix } from "./rx/studio";
+import type { LO } from "./rx-pro";
 import { rxPdfDoc, savePdf } from "./med-pdf";
 import { play } from "./sound";
 
@@ -541,13 +543,15 @@ export function renderMedInter(hub: HubView, el: HTMLElement) {
 		if (ds.length < 2) { out.createDiv({ cls: "mp-md-empty", text: "Hasil pemeriksaan muncul di sini setelah ada minimal 2 obat." }); return; }
 		const r = checkIx(ds);
 		qtAlert(out, ds.map((x) => x.id));
+		// 7.5: matriks interaksi semua pasangan (komponen yang sama dengan editor resep)
+		try { ixMatrix(hub, out.createDiv("mp-md-ixmx"), ds.map((d) => ({ l: { name: d.name }, d }) as unknown as LO)); } catch (e) { console.error(e); }
 		// ringkasan
 		const worst = r.hits[0]?.rule.sev;
 		const sum = out.createDiv("mp-md-ixsum");
 		const g = sum.createDiv("mp-md-ixgauge" + (worst ? ` sev-${worst}` : " sev-none"));
-		g.createDiv({ cls: "mp-md-ixgauge-ic", text: worst ? SEV_INFO[worst].icon : "✅" });
+		g.createDiv({ cls: "mp-md-ixgauge-ic", text: worst ? SEV_INFO[worst].icon : "—" });
 		const gt = g.createDiv();
-		gt.createDiv({ cls: "mp-md-ixgauge-t", text: worst ? `Risiko tertinggi: ${SEV_INFO[worst].label}` : "Tidak ada interaksi bermakna terdeteksi" });
+		gt.createDiv({ cls: "mp-md-ixgauge-t", text: worst ? `Risiko tertinggi: ${SEV_INFO[worst].label}` : "Tidak ditemukan interaksi pada data MedPro (bukan jaminan aman)" });
 		gt.createDiv({ cls: "mp-small", text: `${ds.length} obat · ${(ds.length * (ds.length - 1)) / 2} pasangan diperiksa · ${r.hits.length} interaksi${r.dupes.length ? ` · ${r.dupes.length} duplikasi` : ""}` });
 		const tiles = sum.createDiv("mp-md-sevsum");
 		for (const s of Object.keys(SEV_INFO) as Sev[]) {

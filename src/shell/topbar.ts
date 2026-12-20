@@ -22,6 +22,7 @@ export function drawTopbar(hub: HubView, el: HTMLElement) {
 	el.style.setProperty("--mp-mod", modColor(pg));
 	const L = el.createDiv("mpu-top-l"), R = el.createDiv("mpu-top-r");
 	const kb = (id: "kembali" | "maju") => keyText(keyOf(hub.plugin, id)).join(" ");
+	if (!narrow && hub.sideOff) ib(L, "panel-left-open", "Tampilkan sidebar", () => hub.setSideOff(false), "mpu-top-side");
 	if (narrow) {
 		if (pg !== "med" && t.back.length) ib(L, "arrow-left", "Kembali", () => hub.back());
 	} else {

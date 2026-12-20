@@ -120,16 +120,33 @@ function procTab(hub: HubView, el: HTMLElement) {
 const DON: [string, string, string][] = [["Kebersihan tangan", "Handrub 20–30 detik atau cuci tangan 40–60 detik (6 langkah WHO)", "hand"], ["Gaun", "Menutup badan dari leher sampai lutut, lengan sampai pergelangan; ikat di leher & pinggang belakang", "gown"], ["Masker bedah / respirator N95", "Kencangkan tali, jepit klip hidung; respirator: lakukan seal check", "mask"], ["Pelindung mata / face shield", "Di atas wajah, sesuaikan agar pas", "eye"], ["Sarung tangan", "Tarik sampai menutupi manset gaun", "glove"]];
 const DOFF: [string, string, string][] = [["Lepas sarung tangan", "Bagian luar terkontaminasi: jepit sarung tangan di telapak, lepas; masukkan jari ke dalam sarung tangan kedua lalu kupas — lakukan kebersihan tangan bila tangan terkontaminasi", "glove"], ["Lepas pelindung mata / face shield", "Pegang dari tali/gagang belakang (bagian depan terkontaminasi)", "eye"], ["Lepas gaun", "Buka ikatan, tarik menjauh dari leher & bahu menyentuh bagian dalam saja, gulung bagian luar ke dalam", "gown"], ["Lepas masker / respirator", "Pegang tali bawah lalu atas, jangan menyentuh bagian depan (respirator dilepas di luar ruangan isolasi)", "mask"], ["Kebersihan tangan", "Segera setelah semua APD dilepas; ulangi bila tangan terkontaminasi di sela langkah", "hand"]];
 function apdSvg(on: Set<string>, step: string) {
+	// 7.5: figur tenaga kesehatan yang lebih hidup; lapisan APD & sorotan langkah tetap sama urutannya
 	const hi = (k: string) => (step === k ? ' stroke="#f59e0b" stroke-width="4"' : "");
-	return svgWrap(`<rect width="220" height="260" rx="16" fill="#eef6ff"/>
-<circle cx="110" cy="52" r="26" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
-<rect x="74" y="80" width="72" height="100" rx="20" fill="#93c5fd"/><rect x="46" y="86" width="26" height="80" rx="12" fill="#93c5fd"/><rect x="148" y="86" width="26" height="80" rx="12" fill="#93c5fd"/>
-<rect x="80" y="178" width="26" height="70" rx="10" fill="#1e3a8a"/><rect x="114" y="178" width="26" height="70" rx="10" fill="#1e3a8a"/>
-${on.has("gown") ? `<path d="M68 82 h84 l18 6 v76 h-22 v40 h-76 v-40 h-22 v-76 Z" fill="#fde047" opacity=".92"${hi("gown")}/>` : ""}
-${on.has("mask") ? `<rect x="92" y="56" width="36" height="20" rx="8" fill="#e0f2fe" stroke="#0284c7"${hi("mask")}/>` : ""}
-${on.has("eye") ? `<rect x="84" y="30" width="52" height="40" rx="10" fill="#bae6fd" opacity=".55" stroke="#0369a1"${hi("eye")}/>` : ""}
-${on.has("glove") ? `<rect x="46" y="150" width="26" height="26" rx="10" fill="#a78bfa"${hi("glove")}/><rect x="148" y="150" width="26" height="26" rx="10" fill="#a78bfa"${hi("glove")}/>` : ""}
-${step === "hand" ? `<circle cx="60" cy="166" r="20" fill="none" stroke="#16a34a" stroke-width="4"/><circle cx="160" cy="166" r="20" fill="none" stroke="#16a34a" stroke-width="4"/><text x="110" y="20" text-anchor="middle" fill="#166534" font-weight="700">🧼 kebersihan tangan</text>` : ""}`, 220, 260);
+	const glow = (k: string, x: number, y: number, r: number) => (step === k ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#fde68a" opacity=".55"><animate attributeName="r" values="${r};${r + 6};${r}" dur="1.6s" repeatCount="indefinite"/></circle>` : "");
+	const LBL: Record<string, string> = { hand: "Kebersihan tangan", gown: "Gaun", mask: "Masker / respirator", eye: "Pelindung mata", glove: "Sarung tangan" };
+	return svgWrap(`<defs><linearGradient id="apbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#ede9fe"/></linearGradient>
+<linearGradient id="apsc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+<linearGradient id="apgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs>
+<rect width="220" height="260" rx="18" fill="url(#apbg)"/><circle cx="34" cy="40" r="22" fill="#fff" opacity=".5"/><circle cx="190" cy="214" r="30" fill="#fff" opacity=".45"/>
+<ellipse cx="110" cy="250" rx="58" ry="6" fill="#0f172a" opacity=".12"/>
+${glow("hand", 58, 170, 22)}${glow("hand", 162, 170, 22)}${glow("glove", 58, 170, 20)}${glow("glove", 162, 170, 20)}${glow("mask", 110, 66, 26)}${glow("eye", 110, 48, 30)}${glow("gown", 110, 130, 50)}
+<rect x="80" y="182" width="24" height="60" rx="10" fill="#115e59"/><rect x="116" y="182" width="24" height="60" rx="10" fill="#115e59"/>
+<rect x="74" y="236" width="34" height="12" rx="6" fill="#334155"/><rect x="112" y="236" width="34" height="12" rx="6" fill="#334155"/>
+<rect x="48" y="92" width="24" height="70" rx="12" fill="url(#apsc)"/><rect x="148" y="92" width="24" height="70" rx="12" fill="url(#apsc)"/>
+<circle cx="60" cy="168" r="11" fill="#f4c7a1"/><circle cx="160" cy="168" r="11" fill="#f4c7a1"/>
+<path d="M72 88 Q72 80 82 80 H138 Q148 80 148 88 V186 H72 Z" fill="url(#apsc)"/><path d="M98 80 L110 100 L122 80" fill="#f4c7a1"/><path d="M98 80 L110 100 L122 80" fill="none" stroke="#0f766e" stroke-width="2"/>
+<rect x="124" y="110" width="14" height="12" rx="3" fill="#ccfbf1"/><path d="M84 116 q6 18 14 0" fill="none" stroke="#e2e8f0" stroke-width="2.5"/><circle cx="91" cy="132" r="5" fill="#cbd5e1"/>
+<rect x="102" y="70" width="16" height="14" rx="6" fill="#e9b48c"/>
+<circle cx="110" cy="50" r="25" fill="#f4c7a1"/><circle cx="85" cy="52" r="5" fill="#e9b48c"/><circle cx="135" cy="52" r="5" fill="#e9b48c"/>
+<path d="M85 46 Q86 22 110 22 Q134 22 135 46 Q128 34 112 34 Q96 34 85 46 Z" fill="#3f2a1d"/>
+<circle cx="101" cy="51" r="3" fill="#1e293b"/><circle cx="119" cy="51" r="3" fill="#1e293b"/><circle cx="96" cy="59" r="3.5" fill="#fca5a5" opacity=".6"/><circle cx="124" cy="59" r="3.5" fill="#fca5a5" opacity=".6"/>
+${on.has("mask") ? "" : `<path d="M103 61 Q110 67 117 61" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>`}
+${on.has("gown") ? `<path d="M66 84 Q70 78 82 78 H138 Q150 78 154 84 L176 96 V160 H150 V210 H70 V160 H44 V96 Z" fill="url(#apgw)" opacity=".95"${hi("gown")}/><path d="M110 82 V206" stroke="#eab308" stroke-width="1.5" opacity=".6"/><path d="M72 150 q-10 6 -14 16 M148 150 q10 6 14 16" stroke="#ca8a04" stroke-width="2" fill="none"/>` : ""}
+${on.has("mask") ? `<path d="M90 56 Q110 50 130 56 L128 72 Q110 80 92 72 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"${hi("mask")}/><path d="M94 62 H126 M94 67 H126" stroke="#7dd3fc" stroke-width="1.2"/><path d="M90 58 L84 52 M130 58 L136 52" stroke="#0284c7" stroke-width="1.5"/>` : ""}
+${on.has("eye") ? `<path d="M80 28 H140 Q146 28 146 34 V66 Q146 76 136 76 H84 Q74 76 74 66 V34 Q74 28 80 28 Z" fill="#bae6fd" opacity=".45" stroke="#0369a1" stroke-width="1.5"${hi("eye")}/><rect x="80" y="24" width="60" height="7" rx="3.5" fill="#0369a1"/><path d="M84 36 L92 30" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>` : ""}
+${on.has("glove") ? `<rect x="46" y="154" width="28" height="28" rx="12" fill="#a78bfa"${hi("glove")}/><rect x="146" y="154" width="28" height="28" rx="12" fill="#a78bfa"${hi("glove")}/><rect x="46" y="152" width="28" height="7" rx="3.5" fill="#8b5cf6"/><rect x="146" y="152" width="28" height="7" rx="3.5" fill="#8b5cf6"/>` : ""}
+${step === "hand" ? `<circle cx="60" cy="168" r="20" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="5 4"/><circle cx="160" cy="168" r="20" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="5 4"/><circle cx="40" cy="150" r="5" fill="#bbf7d0" stroke="#16a34a"/><circle cx="182" cy="152" r="4" fill="#bbf7d0" stroke="#16a34a"/><circle cx="36" cy="182" r="3.5" fill="#bbf7d0" stroke="#16a34a"/><circle cx="184" cy="186" r="5" fill="#bbf7d0" stroke="#16a34a"/>` : ""}
+${LBL[step] ? `<rect x="${110 - LBL[step].length * 3.4 - 12}" y="6" width="${LBL[step].length * 6.8 + 24}" height="20" rx="10" fill="#fff" opacity=".92"/><text x="110" y="20" text-anchor="middle" fill="#0f766e" font-weight="700">${LBL[step]}</text>` : ""}`, 220, 260);
 }
 const AP = { mode: "don" as "don" | "doff" | "quiz", i: 0, play: false };
 let apTimer = 0;

@@ -4,6 +4,7 @@
  * Fornas/stok · pemantauan & efek samping · laktasi · merek · pengenceran IV · pengganti saat kosong · bandingkan obat ·
  * formularium & stok klinik · pindai kemasan (OCR) · kirim edukasi WhatsApp.
  */
+import { comparePdf } from "./ui/cmp-pdf";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { IVDIL } from "./cairan-data";
@@ -392,24 +393,30 @@ export function qtAlert(el: HTMLElement, ids: string[]) {
 }
 
 // ================================================================== Bandingkan obat
-export function addCompare(hub: HubView, id: string) { const s = fst(hub); if (!s.cmp.includes(id)) s.cmp = [...s.cmp, id].slice(-3); hub.plugin.requestSave(); new Notice(`⚖️ Ditambahkan ke perbandingan (${s.cmp.length}/3)`); }
+export function addCompare(hub: HubView, id: string) { const s = fst(hub); if (!s.cmp.includes(id)) s.cmp = [...s.cmp, id].slice(-4); hub.plugin.requestSave(); new Notice(`Ditambahkan ke perbandingan (${s.cmp.length}/4)`); }
 export function renderCompare(hub: HubView, el: HTMLElement) {
 	const s = fst(hub); const re = () => { hub.plugin.requestSave(); hub.renderPage(); };
 	const all = allDrugs(hub.plugin);
 	el.addClass("mp-ox");
 	const top = el.createDiv("mp-ox-card");
-	top.createDiv({ cls: "mp-ox-h", text: "⚖️ Bandingkan 2–3 obat" });
+	top.createDiv({ cls: "mp-ox-h", text: "Bandingkan 2–4 obat" });
 	const q = top.createEl("input", { cls: "mp-ox-q", attr: { type: "search", placeholder: "Tambah obat… (mis. amlodipin, nifedipin)" } });
 	const sug = top.createDiv("mp-ox-tags");
-	q.oninput = () => { sug.empty(); const qq = nrm(q.value).trim(); if (qq.length < 2) return; for (const d of all.filter((x) => nrm(`${x.name} ${(x.alias ?? []).join(" ")}`).includes(qq) && !s.cmp.includes(x.id)).slice(0, 8)) { const b = sug.createEl("button", { cls: "mp-ox-tag is-link", text: "+ " + d.name }); b.onclick = () => { s.cmp = [...s.cmp, d.id].slice(-3); re(); }; } };
+	q.oninput = () => { sug.empty(); const qq = nrm(q.value).trim(); if (qq.length < 2) return; for (const d of all.filter((x) => nrm(`${x.name} ${(x.alias ?? []).join(" ")}`).includes(qq) && !s.cmp.includes(x.id)).slice(0, 8)) { const b = sug.createEl("button", { cls: "mp-ox-tag is-link", text: "+ " + d.name }); b.onclick = () => { s.cmp = [...s.cmp, d.id].slice(-4); re(); }; } };
 	const ds = s.cmp.map((id) => byId(id, all)).filter((x): x is Drug => !!x);
 	if (ds.length) {
 		const w = top.createDiv("mp-ox-tags"); for (const d of ds) { const b = w.createEl("button", { cls: "mp-ox-tag is-sel", text: `✕ ${d.name}` }); b.onclick = () => { s.cmp = s.cmp.filter((x) => x !== d.id); re(); }; }
-		if (ds.length === 1) { const same = all.filter((x) => x.cls === ds[0].cls && x.id !== ds[0].id).slice(0, 6); if (same.length) { const w2 = top.createDiv("mp-ox-tags"); w2.createSpan({ cls: "mp-ox-k", text: "Satu golongan:" }); for (const x of same) { const b = w2.createEl("button", { cls: "mp-ox-tag is-link", text: "+ " + x.name }); b.onclick = () => { s.cmp = [...s.cmp, x.id].slice(-3); re(); }; } } }
+		if (ds.length === 1) { const same = all.filter((x) => x.cls === ds[0].cls && x.id !== ds[0].id).slice(0, 6); if (same.length) { const w2 = top.createDiv("mp-ox-tags"); w2.createSpan({ cls: "mp-ox-k", text: "Satu golongan:" }); for (const x of same) { const b = w2.createEl("button", { cls: "mp-ox-tag is-link", text: "+ " + x.name }); b.onclick = () => { s.cmp = [...s.cmp, x.id].slice(-4); re(); }; } } }
 	}
 	if (ds.length < 2) { el.createDiv({ cls: "mp-ox-empty", text: "Pilih minimal 2 obat. Bisa juga dari halaman obat → ⋯ → Bandingkan." }); return; }
+	const cv = store<{ diff: boolean }>(hub, "oxCmpView", () => ({ diff: false })), md: string[] = [`| | ${ds.map((d) => d.name).join(" | ")} |`, `|---|${ds.map(() => "---").join("|")}|`], tbl: string[][] = [];
+	const tl = el.createDiv("mp-dzc-tools"); const b1 = tl.createEl("button", { cls: "mp-dzc-tool" + (cv.diff ? " is-on" : ""), text: cv.diff ? "Tampilkan semua baris" : "Hanya perbedaan", attr: { type: "button", "aria-pressed": String(cv.diff) } }); b1.onclick = () => { cv.diff = !cv.diff; re(); };
+	tl.createEl("button", { cls: "mp-dzc-tool", text: "Salin Markdown", attr: { type: "button" } }).onclick = () => { void navigator.clipboard?.writeText(md.join("\n")).then(() => new Notice("Tabel perbandingan disalin (Markdown)")); };
+	if (ds.length > 1) tl.createEl("button", { cls: "mp-dzc-tool", text: "Urutan ⇄", attr: { type: "button", title: "Pindahkan kolom pertama ke akhir" } }).onclick = () => { s.cmp = [...s.cmp.slice(1), s.cmp[0]]; re(); };
+	tl.createEl("button", { cls: "mp-dzc-tool", text: "Ekspor PDF", attr: { type: "button" } }).onclick = () => void comparePdf(hub.plugin, { title: `Perbandingan ${ds.map((d) => d.name).join(" vs ")}`, heads: ds.map((d) => d.name), rows: tbl, note: "Data dari database obat MedPro. Tabel ini tidak menetapkan obat terbaik dan tidak menyatakan obat-obat ini setara/dapat saling menggantikan. Tanda \u2013 berarti data belum tersedia." + (cv.diff ? " Hanya baris yang berbeda yang ditampilkan." : "") });
+	tl.createSpan({ cls: "mp-dzc-tn", text: `${ds.length}/4 obat · tidak menetapkan obat terbaik` });
 	const tb = el.createDiv("mp-ox-cmpt"); tb.style.setProperty("--n", String(ds.length));
-	const row = (lab: string, f: (d: Drug) => string | HTMLElement | void, cls = "") => { tb.createDiv({ cls: "mp-ox-cl " + cls, text: lab }); for (const d of ds) { const c = tb.createDiv("mp-ox-cc " + cls); const v = f(d); if (typeof v === "string") c.setText(v || "–"); else if (!v) c.setText("–"); } };
+	const row = (lab: string, f: (d: Drug) => string | HTMLElement | void, cls = "") => { const vs = ds.map((d) => f(d)), txt = vs.map((v) => (typeof v === "string" ? v || "–" : "–")); if (lab && cv.diff && txt.every((t) => t === txt[0])) return; if (lab) md.push(`| ${lab} | ${txt.map((t) => t.replace(/\|/g, "/")).join(" | ")} |`); if (lab) tbl.push([lab, ...txt]); tb.createDiv({ cls: "mp-ox-cl " + cls, text: lab }); for (const t of txt) tb.createDiv({ cls: "mp-ox-cc " + cls, text: t }); };
 	row("", (d) => d.name, "is-head");
 	row("Golongan", (d) => d.cls);
 	row("Sediaan", (d) => d.preps.map((p) => p.label).join(" · "));

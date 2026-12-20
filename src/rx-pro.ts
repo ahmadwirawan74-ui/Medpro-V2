@@ -487,7 +487,7 @@ function qrDraw(c: ReturnType<typeof newPdf>, text: string, x: number, y: number
 }
 export function rxPdf(hub: HubView, ctx: Ctx, blocks: Block[]) {
 	const s = rxs(hub); const doc = docOf(hub); const dr = ctx.dr;
-	const c = newPdf("a5"); const { doc: P, W, M } = c;
+	const c = newPdf((s as RS & { paper?: string }).paper === "a4" ? "a4" : "a5"); const { doc: P, W, M } = c; // 7.6: ukuran kertas dipilih pengguna
 	kop(c, dName(doc.name), [`SIP: ${doc.sip || "……………………"}`, [doc.addr, doc.phone ? `Telp. ${doc.phone}` : ""].filter(Boolean).join(" · ")]);
 	P.setFont("helvetica", "normal"); P.setFontSize(9);
 	P.text(pdfSafe(`${doc.city || "…………"}, ${tglIndoLong()}`), W - M, c.y + 2, { align: "right" });

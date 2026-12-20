@@ -6,11 +6,14 @@
  *    SKDI); butir yang khas tiap penyakit ditandai agar beda diagnosis banding mudah terlihat.
  * Isi diambil dari materi penyakit MedPro (PNPK/PPK Kemenkes, pedoman organisasi profesi) — bukan pengganti penilaian klinis.
  */
-import { setIcon } from "obsidian";
+import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { DISEASES, Disease, LEVELS } from "./med-dis";
 import { redFlags } from "./dz-extra";
 import { play } from "./sound";
+import { store } from "./kit";
+import { comparePdf } from "./ui/cmp-pdf";
+const savedCmp = (hub: HubView) => store<{ list: string[] }>(hub, "dzCmpSaved", () => ({ list: [] }));
 
 const rootOf = (hub: HubView): HTMLElement => (hub.contentEl.closest(".mp") as HTMLElement | null) ?? hub.contentEl;
 const nrm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -114,7 +117,7 @@ const words = (s: string) => new Set(nrm(s).split(" ").filter((w) => w.length >=
 export function openCompare(hub: HubView, d: Disease, open: (id: string) => void) {
 	const host = rootOf(hub);
 	host.querySelector(".mp-dzc")?.remove();
-	const sel: Disease[] = [d];
+	const sel: Disease[] = [d]; let diffOnly = false;
 	const cand = ddxCandidates(d);
 	if (cand[0]) sel.push(cand[0]);
 	const ov = host.createDiv("mp-dzc");
@@ -128,7 +131,7 @@ export function openCompare(hub: HubView, d: Disease, open: (id: string) => void
 		pick.empty(); body.empty();
 		const cw = pick.createDiv("mp-dzc-chips");
 		for (const s of sel) { const c = cw.createDiv("mp-dzc-sel"); c.createSpan({ text: s.name }); if (s !== d) { const b = c.createEl("button", { text: "✕", attr: { "aria-label": `Hapus ${s.name}` } }); b.onclick = () => { sel.splice(sel.indexOf(s), 1); draw(); }; } }
-		if (sel.length < 3) {
+		if (sel.length < 4) {
 			const sug = pick.createDiv("mp-dzc-sug");
 			sug.createSpan({ cls: "mp-dzc-sl", text: "Tambah:" });
 			for (const c of cand.filter((y) => !sel.includes(y)).slice(0, 5)) { const b = sug.createEl("button", { cls: "mp-dzc-add", text: `＋ ${c.name}` }); b.onclick = () => { sel.push(c); play("click"); draw(); }; }
@@ -139,14 +142,25 @@ export function openCompare(hub: HubView, d: Disease, open: (id: string) => void
 				for (const y of DISEASES.filter((z) => !sel.includes(z) && nrm(`${z.name} ${z.en ?? ""} ${z.icd ?? ""}`).includes(q)).slice(0, 6)) { const b = res.createEl("button", { cls: "mp-dzc-add", text: `＋ ${y.name}` }); b.onclick = () => { sel.push(y); draw(); }; }
 			};
 		}
+		// 7.4: alat — hanya perbedaan, urutkan kolom, salin Markdown
+		const tools = body.createDiv("mp-dzc-tools"), md: string[] = [`| | ${sel.map((s) => s.name).join(" | ")} |`, `|---|${sel.map(() => "---").join("|")}|`], tbl: string[][] = [];
+		const t1 = tools.createEl("button", { cls: "mp-dzc-tool" + (diffOnly ? " is-on" : ""), text: diffOnly ? "Tampilkan semua baris" : "Hanya perbedaan", attr: { type: "button", "aria-pressed": String(diffOnly) } }); t1.onclick = () => { diffOnly = !diffOnly; draw(); };
+		const t2 = tools.createEl("button", { cls: "mp-dzc-tool", text: "Salin Markdown", attr: { type: "button" } }); t2.onclick = () => { void navigator.clipboard?.writeText(md.join("\n")).then(() => new Notice("Tabel perbandingan disalin (Markdown)")); };
+		tools.createEl("button", { cls: "mp-dzc-tool", text: "Ekspor PDF", attr: { type: "button" } }).onclick = () => void comparePdf(hub.plugin, { title: `Perbandingan ${sel.map((s) => s.name).join(" vs ")}`, heads: sel.map((s) => s.name), rows: tbl, note: "Isi dari materi penyakit MedPro (PNPK/PPK Kemenkes dan pedoman organisasi profesi). Kolom kosong berarti data belum tersedia di MedPro." + (diffOnly ? " Hanya baris yang berbeda yang ditampilkan." : "") });
+		if (sel.length > 1) tools.createEl("button", { cls: "mp-dzc-tool", text: "Simpan perbandingan", attr: { type: "button" } }).onclick = () => { const sv2 = savedCmp(hub), ids = sel.map((s) => s.id), k = ids.join("|"); if (!sv2.list.includes(k)) { sv2.list.unshift(k); sv2.list.splice(12); hub.plugin.requestSave(); } new Notice("Perbandingan disimpan"); draw(); };
+		{ const L = savedCmp(hub).list.filter((k) => k !== sel.map((s) => s.id).join("|")); if (L.length) { const r = body.createDiv("mp-dzc-saved"); r.createSpan({ cls: "l", text: "Tersimpan:" }); for (const k of L.slice(0, 6)) { const ds = k.split("|").map((id) => DISEASES.find((x) => x.id === id)).filter((x): x is Disease => !!x); if (ds.length < 2) continue; const b = r.createEl("button", { cls: "mp-dzc-tool", text: ds.map((x) => x.name.split(/[ (]/)[0]).join(" vs "), attr: { type: "button", title: ds.map((x) => x.name).join(" vs ") } }); b.onclick = () => { sel.length = 0; sel.push(...ds); draw(); }; const x = r.createEl("button", { cls: "mp-dzc-x", text: "×", attr: { type: "button", "aria-label": "Hapus perbandingan tersimpan" } }); x.onclick = () => { const sv2 = savedCmp(hub); sv2.list = sv2.list.filter((y) => y !== k); hub.plugin.requestSave(); draw(); }; } } }
+		tools.createSpan({ cls: "mp-dzc-tn", text: `${sel.length}/4 penyakit` });
 		// tabel berdampingan
 		const grid = body.createDiv("mp-dzc-grid");
 		grid.style.setProperty("--n", String(sel.length));
 		grid.createDiv("mp-dzc-corner");
-		for (const s of sel) { const h = grid.createEl("button", { cls: "mp-dzc-colh" }); h.createDiv({ cls: "mp-dzc-cn", text: s.name }); h.createDiv({ cls: "mp-dzc-cs", text: `${s.icd ?? ""} · SKDI ${s.lvl}` }); h.onclick = () => { close(); open(s.id); }; }
+		sel.forEach((s, si) => { const hw = grid.createDiv("mp-dzc-colw"), h = hw.createEl("button", { cls: "mp-dzc-colh" }); h.createDiv({ cls: "mp-dzc-cn", text: s.name }); h.createDiv({ cls: "mp-dzc-cs", text: `${s.icd ?? ""} · SKDI ${s.lvl}` }); h.onclick = () => { close(); open(s.id); }; if (sel.length > 1) { const mv = hw.createDiv("mp-dzc-mv"); if (si > 0) mv.createEl("button", { text: "←", attr: { type: "button", "aria-label": `Geser ${s.name} ke kiri` } }).onclick = () => { sel.splice(si, 1); sel.splice(si - 1, 0, s); draw(); }; if (si < sel.length - 1) mv.createEl("button", { text: "→", attr: { type: "button", "aria-label": `Geser ${s.name} ke kanan` } }).onclick = () => { sel.splice(si, 1); sel.splice(si + 1, 0, s); draw(); }; } });
 		for (const [ic, label, get] of ROWS) {
 			const cols = sel.map((s) => get(s));
 			if (cols.every((c) => !c.length)) continue;
+			const keys = cols.map((c) => c.map(clean).join("; ")); if (diffOnly && sel.length > 1 && keys.every((k) => k === keys[0])) continue;
+			md.push(`| ${label} | ${keys.map((k) => (k || "—").replace(/\|/g, "/")).join(" | ")} |`);
+			tbl.push([label, ...keys]);
 			grid.createDiv({ cls: "mp-dzc-rowh", text: `${ic} ${label}` });
 			const bags = cols.map((c) => words(c.join(" ")));
 			cols.forEach((items, ci) => {

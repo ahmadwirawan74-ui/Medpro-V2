@@ -1,5 +1,84 @@
 # Riwayat perubahan
 
+## 7.7.0 — Penyakit: ruang klinis, peta pengetahuan, sorotan, koleksi
+
+Tidak ada perubahan pada lisensi, akun, token, database obat/penyakit (tetap 815 penyakit), atau data pengguna lama.
+
+- **Ruang klinis** (tab baru): checklist tanda bahaya, anamnesis, pemeriksaan fisik, dan penunjang dengan 4 status. Butir yang belum ditandai tetap "Belum diperiksa", tidak dianggap negatif.
+- **Draf SOAP**: S/O hanya dari butir yang ditandai; asesmen ditulis sebagai pertimbangan; rencana tidak berisi terapi otomatis. Pertimbangan dari materi disisipkan manual. Dikirim ke CPPT untuk ditinjau tanpa mengisi diagnosis.
+- **Kalkulator terkait**: CURB-65, qSOFA/SOFA, CHA₂DS₂-VASc/HAS-BLED, Wells, Centor, GCS, MELD-Na, PHQ-9, GAD-7, dll. Diambil dari kalkulator MedPro yang sudah ada.
+- **Peta pengetahuan** (tab baru): peta interaktif dari isi materi, filter kategori, buka penyakit/obat terkait, ekspor ke Obsidian Canvas.
+- **Sorotan & catatan**: pilih teks di Materi lengkap untuk sorot 5 warna, catatan, salin, Markdown, cari, atau dengar. Teks materi kini bisa dipilih.
+- **Beranda penyakit**: penyakit & kasus hari ini, Koleksi saya, dan Tabel penyakit yang bisa diurutkan/disaring (kartu di HP).
+- **Pencarian**: toleran salah ketik (berlabel "Ejaan mirip"), label "bukan diagnosis" untuk hasil dari isi materi, dan riwayat pencarian.
+- **HP**: header penyakit lebih pendek; posisi gulir tiap tab diingat.
+- **Uji**: `npm run test:penyakit` (2.482 pemeriksaan).
+- **Dokumen**: DISEASE-AUDIT, DISEASE-UPGRADE-PROGRESS, DISEASE-ASSET-LICENSES; pembaruan MEDICAL-CONTENT-REVIEW, TEST-REPORT, PERFORMANCE-REPORT, PANDUAN-PENGGUNAAN.
+
+## 7.6.0 — Melengkapi Penyakit, Obat, dan Resep
+
+Tidak ada perubahan pada lisensi, akun, token, database obat/penyakit, atau data pengguna.
+
+- **Penyakit › Tata laksana**: kotak tanda bahaya di atas; "Obat dalam materi ini" dengan pratinjau, monografi, cek interaksi, dan kandidat draf resep (dengan konfirmasi; tidak ada resep otomatis).
+- **Mekanisme kerja**: tambah antihistamin H1, penisilin, dan sefalosporin (total 9 golongan).
+- **Resep**: garis waktu 24 jam dengan jam yang bisa diatur, peringatan bila urutan jam tidak berurutan, salin jadwal; pilihan kertas PDF A5/A4.
+- **Dokumen**: PRESCRIPTION-AUDIT, PRESCRIPTION-PROGRESS (25 fitur), PRESCRIPTION-TEST-REPORT, PRESCRIPTION-MEDICAL-REVIEW, DISEASE-DRUG-AUDIT, MEDICAL-CONTENT-REVIEW, TEST-REPORT, PERFORMANCE-REPORT, PANDUAN-PENGGUNAAN.
+
+## 7.5.0 — Semua halaman berwarna, farmakokinetik, mekanisme kerja
+
+Tidak ada perubahan pada lisensi, akun, token, database obat/penyakit, atau data pengguna. Tema polos tetap bisa dipilih di Beranda › Atur › Gaya.
+
+### Tema berwarna untuk seluruh aplikasi
+- Mesin "vivify" mewarnai komponen umum di semua 165 halaman: tab menjadi pil berwarna berikon, tombol segmen bergradien, kartu dan hasil kalkulator berwarna per isi, ikon daftar dalam kotak berwarna, judul kelompok beraksen.
+- Menu HP dan navigasi bawah memakai ikon ubin berwarna; kepala daftar halaman terbelah (Kalkulator, Obat IV, dll.) menjadi banner kecil.
+- Komponen yang kehilangan gayanya sejak 7.x dipulihkan dari 5.13: deretan tab Lab/EKG/Antidot, statistik Prosedur & Pixel Clinic, Atur menu, Favorit, dan lainnya.
+- Pemeriksaan fisik: daftar dan filter wilayah berubin, banner detail dengan cincin progres, tab dan bab berwarna; navigasi bab tidak lagi menumpuk teks di HP.
+- Ikon tab mode yang tidak aktif kini tampil di HP; judul Resep tampil di banner HP; figur APD baru.
+
+### Obat & farmakologi
+- Penjelajah farmakokinetik (simulasi pendidikan berlabel): model satu kompartemen, oral/bolus IV, dosis berulang, kadar tunak, faktor akumulasi, kurva pembanding, tooltip, ADME. Uji `npm run test:fk` (13).
+- Diagram mekanisme kerja langkah demi langkah (tanpa/dengan obat) untuk ACE inhibitor, CCB, beta-blocker, PPI, OAINS, dan insulin, di halaman golongan dan tab Farmakologi obat.
+- Golongan obat: tampilan Kartu, Pohon, dan Peta (mindmap).
+- Halaman Interaksi: matriks interaksi semua pasangan; "tidak ditemukan" tidak lagi ditulis seolah aman.
+- Perbandingan penyakit & obat: ekspor PDF; perbandingan penyakit bisa disimpan.
+
+### Resep
+- Beberapa draf: "Resep baru" menyimpan draf lama (tidak dibuang); daftar draf berinisial pasien dengan status kelengkapan; lanjutkan, gandakan, dan hapus dengan konfirmasi; riwayat urungkan dipisah per draf.
+- Mode latihan resep (MODE LATIHAN — DATA FIKTIF): tulis signa, baca signa, hitung jumlah obat; kunci dihitung mesin resep MedPro; riwayat dan ulasan kesalahan; XP.
+- Pintasan keyboard khusus Resep (Alt+Q, Alt+F, Alt+P/S/I/J/B, Alt+D, ?) dan daftarnya.
+- Kartu pasien menampilkan sumber data (Rekam pasien/CPPT atau isian manual) dan waktu catatan terakhir.
+
+## 7.4.0 — Tampilan berwarna gaya 5.13, Penyakit-Obat-Resep
+
+Tema "Colorful Clinical" menjadi tampilan bawaan (tema polos 7.3 tetap bisa dipilih di Beranda › Atur › Gaya). Tidak ada perubahan pada lisensi, akun, token, database obat/penyakit, atau data pengguna.
+
+### Tampilan umum
+- Sidebar biru tua dengan ikon ubin berwarna; sidebar bisa disembunyikan dan ditampilkan lagi.
+- Banner bergradien per halaman dengan ilustrasi orisinal (dokter, tomat Pomodoro, paru, kapsul, papan resep, jantung).
+- Beranda: sapaan bergambar, peta tubuh interaktif, Pomodoro ungu, progres, kalender, mutiara klinis, obat hari ini. Identitas pasien disembunyikan di mode Belajar.
+- Mesin widget: ukuran baru, susunan bento tanpa celah, galeri, undo/redo, Batal yang memulihkan susunan.
+
+### Penyakit
+- Halaman detail gaya 5.13: kartu judul dengan cincin progres, "Intinya", 4 kartu sekilas, aksi cepat.
+- Tab datar seperti 5.13 — Materi lengkap, Ringkasan, Patofisiologi, Diagnosis & PF, **Tata laksana**, Alur klinis, Populasi khusus, Resep, Obat, Gambar, Poin & kasus, Kuis & kartu, Edukasi, Sumber, Fokus — semuanya terlihat sekaligus dengan ikon berwarna.
+- Bab materi berwarna (ikon, judul, garis tepi per bab).
+- Bandingkan hingga 4 penyakit: "Hanya perbedaan", geser urutan kolom, salin tabel Markdown.
+
+### Obat
+- Kepala monografi gaya 5.13 (cincin progres baca, aksi cepat, alur obat bergambar, kartu sekilas, rak sediaan).
+- Tab berwarna dengan ikon.
+- Bandingkan hingga 4 obat: "Hanya perbedaan", ubah urutan, salin Markdown. Tidak menetapkan obat terbaik.
+
+### Resep
+- Input cepat satu baris (mis. `amoksisilin 500 mg kap 3x1 5 hari no XV`) dengan pratinjau terstruktur; obat masuk hanya setelah dikonfirmasi. Nama ambigu tidak dipilih otomatis; bagian yang tidak ditulis ditandai.
+- Kartu obat berwarna sesuai bentuk sediaan, kolom berlabel (Dosis, Frekuensi, Lama, Waktu minum, Jumlah).
+- Visual dosis per pakai: gambar tablet/kapsul (termasuk pecahan, dengan peringatan bahwa data boleh-dibagi belum tersedia) atau spuit oral berskala mL, plus slot Pagi/Siang/Sore/Malam.
+- Panel kanan: Matriks interaksi (Kontra/Mayor/Moderat/Minor, "—" = tidak ditemukan di data, bukan jaminan aman) dan Jadwal minum.
+- Pemeriksaan keamanan: "belum dievaluasi" bila alergi/umur/ginjal belum diisi; tidak pernah menampilkan pemeriksaan yang belum dilakukan sebagai lulus.
+
+### Pengujian
+- Uji baru `npm run test:resep` (36 kasus parser).
+
 ## 7.3.0 — Anatomy Studio (atlas 3D)
 
 Pembaruan tampilan dan ruang kerja Atlas Anatomi 3D. Model anatomi (bentuk, proporsi, posisi organ) **tidak diubah** — hasil audit menunjukkan proporsinya wajar (lihat `ANATOMY-AUDIT.md`). Belum ditinjau reviewer anatomi.

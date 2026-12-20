@@ -1,6 +1,9 @@
 /**
  * MedPro All In One — tampilan utama (shell): navigasi samping (laptop) / laci (HP), kepala halaman, dan router.
  */
+import { colorize } from "./ui/studio513";
+import { vivify, watchVivify } from "./ui/vivify";
+import { heroify } from "./ui/art6";
 import { renderDosisHub, setDosisTab } from "./f-dosis2";
 import { renderRacik } from "./racik";
 import { renderSync } from "./sync-ui";
@@ -475,7 +478,9 @@ export class MedHubView extends ItemView {
 	isFav(pg: Page) { return this.navData.favPages.includes(pg); }
 	toggleFav(pg: Page) { const f = this.navData.favPages; const i = f.indexOf(pg); if (i >= 0) f.splice(i, 1); else f.push(pg); this.plugin.requestSave(); this.side?.sync(); }
 
+	private vivOff: (() => void) | null = null;
 	async onOpen() {
+		this.vivOff?.(); this.vivOff = watchVivify(this.contentEl);
 		const root = this.contentEl;
 		this.floatOff?.(); this.floatOff = null;
 		// 5.9.1: onOpen bisa dipanggil ulang (lisensi berubah) — pengamat & pendengar lama dilepas dulu supaya tidak menumpuk
@@ -546,6 +551,10 @@ export class MedHubView extends ItemView {
 	/** Layar penuh: sembunyikan bilah bawah Obsidian HP & kepala tab MedPro — hanya saat MedPro aktif. */
 	setFull(on: boolean) { this.app.saveLocalStorage("medpro-full", on ? true : null); this.applyScreenModes(); this.syncTop(); }
 	setNavHidden(on: boolean) { this.app.saveLocalStorage("medpro-rail", on ? true : null); this.applyScreenModes(); this.side.sync(); }
+	get bTheme() { const d = this.plugin.data as { med?: { x?: { home7?: { st?: { skin?: string } } } } }; return d.med?.x?.home7?.st?.skin !== "x"; }
+	/** 7.4: sidebar disembunyikan penuh (mode ketiga selain lebar & ringkas), per perangkat */
+	get sideOff() { return !!this.ls<boolean>("medpro-side-off", false); }
+	setSideOff(on: boolean) { this.app.saveLocalStorage("medpro-side-off", on ? true : null); this.applyScreenModes(); this.side.sync(true); this.syncTop(); }
 	get railMode() { return this.autoRail ? !this.railOverride : this.navHidden; }
 	/** Panel sedang (760–1080 px, mis. split view) → sidebar otomatis menjadi ikon agar isi tetap lega. */
 	get autoRail() { const w = this.contentEl.clientWidth; return w > 760 && w < 1080; }
@@ -568,6 +577,8 @@ export class MedHubView extends ItemView {
 		this.smCalls = this.smCalls.filter((t) => now - t < 1000); this.smCalls.push(now);
 		const root = this.contentEl; const full = this.fullMode;
 		root.toggleClass("mp-nav-rail", this.railMode);
+		// 7.4: tampilan B (Colorful Clinical) bawaan; "Polos (gaya 7.3)" di Preset & pengaturan dashboard mematikannya
+		root.toggleClass("mp-b", this.bTheme); root.toggleClass("mp-nav-off", this.sideOff && !root.hasClass("mp-narrow"));
 		root.toggleClass("mp-full", full);
 		this.containerEl.toggleClass("mp-full-leaf", full);
 		const act = this.fullActive();
@@ -708,7 +719,7 @@ export class MedHubView extends ItemView {
 		let sig = ""; const offPomo = onPomo(() => { const r = pomo(this.plugin).run, n = `${!!r}`; if (n !== sig) { sig = n; this.syncTop(); } const b = this.navEl?.querySelector<HTMLElement>("[data-badge=mpomodoro]"); if (b) { const t = this.badge("mpomodoro"); if (b.textContent !== t) b.setText(t); } });
 		this.register(offPomo); this.remounts.push(offPomo);
 	}
-	async onClose() { this.tabs?.stash(); this.tabs?.save(); sweepMaps(true); this.floatOff?.(); this.floatOff = null; this.fullPaint(false); this.ancFix = []; this.fullTabs = null; if (MedHubView.fullOwner === this) MedHubView.fullOwner = null; document.body.removeClass("mp-full-on"); document.querySelectorAll(".mp-full-tabs, .mp-full-anc").forEach((e) => e.removeClass("mp-full-tabs", "mp-full-anc")); this.containerEl.removeClass("mp-full-leaf"); for (const f of this.remounts.splice(0)) { try { f(); } catch { /* */ } } this.contentEl.empty(); }
+	async onClose() { this.vivOff?.(); this.vivOff = null; this.tabs?.stash(); this.tabs?.save(); sweepMaps(true); this.floatOff?.(); this.floatOff = null; this.fullPaint(false); this.ancFix = []; this.fullTabs = null; if (MedHubView.fullOwner === this) MedHubView.fullOwner = null; document.body.removeClass("mp-full-on"); document.querySelectorAll(".mp-full-tabs, .mp-full-anc").forEach((e) => e.removeClass("mp-full-tabs", "mp-full-anc")); this.containerEl.removeClass("mp-full-leaf"); for (const f of this.remounts.splice(0)) { try { f(); } catch { /* */ } } this.contentEl.empty(); }
 	private floatOff: (() => void) | null = null;
 	/** Penyimpan khusus halaman (form berbasis draf): dipakai tombol Simpan di bilah melayang & Ctrl/Cmd+S. */
 	pageSave: (() => void) | null = null;
@@ -807,6 +818,7 @@ export class MedHubView extends ItemView {
 		afterRender(this, page);
 		try { enhancePage(this, page); } catch (e) { console.error(e); }
 		try { iconize(page); } catch (e) { console.error(e); }
+		try { if (this.contentEl.hasClass("mp-b")) heroify(page, this.page, PAGES[this.page]?.label, PAGES[this.page]?.desc); if (this.contentEl.hasClass("mp-b")) { page.style.setProperty("--b-page", modColor(this.page)); colorize(page); vivify(this.contentEl); } } catch (e) { console.error(e); }
 		// 5.9.1: digambar ulang di halaman yang sama → tanpa animasi masuk (dulu tampak berkedip)
 		if (!page.hasClass("mp-enter")) settleAnimations(m);
 		const toTop = this.scrollTopNext; this.scrollTopNext = false;

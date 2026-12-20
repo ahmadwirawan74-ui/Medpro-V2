@@ -3,6 +3,7 @@
  * Semua bab berurutan (paged = false) atau satu bab per layar (paged = true); tanda paham, penanda, salin, ciutkan,
  * uji cepat per bab, dan pelacakan bab yang sedang dibaca untuk daftar isi di panel konteks.
  */
+import { colorChapter } from "./studio513";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "../hub-view";
 import { save } from "../kit";
@@ -25,7 +26,7 @@ export function bookView<C extends BookCh>(hub: HubView, body: HTMLElement, chs:
 		const a = h.createDiv("a"), ok = a.createSpan({ cls: "ok", attr: { title: "Sudah dipahami" } }); setIcon(ok, "circle-check"); ib(a, "copy", `Salin bab ${c.t}`, () => copyCh(c, sec), { cls: "is-sm" });
 		const mk = ib(a, "bookmark", "Tandai bab ini", () => { if (marks.has(c.id)) marks.delete(c.id); else marks.add(c.id); if (marks.size) s.mk![d.id] = [...marks]; else delete s.mk![d.id]; save(hub); mk.setAttr("aria-pressed", String(marks.has(c.id))); d.onState(); }, { cls: "is-sm is-mk", on: marks.has(c.id) });
 		if (!d.paged) { const f = ib(a, "chevron-down", "Ciutkan / buka bab", () => fold(!sec.hasClass("is-fold")), { cls: "is-sm is-fd" }); const fold = (v: boolean) => { sec.toggleClass("is-fold", v); f.setAttr("aria-expanded", String(!v)); }; ti.onclick = () => fold(!sec.hasClass("is-fold")); }
-		const b = sec.createDiv("mpz-ch-b"); try { c.draw(b); } catch (e) { console.error(e); b.createDiv({ cls: "mpu-hint", text: "Bab ini gagal ditampilkan." }); } try { d.after?.(b, c); } catch (e) { console.error(e); }
+		if (host.closest(".mp-b")) colorChapter(sec); const b = sec.createDiv("mpz-ch-b"); try { c.draw(b); } catch (e) { console.error(e); b.createDiv({ cls: "mpu-hint", text: "Bab ini gagal ditampilkan." }); } try { d.after?.(b, c); } catch (e) { console.error(e); }
 		const f = sec.createDiv("mpz-ch-f"), qh = sec.createDiv(); if (d.quiz) { const q = btn(f, "Uji bab ini", "kuis", () => { q.remove(); d.quiz!(qh, c, () => { if (!done.has(c.id)) set(true); }); }, "", { sm: true }); }
 		const pk = btn(f, "", "check", () => { const on = !done.has(c.id); set(on); if (on && d.paged && i < chs.length - 1) window.setTimeout(() => go(i + 1), 260); }, "", { sm: true, cls: "is-pk" }); const pt = pk.createSpan(); const set = (on: boolean) => { mark(c, on); paint(); }; const paint = () => { const on = done.has(c.id); sec.toggleClass("is-done", on); pk.setAttr("aria-pressed", String(on)); pt.setText(on ? "Sudah paham" : "Tandai paham"); }; paint(); return sec;
 	};

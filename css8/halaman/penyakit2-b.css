@@ -1,0 +1,66 @@
+/* ==========================================================================
+   MedPro 7.4 — halaman Penyakit dalam tampilan B (Colorful Clinical)
+   ========================================================================== */
+.mp.mp8.mp-b .mpb-ph { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; }
+.mp.mp8.mp-b .mpb-ph > div { flex: 1; min-width: 200px; }
+.mp.mp8.mp-b .mpb-ph h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 45%, #f97316)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mp.mp8.mp-b .mpb-ph small { color: var(--b-mut); font-size: 13.5px; }
+.mp.mp8.mp-b .mpb-dz { display: flex; flex-direction: column; gap: 16px; }
+.mp.mp8.mp-b .mpb-organs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 112px; gap: 12px; }
+.mp.mp8.mp-b .mpb-org { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px; height: auto; padding: 14px; border: 0; border-radius: 24px; background: color-mix(in srgb, var(--c) 10%, var(--b-card)); cursor: pointer; text-align: left; transition: transform .18s, box-shadow .2s; box-shadow: none; }
+.mp.mp8.mp-b .mpb-org:hover { transform: translateY(-3px); box-shadow: 0 10px 24px color-mix(in srgb, var(--c) 22%, transparent); }
+.mp.mp8.mp-b .mpb-org .mp-tilew { position: absolute; right: 10px; top: 10px; transition: transform .25s; }
+.mp.mp8.mp-b .mpb-org .mp-tilew svg { filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--c) 35%, transparent)); }
+.mp.mp8.mp-b .mpb-org:hover .mp-tilew { transform: rotate(-6deg) scale(1.06); }
+.mp.mp8.mp-b .mpb-org b { font-size: 14px; position: relative; color: var(--b-ink); line-height: 1.2; } .mp.mp8.mp-b .mpb-org small { font-size: 12px; color: var(--b-mut); position: relative; font-weight: 650; }
+.mp.mp8.mp-b .mpb-org.big { grid-column: span 2; background: linear-gradient(150deg, color-mix(in srgb, var(--c) 20%, var(--b-card)), color-mix(in srgb, var(--c) 5%, var(--b-card))); }
+.mp.mp8.mp-b .mpb-org.big b { font-size: 20px; } .mp.mp8.mp-b .mpb-org.big small { font-size: 13.5px; }
+.mp.mp8.mp-b .mpb-org.xl { grid-row: span 2; } .mp.mp8.mp-b .mpb-org.xl .mp-tilew { right: 22px; top: 20px; }
+.mp.mp8.mp-b .mpb-org-p { position: relative; display: block; width: 100%; height: 5px; margin-top: 6px; border-radius: 9px; background: color-mix(in srgb, var(--c) 16%, transparent); overflow: hidden; }
+.mp.mp8.mp-b .mpb-org-p > span { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.mp.mp8.mp-b .mpb-row2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+.mp.mp8.mp-b .mpb-hcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.mp.mp8.mp-b .mpb-hcards button { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: auto; padding: 14px; border: 0; box-shadow: none; border-radius: 20px; background: color-mix(in srgb, var(--c) 8%, var(--b-card)); cursor: pointer; text-align: left; white-space: normal; transition: transform .15s; }
+.mp.mp8.mp-b .mpb-hcards button:hover { transform: translateY(-2px); }
+.mp.mp8.mp-b .mpb-hcards b { font-size: 13.5px; line-height: 1.3; color: var(--b-ink); } .mp.mp8.mp-b .mpb-hcards small { color: var(--b-mut); font-size: 12px; font-family: var(--font-monospace, monospace); }
+.mp.mp8.mp-b .mpb-favl { display: flex; flex-direction: column; gap: 4px; }
+.mp.mp8.mp-b .mpb-favl button { display: flex; align-items: center; gap: 10px; height: auto; padding: 8px 6px; border: 0; box-shadow: none; background: none; border-radius: 12px; font-weight: 650; font-size: 14px; cursor: pointer; text-align: left; color: var(--b-ink); }
+.mp.mp8.mp-b .mpb-favl button:hover { background: #faf5ef; } body.theme-dark .mp.mp8.mp-b .mpb-favl button:hover { background: rgba(255, 255, 255, .06); }
+.mp.mp8.mp-b .mpb-favl small { margin-left: auto; color: var(--b-mut); font-size: 12px; }
+.mp.mp8.mp-b .mpb-dz > .mpu-pane, .mp.mp8.mp-b .mpb-dz > section { margin: 0; }
+
+/* daftar kiri: baris sistem berikon ubin */
+.mp.mp8.mp-b .mpz-sys button { border-radius: 12px; padding: 2px; }
+.mp.mp8.mp-b .mpz-sys button.is-on { background: color-mix(in srgb, #6366f1 14%, transparent); box-shadow: inset 0 0 0 2px #818cf8; }
+.mp.mp8.mp-b .mpu-sp-l, .mp.mp8.mp-b .mpu-sp-r { background: transparent; }
+
+/* detail penyakit */
+.mp.mp8.mp-b .mpz-h-ic { width: auto; height: auto; padding: 14px; border-radius: 42% 58% 55% 45% / 50% 45% 55% 50%; background: radial-gradient(circle at 35% 30%, #fff 0%, color-mix(in srgb, var(--c) 22%, #fff) 62%); }
+body.theme-dark .mp.mp8.mp-b .mpz-h-ic { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 30%, #171c2c) 0%, #171c2c 70%); }
+.mp.mp8.mp-b .mpz-h-ic .mp-tilew svg { filter: drop-shadow(0 12px 20px color-mix(in srgb, var(--c) 35%, transparent)); }
+.mp.mp8.mp-b .mpz-h h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; line-height: 1.12; }
+.mp.mp8.mp-b .mpz-modes, .mp.mp8.mp-b .mpz-bar .mpu-seg { background: var(--b-card); border: 0; border-radius: 16px; padding: 4px; box-shadow: 0 2px 12px rgba(120, 80, 40, .07); }
+.mp.mp8.mp-b .mpz-bar { background: transparent; border: 0; }
+.mp.mp8.mp-b .mpz-b { background: var(--b-card); border-radius: 32px; padding: 24px 32px 36px; box-shadow: var(--b-sh); }
+.mp.mp8.mp-b.mp-narrow .mpz-b { padding: 16px 14px 24px; border-radius: 24px; }
+
+@container isi (max-width: 760px) {
+	.mp.mp8.mp-b .mpb-organs { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 100px; }
+	.mp.mp8.mp-b .mpb-org.big { grid-column: span 3; } .mp.mp8.mp-b .mpb-org.xl { grid-row: span 1; }
+	.mp.mp8.mp-b .mpb-org.xl .mp-tilew svg { width: 70px; height: 70px; } .mp.mp8.mp-b .mpb-org.big:not(.xl) .mp-tilew svg { width: 58px; height: 58px; }
+	.mp.mp8.mp-b .mpb-org:not(.big) .mp-tilew svg { width: 36px; height: 36px; }
+	.mp.mp8.mp-b .mpb-row2 { grid-template-columns: minmax(0, 1fr); }
+	.mp.mp8.mp-b .mpb-hcards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+	.mp.mp8.mp-b .mpb-ph h1 { font-size: 24px; }
+	.mp.mp8.mp-b .mpz-h h1 { font-size: 26px; }
+}
+
+/* kartu bagian berwarna pada materi penyakit & obat (gaya 6.0.0): kepala bagian berlatar warna lembut + ikon putih */
+.mp.mp8.mp-b .mpz-sec { border-radius: 20px; padding: 0 0 4px; margin-bottom: 12px; background: var(--b-card); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc, #2563eb) 18%, transparent); overflow: hidden; --sc: #2563eb; }
+.mp.mp8.mp-b .mpz-sec:nth-of-type(6n+2) { --sc: #059669; } .mp.mp8.mp-b .mpz-sec:nth-of-type(6n+3) { --sc: #7c3aed; } .mp.mp8.mp-b .mpz-sec:nth-of-type(6n+4) { --sc: #ea580c; } .mp.mp8.mp-b .mpz-sec:nth-of-type(6n+5) { --sc: #0891b2; } .mp.mp8.mp-b .mpz-sec:nth-of-type(6n) { --sc: #db2777; }
+.mp.mp8.mp-b .mpz-sec.is-red { --sc: #e11d48; } .mp.mp8.mp-b .mpz-sec.is-amber { --sc: #d97706; } .mp.mp8.mp-b .mpz-sec.is-green { --sc: #16a34a; }
+.mp.mp8.mp-b .mpz-sec-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 0 0 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 14%, var(--b-card)), var(--b-card)); border: 0; }
+.mp.mp8.mp-b .mpz-sec-h > svg, .mp.mp8.mp-b .mpz-sec-h > .svg-icon { width: 26px; height: 26px; padding: 5px; border-radius: 9px; background: var(--sc); color: #fff; box-sizing: border-box; }
+.mp.mp8.mp-b .mpz-sec-t { color: color-mix(in srgb, var(--sc) 80%, #0b1a4a); font-weight: 800; }
+body.theme-dark .mp.mp8.mp-b .mpz-sec-t { color: color-mix(in srgb, var(--sc) 55%, #fff); }
+.mp.mp8.mp-b .mpz-sec-b { padding: 0 14px 8px; }

@@ -272,20 +272,21 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "7.3.0"; hub.plugin.requestSave(); }
-	return v.seen === "7.3.0";
+	if (set) { v.seen = "7.7.0"; hub.plugin.requestSave(); }
+	return v.seen === "7.7.0";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 7.3.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Anatomy Studio · 14 alat klinis · DM 2026" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 7.7.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Penyakit: ruang klinis · peta pengetahuan · sorotan" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("bone", "Atlas 3D: Anatomy Studio", "Warna jaringan lebih alami, pencahayaan studio dengan bayangan halus, ruang kerja setinggi layar, dan lembar bawah di HP. Atur di tombol Tampilan.");
-	it("layout-dashboard", "Tampilan baru yang lebih ringkas", "Sistem desain baru: navigasi, tabel, kartu, dan formulir lebih padat dan terbaca di laptop maupun HP, termasuk mode gelap.");
-	it("stethoscope", "14 alat klinis", "Monitoring cairan, pengenceran obat IV, elektrolit, timer banyak pasien, laporan klinis, transfusi, gawat darurat anak, dan lainnya di menu Alat klinis.");
-	it("pill", "Diabetes: konsensus ADA/EASD 2026", "Materi DM tipe 2 diperbarui, 9 obat baru (GLP-1, tirzepatid, finerenon, dll.), dan tab Terapi DM 2026 di Prolanis.");
-	it("timer", "Timer & widget beranda", "Timer evaluasi ulang tetap berjalan walau halaman berpindah; widget Alat klinis, Timer, dan Monitoring cairan di Beranda.");
+	it("stethoscope", "Ruang klinis penyakit", "Checklist tanda bahaya, anamnesis, pemeriksaan fisik dan penunjang dengan 4 status (positif, negatif, belum diperiksa, tidak dapat dinilai), lalu draf SOAP yang Anda tinjau sebelum masuk CPPT.");
+	it("share-2", "Peta pengetahuan", "Gejala, pemeriksaan, diagnosis banding, obat, komplikasi, dan faktor risiko dari isi materi dalam satu peta; bisa diekspor ke Obsidian Canvas.");
+	it("highlighter", "Sorotan & catatan", "Pilih teks di Materi lengkap untuk menyorot dengan 5 warna, menambah catatan, menyalin sebagai Markdown, atau mendengarkannya.");
+	it("calculator", "Kalkulator terkait", "Kalkulator MedPro yang relevan (mis. CURB-65, qSOFA, Wells, GCS) muncul di Ruang klinis dan Tata laksana.");
+	it("folder-heart", "Koleksi, tabel & hari ini", "Koleksi pribadi (mis. Jaga IGD), tabel 815 penyakit yang bisa diurutkan, penyakit & kasus hari ini, pencarian toleran salah ketik dan riwayat pencarian.");
+	it("smartphone", "Lebih nyaman di HP", "Header penyakit lebih pendek, tabel jadi kartu, posisi gulir tiap tab diingat.");
 	const row = c.createDiv("mp-v3-nrow");
 	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Alat klinis" });
 	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Sesuaikan beranda" });

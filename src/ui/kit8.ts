@@ -88,10 +88,10 @@ export interface Split { left: HTMLElement; main: HTMLElement; right: HTMLElemen
  * Tiga panel responsif: daftar · isi · konteks. Panel samping menempel & menggulir sendiri, isi memakai gulir halaman.
  * Layar sedang: panel kanan menjadi laci. HP: daftar ↔ isi bergantian, panel kanan lewat lembar bawah.
  */
-export function split(hub: HubView, el: HTMLElement, o: { key: string; left: string; right?: string; detail?: boolean; cls?: string }): Split {
+export function split(hub: HubView, el: HTMLElement, o: { key: string; left: string; right?: string; detail?: boolean; cls?: string; read?: boolean }): Split {
 	el.addClass("is-ws"); const w = el.createDiv(("mpu-split " + (o.cls ?? "")).trim()); const S = ((hub.plugin.data as PanelStore).panel ??= {}), st = (S[o.key] ??= {});
 	const left = w.createEl("aside", { cls: "mpu-sp-l", attr: { "aria-label": o.left } }), main = w.createDiv("mpu-sp-m"), right = w.createEl("aside", { cls: "mpu-sp-r", attr: { "aria-label": o.right ?? "Konteks" } });
-	if (!o.right) w.addClass("no-right"); w.toggleClass("hide-l", !!st.l); w.toggleClass("hide-r", !!st.r); w.toggleClass("has-detail", !!o.detail);
+	if (!o.right) w.addClass("no-right"); w.toggleClass("hide-l", st.l === undefined ? !!o.read && hub.contentEl.hasClass("mp-b") && hub.contentEl.clientWidth < 1700 : !!st.l); /* 7.4: materi terbuka → ruang baca lega (daftar bisa dibuka lagi) */ w.toggleClass("hide-r", !!st.r); w.toggleClass("has-detail", !!o.detail);
 	const set = (k: "l" | "r", on: boolean) => { st[k] = !on; w.toggleClass("hide-" + k, !on); hub.plugin.requestSave(); };
 	const wide = () => getComputedStyle(right).display !== "none";
 	return { left, main, right, detail: (on) => w.toggleClass("has-detail", on), setLeft: (on) => set("l", on), setRight: (on) => set("r", on), has: { l: () => !w.hasClass("hide-l"), r: () => !w.hasClass("hide-r") },

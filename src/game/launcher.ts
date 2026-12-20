@@ -191,3 +191,6 @@ export function gameHomeCard(hub: HubView, el: HTMLElement) {
 	if (S && S.weak.length) btn(act, `Ulangi: ${S.weak[0].name.length > 22 ? S.weak[0].name.slice(0, 21) + "…" : S.weak[0].name}`, "rotate-ccw", () => void openPixelClinic(p, S.weak[0].mp), "soft");
 	else if (D.done) btn(act, "Kasus acak", "shuffle", () => void openPixelClinic(p, randomCase()), "soft");
 }
+
+/** Data ringkas untuk widget beranda "Pixel Clinic Live" — membaca simpanan gim yang sama, tanpa state baru. */
+export function pclHomeData(hub: HubView) { return { S: summary(hub), total: totalCases(), D: dailyCase(hub), sysName: (k: string) => SYS_NAME[k] ?? k, random: randomCase }; }

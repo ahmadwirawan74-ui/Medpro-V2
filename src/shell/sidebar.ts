@@ -11,6 +11,7 @@ import { learnedCount } from "../dz-learn";
 import { DISEASES } from "../med-dis";
 import { nrm } from "../med-ui";
 import { medIcon } from "../ui/icons";
+import { PAGE_TILE, tile } from "../ui/tiles";
 import { logoSvg } from "../ui/logo";
 import { catOfPage, catsFor, modColor, modIcon, modName, NAV_TOP, type NavCat } from "./modul";
 import { keyOf, keyText, ui } from "./prefs";
@@ -28,11 +29,17 @@ export function matchPages(hub: HubView, q: string): Page[] {
 	return hits.sort((a, b) => score(a) - score(b));
 }
 
+const CAT_TILE: Record<string, string> = { penyakit: "buku", obat: "kapsul", penunjang: "kalkulator", pasien: "pasien", darurat: "igd", belajar: "kuis", ibuanak: "bayi", spesial: "otak", kesmas: "geo", dokumen: "catatan", karier: "statistik", atur: "pengaturan" };
+const TOP_TILE: Partial<Record<Page, string>> = { med: "rumah", mklinis: "stetoskop", magenda: "kalender", mpomodoro: "pomodoro", mfavorit: "favorit" };
+/** Ikon ubin berwarna untuk halaman (tampilan B); bila halaman tidak punya ubin sendiri, pakai ubin kategorinya. */
+export function pageTile(pg: Page): string { return PAGE_TILE[pg] ?? TOP_TILE[pg] ?? CAT_TILE[catOfPage(pg)?.id ?? ""] ?? "buku"; }
+export const catTile = (id: string) => CAT_TILE[id] ?? "buku";
+
 /** Satu baris menu. Dipakai sidebar & lembar menu HP. */
 export function navItem(hub: HubView, host: HTMLElement, pg: Page, done: () => void, o: { sub?: boolean; star?: boolean } = {}): HTMLElement {
 	const it = host.createEl("button", { cls: "mpu-nav-i", attr: { type: "button", "data-page": pg, title: PAGES[pg]?.desc ?? "" } });
 	it.style.setProperty("--mp-mod", modColor(pg));
-	medIcon(it, modIcon(pg), 18);
+	if (!hub.contentEl.hasClass("mp-b") || !tile(it.createSpan("mpu-nav-tile"), pageTile(pg), 28)) medIcon(it, modIcon(pg), 18);
 	const t = it.createSpan({ cls: "mpu-nav-l", text: modName(pg) });
 	if (o.sub) t.createSpan({ cls: "mpu-nav-d", text: PAGES[pg]?.desc ?? "" });
 	it.createSpan({ cls: "mpu-nav-n", attr: { "data-badge": pg } });
@@ -56,7 +63,7 @@ export class Sidebar {
 	sync(force = false) {
 		const h = this.hub, rail = h.railMode, narrow = h.contentEl.hasClass("mp-narrow"); if (narrow) { this.el.empty(); this.sig = ""; return; }
 		const hid = JSON.stringify((h.plugin.data as { navHide?: unknown }).navHide ?? "") + JSON.stringify((h.plugin.data as { navProfile?: unknown }).navProfile ?? "");
-		const sig = `${rail}|${homeMode(h)}|${hid}`;
+		const sig = `${rail}|${homeMode(h)}|${hid}|${h.contentEl.hasClass("mp-b")}`;
 		if (force || sig !== this.sig) { this.sig = sig; this.build(rail); }
 		this.drawFav(); this.drawRecent(); this.mark();
 	}
@@ -116,7 +123,7 @@ export class Sidebar {
 	private cat(L: HTMLElement, c: NavCat, rail: boolean) {
 		const h = this.hub; const subs = c.subs.map(([t, ps]) => [t, ps.filter((p) => PAGES[p] && !isHidden(h, p))] as [string, Page[]]).filter((s) => s[1].length); if (!subs.length) return;
 		const box = L.createDiv({ cls: "mpu-nav-cat", attr: { "data-cat": c.id } }); const pages = subs.flatMap((s) => s[1]);
-		const hd = box.createEl("button", { cls: "mpu-nav-c", attr: { type: "button" } }); hd.style.setProperty("--mp-mod", modColor(pages[0])); medIcon(hd, c.icon, 18);
+		const hd = box.createEl("button", { cls: "mpu-nav-c", attr: { type: "button" } }); hd.style.setProperty("--mp-mod", modColor(pages[0])); if (!h.contentEl.hasClass("mp-b") || !tile(hd.createSpan("mpu-nav-tile"), catTile(c.id), 28)) medIcon(hd, c.icon, 18);
 		if (rail) { TIP(hd, c.t); hd.onclick = (e) => { e.stopPropagation(); this.openFly(hd, c, subs); }; return; }
 		hd.createSpan({ cls: "mpu-nav-l", text: c.t }); hd.createSpan({ cls: "mpu-nav-k", text: String(pages.length) }); setIcon(hd.createSpan({ cls: "mpu-nav-v", attr: { "aria-hidden": "true" } }), "chevron-right");
 		const body = box.createDiv("mpu-nav-b"); let built = false;
@@ -167,6 +174,7 @@ export class Sidebar {
 		} catch (e) { console.error(e); }
 		const a = f.createDiv("mpu-nav-fa"); const ib = (ic: string, l: string, on: () => void) => { const b = a.createEl("button", { cls: "mpu-ib", attr: { type: "button" } }); setIcon(b, ic); TIP(b, l); if (!rail) b.setAttr("data-tooltip-position", "top"); b.onclick = on; };
 		ib("palette", "Pusat tampilan", () => h.navigate("mtampilan")); ib("settings", "Pengaturan MedPro", () => h.plugin.openSettings());
+		ib("eye-off", "Sembunyikan sidebar", () => h.setSideOff(true));
 	}
 	/** Gagang pengubah lebar (tarik, atau panah kiri/kanan; klik ganda = lebar bawaan). */
 	private grip() {

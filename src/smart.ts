@@ -11,6 +11,8 @@ import type { HubView, Page } from "./hub-view";
 import { PAGES } from "./hub-view";
 import { siblingsOf } from "./pusat";
 import { modColor, modIcon, modName } from "./shell/modul";
+import { pageTile } from "./shell/sidebar";
+import { tile } from "./ui/tiles";
 import { allDrugs, calcDrug, med } from "./medis";
 import { Patient, ageMonths, ageText, ckdEpi, searchDrugs } from "./med-engine";
 import { cppt, cpptPrefillFor } from "./med-cppt";
@@ -266,7 +268,7 @@ export function flowStrip(hub: HubView, host: HTMLElement) {
 	if (!next.length && !rel.length && !hasRes) return;
 	const w = host.createEl("nav", { cls: "mp-flow", attr: { "aria-label": "Langkah berikutnya & alat terkait" } });
 	const row = (t: string) => { const r = w.createDiv("mp-flow-r"); r.createSpan({ cls: "mp-flow-h", text: t }); return r.createDiv("mp-flow-row"); };
-	const item = (h: HTMLElement, pg: Page, label: string, sub = false) => { const b = h.createEl("button", { cls: "mp-flow-i" + (sub ? " is-sub" : ""), attr: { type: "button", title: PAGES[pg]!.desc } }); b.style.setProperty("--mp-mod", modColor(pg)); kitIcon(b, modIcon(pg), 16); b.createSpan({ text: label }); b.onclick = () => hub.navigate(pg); };
+	const item = (h: HTMLElement, pg: Page, label: string, sub = false) => { const b = h.createEl("button", { cls: "mp-flow-i" + (sub ? " is-sub" : ""), attr: { type: "button", title: PAGES[pg]!.desc } }); b.style.setProperty("--mp-mod", modColor(pg)); if (!(hub.contentEl.hasClass("mp-b") && tile(b, pageTile(pg), 22))) kitIcon(b, modIcon(pg), 16); b.createSpan({ text: label }); b.onclick = () => hub.navigate(pg); };
 	if (hasRes) {
 		const p = PT(hub), r = row("Hasil");
 		const act = (ic: string, t: string, on: () => void) => { const b = r.createEl("button", { cls: "mp-flow-i", attr: { type: "button" } }); kitIcon(b, ic, 16); b.createSpan({ text: t }); b.onclick = on; };

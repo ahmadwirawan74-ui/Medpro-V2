@@ -1,0 +1,47 @@
+/* ==========================================================================
+   MedPro 7.4 — halaman Obat & Resep dalam tampilan B (Colorful Clinical)
+   ========================================================================== */
+/* ---- obat: kepala sebagai kartu hero bergradien + rak sediaan ---- */
+.mp.mp8.mp-b .mpb-dhero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; background: linear-gradient(150deg, #dbeafe 0%, #fff 55%, #fef3c7 100%); border-radius: 32px; padding: 22px 26px; margin-bottom: 14px; box-shadow: var(--b-sh); }
+body.theme-dark .mp.mp8.mp-b .mpb-dhero { background: linear-gradient(150deg, #0f2346 0%, #171c2c 55%, #2a2109 100%); }
+.mp.mp8.mp-b .mpb-dhero h1 { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+.mp.mp8.mp-b .mpb-dhero .mpz-h-ic.is-tile { width: auto; height: auto; background: none; }
+.mp.mp8.mp-b .mpb-dhero .mpz-h-ic.is-tile svg { filter: drop-shadow(0 12px 20px rgba(37, 99, 235, .28)); }
+.mp.mp8.mp-b .mpb-dhero .mpz-h-a { grid-column: 2 / -1; }
+.mp.mp8.mp-b .mpb-shelf { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; align-items: flex-end; padding: 10px 8px 6px; border-bottom: 8px solid #e7d7c4; border-radius: 0 0 6px 6px; }
+body.theme-dark .mp.mp8.mp-b .mpb-shelf { border-bottom-color: #3f3a33; }
+.mp.mp8.mp-b .mpb-shelf button { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; height: auto; padding: 8px 2px; border: 0; box-shadow: none; background: none; border-radius: 18px; text-align: center; cursor: pointer; white-space: normal; transition: transform .18s, background .18s; }
+.mp.mp8.mp-b .mpb-shelf button:hover { transform: translateY(-4px); background: rgba(255, 255, 255, .85); box-shadow: 0 8px 18px rgba(37, 99, 235, .15); }
+body.theme-dark .mp.mp8.mp-b .mpb-shelf button:hover { background: rgba(255, 255, 255, .06); }
+.mp.mp8.mp-b .mpb-shelf small { font-size: 11.5px; font-weight: 700; color: var(--b-ink); line-height: 1.25; }
+.mp.mp8.mp-b .mpo-d .mpz-b { background: var(--b-card); border-radius: 32px; padding: 24px 30px 34px; box-shadow: var(--b-sh); }
+/* dosis: angka besar berwarna */
+.mp.mp8.mp-b .mpo-q { border-radius: 20px; padding: 12px 14px; margin-bottom: 8px; background: linear-gradient(160deg, color-mix(in srgb, #2563eb 8%, var(--b-card)), var(--b-card) 70%); border: 0; }
+.mp.mp8.mp-b .mpo-q + .mpo-q { border-top: 0; }
+.mp.mp8.mp-b .mpo-q .w { font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #2563eb; }
+.mp.mp8.mp-b .mpo-q .v { font-size: 19px; font-weight: 800; letter-spacing: -.015em; color: #1d4ed8; line-height: 1.3; }
+body.theme-dark .mp.mp8.mp-b .mpo-q .v { color: #93c5fd; }
+.mp.mp8.mp-b .mpz-sec.is-red { background: #fff1f2; border-radius: 22px; padding: 12px 16px; box-shadow: inset 6px 0 0 #f43f5e; border: 0; }
+.mp.mp8.mp-b .mpz-sec.is-amber { background: #fefce8; border-radius: 22px; padding: 12px 16px; border: 0; }
+body.theme-dark .mp.mp8.mp-b .mpz-sec.is-red { background: rgba(244, 63, 94, .1); } body.theme-dark .mp.mp8.mp-b .mpz-sec.is-amber { background: rgba(234, 179, 8, .08); }
+.mp.mp8.mp-b .mpo-prep { border-radius: 14px; }
+
+/* ---- resep: kartu pasien, baris obat bergaris warna, kertas resep ---- */
+.mp.mp8.mp-b .mprx-pt:not(.is-more) { background: linear-gradient(150deg, #dbeafe, #fff 70%); border: 0; border-radius: 24px; padding: 14px 18px; box-shadow: var(--b-sh); }
+body.theme-dark .mp.mp8.mp-b .mprx-pt:not(.is-more) { background: linear-gradient(150deg, #0f2346, #171c2c 70%); }
+.mp.mp8.mp-b .mprx-pt input, .mp.mp8.mp-b .mprx-dx input { border-radius: 12px; }
+.mp.mp8.mp-b .mprx-r { background: var(--b-card); border: 0; border-radius: 24px; padding: 12px 16px; margin-bottom: 10px; box-shadow: inset 6px 0 0 var(--mp-mod, #0d9488), var(--b-sh); }
+.mp.mp8.mp-b .mprx-r:nth-child(3n+2) { --mp-mod: #2563eb; } .mp.mp8.mp-b .mprx-r:nth-child(3n+3) { --mp-mod: #ea580c; } .mp.mp8.mp-b .mprx-r:nth-child(3n+1) { --mp-mod: #7c3aed; }
+.mp.mp8.mp-b .mprx-sug button, .mp.mp8.mp-b .mprx-sug .mpu-chip { border-radius: 999px; font-weight: 800; color: #0f766e; box-shadow: inset 0 0 0 2px #99f6e4; background: var(--b-card); border: 0; }
+.mp.mp8.mp-b .mprx-paper { background: #fffdf7; border-radius: 10px; padding: 26px 22px; box-shadow: 0 14px 40px rgba(120, 80, 40, .16); font-family: Georgia, serif; transform: rotate(.6deg); transition: transform .3s; position: relative; color: #1f2937; }
+.mp.mp8.mp-b .mprx-paper:hover { transform: rotate(0); }
+.mp.mp8.mp-b .mprx-paper::before { content: ""; position: absolute; left: 50%; top: -12px; width: 110px; height: 24px; margin-left: -55px; border-radius: 8px; background: linear-gradient(#94a3b8, #64748b); }
+@media (prefers-reduced-motion: reduce) { .mp.mp8.mp-b .mprx-paper { transform: none; transition: none; } .mp.mp8.mp-b .mpb-shelf button { transition: none; } }
+
+@container isi (max-width: 760px) {
+	.mp.mp8.mp-b .mpb-dhero { grid-template-columns: auto minmax(0, 1fr); padding: 18px; border-radius: 26px; }
+	.mp.mp8.mp-b .mpb-dhero h1 { font-size: 30px; }
+	.mp.mp8.mp-b .mpb-dhero .mpz-h-a { grid-column: 1 / -1; }
+	.mp.mp8.mp-b .mpb-shelf button { width: 74px; } .mp.mp8.mp-b .mpb-shelf svg { width: 40px; height: 40px; }
+	.mp.mp8.mp-b .mpo-d .mpz-b { padding: 16px 14px 24px; border-radius: 24px; }
+}

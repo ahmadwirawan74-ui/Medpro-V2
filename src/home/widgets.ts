@@ -38,6 +38,8 @@ import { setHubTab } from "../tab-hub";
 import { play } from "../sound";
 import { activeDrafts } from "../v45";
 import { drugForm } from "../ui/art";
+import { PAGE_TILE, tile } from "../ui/tiles";
+import { setHomeMode } from "../shell/mode";
 import { dsDrawer } from "../ui/ds";
 import { SYS_ICON } from "../ui/icons";
 import { bars, btn, empty, heat, ib, icon, line, pane, radar, ring, seg, spark, status, tag, type Tone } from "../ui/kit8";
@@ -58,10 +60,13 @@ export function wToday(h: HTMLElement, { hub, clinic }: Ctx) {
 	const ws = addD(t, -((dOf(t).getDay() + 6) % 7)), wk = occurrences(p, ws, addD(ws, 6)), strip = b.createDiv("mph-week");
 	for (let i = 0; i < 7; i++) { const d = addD(ws, i), o = wk.filter((x) => x.date === d && x.kind !== "konsulen"), c = strip.createEl("button", { cls: "mph-wd" + (d === t ? " is-on" : ""), attr: { type: "button", "aria-label": `${dOf(d).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}, ${o.length} agenda` } }); c.createSpan({ text: dOf(d).toLocaleDateString("id-ID", { weekday: "short" }).slice(0, 3) }); c.createSpan({ cls: "n", text: String(dOf(d).getDate()) }); const k = c.createSpan("d"); for (const x of [...new Set(o.map((x) => KIND[x.kind].color))].slice(0, 3)) k.createSpan().style.background = x; c.onclick = () => { a.cursor = d; a.tab = "kalender"; hub.navigate("magenda"); }; }
 	const occ = occurrences(p, t, t, true), T = b.createDiv("mph-tl"), now = new Date(), nm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-	const sched = occ.filter((o) => o.kind !== "tugas" && o.kind !== "konsulen"), tasks = jaga(p).tasks.filter((x) => !x.done && x.due && x.due < dOf(addD(t, 1)).getTime()).sort((x, y) => (x.due ?? 0) - (y.due ?? 0)), pts = cppt(hub).patients;
+	const sched = occ.filter((o) => o.kind !== "tugas" && o.kind !== "konsulen" && (clinic || !o.pid)), due = jaga(p).tasks.filter((x) => !x.done && x.due && x.due < dOf(addD(t, 1)).getTime()).sort((x, y) => (x.due ?? 0) - (y.due ?? 0)), pts = cppt(hub).patients;
+	// mode Belajar = dashboard umum: tugas yang terkait pasien diringkas jadi hitungan tanpa nama (data pendidikan & pasien tidak dicampur)
+	const tasks = clinic ? due : due.filter((x) => !x.pid), ptTasks = clinic ? 0 : due.length - tasks.length;
 	for (const o of sched.slice(0, 5)) { const r = T.createEl("button", { cls: "mph-ev" + (!o.allDay && (o.stop ?? o.start ?? "") < nm ? " is-past" : ""), attr: { type: "button" } }); r.style.setProperty("--mp-mod", KIND[o.kind].color); r.createSpan({ cls: "t", text: o.allDay ? "Hari ini" : o.start ?? "" }); const x = r.createSpan("x"); x.createSpan({ text: o.title }); if (o.sub) x.createSpan({ cls: "s", text: o.sub }); r.onclick = () => (o.pid ? cpptOpenPatient(hub, o.pid) : hub.navigate("magenda")); }
 	for (const x of tasks.slice(0, 4)) { const late = x.due! < Date.now(), r = T.createEl("label", { cls: "mph-ev is-task" + (late ? " is-late" : "") }); r.createSpan({ cls: "t", text: hm(x.due!) }); const k = r.createEl("input", { type: "checkbox" }); const y = r.createSpan("x"); y.createSpan({ text: x.text }); const pt = pts.find((q) => q.id === x.pid); if (pt) y.createSpan({ cls: "s mpu-id", text: pt.name }); k.onchange = () => { x.done = true; x.doneAt = Date.now(); p.requestSave(); play("correct"); r.addClass("is-done"); window.setTimeout(() => { r.remove(); hub.refreshBadges(); }, 400); }; }
-	const kt = pts.filter((q) => q.ctrl === t); if (kt.length) line(T, { icon: "kalender", t: `${kt.length} pasien kontrol hari ini`, s: kt.map((q) => q.name).join(", "), on: go(hub, "mpoli") });
+	if (ptTasks) line(T, { icon: "stetoskop", t: `${ptTasks} tugas klinis jatuh tempo`, s: "Rincian pasien ada di mode Klinis", on: () => { setHomeMode(hub, "clinic"); hub.renderPage(); } });
+	const kt = pts.filter((q) => q.ctrl === t); if (kt.length) line(T, { icon: "kalender", t: `${kt.length} pasien kontrol hari ini`, s: clinic ? kt.map((q) => q.name).join(", ") : "Nama pasien hanya tampil di mode Klinis", on: go(hub, "mpoli") });
 	const st = currentStase(hub); if (st) T.createDiv({ cls: "mpu-hint", text: `Stase ${st.name}${st.to ? `, sampai ${dOf(st.to).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}` : ""}` });
 	const ex = exams(p, (med(p) as unknown as { dzLearned?: string[] }).dzLearned ?? [], DISEASES, (f, to) => focusMinBetween(pomo(p), f, to))[0];
 	if (ex) { const sg = examSuggestion(hub); line(T, { icon: "kuis", color: "#dc2626", t: `${ex.ev.title}, H-${ex.days}`, s: sg?.d ? `Disarankan hari ini: ${sg.d.name}` : `${ex.learned}/${ex.total} materi dipelajari`, on: () => (sg?.d ? openDisease(hub, sg.d.id) : hub.navigate("magenda")) }); }
@@ -95,12 +100,16 @@ export function wPomo(h: HTMLElement, { hub }: Ctx) {
 }
 
 // ================================================================ akses cepat
-const Q_LEARN: Page[] = ["medpenyakit", "medobat", "medpf", "medanat", "mlatihan", "mflash", "medtools", "medresep", "medlab", "mrehab"], Q_CLIN: Page[] = ["mpasien", "medcppt", "medresep", "mdosis", "medlab", "medtools", "medobat", "medinter", "migd", "msurat"];
+const Q_LEARN: Page[] = ["medpenyakit", "medobat", "medresep", "medanat", "medpf", "medtools", "medlab", "medekg", "migd", "medinter", "medtox", "mprosedur"], Q_CLIN: Page[] = ["mpasien", "medcppt", "medresep", "mdosis", "medlab", "medtools", "medobat", "medinter", "migd", "msurat"];
 const qKey = (c: boolean) => "medpro-6-links-" + (c ? "clinic" : "learn");
 export function quickOf(hub: HubView, clinic: boolean): Page[] { let v: unknown = null; try { v = hub.app.loadLocalStorage(qKey(clinic)); } catch { /* */ } const L = Array.isArray(v) ? [...new Set(v.filter((x): x is Page => typeof x === "string" && x !== "med" && !!PAGES[x as Page]))].slice(0, 12) : []; return L.length ? L : clinic ? Q_CLIN : Q_LEARN; }
 export function wQuick(h: HTMLElement, { hub, clinic }: Ctx) {
+	const B = !!h.closest(".mph-skin-b"); // tampilan B: kepala "Akses cepat" + tautan Atur, ubin besar 6 kolom
+	if (B) { h.addClass("mpb-tile"); h.addClass("mpb-quick"); const t = h.createDiv("mpb-th"); const k = t.createSpan({ cls: "mpb-k", text: "Akses cepat" }); k.style.setProperty("--c", "#4f46e5"); const a = t.createEl("button", { cls: "mpb-lnk", text: "Atur", attr: { type: "button" } }); a.onclick = () => quickEdit(hub, clinic); }
 	const g = h.createEl("nav", { cls: "mph-quick", attr: { "aria-label": "Akses cepat" } });
-	for (const pg of quickOf(hub, clinic)) { const b = g.createEl("button", { cls: "mph-q", attr: { type: "button", title: PAGES[pg]!.desc } }); b.style.setProperty("--mp-mod", modColor(pg)); icon(b.createSpan("mph-q-ic"), modIcon(pg), 24); b.createSpan({ cls: "mph-q-t", text: modName(pg) }); const n = hub.badge(pg); if (n) b.createSpan({ cls: "mph-q-n", text: n }); b.onclick = go(hub, pg); }
+	for (const pg of quickOf(hub, clinic)) { const b = g.createEl("button", { cls: "mph-q", attr: { type: "button", title: PAGES[pg]!.desc } }); b.style.setProperty("--mp-mod", modColor(pg)); { const ic = b.createSpan("mph-q-ic"); if (!PAGE_TILE[pg] || !tile(ic, PAGE_TILE[pg], B ? 52 : 34)) icon(ic, modIcon(pg), 24); else b.addClass("has-tile"); } b.createSpan({ cls: "mph-q-t", text: modName(pg) }); const n = hub.badge(pg); if (n) b.createSpan({ cls: "mph-q-n", text: n }); b.onclick = go(hub, pg); }
+	if (B) return;
+	const all = g.createEl("button", { cls: "mph-q is-all", attr: { type: "button", title: "Semua fitur MedPro" } }); { const ic = all.createSpan("mph-q-ic"); if (!tile(ic, "cari", 34)) icon(ic, "layout-grid", 22); } all.createSpan({ cls: "mph-q-t", text: "Semua fitur" }); all.onclick = () => openPusat(hub);
 	const e = g.createEl("button", { cls: "mph-q is-add", attr: { type: "button", title: "Atur akses cepat" } }); icon(e.createSpan("mph-q-ic"), "pencil", 18); e.createSpan({ cls: "mph-q-t", text: "Atur" }); e.onclick = () => quickEdit(hub, clinic);
 }
 function quickEdit(hub: HubView, clinic: boolean) {

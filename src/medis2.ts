@@ -14,6 +14,7 @@ import { allDrugs, catOf, disclaimer, drugById, field, hero, list, med, openDrug
 import { play } from "./sound";
 import { CALCS, antidoteCalcs } from "./med-antidot";
 import { btn, confetti } from "./util";
+import { moaDiagram } from "./obat/mekanisme";
 
 // ================================================================ util
 const shuffle = <T>(a: T[]): T[] => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -31,6 +32,8 @@ export function classOfDrug(d: Drug): DrugClass | undefined {
 let openCls: string | null = null;
 let clsQ = "";
 let clsGroup = "";
+/** 7.5: tampilan penjelajah golongan — kartu, pohon, atau peta (mindmap) */
+let clsView: "kartu" | "pohon" | "peta" = "kartu";
 export function openClass(hub: HubView, id: string) { openCls = id; if (hub.page === "medclass") hub.renderPage(); else hub.navigate("medclass"); }
 
 export function renderMedClass(hub: HubView, el: HTMLElement) {
@@ -58,13 +61,17 @@ export function renderMedClass(hub: HubView, el: HTMLElement) {
 	};
 	mk("", "✨ Semua");
 	for (const g of CLASS_GROUPS) if (CLASSES.some((c) => c.group === g)) mk(g, g);
+	const vw = el.createDiv("mp-k-seg mp-cls-view"); vw.setAttr("role", "radiogroup"); vw.setAttr("aria-label", "Tampilan golongan");
+	for (const [id, l] of [["kartu", "Kartu"], ["pohon", "Pohon"], ["peta", "Peta"]] as const) { const b = vw.createEl("button", { cls: "mp-k-seg-b" + (clsView === id ? " is-on" : ""), text: l, attr: { type: "button", role: "radio", "aria-checked": String(clsView === id) } }); b.onclick = () => { clsView = id; vw.querySelectorAll(".mp-k-seg-b").forEach((x) => { x.toggleClass("is-on", x === b); x.setAttr("aria-checked", String(x === b)); }); draw(); }; }
 	const grid = el.createDiv("mp-md-clsgrid");
 	const draw = () => {
-		grid.empty();
+		grid.empty(); grid.toggleClass("is-tree", clsView === "pohon"); grid.toggleClass("is-map", clsView === "peta");
 		const s = clsQ.trim().toLowerCase();
 		const hit = (c: DrugClass) => !s || [c.name, c.mech, c.proto, c.pearl, ...c.use, ...c.ae, ...c.caution].some((x) => x.toLowerCase().includes(s)) || membersOf(c, all).some((d) => d.name.toLowerCase().includes(s));
 		const list2 = CLASSES.filter((c) => (!clsGroup || c.group === clsGroup) && hit(c));
 		if (!list2.length) { grid.createDiv({ cls: "mp-md-empty", text: "Tidak ada golongan yang cocok." }); return; }
+		if (clsView === "pohon") return clsTree(hub, grid, list2, all, !!s);
+		if (clsView === "peta") return clsMap(hub, grid, list2, all, (g) => { clsGroup = g; chips.querySelectorAll(".mp-md-chip").forEach((x, i) => x.toggleClass("is-on", (i === 0 && !g) || x.textContent === g)); draw(); });
 		list2.forEach((c, i) => {
 			const card = grid.createEl("button", { cls: "mp-md-clscard" });
 			card.style.setProperty("--c", c.color);
@@ -85,6 +92,58 @@ export function renderMedClass(hub: HubView, el: HTMLElement) {
 	disclaimer(el);
 }
 
+/** Pohon: kelompok → golongan → obat (data golongan & anggota dari database). */
+function clsTree(hub: HubView, host: HTMLElement, list2: DrugClass[], all: Drug[], open: boolean) {
+	for (const g of CLASS_GROUPS) {
+		const cs = list2.filter((c) => c.group === g); if (!cs.length) continue;
+		const n = new Set(cs.flatMap((c) => membersOf(c, all).map((d) => d.id))).size;
+		const det = host.createEl("details", { cls: "mp-cls-tg" }); det.open = open || !!clsGroup || list2.length <= 12; det.style.setProperty("--c", cs[0].color);
+		const sm = det.createEl("summary"); sm.createSpan({ cls: "t", text: g }); sm.createSpan({ cls: "n", text: `${cs.length} golongan · ${n} obat` });
+		const ul = det.createDiv("mp-cls-tl");
+		for (const c of cs) {
+			const ms = membersOf(c, all), r = ul.createDiv("mp-cls-tc"); r.style.setProperty("--c", c.color);
+			const h = r.createEl("button", { cls: "mp-cls-tch", attr: { type: "button", title: c.mech } }); h.createSpan({ cls: "i", text: c.icon }); const tx = h.createSpan("x"); tx.createSpan({ cls: "t", text: c.name }); tx.createSpan({ cls: "s", text: `Prototipe: ${c.proto}` }); h.createSpan({ cls: "n", text: String(ms.length) });
+			h.onclick = () => { openCls = c.id; hub.renderPage(); };
+			if (ms.length) { const dl = r.createDiv("mp-cls-td"); for (const d of ms.slice(0, 14)) { const b = dl.createEl("button", { cls: "mp-cls-dr", text: d.name, attr: { type: "button" } }); b.onclick = () => openDrug(hub, d.id); } if (ms.length > 14) dl.createSpan({ cls: "mp-cls-more", text: `+${ms.length - 14} lainnya` }); }
+		}
+	}
+}
+/** Peta (mindmap) radial: tanpa filter = kelompok di sekeliling pusat; dengan kelompok = golongan di sekeliling kelompok. */
+function clsMap(hub: HubView, host: HTMLElement, list2: DrugClass[], all: Drug[], pickGroup: (g: string) => void) {
+	const nN = clsGroup ? list2.length : CLASS_GROUPS.filter((g) => list2.some((c) => c.group === g)).length, two = nN > 11;
+	const NS = "http://www.w3.org/2000/svg", W = two ? 980 : 780, H = two ? 660 : 520, cx = W / 2, cy = H / 2;
+	const el = (p: Element, t: string, a: Record<string, string | number>) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); p.appendChild(e); return e; };
+	const wrap = host.createDiv("mp-cls-map"), svg = el(wrap, "svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Peta golongan obat" }) as SVGSVGElement;
+	type N = { label: string; sub: string; color: string; on: () => void };
+	const center = clsGroup || "Golongan obat";
+	const nodes: N[] = clsGroup
+		? list2.map((c) => ({ label: c.name, sub: `${membersOf(c, all).length} obat`, color: c.color, on: () => { openCls = c.id; hub.renderPage(); } }))
+		: CLASS_GROUPS.filter((g) => list2.some((c) => c.group === g)).map((g) => { const cs = list2.filter((c) => c.group === g); return { label: g, sub: `${cs.length} golongan`, color: cs[0].color, on: () => pickGroup(g) }; });
+	// 7.5: satu elips bila sedikit; dua elips berselang-seling bila banyak agar simpul tidak bertumpuk
+	const n = nodes.length, outer = two ? Math.ceil(n / 2) : n;
+	nodes.forEach((nd, i) => {
+		const inner = two && i >= outer, k = inner ? i - outer : i, m = inner ? n - outer : outer;
+		const a = ((k + (inner ? 0.5 : 0)) / m) * Math.PI * 2 - Math.PI / 2, rx = (W / 2 - 86) * (inner ? 0.58 : 1), ry = (H / 2 - 42) * (inner ? 0.6 : 1);
+		const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+		el(svg, "path", { d: `M${cx} ${cy} Q${(cx + x) / 2 + Math.sin(a) * 30} ${(cy + y) / 2 - Math.cos(a) * 30} ${x} ${y}`, fill: "none", stroke: nd.color, "stroke-width": 2.5, opacity: 0.45 });
+		const g = el(svg, "g", { class: "mp-cls-node", tabindex: 0, role: "button", "aria-label": `${nd.label}, ${nd.sub}` });
+		const lab = nd.label.length > 19 ? nd.label.slice(0, 18) + "…" : nd.label, w = Math.max(92, lab.length * 6.9 + 22);
+		el(g, "rect", { x: x - w / 2, y: y - 22, width: w, height: 44, rx: 22, fill: nd.color, opacity: 0.95 });
+		const t1 = el(g, "text", { x, y: y - 3, "text-anchor": "middle", fill: "#fff", "font-size": 12.5, "font-weight": 700 }); t1.textContent = lab;
+		const t2 = el(g, "text", { x, y: y + 13, "text-anchor": "middle", fill: "#fff", "font-size": 10.5, opacity: 0.9 }); t2.textContent = nd.sub;
+		el(g, "title", {}).textContent = nd.label;
+		g.addEventListener("click", nd.on); g.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter" || (e as KeyboardEvent).key === " ") { e.preventDefault(); nd.on(); } });
+	});
+	const cg = el(svg, "g", { class: "mp-cls-center" + (clsGroup ? " is-back" : ""), tabindex: clsGroup ? 0 : -1, role: clsGroup ? "button" : "img" });
+	el(cg, "circle", { cx, cy, r: 64, fill: "url(#mpclsg)" });
+	const df = el(svg, "defs", {}), lg = el(df, "linearGradient", { id: "mpclsg", x1: 0, y1: 0, x2: 1, y2: 1 }); el(lg, "stop", { offset: 0, "stop-color": "#6366f1" }); el(lg, "stop", { offset: 1, "stop-color": "#a855f7" });
+	const words = center.split(" "), lines: string[] = []; for (const w of words) { if (lines.length && (lines[lines.length - 1] + " " + w).length <= 14) lines[lines.length - 1] += " " + w; else lines.push(w); }
+	lines.slice(0, 3).forEach((l, i, A) => { const t = el(cg, "text", { x: cx, y: cy + (i - (A.length - 1) / 2) * 15 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 13, "font-weight": 800 }); t.textContent = l; });
+	if (clsGroup) { const t = el(cg, "text", { x: cx, y: cy + 44, "text-anchor": "middle", fill: "#fff", "font-size": 10, opacity: 0.85 }); t.textContent = "‹ semua kelompok"; cg.addEventListener("click", () => pickGroup("")); }
+	window.requestAnimationFrame(() => { if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2; });
+	wrap.createDiv({ cls: "mpu-hint", text: clsGroup ? "Klik golongan untuk membuka mekanisme, indikasi, dan daftar obatnya." : "Klik kelompok untuk melihat golongan di dalamnya." });
+}
+
 function classDetail(hub: HubView, el: HTMLElement, c: DrugClass, all: Drug[]) {
 	const head = el.createDiv("mp-md-dhead");
 	head.style.setProperty("--c", c.color);
@@ -100,6 +159,7 @@ function classDetail(hub: HubView, el: HTMLElement, c: DrugClass, all: Drug[]) {
 	info.createDiv({ cls: "mp-md-dhead-cls", text: `Prototipe: ${c.proto}` });
 	const g = el.createDiv("mp-md-two mp-mt");
 	section(g, "⚙️", "Mekanisme kerja", "is-teal").createDiv({ cls: "mp-md-p", text: c.mech });
+	try { const mh = createDiv(); if (moaDiagram(mh, c)) g.before(mh.firstElementChild as HTMLElement); } catch (e) { console.error(e); }
 	list(section(g, "🎯", "Penggunaan klinis"), c.use);
 	list(section(g, "🤒", "Efek samping khas", "is-amber"), c.ae);
 	list(section(g, "⚠️", "Perhatian & interaksi", "is-red"), c.caution);
