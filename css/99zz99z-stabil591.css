@@ -1,5 +1,0 @@
-/* 5.9.1 — stabil saat digambar ulang: elemen yang dipertahankan / dibuat ulang tanpa animasi masuk lagi */
-.mp .mp-v3-drafts.is-still,
-.mp .mp-ap-pill.is-still { animation: none; }
-/* bilah progres baca: lebar awal langsung disetel (tidak "tumbuh" dari 0 setiap halaman digambar ulang) */
-.mp .mp-v3-prog > div.is-init { transition: none; }
