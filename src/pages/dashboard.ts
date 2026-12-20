@@ -84,7 +84,7 @@ function attentionStrip(hub: HubView, host: HTMLElement) {
 }
 function strip(host: HTMLElement, ic: string, title: string, text: string): HTMLElement { const s = host.createDiv({ cls: "mph-note1", attr: { role: "status" } }); icon(s, ic, 17); const t = s.createDiv("t"); t.createSpan({ cls: "b", text: title }); t.createSpan({ text }); return s.createDiv("a"); }
 function newsStrip(hub: HubView, host: HTMLElement) {
-	if (whatsNewSeen(hub)) return; const a = strip(host, "tampilan", `MedPro ${hub.plugin.manifest.version}`, "Antarmuka baru: ruang kerja tiga panel, tab internal, palet Ctrl K, dan Pusat tampilan."); const done = () => { whatsNewSeen(hub, true); a.parentElement?.remove(); };
+	if (whatsNewSeen(hub)) return; const a = strip(host, "tampilan", `MedPro ${hub.plugin.manifest.version}`, "Atlas 3D Anatomy Studio, 14 alat klinis, dan materi diabetes ADA/EASD 2026."); const done = () => { whatsNewSeen(hub, true); a.parentElement?.remove(); };
 	btn(a, "Lihat perubahan", "", () => dsDrawer(hub.contentEl, "Apa yang baru", (b, close) => whatsNewCard(hub, b, () => { close(); done(); })), "soft", { sm: true }); ib(a, "x", "Tutup pengumuman", done, { cls: "is-sm" });
 }
 function roleStrip(hub: HubView, host: HTMLElement) {

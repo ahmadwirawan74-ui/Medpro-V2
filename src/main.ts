@@ -34,7 +34,7 @@ import { DEFAULT_THEME, normTheme, THEME_OPTIONS, type MedProTheme } from "./the
 import { applyPrefs, clearPrefs, type UiPrefs } from "./shell/prefs";
 import { modColor } from "./shell/modul";
 export type { MedProTheme };
-export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; theme?: MedProTheme; gameRibbon?: boolean; /** 8.0: preferensi Pusat tampilan */ ui?: UiPrefs }
+export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; /** 7.3: tampilan atlas 3D */ anatLook?: string; anatLight?: string; anatAO?: boolean; anatHair?: boolean; anatBg?: string; anatLefty?: boolean; anatPanelOff?: boolean; /** 7.3: penanda kamera cepat per model */ anatCams?: Record<string, { n: string; p: number[]; t: number[] }[]>; theme?: MedProTheme; gameRibbon?: boolean; /** 8.0: preferensi Pusat tampilan */ ui?: UiPrefs }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
 export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string; game?: unknown; pclImportChecked?: boolean }
 const DEFAULTS: MedProData = { settings: { sound: true, confetti: true, noteFolder: "MedPro", anatHD: true }, xp: 0 };

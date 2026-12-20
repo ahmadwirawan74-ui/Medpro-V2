@@ -1,0 +1,119 @@
+/* ==========================================================================
+   MedPro 7.3 — Anatomy Studio: ruang kerja atlas 3D setinggi layar.
+   Desktop: kepala ringkas · kanvas sebesar mungkin · panel kanan yang bisa dilipat.
+   HP: kanvas penuh · panel menjadi lembar bawah tiga posisi · alat mengambang (mode kidal tersedia).
+   ========================================================================== */
+
+/* ---- kepala ringkas ---- */
+.mp.mp8 .mp-x3-page.is-studio .mp-x7-head { padding: calc(6px * var(--mp-d)) calc(10px * var(--mp-d)); min-height: 0; gap: calc(10px * var(--mp-d)); margin-bottom: calc(8px * var(--mp-d)); border-radius: var(--mp-r-3); align-items: center; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x7-head h2 { font-size: var(--mp-fs-title, 18px); line-height: 1.2; margin: 0; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x7-logo { width: 32px; height: 32px; font-size: 18px; border-radius: var(--mp-r-2); }
+.mp.mp8 .mp-x3-page.is-studio .mp-x7-meta { margin-top: 2px; gap: 4px; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x7-mc { font-size: var(--mp-fs-cap); padding: 1px 6px; }
+
+/* ---- kanvas & panel setinggi layar ---- */
+.mp.mp8 .mp-x3-page.is-studio .mp-x3 { grid-template-columns: minmax(0, 1fr) minmax(300px, 344px); height: var(--a3h, min(80vh, 860px)); transition: grid-template-columns .22s ease; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3 > .mp-x3-stage,
+.mp.mp8 .mp-x3-page.is-studio .mp-x3 > .mp-x3-side { height: 100%; min-height: 0; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3-stage { background: var(--a3-bg, radial-gradient(120% 90% at 50% 32%, #f7f8fa 0%, #e4e7ec 82%)); position: relative; top: auto; }
+body.theme-dark .mp.mp8 .mp-x3-page.is-studio .mp-x3-stage { background: var(--a3-bg, radial-gradient(120% 90% at 50% 32%, #1b2433 0%, #0d121b 80%)); }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-pnl-off { grid-template-columns: minmax(0, 1fr) 0px; gap: 0; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-pnl-off > .mp-x3-side { visibility: hidden; overflow: hidden; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-full { height: 100vh; }
+
+/* tombol lipat panel */
+.mp.mp8 .mp-a3-ptog { position: absolute; right: 8px; bottom: 54px; z-index: 6; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--mp-r-2); border: 1px solid rgba(148,163,184,.28); background: rgba(15,23,42,.62); color: #e2e8f0; cursor: pointer; }
+.mp.mp8 .mp-a3-ptog:hover { background: rgba(15,23,42,.8); }
+.mp.mp8 .mp-a3-ptog svg { width: 17px; height: 17px; }
+
+/* ---- panel Tampilan ---- */
+.mp.mp8 .mp-a3-look { position: absolute; z-index: 9; top: 58px; left: 56px; width: min(340px, calc(100% - 70px)); max-height: calc(100% - 120px); overflow: auto; display: none; padding: 10px 12px 12px; border-radius: var(--mp-r-3); background: var(--mp-surface); color: var(--mp-text); border: 1px solid var(--mp-line); box-shadow: 0 10px 30px rgba(15,23,42,.22); }
+.mp.mp8 .mp-a3-look.is-on { display: block; }
+.mp.mp8 .mp-a3-lkh { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: var(--mp-fs-body); margin-bottom: 4px; }
+.mp.mp8 .mp-a3-lkx { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--mp-r-2); color: var(--mp-text-2); }
+.mp.mp8 .mp-a3-lkx:hover { background: var(--mp-surface-2, rgba(148,163,184,.14)); }
+.mp.mp8 .mp-a3-lkx svg { width: 16px; height: 16px; }
+.mp.mp8 .mp-a3-lkt { margin: 10px 0 5px; font-size: var(--mp-fs-cap); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mp-text-2); }
+.mp.mp8 .mp-a3-lkg { display: flex; flex-wrap: wrap; gap: 4px; }
+.mp.mp8 .mp-a3-lkb { all: unset; cursor: pointer; padding: 5px 9px; border-radius: var(--mp-r-2); border: 1px solid var(--mp-line); font-size: var(--mp-fs-label); font-weight: 600; line-height: 1.25; color: var(--mp-text); background: var(--mp-surface); min-height: 22px; }
+.mp.mp8 .mp-a3-lkb:hover { border-color: var(--mp-mod-line, #94a3b8); }
+.mp.mp8 .mp-a3-lkb.is-on { background: var(--mp-mod-soft, #e0f2fe); border-color: var(--mp-mod-b, #0284c7); color: var(--mp-mod-b, #0369a1); }
+.mp.mp8 .mp-a3-lkb:focus-visible { outline: 2px solid var(--mp-mod-b, #0284c7); outline-offset: 1px; }
+.mp.mp8 .mp-a3-lktg { display: grid; gap: 6px; margin-top: 12px; }
+.mp.mp8 .mp-a3-lkc { display: flex; align-items: center; gap: 8px; font-size: var(--mp-fs-label); cursor: pointer; min-height: 26px; }
+.mp.mp8 .mp-a3-lkn { margin-top: 10px; font-size: var(--mp-fs-cap); color: var(--mp-text-2); line-height: 1.45; }
+
+/* ---- sembunyikan antarmuka / mode kidal ---- */
+.mp.mp8 .mp-a3-unclean { display: none; position: absolute; z-index: 12; right: 10px; top: 10px; padding: 6px 10px; border-radius: var(--mp-r-2); border: 1px solid rgba(148,163,184,.3); background: rgba(15,23,42,.62); color: #e2e8f0; font-size: var(--mp-fs-label); cursor: pointer; }
+.mp.mp8 .mp-x3.is-clean .mp-a3-unclean { display: block; }
+.mp.mp8 .mp-x3.is-clean .mp-x3-tools, .mp.mp8 .mp-x3.is-clean .mp-x3-search, .mp.mp8 .mp-x3.is-clean .mp-x7-ldock, .mp.mp8 .mp-x3.is-clean .mp-x7-giz,
+.mp.mp8 .mp-x3.is-clean .mp-x7-zoom, .mp.mp8 .mp-x3.is-clean .mp-x7-bars, .mp.mp8 .mp-x3.is-clean .mp-a3-ptog, .mp.mp8 .mp-x3.is-clean .mp-x3-hid,
+.mp.mp8 .mp-x3.is-clean .mp-a3-look, .mp.mp8 .mp-x3.is-clean .mp-x7-kh { display: none !important; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-clean:not(.is-sheet) { grid-template-columns: minmax(0, 1fr) 0px; gap: 0; }
+.mp.mp8 .mp-x3.is-clean > .mp-x3-side { visibility: hidden; }
+.mp.mp8 .mp-x3.is-lefty .mp-x3-tools { left: auto; right: 10px; }
+.mp.mp8 .mp-x3.is-lefty .mp-x7-giz { right: auto; left: 12px; }
+.mp.mp8 .mp-x3.is-lefty .mp-x7-zoom { right: auto; left: 12px; }
+.mp.mp8 .mp-x3.is-lefty .mp-a3-look { left: auto; right: 56px; }
+
+/* ---- HP: kanvas penuh + lembar bawah ---- */
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet { display: block; position: relative; height: var(--a3h, calc(100dvh - 120px)); overflow: hidden; border-radius: var(--mp-r-3); }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet > .mp-x3-stage { position: absolute; inset: 0; height: auto; border-radius: 0; z-index: 1; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet > .mp-x3-side {
+	position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; height: 30%; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
+	background: var(--mp-surface); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 26px rgba(15,23,42,.18); padding: 0 10px 8px; transition: height .22s ease;
+}
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet > .mp-x3-side.is-drag { transition: none; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-min > .mp-x3-side { height: 108px; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-half > .mp-x3-side { height: 52%; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-full > .mp-x3-side { height: 92%; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet > .mp-x3-side > .mp-x3-panel { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-min > .mp-x3-side > .mp-x3-panel { overflow: hidden; }
+.mp.mp8 .mp-a3-sheeth { all: unset; flex: none; display: grid; place-items: center; height: 22px; cursor: grab; touch-action: none; }
+.mp.mp8 .mp-a3-grip { width: 42px; height: 5px; border-radius: 3px; background: var(--mp-line-2, #cbd5e1); }
+/* alat & dok lapisan tidak tertutup lembar */
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-min .mp-x7-ldock { bottom: 116px; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-min .mp-x7-bars { bottom: 158px; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-half .mp-x7-ldock,
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-full .mp-x7-ldock,
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.sheet-full .mp-x3-tools { visibility: hidden; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet .mp-x3-tools { max-height: calc(100% - 190px); overflow-y: auto; scrollbar-width: none; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet .mp-a3-look { top: 54px; left: 50px; max-height: calc(100% - 180px); }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.is-lefty .mp-a3-look { left: auto; right: 50px; }
+.mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet.is-clean > .mp-x3-side { display: none; }
+
+/* kepala HP: satu baris yang bisa digeser, judul & cip disembunyikan */
+.mp.mp8.mp-narrow .mp-x3-page.is-studio .mp-x7-head { padding: 4px 6px; margin-bottom: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.mp.mp8.mp-narrow .mp-x3-page.is-studio .mp-x7-ht, .mp.mp8.mp-narrow .mp-x3-page.is-studio .mp-x7-logo { display: none; }
+.mp.mp8.mp-narrow .mp-x3-page.is-studio .mp-x3-models { flex-wrap: nowrap; gap: 6px; width: auto; }
+.mp.mp8.mp-narrow .mp-x3-page.is-studio .mp-x3-qb { min-height: 36px; padding: 0 10px; }
+
+/* kepala desktop di wadah sempit (panel MedPro lebar sedang) */
+@container mp (max-width: 860px) {
+	.mp.mp8 .mp-x3-page.is-studio .mp-x3:not(.is-sheet) { grid-template-columns: 1fr; height: auto; }
+	.mp.mp8 .mp-x3-page.is-studio .mp-x3:not(.is-sheet) > .mp-x3-stage { height: var(--a3h, 70vh); }
+	.mp.mp8 .mp-x3-page.is-studio .mp-x3:not(.is-sheet) > .mp-x3-side { height: auto; }
+	.mp.mp8 .mp-x3-page.is-studio .mp-a3-ptog { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.mp.mp8 .mp-x3-page.is-studio .mp-x3, .mp.mp8 .mp-x3-page.is-studio .mp-x3.is-sheet > .mp-x3-side { transition: none; }
+}
+
+/* catatan model konseptual (lapisan kehamilan) */
+.mp.mp8 .mp-a3-note { display: none; position: absolute; z-index: 5; left: 50%; transform: translateX(-50%); bottom: 54px; max-width: min(560px, calc(100% - 120px)); padding: 6px 10px; border-radius: var(--mp-r-2); background: rgba(15,23,42,.74); color: #e2e8f0; font-size: var(--mp-fs-cap); line-height: 1.4; gap: 6px; align-items: flex-start; }
+.mp.mp8 .mp-a3-note.is-on { display: flex; }
+.mp.mp8 .mp-a3-note-ic svg { width: 14px; height: 14px; margin-top: 1px; }
+.mp.mp8 .mp-x3.is-sheet .mp-a3-note { bottom: auto; top: 54px; max-width: calc(100% - 110px); }
+.mp.mp8 .mp-x3.is-clean .mp-a3-note { display: none !important; }
+
+/* menu Pandangan (oblik + penanda kamera) */
+.mp.mp8 .mp-a3-vmenu { position: absolute; z-index: 9; right: 52px; top: 120px; width: min(300px, calc(100% - 120px)); max-height: calc(100% - 180px); overflow: auto; display: none; padding: 4px 12px 12px; border-radius: var(--mp-r-3); background: var(--mp-surface); color: var(--mp-text); border: 1px solid var(--mp-line); box-shadow: 0 10px 30px rgba(15,23,42,.22); }
+.mp.mp8 .mp-a3-vmenu.is-on { display: block; }
+.mp.mp8 .mp-a3-cams { display: grid; gap: 4px; }
+.mp.mp8 .mp-a3-cam { display: flex; align-items: center; gap: 4px; }
+.mp.mp8 .mp-a3-camgo { all: unset; flex: 1; cursor: pointer; padding: 6px 8px; border-radius: var(--mp-r-2); border: 1px solid var(--mp-line); font-size: var(--mp-fs-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp.mp8 .mp-a3-camgo:hover { border-color: var(--mp-mod-b, #0284c7); }
+.mp.mp8 .mp-a3-camadd { margin-top: 8px; width: 100%; box-sizing: border-box; text-align: center; }
+.mp.mp8 .mp-a3-camadd:disabled { opacity: .5; cursor: default; }
+.mp.mp8 .mp-x3.is-lefty .mp-a3-vmenu { right: auto; left: 52px; }
+.mp.mp8 .mp-x3.is-clean .mp-a3-vmenu { display: none !important; }

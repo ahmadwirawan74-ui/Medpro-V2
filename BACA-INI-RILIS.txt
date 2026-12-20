@@ -1,19 +1,19 @@
-MedPro 7.2.0 — Panduan pengelola
+MedPro 7.3.0 — Panduan pengelola
 
 Lihat PANDUAN-GITHUB.md untuk mengunggah kode dan merilis plugin.
-Deskripsi rilis siap salin terdapat di docs/RILIS-7.2.0.md.
+Deskripsi rilis siap salin terdapat di docs/RILIS-7.3.0.md.
 
-MEDPRO 7.2.0  /  GITHUB RELEASE
+MEDPRO 7.3.0  /  GITHUB RELEASE
 Repositori   https://github.com/ahmadwirawan74-ui/Medpro-V2
-Tag          7.2.0
-Judul        MedPro 7.2.0 — Tampilan baru · 14 alat klinis · Diabetes 2026
+Tag          7.3.0
+Judul        MedPro 7.3.0 — Anatomy Studio
 
 Unggah isi folder medpro-all-in-one-github dari paket kode sumber
 ke akar repositori dan simpan perubahan sebagai commit terlebih dahulu.
-Pastikan manifest.json di akar repositori menunjukkan versi 7.2.0.
+Pastikan manifest.json di akar repositori menunjukkan versi 7.3.0.
 
 Jika rilis otomatis sudah berhasil, periksa kesembilan lampiran di GitHub.
-Untuk rilis manual, pilih commit versi 7.2.0 sebagai target tag 7.2.0
+Untuk rilis manual, pilih commit versi 7.3.0 sebagai target tag 7.3.0
 tanpa awalan v. Buka halaman rilis berikut.
 https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new
 

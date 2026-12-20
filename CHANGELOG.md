@@ -1,5 +1,34 @@
 # Riwayat perubahan
 
+## 7.3.0 — Anatomy Studio (atlas 3D)
+
+Pembaruan tampilan dan ruang kerja Atlas Anatomi 3D. Model anatomi (bentuk, proporsi, posisi organ) **tidak diubah** — hasil audit menunjukkan proporsinya wajar (lihat `ANATOMY-AUDIT.md`). Belum ditinjau reviewer anatomi.
+
+### Tampilan model
+- Sistem material baru per jenis jaringan: tulang gading matte, otot merah tua dengan variasi per otot, tendon, ligamen, kartilago, arteri/vena dengan warna alami, saraf keemasan, limfoid, warna khas tiap organ (hati, limpa, ginjal, paru, dll.), kulit natural. Kekasaran dan kilap basah berbeda per jaringan.
+- Pencahayaan studio yang mengikuti kamera, lingkungan ruangan lembut, Neutral tone mapping.
+- Oklusi ambien (bayangan halus di celah antarstruktur) dipanggang di GPU sekali per lapisan; jalan juga di GPU HP tanpa float blending.
+- 6 mode warna (Medis realistis, Atlas klasik, Kontras tinggi, Kode warna sistem, Monokrom, Fungsi otot & lobus) dan 7 preset cahaya (Studio medis, Klinis terang, Atlas gelap, Netral lembut, Ilustrasi, Kontras tinggi, Hemat daya). Pilihan tersimpan.
+- Kepala: rambut mesh kasar disembunyikan (bisa ditampilkan); bola mata tampil sehingga lubang mata tidak lagi merah muda.
+- Perbaikan data saat dimuat: 79 objek dengan normal terbalik, nama kiri–kanan tertukar (ligamen lateral TMJ, bulu mata, ligamen bundar rahim).
+
+### Ruang kerja
+- Desktop: kepala ringkas, kanvas setinggi layar, panel kanan bisa dilipat, panel **Tampilan** (warna, cahaya, latar, bayangan, rambut, penampang, cahaya tepi, mode kidal).
+- HP: kanvas layar penuh, lembar bawah tiga posisi (ketuk atau geser), naik otomatis saat struktur dipilih. Bug kanvas transparan yang menumpuk panel saat digulir diperbaiki.
+- Menu **Pandangan**: 6 pandangan oblik (anterolateral, posterolateral, isometrik kanan/kiri) dan penanda kamera (maks. 8 per model).
+- Kunci kamera dan mode "sembunyikan antarmuka".
+- Penanda "struktur digeser dari posisi anatomis" saat tampilan urai aktif; catatan model konseptual saat lapisan kehamilan tampil.
+- Tidak menggambar saat atlas tersembunyi di balik tab lain.
+
+### Uji & dokumen
+- `npm run test:anatomi`: 118 pemeriksaan integritas aset, sisi kiri–kanan, dan proporsi (penjaga regresi).
+- Dokumen baru: `ANATOMY-AUDIT.md`, `ANATOMY-ASSET-LICENSES.md`, `ANATOMY-PROGRESS.md`, `ANATOMY-PERFORMANCE.md`, `ANATOMY-TEST-REPORT.md`, `ANATOMY-MISSING-STRUCTURES.md`.
+
+### Perlu keputusan
+- Sebagian aset adaptasi Z-Anatomy berasal dari model berlisensi **NonCommercial** (telinga dalam, ginjal). Ini bertentangan dengan langganan berbayar — lihat `ANATOMY-ASSET-LICENSES.md`.
+
+`main.js` 25.342 KB (7.2.0: 25.302 KB).
+
 ## 7.2.0 — Tampilan baru · 14 alat klinis · Diabetes 2026
 
 Versi ini menggabungkan perombakan tampilan (UI/UX), 14 alat klinis baru, dan pembaruan materi diabetes. Data lama tetap terbaca; login, lisensi, dan langganan tidak diubah.

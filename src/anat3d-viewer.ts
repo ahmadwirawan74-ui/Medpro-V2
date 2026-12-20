@@ -4,7 +4,14 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { bakeAO, fixWinding, type AOJob } from "./anat3d-ao";
+import { classify, colorFor, EYE_RE, HAIR_RE, LIGHTS, ROUGH, type LightPreset, type LookCfg } from "./anat3d-look";
 import { AObj, head, objects, palette, prefetchGeo, sysGeo, sysPositions, systems } from "./anat3d-store";
+
+/** 7.3: AO & perbaikan arah segitiga disimpan per array indeks sistem (bertahan antar-penampil selama model sama). */
+const AO_CACHE = new WeakMap<Uint32Array, Float32Array>();
+const TWO_CACHE = new WeakMap<Uint32Array, Float32Array>();
 
 const SEL = new THREE.Color(0.08, 0.78, 0.95);
 const MARK = new THREE.Color(1.0, 0.82, 0.18);
@@ -105,6 +112,10 @@ function smoothSeamNormals(geo: THREE.BufferGeometry, pal: Uint8Array, inner: Se
 	na.needsUpdate = true;
 }
 
+/** 7.3: pandangan oblik baku. ka/ki = sisi kanan/kiri pasien. */
+export type ViewOblique = "al-ka" | "al-ki" | "pl-ka" | "pl-ki" | "iso-ka" | "iso-ki";
+export const OBLIQUE_VIEWS: [ViewOblique, string][] = [["al-ka", "Anterolateral kanan"], ["al-ki", "Anterolateral kiri"], ["pl-ka", "Posterolateral kanan"], ["pl-ki", "Posterolateral kiri"], ["iso-ka", "Isometrik kanan"], ["iso-ki", "Isometrik kiri"]];
+
 export class Atlas3D {
 	readonly canvas: HTMLCanvasElement;
 	renderer: THREE.WebGLRenderer | null = null;
@@ -136,6 +147,21 @@ export class Atlas3D {
 	private props = new THREE.Group();
 	private rigs: { obj: THREE.Mesh; hid: AObj[] }[] = [];
 	style: "normal" | "xray" = "normal";
+	/** 7.3: mode warna jaringan & preset cahaya. */
+	look: LookCfg = { mode: "medis" };
+	lightPreset: LightPreset = "studio";
+	/** 7.3: oklusi ambien per verteks (dipanggang di GPU). */
+	aoOn = true;
+	/** 7.3: rambut kepala/alis/bulu mata/pubis (pahatan kasar) disembunyikan bawaan. */
+	showHair = false;
+	private lights: { hemi: THREE.HemisphereLight; key: THREE.DirectionalLight; fill: THREE.DirectionalLight; rim: THREE.DirectionalLight } | null = null;
+	private envTex: THREE.Texture | null = null;
+	private aoQueue: string[] = [];
+	private aoJob: { id: string; job: AOJob } | null = null;
+	private aoStrength = { value: 1 };
+	private eyeProp: THREE.Mesh | null = null;
+	/** 7.3: info status untuk UI (mis. "Menghitung bayangan halus… 2/4"). */
+	onStatus: ((t: string) => void) | null = null;
 	/** 3.0: kait animasi per bingkai (fisiologi, ROM, aliran). */
 	onFrame: ((t: number) => void) | null = null;
 	private xmats = new Map<string, THREE.Material>();
@@ -182,9 +208,15 @@ export class Atlas3D {
 		r.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.mobile ? 1.5 : 2));
 		r.localClippingEnabled = true;
 		r.outputColorSpace = THREE.SRGBColorSpace;
-		this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f78, 1.25));
-		const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.6, 1, 1.4); this.camera.add(key);
-		const rim = new THREE.DirectionalLight(0xffffff, 0.45); rim.position.set(-1, 0.3, -1); this.camera.add(rim);
+		// 7.3: pemetaan nada netral (Khronos PBR Neutral) — menjaga warna jaringan tetap seperti aslinya, sorotan tidak terbakar
+		r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = LIGHTS.studio.exposure;
+		try { const pm = new THREE.PMREMGenerator(r); this.envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); this.scene.environment = this.envTex; } catch (e) { console.warn("MedPro: lingkungan cahaya tidak tersedia", e); }
+		// 7.3: tata cahaya studio ilustrasi medis, relatif terhadap kamera (bentuk tetap terbaca saat diputar)
+		const hemi = new THREE.HemisphereLight(0xffffff, 0x6b625c, 0.2); this.scene.add(hemi);
+		// arah relatif kamera (target 1 m di depan kamera): kunci ±45° dari kiri-atas memberi relief; pengisi lemah dari kanan; tepi dari belakang
+		const mk = (col: number, k: number, p: [number, number, number]) => { const l = new THREE.DirectionalLight(col, k); l.position.set(...p); l.target.position.set(0, 0, -1); this.camera.add(l); this.camera.add(l.target); return l; };
+		const key = mk(0xfff4e8, 1.9, [-1.5, 1.3, 0.7]), fill = mk(0xdce8ff, 0.4, [1.4, -0.1, 0.9]), rim = mk(0xffffff, 0.75, [0.6, 0.8, -3]);
+		this.lights = { hemi, key, fill, rim };
 		this.scene.add(this.camera);
 		this.scene.add(this.props);
 		this.controls = new OrbitControls(this.camera, this.canvas);
@@ -231,6 +263,8 @@ export class Atlas3D {
 	private loop = () => {
 		if (!this.canvas.isConnected) { this.raf = 0; return; }
 		this.raf = window.requestAnimationFrame(this.loop);
+		// 7.3: tab Obsidian lain di depan / panel tersembunyi (display:none) → tidak menggambar apa pun; dirty tetap disimpan
+		if (document.hidden || this.canvas.getClientRects().length === 0) return;
 		if (this.anim) {
 			const k = Math.min(1, (performance.now() - this.anim.t0) / this.anim.dur), e = 1 - Math.pow(1 - k, 3);
 			this.controls.target.lerpVectors(this.anim.from, this.anim.to, e);
@@ -264,22 +298,25 @@ export class Atlas3D {
 		const base = new Float32Array(s.nv * 3);
 		const pal = palette();
 		const pid = new Float32Array(s.nv);
+		for (let v = 0; v < s.nv; v++) pid[v] = s.objs[g.objOfVert[v]].i + 1;
+		this.fillBase(base, s.objs, g);
+		// 7.3: parameter material per verteks (kekasaran, kilap basah) menurut kelas jaringan
+		const mat2 = new Float32Array(s.nv * 2); const mc = new Map<number, [number, number]>();
 		for (let v = 0; v < s.nv; v++) {
-			const p = pal[g.pal[v]] ?? pal[0];
-			const c = this.altColors ? p.alt : p.c;
-			base[v * 3] = c[0]; base[v * 3 + 1] = c[1]; base[v * 3 + 2] = c[2];
-			pid[v] = s.objs[g.objOfVert[v]].i + 1;
+			const k = g.pal[v] * 65536 + g.objOfVert[v]; let m = mc.get(k);
+			if (!m) { m = ROUGH[classify(pal[g.pal[v]] ?? pal[0], s.objs[g.objOfVert[v]]).t] ?? [0.6, 0.1]; mc.set(k, m); }
+			mat2[v * 2] = m[0]; mat2[v * 2 + 1] = m[1];
 		}
-		const lin = new THREE.Color();
-		for (let v = 0; v < s.nv; v++) { lin.setRGB(base[v * 3], base[v * 3 + 1], base[v * 3 + 2], THREE.SRGBColorSpace); base[v * 3] = lin.r; base[v * 3 + 1] = lin.g; base[v * 3 + 2] = lin.b; }
 		const col = new THREE.BufferAttribute(base.slice(), 3);
 		geo.setAttribute("color", col);
 		geo.setAttribute("pid", new THREE.BufferAttribute(pid, 1));
+		geo.setAttribute("aMat", new THREE.BufferAttribute(mat2, 2));
+		geo.setAttribute("aAO", new THREE.BufferAttribute(AO_CACHE.get(g.idx) ?? new Float32Array(s.nv).fill(1), 1));
 		geo.setIndex(new THREE.BufferAttribute(g.idx.slice(), 1));
 		geo.computeVertexNormals();
 		if (id === "9") smoothSeamNormals(geo, g.pal, new Set(pal.map((p, k) => (p.m === "Skin-in" ? k : -1)).filter((k) => k >= 0)));
 		geo.computeBoundingSphere();
-		const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [] });
+		const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [], envMapIntensity: LIGHTS[this.lightPreset].env });
 		// 5.7: kulit — lapisan dalam (Skin-in) diperlakukan sebagai penampang agar badan tampak padat saat dipotong
 		let inner: Float32Array | null = null;
 		if (id === "9") {
@@ -290,7 +327,7 @@ export class Atlas3D {
 		const mesh = new THREE.Mesh(geo, mat);
 		const pick = new THREE.Mesh(geo, inner ? this.pickMatInner : this.pickMat);
 		mesh.renderOrder = id === "9" ? 10 : 0;
-		const sm: SysMesh = { id, mesh, pick, geo, col, base, idxAll: g.idx, ov: g.objOfVert, pos: g.pos, objs: s.objs, hidden: new Set(s.objs.map((o, k) => (o.defHidden ? k : -1)).filter((k) => k >= 0)), opacity: 1, mat };
+		const sm: SysMesh = { id, mesh, pick, geo, col, base, idxAll: g.idx, ov: g.objOfVert, pos: g.pos, objs: s.objs, hidden: new Set(s.objs.map((o, k) => (o.defHidden || (!this.showHair && HAIR_RE.test(o.base)) ? k : -1)).filter((k) => k >= 0)), opacity: 1, mat };
 		this.sys.set(id, sm);
 		if (sm.hidden.size) this.rebuildIndex(sm);
 		this.applyClipTo(sm);
@@ -303,8 +340,9 @@ export class Atlas3D {
 	setVisible(id: string, on: boolean) {
 		const sm = on ? this.ensureSys(id) : this.sys.get(id);
 		if (!sm) return;
-		if (on) { this.visible.add(id); this.scene.add(sm.mesh); this.pickScene.add(sm.pick); }
+		if (on) { this.visible.add(id); this.scene.add(sm.mesh); this.pickScene.add(sm.pick); this.queueAO(id); }
 		else { this.visible.delete(id); this.scene.remove(sm.mesh); this.pickScene.remove(sm.pick); }
+		this.updateEyes();
 		this.dirty = true;
 	}
 	setOpacity(id: string, a: number) {
@@ -315,15 +353,110 @@ export class Atlas3D {
 		sm.mat.needsUpdate = true;
 		this.dirty = true;
 	}
-	setAltColors(on: boolean) {
-		this.altColors = on;
-		for (const id of [...this.sys.keys()]) {
-			const sm = this.sys.get(id)!; const vis = this.visible.has(id); const op = sm.opacity; const hid = sm.hidden;
-			this.scene.remove(sm.mesh); this.pickScene.remove(sm.pick); sm.geo.dispose(); sm.mat.dispose(); this.sys.delete(id);
-			const nm = this.ensureSys(id)!; nm.hidden = hid; this.rebuildIndex(nm); this.setOpacity(id, op);
-			if (vis) this.setVisible(id, true);
-		}
+	setAltColors(on: boolean) { this.altColors = on; this.refreshBase(); }
+	/** 7.3: ganti mode warna jaringan (tanpa membangun ulang geometri). */
+	setLook(cfg: LookCfg) { this.look = { ...cfg }; this.refreshBase(); }
+	private refreshBase() {
+		for (const sm of this.sys.values()) { const g = sysGeo(sm.id); this.fillBase(sm.base, sm.objs, g); }
+		if (this.skinBase) { this.skinBase = null; const t = this.skinMul; this.skinMul = null; if (t) this.setSkinTone(t); }
 		this.recolor();
+	}
+	/** Warna dasar (linear) per verteks dari mode warna aktif; di-cache per (entri palet, objek). */
+	private fillBase(base: Float32Array, objs: AObj[], g: { pal: Uint8Array; objOfVert: Uint16Array }) {
+		const pal = palette(); const cache = new Map<number, [number, number, number]>(); const lin = new THREE.Color();
+		const nv = g.pal.length;
+		for (let v = 0; v < nv; v++) {
+			const k = g.pal[v] * 65536 + g.objOfVert[v]; let c = cache.get(k);
+			if (!c) { const p = pal[g.pal[v]] ?? pal[0]; const s0 = colorFor(this.look, p, objs[g.objOfVert[v]], this.altColors); lin.setRGB(s0[0], s0[1], s0[2], THREE.SRGBColorSpace); c = [lin.r, lin.g, lin.b]; cache.set(k, c); }
+			base[v * 3] = c[0]; base[v * 3 + 1] = c[1]; base[v * 3 + 2] = c[2];
+		}
+	}
+	/** 7.3: preset pencahayaan. */
+	setLighting(p: LightPreset) {
+		const c = LIGHTS[p]; if (!c || !this.lights) return;
+		this.lightPreset = p; const L = this.lights;
+		L.key.intensity = c.key; L.key.color.setHex(c.keyCol); L.fill.intensity = c.fill; L.fill.color.setHex(c.fillCol); L.rim.intensity = c.rim;
+		L.hemi.intensity = c.hemi; L.hemi.color.setHex(c.sky); L.hemi.groundColor.setHex(c.ground);
+		if (this.renderer) this.renderer.toneMappingExposure = c.exposure;
+		this.scene.environment = c.env > 0 ? this.envTex : null;
+		for (const sm of this.sys.values()) { sm.mat.envMapIntensity = c.env; sm.mat.needsUpdate = true; }
+		this.aoStrength.value = this.aoOn ? c.ao : 0;
+		this.dirty = true;
+	}
+	/** 7.3: nyalakan/matikan oklusi ambien. */
+	setAO(on: boolean) { this.aoOn = on; this.aoStrength.value = on ? LIGHTS[this.lightPreset].ao : 0; if (on) for (const id of this.visible) this.queueAO(id); this.dirty = true; }
+	/** 7.3: tampilkan rambut pahatan model sumber. */
+	setHair(on: boolean) {
+		this.showHair = on;
+		const os = objects().filter((o) => HAIR_RE.test(o.base) && this.sys.has(o.sys));
+		if (on) this.show(os); else this.hide(os);
+		this.dirty = true;
+	}
+	// ---------- 7.3: oklusi ambien bertahap ----------
+	private queueAO(id: string) {
+		if (!this.aoOn || !this.renderer || LIGHTS[this.lightPreset].ao <= 0) return;
+		const sm = this.sys.get(id); if (!sm || AO_CACHE.has(sm.idxAll)) return;
+		if (this.aoJob?.id === id || this.aoQueue.includes(id)) return;
+		this.aoQueue.push(id); this.nextAO();
+	}
+	private nextAO() {
+		if (this.aoJob || this.dead || !this.renderer) return;
+		const id = this.aoQueue.shift(); if (!id) { this.onStatus?.(""); return; }
+		const sm = this.sys.get(id); if (!sm || AO_CACHE.has(sm.idxAll)) { this.nextAO(); return; }
+		this.onStatus?.(`Menghitung bayangan halus (${sm.objs.length} struktur)…`);
+		// arah segitiga dulu: objek tertutup yang terbalik dibalik; permukaan terbuka ditandai dua sisi
+		let two = TWO_CACHE.get(sm.idxAll);
+		if (!two) {
+			two = new Float32Array(sm.pos.length / 3);
+			const n = fixWinding(sm.pos, sm.idxAll, sm.objs, two); TWO_CACHE.set(sm.idxAll, two);
+			if (n) { this.rebuildIndex(sm); sm.geo.computeVertexNormals(); if (sm.id === "9") { const g = sysGeo("9"); smoothSeamNormals(sm.geo, g.pal, new Set(palette().map((p, k) => (p.m === "Skin-in" ? k : -1)).filter((k) => k >= 0))); } }
+		}
+		// penutup: semua objek kecuali yang tersembunyi bawaan (fasia, bursa, pleura) & rambut
+		let nt = 0; sm.objs.forEach((o) => { if (!o.defHidden && !HAIR_RE.test(o.base)) nt += o.tn; });
+		const occ = new Uint32Array(nt * 3); let p = 0;
+		sm.objs.forEach((o) => { if (o.defHidden || HAIR_RE.test(o.base)) return; occ.set(sm.idxAll.subarray(o.t0 * 3, (o.t0 + o.tn) * 3), p); p += o.tn * 3; });
+		const pos = this.exRest.get(id) ?? sm.pos;
+		const nrm = (sm.geo.getAttribute("normal") as THREE.BufferAttribute).array as Float32Array;
+		const mobile = !!this.opts.mobile;
+		const job = bakeAO(this.renderer, pos, nrm, occ, two, { dirs: mobile ? 32 : 48, res: mobile ? 512 : 1024, budgetMs: mobile ? 6 : 10 });
+		this.aoJob = { id, job };
+		void job.done.then((ao) => {
+			this.aoJob = null;
+			if (this.dead) return;
+			if (ao) {
+				// AO terlalu pekat di celah sempit terasa kotor: lengkung lembut + batas bawah
+				for (let v = 0; v < ao.length; v++) ao[v] = 0.22 + 0.78 * Math.pow(ao[v], 0.85);
+				AO_CACHE.set(sm.idxAll, ao);
+				const cur = this.sys.get(id);
+				if (cur) { const a = cur.geo.getAttribute("aAO") as THREE.BufferAttribute; (a.array as Float32Array).set(ao); a.needsUpdate = true; this.dirty = true; }
+			}
+			this.nextAO();
+		});
+	}
+	// ---------- 7.3: bola mata saat hanya kulit tampil ----------
+	private updateEyes() {
+		const want = this.visible.has("9") && !this.visible.has("7") && this.style === "normal";
+		if (!want) { if (this.eyeProp) { this.props.remove(this.eyeProp); this.eyeProp.geometry.dispose(); (this.eyeProp.material as THREE.Material).dispose(); this.eyeProp = null; } return; }
+		if (this.eyeProp) return;
+		try {
+			const os = objects().filter((o) => o.sys === "7" && EYE_RE.test(o.base));
+			if (!os.length) return;
+			const g = sysGeo("7"); const pal = palette();
+			let nv = 0, ni = 0; for (const o of os) { nv += o.vn; ni += o.tn * 3; }
+			const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new Uint32Array(ni); const lin = new THREE.Color();
+			let vp = 0, ip = 0;
+			for (const o of os) {
+				pos.set(g.pos.subarray(o.v0 * 3, (o.v0 + o.vn) * 3), vp * 3);
+				for (let v = 0; v < o.vn; v++) { const c = colorFor(this.look, pal[g.pal[o.v0 + v]] ?? pal[0], o, false); lin.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace); col[(vp + v) * 3] = lin.r; col[(vp + v) * 3 + 1] = lin.g; col[(vp + v) * 3 + 2] = lin.b; }
+				const src = g.idx.subarray(o.t0 * 3, (o.t0 + o.tn) * 3);
+				for (let k = 0; k < src.length; k++) idx[ip + k] = src[k] - o.v0 + vp;
+				vp += o.vn; ip += src.length;
+			}
+			const geo = new THREE.BufferGeometry();
+			geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeVertexNormals();
+			const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0, envMapIntensity: 0.8, side: THREE.DoubleSide }));
+			m.renderOrder = 9; this.eyeProp = m; this.props.add(m);
+		} catch (e) { console.warn("MedPro: bola mata", e); }
 	}
 
 	// ---------- sembunyi / isolasi ----------
@@ -413,10 +546,12 @@ export class Atlas3D {
 
 	// ---------- kamera ----------
 	/** Pandangan baku; `fit` (5.7) = pusat & jari-jari wilayah yang ingin dibingkai (mis. irisan aksial). */
-	view(v: "depan" | "belakang" | "kiri" | "kanan" | "atas" | "bawah", animate = true, fit?: { c: [number, number, number]; r: number }) {
+	view(v: "depan" | "belakang" | "kiri" | "kanan" | "atas" | "bawah" | ViewOblique, animate = true, fit?: { c: [number, number, number]; r: number }) {
 		const t = fit ? new THREE.Vector3(...fit.c) : new THREE.Vector3(0, 0.92, 0);
 		const d = fit ? Math.min(6, Math.max(0.18, (fit.r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.12)) : 3.9;
-		const dir = { depan: [0, 0.02, 1], belakang: [0, 0.02, -1], kiri: [1, 0.02, 0], kanan: [-1, 0.02, 0], atas: [0, 1, 0.001], bawah: [0, -1, 0.001] }[v];
+		// +x = kiri pasien. Oblik 7.3: anterolateral/posterolateral 45°, isometrik = anterior-superior-lateral (≈35° ke atas)
+		const dir = { depan: [0, 0.02, 1], belakang: [0, 0.02, -1], kiri: [1, 0.02, 0], kanan: [-1, 0.02, 0], atas: [0, 1, 0.001], bawah: [0, -1, 0.001],
+			"al-ka": [-0.707, 0.05, 0.707], "al-ki": [0.707, 0.05, 0.707], "pl-ka": [-0.707, 0.05, -0.707], "pl-ki": [0.707, 0.05, -0.707], "iso-ka": [-0.577, 0.577, 0.577], "iso-ki": [0.577, 0.577, 0.577] }[v];
 		const to = t.clone().add(new THREE.Vector3(dir[0], dir[1], dir[2]).normalize().multiplyScalar(d));
 		this.flyTo(t, to, animate);
 	}
@@ -786,14 +921,25 @@ export class Atlas3D {
 		if (inner) mat.defines.MP_INNER = 1;
 		if (this.solidCaps) mat.defines.MP_SOLID = 1;
 		if (this.rimLight) mat.defines.MP_RIM = 1;
-		mat.customProgramCacheKey = () => `mp58-${kind}-${inner ? 1 : 0}-${this.solidCaps ? 1 : 0}-${this.rimLight ? 1 : 0}-${mat.opacity < 0.999 ? 1 : 0}-${mat.defines?.MP_GRAY ? 1 : 0}`;
+		mat.customProgramCacheKey = () => `mp73-${kind}-${inner ? 1 : 0}-${this.solidCaps ? 1 : 0}-${this.rimLight ? 1 : 0}-${mat.opacity < 0.999 ? 1 : 0}-${mat.defines?.MP_GRAY ? 1 : 0}`;
+		const uAO = this.aoStrength;
 		mat.onBeforeCompile = (sh) => {
+			// 7.3: material per jaringan (kekasaran, kilap basah), oklusi ambien per verteks, butir halus permukaan
+			sh.uniforms.uAO = uAO;
+			sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aMat;\nattribute float aAO;\nvarying vec2 vMat;\nvarying float vAO;\nvarying vec3 vMpW;").replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvMat = aMat; vAO = aAO; vMpW = transformed;");
+			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vMat;\nvarying float vAO;\nvarying vec3 vMpW;\nuniform float uAO;")
+				.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n\troughnessFactor = vMat.x;")
+				.replace("#include <aomap_fragment>", `#include <aomap_fragment>
+	{ float mpAO = mix(1.0, vAO, uAO);
+	  reflectedLight.indirectDiffuse *= mpAO; reflectedLight.indirectSpecular *= mpAO;
+	  reflectedLight.directDiffuse *= mix(1.0, mpAO, 0.7); reflectedLight.directSpecular *= mpAO * (1.0 + vMat.y * 1.4); }`);
 			if (inner) {
 				sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aInner;\nvarying float vInner;").replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvInner = aInner;");
 				sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vInner;");
 			}
 			sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n#ifdef MP_GRAY\nattribute float aGray;\nvarying float vGray;\n#endif").replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef MP_GRAY\n\tvGray = aGray;\n#endif");
 			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n#ifdef MP_GRAY\nvarying float vGray;\n#endif\n" + CAP_GLSL);
+			sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n\tdiffuseColor.rgb *= 0.97 + 0.06 * mpNoise(vMpW * 320.0) * (0.4 + vMat.x * 0.6);");
 			sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
 	#ifdef MP_RIM
 	if (gl_FrontFacing) { float rim = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0); gl_FragColor.rgb += vec3(0.05, 0.075, 0.11) * pow(rim, 2.6); }
@@ -1161,7 +1307,9 @@ export class Atlas3D {
 	// ---------- warna kulit & sorot ramah buta warna ----------
 	private skinBase: Float32Array | null = null;
 	/** Pengali warna kulit (linear) — `null` = warna asli model. */
+	private skinMul: [number, number, number] | null = null;
 	setSkinTone(mul: [number, number, number] | null) {
+		this.skinMul = mul;
 		const sm = this.sys.get("9"); if (!sm) { this.pendingTone = mul; return; }
 		this.pendingTone = null;
 		if (!this.skinBase) this.skinBase = sm.base.slice();
@@ -1207,6 +1355,8 @@ export class Atlas3D {
 
 	dispose() {
 		this.dead = true;
+		this.aoJob?.job.cancel(); this.aoJob = null; this.aoQueue = [];
+		this.envTex?.dispose(); this.envTex = null;
 		this.restoreExplode();
 		window.cancelAnimationFrame(this.raf); this.raf = 0;
 		this.ro?.disconnect();
