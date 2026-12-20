@@ -8,8 +8,8 @@ import { openAnatMode } from "./med-anat";
 import { play } from "./sound";
 import { alertBox, btn, card, grid, note, pageHead, tabs, tile, Tone } from "./kit";
 
-type Ev = { t: number; kind: "thump" | "noise" | "tone" | "click"; dur: number; f: number; amp: number; shape?: "cd" | "flat" | "dec" | "cre" | "insp" | "exp"; q?: number; f2?: number };
-interface Snd { id: string; grp: "jantung" | "paru"; name: string; where: string; desc: string; dz: string[]; tone: Tone; cycle: (hr: number) => { len: number; ev: Ev[] } }
+export type Ev = { t: number; kind: "thump" | "noise" | "tone" | "click"; dur: number; f: number; amp: number; shape?: "cd" | "flat" | "dec" | "cre" | "insp" | "exp"; q?: number; f2?: number };
+export interface Snd { id: string; grp: "jantung" | "paru"; name: string; where: string; desc: string; dz: string[]; tone: Tone; cycle: (hr: number) => { len: number; ev: Ev[] } }
 
 const S1 = (t: number, a = 1): Ev[] => [{ t, kind: "thump", dur: 0.11, f: 42, amp: 0.9 * a }, { t: t + 0.012, kind: "thump", dur: 0.08, f: 58, amp: 0.5 * a }];
 const S2 = (t: number, a = 1, split = 0): Ev[] => split ? [{ t, kind: "thump", dur: 0.07, f: 62, amp: 0.75 * a }, { t: t + split, kind: "thump", dur: 0.06, f: 70, amp: 0.55 * a }] : [{ t, kind: "thump", dur: 0.075, f: 64, amp: 0.8 * a }];
@@ -92,10 +92,15 @@ class Engine {
 		}
 	}
 	/** posisi dalam siklus (0..1) untuk kursor fonokardiogram */
+	/** id bunyi yang sedang berbunyi. */
+	now(): string { return this.on && this.snd ? this.snd.id : ""; }
 	phase(): number { if (!this.on || !this.ctx || !this.snd) return -1; const len = this.snd.cycle(this.hr).len; return (((this.ctx.currentTime - this.t0) % len) + len) % len / len; }
 }
 const E = new Engine();
 export const stopAusk = () => E.stop();
+/** Fase siklus (0..1) untuk kursor fonokardiogram; −1 bila tidak berbunyi. */
+export const auskFase = () => E.phase();
+export const auskAktif = (id: string) => E.now() === id;
 
 // ------------------------------------------------------------------ UI
 const ui = { tab: "jantung" as "jantung" | "paru" | "kuis", cur: "normal", hr: 72, quiz: { cur: "", opts: [] as string[], ans: "", score: 0, n: 0 } };

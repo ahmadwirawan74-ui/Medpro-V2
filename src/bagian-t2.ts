@@ -452,7 +452,7 @@ const dm: Tool = (hub, el) => {
 		dzLinks(hub, out, ["dm2", "prediabetes", "dm1", "kad", "hipoglikemia"]);
 	};
 	res();
-	srcLine(el, "PERKENI. Pedoman Pengelolaan dan Pencegahan DM Tipe 2 di Indonesia 2021; ADA Standards of Care 2025.");
+	srcLine(el, "Kriteria diagnosis: PERKENI. Pedoman Pengelolaan dan Pencegahan DM Tipe 2 di Indonesia 2021; ADA Standards of Care 2025. Tata laksana: Konsensus ADA/EASD 2026 (Diabetes Care 2026;49:2166–2210).");
 };
 
 const WAYNE_SY: TItem[] = [{ k: "dys", t: "Sesak saat aktivitas", pts: 1 }, { k: "pal", t: "Berdebar", pts: 2 }, { k: "tir", t: "Mudah lelah", pts: 2 }, { k: "hot", t: "Lebih suka udara panas", pts: -5 }, { k: "cold", t: "Lebih suka udara dingin", pts: 5 }, { k: "swe", t: "Keringat berlebih", pts: 3 }, { k: "ner", t: "Gugup/gelisah", pts: 2 }];

@@ -19,11 +19,11 @@ export function pdfSafe(s: string): string {
 }
 
 export interface PdfCtx { doc: jsPDF; W: number; H: number; M: number; y: number }
-export function newPdf(format: "a4" | "a5" = "a4", orient: "p" | "l" = "p"): PdfCtx {
+export function newPdf(format: "a4" | "a5" | [number, number] = "a4", orient: "p" | "l" = "p"): PdfCtx {
 	const doc = new jsPDF({ unit: "mm", format, orientation: orient, compress: true });
 	doc.setFont("helvetica", "normal");
 	const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-	return { doc, W, H, M: format === "a5" ? 10 : 14, y: format === "a5" ? 10 : 14 };
+	return { doc, W, H, M: Array.isArray(format) ? 4 : format === "a5" ? 10 : 14, y: Array.isArray(format) ? 4 : format === "a5" ? 10 : 14 };
 }
 /** Tulis paragraf terbungkus; mengembalikan tinggi yang dipakai. */
 export function para(c: PdfCtx, text: string, x: number, w: number, size = 10, style: "normal" | "bold" | "italic" = "normal", lh = 1.35): number {

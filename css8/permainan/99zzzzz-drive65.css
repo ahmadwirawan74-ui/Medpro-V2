@@ -1,0 +1,25 @@
+.p6 .drive65{position:absolute;top:110px;left:12px;z-index:6;display:flex;gap:5px;align-items:center;color:#fff5cb;background:#13293eee;border:2px solid #0f1930;border-radius:8px;padding:5px;font:bold 12px system-ui}
+.p6 .drive65 button.p6-btn{min-height:35px;font-size:11px;padding:5px 8px;touch-action:none}
+.p6 .drive65[hidden],.p6 .drive65 button[hidden],.p6.pcl-has-panel .drive65{display:none!important}
+.p6 .preview65{display:block;width:100%;image-rendering:pixelated;margin:10px 0;border-radius:6px}
+.p6 .pcl-dpad,.p6 .pcl-abtn{scale:var(--scale65,1)}
+.p6.minimal65 .pcl-btn-ctx,.p6.minimal65 .p6-fab span,.p6.minimal65 .dock64 span:not(.p6-icon){display:none}
+@container(max-width:600px){.p6 .drive65{top:126px;left:6px;font-size:10px;gap:3px}.p6 .drive65 .p6-icon{display:none}.p6 button.j63-park{right:64px;top:80px}.p6 .drive65 button.p6-btn{padding:5px 7px}}
+.p6 button.p6-btn.urgent65{position:absolute;z-index:6;left:12px;top:183px;padding:8px;background:#a73442;color:#fff;box-shadow:0 3px #5c1d34}
+.p6 .urgent65[hidden],.p6.pcl-has-panel .urgent65{display:none!important}
+.p6 .beds65{position:absolute;left:12px;top:115px;z-index:5;display:grid;gap:4px;max-height:38%;overflow:auto;background:#172f46e8;border:2px solid #112539;padding:8px;border-radius:8px;color:#fff2c7;font:bold 12px system-ui}
+.p6 .beds65 button.p6-btn{padding:6px;font-size:11px;min-height:31px}
+.p6 .beds65[hidden],.p6.pcl-has-panel .beds65,.p6.minimal65 .beds65{display:none!important}
+.p6 .scope65{padding:8px;border:1px solid #57929b;border-radius:8px;background:#eaf7f8;color:#163756;font-size:12px;margin:6px 0}
+.p6 .scope65 summary{font-weight:bold;cursor:pointer}
+.p6 .torso65{position:relative;height:190px;display:grid;place-items:center;background:#20354a;margin:6px 0;border-radius:6px}
+.p6 .torso65 canvas{image-rendering:pixelated;height:180px;width:auto}
+.p6 .torso65 button.spot65{position:absolute;display:block;width:40%;color:#10354b;background:#fff6ce;border:1px solid #ceaa5e;border-radius:6px;font-size:11px;white-space:normal;height:auto;padding:6px 2px;line-height:1.15}
+.p6 .torso65 button.spot65:after{position:absolute;content:'';right:-14%;top:42%;width:9px;height:9px;background:#f67c28;border:2px solid white;border-radius:50%}
+.p6 .torso65 button.side65:after{left:-14%;right:auto}
+.p6 .torso65 button.done65{background:#b2ead9}
+@container(max-width:580px){.p6 .beds65{top:135px;left:6px;max-height:24%}.p6 .beds65 button.p6-btn{font-size:10px}.p6 button.p6-btn.urgent65{top:auto;bottom:230px}}
+.p6 .scope65{width:min(320px,100%);align-self:center}
+.p6 .pcl-ex-stagewrap:has(.scope65[open]) .pcl-pf2-stage{display:none}
+.p6 .scope65[open] summary{display:flex;justify-content:space-between}
+.p6 .scope65[open] summary:after{content:'Tutup';color:#176e77}

@@ -39,6 +39,9 @@ export function renderInfus(hub: HubView, el: HTMLElement) {
 	note(el, "Hitungan bersifat bantu. Verifikasi pengenceran, pompa, dan protokol institusi; dua perawat memeriksa obat risiko tinggi (insulin, heparin, KCl pekat).", "amber", "shield-alert");
 }
 
+/** Satu protokol infus tanpa kepala & tab (dipakai ruang kalkulator). */
+export function renderDrip(hub: HubView, el: HTMLElement, id: string) { const s = shared(hub), draw = () => { el.empty(); ({ insulin, heparin, kalium, mg: magnes, vaso } as Record<string, (h: HubView, e: HTMLElement, s: IS, d: () => void) => void>)[id]?.(hub, el, s, draw); }; draw(); }
+
 const IN = { gd: 400, prev: NaN, k: 4.5, type: "kad" as "kad" | "hhs", conc: 1, cur: NaN };
 function insulin(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const b = card(el, { title: "Insulin reguler intravena", icon: "droplets", sub: "Pengenceran standar 50 unit dalam 50 mL NaCl 0,9% (1 unit/mL)" });
@@ -330,6 +333,8 @@ function oxy(hub: HubView, el: HTMLElement) {
 
 // ================================================================ TRANSFUSI & HEMATOLOGI
 const TR = { hb: 7, target: 10, plt: 15, fib: 100, child: false, kind: "prc" as "prc" | "wb" };
+/** Bagian lanjutan transfusi (pembalikan antikoagulan & transfusi masif) dipakai halaman Transfusi 8. */
+export function renderTransfusiLanjut(hub: HubView, el: HTMLElement, which: "antikoag" | "masif") { const s = shared(hub); if (which === "antikoag") reversal(el, s); else massive(el, s); }
 export function renderTransfusi(hub: HubView, el: HTMLElement) {
 	const s = shared(hub);
 	pageHead(el, { icon: "droplet", title: "Transfusi & hematologi", sub: "Kebutuhan PRC, trombosit, FFP, kriopresipitat; kecocokan golongan darah; reaksi transfusi; pembalikan antikoagulan", color: "#dc2626" });

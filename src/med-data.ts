@@ -92,6 +92,7 @@ export const CATS: { id: string; name: string; icon: string; color: string }[] =
 
 import { A, C, LACT_OK, PREG_SAFE, drop, fx, inj, kap, kg, kgd, syr, tab, tx } from "./med-helpers";
 import { DRUGS2 } from "./med-data2";
+import { DRUGS_DM26 } from "./med-data-dm26";
 import { DRUGS3 } from "./med-data3";
 import { DRUGS5 } from "./med-data5";
 import { DRUGS4 } from "./med-data4";
@@ -1166,7 +1167,7 @@ const BASE: Drug[] = [
 		mech: "Menghambat kotransporter Na-Cl di tubulus distal.",
 	},
 	{
-		id: "spironolakton", name: "Spironolakton", alias: ["spironolactone", "aldactone"], cls: "Diuretik hemat kalium (antagonis aldosteron)", cat: "kardio", tags: ["kspare", "kraise", "diuretik", "antihtn"],
+		id: "spironolakton", name: "Spironolakton", alias: ["spironolactone", "aldactone"], cls: "Diuretik hemat kalium (antagonis aldosteron)", cat: "kardio", tags: ["mra", "kspare", "kraise", "diuretik", "antihtn"],
 		preps: [tab(25), tab(100)],
 		ind: ["Gagal jantung (HFrEF)", "Asites sirosis", "Hipertensi resisten", "Hiperaldosteronisme primer"],
 		regs: [
@@ -1311,7 +1312,7 @@ const BASE: Drug[] = [
 	{
 		id: "metformin", name: "Metformin", alias: ["glucophage"], cls: "Biguanid", cat: "endo", tags: ["antidiab"],
 		preps: [tab(500), tab(850)],
-		ind: ["Diabetes melitus tipe 2 (lini pertama)", "Prediabetes risiko tinggi", "PCOS (off-label)"],
+		ind: ["Diabetes melitus tipe 2 — efikasi tinggi, murah, netral/turun ringan terhadap berat badan", "Prediabetes risiko tinggi", "PCOS (off-label)"],
 		regs: [
 			fx(A, "DM tipe 2", "Oral", 500, 2, "1–2x sehari bersama makan, naikkan tiap 1–2 minggu", { maxDay: 3000, note: "Dosis efektif umumnya 2.000 mg/hari." }),
 			fx(C, "DM tipe 2 (≥ 10 tahun)", "Oral", 500, 2, "1–2x sehari bersama makan", { maxDay: 2000, minAge: 120 }),
@@ -1321,6 +1322,11 @@ const BASE: Drug[] = [
 		warn: ["Hentikan sebelum kontras iodium bila eGFR 30–60 atau pada kondisi akut; lanjutkan 48 jam kemudian bila fungsi ginjal stabil", "Defisiensi vitamin B12 jangka panjang"],
 		se: ["Diare, mual, rasa logam", "Defisiensi B12", "Asidosis laktat (sangat jarang)"], preg: "Dapat dipakai (diabetes gestasional/pregestasional) sesuai pedoman.", lact: LACT_OK,
 		renal: "eGFR 30–45: jangan mulai; bila sudah, maks 1.000 mg/hari. eGFR < 30: hentikan.", mech: "Menurunkan glukoneogenesis hati & meningkatkan sensitivitas insulin.",
+		monitor: "HbA1c tiap 3 bulan; eGFR minimal setahun sekali (lebih sering bila < 60); vitamin B12 berkala pada pemakaian lama, terutama bila ada neuropati atau anemia.",
+		tips: [
+			"ADA/EASD 2026: metformin tidak lagi wajib menjadi obat pertama untuk semua orang. Manfaat jantung-ginjal SGLT2i dan terapi berbasis GLP-1 tidak bergantung pada pemakaian metformin, sehingga pada ASCVD, gagal jantung, atau PGK obat tersebut diberikan langsung, dengan atau tanpa metformin.",
+			"Metformin tetap bernilai tinggi: penurun glukosa kuat, murah, dan dapat diteruskan sebagai bagian kombinasi.",
+		],
 	},
 	{
 		id: "glibenklamid", name: "Glibenklamid", alias: ["glyburide", "glibenclamide"], cls: "Sulfonilurea generasi II", cat: "endo", tags: ["su", "antidiab", "hypoglyc"],
@@ -1732,7 +1738,7 @@ const EDU: Record<string, string[]> = {
 	sertralin: ["Efek penuh muncul 4–6 minggu; jangan berhenti mendadak.", "Laporkan bila muncul pikiran menyakiti diri."],
 };
 
-export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5, ...DRUGS6].map(applyDoseFix).map((d) => ({ ...d, preps: PREP_EXTRA[d.id]?.length ? [...d.preps, ...PREP_EXTRA[d.id].filter((x) => !d.preps.some((y) => y.label === x.label))] : d.preps, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
+export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5, ...DRUGS6, ...DRUGS_DM26].map(applyDoseFix).map((d) => ({ ...d, preps: PREP_EXTRA[d.id]?.length ? [...d.preps, ...PREP_EXTRA[d.id].filter((x) => !d.preps.some((y) => y.label === x.label))] : d.preps, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
 
 // ================================================================ INTERAKSI
 export type Sev = "kontra" | "mayor" | "moderat" | "minor";

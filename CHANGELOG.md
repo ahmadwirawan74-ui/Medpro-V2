@@ -1,5 +1,66 @@
 # Riwayat perubahan
 
+## 7.3.0 — Anatomy Studio (atlas 3D)
+
+Pembaruan tampilan dan ruang kerja Atlas Anatomi 3D. Model anatomi (bentuk, proporsi, posisi organ) **tidak diubah** — hasil audit menunjukkan proporsinya wajar (lihat `ANATOMY-AUDIT.md`). Belum ditinjau reviewer anatomi.
+
+### Tampilan model
+- Sistem material baru per jenis jaringan: tulang gading matte, otot merah tua dengan variasi per otot, tendon, ligamen, kartilago, arteri/vena dengan warna alami, saraf keemasan, limfoid, warna khas tiap organ (hati, limpa, ginjal, paru, dll.), kulit natural. Kekasaran dan kilap basah berbeda per jaringan.
+- Pencahayaan studio yang mengikuti kamera, lingkungan ruangan lembut, Neutral tone mapping.
+- Oklusi ambien (bayangan halus di celah antarstruktur) dipanggang di GPU sekali per lapisan; jalan juga di GPU HP tanpa float blending.
+- 6 mode warna (Medis realistis, Atlas klasik, Kontras tinggi, Kode warna sistem, Monokrom, Fungsi otot & lobus) dan 7 preset cahaya (Studio medis, Klinis terang, Atlas gelap, Netral lembut, Ilustrasi, Kontras tinggi, Hemat daya). Pilihan tersimpan.
+- Kepala: rambut mesh kasar disembunyikan (bisa ditampilkan); bola mata tampil sehingga lubang mata tidak lagi merah muda.
+- Perbaikan data saat dimuat: 79 objek dengan normal terbalik, nama kiri–kanan tertukar (ligamen lateral TMJ, bulu mata, ligamen bundar rahim).
+
+### Ruang kerja
+- Desktop: kepala ringkas, kanvas setinggi layar, panel kanan bisa dilipat, panel **Tampilan** (warna, cahaya, latar, bayangan, rambut, penampang, cahaya tepi, mode kidal).
+- HP: kanvas layar penuh, lembar bawah tiga posisi (ketuk atau geser), naik otomatis saat struktur dipilih. Bug kanvas transparan yang menumpuk panel saat digulir diperbaiki.
+- Menu **Pandangan**: 6 pandangan oblik (anterolateral, posterolateral, isometrik kanan/kiri) dan penanda kamera (maks. 8 per model).
+- Kunci kamera dan mode "sembunyikan antarmuka".
+- Penanda "struktur digeser dari posisi anatomis" saat tampilan urai aktif; catatan model konseptual saat lapisan kehamilan tampil.
+- Tidak menggambar saat atlas tersembunyi di balik tab lain.
+
+### Uji & dokumen
+- `npm run test:anatomi`: 118 pemeriksaan integritas aset, sisi kiri–kanan, dan proporsi (penjaga regresi).
+- Dokumen baru: `ANATOMY-AUDIT.md`, `ANATOMY-ASSET-LICENSES.md`, `ANATOMY-PROGRESS.md`, `ANATOMY-PERFORMANCE.md`, `ANATOMY-TEST-REPORT.md`, `ANATOMY-MISSING-STRUCTURES.md`.
+
+### Perlu keputusan
+- Sebagian aset adaptasi Z-Anatomy berasal dari model berlisensi **NonCommercial** (telinga dalam, ginjal). Ini bertentangan dengan langganan berbayar — lihat `ANATOMY-ASSET-LICENSES.md`.
+
+`main.js` 25.342 KB (7.2.0: 25.302 KB).
+
+## 7.2.0 — Tampilan baru · 14 alat klinis · Diabetes 2026
+
+Versi ini menggabungkan perombakan tampilan (UI/UX), 14 alat klinis baru, dan pembaruan materi diabetes. Data lama tetap terbaca; login, lisensi, dan langganan tidak diubah.
+
+### Tampilan baru (sistem desain MedPro 8)
+- Gaya dirakit ulang dari folder baru `css8/` (token warna, huruf, jarak, sudut → dasar → komponen → kerangka → halaman/modul/permainan) memakai `scripts/build-css.mjs`. Folder `css/` lama dihapus; `build-css.sh` dan workflow GitHub ikut memakai `css8/`.
+- Kerangka baru: sidebar ringkas dengan pohon menu per kategori, bilah atas dengan pencarian Ctrl K, riwayat maju/mundur per tab, navigasi bawah dan lembar menu di HP, serta tampilan terang/gelap yang seimbang.
+- Komponen baru (`src/ui/kit8.ts`, ikon duotone `src/ui/icons.ts`): tabel padat, panel, segmen, status dengan ikon + teks, grafik garis/batang/radar kecil, keadaan kosong, dan dialog yang seragam.
+- Halaman yang dirombak: Beranda (widget), Penyakit (tiga panel), Obat, Resep, Kalkulator, Pemeriksaan fisik, Laboratorium, serta halaman semua fitur dan favorit. Modul lain memakai token baru tetapi belum dirombak tata letaknya.
+
+### 14 alat klinis (menu **Alat klinis**)
+- Pusat alat klinis dengan pencarian, filter kategori & sistem organ, konteks pasien aktif, timer berjalan, favorit, yang sering/terakhir dipakai, riwayat perhitungan, dan daftar rujukan beserta status pemeriksaannya.
+- Alat: pengenceran obat IV & kompatibilitas (dengan label PDF dan cek ganda), monitoring cairan & urine (lembar ICU, balans kumulatif, tahap urine KDIGO), studio elektrolit & osmolaritas, simulator ventilator (pendidikan), hemodinamik & syok, transfusi darah, gawat darurat anak, timer klinis banyak pasien (tetap berjalan saat halaman berpindah, mode jaga layar penuh), kaliper EKG, pemeriksaan neurologis, peta & pemantauan luka, laboratorium auskultasi, laporan klinis 17 format, dan pola laboratorium.
+- Widget beranda baru: Alat klinis, Timer klinis, Monitoring cairan. Pil timer melayang muncul saat ada timer berjalan.
+- Hasil dapat disalin, disimpan ke CPPT (dengan konfirmasi dan peringatan bila pasien berbeda), ke catatan, Markdown, atau PDF. Tidak ada pengiriman otomatis ke layanan luar.
+- Status implementasi, uji otomatis, dan rujukan tiap alat tercatat di `MEDPRO-CLINICAL-TOOLS-PROGRESS.md`. **Semua alat belum ditelaah klinisi manusia**; rujukan yang belum dicocokkan ditandai "belum diverifikasi" di dalam aplikasi.
+
+### Diabetes melitus tipe 2 — pembaruan ke konsensus ADA/EASD 2026
+- Materi penyakit `dm2` dan materi pendalaman endokrin ditulis ulang mengikuti **Davies MJ, dkk. Management of Type 2 Diabetes, 2026. Konsensus ADA/EASD. Diabetes Care 2026;49(12):2166–2210 (doi:10.2337/dci26-0141)**: fokus bergeser dari sekadar menurunkan glukosa ke penanganan menyeluruh beserta kondisi jangka panjang penyerta, pemberian dini SGLT2i dan/atau terapi berbasis GLP-1 (berpotensi sejak diagnosis), kombinasi dini pada ASCVD/PGK/gagal jantung, perilaku 24 jam "5 S", sasaran berat badan, remisi, dan deintensifikasi pada kerapuhan.
+- **Sembilan obat baru** pada basis data obat: semaglutid injeksi, semaglutid oral, liraglutid, dulaglutid, tirzepatid, kanagliflozin, finerenon, linagliptin, dan insulin degludec — lengkap dengan sediaan, titrasi dosis sesuai informasi produk resmi, kontraindikasi, peringatan, pemantauan, dan edukasi pasien. Total obat 347 → 356.
+- Entri lama diperbarui: metformin (bukan lagi syarat sebelum SGLT2i/GLP-1, pemantauan B12), empagliflozin & dapagliflozin (pemantauan, aturan hari sakit, peran fondasi), pioglitazon (manfaat MASH, cara menekan efek samping), sitagliptin (netral kardiovaskular, jangan dikombinasi GLP-1), gliklazid (deintensifikasi pada kerapuhan), insulin glargin (basal dulu, setelah GLP-1).
+- Golongan obat baru pada rujukan farmakologi: terapi berbasis GLP-1, penghambat DPP-4, dan antagonis reseptor mineralokortikoid (steroid & non-steroid).
+- **Tab baru "Terapi DM 2026"** pada halaman Penyakit kronis (Prolanis): menyusun saran fondasi/pertimbangkan/perhatian dari eGFR, UACR, HbA1c, IMT, dan kondisi penyerta (ASCVD, gagal jantung EF turun/terjaga, MASLD/MASH, apnea tidur, kerapuhan) beserta peringkat efikasi glukosa dan berat badan, tautan ke halaman obat, dan sumbernya. Saran ini bahan pertimbangan, bukan perintah terapi.
+- Tiga contoh resep baru pada penyakit `dm2` (GLP-1 mingguan pada ASCVD + obesitas; SGLT2i + finerenon pada PGK albuminurik) dan saran "belum mencapai target" pada kartu Prolanis diperbarui.
+- Uji otomatis baru `npm run test:klinis`: 227 pemeriksaan (pembacaan angka & satuan, rumus klinis, pengenceran, balans cairan, timer, elektrolit, laporan, ventilator, dan pemilihan terapi DM), termasuk 40 pemeriksaan mesin pemilihan terapi DM (ambang PGK, albuminuria, kalium finerenon, ambang IMT bedah metabolik untuk keturunan Asia, interaksi sulfonilurea–GLP-1, dan lainnya).
+
+### Perbaikan & lainnya
+- Halaman Favorit tidak lagi gagal terbuka (impor melingkar), dan penanda gawat darurat di Favorit memakai kategori yang benar.
+- Kartu "Apa yang baru" diperbarui untuk 7.2.0.
+- Pemeriksaan: `tsc`, `validate-data`, `test:klinis` (227 lulus), `test:pixel`, dan uji buka 165 halaman di rangka uji (desktop terang, desktop gelap, HP) tanpa galat. Belum diuji di aplikasi Obsidian sungguhan maupun HP fisik.
+- Ukuran `main.js` 25.302 KB (7.0.0: 24.771 KB).
+
 ## 7.0.0 — Beranda yang bisa diatur · Rehab & Olahraga
 
 ### Beranda

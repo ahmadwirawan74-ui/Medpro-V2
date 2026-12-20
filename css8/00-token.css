@@ -1,0 +1,136 @@
+/* ==========================================================================
+   MedPro — token desain (satu-satunya sumber warna, ukuran, sudut, jarak & gerak).
+   · Dipasang di body.mp-ui supaya ikut berlaku untuk modal & lapisan layar penuh.
+     Isinya hanya custom property berawalan --mp-*, jadi tidak mengubah tampilan Obsidian.
+   · Mode gelap : body.mp-dark   · AMOLED : body.mp-amoled   · kontras tinggi : body.mp-hc
+   · Skala pengguna diisi dari Pusat Tampilan: --mp-fz (teks), --mp-d (kepadatan),
+     --mp-rz (sudut), --mp-mz (gerak), --mp-acc (aksen).
+   ========================================================================== */
+body.mp-ui {
+	/* ---------- skala pengguna ---------- */
+	--mp-fz: 1; --mp-d: .86; --mp-rz: 1; --mp-mz: 1;
+
+	/* ---------- palet ---------- */
+	--mp-blue: #2563eb; --mp-indigo: #4f46e5; --mp-slateblue: #4a63b8; --mp-sky: #0284c7; --mp-cyan: #0891b2;
+	--mp-turq: #0f9aa0; --mp-emerald: #059669; --mp-lime: #558b13; --mp-amber: #d97706; --mp-pink: #db2777; --mp-purple: #9333ea;
+
+	/* ---------- netral ---------- */
+	--mp-bg: #f6f8fc; --mp-surface: #ffffff; --mp-surface-2: #fafbfe; --mp-sunken: #f0f4f9; --mp-sunken-2: #e6ecf4;
+	--mp-line: #e2e8f0; --mp-line-2: #cdd6e3;
+	--mp-text: #172033; --mp-text-2: #526078; --mp-text-3: #5f6c84;
+	--mp-hover: rgba(23, 32, 51, .045); --mp-press: rgba(23, 32, 51, .085);
+	--mp-scrim-c: rgba(13, 20, 36, .42);
+
+	/* ---------- aksen (tombol utama, fokus, pilihan) ---------- */
+	--mp-acc: #2563eb; --mp-on-acc: #ffffff;
+	--mp-acc-h: color-mix(in oklab, var(--mp-acc) 86%, #0b1220);
+	--mp-acc-ink: color-mix(in oklab, var(--mp-acc) 86%, #0b1220);
+	--mp-acc-soft: color-mix(in srgb, var(--mp-acc) 9%, var(--mp-surface));
+	--mp-acc-soft-2: color-mix(in srgb, var(--mp-acc) 17%, var(--mp-surface));
+
+	/* ---------- identitas modul (diisi per halaman) ---------- */
+	--mp-mod: #2563eb; --mp-on-mod: #ffffff;
+
+	/* ---------- status klinis: maknanya tetap, tidak ikut warna modul ---------- */
+	--mp-crit: #dc2626; --mp-crit-ink: #b42318; --mp-crit-soft: #fdeeee; --mp-crit-line: #f3c4c1;
+	--mp-warn: #b45309; --mp-warn-ink: #964407; --mp-warn-soft: #fdf3e3; --mp-warn-line: #efd3a5; --mp-warn-b: #f59e0b;
+	--mp-ok: #04805a; --mp-ok-ink: #04694a; --mp-ok-soft: #e6f5ef; --mp-ok-line: #b5ddcd; --mp-ok-b: #10b981;
+	--mp-info: #0369a1; --mp-info-ink: #03588a; --mp-info-soft: #e6f2fa; --mp-info-line: #b7d8ec;
+	--mp-teal: #0f766e; --mp-teal-ink: #0c625c; --mp-teal-soft: #e4f4f2;
+	--mp-violet: #7c3aed; --mp-violet-ink: #6425cf; --mp-violet-soft: #f2ecfe;
+	--mp-rose: #e11d48; --mp-rose-ink: #b5153a; --mp-rose-soft: #fdecf0;
+	--mp-orange: #c2410c; --mp-orange-ink: #a3360a; --mp-orange-soft: #fdf0e8;
+	--mp-slate: #526078; --mp-slate-ink: #43506a; --mp-slate-soft: #edf1f7;
+	/* pilihan jawaban & penilaian kartu */
+	--mp-mark: #ffe89a;
+
+	/* ---------- tipografi ---------- */
+	--mp-font: "MedPro Inter", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--mp-font-h: "MedPro Poppins", "MedPro Inter", Inter, system-ui, sans-serif;
+	--mp-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Roboto Mono", monospace;
+	--mp-fs-nano: calc(10.5px * var(--mp-fz)); --mp-fs-cap: calc(11.5px * var(--mp-fz)); --mp-fs-label: calc(12.5px * var(--mp-fz));
+	--mp-fs-ui: calc(13px * var(--mp-fz)); --mp-fs-body: calc(14px * var(--mp-fz)); --mp-fs-read: calc(15.5px * var(--mp-fz));
+	--mp-fs-h3: calc(15px * var(--mp-fz)); --mp-fs-h2: calc(17px * var(--mp-fz)); --mp-fs-title: calc(21px * var(--mp-fz)); --mp-fs-num: calc(26px * var(--mp-fz));
+	--mp-fs-in: calc(13.5px * var(--mp-fz));
+	--mp-lh: 1.5; --mp-lh-read: 1.66; --mp-lh-tight: 1.28;
+
+	/* ---------- jarak (mengikuti kepadatan) ---------- */
+	--mp-s1: 4px; --mp-s2: calc(9px * var(--mp-d)); --mp-s3: calc(13px * var(--mp-d)); --mp-s4: calc(18px * var(--mp-d));
+	--mp-s5: calc(22px * var(--mp-d)); --mp-s6: calc(27px * var(--mp-d)); --mp-s7: calc(36px * var(--mp-d)); --mp-s8: calc(46px * var(--mp-d));
+	--mp-h-sm: calc(29px * var(--mp-d)); --mp-h: calc(36px * var(--mp-d)); --mp-h-lg: calc(42px * var(--mp-d)); --mp-row: calc(38px * var(--mp-d));
+
+	/* ---------- sudut ---------- */
+	--mp-r-1: calc(5px * var(--mp-rz)); --mp-r-2: calc(7px * var(--mp-rz)); --mp-r-3: calc(10px * var(--mp-rz)); --mp-r-4: calc(14px * var(--mp-rz));
+
+	/* ---------- elevasi: garis tepi dulu, bayangan hanya untuk lapisan melayang ---------- */
+	--mp-sh-0: none;
+	--mp-sh-1: 0 1px 2px rgba(23, 32, 51, .06), 0 2px 6px -2px rgba(23, 32, 51, .08);
+	--mp-sh-2: 0 2px 6px -1px rgba(23, 32, 51, .10), 0 10px 24px -10px rgba(23, 32, 51, .20);
+	--mp-sh-3: 0 4px 12px -2px rgba(23, 32, 51, .14), 0 24px 56px -16px rgba(23, 32, 51, .34);
+	--mp-focus: 0 0 0 2px var(--mp-surface), 0 0 0 4px color-mix(in srgb, var(--mp-acc) 70%, transparent);
+
+	/* ---------- gerak ---------- */
+	--mp-ease: cubic-bezier(.2, .8, .2, 1);
+	--mp-t1: calc(100ms * var(--mp-mz)); --mp-t2: calc(160ms * var(--mp-mz)); --mp-t3: calc(220ms * var(--mp-mz));
+
+	/* ---------- kerangka ---------- */
+	--mp-top-h: 46px; --mp-tabs-h: 34px; --mp-nav-w: 236px; --mp-rail-w: 52px; --mp-bnav-h: 58px;
+	--mp-page-max: 1560px;
+}
+
+/* ---------- turunan identitas modul: dihitung ulang di elemen yang menetapkan --mp-mod / --c ---------- */
+body.mp-ui [style*="--c:"] { --mp-mod: var(--c); }
+body.mp-ui, body.mp-ui [style*="--mp-mod"], body.mp-ui [style*="--c:"], body.mp-ui .mp {
+	--mp-mod-ink: color-mix(in oklab, var(--mp-mod) 82%, #0b1220);
+	--mp-mod-b: var(--mp-mod);
+	--mp-mod-soft: color-mix(in srgb, var(--mp-mod) 9%, var(--mp-surface));
+	--mp-mod-soft-2: color-mix(in srgb, var(--mp-mod) 17%, var(--mp-surface));
+	--mp-mod-line: color-mix(in srgb, var(--mp-mod) 32%, var(--mp-line));
+}
+
+/* ---------- gelap ---------- */
+body.mp-ui.mp-dark {
+	--mp-bg: #0d1117; --mp-surface: #151b25; --mp-surface-2: #19202c; --mp-sunken: #1c2533; --mp-sunken-2: #253041;
+	--mp-line: #2a3545; --mp-line-2: #3b495e;
+	--mp-text: #f1f5f9; --mp-text-2: #a2aec0; --mp-text-3: #8f9db3;
+	--mp-hover: rgba(241, 245, 249, .06); --mp-press: rgba(241, 245, 249, .11);
+	--mp-scrim-c: rgba(2, 5, 12, .66);
+	--mp-acc-h: color-mix(in oklab, var(--mp-acc) 88%, #fff); --mp-acc-ink: color-mix(in oklab, var(--mp-acc) 48%, #fff);
+	--mp-acc-soft: color-mix(in srgb, var(--mp-acc) 18%, var(--mp-surface)); --mp-acc-soft-2: color-mix(in srgb, var(--mp-acc) 32%, var(--mp-surface));
+	--mp-crit: #d23535; --mp-crit-ink: #ff9a94; --mp-crit-soft: #34191f; --mp-crit-line: #5e2a30;
+	--mp-warn: #b45309; --mp-warn-ink: #f5bd5c; --mp-warn-soft: #2f2417; --mp-warn-line: #5a4321; --mp-warn-b: #f5a524;
+	--mp-ok: #067a55; --mp-ok-ink: #5fd6a8; --mp-ok-soft: #12302a; --mp-ok-line: #1f5446; --mp-ok-b: #34d399;
+	--mp-info: #0f70ad; --mp-info-ink: #7cc7f5; --mp-info-soft: #132c40; --mp-info-line: #214c6b;
+	--mp-teal: #0f7a72; --mp-teal-ink: #5ad4c8; --mp-teal-soft: #11302f;
+	--mp-violet: #7c4dea; --mp-violet-ink: #bda6ff; --mp-violet-soft: #271f45;
+	--mp-rose: #d9315a; --mp-rose-ink: #ff9db3; --mp-rose-soft: #351a25;
+	--mp-orange: #c2500f; --mp-orange-ink: #ffab7a; --mp-orange-soft: #33201a;
+	--mp-slate: #5b6b84; --mp-slate-ink: #b6c1d2; --mp-slate-soft: #222c3b;
+	--mp-mark: #6b5713;
+	--mp-sh-1: 0 1px 2px rgba(0, 0, 0, .35); --mp-sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 12px 28px -10px rgba(0, 0, 0, .6); --mp-sh-3: 0 6px 16px rgba(0, 0, 0, .4), 0 28px 64px -16px rgba(0, 0, 0, .8);
+}
+body.mp-ui.mp-dark, body.mp-ui.mp-dark [style*="--mp-mod"], body.mp-ui.mp-dark [style*="--c:"], body.mp-ui.mp-dark .mp {
+	--mp-mod-ink: color-mix(in oklab, var(--mp-mod) 46%, #fff);
+	--mp-mod-b: color-mix(in oklab, var(--mp-mod) 66%, #fff);
+	--mp-mod-soft: color-mix(in srgb, var(--mp-mod) 17%, var(--mp-surface));
+	--mp-mod-soft-2: color-mix(in srgb, var(--mp-mod) 30%, var(--mp-surface));
+	--mp-mod-line: color-mix(in srgb, var(--mp-mod) 46%, var(--mp-line));
+}
+
+/* ---------- AMOLED ---------- */
+body.mp-ui.mp-dark.mp-amoled {
+	--mp-bg: #000000; --mp-surface: #090c11; --mp-surface-2: #0d1117; --mp-sunken: #121822; --mp-sunken-2: #1b2431; --mp-line: #222c3a; --mp-line-2: #35425a;
+}
+
+/* ---------- kontras tinggi ---------- */
+body.mp-ui.mp-hc { --mp-text: #000000; --mp-text-2: #1b2436; --mp-text-3: #2a3550; --mp-line: #7c8aa3; --mp-line-2: #465470; --mp-surface-2: #ffffff; }
+body.mp-ui.mp-hc.mp-dark { --mp-text: #ffffff; --mp-text-2: #e6ecf5; --mp-text-3: #d2dbe8; --mp-line: #6d7d96; --mp-line-2: #a9b7cc; --mp-surface-2: var(--mp-surface); }
+
+/* ---------- HP / panel sempit: teks & target sentuh lebih besar ---------- */
+body.mp-ui .mp.mp-narrow, body.mp-ui.is-mobile {
+	--mp-fs-nano: calc(11.5px * var(--mp-fz)); --mp-fs-cap: calc(12px * var(--mp-fz)); --mp-fs-label: calc(13px * var(--mp-fz)); --mp-fs-ui: calc(14px * var(--mp-fz));
+	--mp-fs-body: calc(15px * var(--mp-fz)); --mp-fs-read: calc(16.5px * var(--mp-fz)); --mp-fs-h3: calc(15.5px * var(--mp-fz)); --mp-fs-h2: calc(17px * var(--mp-fz)); --mp-fs-title: calc(20px * var(--mp-fz));
+	--mp-fs-in: max(16px, calc(16px * var(--mp-fz)));
+	--mp-h-sm: 34px; --mp-h: 40px; --mp-h-lg: 46px; --mp-row: 46px; --mp-top-h: 50px;
+}
+@media (prefers-reduced-motion: reduce) { body.mp-ui { --mp-mz: 0; } }

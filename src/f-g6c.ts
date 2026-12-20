@@ -210,6 +210,8 @@ export function streakOf(hist: Record<string, Hist>): number {
 	while (hist[dkey(d)]) { n++; d.setDate(d.getDate() - 1); }
 	return n;
 }
+/** Ringkasan kasus hari ini untuk beranda. */
+export function dailyCaseInfo(hub: HubView): { sp: string; v: string; n: number; streak: number; done?: { score: number; n: number } } { const S = ks(hub), k = CASES[dayIndex(CASES.length, 3)]; return { sp: k.sp, v: k.v, n: k.qs.length, streak: streakOf(S.hist), done: S.hist[dkey()] }; }
 const RUN: { id: string; i: number; ans: number[]; practice: boolean } = { id: "", i: 0, ans: [], practice: false };
 function caseView(hub: HubView, el: HTMLElement) {
 	const S = ks(hub); const today = dkey(); const daily = CASES[dayIndex(CASES.length, 3)];

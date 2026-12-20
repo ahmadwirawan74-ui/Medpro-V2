@@ -7,7 +7,9 @@
  */
 import { Notice, Platform, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
-import { Atlas3D } from "./anat3d-viewer";
+import { Atlas3D, OBLIQUE_VIEWS } from "./anat3d-viewer";
+import { COLOR_MODES, LIGHTS, type ColorMode, type LightPreset } from "./anat3d-look";
+import type { MedProSettings } from "./main";
 import { AObj, checkSource, cleanEn, groups, head, isFemale, isFemaleHD, isHD, latinFull, latinOf, modelBounds, nameOf, objects, objsUnder, prefetchGeo, setSource, shortName, systems } from "./anat3d-store";
 import { downloadPack, FEMALE_FILE, FEMALE_HD_FILE, HD_FILE, importPack, OLD_FEMALE_FILE, packExists, packPath, readPack } from "./packs";
 import { CLIN_MODES, ClinCtx, ClinMode, clinEnter, clinExit, clinPanel, clinPick } from "./f-clin3d";
@@ -48,6 +50,8 @@ const S = {
 	/** 5.6: urai (explode) */ explode: 0, exOpen: false,
 	/** 5.7: diseksi (kedalaman cm), label irisan, bantuan, cari mode, sorot saat diam, render */
 	peelOpen: false, peel: 0, peelBox: false, secLab: true, help: false, mq: "", hover: true, solid: true, rim: true,
+	/** 7.3: lembar bawah HP, panel tampilan, antarmuka disembunyikan, kamera dikunci */
+	sheet: "min" as "min" | "half" | "full", lookOpen: false, clean: false, camLock: false,
 };
 /** 5.7: label pendek dok lapisan. */
 const DOCK_LABEL: Record<string, string> = { "9": "Kulit", "4": "Otot", "1": "Tulang", "3": "Sendi", "5": "Pembuluh", "7": "Saraf", "8": "Organ", "6": "Limfoid", "10": "Reproduksi", "11": "Hamil" };
@@ -74,6 +78,18 @@ interface AnatState { anatSeen?: Record<string, string[]>; anatBest?: Record<str
 const st = (hub: HubView) => med(hub.plugin) as ReturnType<typeof med> & AnatState;
 
 let V: Atlas3D | null = null;
+/** 7.3: terapkan pilihan tampilan tersimpan ke penampil (hanya bila berbeda — mengganti warna menghitung ulang semua verteks). */
+function applyLookSettings(v: Atlas3D, s: MedProSettings) {
+	const mode = (s.anatLook as ColorMode) || "medis";
+	if (v.look.mode !== mode) v.setLook({ mode, custom: v.look.custom });
+	const lp = (s.anatLight as LightPreset) || "studio";
+	if (v.lightPreset !== lp) v.setLighting(lp);
+	const ao = s.anatAO !== false; if (v.aoOn !== ao) v.setAO(ao);
+	const hair = !!s.anatHair; if (v.showHair !== hair) v.setHair(hair);
+}
+const BGS: [string, string, string][] = [["", "Otomatis", ""], ["navy", "Biru tua", "radial-gradient(120% 90% at 50% 35%, #18243a 0%, #0c1320 70%)"], ["arang", "Arang", "radial-gradient(120% 90% at 50% 35%, #2a2d33 0%, #17191d 75%)"], ["abu", "Abu lembut", "radial-gradient(120% 90% at 50% 35%, #f1f2f4 0%, #dfe2e7 80%)"], ["putih", "Putih klinis", "#fbfcfd"]];
+/** Latar kanvas: pilihan pengguna, atau latar preset cahaya, atau bawaan tema. */
+function stageBg(s: MedProSettings): string { const b = BGS.find((x) => x[0] === (s.anatBg ?? "")); if (b && b[2]) return b[2]; const lp = LIGHTS[(s.anatLight as LightPreset) || "studio"]; return lp?.bg ?? ""; }
 let ACTIVE = "";
 function viewer(): Atlas3D { if (!V) V = new Atlas3D({ mobile: Platform.isMobile }); return V; }
 /** Bebaskan konteks WebGL (dipanggil saat plugin dimatikan). */
@@ -290,9 +306,11 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	ensureModel(hub);
 	const m = st(hub); m.anatSeen ??= {}; m.anatBest ??= {};
 	const v = viewer(); const O = objects();
+	applyLookSettings(v, set0);
 	const FEM = isFemale();
 	if (FEM) { const mb = modelBounds(); v.setBounds(mb.min, mb.max); }
-	el.addClass("mp-x3-page"); el.toggleClass("is-female", FEM);
+	el.addClass("mp-x3-page"); el.addClass("is-studio"); el.toggleClass("is-female", FEM);
+	const narrow = Platform.isMobile || !!hub.bodyEl?.closest?.(".mp-narrow") || !!el.closest(".mp-narrow");
 	const want = wantKey(hub), cur = curKey();
 
 	// ---------- kepala: logo, judul, cip info, pemilih model & kualitas
@@ -340,15 +358,47 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	}
 
 	// ---------- tata letak
-	const wrap = el.createDiv("mp-x3 mp-x7");
+	const wrap = el.createDiv("mp-x3 mp-x7" + (narrow ? " is-sheet sheet-" + S.sheet : "") + (set0.anatLefty ? " is-lefty" : "") + (!narrow && set0.anatPanelOff ? " is-pnl-off" : ""));
 	const stage = wrap.createDiv("mp-x3-stage");
 	stage.tabIndex = -1;
+	{ const bg = stageBg(set0); if (bg) stage.style.setProperty("--a3-bg", bg); stage.toggleClass("is-darkbg", /navy|arang/.test(set0.anatBg ?? "") || (!set0.anatBg && /gelap|kontras/.test(set0.anatLight ?? ""))); }
+	// 7.3: ruang kerja setinggi layar — tinggi dihitung dari posisi atas kanvas (header MedPro, bilah atas, navigasi HP)
+	const fitH = () => {
+		if (!wrap.isConnected) { window.removeEventListener("resize", fitH); return; }
+		const r = wrap.getBoundingClientRect(); const sc = (wrap.closest(".mp-body, .mp-scroll, .view-content") as HTMLElement | null)?.scrollTop ?? 0;
+		// batas bawah = tepi atas navigasi bawah MedPro/Obsidian bila tampil di HP, selain itu tepi jendela
+		let bottom = window.innerHeight;
+		if (narrow) for (const n of [document.querySelector(".mpu-bn")?.parentElement, document.querySelector(".mobile-navbar")] as (HTMLElement | null | undefined)[]) { const t = n?.getBoundingClientRect(); if (t && t.height > 0 && t.top > window.innerHeight * 0.5) bottom = Math.min(bottom, t.top); }
+		const h = Math.max(narrow ? 420 : 520, Math.round(bottom - (r.top + sc) - (narrow ? 6 : 14)));
+		wrap.style.setProperty("--a3h", h + "px");
+	};
+	window.requestAnimationFrame(fitH); window.addEventListener("resize", fitH);
 	const labelsEl = stage.createDiv("mp-a3-labels");
 	// 5.8: host UX (sematkan, urungkan, mengajar, aksesibilitas)
 	const uxHost: UXHost = { hub, v, root: wrap, stage, ctl, mode: () => S.mode, layers: () => [...S.layers], clip: () => [v.clip.axis, v.clip.t, v.clip.flip], toast: (t) => toast(t), redraw: () => drawPanel(), selectObj: (o) => selectObj(o, false, true), switchMode: (id) => switchMode(id), setLayers: (ls) => { S.layers = [...new Set(ls)]; syncLayers(); drawLDock(); } };
 	const loading = stage.createDiv("mp-x3-loading");
 	loading.createDiv("mp-x7-spin"); loading.createDiv({ text: cur === "mhd" || cur === "fhd" ? "Memuat model 3D HD…" : "Memuat model 3D…" });
 	const side = wrap.createDiv("mp-x3-side");
+	// 7.3: HP — panel menjadi lembar bawah tiga posisi (ringkas · setengah · penuh); desktop — panel bisa dilipat
+	if (narrow) {
+		const hnd = side.createEl("button", { cls: "mp-a3-sheeth", attr: { "aria-label": "Geser panel ke atas/bawah", title: "Ketuk atau geser" } }); hnd.createSpan("mp-a3-grip");
+		let y0 = 0, h0 = 0, moved = false;
+		hnd.onpointerdown = (e) => { y0 = e.clientY; h0 = side.getBoundingClientRect().height; moved = false; hnd.setPointerCapture(e.pointerId); side.addClass("is-drag"); };
+		hnd.onpointermove = (e) => { if (!side.hasClass("is-drag")) return; const dy = y0 - e.clientY; if (Math.abs(dy) > 6) moved = true; side.style.height = Math.max(96, Math.min(wrap.clientHeight * 0.94, h0 + dy)) + "px"; };
+		hnd.onpointerup = (e) => {
+			side.removeClass("is-drag"); try { hnd.releasePointerCapture(e.pointerId); } catch { /* */ }
+			const H = wrap.clientHeight, h = side.getBoundingClientRect().height; side.style.height = "";
+			if (!moved) return; // ketukan ditangani onclick (juga keyboard)
+			dragged = true; setSheet(h < H * 0.3 ? "min" : h < H * 0.72 ? "half" : "full");
+		};
+		let dragged = false;
+		hnd.onclick = () => { if (dragged) { dragged = false; return; } setSheet(S.sheet === "min" ? "half" : S.sheet === "half" ? "full" : "min"); };
+	} else {
+		const pt = stage.createEl("button", { cls: "mp-a3-ptog", attr: { "aria-label": "Lipat/buka panel", title: "Lipat/buka panel samping" } });
+		setIcon(pt, set0.anatPanelOff ? "panel-right-open" : "panel-right-close");
+		pt.onclick = () => { set0.anatPanelOff = !set0.anatPanelOff; hub.plugin.requestSave(); wrap.toggleClass("is-pnl-off", !!set0.anatPanelOff); setIcon(pt, set0.anatPanelOff ? "panel-right-open" : "panel-right-close"); window.setTimeout(() => v.requestRender(), 60); };
+	}
+	function setSheet(k: "min" | "half" | "full") { S.sheet = k; wrap.removeClass("sheet-min", "sheet-half", "sheet-full"); wrap.addClass("sheet-" + k); window.setTimeout(() => v.requestRender(), 220); }
 	const dock = side.createDiv("mp-x3-dock");
 	const panel = side.createDiv("mp-x3-panel");
 	let helpEl: HTMLElement | null = null;
@@ -406,6 +456,30 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	zb("plus", "Perbesar (+)", () => v.zoom(0.8));
 	zb("minus", "Perkecil (−)", () => v.zoom(1.25));
 	zb("scan", "Pas ke layar (F)", () => { const os = selectedObjs(); if (os.length) v.focus(os); else v.frameVisible(); });
+	// 7.3: menu Pandangan — pandangan oblik + penanda kamera (maks. 8 per model, tersimpan)
+	const vmenu = stage.createDiv("mp-a3-vmenu");
+	const camKey = FEM ? "f" : "m";
+	const drawVMenu = () => {
+		vmenu.empty();
+		vmenu.createDiv({ cls: "mp-a3-lkt", text: "Pandangan oblik" });
+		const g = vmenu.createDiv("mp-a3-lkg");
+		for (const [id, t] of OBLIQUE_VIEWS) { const b = g.createEl("button", { cls: "mp-a3-lkb", text: t }); b.onclick = () => { v.view(id); }; }
+		vmenu.createDiv({ cls: "mp-a3-lkt", text: "Penanda kamera" });
+		const list = (set0.anatCams ??= {})[camKey] ??= [];
+		const ul = vmenu.createDiv("mp-a3-cams");
+		if (!list.length) ul.createDiv({ cls: "mp-a3-lkn", text: "Belum ada. Atur sudut pandang, lalu simpan." });
+		list.forEach((c, i) => {
+			const r = ul.createDiv("mp-a3-cam");
+			const go = r.createEl("button", { cls: "mp-a3-camgo", text: c.n }); go.onclick = () => v.setCam(c);
+			const del = r.createEl("button", { cls: "mp-a3-lkx", attr: { "aria-label": "Hapus penanda " + c.n, title: "Hapus" } }); setIcon(del, "x");
+			del.onclick = () => { list.splice(i, 1); hub.plugin.requestSave(); drawVMenu(); };
+		});
+		const add = vmenu.createEl("button", { cls: "mp-a3-lkb mp-a3-camadd", text: "Simpan sudut pandang ini" });
+		add.disabled = list.length >= 8;
+		add.onclick = () => { const c = v.getCam(); const n = (S.sel >= 0 ? nameOf(O[S.sel]) : "Pandangan") + " " + (list.length + 1); list.push({ n, p: c.p.map((x) => +x.toFixed(4)), t: c.t.map((x) => +x.toFixed(4)) }); hub.plugin.requestSave(); drawVMenu(); toast("Penanda kamera disimpan"); };
+		vmenu.createDiv({ cls: "mp-a3-lkn", text: "Sesi lengkap (lapisan, potongan, struktur tersembunyi) disimpan di tab Pin." });
+	};
+	zb("bookmark", "Pandangan oblik & penanda kamera", () => { const on = !vmenu.hasClass("is-on"); vmenu.toggleClass("is-on", on); if (on) drawVMenu(); });
 	let lastQ = "";
 	v.onAfterDraw = () => {
 		const [x, y, z, w] = v.camQuat(); const key = `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)},${w.toFixed(3)}`;
@@ -433,13 +507,50 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	const eb = tbtn("boxes", "Urai (explode): pisahkan struktur (E)", () => toggleExplode(), S.exOpen);
 	const db = tbtn("layers", "Diseksi lapis demi lapis (D)", () => togglePeel(), S.peelOpen);
 	const lb = tbtn("tag", "Label (L)", () => toggleLabels(), v.labelOn);
-	const pal = tbtn("palette", "Warna fungsi otot & lobus otak", () => { S.alt = !S.alt; pal.toggleClass("is-on", S.alt); v.setAltColors(S.alt); }, S.alt);
+	const pal = tbtn("palette", "Tampilan: warna jaringan, cahaya, latar", () => toggleLook(), S.lookOpen);
+	// 7.3: panel Tampilan (mode warna, preset cahaya, latar, bayangan halus, rambut, tangan kidal)
+	const look = stage.createDiv("mp-a3-look" + (S.lookOpen ? " is-on" : ""));
+	function toggleLook() { S.lookOpen = !S.lookOpen; look.toggleClass("is-on", S.lookOpen); pal.toggleClass("is-on", S.lookOpen); if (S.lookOpen) drawLook(); }
+	function drawLook() {
+		look.empty();
+		const hd = look.createDiv("mp-a3-lkh"); hd.createSpan({ text: "Tampilan" });
+		const x = hd.createEl("button", { cls: "mp-a3-lkx", attr: { "aria-label": "Tutup" } }); setIcon(x, "x"); x.onclick = () => toggleLook();
+		const grp = (t: string, items: [string, string, string][], cur: string, on: (id: string) => void) => {
+			look.createDiv({ cls: "mp-a3-lkt", text: t });
+			const g = look.createDiv("mp-a3-lkg");
+			for (const [id, lbl, tip] of items) { const b = g.createEl("button", { cls: "mp-a3-lkb" + (id === cur ? " is-on" : ""), text: lbl, attr: { title: tip, "aria-pressed": String(id === cur) } }); b.onclick = () => { on(id); drawLook(); }; }
+		};
+		const curMode = S.alt ? "fungsi" : (set0.anatLook || "medis");
+		grp("Warna", [...COLOR_MODES.filter((c) => c.id !== "kustom").map((c) => [c.id, c.t, c.d] as [string, string, string]), ["fungsi", "Fungsi otot & lobus", "Warna menurut fungsi otot (fleksor, ekstensor…) dan lobus otak."]], curMode, (id) => {
+			if (id === "fungsi") { S.alt = true; v.setAltColors(true); return; }
+			if (S.alt) { S.alt = false; v.altColors = false; }
+			set0.anatLook = id; hub.plugin.requestSave(); v.setLook({ mode: id as ColorMode });
+		});
+		grp("Cahaya", (Object.keys(LIGHTS) as LightPreset[]).map((k) => [k, LIGHTS[k].t, LIGHTS[k].d] as [string, string, string]), set0.anatLight || "studio", (id) => {
+			set0.anatLight = id; hub.plugin.requestSave(); v.setLighting(id as LightPreset); applyStageBg();
+		});
+		grp("Latar", BGS.map(([id, l]) => [id, l, ""] as [string, string, string]), set0.anatBg ?? "", (id) => { set0.anatBg = id; hub.plugin.requestSave(); applyStageBg(); });
+		const tg = look.createDiv("mp-a3-lktg");
+		const tog = (lbl: string, on: boolean, fn: (b: boolean) => void, tip = "") => { const l = tg.createEl("label", { cls: "mp-a3-lkc", attr: { title: tip } }); const c = l.createEl("input", { type: "checkbox" }); c.checked = on; c.onchange = () => fn(c.checked); l.createSpan({ text: lbl }); };
+		tog("Bayangan halus (oklusi)", set0.anatAO !== false, (b) => { set0.anatAO = b; hub.plugin.requestSave(); v.setAO(b); }, "Celah antarstruktur lebih dalam; dihitung sekali per lapisan di kartu grafis.");
+		tog("Rambut model", !!set0.anatHair, (b) => { set0.anatHair = b; hub.plugin.requestSave(); v.setHair(b); }, "Rambut pahatan dari model sumber (kasar); bawaan disembunyikan.");
+		tog("Penampang padat", S.solid, (b) => { S.solid = b; v.setRender({ solid: b }); });
+		tog("Cahaya tepi", S.rim, (b) => { S.rim = b; v.setRender({ rim: b }); });
+		tog("Mode kidal (alat di kanan)", !!set0.anatLefty, (b) => { set0.anatLefty = b; hub.plugin.requestSave(); wrap.toggleClass("is-lefty", b); });
+		look.createDiv({ cls: "mp-a3-lkn", text: "Warna adalah konvensi ilustrasi edukatif, bukan pengukuran warna jaringan. Arteri merah dan vena biru adalah konvensi atlas." });
+	}
+	function applyStageBg() { const bg = stageBg(set0); if (bg) stage.style.setProperty("--a3-bg", bg); else stage.style.removeProperty("--a3-bg"); stage.toggleClass("is-darkbg", /navy|arang/.test(set0.anatBg ?? "") || (!set0.anatBg && /gelap|kontras/.test(set0.anatLight ?? ""))); v.requestRender(); }
 	sep();
 	tbtn("eye", "Tampilkan semua yang disembunyikan (A)", () => showAll());
 	tbtn("rotate-ccw", "Reset tampilan (R)", () => resetView());
 	sep();
 	tbtn("image-down", "Simpan gambar beranotasi ke catatan", () => void exportImage(ctx, selName() || "Atlas 3D", true));
-	tbtn("maximize", "Layar penuh", () => { wrap.toggleClass("is-full", !wrap.hasClass("is-full")); v.requestRender(); });
+	tbtn("maximize", "Layar penuh", () => { wrap.toggleClass("is-full", !wrap.hasClass("is-full")); window.requestAnimationFrame(fitH); v.requestRender(); });
+	const lockB = tbtn("lock", "Kunci kamera (cegah putar tak sengaja)", () => { S.camLock = !S.camLock; v.controls.enabled = !S.camLock; lockB.toggleClass("is-on", S.camLock); toast(S.camLock ? "Kamera dikunci" : "Kamera dibuka"); }, S.camLock);
+	v.controls.enabled = !S.camLock;
+	tbtn("eye-off", "Sembunyikan antarmuka (hanya model)", () => { S.clean = true; wrap.addClass("is-clean"); });
+	const unclean = stage.createEl("button", { cls: "mp-a3-unclean", text: "Tampilkan antarmuka" }); unclean.onclick = () => { S.clean = false; wrap.removeClass("is-clean"); };
+	if (S.clean) wrap.addClass("is-clean");
 
 	// ---------- bilah bawah: potongan, urai, diseksi (bertumpuk otomatis di atas dok lapisan)
 	const bars = stage.createDiv("mp-x7-bars");
@@ -516,7 +627,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	const exR = exBar.createEl("input", { type: "range", cls: "mp-x3-crange", attr: { min: "0", max: "1", step: "0.01", "aria-label": "Jarak urai" } });
 	exR.value = String(S.explode);
 	let exRaf = 0;
-	exR.oninput = () => { if (exRaf) return; exRaf = window.requestAnimationFrame(() => { exRaf = 0; S.explode = Number(exR.value); v.setExplode(S.explode); }); };
+	exR.oninput = () => { if (exRaf) return; exRaf = window.requestAnimationFrame(() => { exRaf = 0; S.explode = Number(exR.value); updNote(); v.setExplode(S.explode); }); };
 	/** Target urai: struktur terpilih (≥2) atau semua yang tampil. */
 	function exTarget() {
 		const os = selectedObjs();
@@ -525,7 +636,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	}
 	/** Animasi halus ke nilai urai tertentu. */
 	function setEx(k: number, anim = false) {
-		const from = S.explode; S.explode = k; exR.value = String(k);
+		const from = S.explode; S.explode = k; updNote(); exR.value = String(k);
 		if (!anim || Platform.isMobile) { v.setExplode(k); if (selectedObjs().length < 2) v.frameVisible(); return; }
 		const t0 = performance.now();
 		const all = selectedObjs().length < 2;
@@ -625,7 +736,18 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	function syncLayers() {
 		for (const l of LAYERS) v.setVisible(l.id, S.layers.includes(l.id)); applyOpacity();
 		if (S.peelOpen && S.peel > 0 && depthReady) v.peelTo(S.peel / 100, S.peelBox && selectedObjs().length ? boundsOf(selectedObjs(), 0.07) : null);
-		refreshHidden(); drawLDock(); updateSec();
+		refreshHidden(); drawLDock(); updateSec(); updNote();
+	}
+	// 7.3: lapisan kehamilan (plasenta/amnion aterm, HRA) adalah model terpisah yang tidak diskalakan ke tubuh ini —
+	// audit 7.3: plasenta menonjol ±11 cm di depan kulit perut. Tampilkan catatan jujur saat lapisan itu tampil.
+	function updNote() {
+		const note = (stage.querySelector(":scope > .mp-a3-note") as HTMLElement | null) ?? stage.createDiv("mp-a3-note");
+		const ex = S.explode > 0;
+		const on = (FEM && S.layers.includes("11")) || ex;
+		note.toggleClass("is-on", on); note.empty(); if (!on) return;
+		setIcon(note.createSpan("mp-a3-note-ic"), "info");
+		if (ex) { note.createSpan({ text: "Tampilan urai: struktur digeser dari posisi anatomisnya. Kembalikan dengan menggeser urai ke 0." }); return; }
+		note.createSpan({ text: S.layers.includes("9") ? "Lapisan kehamilan berasal dari model terpisah (kehamilan aterm) dan tidak diskalakan ke tubuh ini, sehingga menembus kulit perut. Posisinya konseptual." : "Lapisan kehamilan: model terpisah (kehamilan aterm), tidak diskalakan ke tubuh ini. Posisi konseptual." });
 	}
 	const selectedObjs = (): AObj[] => S.sel >= 0 ? [O[S.sel]] : S.group >= 0 ? objsUnder(S.group).map((i) => O[i]) : S.topic ? objsForTopicSafe(TOPICS.find((t) => t.id === S.topic)!) : [];
 	const selName = () => S.sel >= 0 ? nameOf(O[S.sel]) : "";
@@ -634,7 +756,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	function selectObj(o: AObj | null, focus = false, keepMode = false) {
 		S.sel = o ? o.i : -1; S.selN = o ? o.n : ""; S.group = -1; S.groupN = ""; S.topic = "";
 		v.select(o); v.setGlow([]);
-		if (o) { markSeen(o); if (!S.layers.includes(o.sys)) { S.layers.push(o.sys); syncLayers(); } v.show([o]); if (focus) v.focus([o]); if (!keepMode || S.mode === "jelajah") S.tab = "info"; }
+		if (o) { markSeen(o); if (!S.layers.includes(o.sys)) { S.layers.push(o.sys); syncLayers(); } v.show([o]); if (focus) v.focus([o]); if (!keepMode || S.mode === "jelajah") S.tab = "info"; if (narrow && S.sheet === "min") setSheet("half"); }
 		if (S.exOpen) exTarget();
 		drawPanel();
 	}
@@ -664,7 +786,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	/** HP: panggung sedikit lebih tinggi saat bilah potong/urai/diseksi terbuka agar model tetap terlihat. */
 	function syncBars() { stage.toggleClass("has-bar", S.clipOpen || S.exOpen || S.peelOpen); }
 	function toggleClip() { S.clipOpen = !S.clipOpen; cb.toggleClass("is-on", S.clipOpen); clipBar.toggleClass("is-open", S.clipOpen); if (!S.clipOpen) { S.clip = "none"; syncClipBtns(); applyClip(); } else updateSec(); syncBars(); }
-	function toggleExplode() { S.exOpen = !S.exOpen; eb.toggleClass("is-on", S.exOpen); exBar.toggleClass("is-open", S.exOpen); if (S.exOpen) exTarget(); else { S.explode = 0; v.setExplode(0); exR.value = "0"; } syncBars(); }
+	function toggleExplode() { S.exOpen = !S.exOpen; eb.toggleClass("is-on", S.exOpen); exBar.toggleClass("is-open", S.exOpen); if (S.exOpen) exTarget(); else { S.explode = 0; updNote(); v.setExplode(0); exR.value = "0"; } syncBars(); }
 	function togglePeel() { S.peelOpen = !S.peelOpen; db.toggleClass("is-on", S.peelOpen); peelBar.toggleClass("is-open", S.peelOpen); if (S.peelOpen && S.peel <= 0) { S.peel = 1.2; pR.value = "1.2"; } applyPeel(); syncBars(); }
 	function toggleLabels() { v.labelOn = !v.labelOn; lb.toggleClass("is-on", v.labelOn); v.requestRender(); }
 
@@ -816,7 +938,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 		if (v.style !== "normal") v.setStyle("normal");
 		stage.removeClass("is-xray", "is-edu", "is-ar"); hint(null); clearRuler(ctx);
 		S.opac = {}; applyOpacity(); v.recolor(); syncPins(ctx);
-		v.restoreExplode(); S.explode = 0; S.exOpen = false; exBar.removeClass("is-open"); eb.removeClass("is-on"); exR.value = "0";
+		v.restoreExplode(); S.explode = 0; updNote(); S.exOpen = false; exBar.removeClass("is-open"); eb.removeClass("is-on"); exR.value = "0";
 		if (S.peelOpen) { S.peelOpen = false; S.peel = 0; pR.value = "0"; peelBar.removeClass("is-open"); db.removeClass("is-on"); v.resetPeel(); }
 		tipEl.removeClass("is-on"); syncBars();
 	}
