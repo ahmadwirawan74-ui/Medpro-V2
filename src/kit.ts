@@ -7,6 +7,8 @@ import { Modal, Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
 import { drawInk, footerPages, kop, measure, newPdf, para, PdfCtx, pdfSafe, savePdf, signExtra } from "./med-pdf";
+import { modColor, modIcon, pageIdOf } from "./shell/modul";
+import { isMed, medIcon } from "./ui/icons";
 
 export type Tone = "" | "red" | "amber" | "green" | "blue" | "violet" | "slate" | "teal";
 
@@ -31,15 +33,18 @@ export const jam = (t: number) => new Date(t).toLocaleTimeString("id-ID", { hour
 export const isoDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // ------------------------------------------------------------------ tata letak
-/** Kepala halaman bergradasi: ikon, judul, subjudul, dan wadah tombol aksi (dikembalikan). */
+/** Ikon dua nada MedPro bila tersedia, selain itu Lucide. */
+export const kitIcon = (h: HTMLElement, name: string, size = 18) => { if (isMed(name)) medIcon(h, name, size); else setIcon(h, name); };
+/** 8.0: kepala halaman ringkas — ikon & warna identitas modul, judul (h1), keterangan, dan wadah aksi (dikembalikan).
+ *  Di dalam halaman bertab (tabHub) tampil sebagai judul bagian, bukan kepala kedua. */
 export function pageHead(el: HTMLElement, o: { icon: string; title: string; sub?: string; color: string; badge?: string }): HTMLElement {
 	el.addClass("mp-k");
-	el.style.setProperty("--c", o.color);
-	const h = el.createDiv("mp-k-head");
-	const ic = h.createDiv("mp-k-head-ic");
-	setIcon(ic, o.icon);
+	const pid = el.hasClass("mp-page") ? pageIdOf(el) : undefined;
+	el.style.setProperty("--c", pid ? modColor(pid) : o.color);
+	const h = el.createDiv("mp-k-head" + (pid ? "" : " is-sub"));
+	kitIcon(h.createDiv("mp-k-head-ic"), pid ? modIcon(pid) : o.icon, pid ? 23 : 18);
 	const t = h.createDiv("mp-k-head-t");
-	const tt = t.createDiv("mp-k-head-title");
+	const tt = t.createEl(pid ? "h1" : "h2", { cls: "mp-k-head-title" });
 	tt.createSpan({ text: o.title });
 	if (o.badge) tt.createSpan({ cls: "mp-k-head-badge", text: o.badge });
 	if (o.sub) t.createDiv({ cls: "mp-k-head-sub", text: o.sub });
@@ -47,18 +52,29 @@ export function pageHead(el: HTMLElement, o: { icon: string; title: string; sub?
 }
 
 export type TabItem = { id: string; label: string; icon?: string; n?: number };
-/** Tab tersegmentasi (bisa digulir di HP). */
+/** Deret tab (bisa digulir di HP, ←/→ untuk berpindah). */
 export function tabs(el: HTMLElement, items: TabItem[], cur: string, on: (id: string) => void, cls = ""): HTMLElement {
-	const row = el.createDiv("mp-k-tabs " + cls);
+	const row = el.createDiv({ cls: "mp-k-tabs " + cls, attr: { role: "tablist" } });
 	for (const it of items) {
-		const b = row.createEl("button", { cls: "mp-k-tab" + (it.id === cur ? " is-on" : "") });
-		if (it.icon) setIcon(b.createSpan("mp-k-tab-ic"), it.icon);
+		const sel = it.id === cur;
+		const b = row.createEl("button", { cls: "mp-k-tab" + (sel ? " is-on" : ""), attr: { type: "button", role: "tab", "aria-selected": String(sel), tabindex: sel ? "0" : "-1" } });
+		if (it.icon) kitIcon(b.createSpan("mp-k-tab-ic"), it.icon, 16);
 		b.createSpan({ text: it.label });
 		if (it.n) b.createSpan({ cls: "mp-k-tab-n", text: String(it.n) });
 		b.setAttr("data-id", it.id);
 		b.onclick = () => { if (it.id !== cur) on(it.id); };
 	}
+	tabKeys(row);
 	return row;
+}
+/** ←/→/Home/End berpindah fokus antartab; tab terpilih digulir ke dalam pandangan. */
+export function tabKeys(row: HTMLElement) {
+	row.addEventListener("keydown", (e) => {
+		const B = Array.from(row.querySelectorAll<HTMLElement>("[role=tab]")); const i = B.indexOf(row.ownerDocument.activeElement as HTMLElement); if (i < 0) return;
+		const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? B.length - 1 : -9; if (n === -9) return;
+		e.preventDefault(); B[(n + B.length) % B.length].focus();
+	});
+	window.requestAnimationFrame(() => { const on = row.querySelector<HTMLElement>("[aria-selected=true]"); if (on && row.scrollWidth > row.clientWidth + 2) row.scrollLeft = Math.max(0, on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2); });
 }
 
 /** Kartu dengan judul opsional; mengembalikan badan kartu. */
@@ -66,7 +82,7 @@ export function card(el: HTMLElement, o: { title?: string; icon?: string; tone?:
 	const c = el.createDiv("mp-k-card " + (o.tone ? "is-" + o.tone : "") + " " + (o.cls ?? ""));
 	if (o.title) {
 		const h = c.createDiv("mp-k-card-h");
-		if (o.icon) setIcon(h.createSpan("mp-k-card-ic"), o.icon);
+		if (o.icon) kitIcon(h.createSpan("mp-k-card-ic"), o.icon);
 		const tw = h.createDiv("mp-k-card-tw");
 		tw.createDiv({ cls: "mp-k-card-t", text: o.title });
 		if (o.sub) tw.createDiv({ cls: "mp-k-card-sub", text: o.sub });
@@ -76,7 +92,10 @@ export function card(el: HTMLElement, o: { title?: string; icon?: string; tone?:
 		const chev = h.createSpan({ cls: "mp-k-card-chev", attr: { "aria-hidden": "true" } }); setIcon(chev, "chevron-down");
 		if (FOLD.has(key)) c.addClass("is-fold");
 		h.addClass("is-foldable");
-		h.onclick = (e) => { if ((e.target as HTMLElement).closest("button, a, input, select, textarea, .mp-k-card-r")) return; const f = !c.hasClass("is-fold"); c.toggleClass("is-fold", f); if (f) FOLD.add(key); else FOLD.delete(key); };
+		h.setAttrs({ role: "button", tabindex: "0", "aria-expanded": String(!FOLD.has(key)) });
+		const flip = () => { const f = !c.hasClass("is-fold"); c.toggleClass("is-fold", f); h.setAttr("aria-expanded", String(!f)); if (f) FOLD.add(key); else FOLD.delete(key); };
+		h.onclick = (e) => { if ((e.target as HTMLElement).closest("button, a, input, select, textarea, .mp-k-card-r")) return; flip(); };
+		h.onkeydown = (e) => { if (e.target === h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } };
 	}
 	return c.createDiv("mp-k-card-b");
 }
@@ -105,7 +124,7 @@ export function alertBox(el: HTMLElement, tone: Tone, title: string, items: stri
 export function badge(el: HTMLElement, text: string, tone: Tone = "", cls = ""): HTMLElement { return el.createSpan({ cls: "mp-k-badge " + (tone ? "is-" + tone : "") + " " + cls, text }); }
 export function empty(el: HTMLElement, icon: string, title: string, sub = ""): HTMLElement {
 	const e = el.createDiv("mp-k-empty");
-	setIcon(e.createDiv("mp-k-empty-ic"), icon);
+	kitIcon(e.createDiv("mp-k-empty-ic"), icon, 24);
 	e.createDiv({ cls: "mp-k-empty-t", text: title });
 	if (sub) e.createDiv({ cls: "mp-k-empty-s", text: sub });
 	return e;
@@ -134,7 +153,7 @@ export function kv(el: HTMLElement, rows: [string, string | number | undefined][
 export function table(el: HTMLElement, head: string[], rows: (string | number)[][], cls = ""): HTMLTableElement {
 	// 3.7: tabel bisa diurutkan (ketuk judul kolom) & disaring bila baris banyak
 	let flt: HTMLInputElement | null = null;
-	if (rows.length > 10) { flt = el.createEl("input", { cls: "mp-k-tflt", attr: { type: "search", placeholder: `Saring ${rows.length} baris…` } }); }
+	if (rows.length > 10) { flt = el.createEl("input", { cls: "mp-k-tflt", attr: { type: "search", placeholder: `Saring ${rows.length} baris…`, "aria-label": `Saring ${rows.length} baris` } }); }
 	const w = el.createDiv("mp-k-tablewrap " + cls);
 	const t = w.createEl("table", { cls: "mp-k-table" });
 	const tr = t.createEl("thead").createEl("tr");
@@ -154,7 +173,9 @@ export function table(el: HTMLElement, head: string[], rows: (string | number)[]
 		const th = tr.createEl("th", { text: h });
 		if (rows.length > 2 && h) {
 			th.addClass("is-sort"); th.setAttr("title", "Ketuk untuk mengurutkan");
-			th.onclick = () => { if (sortC === i) asc = !asc; else { sortC = i; asc = true; } tr.querySelectorAll("th").forEach((x) => x.removeAttribute("data-dir")); th.setAttr("data-dir", asc ? "asc" : "desc"); draw(); };
+			th.tabIndex = 0;
+			th.onclick = () => { if (sortC === i) asc = !asc; else { sortC = i; asc = true; } tr.querySelectorAll("th").forEach((x) => { x.removeAttribute("data-dir"); x.removeAttribute("aria-sort"); }); th.setAttr("data-dir", asc ? "asc" : "desc"); th.setAttr("aria-sort", asc ? "ascending" : "descending"); draw(); };
+			th.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); th.click(); } };
 		}
 	});
 	if (flt) flt.oninput = draw;
@@ -177,17 +198,18 @@ export function iconBtn(el: HTMLElement, icon: string, label: string, on: () => 
 	return b;
 }
 
+let FID = 0;
 export interface NumOpts { unit?: string; step?: number; min?: number; max?: number; ph?: string; hint?: string; w?: string; cls?: string }
 /** Kolom angka berlabel dengan satuan. `on` dipanggil tiap ketikan. */
 export function num(el: HTMLElement, label: string, value: number | string | undefined, on: (v: number, raw: string) => void, o: NumOpts = {}): HTMLInputElement {
 	const f = el.createDiv("mp-k-field " + (o.cls ?? ""));
 	if (o.w) f.style.setProperty("--w", o.w);
-	f.createEl("label", { cls: "mp-k-label", text: label });
+	const fid = "mpk" + ++FID; f.createEl("label", { cls: "mp-k-label", text: label, attr: { for: fid } });
 	const box = f.createDiv("mp-k-inbox");
 	const wpx = o.w ? parseFloat(o.w) : 999;
 	const stepper = !(o.w && /px$/.test(o.w) && wpx < 100);
 	const minus = stepper ? box.createEl("button", { cls: "mp-k-step", text: "−", attr: { "aria-label": `Kurangi ${label}`, tabindex: "-1", type: "button" } }) : null;
-	const i = box.createEl("input", { type: "text", cls: "mp-k-in", attr: { inputmode: "decimal", placeholder: o.ph ?? "" } });
+	const i = box.createEl("input", { type: "text", cls: "mp-k-in", attr: { id: fid, inputmode: "decimal", placeholder: o.ph ?? "", autocomplete: "off" } });
 	i.value = value === undefined || (typeof value === "number" && !isFinite(value)) ? "" : String(value).replace(".", ",");
 	if (o.unit) box.createSpan({ cls: "mp-k-unit", text: o.unit });
 	i.oninput = () => on(toN(i.value), i.value);
@@ -219,9 +241,9 @@ export function num(el: HTMLElement, label: string, value: number | string | und
 export function text(el: HTMLElement, label: string, value: string | undefined, on: (v: string) => void, o: { ph?: string; area?: boolean; rows?: number; w?: string; cls?: string; type?: string } = {}): HTMLInputElement | HTMLTextAreaElement {
 	const f = el.createDiv("mp-k-field " + (o.cls ?? ""));
 	if (o.w) f.style.setProperty("--w", o.w);
-	if (label) f.createEl("label", { cls: "mp-k-label", text: label });
-	const box = f.createDiv("mp-k-inbox");
-	const i = o.area ? box.createEl("textarea", { cls: "mp-k-in mp-k-ta", attr: { rows: String(o.rows ?? 3), placeholder: o.ph ?? "" } }) : box.createEl("input", { type: o.type ?? "text", cls: "mp-k-in", attr: { placeholder: o.ph ?? "" } });
+	const fid = "mpk" + ++FID; if (label) f.createEl("label", { cls: "mp-k-label", text: label, attr: { for: fid } });
+	const box = f.createDiv("mp-k-inbox"); const at: Record<string, string> = { id: fid, placeholder: o.ph ?? "" }; if (!label) at["aria-label"] = o.ph || "Isian";
+	const i = o.area ? box.createEl("textarea", { cls: "mp-k-in mp-k-ta", attr: { rows: String(o.rows ?? 3), ...at } }) : box.createEl("input", { type: o.type ?? "text", cls: "mp-k-in", attr: at });
 	i.value = value ?? "";
 	i.oninput = () => on(i.value);
 	return i;
@@ -229,9 +251,9 @@ export function text(el: HTMLElement, label: string, value: string | undefined, 
 export function select<T extends string>(el: HTMLElement, label: string, opts: [T, string][], cur: T, on: (v: T) => void, o: { w?: string; cls?: string } = {}): HTMLSelectElement {
 	const f = el.createDiv("mp-k-field " + (o.cls ?? ""));
 	if (o.w) f.style.setProperty("--w", o.w);
-	if (label) f.createEl("label", { cls: "mp-k-label", text: label });
+	const fid = "mpk" + ++FID; if (label) f.createEl("label", { cls: "mp-k-label", text: label, attr: { for: fid } });
 	const box = f.createDiv("mp-k-inbox");
-	const s = box.createEl("select", { cls: "mp-k-in mp-k-sel" });
+	const s = box.createEl("select", { cls: "mp-k-in mp-k-sel", attr: { id: fid, ...(label ? {} : { "aria-label": "Pilihan" }) } });
 	for (const [v, l] of opts) { const op = s.createEl("option", { text: l, value: v }); if (v === cur) op.selected = true; }
 	s.onchange = () => on(s.value as T);
 	return s;
@@ -239,11 +261,11 @@ export function select<T extends string>(el: HTMLElement, label: string, opts: [
 /** Pilihan tersegmentasi (pil). */
 export function seg<T extends string>(el: HTMLElement, opts: [T, string][], cur: T, on: (v: T) => void, label = "", cls = ""): HTMLElement {
 	const f = el.createDiv("mp-k-field mp-k-segf " + cls);
-	if (label) f.createEl("label", { cls: "mp-k-label", text: label });
-	const s = f.createDiv("mp-k-seg");
+	if (label) f.createDiv({ cls: "mp-k-label", text: label });
+	const s = f.createDiv({ cls: "mp-k-seg", attr: { role: "radiogroup", "aria-label": label || "Pilihan" } });
 	for (const [v, l] of opts) {
-		const b = s.createEl("button", { cls: "mp-k-seg-b" + (v === cur ? " is-on" : ""), text: l });
-		b.onclick = (e) => { e.preventDefault(); s.querySelectorAll(".mp-k-seg-b").forEach((x) => x.removeClass("is-on")); b.addClass("is-on"); on(v); };
+		const b = s.createEl("button", { cls: "mp-k-seg-b" + (v === cur ? " is-on" : ""), text: l, attr: { type: "button", role: "radio", "aria-checked": String(v === cur) } });
+		b.onclick = (e) => { e.preventDefault(); s.querySelectorAll(".mp-k-seg-b").forEach((x) => { x.removeClass("is-on"); x.setAttribute("aria-checked", "false"); }); b.addClass("is-on"); b.setAttr("aria-checked", "true"); on(v); };
 	}
 	return s;
 }
@@ -271,7 +293,8 @@ export function result(el: HTMLElement, o: { label: string; value: string; unit?
 	if (o.unit) v.createSpan({ cls: "mp-k-res-u", text: o.unit });
 	if (o.sub) r.createDiv({ cls: "mp-k-res-s", text: o.sub });
 	// 3.7: ketuk hasil untuk menyalin
-	r.setAttr("title", "Ketuk untuk menyalin");
+	r.setAttrs({ title: "Ketuk untuk menyalin", role: "button", tabindex: "0" });
+	r.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.click(); } };
 	r.onclick = () => { void navigator.clipboard?.writeText(`${o.label}: ${o.value}${o.unit ? " " + o.unit : ""}`); r.addClass("is-copied"); window.setTimeout(() => r.removeClass("is-copied"), 900); };
 	return r;
 }
@@ -326,7 +349,7 @@ export function steps(el: HTMLElement, list: { t: string; d?: string; tone?: Ton
 export function searchBox(el: HTMLElement, ph: string, value: string, on: (q: string) => void, cls = ""): HTMLInputElement {
 	const b = el.createDiv("mp-k-search " + cls);
 	setIcon(b.createSpan("mp-k-search-ic"), "search");
-	const i = b.createEl("input", { type: "search", cls: "mp-k-search-in", attr: { placeholder: ph } });
+	const i = b.createEl("input", { type: "search", cls: "mp-k-search-in", attr: { placeholder: ph, "aria-label": ph } });
 	i.value = value;
 	i.oninput = () => on(i.value);
 	return i;

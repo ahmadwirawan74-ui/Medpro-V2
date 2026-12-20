@@ -24,14 +24,17 @@ import { onPomoPhaseEnd } from "./f-pomo";
 import { disposeOcr, setOcrPlugin } from "./ocr";
 import { teamReady, teamSync } from "./f-sync";
 import { vaultSync, vsCfg, watchVault } from "./vaultsync";
+import { cekTimer, pasangMesinTimer } from "./ct/timer";
 import { checkReminders } from "./med-jaga";
 import { LicenseManager } from "./license";
 import { licenseSettings } from "./license-ui";
 import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./game/view";
 
-import { applyBodyTheme, DEFAULT_THEME, normTheme, themeAttr, THEME_OPTIONS, type MedProTheme } from "./theme";
+import { DEFAULT_THEME, normTheme, THEME_OPTIONS, type MedProTheme } from "./theme";
+import { applyPrefs, clearPrefs, type UiPrefs } from "./shell/prefs";
+import { modColor } from "./shell/modul";
 export type { MedProTheme };
-export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; theme?: MedProTheme; gameRibbon?: boolean }
+export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; /** 7.3: tampilan atlas 3D */ anatLook?: string; anatLight?: string; anatAO?: boolean; anatHair?: boolean; anatBg?: string; anatLefty?: boolean; anatPanelOff?: boolean; /** 7.3: penanda kamera cepat per model */ anatCams?: Record<string, { n: string; p: number[]; t: number[] }[]>; theme?: MedProTheme; gameRibbon?: boolean; /** 8.0: preferensi Pusat tampilan */ ui?: UiPrefs }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
 export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string; game?: unknown; pclImportChecked?: boolean }
 const DEFAULTS: MedProData = { settings: { sound: true, confetti: true, noteFolder: "MedPro", anatHD: true }, xp: 0 };
@@ -56,7 +59,9 @@ export default class MedProPlugin extends Plugin {
 		this.lic = new LicenseManager(this);
 		await this.lic.init();
 		this.lic.onChange(() => this.rebuildViews());
-		this.register(() => document.body.removeClass("mp-theme-modern-dark", "mp-theme-modern-light", "mp-theme-glass", "mp-theme-pro", "mp-theme-pro-dark", "mp-theme-pro-auto"));
+		this.register(() => clearPrefs());
+		// 8.0: warna identitas modul (satu sumber: src/shell/modul.ts) dipakai semua komponen lama lewat PAGES
+		for (const pg of Object.keys(PAGES) as Page[]) if (PAGES[pg]) PAGES[pg]!.color = modColor(pg);
 		// 5.2: design system Klinis jadi tampilan bawaan (sekali)
 		if (!(this.data as { ui52?: boolean }).ui52) { (this.data as { ui52?: boolean }).ui52 = true; const t = this.data.settings.theme as string | undefined; if (!t || t === "glass") this.data.settings.theme = DEFAULT_THEME; }
 		// 5.4: tema lama dihapus → pilihan lama yang tersimpan dipetakan ke tema Klinis terdekat (gelap tetap gelap)
@@ -67,6 +72,9 @@ export default class MedProPlugin extends Plugin {
 		addIcon("medpro-logo", LOGO_RIBBON);
 		this.addRibbonIcon("medpro-logo", "Buka MedPro", () => void this.open());
 		this.addCommand({ id: "open", name: "Buka MedPro", callback: () => void this.open() });
+		// 8.0: tema "ikut Obsidian" langsung menyesuaikan saat Obsidian berganti terang/gelap
+		this.registerEvent(this.app.workspace.on("css-change", () => this.applyTheme()));
+		this.addCommand({ id: "palette", name: "Cari di MedPro / palet perintah", callback: async () => { const v = await this.open(); v.palette(); } });
 		// 5.0: Pixel Clinic — game simulasi klinik di tab tersendiri
 		this.registerView(VIEW_TYPE_PCL, (leaf) => new ClinicGameView(leaf, this));
 		if (this.data.settings.gameRibbon !== false) this.addRibbonIcon("gamepad-2", "Pixel Clinic — simulasi klinik MedPro", () => void this.openGame());
@@ -84,7 +92,7 @@ export default class MedProPlugin extends Plugin {
 		};
 		this.registerObsidianProtocolHandler("medpro-anat", (params) => { const st = params.s ? decState(params.s) : null; if (st) void openAnatState(st); else void this.open("medanat" as Page); });
 		this.registerMarkdownCodeBlockProcessor("medpro-anat", (src, el) => renderAnatBlock(src, el, (st) => void openAnatState(st)));
-		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); agendaReminders(this); fcReminderTick(this); } }, 30000));
+		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); cekTimer(); agendaReminders(this); fcReminderTick(this); } }, 30000));
 		// 5.13: Studio Flashcard — jadwal FSRS bersama (MedPro/Kartu/*.md, ikut sinkron), pengingat & status bar
 		fcStatusBar(this);
 		this.addCommand({ id: "flashcard-due", name: "Studio Flashcard: ulang kartu jatuh tempo", callback: async () => { const v = await this.open("mflash" as Page); const { studyDue } = await import("./fc/studio"); void studyDue(v as unknown as HubView); } });
@@ -97,7 +105,7 @@ export default class MedProPlugin extends Plugin {
 		const drawSb = () => { const s = pomo(this); const r = s.run; if (!r) { sb.setText(""); sb.style.display = "none"; return; } sb.style.display = ""; sb.setText(`${PHASE[r.phase].icon} ${r.waiting ? "siap" : mmss(remaining(r))}${r.left !== undefined ? " ⏸" : ""}`); sb.setAttr("aria-label", "Pomodoro MedPro"); };
 		this.register(onPomo(drawSb)); drawSb();
 		this.registerInterval(window.setInterval(() => { if (pomo(this).run) pomoTick(this); }, 1000));
-		this.app.workspace.onLayoutReady(() => { if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } void this.flashcardStartup(); });
+		this.app.workspace.onLayoutReady(() => { pasangMesinTimer(this); if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } void this.flashcardStartup(); });
 	}
 	/** 5.13: muat jadwal flashcard, pindahkan jadwal lama (kotak) ke FSRS sekali, kenali catatan RemNote dari perangkat lain. */
 	private async flashcardStartup() {
@@ -141,13 +149,12 @@ export default class MedProPlugin extends Plugin {
 		const s = (this.app as unknown as { setting?: { open: () => void; openTabById: (id: string) => void } }).setting;
 		if (s) { s.open(); s.openTabById(this.manifest.id); }
 	}
-	/** Ganti tema seketika di semua tab MedPro tanpa memuat ulang (data & halaman terbuka tetap). */
+	/** Akar semua tab MedPro yang terbuka. */
+	roots(): HTMLElement[] { return this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO).map((l) => (l.view as MedHubView).contentEl).filter(Boolean); }
+	/** Pasang tema & preferensi tampilan seketika di semua tab MedPro tanpa memuat ulang (isian & halaman terbuka tetap). */
 	applyTheme(t?: MedProTheme) {
 		if (t) { this.data.settings.theme = normTheme(t); this.requestSave(); }
-		const th = normTheme(this.data.settings.theme);
-		const r = themeAttr(th);
-		for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) { const el = (l.view as MedHubView).contentEl; el.setAttr("data-mp-theme", r.attr); el.removeClass("mp-glass"); }
-		applyBodyTheme(th);
+		applyPrefs(this, this.roots());
 	}
 	rebuildViews() { for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MEDPRO)) void (l.view as MedHubView).onOpen(); remountGames(this); }
 	/** 5.0: buka tab Pixel Clinic; `mp` = id penyakit yang ingin langsung dilatih. */
@@ -260,8 +267,9 @@ class MedProSettingTab extends PluginSettingTab {
 		txt("Telepon", d.phone, (v) => (d.phone = v));
 		new Setting(el).setName("Kop surat, logo & tanda tangan").setDesc("Logo klinik/RS, tanda tangan, stempel, dan format nomor surat untuk semua PDF.").addButton((b) => b.setButtonText("Atur").onClick(() => { void p.open("mkop" as Page); }));
 		new Setting(el).setHeading().setName("Tampilan & suara");
-		new Setting(el).setName("Tema").setDesc("Tampilan Klinis terang/gelap (Otomatis = ikut Obsidian). Bisa diganti kapan saja dari menu profil di bilah atas; data & halaman yang terbuka tidak berubah.")
-			.addDropdown((dd) => { for (const [id, label] of THEME_OPTIONS) dd.addOption(id, label); dd.setValue(normTheme(p.data.settings.theme)).onChange((v) => p.applyTheme(normTheme(v))); });
+		new Setting(el).setName("Tema").setDesc("Otomatis = ikut terang/gelap Obsidian. Ukuran huruf, kepadatan, aksen, pintasan, dan preset ada di Pusat tampilan.")
+			.addDropdown((dd) => { for (const [id, label] of THEME_OPTIONS) dd.addOption(id, label); dd.setValue(normTheme(p.data.settings.theme)).onChange((v) => p.applyTheme(normTheme(v))); })
+			.addButton((b) => b.setButtonText("Pusat tampilan").onClick(() => { void p.open("mtampilan" as Page); }));
 		new Setting(el).setName("Efek suara").addToggle((t) => t.setValue(p.data.settings.sound).onChange((v) => { p.data.settings.sound = v; configureSound({ enabled: v, sfxVol: 0.6, musicVol: 0.4 }); p.requestSave(); }));
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));

@@ -19,7 +19,7 @@ type Tab = "semua" | "penyakit" | "obat" | "alat" | "darurat" | "riwayat";
 let TAB: Tab = "semua";
 let Q = "";
 
-const isEmerg = (pg: Page) => pusatOf(pg)?.id === "igd" || pg === "medtox";
+const isEmerg = (pg: Page) => pusatOf(pg)?.id === "darurat" || pg === "medtox";
 
 export function renderFavorit(hub: HubView, el: HTMLElement) {
 	const m = med(hub.plugin); m.disFav ??= []; m.disRecent ??= [];

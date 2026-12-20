@@ -1,0 +1,104 @@
+/* Keyframes & @property modul */
+@property --mp-rp { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes mp-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mp-md-up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes mp-md-pop { from { opacity: 0; transform: scale(.92); } }
+@keyframes mp-md-ecg { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+@keyframes mp-md-float { 0% { transform: translateY(120%) rotate(0); opacity: 0; } 15% { opacity: .55; } 85% { opacity: .55; } 100% { transform: translateY(-130%) rotate(40deg); opacity: 0; } }
+@keyframes mp-md-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(.98); } 45% { transform: scale(1.06); } }
+@keyframes mp-md-shine { to { background-position: -200% 0; } }
+@keyframes mp-md-grow { from { width: 0; } }
+@keyframes mp-md-drip { 0% { transform: translateY(-6px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+@keyframes mp-md-shake { 10%, 90% { transform: translateX(-2px); } 30%, 70% { transform: translateX(4px); } 50% { transform: translateX(-4px); } }
+@keyframes mp-mx-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes mp-cb-pulse { 0%, 100% { box-shadow: 0 18px 40px -16px #dc2626, 0 0 0 0 rgba(220, 38, 38, .45); } 50% { box-shadow: 0 18px 40px -16px #dc2626, 0 0 0 14px rgba(220, 38, 38, 0); } }
+@keyframes mp-sheet-in { from { opacity: 0; transform: translateY(10px) rotate(var(--r, 0deg)); } }
+@keyframes mp-bd-bump { 30% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+@keyframes mp-flip-next { 0% { transform: rotateY(0); } 45% { transform: rotateY(-80deg) skewY(-3deg) scaleX(.98); } 100% { transform: rotateY(-180deg); } }
+@keyframes mp-flip-prev { 0% { transform: rotateY(0); } 45% { transform: rotateY(80deg) skewY(3deg) scaleX(.98); } 100% { transform: rotateY(180deg); } }
+@keyframes mp-flip-rev { 0% { transform: rotateY(-180deg); } 55% { transform: rotateY(-100deg) skewY(-3deg); } 100% { transform: rotateY(0); } }
+@keyframes mp-curl { 0% { opacity: 0; } 45% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mp-zoom-bg { from { opacity: 0; } }
+@keyframes mp-zoom-in { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
+@keyframes mp-alarm { 50% { background: #450a0a; } }
+@keyframes mp-led { 50% { opacity: .2; } }
+@keyframes mpElPulse { 50% { opacity: .55; } }
+@keyframes mpKiosIn { from { opacity: 0; transform: translateY(3vh); } to { opacity: 1; transform: none; } }
+@keyframes mpShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes mpx3fade { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes mppmBreath { 0% { transform: scale(.6); } 21% { transform: scale(2); } 58% { transform: scale(2); } 100% { transform: scale(.6); } }
+@keyframes mppmEye { 0%, 100% { transform: translateX(-12px); } 50% { transform: translateX(12px); } }
+@keyframes mppmNeck { 0%, 100% { transform: rotate(-25deg) translateY(-8px); } 50% { transform: rotate(25deg) translateY(-8px); } }
+@keyframes mppmPulse { 0%, 100% { transform: scale(.8); opacity: .7; } 50% { transform: scale(1.3); opacity: 1; } }
+@keyframes mppmWalk { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes mpSpin { to { transform: rotate(360deg); } }
+@keyframes mpPosFlash { 0% { transform: scale(1.25); opacity: 1; } 100% { transform: none; } }
+@keyframes mpCxIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mpKlIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes mpKlPulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, #dc2626 25%, transparent); } }
+@keyframes mpCbBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+@keyframes mpDziSk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes mpDziIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mpGdRing { 50% { transform: scale(1.12); opacity: .6; } }
+@keyframes mpGdHot { 50% { box-shadow: 0 0 0 5px rgba(255,255,255,.3); } }
+@keyframes mpGdPop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes mp-rw-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mp-gr-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes mp-rs-pulse{50%{transform:scale(1.04)}}
+@keyframes mp-rs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mp-rs-due{to{box-shadow:0 0 0 6px color-mix(in srgb,#e11d48 25%,transparent)}}
+@keyframes mp-rs-beat{0%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes mp-pr-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes mp-bd-fade{from{opacity:0}}
+@keyframes mp-bd-up{from{transform:translateY(40px)}}
+@keyframes mp-mc-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes mp-mc-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes mp-mc-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes mp-tv-pop{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(45,212,191,.8)}25%{transform:scale(1.03);box-shadow:0 0 0 3vh rgba(45,212,191,0)}50%{transform:scale(1)}}
+@keyframes mp-tv-run{to{transform:translateX(-100%)}}
+@keyframes mp-ds-fade { from { opacity: 0; } }
+@keyframes mp-rd-in { from { opacity: 0; transform: translateX(26px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes mp-rd-pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mp-kr-pulse { 50% { transform: scale(1.05); } }
+@keyframes mp-v3-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes mp-v3-pop { 0% { transform: scale(.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+@keyframes mp-cp6-pulse { 50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, .18); } }
+@keyframes mp-ar-fade { from { opacity: 0; } }
+@keyframes mp-ar-blink { to { opacity: .55; } }
+@keyframes mp-ar-bump { 50% { transform: scale(1.03); } }
+@keyframes mp-ar-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes mp-ar-up { to { opacity: 0; transform: translateY(-160%); } }
+@keyframes mp-ar-star { to { transform: none; opacity: 1; } }
+@keyframes mp-ar-conf { to { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: .9; } }
+@keyframes mp-dv-pop { from { opacity: 0; transform: translateY(8px) scale(.7); } }
+@keyframes mp-dv-split { 0%, 30% { transform: translateX(0); } 60% { transform: translateX(-4px) rotate(-6deg); } 100% { transform: translateX(-2px) rotate(-3deg); } }
+@keyframes mp-dv-rise { from { transform: scaleY(0); } }
+@keyframes mp-dv-fillx { from { transform: scaleX(0); } }
+@keyframes mp-dv-pull { from { transform: translateX(-60px); } }
+@keyframes mp-dv-wave { to { transform: translateX(-8px); } }
+@keyframes mp-dv-grind { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg) translateY(4px); } }
+@keyframes mp-bgn-float { 50% { transform: translateY(-3px) rotate(-3deg); } }
+@keyframes mp-bgn-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes mp-bgn-pop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes mp-bt-buzz { 50% { transform: rotate(1.5deg); } }
+@keyframes mp-bt-wave { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes mp-bt-draw { to { stroke-dashoffset: 0; } }
+@keyframes mp-bt-prin { from { stroke-dasharray: 0 999; } }
+@keyframes mp-bt-beat { 15% { transform: scale(1.3); } 30% { transform: scale(1); } }
+@keyframes mp-bt-drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+@keyframes mp-bt-ping { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+@keyframes mp-bt-march { to { stroke-dashoffset: -22; } }
+@keyframes mp-bt-up { 50% { transform: translateY(-6px); } }
+@keyframes mp-rdx-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes mp-geo-spin { to { transform: rotate(360deg); } }
+@keyframes mpx7prog { from { transform: translateX(-100%); } to { transform: translateX(270%); } }
+@keyframes mpx7spin { to { transform: rotate(360deg); } }
+@keyframes mpx7bob { 50% { transform: translateY(-3px); } }
+@keyframes mp58pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes mp-rn-pulse { 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .18); } }
+@keyframes mp-fc-in { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@keyframes mp-fc-gin { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mp-fc-pop { from { transform: scale(.6); opacity: 0; } }
+@keyframes mp-fc-grow { from { width: 0 !important; } }
+@keyframes mp-fc-rise { from { transform: scaleY(0); transform-origin: bottom; } }
+@keyframes m7-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

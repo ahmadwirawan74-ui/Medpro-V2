@@ -587,9 +587,9 @@ export function createGeoMap(host: HTMLElement, o: GeoMapOpts): GeoMapCtl {
 				// pindahkan peta ke lapisan setingkat <body>: elemen induk MedPro yang memakai transform/animasi
 				// membuat position:fixed tidak menutup layar. Kanvas WebGL tetap hidup saat dipindah.
 				const root = host.closest(".mp") as HTMLElement | null;
-				overlay = document.body.createDiv({ cls: "mp mp-geo-overlay", attr: { role: "dialog", "aria-modal": "true", "aria-label": "Peta layar penuh" } });
-				const th = root?.getAttribute("data-mp-theme"); if (th) overlay.setAttribute("data-mp-theme", th);
-				for (const c of ["mp-narrow", "mp-no-motion"]) if (root?.hasClass(c)) overlay.addClass(c);
+				overlay = document.body.createDiv({ cls: "mp mp8 mp-geo-overlay", attr: { role: "dialog", "aria-modal": "true", "aria-label": "Peta layar penuh" } });
+				
+				for (const c of ["mp-narrow", "mp-no-motion", "is-dark", "mp-hemat"]) if (root?.hasClass(c)) overlay.addClass(c);
 				(overlay as unknown as { __home?: HTMLElement }).__home = host;
 				home = { parent: wrap.parentElement as HTMLElement, next: wrap.nextSibling };
 				overlay.appendChild(wrap);

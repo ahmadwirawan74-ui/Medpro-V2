@@ -12,8 +12,7 @@ import { dueCount } from "../arena";
 import { mmss, pomo, remaining } from "../pomo";
 import { isDarkNow, normTheme, type MedProTheme } from "../theme";
 import { med } from "../medis";
-import { art } from "./art";
-import { profileOf } from "../nav-profile";
+import { ui } from "../shell/prefs";
 
 /** Modul utama (urutan sidebar & rail). Label singkat menggantikan label panjang PAGES bila diisi. */
 export const PRIMARY: [Page, string][] = [
@@ -25,22 +24,7 @@ export const PRIMARY: [Page, string][] = [
 export const DAILY: [Page, string][] = [["magenda", "Kalender"], ["mpomodoro", "Fokus"], ["medcppt", "Rawat & CPPT"], ["mpasien", "Pasien"]];
 export const navLabel = (pg: Page) => PRIMARY.find((x) => x[0] === pg)?.[1] ?? DAILY.find((x) => x[0] === pg)?.[1] ?? PAGES[pg]?.label ?? pg;
 
-const ls = <T>(hub: HubView, k: string, d: T): T => { try { const v = hub.app.loadLocalStorage(k) as T | null; return v ?? d; } catch { return d; } };
 const themeOf = (hub: HubView): MedProTheme => normTheme(hub.plugin.data.settings.theme);
-
-// ---------------------------------------------------------------- kolom cari bilah atas
-/** PC: kolom cari lebar dengan petunjuk Ctrl K. HP: tombol ikon. */
-export function topSearch(hub: HubView, host: HTMLElement, narrow: boolean, open: () => void) {
-	if (narrow) {
-		const b = host.createEl("button", { cls: "mp-menu-btn mp-top-sbtn", attr: { "aria-label": "Cari (Ctrl K)", title: "Cari semua materi" } });
-		setIcon(b, "search"); b.onclick = open; return;
-	}
-	const b = host.createEl("button", { cls: "mp-top-search", attr: { "aria-label": "Cari penyakit, obat, kalkulator, atau menu (Ctrl K)", type: "button" } });
-	setIcon(b.createSpan({ cls: "mp-top-search-ic", attr: { "aria-hidden": "true" } }), "search");
-	b.createSpan({ cls: "mp-top-search-t", text: "Cari penyakit, obat, kalkulator…" });
-	const k = b.createSpan("mp-top-search-k"); k.createEl("kbd", { text: navigator.platform?.toLowerCase().includes("mac") ? "⌘" : "Ctrl" }); k.createEl("kbd", { text: "K" });
-	b.onclick = open;
-}
 
 // ---------------------------------------------------------------- notifikasi
 export interface Notif { lvl: 1 | 2 | 3; icon: string; t: string; s?: string; go: () => void }
@@ -61,7 +45,7 @@ export function notifications(hub: HubView): Notif[] {
 /** Lonceng notifikasi di bilah atas (dengan jumlah). */
 export function bellButton(hub: HubView, host: HTMLElement) {
 	const L = notifications(hub);
-	const b = host.createEl("button", { cls: "mp-menu-btn mp-top-bell", attr: { "aria-label": L.length ? `Notifikasi (${L.length})` : "Notifikasi", title: "Notifikasi", "aria-haspopup": "dialog", "aria-expanded": "false" } });
+	const b = host.createEl("button", { cls: "mpu-ib mp-top-bell", attr: { "aria-label": L.length ? `Notifikasi (${L.length})` : "Notifikasi", title: "Notifikasi", "aria-haspopup": "dialog", "aria-expanded": "false" } });
 	setIcon(b, L.length ? "bell-dot" : "bell");
 	if (L.length) b.createSpan({ cls: "mp-top-bell-n" + (L.some((x) => x.lvl === 3) ? " is-crit" : ""), text: L.length > 9 ? "9+" : String(L.length) });
 	b.onclick = (e) => { e.stopPropagation(); openNotifications(hub, b); };
@@ -84,67 +68,36 @@ export function openNotifications(hub: HubView, anchor: HTMLElement) {
 }
 
 // ---------------------------------------------------------------- profil & tampilan
-const ROLE: Record<string, string> = { koas: "Calon dokter", fktp: "Dokter umum · FKTP", igd: "Dokter jaga IGD", spesialis: "Pengguna MedPro" };
-/** Avatar maskot dokter (gaya Ceria). */
+/** Avatar inisial pengguna. */
 export function avatar(hub: HubView, host: HTMLElement, lg = false): HTMLElement {
-	void hub;
-	const av = host.createSpan({ cls: "mp-top-av has-art" + (lg ? " is-lg" : "") });
-	av.appendChild(art("doctor"));
-	return av;
+	const n = (med(hub.plugin).doc?.name ?? "").replace(/^dr\.?\s*/i, "").replace(/,.*$/, "").trim().split(/\s+/).filter(Boolean);
+	return host.createSpan({ cls: "mpu-av" + (lg ? " is-lg" : ""), text: n.length ? (n[0][0] + (n[1]?.[0] ?? "")).toUpperCase() : "M", attr: { "aria-hidden": "true" } });
 }
 export function avatarButton(hub: HubView, host: HTMLElement, narrow: boolean) {
-	const name = med(hub.plugin).doc?.name?.trim();
-	const b = host.createEl("button", { cls: "mp-top-me", attr: { "aria-label": "Profil, tema & pengaturan", title: "Profil, tema & pengaturan", "aria-haspopup": "dialog", "aria-expanded": "false" } });
-	const card = b.createSpan("mp-top-mecard");
-	avatar(hub, card);
-	if (!narrow) {
-		const t = card.createSpan("mp-top-met");
-		t.createSpan({ cls: "mp-top-men", text: name ? (name.toLowerCase().startsWith("dr") ? name : `dr. ${name}`) : "Profil saya" });
-		t.createSpan({ cls: "mp-top-mes", text: ROLE[profileOf(hub)?.id ?? ""] ?? "Pengguna MedPro" });
-		setIcon(card.createSpan({ cls: "mp-top-mechev", attr: { "aria-hidden": "true" } }), "chevron-down");
-	}
-	b.onclick = (e) => { e.stopPropagation(); openProfileMenu(hub, b, narrow); };
+	const b = host.createEl("button", { cls: "mpu-top-me", attr: { type: "button", "aria-label": "Profil, tema & pengaturan", title: "Profil, tema & pengaturan", "aria-haspopup": "dialog", "aria-expanded": "false" } });
+	avatar(hub, b); b.onclick = (e) => { e.stopPropagation(); openProfileMenu(hub, b, narrow); };
 }
 export function openProfileMenu(hub: HubView, anchor: HTMLElement, narrow: boolean) {
 	dsPopover(hub.contentEl, anchor, (pop, close) => {
 		const doc = med(hub.plugin).doc; const name = doc?.name?.trim();
-		const me = pop.createEl("button", { cls: "mp-pf-me" });
-		avatar(hub, me, true);
-		const mt = me.createSpan("mp-pf-met");
-		mt.createSpan({ cls: "mp-pf-n", text: name ? (name.toLowerCase().startsWith("dr") ? name : `dr. ${name}`) : "Profil saya" });
-		mt.createSpan({ cls: "mp-pf-s", text: "Identitas dokter, sinkron & lisensi" });
+		const me = pop.createEl("button", { cls: "mpu-me", attr: { type: "button" } }); avatar(hub, me, true);
+		const mt = me.createSpan("mpu-me-t"); mt.createSpan({ cls: "mpu-me-n", text: name ? (name.toLowerCase().startsWith("dr") ? name : `dr. ${name}`) : "Lengkapi identitas" }); mt.createSpan({ cls: "mpu-me-s", text: name ? "Identitas, kop surat & lisensi" : "Dipakai di resep, CPPT, dan surat" });
 		me.onclick = () => { close(); hub.plugin.openSettings(); };
-		pop.createDiv("mp-ds-pop-sep");
-		// tema
-		const th = themeOf(hub);
-		pop.createDiv({ cls: "mp-ds-pop-lab", text: "Tampilan" });
-		const seg = pop.createDiv({ cls: "mp-ds-seg", attr: { role: "radiogroup", "aria-label": "Mode tampilan" } });
-		for (const [id, label, icon] of [["pro", "Otomatis", "monitor"], ["pro-light", "Terang", "sun"], ["pro-dark", "Gelap", "moon"]] as [MedProTheme, string, string][]) {
-			const on = th === id;
-			const x = seg.createEl("button", { cls: "mp-ds-seg-b" + (on ? " is-on" : ""), attr: { role: "radio", "aria-checked": String(on), type: "button" } });
-			setIcon(x.createSpan({ attr: { "aria-hidden": "true" } }), icon); x.createSpan({ text: label });
-			x.onclick = () => { hub.plugin.applyTheme(id); close(); hub.renderPage(); };
+		const th = themeOf(hub), seg = pop.createDiv({ cls: "mp-ds-seg", attr: { role: "radiogroup", "aria-label": "Tema" } });
+		for (const [id, label, icon] of [["pro", "Otomatis", "monitor"], ["pro-light", "Terang", "sun"], ["pro-dark", "Gelap", "moon"], ["pro-amoled", "AMOLED", "moon-star"]] as [MedProTheme, string, string][]) {
+			const on = th === id, x = seg.createEl("button", { cls: "mp-ds-seg-b" + (on ? " is-on" : ""), attr: { role: "radio", "aria-checked": String(on), type: "button", title: label, "aria-label": label } }); setIcon(x.createSpan({ attr: { "aria-hidden": "true" } }), icon); if (on) x.createSpan({ text: label });
+			x.onclick = () => { hub.plugin.applyTheme(id); close(); openProfileMenu(hub, anchor, narrow); };
 		}
-		// ukuran huruf
-		pop.createDiv({ cls: "mp-ds-pop-lab", text: "Ukuran huruf" });
-		const sz = ls<string>(hub, "medpro-a11y-size", "n");
-		const s2 = pop.createDiv({ cls: "mp-ds-seg", attr: { role: "radiogroup", "aria-label": "Ukuran huruf" } });
-		for (const [k, l] of [["n", "Normal"], ["big", "Besar"], ["xl", "Sangat besar"]] as const) {
-			const on = sz === k;
-			const x = s2.createEl("button", { cls: "mp-ds-seg-b" + (on ? " is-on" : ""), text: l, attr: { role: "radio", "aria-checked": String(on), type: "button" } });
-			x.onclick = () => { hub.app.saveLocalStorage("medpro-a11y-size", k === "n" ? null : k); hub.applyA11y(); close(); openProfileMenu(hub, anchor, narrow); };
-		}
-		const hc = !!ls(hub, "medpro-a11y-hc", false);
-		dsMenuItem(pop, { icon: "contrast", label: "Kontras tinggi", right: hc ? "Aktif" : "Mati", active: hc, on: () => { hub.app.saveLocalStorage("medpro-a11y-hc", hc ? null : true); hub.applyA11y(); close(); } });
-		const mo = ls<string>(hub, "medpro-motion", "on") !== "off";
-		dsMenuItem(pop, { icon: "sparkles", label: "Animasi", sub: "Kartu muncul bertahap, maskot bergerak", right: mo ? "Aktif" : "Mati", active: mo, on: () => { hub.app.saveLocalStorage("medpro-motion", mo ? "off" : null); hub.applyA11y(); close(); } });
+		const u = ui(hub.plugin);
+		dsMenuItem(pop, { icon: "palette", label: "Pusat tampilan", sub: "Huruf, kepadatan, aksen, pintasan, preset", on: () => { close(); hub.navigate("mtampilan"); } });
+		dsMenuItem(pop, { icon: u.privacy ? "eye" : "eye-off", label: "Mode privasi", sub: "Samarkan nama & No. RM pasien", right: u.privacy ? "Aktif" : "", active: u.privacy, on: () => { hub.togglePrivacy(); close(); } });
 		dsMenuItem(pop, { icon: hub.fullMode ? "minimize-2" : "maximize-2", label: hub.fullMode ? "Keluar layar penuh" : "Layar penuh", sub: "Sembunyikan bilah Obsidian saat MedPro aktif", active: hub.fullMode, on: () => { close(); hub.setFull(!hub.fullMode); } });
 		pop.createDiv("mp-ds-pop-sep");
-		if (narrow && hub.page !== "med") dsMenuItem(pop, { icon: "star", label: hub.isFav(hub.page) ? "Hapus halaman ini dari favorit" : "Tambahkan halaman ini ke favorit", active: hub.isFav(hub.page), on: () => { close(); hub.toggleFav(hub.page); hub.renderPage(); } });
-		dsMenuItem(pop, { icon: "star", label: "Favorit saya", sub: "Penyakit, obat & alat tersimpan", on: () => { close(); hub.navigate("mfavorit"); } });
+		if (narrow && hub.page !== "med") dsMenuItem(pop, { icon: "star", label: hub.isFav(hub.page) ? "Hapus halaman ini dari favorit" : "Tambahkan halaman ini ke favorit", active: hub.isFav(hub.page), on: () => { close(); hub.toggleFav(hub.page); } });
 		dsMenuItem(pop, { icon: "sliders-horizontal", label: "Atur menu & profil kerja", on: () => { close(); hub.navigate("msetmenu"); } });
+		dsMenuItem(pop, { icon: "cloud", label: "Sinkron & cadangan", on: () => { close(); hub.navigate("msinkron"); } });
 		dsMenuItem(pop, { icon: "settings", label: "Pengaturan MedPro", on: () => { close(); hub.plugin.openSettings(); } });
-	}, "mp-pf-pop");
+	}, "mpu-prof");
 }
 /** Ikon matahari/bulan sesuai mode yang tampil (untuk tombol cepat). */
 export const modeIcon = (hub: HubView) => (isDarkNow(themeOf(hub)) ? "moon" : "sun");

@@ -1,0 +1,134 @@
+/* ==========================================================================
+   MedPro — dasar: akar, tipografi, bilah gulir, fokus, kolom isian, utilitas.
+   Semua aturan terkurung di .mp.mp8 (atau .mp-modal), jadi tidak bocor ke Obsidian.
+   ========================================================================== */
+
+/* ---------- akar ---------- */
+.mp.mp8 {
+	position: relative; padding: 0; overflow: hidden; container: mp / inline-size;
+	font-family: var(--mp-font); font-size: var(--mp-fs-body); line-height: var(--mp-lh); color: var(--mp-text); background: var(--mp-bg);
+	-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-feature-settings: "cv11", "ss01";
+	color-scheme: light;
+	/* variabel Obsidian dipetakan ke token (hanya di dalam MedPro) */
+	--background-primary: var(--mp-surface); --background-primary-alt: var(--mp-surface-2); --background-secondary: var(--mp-sunken); --background-secondary-alt: var(--mp-sunken);
+	--background-modifier-border: var(--mp-line); --background-modifier-border-hover: var(--mp-line-2); --background-modifier-border-focus: var(--mp-acc);
+	--background-modifier-hover: var(--mp-hover); --background-modifier-active-hover: var(--mp-acc-soft); --background-modifier-form-field: var(--mp-surface);
+	--background-modifier-error: var(--mp-crit); --background-modifier-success: var(--mp-ok);
+	--text-normal: var(--mp-text); --text-muted: var(--mp-text-2); --text-faint: var(--mp-text-3); --text-accent: var(--mp-acc-ink); --text-accent-hover: var(--mp-acc-ink); --text-on-accent: var(--mp-on-acc);
+	--text-error: var(--mp-crit-ink); --text-success: var(--mp-ok-ink); --text-warning: var(--mp-warn-ink); --text-selection: color-mix(in srgb, var(--mp-acc) 22%, transparent);
+	--interactive-accent: var(--mp-acc); --interactive-accent-hover: var(--mp-acc-h); --interactive-normal: var(--mp-surface); --interactive-hover: var(--mp-hover);
+	--font-interface: var(--mp-font); --font-text: var(--mp-font); --font-monospace: var(--mp-mono); --font-ui-smaller: var(--mp-fs-label); --font-ui-small: var(--mp-fs-ui); --font-ui-medium: var(--mp-fs-body);
+	--input-height: var(--mp-h); --input-radius: var(--mp-r-2); --button-radius: var(--mp-r-2); --input-shadow: none; --input-shadow-hover: none;
+	/* anatomi gambar (image occlusion) */
+	--io-mask: #e9eefb; --io-mask-line: #b7c6f2; --io-chip: #3b6cf6; --io-target: #ff9f2e;
+}
+body.mp-ui.mp-dark .mp.mp8, body.mp-ui.mp-dark .mp-modal { color-scheme: dark; }
+.mp.mp8 *, .mp.mp8 *::before, .mp.mp8 *::after { box-sizing: border-box; }
+.mp.mp8 ::selection { background: color-mix(in srgb, var(--mp-acc) 24%, transparent); }
+.mp.mp8 :is(img, video, canvas, svg) { max-width: 100%; }
+
+/* ---------- tipografi ---------- */
+.mp.mp8 :is(h1, h2, h3, h4, h5) { font-family: var(--mp-font); color: var(--mp-text); line-height: var(--mp-lh-tight); letter-spacing: -.011em; font-weight: 600; margin: 0; }
+.mp.mp8 h1 { font-size: var(--mp-fs-title); }
+.mp.mp8 h2 { font-size: var(--mp-fs-h2); }
+.mp.mp8 h3 { font-size: var(--mp-fs-h3); }
+.mp.mp8 :is(h4, h5) { font-size: var(--mp-fs-body); }
+.mp.mp8 p { margin: 0 0 .7em; }
+.mp.mp8 :is(code, kbd, pre, .mp-mono, .is-code) { font-family: var(--mp-mono); }
+.mp.mp8 :is(td, .mp-num, .mp-k-val) { font-variant-numeric: tabular-nums; }
+.mp.mp8 a { color: var(--mp-acc-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.mp.mp8 hr { border: 0; border-top: 1px solid var(--mp-line); margin: var(--mp-s3) 0; }
+.mp.mp8 mark { background: var(--mp-mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+.mp.mp8 .is-code { font-size: .92em; padding: 0 4px; border-radius: var(--mp-r-1); background: var(--mp-sunken); }
+.mp.mp8 kbd {
+	display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px;
+	border: 1px solid var(--mp-line-2); background: var(--mp-surface-2); color: var(--mp-text-2); font-size: var(--mp-fs-nano); font-weight: 500; line-height: 1;
+}
+
+/* ---------- bilah gulir ---------- */
+.mp.mp8 ::-webkit-scrollbar { width: 9px; height: 9px; background: transparent; }
+.mp.mp8 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--mp-text-3) 32%, transparent); border-radius: 9px; border: 2px solid transparent; background-clip: padding-box; }
+.mp.mp8 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--mp-text-3) 58%, transparent); }
+.mp.mp8 ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- fokus keyboard: satu gaya di semua kontrol ---------- */
+.mp.mp8 :is(button, a, input, select, textarea, summary, [role="button"], [role="option"], [tabindex]):focus { outline: none; }
+.mp.mp8 :is(button, a, summary, [role="button"], [role="option"], [tabindex]):focus-visible { outline: 2px solid var(--mp-acc); outline-offset: 1px; box-shadow: none; }
+
+/* ---------- tombol polos: menetralkan gaya tombol Obsidian di dalam MedPro ---------- */
+.mp.mp8 button { background-color: transparent; background-image: none; box-shadow: none; border: 0; border-radius: var(--mp-r-2); padding: 0; height: auto; min-height: 0; color: inherit; font: inherit; line-height: 1.35; white-space: normal; cursor: pointer; text-align: center; transition: background-color var(--mp-t1), border-color var(--mp-t1), color var(--mp-t1), opacity var(--mp-t1), transform var(--mp-t1); }
+.mp.mp8 button:hover { box-shadow: none; }
+.mp.mp8 button:disabled, .mp.mp8 button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; pointer-events: auto; }
+.mp.mp8 button[aria-busy="true"] { opacity: .65; pointer-events: none; }
+
+/* ---------- kolom isian ---------- */
+.mp.mp8 input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])), .mp.mp8 select, .mp.mp8 textarea {
+	font-family: inherit; font-size: var(--mp-fs-in); line-height: 1.4; color: var(--mp-text); background-color: var(--mp-surface);
+	border: 1px solid var(--mp-line-2); border-radius: var(--mp-r-2); box-shadow: none; min-height: var(--mp-h); height: auto; padding: 3px 10px; min-width: 0;
+	transition: border-color var(--mp-t1), box-shadow var(--mp-t1);
+}
+.mp.mp8 select { padding-right: 28px; max-width: 100%; text-overflow: ellipsis; background-position: right 8px top 50%; }
+.mp.mp8 textarea { padding: 8px 10px; line-height: 1.5; min-height: 72px; resize: vertical; }
+.mp.mp8 :is(input, select, textarea):hover:not(:disabled, :focus) { border-color: var(--mp-text-3); }
+.mp.mp8 input:where(:not([type="checkbox"], [type="radio"], [type="range"])):focus, .mp.mp8 select:focus, .mp.mp8 textarea:focus { outline: none; border-color: var(--mp-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mp-acc) 18%, transparent); }
+.mp.mp8 :is(input, textarea)::placeholder { color: var(--mp-text-3); opacity: .86; }
+.mp.mp8 :is(input, select, textarea):disabled { background-color: var(--mp-sunken); color: var(--mp-text-3); cursor: not-allowed; }
+.mp.mp8 :is(input, select, textarea):is([aria-invalid="true"], .is-error, .is-bad) { border-color: var(--mp-crit); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mp-crit) 14%, transparent); }
+.mp.mp8 input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(--mp-acc); }
+.mp.mp8 input[type="search"]::-webkit-search-cancel-button { opacity: .6; }
+.mp.mp8 input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) { font-variant-numeric: tabular-nums; }
+.mp.mp8 progress { appearance: none; height: 6px; border: 0; border-radius: 99px; background: var(--mp-sunken-2); overflow: hidden; }
+.mp.mp8 progress::-webkit-progress-bar { background: var(--mp-sunken-2); border-radius: 99px; }
+.mp.mp8 progress::-webkit-progress-value { background: var(--mp-mod); border-radius: 99px; }
+
+/* ---------- utilitas ---------- */
+.mp.mp8 .mp-grow { flex: 1 1 auto; min-width: 0; }
+.mp.mp8 .mp-strong { font-weight: 600; }
+.mp.mp8 .mp-small { font-size: var(--mp-fs-label); }
+.mp.mp8 .mp-muted { color: var(--mp-text-2); }
+.mp.mp8 .mp-hidden, .mp.mp8 .is-hidden { display: none; }
+.mp.mp8 .mp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mp.mp8 .mp-ic { display: inline-flex; }
+/* nada status dipakai komponen lewat --tone* */
+.mp.mp8 .is-red { --tone: var(--mp-crit); --tone-soft: var(--mp-crit-soft); --tone-text: var(--mp-crit-ink); --tone-line: var(--mp-crit-line); }
+.mp.mp8 .is-amber { --tone: var(--mp-warn); --tone-soft: var(--mp-warn-soft); --tone-text: var(--mp-warn-ink); --tone-line: var(--mp-warn-line); }
+.mp.mp8 .is-green { --tone: var(--mp-ok); --tone-soft: var(--mp-ok-soft); --tone-text: var(--mp-ok-ink); --tone-line: var(--mp-ok-line); }
+.mp.mp8 .is-blue { --tone: var(--mp-info); --tone-soft: var(--mp-info-soft); --tone-text: var(--mp-info-ink); --tone-line: var(--mp-info-line); }
+.mp.mp8 .is-teal { --tone: var(--mp-teal); --tone-soft: var(--mp-teal-soft); --tone-text: var(--mp-teal-ink); --tone-line: color-mix(in srgb, var(--mp-teal) 34%, var(--mp-line)); }
+.mp.mp8 .is-violet { --tone: var(--mp-violet); --tone-soft: var(--mp-violet-soft); --tone-text: var(--mp-violet-ink); --tone-line: color-mix(in srgb, var(--mp-violet) 34%, var(--mp-line)); }
+.mp.mp8 .is-slate { --tone: var(--mp-slate); --tone-soft: var(--mp-slate-soft); --tone-text: var(--mp-slate-ink); --tone-line: var(--mp-line-2); }
+/* ikon pengganti emoji & ikon medis dua nada */
+.mp.mp8 .mpu-g { display: inline-flex; width: 1.12em; height: 1.12em; vertical-align: -.2em; margin-inline-end: .34em; color: var(--gc, currentColor); flex: none; }
+.mp.mp8 .mpu-g svg { width: 100%; height: 100%; stroke-width: 2; }
+.mp.mp8 .mpu-g:last-child:first-child { margin-inline-end: 0; }
+.mp.mp8 .mpu-mi { display: inline-flex; width: var(--sz, 20px); height: var(--sz, 20px); color: var(--mp-mod-b); flex: none; }
+.mp.mp8 .mpu-mi svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.mp.mp8 .mpu-mi .t { fill: currentColor; opacity: .2; stroke: none; }
+.mp.mp8 .mpu-mi .l { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mp.mp8 .mpu-mi .d { fill: currentColor; stroke: none; }
+body.mp-dark .mp.mp8 .mpu-mi .t { opacity: .28; }
+.mp.mp8 .svg-icon { width: 16px; height: 16px; stroke-width: 1.9; flex: none; }
+
+/* ---------- gerak: muncul halus saat pindah halaman saja ---------- */
+@keyframes mpu-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes mpu-fade { from { opacity: 0; } }
+@keyframes mpu-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } }
+@keyframes mpu-up { from { transform: translateY(100%); } }
+@keyframes mpu-trace { to { stroke-dashoffset: 0; } }
+.mp.mp8 .mp-page.mp-enter { animation: mpu-in var(--mp-t3) var(--mp-ease) both; }
+.mp.mp8.mp-no-motion *, .mp.mp8.mp-no-motion *::before, .mp.mp8.mp-no-motion *::after { animation-duration: 1ms; animation-iteration-count: 1; transition-duration: 1ms; scroll-behavior: auto; }
+@media (prefers-reduced-motion: reduce) {
+	.mp.mp8 *, .mp.mp8 *::before, .mp.mp8 *::after { animation-duration: 1ms; animation-iteration-count: 1; transition-duration: 1ms; scroll-behavior: auto; }
+}
+
+/* ---------- mode privasi: identitas pasien disamarkan sampai disentuh ---------- */
+.mp.mp8.mp-privacy :is(.mpu-id, .mp-pv) { filter: blur(6px); transition: filter var(--mp-t2); }
+.mp.mp8.mp-privacy :is(.mpu-id, .mp-pv):is(:hover, :focus, :focus-within) { filter: none; }
+
+/* ---------- jendela (Modal Obsidian milik MedPro) ---------- */
+.mp-modal { width: min(640px, 94vw); border-radius: 14px; background: var(--mp-surface); color: var(--mp-text); font-family: var(--mp-font); border: 1px solid var(--mp-line); --background-primary: var(--mp-surface); --background-modifier-border: var(--mp-line); --text-normal: var(--mp-text); --text-muted: var(--mp-text-2); --interactive-accent: var(--mp-acc); --background-modifier-form-field: var(--mp-surface); --background-secondary: var(--mp-sunken); }
+.mp-modal .modal-title, .mp-modal-title { font-size: var(--mp-fs-h2); font-weight: 600; letter-spacing: -.01em; }
+.mp-modal .modal-content { display: flex; flex-direction: column; gap: 12px; }
+.mp-modal-foot { display: flex; align-items: center; gap: 8px; }
+.mp-modal-foot.is-hidden { display: none; }
+.mp-modal mark { background: var(--mp-mark); color: inherit; border-radius: 3px; }

@@ -99,7 +99,22 @@ function load(): Head {
 		});
 		return { id: s.id, name: s.name, nv: s.nv, nt: s.nt, off: s.off, objs, i32: !!s.i32 };
 	});
+	fixSides(OBJ);
 	return h;
+}
+/**
+ * 7.3: audit menemukan pasangan kiri–kanan yang namanya tertukar pada data sumber (mis. bulu mata, ligamen lateral
+ * sendi temporomandibular, ligamen bundar rahim): objek ".l" berada di sisi kanan tubuh (x < 0) dan sebaliknya.
+ * Kerangka tubuh: +x = kiri pasien. Hanya pasangan yang KEDUANYA terbalik yang ditukar (struktur yang memang
+ * menyeberang garis tengah, mis. n. vagus kanan sampai lambung, tidak disentuh).
+ */
+function fixSides(all: AObj[]) {
+	const by = new Map<string, { l?: AObj; r?: AObj }>();
+	for (const o of all) { if (!o.side) continue; const k = o.sys + "|" + o.base; const e = by.get(k) ?? {}; e[o.side] = o; by.set(k, e); }
+	for (const { l, r } of by.values()) {
+		if (!l || !r || !(l.c[0] < -0.01 && r.c[0] > 0.01)) continue;
+		l.side = "r"; l.n = l.base + ".r"; r.side = "l"; r.n = r.base + ".l";
+	}
 }
 
 export const head = () => load();

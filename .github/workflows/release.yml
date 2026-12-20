@@ -83,7 +83,7 @@ jobs:
         run: |
           node scripts/pack-ocr.mjs
           node esbuild.config.mjs production
-          # 5.2: styles.css selalu dirakit ulang dari folder css/ agar lampiran tidak memakai gaya usang
+          # 5.2/7.2: styles.css selalu dirakit ulang dari folder css8/ agar lampiran tidak memakai gaya usang
           bash build-css.sh
 
       - name: "🧳 Siapkan lampiran + checksum"
