@@ -6,7 +6,7 @@
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { BLOOD, FGROUPS, FLUIDS, IVDIL, NEB_DANGER, NEB_DEV, NEB_DRUGS, NEB_STEPS, TX_REACT, TX_STEPS, type Fluid, type FluidGroup } from "./cairan-data";
-import { renderCairan26 } from "./f-cairan";
+import { renderCairanTab } from "./f-cairan";
 import { renderInfus, renderTransfusi } from "./f-icu";
 import { DEV_ART, NEB_ART } from "./illus";
 import { fmtN, store } from "./kit";
@@ -26,7 +26,7 @@ export function renderCairanHub(hub: HubView, el: HTMLElement) {
 		sub: "Jenis cairan infus & komposisinya, hitung kebutuhan, obat drip, pengenceran obat IV, komponen darah & reaksi transfusi, serta nebulisasi bergambar — dalam satu tempat.",
 		tabs: [
 			{ id: "jenis", emoji: "💧", label: "Jenis cairan", icon: "droplet", desc: "Kristaloid, dekstrosa, koloid", render: jenisTab },
-			{ id: "hitung", emoji: "🧮", label: "Hitung cairan", icon: "calculator", desc: "Rumatan, dehidrasi, syok, DBD", render: renderCairan26 },
+			{ id: "hitung", emoji: "🧮", label: "Hitung cairan", icon: "calculator", desc: "Rumatan, dehidrasi, syok, DBD", render: renderCairanTab },
 			{ id: "drip", emoji: "💉", label: "Obat drip", icon: "syringe", desc: "Vasopresor, insulin, MgSO₄", render: renderInfus },
 			{ id: "iv", emoji: "🧪", label: "Pengenceran IV", icon: "flask-conical", desc: "Pelarut, kecepatan, tak boleh dicampur", render: ivTab },
 			{ id: "transfusi", emoji: "🩸", label: "Transfusi", icon: "droplet", desc: "Komponen, prosedur, reaksi", render: txTab },

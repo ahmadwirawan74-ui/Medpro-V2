@@ -1,0 +1,38 @@
+/* MedPro — modul: resep. Aturan per keluarga kelas; warna, ukuran, sudut & jarak memakai token css/00-token.css. */
+
+/* ---- .mp-rxc* ---- */
+:is(.mp.mp8, .mp-modal) .mp-rxc-line { padding: calc(10px * var(--mp-d)) 0; border-bottom: 1px solid var(--mp-line); }
+:is(.mp.mp8, .mp-modal) .mp-rxc-h { display: flex; align-items: center; gap: calc(6px * var(--mp-d)); flex-wrap: wrap; margin-bottom: 4px; }
+:is(.mp.mp8, .mp-modal) .mp-rxc-out { position: sticky; top: 60px; }
+
+/* ---- .mp-rxp* ---- */
+.mp.mp8 .mp-rxp-tabs { margin-bottom: calc(12px * var(--mp-d)); }
+.mp.mp8 .mp-rxp-paper { margin: 0 auto 12px; }
+.mp.mp8 .mp-rxp-iter { font-style: italic; font-weight: 700; margin: 4px 0; }
+.mp.mp8 .mp-rxp-narko { text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.mp.mp8 .mp-rxp-sig { margin-top: calc(10px * var(--mp-d)); }
+.mp.mp8 .mp-rxp-sigcv { width: 100%; max-width: 420px; aspect-ratio: 600 / 220; height: auto; border-radius: var(--mp-r-3); border: 1px dashed var(--mp-line); background: var(--mp-surface); display: block; touch-action: none; }
+.mp.mp8 .mp-rxp-cost { width: 100%; font-size: var(--mp-fs-ui); }
+.mp.mp8 .mp-rxp-total { margin-top: calc(10px * var(--mp-d)); display: flex; flex-direction: column; gap: 2px; }
+.mp.mp8 .mp-rxp-etcv { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto 10px; border-radius: var(--mp-r-3); }
+.mp.mp8 .mp-rxp-hist { padding: calc(12px * var(--mp-d)) calc(14px * var(--mp-d)); }
+.mp.mp8 .mp-rxp-histh { display: flex; align-items: baseline; gap: calc(8px * var(--mp-d)); flex-wrap: wrap; margin-bottom: 4px; }
+.mp.mp8 .mp-rxp-stock { display: flex; flex-direction: column; gap: calc(6px * var(--mp-d)); margin-top: calc(10px * var(--mp-d)); }
+.mp.mp8 .mp-rxp-etgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: calc(12px * var(--mp-d)); margin: calc(6px * var(--mp-d)) 0 calc(10px * var(--mp-d)); }
+.mp.mp8 .mp-rxp-etdet { margin: 4px 0 calc(8px * var(--mp-d)); border-radius: var(--mp-r-3); border: 1px solid var(--mp-line); padding: calc(8px * var(--mp-d)) calc(10px * var(--mp-d)); }
+.mp.mp8 .mp-rxp-etdet > summary { cursor: pointer; font-size: var(--mp-fs-ui); font-weight: 700; }
+.mp.mp8.mp-narrow .mp-rxp-etgrid { grid-template-columns: 1fr; }
+.mp.mp8 .mp-rxp-etdet[open] > summary { margin-bottom: calc(8px * var(--mp-d)); }
+
+/* ---- .mp-rx* ---- */
+.mp.mp8 .mp-rx-pre { font-family: var(--mp-mono); font-size: var(--mp-fs-ui); background: var(--mp-sunken); padding: calc(10px * var(--mp-d)) calc(12px * var(--mp-d)); border-radius: var(--mp-r-2); white-space: pre-wrap; margin: calc(6px * var(--mp-d)) 0; }
+
+/* ---- .mp-rx4* ---- */
+.mp.mp8 .mp-rx4-empty { text-align: center; padding: calc(22px * var(--mp-d)) calc(16px * var(--mp-d)); border-radius: var(--mp-r-4); border: 1.5px dashed var(--mp-line); }
+.mp.mp8 .mp-rx4-emi { font-size: calc(34px * var(--mp-fz)); }
+.mp.mp8 .mp-rx4-emt { font-weight: 700; font-size: var(--mp-fs-h3); margin-top: 4px; }
+.mp.mp8 .mp-rx4-ems { font-size: var(--mp-fs-ui); color: var(--mp-text-2); max-width: 420px; margin: 4px auto 0; line-height: 1.45; }
+.mp.mp8 .mp-rx4-paperw { display: flex; flex-direction: column; gap: calc(10px * var(--mp-d)); }
+.mp.mp8 .mp-rx4-paper { position: relative; margin: 0; box-shadow: none; transform: rotate(-.3deg); }
+.mp.mp8 .mp-rx4-stamp { position: absolute; top: 14px; right: 14px; padding: 4px calc(10px * var(--mp-d)); border: 2.5px solid var(--mp-crit); border-radius: var(--mp-r-2); color: var(--mp-crit-ink); font-weight: 700; font-size: var(--mp-fs-ui); transform: rotate(8deg); opacity: .85; }
+.mp.mp8 .mp-rx4-pnote { margin: calc(6px * var(--mp-d)) 0 2px calc(23px * var(--mp-d)); font-size: var(--mp-fs-label); font-style: italic; color: var(--mp-text-2); }

@@ -7,7 +7,6 @@
  *  • riwayat halaman untuk kartu "Lanjutkan pekerjaan" di Beranda
  */
 import { setIcon } from "obsidian";
-import { applyBanner } from "./ui/banner";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
 import { PAGES } from "./hub-view";
@@ -136,16 +135,15 @@ function aidsOf(hub: HubView): Aids | null {
 	// 5.9.1: setelah halaman digambar ulang & posisi gulir dipulihkan, progres/sorotan langsung disetel (tanpa
 	// bilah progres "tumbuh" dari 0 setiap kali halaman digambar ulang)
 	if (!RENDER_HOOKED.has(hub)) { RENDER_HOOKED.add(hub); hub.onRender(() => { const x = AIDS.get(hub); if (!x || x.main !== hub.mainEl) return; onScroll(hub, x); const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (jb) settleAnimations(jb, true); }); }
-	// bilah progres hidup di topbar, yang dibuat ulang setiap render
-	const top = main.querySelector<HTMLElement>(":scope > .mp-topbar");
-	if (top && !top.querySelector(".mp-v3-prog")) top.createDiv("mp-v3-prog").createDiv("is-init");
+	// 8.0: progres baca hidup di tepi bawah bilah atas (di luar wadah gulir)
+	if (hub.topEl && !hub.topEl.querySelector(".mp-v3-prog")) hub.topEl.createDiv("mp-v3-prog").createDiv("is-init");
 	return a;
 }
 const RENDER_HOOKED = new WeakSet<HubView>();
 function onScroll(hub: HubView, a: Aids) {
 	const main = hub.mainEl; const max = main.scrollHeight - main.clientHeight;
 	const long = max > main.clientHeight * 1.2;
-	const bar = main.querySelector<HTMLElement>(":scope > .mp-topbar .mp-v3-prog > div");
+	const bar = hub.topEl?.querySelector<HTMLElement>(".mp-v3-prog > div");
 	if (bar) {
 		const w = long ? `${Math.min(100, (main.scrollTop / Math.max(1, max)) * 100)}%` : "0%";
 		if (bar.style.width !== w) bar.style.width = w;
@@ -158,13 +156,13 @@ function onScroll(hub: HubView, a: Aids) {
 	if (!show) tg(a.sheet, "is-open", false);
 	// sorot chip "Lompat ke" yang aktif
 	const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (!jb || !a.heads.length) return;
-	const y = main.getBoundingClientRect().top + 130;
+	const y = main.getBoundingClientRect().top + 90;
 	let cur = 0; a.heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= y) cur = i; });
 	jb.querySelectorAll<HTMLElement>(".mp-v3-jc").forEach((c, i) => tg(c, "is-on", i === cur));
 }
 function goTo(hub: HubView, h: HTMLElement) {
 	const main = hub.mainEl;
-	const off = [...main.querySelectorAll<HTMLElement>(".mp-topbar, .mp-k-tabs, .mp-mx-study, .mp-dz-dtop")].filter((e) => getComputedStyle(e).position === "sticky").reduce((s, e) => s + e.offsetHeight, 0);
+	const off = [...main.querySelectorAll<HTMLElement>(".mp-k-tabs, .mp-mx-study, .mp-dz-dtop, .mpu-sticky")].filter((e) => getComputedStyle(e).position === "sticky").reduce((s, e) => s + e.offsetHeight, 0);
 	const y = h.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - off - 10;
 	main.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
 	const card = h.closest<HTMLElement>(".mp-k-card, .mp-md-card, section");
@@ -178,7 +176,7 @@ function headsOf(page: HTMLElement): HTMLElement[] {
 }
 function jumpNav(hub: HubView, page: HTMLElement, pid: string, a: Aids) {
 	a.heads = [];
-	if (NO_JUMP.has(pid)) return;
+	if (NO_JUMP.has(pid) || page.hasClass("is-ws")) return; // ruang kerja tiga panel punya daftar isi sendiri
 	// 5.9.1: bilah "Lompat ke" dipasang SEKETIKA saat halaman digambar. Dulu dipasang 60 ms kemudian, sehingga
 	// setiap kali halaman digambar ulang (mengubah isian, memilih tab, sinkron) isinya meloncat ±45 px naik lalu
 	// turun lagi — terlihat seperti berkedip. Percobaan kedua tetap ada untuk isi yang dimuat menyusul.
@@ -268,32 +266,31 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 	if (a) { a.sheet.removeClass("is-open"); jumpNav(hub, page, pid, a); }
 	try { draftDock(hub, pid, nav); } catch (e) { console.error(e); }
 	try { enhanceReading(hub, page); } catch (e) { console.error(e); }
-	try { applyBanner(hub, page); } catch (e) { console.error(e); }
 }
 
 /** Kartu sekali-tampil di Beranda: apa yang baru (5.2) dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "7.0.0"; hub.plugin.requestSave(); }
-	return v.seen === "7.0.0";
+	if (set) { v.seen = "7.2.0"; hub.plugin.requestSave(); }
+	return v.seen === "7.2.0";
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 7.0.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Beranda baru · Rehab & Olahraga" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 7.2.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Tampilan baru · 14 alat klinis · DM 2026" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("layout-dashboard", "Beranda bisa diatur", "Ketuk “Sesuaikan beranda”: seret widget, ubah ukuran, sembunyikan, tambah widget, pilih preset atau gaya.");
-	it("dumbbell", "Rehab & Olahraga", "23 program rehabilitasi bertahap, pemutar sesi dengan timer, resep FITT-VP, tes fungsional dan jurnal.");
-	it("library", "1.185 latihan bergambar", "Pustaka RepDB & MoveKit dengan filter otot, alat dan tingkat; diunduh sekali lalu luring.");
-	it("badge-check", "Logo MedPro baru", "Tanda “M” berdenyut EKG di sidebar, bilah atas dan ikon ribbon.");
+	it("layout-dashboard", "Tampilan baru yang lebih ringkas", "Sistem desain baru: navigasi, tabel, kartu, dan formulir lebih padat dan terbaca di laptop maupun HP, termasuk mode gelap.");
+	it("stethoscope", "14 alat klinis", "Monitoring cairan, pengenceran obat IV, elektrolit, timer banyak pasien, laporan klinis, transfusi, gawat darurat anak, dan lainnya di menu Alat klinis.");
+	it("pill", "Diabetes: konsensus ADA/EASD 2026", "Materi DM tipe 2 diperbarui, 9 obat baru (GLP-1, tirzepatid, finerenon, dll.), dan tab Terapi DM 2026 di Prolanis.");
+	it("timer", "Timer & widget beranda", "Timer evaluasi ulang tetap berjalan walau halaman berpindah; widget Alat klinis, Timer, dan Monitoring cairan di Beranda.");
 	const row = c.createDiv("mp-v3-nrow");
-	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Rehab & Olahraga" });
+	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Alat klinis" });
 	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Sesuaikan beranda" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	fc.onclick = () => { done(); hub.navigate("mrehab"); };
+	fc.onclick = () => { done(); hub.navigate("mklinis"); };
 	rn.onclick = () => { done(); if (hub.page !== "med") hub.navigate("med"); window.setTimeout(() => hub.bodyEl.querySelector<HTMLButtonElement>(".m7-edit-btn")?.click(), 120); };
 	ok.onclick = done;
 }

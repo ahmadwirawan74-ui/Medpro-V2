@@ -140,6 +140,19 @@ export function regText(r: Reg): string {
 	}
 }
 
+/** Isi yang sama dengan `regText`, dipisah per kolom untuk tabel dosis (dosis · frekuensi · batas maksimal). */
+export function regParts(r: Reg): { dose: string[]; freq: string; max: string[] } {
+	const u = unitOf(r), max: string[] = [];
+	if (r.max !== undefined) max.push(`${num(r.max, u)}/dosis`);
+	if (r.maxDayKg !== undefined) max.push(`${num(r.maxDayKg)} ${u}/kg/hari`);
+	if (r.maxDay !== undefined) max.push(`${num(r.maxDay, u)}/hari`);
+	const basis = r.basis ? ` (sebagai ${r.basis})` : "", d = r.dose ? range(r.dose[0], r.dose[1]) : "";
+	const dose = r.kind === "kg" ? [`${d} ${perKgUnit(r)}${basis}`] : r.kind === "kgday" ? [`${d} ${u}/kg/hari${basis}`] : r.kind === "fixed" ? [`${d} ${u}${basis}`]
+		: r.kind === "band" ? r.bands!.map((b) => b.txt ?? `${bandRange(r, b)}: ${num(b.dose, u)}`) : r.kind === "age" ? r.ages!.map((a) => `${ageBandText(r, a)}: ${a.txt ?? num(a.dose, u)}`)
+		: r.kind === "steps" ? r.steps!.map((s) => `${s.txt}: ${s.fixed !== undefined ? num(s.fixed, u) : `${num(s.dose)} ${u}/kg`}${s.max !== undefined ? ` (maks ${num(s.max, u)})` : ""}`) : [r.text ?? ""];
+	return { dose, freq: r.kind === "text" || r.kind === "steps" ? "" : r.every ?? "", max };
+}
+
 // ---------------------------------------------------------------- sediaan
 export interface Amount { main: string; sub?: string; ml?: number; tabs?: number; warn?: string; rate?: boolean }
 const FRAC: [number, string][] = [[0.25, "¼"], [0.5, "½"], [0.75, "¾"]];

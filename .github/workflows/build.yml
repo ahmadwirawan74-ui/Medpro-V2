@@ -55,14 +55,14 @@ jobs:
       - name: "🧪 Validasi data materi & mesin soal"
         run: node scripts/validate-data.mjs
 
-      - name: "🎨 Cek styles.css sesuai folder css/"
+      - name: "🎨 Cek styles.css sesuai folder css8/"
         run: |
           cp styles.css /tmp/styles.lama.css
           bash build-css.sh >/dev/null
           if ! cmp -s styles.css /tmp/styles.lama.css; then
             echo "::warning title=styles.css belum dirakit ulang::Jalankan 'bash build-css.sh' lalu commit styles.css. (Build ini memakai hasil rakitan terbaru.)"
           else
-            echo "styles.css sudah sesuai folder css/ ✅"
+            echo "styles.css sudah sesuai folder css8/ ✅"
           fi
 
       - name: "🏗️ Build produksi"

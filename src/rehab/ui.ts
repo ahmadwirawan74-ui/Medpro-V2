@@ -969,26 +969,16 @@ async function exportJournal(h: HubView) {
 }
 
 // ==================================================================== WIDGET BERANDA & TAUTAN PENYAKIT
-export function rehabWidget(h: HubView, host: HTMLElement) {
-	const s = S(h), w = weekStats(h);
-	const c = host.createDiv("m7-card mp-rh-w");
-	const hd = c.createDiv("m7-card-h"); ic(hd, "dumbbell", "m7-ic"); hd.createSpan({ cls: "m7-card-t", text: "Rehab & olahraga" });
-	const go = hd.createEl("button", { cls: "m7-btn is-ghost is-sm m7-card-go", attr: { type: "button", "aria-label": "Buka Rehab & Olahraga", title: "Buka Rehab & Olahraga" } }); setIcon(go, "arrow-up-right"); go.onclick = () => h.navigate("mrehab");
-	const b = c.createDiv("mp-rh-w-b");
-	dsRing(b.createDiv("mp-rh-w-ring"), Math.min(1, w.aer / Math.max(1, s.target)), String(w.aer), `/${s.target} mnt`, { size: 92, color: "#0d9488", width: 9 });
-	const t = b.createDiv("mp-rh-w-t");
-	const P = s.prog ? PROG_BY.get(s.prog) : undefined;
-	if (P) {
-		const ph = P.ph[Math.min(s.ph, P.ph.length - 1)];
-		t.createDiv({ cls: "n", text: P.t }); t.createDiv({ cls: "s", text: `Fase ${Math.min(s.ph, P.ph.length - 1) + 1} · ${ph.t} · ${ph.ex.length} latihan` });
-		dsBtn(t, "Mulai sesi", { icon: "play", size: "sm", variant: "primary", on: () => openPlayer(h, { title: `${P.t} · ${ph.t}`, items: ph.ex.map(([x, d]) => ({ x, d })), src: "prog", ref: P.id, ph: s.ph }) });
-	} else {
-		t.createDiv({ cls: "n", text: "Bergerak hari ini" }); t.createDiv({ cls: "s", text: `${w.str}/2 sesi kekuatan · ${streakDays(h)} hari beruntun` });
-		dsBtn(t, "Peregangan 10 menit", { icon: "play", size: "sm", variant: "primary", on: () => openPlayer(h, { title: QUICK[0].t, items: QUICK[0].items.map(([x, d]) => ({ x, d })), src: "cepat", ref: QUICK[0].id }) });
-	}
-	const row = c.createDiv("mp-rh-row");
-	dsBtn(row, "Catat aktivitas", { icon: "plus", size: "sm", on: () => logActivity(h) });
-	dsBtn(row, "Program", { icon: "clipboard-list", size: "sm", variant: "ghost", on: () => { TAB = "program"; OPEN = {}; h.navigate("mrehab"); } });
+/** Ringkasan untuk widget beranda. */
+export function rehabState(h: HubView): { target: number; title: string; sub: string; act: string } {
+	const s = S(h), w = weekStats(h), P = s.prog ? PROG_BY.get(s.prog) : undefined;
+	if (P) { const i = Math.min(s.ph, P.ph.length - 1), ph = P.ph[i]; return { target: s.target, title: P.t, sub: `Fase ${i + 1}, ${ph.t}, ${ph.ex.length} latihan`, act: "Mulai sesi" }; }
+	return { target: s.target, title: "Bergerak hari ini", sub: `${w.str} dari 2 sesi kekuatan, ${streakDays(h)} hari beruntun`, act: "Peregangan 10 menit" };
+}
+export function openPlayerQuick(h: HubView) {
+	const s = S(h), P = s.prog ? PROG_BY.get(s.prog) : undefined;
+	if (P) { const ph = P.ph[Math.min(s.ph, P.ph.length - 1)]; openPlayer(h, { title: `${P.t} · ${ph.t}`, items: ph.ex.map(([x, d]) => ({ x, d })), src: "prog", ref: P.id, ph: s.ph }); return; }
+	openPlayer(h, { title: QUICK[0].t, items: QUICK[0].items.map(([x, d]) => ({ x, d })), src: "cepat", ref: QUICK[0].id });
 }
 /** Tombol program rehab di halaman penyakit (bila ada program yang cocok). */
 export function rehabDiseaseLinks(h: HubView, host: HTMLElement, dz: string) {

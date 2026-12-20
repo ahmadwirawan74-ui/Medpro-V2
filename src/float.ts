@@ -6,6 +6,7 @@
 import { Notice, setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { isRunning, mmss, onPomo, pause, PHASE, pomo, remaining, resume } from "./pomo";
+import { pasangPil } from "./ct/timer";
 import { play } from "./sound";
 
 /** Halaman pencatatan (data tersimpan): bilah simpan tampil saat mengetik. */
@@ -23,6 +24,7 @@ export function mountFloat(view: HubView): () => void {
 	const layer = root.createDiv("mp-float");
 	const save = layer.createDiv("mp-savebar");
 	const mini = layer.createDiv("mp-mini");
+	const offPil = pasangPil(view, root);
 	const p = view.plugin;
 
 	// ---------------------------------------------------------------- mini-timer
@@ -102,5 +104,5 @@ export function mountFloat(view: HubView): () => void {
 	const offRender = view.onRender(() => { const a = root.ownerDocument.activeElement; if (state === "edit" && !(a && root.contains(a) && isFormEl(a))) { state = pending ? "saving" : "idle"; drawSave(); } });
 	/** Saat berganti halaman: sembunyikan bilah. */
 	const offNav = view.onNav(() => { state = "idle"; drawSave(); sig = ""; drawMini(); });
-	return () => { off(); offSave(); offSaved(); offNav(); offRender(); root.removeEventListener("input", onEdit, true); root.removeEventListener("change", onEdit, true); root.removeEventListener("keydown", onKey, true); layer.remove(); };
+	return () => { off(); offPil(); offSave(); offSaved(); offNav(); offRender(); root.removeEventListener("input", onEdit, true); root.removeEventListener("change", onEdit, true); root.removeEventListener("keydown", onKey, true); layer.remove(); };
 }

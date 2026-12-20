@@ -298,7 +298,7 @@ Ekspor PDF memakai [jsPDF](https://github.com/parallax/jsPDF) (MIT), tampilan 3D
 
 ```bash
 npm install
-./build-css.sh  # gabungkan css/*.css → styles.css
+./build-css.sh  # rakit css8/ (token, dasar, komponen, kerangka, halaman, modul, permainan) → styles.css
 npm run dev     # build otomatis saat file berubah
 npm run build   # build produksi → main.js
 ```
@@ -310,7 +310,7 @@ python3 tools/anat3d_names.py -w     # nama Indonesia → src/anat3d-names.ts
 python3 tools/anat3d_content.py -w   # materi Indonesia ↔ struktur 3D → src/anat3d-content.ts
 ```
 
-**Pixel Clinic (5.0):** kode game ada di `src/game/` — `engine/*.js` (mesin game; digabung urut nama berkas menjadi modul virtual `pcl-engine` oleh `pclEnginePlugin` di `esbuild.config.mjs`; kota 5.9: `05d_city.js` gedung & properti, `06c_city.js` peta & interior, `09c_city.js` lalu lintas/warga/toko/kegiatan, `98_city_hooks.js` kaitan ke mesin, `10e_emr2.js` layar anamnesis & PF baru), `klinis/` (5.9: `hx-bank.ts` bank pertanyaan, `hx-gen.ts` generator jawaban, `pf.ts` item & temuan PF, `overlay.ts` obstetri/jiwa/trauma/konsistensi, `enrich.ts` penggabung per kasus), `casegen.ts` (kasus otomatis dari database penyakit SKDI), `bridge.ts` (data obat/PF/prosedur & navigasi ke MedPro), `view.ts` (tab game), `launcher.ts` (halaman bagian, menu samping & kartu beranda), dan `daily.ts` (pasien harian). Gayanya di `css/99zk-game.css`, `css/99zl-game51.css` (Pusat Latihan, pencapaian, banner), dan `css/99zz99-pcl4.css` (5.9: anamnesis/PF baru, toko, tas, peta kota).
+**Pixel Clinic (5.0):** kode game ada di `src/game/` — `engine/*.js` (mesin game; digabung urut nama berkas menjadi modul virtual `pcl-engine` oleh `pclEnginePlugin` di `esbuild.config.mjs`; kota 5.9: `05d_city.js` gedung & properti, `06c_city.js` peta & interior, `09c_city.js` lalu lintas/warga/toko/kegiatan, `98_city_hooks.js` kaitan ke mesin, `10e_emr2.js` layar anamnesis & PF baru), `klinis/` (5.9: `hx-bank.ts` bank pertanyaan, `hx-gen.ts` generator jawaban, `pf.ts` item & temuan PF, `overlay.ts` obstetri/jiwa/trauma/konsistensi, `enrich.ts` penggabung per kasus), `casegen.ts` (kasus otomatis dari database penyakit SKDI), `bridge.ts` (data obat/PF/prosedur & navigasi ke MedPro), `view.ts` (tab game), `launcher.ts` (halaman bagian, menu samping & kartu beranda), dan `daily.ts` (pasien harian). Gayanya di folder `css8/permainan/` (sejak 7.2).
 
 **Merilis versi baru:** `npm version patch` (atau `minor`/`major`), lalu `git push && git push --tags`. GitHub Actions membangun plugin dan membuat Release berisi `main.js`, `manifest.json`, dan `styles.css`.
 

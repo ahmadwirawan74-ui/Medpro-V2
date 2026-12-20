@@ -6,7 +6,7 @@ Gunakan repositori [ahmadwirawan74-ui/Medpro-V2](https://github.com/ahmadwirawan
 
 1. Buka salinan lokal repositori yang sudah disinkronkan. Simpan pekerjaan Anda sebelum menggabungkan pembaruan.
 2. Ekstrak `medpro-all-in-one-untuk-github-v7.0.0.zip`. Salin **isi** folder `medpro-all-in-one-github` ke akar repositori, termasuk folder `.github`, `.gitignore`, dan `.npmrc`. Pertahankan folder `.git` milik repositori.
-3. Periksa bahwa `manifest.json`, `src/`, `css/` dan `.github/workflows/` langsung berada di akar repositori. Pastikan semua perubahan sesuai sebelum membuat commit.
+3. Periksa bahwa `manifest.json`, `src/`, `css8/` dan `.github/workflows/` langsung berada di akar repositori. Pastikan semua perubahan sesuai sebelum membuat commit.
 4. Hindari menyertakan berkas `data.json`, kunci privat, token, catatan pasien, ZIP, folder rilis lokal, dan `node_modules/`. Kode sumber tidak memerlukan salinan hasil build `main.js` dan `assets/medpro-ocr.bin`. Keduanya dibuat saat build.
 5. Buat commit dengan pesan `MedPro 7.0.0 — Beranda yang bisa diatur · Rehab & Olahraga`. Kirim commit ke GitHub dan pastikan pemeriksaan build berhasil.
 
