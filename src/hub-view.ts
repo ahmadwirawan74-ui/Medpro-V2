@@ -33,6 +33,7 @@ import { drawTopbar } from "./shell/topbar";
 import { renderMedDrugs, renderMedEmerg, renderMedInter } from "./medis";
 import { renderMedClass, renderMedQuiz, renderMedTox } from "./medis2";
 import { renderMedDisease, renderMedRx } from "./medis3";
+import { renderDiseaseClassic } from "./dz/klasik";
 import { renderFavorit } from "./pages/favorit";
 import { renderDashboard } from "./pages/dashboard";
 import { renderGeoHealth } from "./geo/page";
@@ -848,7 +849,7 @@ export class MedHubView extends ItemView {
 			case "mpfneuro": return renderNeuro(this, page);
 			case "mpolalab": return renderPolaLab(this, page);
 			case "mlapor": return renderLapor(this, page);
-			case "medpenyakit": return renderMedDisease(this, page);
+			case "medpenyakit": return this.contentEl.hasClass("mp-cr-a") || this.contentEl.hasClass("mp-cr-b") ? renderDiseaseClassic(this, page) : renderMedDisease(this, page); // 8.0: A/B = struktur 5.13, C = Ruang penyakit bergaya buku
 			case "medanat": return renderAnatomy(this, page);
 			case "medpf": return renderMedPf(this, page);
 			case "medobat": return renderMedDrugs(this, page);

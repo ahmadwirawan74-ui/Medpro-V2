@@ -5,6 +5,7 @@
  * Halaman tanpa ilustrasi khusus memakai ikon ubin besar MedPro + hiasan.
  */
 import type { Page } from "../hub-view";
+import { art, chubby, PAGE_ART as ART5 } from "./art";
 import { catOfPage, modColor } from "../shell/modul";
 import { PAGE_TILE, tileSvg } from "./tiles";
 
@@ -81,6 +82,9 @@ export function heroArt(host: HTMLElement, pid: Page | undefined, size = 150): H
 	const w = host.createDiv({ cls: "mp-hero-art", attr: { "aria-hidden": "true" } });
 	for (const c of ["d1", "d2", "d3"]) w.createSpan("mp-hero-dot " + c);
 	w.createSpan({ cls: "mp-hero-plus p1", text: "+" }); w.createSpan({ cls: "mp-hero-plus p2", text: "+" });
+	// 8.0 Classic Reborn A: maskot & ilustrasi asli 5.x (art.ts, digambar sendiri) seperti MedPro 5.13
+	const root = host.closest(".mp");
+	if (root?.classList.contains("mp-cr-a") && pid) { const a5 = ART5[pid]; if (a5?.art) { w.addClass("is-5"); w.appendChild(art(a5.art, "mp-cr-mascot")); return w; } if (a5) { const c = chubby(a5.icon, "mp-cr-chubby"); if (c) { w.addClass("is-5"); w.appendChild(c); return w; } } }
 	const name = pid ? PAGE_ART[pid] : undefined; if (name && art6(w, name, size)) return w;
 	const t = (pid && PAGE_TILE[pid]) || CAT_TILE[pid ? catOfPage(pid)?.id ?? "" : ""] || "buku"; const svg = tileSvg(t, Math.round(size * 0.78));
 	const el = svg ? parse(svg) : null; if (el) { const b = w.createDiv("mp-art6 is-tile"); b.appendChild(el); }
@@ -99,6 +103,7 @@ export function heroify(page: HTMLElement, pid: Page, label?: string, desc?: str
 	if (!h) {
 		// halaman tanpa kepala sama sekali: beri banner berjudul dari daftar halaman (tanpa menggandakan judul yang sudah ada)
 		const t0 = page.querySelector<HTMLElement>("h1, h2"); if (!label || (t0 && t0.getBoundingClientRect().top - top0 < 200) || page.querySelector(".mpu-split")) return;
+		if (page.closest(".mp-cr") && page.querySelector(".mp-mx-hero")) return; // 8.0: materi klasik punya kepala sendiri di bawah bilah alat
 		h = createDiv("mp-k-head"); const t = h.createDiv("mp-k-head-t"); t.createEl("h1", { cls: "mp-k-head-title", text: label }); if (desc) t.createDiv({ cls: "mp-k-head-sub", text: desc }); page.prepend(h);
 	}
 	h.addClass("is-hero"); h.style.setProperty("--c", modColor(pid)); heroArt(h, pid, h.closest(".mp-narrow") ? 96 : 150);

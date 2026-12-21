@@ -1,0 +1,168 @@
+/* ==========================================================================
+   MedPro 8.0 — CLASSIC REBORN (pratinjau tiga desain)
+   A = Original Classic 5.13 · B = Classic Reborn · C = Classic Reborn Plus
+   Aktif hanya bila akar tampilan memiliki .mp-cr-a / .mp-cr-b / .mp-cr-c (lapisan di atas tema B 7.7).
+   Setelah desain dipilih, lapisan terpilih dipindah menjadi gaya dasar dan lapisan lain dihapus.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- bersama: sidebar datar 5.13 */
+.mp.mp8.mp-cr .mpu-cr-h { margin: 10px 12px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--nv-mut, var(--mp-text-3)); }
+.mp.mp8.mp-cr .mpu-cr-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 4px; }
+.mp.mp8.mp-cr .mpu-cr-chip { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--mp-mod) 40%, transparent); background: color-mix(in srgb, var(--mp-mod) 16%, transparent); color: inherit; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; box-shadow: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform .16s cubic-bezier(.2,.8,.2,1), background .16s; }
+.mp.mp8.mp-cr .mpu-cr-chip:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--mp-mod) 28%, transparent); }
+.mp.mp8.mp-cr .mpu-cr-g { margin-top: 4px; }
+.mp.mp8.mp-cr .mpu-cr-gh { display: flex; align-items: center; width: 100%; gap: 6px; height: 30px; padding: 0 12px; margin: 6px 0 2px; border: 0; background: none; box-shadow: none; color: var(--nv-mut, var(--mp-text-3)); font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.mp.mp8.mp-cr .mpu-cr-gt { flex: 1; text-align: left; }
+.mp.mp8.mp-cr .mpu-cr-gv { display: inline-flex; transition: transform .18s cubic-bezier(.2,.8,.2,1); opacity: .8; }
+.mp.mp8.mp-cr .mpu-cr-gv svg { width: 14px; height: 14px; }
+.mp.mp8.mp-cr .mpu-cr-g.is-shut .mpu-cr-gv { transform: rotate(-90deg); }
+.mp.mp8.mp-cr .mpu-cr-g.is-shut .mpu-cr-gb { display: none; }
+.mp.mp8.mp-cr .mpu-cr-sep { height: 1px; margin: 8px 12px; background: currentColor; opacity: .14; }
+.mp.mp8.mp-cr .mpu-cr-all { margin-top: 8px; }
+.mp.mp8.mp-cr .mpu-cr-allic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 255, 255, .12); flex: none; }
+.mp.mp8.mp-cr .mpu-cr-allic svg { width: 15px; height: 15px; }
+
+/* ---------------------------------------------------------------- bersama: beranda modul satu kolom (daftar di bawah isi) */
+.mp.mp8.mp-cr .mpu-split.is-cr-land { grid-template-columns: minmax(0, 1fr) !important; min-height: 0; }
+.mp.mp8.mp-cr .mpu-split.is-cr-land > .mpu-sp-r { display: none; }
+.mp.mp8.mp-cr .mpu-split.is-cr-land > .mpu-sp-m { display: block !important; order: 1; padding-bottom: 8px; }
+.mp.mp8.mp-cr .mpu-split.is-cr-land > .mpu-sp-l {
+	order: 2; position: static !important; visibility: visible !important; display: flex !important; height: auto !important; max-height: none;
+	margin: 0 clamp(14px, 2cqi, 30px) 48px; border: 0 !important; border-radius: 20px; background: var(--b-card, var(--mp-surface)); box-shadow: var(--b-sh, 0 2px 16px rgba(30, 40, 80, .06));
+}
+.mp.mp8.mp-cr .mpu-split.is-cr-land > .mpu-sp-l .mpu-vl { height: min(64vh, 680px); }
+.mp.mp8.mp-cr .mpu-split.is-cr-land > .mpu-sp-l .mpu-sp-h h2 { font-size: 17px; }
+
+/* ==========================================================================
+   A — ORIGINAL CLASSIC 5.13
+   ========================================================================== */
+.mp.mp8.mp-cr-a { --cra-nav1: #1d2e75; --cra-nav2: #14235d; --cra-nav3: #0f1b4d; --cra-blue: #3b82f6; --cra-blue2: #2c64ed; }
+.mp.mp8.mp-cr-a .mp-shell { background: #f3f6fc; }
+.mp.mp8.mp-cr-a .mpu-nav { background: linear-gradient(180deg, var(--cra-nav1) 0%, var(--cra-nav2) 55%, var(--cra-nav3) 100%); border-radius: 0; box-shadow: none; --nv-ink: #e3e9ff; --nv-mut: #8fa3dc; }
+.mp.mp8.mp-cr-a .mpu-nav-i { min-height: 38px; border-radius: 12px; gap: 10px; font-size: 13.5px; font-weight: 550; }
+.mp.mp8.mp-cr-a .mpu-nav-ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; flex: none; background: color-mix(in srgb, var(--mp-mod) 26%, transparent); color: color-mix(in srgb, var(--mp-mod) 55%, #fff); transition: transform .16s cubic-bezier(.2,.8,.2,1), background .16s; }
+.mp.mp8.mp-cr-a .mpu-nav-ico svg { width: 15px; height: 15px; stroke-width: 2.2; }
+.mp.mp8.mp-cr-a .mpu-nav-i:hover .mpu-nav-ico { transform: scale(1.06); background: color-mix(in srgb, var(--mp-mod) 38%, transparent); color: #fff; }
+.mp.mp8.mp-cr-a .mpu-nav-i.is-on { background: linear-gradient(90deg, #3b82f6, #2f6cf0); color: #fff; box-shadow: 0 8px 18px -10px rgba(59, 130, 246, .9); }
+.mp.mp8.mp-cr-a .mpu-nav-i.is-on::before { display: none; }
+.mp.mp8.mp-cr-a .mpu-nav-i.is-on .mpu-nav-ico { background: rgba(255, 255, 255, .2); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.mp.mp8.mp-cr-a .mpu-top { background: transparent; }
+.mp.mp8.mp-cr-a .mpu-top-q { border-radius: 14px; background: #fff; box-shadow: 0 2px 10px rgba(30, 50, 110, .06); }
+/* banner 5.13: biru seragam + maskot asli */
+.mp.mp8.mp-cr-a .is-hero:not(.mph-top), .mp.mp8.mp-cr-a .mph-top.is-hero {
+	background: radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, .16) 0%, transparent 50%), linear-gradient(120deg, #2457e6 0%, var(--cra-blue) 52%, #5b8cff 100%) !important;
+	border-radius: 22px; box-shadow: 0 16px 34px -22px rgba(37, 99, 235, .85);
+}
+.mp.mp8.mp-cr-a .mp-hero-art.is-5 { position: absolute; right: 18px; bottom: 0; width: 170px; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+.mp.mp8.mp-cr-a .mp-hero-art.is-5 > .mp-hero-dot, .mp.mp8.mp-cr-a .mp-hero-art.is-5 > .mp-hero-plus { display: none; }
+.mp.mp8.mp-cr-a .mp-hero-art.is-5 .mp-cr-mascot, .mp.mp8.mp-cr-a .mp-hero-art.is-5 .mp-cr-chubby { width: 150px; height: 150px; }
+.mp.mp8.mp-cr-a .mp-hero-art.is-5 svg { width: 100%; height: 100%; }
+.mp.mp8.mp-cr-a .mpu-pane { border-radius: 18px; box-shadow: 0 2px 14px rgba(30, 50, 110, .07); }
+.mp.mp8.mp-cr-a :is(.mpu-chip, .mp5-tab) { border-radius: 999px; }
+body.theme-dark .mp.mp8.mp-cr-a .mp-shell { background: #0e1424; }
+body.theme-dark .mp.mp8.mp-cr-a .mpu-nav { --cra-nav1: #18245a; --cra-nav2: #111b45; --cra-nav3: #0c1435; }
+body.theme-dark .mp.mp8.mp-cr-a .mpu-top-q { background: #171f33; box-shadow: none; }
+body.theme-dark .mp.mp8.mp-cr-a .is-hero:not(.mph-top), body.theme-dark .mp.mp8.mp-cr-a .mph-top.is-hero { background: linear-gradient(120deg, #1a3a9e 0%, #2452c9 55%, #3a64d6 100%) !important; }
+
+/* ==========================================================================
+   B — CLASSIC REBORN (struktur 5.13 + ubin SVG + kepala ringkas berwarna modul)
+   ========================================================================== */
+.mp.mp8.mp-cr-b .mpu-nav { border-radius: 0 22px 22px 0; }
+.mp.mp8.mp-cr-b .mpu-nav-i { min-height: 36px; border-radius: 11px; gap: 10px; font-size: 13.5px; }
+.mp.mp8.mp-cr-b .mpu-nav-i:hover .mpu-nav-tile { transform: rotate(-4deg) scale(1.08); }
+.mp.mp8.mp-cr-b .mpu-cr-gh .mpu-cr-gt::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #60a5fa; vertical-align: 1px; }
+.mp.mp8.mp-cr-b .mpu-cr-g[data-cat="cr-klinik"] .mpu-cr-gt::before { background: #34d399; }
+.mp.mp8.mp-cr-b .mpu-cr-g[data-cat="cr-pasien"] .mpu-cr-gt::before { background: #fb7185; }
+.mp.mp8.mp-cr-b .mpu-cr-g[data-cat="cr-jelajah"] .mpu-cr-gt::before { background: #fbbf24; }
+/* kepala halaman ringkas: kartu putih + ubin modul + garis aksen; tanpa banner raksasa */
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) {
+	min-height: 0 !important; padding: 16px 150px 16px 20px !important; border-radius: 20px !important; color: var(--b-ink) !important;
+	background: radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--c) 16%, transparent) 0%, transparent 60%), linear-gradient(0deg, var(--b-card), var(--b-card)) !important;
+	box-shadow: inset 4px 0 0 var(--c), var(--b-sh) !important;
+}
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) :is(h1, h2, .mp-k-head-title) { color: var(--b-ink) !important; font-size: clamp(21px, 2.2vw, 26px) !important; text-shadow: none !important; }
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) :is(.mp-k-head-sub, p) { color: var(--mp-text-2) !important; }
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) .mp-hero-art { width: 120px !important; height: 100% !important; right: 14px !important; top: 0 !important; display: flex; align-items: center; }
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) .mp-hero-art svg { width: 84px !important; height: 84px !important; }
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) .mp-hero-art :is(.mp-hero-dot, .mp-hero-plus) { display: none; }
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) :is(.mpu-btn, button):not(.mpu-btn.is-primary) { color: var(--b-ink); background: color-mix(in srgb, var(--c) 9%, var(--b-card)); border-color: color-mix(in srgb, var(--c) 24%, transparent); }
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) .mpu-btn.is-primary { background: var(--c); color: #fff; }
+.mp.mp8.mp-cr-b .is-hero:not(.mph-top) :is(.mp-hero-chip, .mpu-tag) { color: color-mix(in srgb, var(--c) 70%, var(--b-ink)) !important; background: color-mix(in srgb, var(--c) 10%, var(--b-card)) !important; border-color: color-mix(in srgb, var(--c) 22%, transparent) !important; }
+/* sapaan beranda ringkas */
+.mp.mp8.mp-cr-b .mph-top.is-hero { min-height: 0 !important; padding: 18px 210px 18px 22px !important; border-radius: 22px !important; }
+.mp.mp8.mp-cr-b .mph-top.is-hero .mph-hero-q { display: none; }
+.mp.mp8.mp-cr-b .mph-top.is-hero .mp-hero-art svg { width: 132px !important; height: 132px !important; }
+.mp.mp8.mp-cr-b .mpu-pane { border-radius: 18px; }
+body.theme-dark .mp.mp8.mp-cr-b .is-hero:not(.mph-top) { background: radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--c) 22%, transparent) 0%, transparent 60%), linear-gradient(0deg, var(--b-card), var(--b-card)) !important; color: var(--b-ink) !important; }
+
+/* ==========================================================================
+   C — CLASSIC REBORN PLUS (sidebar terang, banner ilustrasi lebar, ruang baca buku)
+   ========================================================================== */
+.mp.mp8.mp-cr-c .mpu-nav { --nv-ink: #1f2a44; --nv-mut: #6b7896; background: linear-gradient(180deg, #ffffff 0%, #f6f7ff 60%, #f1f4ff 100%); color: var(--nv-ink); border-radius: 0 26px 26px 0; box-shadow: 8px 0 30px -18px rgba(40, 60, 140, .35); }
+.mp.mp8.mp-cr-c .mpu-nav :is(.mpu-brand, .mpu-nav-l, .mpu-nav-h, .mpu-nav-f) { color: var(--nv-ink); }
+.mp.mp8.mp-cr-c .mpu-nav-i { min-height: 40px; border-radius: 14px; gap: 10px; font-size: 13.5px; font-weight: 600; color: var(--nv-ink); }
+.mp.mp8.mp-cr-c .mpu-nav-i:hover { background: color-mix(in srgb, var(--mp-mod) 9%, transparent); }
+.mp.mp8.mp-cr-c .mpu-nav-i.is-on { background: color-mix(in srgb, var(--mp-mod) 14%, #fff); color: color-mix(in srgb, var(--mp-mod) 75%, #111827); box-shadow: inset 3px 0 0 var(--mp-mod); }
+.mp.mp8.mp-cr-c .mpu-nav-i.is-on::before { display: none; }
+.mp.mp8.mp-cr-c .mpu-nav :is(.mpu-nav-q, .mpu-search) { background: #eef1fb; color: var(--nv-ink); }
+.mp.mp8.mp-cr-c .mpu-nav-mode { background: #eef1fb; }
+.mp.mp8.mp-cr-c .mpu-cr-allic { background: #eef1fb; color: #4f46e5; }
+.mp.mp8.mp-cr-c .mpu-cr-gh { color: #4f46e5; }
+.mp.mp8.mp-cr-c .mpu-cr-g[data-cat="cr-klinik"] .mpu-cr-gh { color: #059669; }
+.mp.mp8.mp-cr-c .mpu-cr-g[data-cat="cr-pasien"] .mpu-cr-gh { color: #e11d48; }
+.mp.mp8.mp-cr-c .mpu-cr-g[data-cat="cr-jelajah"] .mpu-cr-gh { color: #d97706; }
+.mp.mp8.mp-cr-c .is-hero:not(.mph-top) { min-height: 196px !important; padding: 28px 300px 26px 30px !important; border-radius: 30px !important; }
+.mp.mp8.mp-cr-c .is-hero:not(.mph-top) .mp-hero-art { width: 280px !important; right: 6px !important; }
+.mp.mp8.mp-cr-c .is-hero:not(.mph-top) .mp-hero-art svg { width: 190px !important; height: 190px !important; }
+/* ruang baca seperti buku: daftar isi tetap terlihat sebagai indeks berwarna */
+.mp.mp8.mp-cr-c .mpu-split:not(.is-cr-land) > .mpu-sp-r { background: linear-gradient(180deg, #fffaf3, #fff7ec); border-inline-start: 0; box-shadow: inset 1px 0 0 #f2e6d3; }
+.mp.mp8.mp-cr-c .mpu-sp-m { --cr-read: 74ch; }
+body.theme-dark .mp.mp8.mp-cr-c .mpu-nav { --nv-ink: #e5e9f6; --nv-mut: #94a0bd; background: linear-gradient(180deg, #171d30 0%, #131a2b 100%); box-shadow: 8px 0 30px -18px rgba(0, 0, 0, .6); }
+body.theme-dark .mp.mp8.mp-cr-c .mpu-nav-i.is-on { background: color-mix(in srgb, var(--mp-mod) 24%, #171d30); color: #fff; }
+body.theme-dark .mp.mp8.mp-cr-c .mpu-nav :is(.mpu-nav-q, .mpu-search), body.theme-dark .mp.mp8.mp-cr-c .mpu-nav-mode, body.theme-dark .mp.mp8.mp-cr-c .mpu-cr-allic { background: #1f2740; }
+body.theme-dark .mp.mp8.mp-cr-c .mpu-split:not(.is-cr-land) > .mpu-sp-r { background: #1a1f30; box-shadow: inset 1px 0 0 #2a3247; }
+
+@container isi (max-width: 760px) {
+	.mp.mp8.mp-cr .mpu-split.is-cr-land > .mpu-sp-l { margin: 0 12px 24px; }
+	.mp.mp8.mp-cr-b .is-hero:not(.mph-top) { padding: 14px 92px 14px 16px !important; }
+	.mp.mp8.mp-cr-b .is-hero:not(.mph-top) .mp-hero-art svg { width: 62px !important; height: 62px !important; }
+	.mp.mp8.mp-cr-b .mph-top.is-hero { padding: 16px 120px 16px 16px !important; }
+	.mp.mp8.mp-cr-c .is-hero:not(.mph-top) { padding: 22px 140px 20px 20px !important; min-height: 160px !important; }
+	.mp.mp8.mp-cr-c .is-hero:not(.mph-top) .mp-hero-art { width: 140px !important; }
+	.mp.mp8.mp-cr-c .is-hero:not(.mph-top) .mp-hero-art svg { width: 116px !important; height: 116px !important; }
+	.mp.mp8.mp-cr-a .mp-hero-art.is-5 { width: 110px; }
+	.mp.mp8.mp-cr-a .mp-hero-art.is-5 :is(.mp-cr-mascot, .mp-cr-chubby) { width: 100px; height: 100px; }
+}
+@media (prefers-reduced-motion: reduce) { .mp.mp8.mp-cr :is(.mpu-cr-chip, .mpu-nav-ico, .mpu-nav-tile, .mpu-cr-gv) { transition: none !important; } }
+
+/* ==========================================================================
+   Perbaikan halaman materi klasik (A/B) — 21 Des
+   ========================================================================== */
+/* bilah atas 7.7 berada di luar wadah gulir: offset sticky 5.13 untuk HP juga nol */
+@container mp (max-width: 760px) {
+	.mp.mp8.mp-cr .mp-mx-top { top: 0; }
+	.mp.mp8.mp-cr .mp-mx-tabs { top: 42px; }
+}
+/* kartu inti: kartu lebar (INTINYA) memakai 1 / -1 sehingga auto-fit tidak menciut → isi baris penuh */
+@container mp (min-width: 761px) {
+	.mp.mp8.mp-cr.mp-cr .mp-page.mp-mx-page .mp-mx-glance { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.mp.mp8.mp-cr.mp-cr .mp-page.mp-mx-page .mp-mx-glance:not(:has(> .mp-mx-gl:nth-child(4 of :not(.is-wide)))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.mp.mp8.mp-cr.mp-cr .mp-page.mp-mx-page .mp-mx-glance:not(:has(> .mp-mx-gl:nth-child(3 of :not(.is-wide)))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* penekanan baca 5.13 (angka, peringatan, kata kunci) — pasangan gelap */
+body.theme-dark .mp.mp8.mp-cr mark.mp-hl-warn { color: #fca5a5; background: color-mix(in srgb, #ef4444 22%, transparent); }
+body.theme-dark .mp.mp8.mp-cr mark.mp-hl-key { background: linear-gradient(transparent 58%, rgba(250, 204, 21, .32) 0); }
+body.theme-dark .mp.mp8.mp-cr b.mp-hl-num { background: color-mix(in srgb, var(--c, var(--pc, #60a5fa)) 18%, transparent); }
+/* C: banner modul tetap bergradien walau kepala halaman memakai kelas 5.13 (.mp-mx-pagehead) yang diberi permukaan putih */
+.mp.mp8.mp-cr.mp-cr-c .is-hero:not(.mph-top) { background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--c) 55%, #fff) 0%, transparent 55%), linear-gradient(135deg, color-mix(in srgb, var(--c) 92%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 70%, #0b1a4a) 100%) !important; color: #fff; border: 0 !important; }
+body.theme-dark .mp.mp8.mp-cr.mp-cr-c .is-hero:not(.mph-top) { background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--c) 45%, #0f1320) 0%, transparent 55%), linear-gradient(135deg, color-mix(in srgb, var(--c) 70%, #0f1320) 0%, color-mix(in srgb, var(--c) 45%, #0f1320) 100%) !important; }
+/* HP sempit: sapaan beranda B memakai lebar penuh tanpa maskot (tidak menabrak sakelar Belajar/Klinis) */
+@container isi (max-width: 520px) {
+	.mp.mp8.mp-cr-b .mph-top.is-hero { padding: 16px 16px 16px 16px !important; }
+	.mp.mp8.mp-cr-b .mph-top.is-hero .mp-hero-art { display: none !important; }
+	.mp.mp8.mp-cr-b .is-hero:not(.mph-top) { padding: 14px 76px 14px 14px !important; }
+	.mp.mp8.mp-cr-b .is-hero:not(.mph-top) .mp-hero-art { width: 72px !important; right: 6px !important; }
+	.mp.mp8.mp-cr-b .is-hero:not(.mph-top) .mp-hero-art svg { width: 54px !important; height: 54px !important; }
+}
+/* daftar penyakit klasik digambar bertahap: tombol "Tampilkan lagi" */
+.mp.mp8.mp-cr .mp-dz-more { display: flex; width: 100%; justify-content: center; margin: 10px 0 4px; min-height: 44px; border-radius: 14px; font-weight: 650; }

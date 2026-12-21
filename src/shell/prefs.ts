@@ -8,11 +8,14 @@ import type { Page } from "../hub-view";
 import { applyBodyTheme, normTheme } from "../theme";
 
 export type Dens = "compact" | "balanced" | "comfy";
+/** 8.0 Classic Reborn — varian tampilan yang sedang dipratinjau ("" = tampilan 7.7 saat ini). */
+export type CrVariant = "" | "a" | "b" | "c";
+export const CR_VARIANTS: CrVariant[] = ["a", "b", "c"];
 export type BnavId = Page | "@cari" | "@aksi" | "@menu";
 export type KeyId = "palet" | "cari" | "kembali" | "maju" | "tabBaru" | "tabTutup" | "tabPulih" | "tabKanan" | "tabKiri" | "beranda" | "pasien" | "fokus" | "sidebar" | "privasi";
 export interface UiPrefs {
 	v: 1; accent: string; fz: number; fzHp: number; font: "inter" | "sistem" | "obsidian"; dens: Dens; densHp: Dens; navW: number; rad: "tegas" | "normal" | "lembut";
-	anim: "penuh" | "halus" | "mati"; toolbar: "lengkap" | "ringkas"; hc: boolean; privacy: boolean; hemat: boolean; tabs: "otomatis" | "selalu" | "mati"; bottom: BnavId[]; keys: Partial<Record<KeyId, string>>; preset: string;
+	anim: "penuh" | "halus" | "mati"; toolbar: "lengkap" | "ringkas"; hc: boolean; privacy: boolean; hemat: boolean; tabs: "otomatis" | "selalu" | "mati"; bottom: BnavId[]; cr?: CrVariant; keys: Partial<Record<KeyId, string>>; preset: string;
 }
 export const ACCENTS: [string, string][] = [["#2563eb", "Biru"], ["#4f46e5", "Nila"], ["#0f766e", "Teal"], ["#04805a", "Zamrud"], ["#7c3aed", "Ungu"], ["#be185d", "Merah muda"], ["#c2410c", "Jingga"], ["#334155", "Grafit"]];
 export const DEF_BOTTOM: BnavId[] = ["med", "@cari", "@aksi", "mfavorit", "@menu"];
@@ -53,6 +56,8 @@ export function applyPrefs(p: MedProPlugin, roots: HTMLElement[]) {
 	for (const r of roots) {
 		r.toggleClass("mp-no-motion", u.anim === "mati"); r.toggleClass("mp-privacy", u.privacy); r.toggleClass("mp-hemat", u.hemat); r.toggleClass("mp-bar-ringkas", u.toolbar === "ringkas");
 		r.toggleClass("is-dark", b.hasClass("mp-dark"));
+		// 8.0 Classic Reborn: kelas varian (pratinjau sampai desain dipilih)
+		r.toggleClass("mp-cr", !!u.cr); for (const v of CR_VARIANTS) r.toggleClass("mp-cr-" + v, u.cr === v);
 	}
 }
 /** Bersihkan semua jejak di body saat plugin dimatikan. */

@@ -1,45 +1,26 @@
-MedPro 7.3.0 — Panduan pengelola
+MedPro All In One — 8.0 Classic Reborn (PRA-RILIS PRATINJAU DESAIN) — lampiran GitHub Release
 
-Lihat PANDUAN-GITHUB.md untuk mengunggah kode dan merilis plugin.
-Deskripsi rilis siap salin terdapat di docs/RILIS-7.3.0.md.
+Ini BUKAN rilis resmi. manifest.json tetap 7.7.0 (nomor versi belum diubah).
+Tag rilis: 8.0.0-pratinjau.1 · target cabang: classic-reborn
+Centang "Set as a pre-release"; JANGAN centang "Set as the latest release".
 
-MEDPRO 7.3.0  /  GITHUB RELEASE
-Repositori   https://github.com/ahmadwirawan74-ui/Medpro-V2
-Tag          7.3.0
-Judul        MedPro 7.3.0 — Anatomy Studio
+Isi Release:
+  1. main.js               (±26 MB)
+  2. manifest.json         (versi 7.7.0)
+  3. styles.css            (±1,9 MB; termasuk desain pratinjau A/B/C)
+  4. anat3d-hd.bin         (±22 MB, model anatomi HD laki-laki)
+  5. anat3d-female2.bin    (±7,4 MB, model perempuan ringan)
+  6. anat3d-female2-hd.bin (±23 MB, model perempuan HD)
+  7. medpro-ocr.bin        (±4,4 MB, mesin OCR foto lab)
+  8. medpro-rehab.bin      (paket Rehab & Olahraga)
+  9. SHA256SUMS.txt        (cek integritas)
 
-Unggah isi folder medpro-all-in-one-github dari paket kode sumber
-ke akar repositori dan simpan perubahan sebagai commit terlebih dahulu.
-Pastikan manifest.json di akar repositori menunjukkan versi 7.3.0.
+Cara mencoba: pasang file 1–3, buka MedPro > Pusat tampilan > Tema & warna >
+"Pratinjau desain 8.0" > pilih A, B, atau C (Mati = tampilan 7.7).
+Data pengguna dan tata letak beranda tidak diubah.
 
-Jika rilis otomatis sudah berhasil, periksa kesembilan lampiran di GitHub.
-Untuk rilis manual, pilih commit versi 7.3.0 sebagai target tag 7.3.0
-tanpa awalan v. Buka halaman rilis berikut.
-https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new
-
-Lampirkan 9 berkas berikut satu per satu dengan nama asli. Anda juga
-bisa memilih kesembilannya sekaligus setelah mengekstrak ZIP.
-
-  1. main.js
-  2. manifest.json
-  3. styles.css
-  4. anat3d-hd.bin
-  5. anat3d-female2.bin
-  6. anat3d-female2-hd.bin
-  7. medpro-ocr.bin
-  8. medpro-rehab.bin      (pustaka latihan bergambar ±8 MB)
-  9. SHA256SUMS.txt
-
-BACA-INI.txt hanya untuk pengelola. Jangan unggah berkas panduan ini
-atau mengganti lampiran individual dengan satu ZIP. Plugin menggunakan
-nama berkas dan tag versi untuk mengambil paket tambahan.
-
-Lisensi medpro-rehab.bin: data RepDB hanya boleh dipakai di dalam
-aplikasi dengan atribusi (tidak boleh diunggah ulang sebagai dataset
-terpisah) dan metadata MoveKit berlisensi CC BY 4.0. Lampirkan hanya
-sebagai aset rilis plugin. Lihat THIRD_PARTY_NOTICES.md.
-
-Verifikasi lokal dari folder rilis dengan sha256sum -c SHA256SUMS.txt
-atau gunakan Get-FileHash di PowerShell dan bandingkan hasilnya.
-Setelah terbit, periksa nama sembilan lampiran di halaman rilis.
-Jangan mengunggah data.json, catatan pasien atau kunci lisensi privat.
+PENTING:
+- File .bin TIDAK berubah dari 7.7.0. Karena manifest masih 7.7.0, plugin mengunduh
+  file 4–8 dari Release 7.7.0 (lalu Release terbaru). Lampiran di sini cadangan. NAMA FILE JANGAN DIUBAH.
+- Buat Release ini MANUAL dari halaman Releases. Workflow "🚀 Rilis plugin" akan
+  menolak tag ini (tag ≠ versi manifest) — itu wajar, abaikan.

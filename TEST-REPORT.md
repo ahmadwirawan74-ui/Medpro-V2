@@ -1,3 +1,25 @@
+# Laporan uji — MedPro 8.0 Classic Reborn (cabang `classic-reborn`, pratinjau desain)
+
+Dijalankan 21 Desember 2026 di atas kode 7.7.0 + lapisan pratinjau A/B/C. Nomor versi tetap 7.7.0.
+
+| Rangkaian | Perintah | Hasil |
+|---|---|---|
+| Pemeriksaan tipe | `npx tsc -noEmit` | Lulus |
+| Build produksi | `npm run build` | Lulus (main.js 26,2 MB) |
+| Gaya | `bash build-css.sh` | Lulus, tanpa peringatan; styles.css 1.985 KB |
+| Validasi data | `npm run validate` | Tidak ada galat |
+| Klinis | `npm run test:klinis` | 227 lulus, 0 gagal |
+| Anatomi | `npm run test:anatomi` | 118 lulus, 0 gagal |
+| Resep | `npm run test:resep` | 36 lulus, 0 gagal |
+| Farmakokinetik | `npm run test:fk` | 13 lulus, 0 gagal |
+| Penyakit | `npm run test:penyakit` | 2.482 lulus, 0 gagal |
+| Pixel Clinic | `npm run test:pixel` | Lulus |
+| Render | 22 halaman kunci × 5 tampilan × laptop/HP × terang/gelap di harness | Tanpa galat halaman (lihat UI-VISUAL-REGRESSION.md) |
+
+Tidak ada uji yang dihapus atau dilewati.
+
+---
+
 # Laporan uji MedPro 7.7.0
 
 | Rangkaian | Perintah | Hasil |

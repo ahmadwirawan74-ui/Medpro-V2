@@ -1,5 +1,17 @@
 # Riwayat perubahan
 
+## Belum dirilis — MedPro 8.0 Classic Reborn (pengembangan, tahap pratinjau desain)
+
+Nomor versi resmi tetap 7.7.0 sampai disetujui. Belum di-commit, di-push, atau dirilis. Tidak ada perubahan pada lisensi, akun, token, database medis, atau data pengguna.
+
+- Audit sejarah git & visual: sumber 5.13.0 (tag 5.13.0) dan 7.7.0 dijalankan berdampingan; 151 + 165 halaman difoto dan diukur.
+- Tiga desain pratinjau yang bisa ditukar (`settings.ui.cr`): **A** Original Classic 5.13, **B** Classic Reborn, **C** Classic Reborn Plus. Tanpa pilihan ini tampilan 7.7 tidak berubah.
+- Sidebar datar ala 5.13 (`src/shell/sidebar-cr.ts`) dengan fitur sidebar 7.7 tetap ada.
+- Renderer materi penyakit 5.13 dipulihkan (`src/dz/klasik.ts`) untuk A/B; komponen CSS 5.13 dipindahkan otomatis dan dicakup ke lapisan baru.
+- Preset beranda tersembunyi `cr-a`, `cr-b`, `cr-c`.
+- Halaman tiga panel menjadi satu kolom di mode pratinjau; panel kanan bisa dibuka lewat tombol.
+- Dokumen baru: UI-RESTORATION-AUDIT, UI-513-INVENTORY, UI-73-REMOVAL-PLAN, UI-COMPONENT-MAPPING, UI-PAGE-COVERAGE, DESIGN-SYSTEM (draf), UI-RESTORATION-PROGRESS, UI-VISUAL-REGRESSION, MOBILE-TEST-REPORT, DARK-MODE-TEST-REPORT, KNOWN-LIMITATIONS, NEXT-STEPS.
+
 ## 7.7.0 — Penyakit: ruang klinis, peta pengetahuan, sorotan, koleksi
 
 Tidak ada perubahan pada lisensi, akun, token, database obat/penyakit (tetap 815 penyakit), atau data pengguna lama.

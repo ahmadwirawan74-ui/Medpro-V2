@@ -16,6 +16,8 @@ import { logoSvg } from "../ui/logo";
 import { catOfPage, catsFor, modColor, modIcon, modName, NAV_TOP, type NavCat } from "./modul";
 import { keyOf, keyText, ui } from "./prefs";
 import { homeMode, setHomeMode } from "./mode";
+import { crRecent, crTree } from "./sidebar-cr";
+import { openPusat } from "../pusat";
 
 interface NavStore { navCats?: string[]; navY?: number }
 const TIP = (el: HTMLElement, t: string) => { el.setAttr("aria-label", t); el.setAttr("data-tooltip-position", "right"); };
@@ -39,7 +41,9 @@ export const catTile = (id: string) => CAT_TILE[id] ?? "buku";
 export function navItem(hub: HubView, host: HTMLElement, pg: Page, done: () => void, o: { sub?: boolean; star?: boolean } = {}): HTMLElement {
 	const it = host.createEl("button", { cls: "mpu-nav-i", attr: { type: "button", "data-page": pg, title: PAGES[pg]?.desc ?? "" } });
 	it.style.setProperty("--mp-mod", modColor(pg));
-	if (!hub.contentEl.hasClass("mp-b") || !tile(it.createSpan("mpu-nav-tile"), pageTile(pg), 28)) medIcon(it, modIcon(pg), 18);
+	const R = hub.contentEl;
+	if (R.hasClass("mp-cr-a")) setIcon(it.createSpan("mpu-nav-ico"), PAGES[pg]?.icon || "circle"); // 8.0 A: ikon Lucide dalam kotak berwarna (5.13)
+	else if (!R.hasClass("mp-b") || !tile(it.createSpan("mpu-nav-tile"), pageTile(pg), R.hasClass("mp-cr-c") ? 30 : R.hasClass("mp-cr") ? 24 : 28)) medIcon(it, modIcon(pg), 18);
 	const t = it.createSpan({ cls: "mpu-nav-l", text: modName(pg) });
 	if (o.sub) t.createSpan({ cls: "mpu-nav-d", text: PAGES[pg]?.desc ?? "" });
 	it.createSpan({ cls: "mpu-nav-n", attr: { "data-badge": pg } });
@@ -63,7 +67,7 @@ export class Sidebar {
 	sync(force = false) {
 		const h = this.hub, rail = h.railMode, narrow = h.contentEl.hasClass("mp-narrow"); if (narrow) { this.el.empty(); this.sig = ""; return; }
 		const hid = JSON.stringify((h.plugin.data as { navHide?: unknown }).navHide ?? "") + JSON.stringify((h.plugin.data as { navProfile?: unknown }).navProfile ?? "");
-		const sig = `${rail}|${homeMode(h)}|${hid}|${h.contentEl.hasClass("mp-b")}`;
+		const sig = `${rail}|${homeMode(h)}|${hid}|${h.contentEl.hasClass("mp-b")}|${["a", "b", "c"].find((v) => h.contentEl.hasClass("mp-cr-" + v)) ?? ""}`;
 		if (force || sig !== this.sig) { this.sig = sig; this.build(rail); }
 		this.drawFav(); this.drawRecent(); this.mark();
 	}
@@ -115,6 +119,10 @@ export class Sidebar {
 			const b = L.createEl("button", { cls: "mpu-nav-i is-find", attr: { type: "button" } }); setIcon(b.createSpan("mpu-mi"), "search"); b.createSpan({ cls: "mpu-nav-l", text: `Cari “${q}” di semua materi` }); b.onclick = () => h.palette(q);
 			this.favBox = createDiv(); this.recBox = createDiv(); return;
 		}
+		if (h.contentEl.hasClass("mp-cr")) { // 8.0 Classic Reborn: kelompok datar ala 5.13
+			const r = crTree(h, L, rail, (host, p) => { const i = navItem(h, host, p, none, { star: true }); if (rail) TIP(i, modName(p)); return i; }, h.navData.recentPages.filter((p) => p !== h.page), () => openPusat(h));
+			this.favBox = r.fav; this.recBox = r.rec; return;
+		}
 		const top = L.createDiv("mpu-nav-g"); for (const p of NAV_TOP) { const i = navItem(h, top, p, none); if (rail) TIP(i, modName(p)); }
 		this.favBox = L.createDiv("mpu-nav-g is-fav");
 		for (const c of catsFor(homeMode(h))) this.cat(L, c, rail);
@@ -161,6 +169,7 @@ export class Sidebar {
 	}
 	private drawRecent() {
 		const h = this.hub, b = this.recBox; if (!b) return; b.empty(); if (h.railMode) return;
+		if (h.contentEl.hasClass("mp-cr")) { crRecent(h, b, h.navData.recentPages.filter((p) => p !== h.page)); return; }
 		const R = h.navData.recentPages.filter((p) => p !== h.page && !h.navData.favPages.includes(p)).slice(0, 4); if (!R.length) return;
 		b.createDiv({ cls: "mpu-nav-s", text: "Terakhir dibuka" }); for (const p of R) navItem(h, b, p, () => undefined);
 	}
