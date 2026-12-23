@@ -12,6 +12,7 @@ import { cleanEn, isFemale, latinFull, nameOf, objects, shortName, sysGeo, type 
 import type { HubView } from "../hub-view";
 import { FEMALE_FILE, FEMALE_HD_FILE, HD_FILE, OLD_FEMALE_FILE, packExists, packPath } from "../packs";
 import { sayLatin, store } from "./ui58";
+import { tanya, tanyaTeks } from "../ui/ds";
 
 // ================================================================ pengaturan UX (per perangkat)
 export interface UXSet { lang: "id" | "la" | "en"; big: boolean; cb: boolean; hc: boolean; skin: number; bg: string; q: "auto" | "tinggi" | "hemat"; atlas: boolean; num: boolean }
@@ -231,7 +232,7 @@ export async function packManager(el: HTMLElement, plugin: HubView["plugin"], af
 		const ex = await packExists(plugin, f); if (!ex && f === OLD_FEMALE_FILE) continue;
 		let size = 0; try { size = (await plugin.app.vault.adapter.stat(packPath(plugin, f)))?.size ?? 0; } catch { /* */ } total += size;
 		const r = box.createDiv("mp-58-pack"); r.createSpan({ cls: "mp-58-pkn", text: lbl }); r.createSpan({ cls: "mp-58-pks", text: ex ? `${(size / 1048576).toFixed(1)} MB` : "belum diunduh" });
-		if (ex) { const b = r.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "Hapus" }); b.onclick = async () => { if (!window.confirm(`Hapus ${lbl} (${(size / 1048576).toFixed(1)} MB)? Bisa diunduh ulang kapan saja.`)) return; try { await plugin.app.vault.adapter.remove(packPath(plugin, f)); new Notice(`${lbl} dihapus`); } catch (e) { new Notice("Gagal menghapus: " + (e as Error).message); } box.remove(); void packManager(el, plugin, after); after?.(); }; }
+		if (ex) { const b = r.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "Hapus" }); b.onclick = async () => { if (!await tanya(`Hapus ${lbl} (${(size / 1048576).toFixed(1)} MB)? Bisa diunduh ulang kapan saja.`)) return; try { await plugin.app.vault.adapter.remove(packPath(plugin, f)); new Notice(`${lbl} dihapus`); } catch (e) { new Notice("Gagal menghapus: " + (e as Error).message); } box.remove(); void packManager(el, plugin, after); after?.(); }; }
 	}
 	box.createDiv({ cls: "mp-small mp-muted", text: `Total ${(total / 1048576).toFixed(1)} MB. Model bawaan (laki-laki ringan) selalu tersedia. Paket diunduh otomatis saat Anda memilih model/kualitasnya di kepala atlas.` });
 }
@@ -255,7 +256,7 @@ export function uxOptions(el: HTMLElement, h: UXHost, opt: (lbl: string, desc: s
 	const b3 = r.createEl("button", { cls: "mp-btn mp-btn-sm", text: "🧩 Jadikan image occlusion" }); b3.onclick = () => plateToIo(h);
 	const r2 = el.createDiv("mp-x3-row mp-58-row");
 	const vis = () => objects().filter((o) => h.v.visible.has(o.sys) && !h.v.isHidden(o));
-	const e1 = r2.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "📦 Ekspor yang terlihat (GLB)" }); e1.onclick = () => { const os = vis(); if (os.length > 1500 && !window.confirm(`${os.length} struktur akan diekspor (berkas besar). Lanjutkan?`)) return; void export3D(h, os, "glb", "Atlas MedPro " + new Date().toISOString().slice(0, 10)); };
+	const e1 = r2.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "📦 Ekspor yang terlihat (GLB)" }); e1.onclick = async () => { const os = vis(); if (os.length > 1500 && !await tanya(`${os.length} struktur akan diekspor (berkas besar). Lanjutkan?`)) return; void export3D(h, os, "glb", "Atlas MedPro " + new Date().toISOString().slice(0, 10)); };
 	void packManager(el, h.hub.plugin);
 }
 
@@ -286,11 +287,11 @@ export function teach(h: UXHost, on: boolean) {
 	tb.createSpan({ cls: "mp-58-tsep" });
 	const cnt = tb.createSpan({ cls: "mp-58-tcnt" }); const upd = () => cnt.setText(TCH.slides.length ? `${TCH.idx + 1}/${TCH.slides.length}` : "0 slide");
 	const go = (i: number) => { if (!TCH.slides.length) return; TCH.idx = Math.max(0, Math.min(TCH.slides.length - 1, i)); g.clearRect(0, 0, ink.width, ink.height); const s = TCH.slides[TCH.idx]; applyState(h, s.st); if (s.ink) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, ink.width / devicePixelRatio, ink.height / devicePixelRatio); im.src = s.ink; } h.toast(`Slide ${TCH.idx + 1}: ${s.title}`); upd(); };
-	B("➕", "Simpan tampilan + coretan sebagai slide", () => { const sel = h.v.selected; const t = window.prompt("Judul slide:", sel ? nameOf(sel) : `Slide ${TCH.slides.length + 1}`); if (t === null) return; TCH.slides.push({ st: captureState(h, t), title: t, ink: ink.toDataURL("image/png") }); TCH.idx = TCH.slides.length - 1; store.set("slides", TCH.slides); upd(); h.toast("Slide disimpan"); });
+	B("➕", "Simpan tampilan + coretan sebagai slide", async () => { const sel = h.v.selected; const t = await tanyaTeks("Judul slide", sel ? nameOf(sel) : `Slide ${TCH.slides.length + 1}`); if (t === null) return; TCH.slides.push({ st: captureState(h, t), title: t, ink: ink.toDataURL("image/png") }); TCH.idx = TCH.slides.length - 1; store.set("slides", TCH.slides); upd(); h.toast("Slide disimpan"); });
 	B("◀", "Slide sebelumnya (←)", () => go(TCH.idx - 1)); B("▶", "Slide berikutnya (→)", () => go(TCH.idx + 1));
 	B("📝", "Simpan semua slide sebagai catatan", () => void slidesToNote(h));
 	B("📱", "Bagikan slide ini lewat kode QR", () => { const s = TCH.slides[TCH.idx]; qrModal(h, stateLink(s ? s.st : captureState(h)), s ? s.title : "Tampilan atlas"); });
-	B("🗑️", "Hapus semua slide", () => { if (!window.confirm("Hapus semua slide?")) return; TCH.slides = []; TCH.idx = -1; store.set("slides", []); upd(); });
+	B("🗑️", "Hapus semua slide", async () => { if (!await tanya("Hapus semua slide?")) return; TCH.slides = []; TCH.idx = -1; store.set("slides", []); upd(); });
 	B("✕", "Keluar mode mengajar", () => { ro.disconnect(); teach(h, false); });
 	upd(); setTool("laser");
 	const key = (e: KeyboardEvent) => { if (!TCH.on) { document.removeEventListener("keydown", key); return; } if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(TCH.idx + 1); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(TCH.idx - 1); } else if (e.key === "Escape") { ro.disconnect(); teach(h, false); } };

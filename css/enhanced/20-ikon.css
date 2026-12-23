@@ -1,0 +1,64 @@
+/* Ikon medis 5.13 yang diperluas: ukuran & gerak singkat (hanya saat diarahkan, ditekan, atau dipilih — tidak berputar terus). */
+.mp[data-mp-theme], body.mp-theme-pro .mp-modal {
+	mp-gw { display: inline; }
+	.mp-g { display: inline-grid; place-items: center; width: 1.34em; height: 1.34em; margin: -.26em -.06em; vertical-align: -.34em; flex: none; line-height: 0; }
+	.mp-g.is-ln { width: 1.12em; height: 1.12em; margin-block: -.1em; vertical-align: -.19em; }
+	.mp-g svg { width: 100%; height: 100%; display: block; }
+	:is(.is-on, .is-active, [aria-pressed="true"], [aria-checked="true"], .is-primary, .mp-btn-primary, .mp-ban) .mp-g.is-ln { color: currentColor !important; }
+	:is(.mp-pf-mcard-ic, .mp-dz-row-ic).has-organ > .mp-organ { width: 26px; height: 26px; } .mp-md-rchip > :is(.mp-organ, .mp-cb) { width: 20px; height: 20px; margin-right: 6px; vertical-align: -5px; }
+	.mp-li { display: inline-grid; place-items: center; flex: none; line-height: 0; svg { width: var(--sz, 1.15em); height: var(--sz, 1.15em); } }
+	.mp-ub { display: inline-block; flex: none; width: var(--sz, 40px); height: var(--sz, 40px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.mp[data-mp-theme]:not(.mp-no-motion, .mp-hemat) {
+		:is(.mp-m-putar, .mp-m-putarp, .mp-m-detak, .mp-m-jarum, .mp-m-buku, .mp-m-pena, .mp-m-pin, .mp-m-tetes, .mp-m-goyang, .mp-m-api, .mp-m-sirene, .mp-m-panah, .mp-m-nyala, .mp-m-tegak, .mp-m-kartu1, .mp-m-kartu2) { transform-box: fill-box; transform-origin: 50% 50%; }
+		.mp-m-jarum { transform-origin: 50% 100%; } .mp-m-pin, .mp-m-tegak { transform-origin: 50% 100%; } .mp-m-api { transform-origin: 50% 100%; } .mp-m-pena { transform-origin: 20% 100%; } .mp-m-buku { transform-origin: 50% 100%; }
+		:is(button, a, [role="button"], .mp-hov, summary, label):is(:hover, :focus-visible, .is-on, .is-active) {
+			.mp-m-putar { animation: mp-i-putar .62s var(--e-ease) 1; }
+			.mp-m-putarp { animation: mp-i-putarp .8s var(--e-ease) 1; }
+			.mp-m-detak { animation: mp-i-detak .9s ease-in-out 1; }
+			.mp-m-jarum { animation: mp-i-jarum .7s var(--e-ease) 1; }
+			.mp-m-buku { animation: mp-i-buku .55s var(--e-ease) 1; }
+			.mp-m-pena { animation: mp-i-pena .7s ease-in-out 1; }
+			.mp-m-pin { animation: mp-i-pin .6s var(--e-ease) 1; }
+			.mp-m-tetes { animation: mp-i-tetes .7s var(--e-ease) 1; }
+			.mp-m-goyang { animation: mp-i-goyang .6s ease-in-out 1; }
+			.mp-m-api { animation: mp-i-api .7s ease-in-out 1; }
+			.mp-m-sirene { animation: mp-i-sirene .8s ease-in-out 1; }
+			.mp-m-panah { animation: mp-i-panah .45s var(--e-ease) 1; }
+			.mp-m-nyala { animation: mp-i-nyala .7s ease-in-out 1; }
+			.mp-m-tegak { animation: mp-i-tegak .5s var(--e-ease) 1; }
+			.mp-m-kartu1 { animation: mp-i-kartu1 .5s var(--e-ease) 1; } .mp-m-kartu2 { animation: mp-i-kartu2 .5s var(--e-ease) 1; }
+			.mp-m-ekg path { stroke-dasharray: 90; animation: mp-i-ekg .9s linear 1; }
+		}
+	}
+}
+@keyframes mp-i-putar { 0% { transform: rotate(0); } 60% { transform: rotate(26deg); } 100% { transform: rotate(0); } }
+@keyframes mp-i-putarp { from { transform: rotate(0); } to { transform: rotate(90deg); } }
+@keyframes mp-i-detak { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.13); } 34% { transform: scale(.98); } 52% { transform: scale(1.09); } }
+@keyframes mp-i-jarum { 0% { transform: rotate(0); } 70% { transform: rotate(310deg); } 100% { transform: rotate(360deg); } }
+@keyframes mp-i-buku { 0%, 100% { transform: scaleX(1); } 45% { transform: scaleX(1.07) translateY(-1px); } }
+@keyframes mp-i-pena { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-4px, 1px) rotate(-5deg); } 65% { transform: translate(2px, 0) rotate(3deg); } }
+@keyframes mp-i-pin { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 70% { transform: translateY(1px); } }
+@keyframes mp-i-tetes { 0%, 100% { transform: translateY(0) scaleY(1); } 45% { transform: translateY(3px) scaleY(1.06); } }
+@keyframes mp-i-goyang { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } }
+@keyframes mp-i-api { 0%, 100% { transform: scale(1); } 35% { transform: scale(.94, 1.08); } 70% { transform: scale(1.05, .97); } }
+@keyframes mp-i-sirene { 0%, 50%, 100% { filter: brightness(1); } 25%, 75% { filter: brightness(1.35); } }
+@keyframes mp-i-panah { 0% { transform: translate(9px, -9px); opacity: .2; } 100% { transform: none; opacity: 1; } }
+@keyframes mp-i-nyala { 0%, 100% { filter: brightness(1); } 40% { filter: brightness(1.22) drop-shadow(0 0 5px rgba(250, 204, 21, .8)); } }
+@keyframes mp-i-tegak { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.06); } }
+@keyframes mp-i-kartu1 { 50% { transform: rotate(-17deg) translate(-3px, -1px); } }
+@keyframes mp-i-kartu2 { 50% { transform: rotate(12deg) translate(3px, -1px); } }
+@keyframes mp-i-ekg { from { stroke-dashoffset: 90; } to { stroke-dashoffset: 0; } }
+
+/* kepala halaman: kotak ikon 5.13 dengan ikon ilustratif modul */
+.mp[data-mp-theme] {
+	.mp-k-head-ic.is-art { background: color-mix(in srgb, var(--c, var(--ds-primary)) 11%, var(--ds-surface)); > * { width: 40px; height: 40px; } svg { width: 40px !important; height: 40px !important; } }
+	.mp-th-ic.is-art { background: color-mix(in srgb, var(--th, var(--ds-primary)) 11%, var(--ds-surface)); > * { width: 40px; height: 40px; } svg { width: 40px !important; height: 40px !important; } }
+	&.mp-narrow :is(.mp-k-head-ic, .mp-th-ic).is-art { > *, svg { width: 37px !important; height: 37px !important; } }
+	/* tab kit: ikon garis berwarna khas tiap tab (5.13 abu-abu); tab aktif tetap putih di atas biru */
+	:is(.mp-k-tabs, .mp-ds-tabs) > :nth-child(6n + 1) { --tc: #2f66f0; } :is(.mp-k-tabs, .mp-ds-tabs) > :nth-child(6n + 2) { --tc: #0d9488; } :is(.mp-k-tabs, .mp-ds-tabs) > :nth-child(6n + 3) { --tc: #ea580c; }
+	:is(.mp-k-tabs, .mp-ds-tabs) > :nth-child(6n + 4) { --tc: #db2777; } :is(.mp-k-tabs, .mp-ds-tabs) > :nth-child(6n + 5) { --tc: #7c3aed; } :is(.mp-k-tabs, .mp-ds-tabs) > :nth-child(6n + 6) { --tc: #0284c7; }
+	:is(.mp-k-tab, .mp-ds-tab):not(.is-on) :is(.mp-k-tab-ic, .mp-ds-tab-ic) { color: var(--tc); }
+}
+.mp.is-dark[data-mp-theme] :is(.mp-k-tab, .mp-ds-tab):not(.is-on) :is(.mp-k-tab-ic, .mp-ds-tab-ic) { color: color-mix(in srgb, var(--tc) 62%, #fff); }

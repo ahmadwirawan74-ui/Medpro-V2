@@ -9,7 +9,7 @@
  */
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
-import { bookView, type BookCtl } from "./ui/buku";
+import { alatBab, babBerjalan, daftarIsi } from "./ui/bab";
 import { Disease, LEVELS } from "./med-dis";
 import { PLUS } from "./dz-plus-all";
 import { patoMap } from "./dz-pato";
@@ -25,8 +25,9 @@ import { mlist } from "./med-ui";
 import { store, save } from "./kit";
 import { play } from "./sound";
 import { rnChapterBox } from "./rn/ui";
+import { pasangCariMateri } from "./ui/cari-materi";
 
-interface BookState { done: Record<string, string[]>; mode: "utuh" | "bab"; at: Record<string, number>; q: Record<string, number>; /** 8.0: penanda per bab */ mk?: Record<string, string[]> }
+interface BookState { done: Record<string, string[]>; mode: "utuh" | "bab"; at: Record<string, number>; q: Record<string, number>; /** penanda per bab */ mk?: Record<string, string[]> }
 const bs = (hub: HubView) => { const s = store<BookState>(hub, "dzBook", () => ({ done: {}, mode: "utuh", at: {}, q: {} })); s.done ??= {}; s.at ??= {}; s.q ??= {}; s.mode ??= "utuh"; return s; };
 export const bookDone = (hub: HubView, id: string) => bs(hub).done[id]?.length ?? 0;
 /** Semua penanda bab: [id penyakit, id bab]. */
@@ -294,11 +295,116 @@ function chapters(hub: HubView, d: Disease, nav: BookNav, color: string): Ch[] {
 }
 
 // ------------------------------------------------------------------ halaman
-/** Materi lengkap: semua bab berurutan (paged = false) atau satu bab per layar (paged = true). `onState` dipanggil saat
- *  bab berjalan, tanda paham, atau penanda berubah (dipakai daftar isi di panel kanan & bilah bab). */
-export function dzBook(hub: HubView, body: HTMLElement, d: Disease, nav: BookNav, color: string, o: { paged: boolean; onState: () => void }): BookCtl {
-	const j = JUMP; JUMP = "";
-	return bookView(hub, body, chapters(hub, d, nav, color), bs(hub), { id: d.id, title: d.name, color, paged: o.paged, jump: j, onState: o.onState, onAllDone: nav.onAllDone, finish: { text: "Kunci pemahaman dengan kuis 10 soal dan kartu berjeda.", label: "Kerjakan kuis", icon: "kuis", on: () => nav.goTab("quiz") }, quiz: (h, c, ok) => quickQuiz(hub, h, d, c.kinds, ok), after: (b, c) => rnChapterBox(hub, b, d.id, c.id) });
+export function dzBookTab(hub: HubView, body: HTMLElement, d: Disease, nav: BookNav, color: string) {
+	const s = bs(hub);
+	const chs = chapters(hub, d, nav, color);
+	const done = new Set((s.done[d.id] ?? []).filter((id) => chs.some((c) => c.id === id)));
+	const v = deepOf(d);
+	const mins = Math.max(3, Math.round(chs.reduce((a, c) => a + c.size, 0) / 1000));
+	const wrap = body.createDiv("mp-ml");
+	wrap.style.setProperty("--c", color);
+
+	// ---- peta materi
+	const map = wrap.createDiv("mp-ml-map");
+	const mh = map.createDiv("mp-ml-maph");
+	const mt = mh.createDiv("mp-grow");
+	mt.createDiv({ cls: "mp-ml-mapt", text: "📘 Materi lengkap" });
+	mt.createDiv({ cls: "mp-ml-maps", text: `${chs.length} bab · ± ${mins} menit baca${v.written ? " · ✍️ materi pendalaman 5.1" : ""}` });
+	const ring = mh.createDiv("mp-ml-ring");
+	const seg = map.createDiv("mp-ml-seg");
+	const mU = seg.createEl("button", { cls: "mp-ml-segb" + (s.mode === "utuh" ? " is-on" : ""), text: "📜 Baca utuh" });
+	const mB = seg.createEl("button", { cls: "mp-ml-segb" + (s.mode === "bab" ? " is-on" : ""), text: "🎯 Belajar bab per bab" });
+	const toc = map.createDiv("mp-ml-toc");
+	const tocBtns: Record<string, HTMLButtonElement> = {};
+	chs.forEach((c, i) => {
+		const b = toc.createEl("button", { cls: "mp-ml-tc" });
+		b.style.setProperty("--i", String(i));
+		b.createSpan({ cls: "mp-ml-tcn", text: String(i + 1) });
+		b.createSpan({ cls: "mp-ml-tci", text: c.ic });
+		b.createSpan({ cls: "mp-ml-tct", text: c.t });
+		b.createSpan({ cls: "mp-ml-tcok", text: "✓" });
+		b.onclick = () => goCh(i, true);
+		b.toggleClass("is-mark", !!s.mk?.[d.id]?.includes(c.id)); tocBtns[c.id] = b;
+	});
+	const paint = () => {
+		const n = chs.filter((c) => done.has(c.id)).length;
+		ring.empty();
+		ring.style.setProperty("--p", String(Math.round((n * 100) / chs.length)));
+		ring.createDiv({ cls: "mp-ml-ringv", text: `${n}/${chs.length}` });
+		ring.createDiv({ cls: "mp-ml-ringl", text: "dipahami" });
+		for (const c of chs) tocBtns[c.id].toggleClass("is-done", done.has(c.id));
+		const cur = s.at[d.id] ?? 0;
+		chs.forEach((c, i) => tocBtns[c.id].toggleClass("is-cur", s.mode === "bab" && i === cur));
+		isi?.paint(s.mode === "bab" ? cur : -1);
+	};
+	const isi = daftarIsi(hub, wrap, () => chs.map((c) => ({ t: c.t, ic: c.ic, done: done.has(c.id), mark: !!s.mk?.[d.id]?.includes(c.id) })), (i) => goCh(i, true));
+	const mark = (c: Ch, on: boolean) => {
+		const before = done.size;
+		if (on) done.add(c.id); else done.delete(c.id);
+		s.done[d.id] = [...done]; save(hub); paint();
+		if (on && done.size === chs.length && before < chs.length) { play("victory"); nav.onAllDone?.(); celebrate(); }
+	};
+
+	const area = wrap.createDiv("mp-ml-area"); babBerjalan(area, () => (s.mode === "utuh" ? chEls : []), (i) => { chs.forEach((c, j) => tocBtns[c.id].toggleClass("is-cur", i === j)); isi.paint(i); });
+	const chEls: HTMLElement[] = [];
+	const renderCh = (host: HTMLElement, c: Ch, i: number) => {
+		const sec = host.createDiv("mp-ml-ch" + (done.has(c.id) ? " is-done" : ""));
+		sec.setAttr("data-ch", c.id);
+		const h = sec.createDiv("mp-ml-chh");
+		h.createSpan({ cls: "mp-ml-chn", text: String(i + 1) });
+		h.createSpan({ cls: "mp-ml-chi", text: c.ic });
+		h.createEl("h3", { cls: "mp-ml-cht", text: c.t });
+		const ok = h.createSpan({ cls: "mp-ml-chok" }); setIcon(ok, "check-circle-2");
+		const b = sec.createDiv("mp-ml-chb");
+		alatBab(hub, h, sec, b, { judul: `${d.name} — ${c.t}`, bab: c.t, lipat: s.mode === "utuh", tanda: () => !!s.mk?.[d.id]?.includes(c.id), setTanda: (on) => { s.mk ??= {}; const L = (s.mk[d.id] ?? []).filter((x) => x !== c.id); if (on) L.push(c.id); if (L.length) s.mk[d.id] = L; else delete s.mk[d.id]; save(hub); tocBtns[c.id].toggleClass("is-mark", on); } });
+		try { c.draw(b); } catch (e) { console.error(e); b.createDiv({ cls: "mp-small mp-muted", text: "Bab ini gagal ditampilkan." }); }
+		try { rnChapterBox(hub, b, d.id, c.id); } catch (e) { console.error(e); }
+		const f = sec.createDiv("mp-ml-chf");
+		const qb = f.createEl("button", { cls: "mp-ml-mini", text: "🧠 Uji cepat" });
+		const pk = f.createEl("button", { cls: "mp-ml-mini mp-ml-pk" + (done.has(c.id) ? " is-on" : ""), text: done.has(c.id) ? "✓ Sudah paham" : "Saya paham bab ini" });
+		const qh = sec.createDiv("mp-ml-qhost");
+		qb.onclick = () => { qb.remove(); quickQuiz(hub, qh, d, c.kinds, () => { if (!done.has(c.id)) { mark(c, true); sec.addClass("is-done"); pk.addClass("is-on"); pk.setText("✓ Sudah paham"); } }); };
+		pk.onclick = () => {
+			const on = !done.has(c.id); mark(c, on); sec.toggleClass("is-done", on); pk.toggleClass("is-on", on); pk.setText(on ? "✓ Sudah paham" : "Saya paham bab ini");
+			if (on && s.mode === "bab" && i < chs.length - 1) window.setTimeout(() => goCh(i + 1, true), 280);
+		};
+		return sec;
+	};
+	const celebrate = () => {
+		const c = wrap.createDiv("mp-ml-yay");
+		c.createDiv({ cls: "mp-ml-yayt", text: "🎉 Semua bab sudah dipahami!" });
+		c.createDiv({ cls: "mp-small", text: "Kunci pemahaman dengan kuis 10 soal dan kartu hafalan berjeda." });
+		const r = c.createDiv("mp-ml-act");
+		const a = r.createEl("button", { cls: "mp-ml-mini is-main", text: "🧠 Kuis penyakit ini" }); a.onclick = () => nav.goTab("quiz");
+		const x = r.createEl("button", { cls: "mp-ml-mini", text: "Tutup" }); x.onclick = () => c.remove();
+		c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+	};
+	const goCh = (i: number, scroll: boolean) => {
+		if (s.mode === "utuh") { chEls[i]?.scrollIntoView({ behavior: scroll ? "smooth" : "auto", block: "start" }); chEls[i]?.addClass("is-flash"); window.setTimeout(() => chEls[i]?.removeClass("is-flash"), 900); return; }
+		s.at[d.id] = Math.max(0, Math.min(chs.length - 1, i)); save(hub); drawArea(); paint();
+		if (scroll) area.scrollIntoView({ behavior: "smooth", block: "start" });
+	};
+	const drawArea = () => {
+		area.empty(); chEls.length = 0;
+		if (s.mode === "utuh") { chs.forEach((c, i) => chEls.push(renderCh(area, c, i))); }
+		else {
+			const i = Math.min(s.at[d.id] ?? 0, chs.length - 1);
+			const dots = area.createDiv("mp-ml-dots");
+			chs.forEach((c, j) => { const dt = dots.createEl("button", { cls: "mp-ml-dot" + (j === i ? " is-cur" : "") + (done.has(c.id) ? " is-done" : ""), attr: { "aria-label": c.t, title: c.t } }); dt.onclick = () => goCh(j, false); });
+			renderCh(area, chs[i], i);
+			const nv = area.createDiv("mp-mx-secnav mp-ml-nav");
+			for (const [j, lbl, cls] of [[i - 1, "← Bab sebelumnya", "is-prev"], [i + 1, "Bab berikutnya →", "is-next"]] as const) {
+				const c = chs[j]; if (!c) { nv.createDiv(); continue; }
+				const b = nv.createEl("button", { cls: "mp-mx-pn " + cls }); b.createDiv({ cls: "mp-small mp-muted", text: lbl }); b.createDiv({ cls: "mp-strong", text: `${c.ic} ${c.t}` }); b.onclick = () => goCh(j, true);
+			}
+		}
+	};
+	const cari = pasangCariMateri(hub, seg, area, { satuBab: () => s.mode === "bab", semuaBab: () => mU.click() });
+	mU.onclick = () => { s.mode = "utuh"; save(hub); mU.addClass("is-on"); mB.removeClass("is-on"); drawArea(); paint(); cari.segarkan(); };
+	mB.onclick = () => { s.mode = "bab"; save(hub); mB.addClass("is-on"); mU.removeClass("is-on"); drawArea(); paint(); cari.segarkan(); };
+	if (JUMP) { const j = chs.findIndex((c) => c.id === JUMP); JUMP = ""; if (j >= 0) { if (s.mode === "bab") s.at[d.id] = j; drawArea(); paint(); window.setTimeout(() => goCh(j, true), 120); } else { drawArea(); paint(); } }
+	else { drawArea(); paint(); }
+	body.createDiv({ cls: "mp-small mp-muted mp-ml-foot", text: `Materi ditulis ulang dengan bahasa sendiri merujuk PPK FKTP, PNPK, pedoman organisasi profesi, WHO, CMDT 2026 & Macleod 15th ed. — rincian sumber di tab Sumber. Selalu verifikasi dengan pedoman terbaru.` });
 }
 
 let JUMP = "";

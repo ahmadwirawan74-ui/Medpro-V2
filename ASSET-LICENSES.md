@@ -1,0 +1,16 @@
+# Lisensi aset
+
+| Aset | Asal | Lisensi |
+|---|---|---|
+| Tulang, irisan, dan citra radiologi sintetis (`assets/atlas2d`) | Dihitung dari model Z-Anatomy dan BodyParts3D | CC BY-SA 4.0 |
+| Organ perempuan pada irisan dan atlas | Human Reference Atlas v1.5, HuBMAP | CC BY 4.0 |
+| Model anatomi 3D | Lihat `ANATOMY-ASSET-LICENSES.md` | CC BY-SA 4.0; telinga dalam dan ginjal memuat syarat nonkomersial |
+| Pustaka latihan | RepDB (repdb.co), MoveKit | Atribusi; CC BY 4.0 |
+| Peta Indonesia | Lihat `assets/geo/SUMBER-DATA.md` | Menurut sumber |
+| Instrumen, janin, preparat mikroskop, retina, gendang telinga, lesi kulit, wajah pasien | Digambar dengan kode untuk MedPro | Milik proyek |
+| Ruangan escape room, peta bencana, gambar piksel, ikon warna | Digambar dengan kode untuk MedPro | Milik proyek |
+| Bunyi auskultasi dan alarm | Disintesis di perangkat | Milik proyek |
+| Ikon garis | Lucide | ISC |
+| Huruf Inter dan Poppins | SIL | OFL 1.1 |
+
+Mesh ginjal dan telinga dalam yang bersyarat nonkomersial tidak dipakai pada aset baru 9.0. Teks lisensi ada di `licenses/` dan rinciannya di `THIRD_PARTY_NOTICES.md`.

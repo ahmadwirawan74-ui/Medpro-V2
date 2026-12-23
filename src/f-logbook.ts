@@ -8,10 +8,13 @@ import { PROCS } from "./f-proc-data";
 import { docName } from "./f-common";
 import { badge, btn, card, empty, grid, iconBtn, isoDay, kv, listItem, note, num, pageHead, pdfBuild, pdfSave, result, save, searchBox, select, seg, store, table, tabs, text, tgl, uid } from "./kit";
 import { med } from "./medis";
+import { ambilTab } from "./f9/galeri";
+import { logbook9, miripNama } from "./f9/logbook9";
+import { tanya } from "./ui/ds";
 
 export type LogLevel = "obs" | "ast" | "sup" | "mand";
 export const LEVELS: [LogLevel, string, string][] = [["obs", "Observasi", "#64748b"], ["ast", "Asisten", "#3b82f6"], ["sup", "Mandiri di bawah supervisi", "#8b5cf6"], ["mand", "Mandiri", "#16a34a"]];
-export interface LogEntry { id: string; date: string; kind: "kasus" | "tindakan"; title: string; proc?: string; icd?: string; stase: string; level: LogLevel; pt?: string; place?: string; sup?: string; note?: string; t: number }
+export interface LogEntry { id: string; date: string; kind: "kasus" | "tindakan"; title: string; proc?: string; icd?: string; stase: string; level: LogLevel; pt?: string; place?: string; sup?: string; note?: string; /** 9.0: kendala, rencana belajar, rujukan, sudah paham */ kend?: string; ren?: string; ruj?: string; paham?: boolean; t: number }
 interface LS { mode: "intern" | "koas"; stases: string[]; cur: string; entries: LogEntry[]; target: Record<string, number>; name: string; nim: string; inst: string; period: string }
 const STASE_INTERN = ["IGD", "Rawat inap", "Puskesmas", "Poliklinik"];
 const STASE_KOAS = ["Ilmu Penyakit Dalam", "Ilmu Bedah", "Ilmu Kesehatan Anak", "Obstetri & Ginekologi", "Neurologi", "Psikiatri", "Mata", "THT-KL", "Kulit & Kelamin", "Anestesi", "Radiologi", "Forensik", "IKM/Kedokteran Komunitas", "Kardiologi", "Paru"];
@@ -30,11 +33,13 @@ export function addLogEntry(hub: HubView, e: Partial<LogEntry>) {
 }
 
 export function renderLogbook(hub: HubView, el: HTMLElement) {
+	const t9 = ambilTab(hub, "mlogbook"); if (t9) ui.tab = t9;
 	const s = logbook(hub);
 	const act = pageHead(el, { icon: "notebook-pen", title: "Logbook " + (s.mode === "intern" ? "internsip" : "koas"), sub: "Catat kasus & tindakan dengan tingkat kompetensi; rekap per stase dan ekspor PDF untuk portofolio internsip atau STR", color: "#7c3aed" });
 	btn(act, "Ekspor PDF", "file-down", () => void exportPdf(hub, s), "primary");
-	tabs(el, [{ id: "catat", label: "Catat", icon: "plus" }, { id: "daftar", label: "Daftar", icon: "list", n: s.entries.length }, { id: "rekap", label: "Rekap", icon: "chart-column" }, { id: "atur", label: "Pengaturan", icon: "settings" }], ui.tab, (id) => { ui.tab = id; ui.edit = ""; hub.renderPage(); });
+	tabs(el, [{ id: "catat", label: "Catat", icon: "plus" }, { id: "daftar", label: "Daftar", icon: "list", n: s.entries.length }, { id: "kalender", label: "Kalender", icon: "calendar-days" }, { id: "linimasa", label: "Garis waktu", icon: "history" }, { id: "tabel", label: "Tabel", icon: "table" }, { id: "analisis", label: "Analisis", icon: "chart-line" }, { id: "rekap", label: "Rekap", icon: "chart-column" }, { id: "atur", label: "Pengaturan", icon: "settings" }], ui.tab, (id) => { ui.tab = id; ui.edit = ""; hub.renderPage(); });
 	if (ui.tab === "catat") form(hub, el, s);
+	else if (["kalender", "linimasa", "tabel", "analisis"].includes(ui.tab)) logbook9(hub, el.createDiv(), ui.tab, (id) => { ui.edit = id; ui.tab = "daftar"; hub.renderPage(); });
 	else if (ui.tab === "daftar") list(hub, el, s);
 	else if (ui.tab === "rekap") rekap(hub, el, s);
 	else settings(hub, el, s);
@@ -60,10 +65,15 @@ function form(hub: HubView, el: HTMLElement, s: LS, ed?: LogEntry) {
 	const r3 = b.createDiv("mp-k-row");
 	text(r3, "Tempat", e.place, (v) => (e.place = v), { ph: "IGD RSUD …" });
 	text(r3, "Supervisor / pendamping", e.sup, (v) => (e.sup = v), { ph: "dr. …" });
-	text(b, "Catatan / refleksi", e.note, (v) => (e.note = v), { area: true, rows: 2, ph: "Pelajaran, kendala, umpan balik pembimbing" });
+	text(b, "Catatan / refleksi", e.note, (v) => (e.note = v), { area: true, rows: 2, ph: "Pelajaran, umpan balik pembimbing" });
+	text(b, "Kendala", e.kend, (v) => (e.kend = v), { ph: "Yang masih sulit atau belum dipahami" });
+	const r4 = b.createDiv("mp-k-row");
+	text(r4, "Rencana belajar", e.ren, (v) => (e.ren = v), { ph: "Mis. ulangi langkah jahit matras" });
+	text(r4, "Rujukan", e.ruj, (v) => (e.ruj = v), { ph: "Buku atau pedoman yang dibaca" });
 	const a = b.createDiv("mp-k-row");
 	btn(a, ed ? "Simpan perubahan" : "Simpan ke logbook", "save", () => {
 		if (!e.title.trim()) { new Notice("Isi nama tindakan/kasus."); return; }
+		if (miripNama(e.pt)) { new Notice("Kolom pasien tampak seperti nama lengkap. Pakai inisial, umur, dan jenis kelamin saja."); return; }
 		if (!ed) s.entries.unshift(e);
 		save(hub); new Notice("📒 Tersimpan"); ui.edit = ""; ui.tab = ed ? "daftar" : "catat"; hub.renderPage();
 	}, "primary");
@@ -79,7 +89,7 @@ function entryRow(hub: HubView, el: HTMLElement, s: LS, x: LogEntry) {
 	const r = listItem(el, { icon: x.kind === "tindakan" ? "hand" : "stethoscope", color: lv[2], title: x.title, sub: `${tgl(new Date(x.date))} · ${x.stase}${x.pt ? " · " + x.pt : ""}${x.icd ? " · " + x.icd : ""}`, right: lv[1] });
 	const tools = r.createDiv("mp-k-row");
 	iconBtn(tools, "pencil", "Ubah", () => { ui.edit = x.id; ui.tab = "daftar"; hub.renderPage(); });
-	iconBtn(tools, "trash-2", "Hapus", () => { if (window.confirm("Hapus catatan ini?")) { s.entries = s.entries.filter((y) => y.id !== x.id); save(hub); hub.renderPage(); } });
+	iconBtn(tools, "trash-2", "Hapus", async () => { if (await tanya("Hapus catatan ini?")) { s.entries = s.entries.filter((y) => y.id !== x.id); save(hub); hub.renderPage(); } });
 }
 
 function list(hub: HubView, el: HTMLElement, s: LS) {
@@ -138,7 +148,7 @@ function settings(hub: HubView, el: HTMLElement, s: LS) {
 	text(r2, "Wahana / institusi", s.inst, (v) => { s.inst = v; save(hub); });
 	text(r2, "Periode", s.period, (v) => { s.period = v; save(hub); }, { ph: "Feb 2026 – Feb 2027" });
 	const m = card(el, { title: "Mode & stase", icon: "layers" });
-	seg(m, [["intern", "Internsip"], ["koas", "Koas / kepaniteraan"]], s.mode, (v) => { s.mode = v; if (window.confirm("Ganti daftar stase ke bawaan " + (v === "intern" ? "internsip" : "koas") + "?")) { s.stases = v === "intern" ? [...STASE_INTERN] : [...STASE_KOAS]; s.cur = s.stases[0]; } save(hub); hub.renderPage(); }, "Mode");
+	seg(m, [["intern", "Internsip"], ["koas", "Koas / kepaniteraan"]], s.mode, async (v) => { s.mode = v; if (await tanya("Ganti daftar stase ke bawaan " + (v === "intern" ? "internsip" : "koas") + "?")) { s.stases = v === "intern" ? [...STASE_INTERN] : [...STASE_KOAS]; s.cur = s.stases[0]; } save(hub); hub.renderPage(); }, "Mode");
 	text(m, "Daftar stase (satu per baris)", s.stases.join("\n"), (v) => { s.stases = v.split("\n").map((x) => x.trim()).filter(Boolean); save(hub); }, { area: true, rows: 5 });
 	const tg = card(el, { title: "Target jumlah tindakan", icon: "target", sub: "Kosongkan bila tidak ada target" });
 	const names = [...new Set([...COMMON, ...s.entries.filter((x) => x.kind === "tindakan").map((x) => x.title)])];

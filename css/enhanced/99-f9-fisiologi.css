@@ -1,0 +1,12 @@
+/* MedPro 9 — simulator fisiologi (67). */
+.mp[data-mp-theme] {
+	.mp-9-fi { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 14px; align-items: start; > .kr { display: grid; gap: 14px; > .mp-k-card { margin: 0; } } }
+	.mp-9-fh { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 18px; .k { display: grid; align-content: start; gap: 1px; padding: 10px 0; border-top: 1px solid var(--ds-border); .l { font-size: 13px; color: var(--ds-text-2); } .v { display: flex; align-items: baseline; gap: 5px; } .n { font: 680 23px/1.25 var(--ds-display); font-variant-numeric: tabular-nums; } .u, .r, .s, .d { font-size: 12.5px; line-height: 1.4; color: var(--ds-text-2); } .d { font-weight: 650; color: var(--ds-primary); } &.is-amber .n { color: #b45309; } } }
+	.mp-9-fv { overflow: hidden; border-radius: 20px; background: #f5f8fd; border: 1px solid var(--ds-border); .tb { display: flex; align-items: center; gap: 9px; padding: 4px 14px 10px 8px; color: #33446a; .ket { font-size: 13.5px; line-height: 1.45; } .mp-ds-ibtn { flex: none; } } }
+	.mp-9-fp { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 2px 12px; align-items: end; padding: 7px 0; & + & { border-top: 1px solid var(--ds-border); } .ag { min-width: 0; > * { margin: 0; } } > p { grid-column: 1 / -1; margin: 0; } }
+	.mp-9-rum { padding: 8px 12px; margin-bottom: 6px; border-radius: 10px; background: var(--ds-sunken); font-size: 13.5px; line-height: 1.5; }
+}
+.mp.is-dark[data-mp-theme] .mp-9-fh .k.is-amber .n { color: #fbbf24; }
+@container mp (max-width: 860px) { .mp[data-mp-theme] .mp-9-fi { grid-template-columns: minmax(0, 1fr); } }
+@container mp (max-width: 700px) { .mp[data-mp-theme] .mp-9-fh { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mp.is-dark[data-mp-theme] .mp-9-fv { background: #101a34; .tb { color: #c4d1ee; } }

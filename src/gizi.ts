@@ -4,6 +4,8 @@
  * hidangan, centang sudah makan, daftar belanja), pemantauan BB & air minum, kalkulator olahraga (MET), daftar bahan
  * makanan penukar, diet medis, susun menu sendiri, serta enteral/parenteral.
  */
+import { ambilTab } from "./f9/galeri";
+import { rencanaMenu } from "./f9/rencanamenu";
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { tabHub, setHubTab } from "./tab-hub";
@@ -62,6 +64,7 @@ export const targetW = (s: GS, k: Calc) => s.tw || (k.goal.adj < 0 ? Math.round(
 
 // ------------------------------------------------------------------ halaman
 export function renderGizi(hub: HubView, el: HTMLElement) {
+	const t9 = ambilTab(hub, "mgiziklinis"); if (t9) setHubTab(hub, "gizi", t9);
 	const s = gs(hub);
 	const k = calc(s);
 	tabHub(hub, el, {
@@ -74,6 +77,7 @@ export function renderGizi(hub: HubView, el: HTMLElement) {
 			{ id: "menu", emoji: "📅", label: "Menu 30 hari", desc: "Siap masak + belanja", icon: "calendar-days", render: menu14 },
 			{ id: "cetak", emoji: "🖨️", label: "Cetak untuk pasien", desc: "Lembar diet + menu PDF", icon: "printer", render: (h, e) => renderCetak(h, e) },
 			{ id: "pantau", emoji: "📈", label: "Pantau", desc: "BB, air, kepatuhan", icon: "line-chart", render: pantau },
+			{ id: "rencana", emoji: "🗓️", label: "Perencana menu", desc: "Seret bahan, mingguan", icon: "calendar-range", render: (h, e) => rencanaMenu(h, e.createDiv()) },
 			{ id: "olahraga", emoji: "🏃", label: "Olahraga", desc: "Kalori terbakar", icon: "activity", render: olahraga },
 			{ id: "penukar", emoji: "🔁", label: "Bahan penukar", desc: "Porsi & takaran", icon: "repeat", render: penukar },
 			{ id: "medis", emoji: "🏥", label: "Diet medis", desc: "12 diet + contoh menu", icon: "clipboard-list", render: (h, e) => renderDietMedis(h, e) },

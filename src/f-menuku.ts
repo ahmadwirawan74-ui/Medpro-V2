@@ -12,9 +12,10 @@ import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { foodArt, _gk } from "./f-giziklinis";
 import { alertBox, btn, fmtN, grid, meter, note, pdfBuild, pdfSave, result, seg, store, type PdfBlock } from "./kit";
+import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ basis data bahan makanan (nilai per 1 porsi)
-type Cat = "pokok" | "hewani" | "nabati" | "sayur" | "buah" | "susu" | "lemak" | "minum" | "jajan" | "saya";
+export type Cat = "pokok" | "hewani" | "nabati" | "sayur" | "buah" | "susu" | "lemak" | "minum" | "jajan" | "saya";
 export const CATS: [Cat, string][] = [["pokok", "Makanan pokok"], ["hewani", "Lauk hewani"], ["nabati", "Lauk nabati"], ["sayur", "Sayur"], ["buah", "Buah"], ["susu", "Susu & olahan"], ["lemak", "Minyak & lemak"], ["minum", "Gula & minuman"], ["jajan", "Jajanan & siap saji"], ["saya", "Buatan saya"]];
 /** [nama, kategori, URT, gram/porsi, gambar, kkal, KH g, protein g, lemak g, serat g, natrium mg] */
 type D = [string, Cat, string, number, string, number, number, number, number, number, number];
@@ -149,17 +150,17 @@ interface Meal { n: string; items: It[] }
 interface Menu { id: string; name: string; who: string; target: number; prot: number; meals: Meal[]; ts: number }
 interface Dish { id: string; name: string; porsi: number; urt: string; items: It[] }
 interface Own { id: string; name: string; urt: string; g: number; v: number[] }
-interface MK { view: "menu" | "resep" | "daftar"; menus: Menu[]; cur: string; dishes: Dish[]; curD: string; own: Own[] }
+export interface MK { view: "menu" | "resep" | "daftar"; menus: Menu[]; cur: string; dishes: Dish[]; curD: string; own: Own[] }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const MEALS = ["Pagi", "Selingan pagi", "Siang", "Selingan sore", "Malam"];
-const newMenu = (name = "Menu saya"): Menu => ({ id: uid(), name, who: "", target: 1800, prot: 60, meals: MEALS.map((n) => ({ n, items: [] })), ts: Date.now() });
-const mk = (hub: HubView) => store<MK>(hub, "menuku", () => ({ view: "menu", menus: [], cur: "", dishes: [], curD: "", own: [] }));
+export const newMenu = (name = "Menu saya"): Menu => ({ id: uid(), name, who: "", target: 1800, prot: 60, meals: MEALS.map((n) => ({ n, items: [] })), ts: Date.now() });
+export const mk = (hub: HubView) => store<MK>(hub, "menuku", () => ({ view: "menu", menus: [], cur: "", dishes: [], curD: "", own: [] }));
 
-interface Food { id: string; name: string; cat: Cat; urt: string; g: number; art: string; v: number[] }
+export interface Food { id: string; name: string; cat: Cat; urt: string; g: number; art: string; v: number[] }
 const N0 = () => [0, 0, 0, 0, 0, 0];
 const add = (a: number[], b: number[], k = 1) => a.forEach((_, i) => (a[i] += b[i] * k));
 function dishTotal(s: MK, d: Dish): number[] { const t = N0(); for (const it of d.items) { const f = food(s, it.f, false); if (f) add(t, f.v, it.q); } return t; }
-function food(s: MK, id: string, dishes = true): Food | null {
+export function food(s: MK, id: string, dishes = true): Food | null {
 	if (id.startsWith("u:")) { const o = s.own.find((x) => "u:" + x.id === id); return o ? { id, name: o.name, cat: "saya", urt: o.urt, g: o.g, art: "nasi", v: o.v } : null; }
 	if (id.startsWith("d:")) {
 		if (!dishes) return null;
@@ -170,7 +171,7 @@ function food(s: MK, id: string, dishes = true): Food | null {
 	const r = DB[id]; if (!r) return null;
 	return { id, name: r[0], cat: r[1], urt: r[2], g: r[3], art: r[4], v: r.slice(5) as number[] };
 }
-function allFoods(s: MK, dishes: boolean): Food[] {
+export function allFoods(s: MK, dishes: boolean): Food[] {
 	const out: Food[] = [];
 	for (const id of Object.keys(DB)) out.push(food(s, id)!);
 	for (const o of s.own) out.push(food(s, "u:" + o.id)!);
@@ -290,7 +291,7 @@ function viewMenu(hub: HubView, el: HTMLElement, s: MK, draw: () => void, sv: ()
 	sel.onchange = () => { s.cur = sel.value; UI.pick = ""; sv(); draw(); };
 	btn(bar, "Menu baru", "plus", () => { const n = newMenu(`Menu ${s.menus.length + 1}`); s.menus.push(n); s.cur = n.id; sv(); draw(); }, "soft");
 	btn(bar, "Duplikat", "copy", () => { const n: Menu = JSON.parse(JSON.stringify(m)); n.id = uid(); n.name = m.name + " (salinan)"; s.menus.push(n); s.cur = n.id; sv(); draw(); }, "ghost");
-	btn(bar, "Hapus", "trash-2", () => { if (!confirm(`Hapus menu “${m.name}”?`)) return; s.menus = s.menus.filter((x) => x.id !== m.id); if (!s.menus.length) s.menus.push(newMenu()); s.cur = s.menus[0].id; sv(); draw(); }, "ghost");
+	btn(bar, "Hapus", "trash-2", async () => { if (!await tanya(`Hapus menu “${m.name}”?`)) return; s.menus = s.menus.filter((x) => x.id !== m.id); if (!s.menus.length) s.menus.push(newMenu()); s.cur = s.menus[0].id; sv(); draw(); }, "ghost");
 
 	const f = el.createDiv("mp-k-row mp-k-wrap mp-mk-fields");
 	field(f, "Nama menu", m.name, (v) => { m.name = v.trim() || "Menu saya"; ch(); }, { w: "220px" });
@@ -303,9 +304,9 @@ function viewMenu(hub: HubView, el: HTMLElement, s: MK, draw: () => void, sv: ()
 	tp.createSpan({ cls: "mp-k-muted", text: "Mulai dari template:" });
 	const ts = tp.createEl("select", { cls: "mp-k-in mp-k-sel" }); ts.createEl("option", { text: "— pilih template diet —", value: "" });
 	for (const t of _gk.MENUS) ts.createEl("option", { text: t.t, value: t.id });
-	ts.onchange = () => {
+	ts.onchange = async () => {
 		const t = _gk.MENUS.find((x) => x.id === ts.value); if (!t) return;
-		if (m.meals.some((x) => x.items.length) && !confirm("Ganti isi menu saat ini dengan template?")) { ts.value = ""; return; }
+		if (m.meals.some((x) => x.items.length) && !await tanya("Ganti isi menu saat ini dengan template?")) { ts.value = ""; return; }
 		m.meals = t.meals.map(([n, items]) => ({ n, items: items.map(([c, k = 1]) => { const [id, mul] = TPL_MAP[c] ?? [c, 1]; return { f: id, q: k * mul }; }).filter((it) => DB[it.f]) }));
 		const kk = /([\d.]+)\s*kkal/.exec(t.t.replace(/\./g, "")); if (kk) m.target = parseFloat(kk[1]);
 		ch(); new Notice("Template dimuat — ubah porsi atau tambah makanan sesuai kebutuhan");
@@ -321,7 +322,7 @@ function viewMenu(hub: HubView, el: HTMLElement, s: MK, draw: () => void, sv: ()
 		const ni = h.createEl("input", { cls: "mp-mk-mname", attr: { "aria-label": "Nama waktu makan" } }); ni.value = meal.n; ni.onchange = () => { meal.n = ni.value.trim() || meal.n; ch(); };
 		h.createSpan({ cls: "mp-food-kk", text: `${fmtN(sub[0], 0)} kkal · P ${fmtN(sub[2], 0)} g` });
 		const dm = h.createEl("button", { cls: "mp-mk-del", text: "✕", attr: { "aria-label": "Hapus waktu makan", title: "Hapus waktu makan" } });
-		dm.onclick = () => { if (meal.items.length && !confirm(`Hapus “${meal.n}” beserta isinya?`)) return; m.meals.splice(mi, 1); ch(); };
+		dm.onclick = async () => { if (meal.items.length && !await tanya(`Hapus “${meal.n}” beserta isinya?`)) return; m.meals.splice(mi, 1); ch(); };
 		const list = sec.createDiv("mp-mk-list");
 		if (!meal.items.length) list.createDiv({ cls: "mp-k-muted mp-mk-none", text: "Belum ada makanan." });
 		meal.items.forEach((it, ii) => itemRow(list, s, it, ch, () => { meal.items.splice(ii, 1); ch(); }));
@@ -353,7 +354,7 @@ function viewResep(hub: HubView, el: HTMLElement, s: MK, draw: () => void, sv: (
 	const d = s.dishes.find((x) => x.id === s.curD) ?? s.dishes[0];
 	if (!d) { el.createDiv({ cls: "mp-k-muted mp-mk-none", text: "Belum ada makanan buatan sendiri. Klik “Makanan baru” untuk mulai." }); return; }
 	s.curD = d.id;
-	btn(bar, "Hapus", "trash-2", () => { if (!confirm(`Hapus “${d.name}”? Makanan ini juga hilang dari menu harian.`)) return; s.dishes = s.dishes.filter((x) => x.id !== d.id); s.curD = s.dishes[0]?.id ?? ""; sv(); draw(); }, "ghost");
+	btn(bar, "Hapus", "trash-2", async () => { if (!await tanya(`Hapus “${d.name}”? Makanan ini juga hilang dari menu harian.`)) return; s.dishes = s.dishes.filter((x) => x.id !== d.id); s.curD = s.dishes[0]?.id ?? ""; sv(); draw(); }, "ghost");
 	const ch = () => { sv(); draw(); };
 	const f = el.createDiv("mp-k-row mp-k-wrap mp-mk-fields");
 	field(f, "Nama makanan", d.name, (v) => { d.name = v.trim() || d.name; ch(); }, { w: "240px" });
@@ -409,7 +410,7 @@ function viewDaftar(hub: HubView, el: HTMLElement, s: MK, draw: () => void, sv: 
 				for (const [k, lb, u, dd] of [[0, "Energi", "kkal", 0], [1, "KH", "g", 1], [2, "Protein", "g", 1], [3, "Lemak", "g", 1], [4, "Serat", "g", 1], [5, "Natrium", "mg", 0]] as [number, string, string, number][]) {
 					const c2 = n.createDiv(); c2.createSpan({ text: lb }); c2.createEl("b", { text: `${fmtN(fd.v[k], dd)} ${u}` });
 				}
-				if (fd.id.startsWith("u:")) { const del = r.createEl("button", { cls: "mp-mk-del", text: "✕", attr: { title: "Hapus bahan buatan saya" } }); del.onclick = () => { if (!confirm(`Hapus “${fd.name}”?`)) return; s.own = s.own.filter((o) => "u:" + o.id !== fd.id); sv(); draw(); }; }
+				if (fd.id.startsWith("u:")) { const del = r.createEl("button", { cls: "mp-mk-del", text: "✕", attr: { title: "Hapus bahan buatan saya" } }); del.onclick = async () => { if (!await tanya(`Hapus “${fd.name}”?`)) return; s.own = s.own.filter((o) => "u:" + o.id !== fd.id); sv(); draw(); }; }
 			}
 		}
 	};

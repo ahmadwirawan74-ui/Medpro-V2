@@ -4,8 +4,9 @@
  *   → normal vs abnormal & interpretasi → kesalahan umum & tips OSCE → populasi khusus → dokumentasi → kasus latihan.
  * • Permainan "Urutkan langkah", mode penguji berpasangan (skor 0/1/2 per langkah + penilaian global), uji cepat per bab.
  */
+import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
-import { bookView, type BookCtl, type BookStore } from "./ui/buku";
+import { alatBab, babBerjalan, daftarIsi } from "./ui/bab";
 import type { PfMat } from "./med-pf-skdi";
 import { PREP } from "./med-pf";
 import { PF_X } from "./pf-extra";
@@ -17,10 +18,10 @@ import { mlist } from "./med-ui";
 import { store, save } from "./kit";
 import { play } from "./sound";
 
-interface PS extends BookStore { order: Record<string, number>; exam: Record<string, { pct: number; at: string }> }
+interface PS { done: Record<string, string[]>; /** penanda per bab */ mk?: Record<string, string[]>; order: Record<string, number>; exam: Record<string, { pct: number; at: string }> }
 const ps = (hub: HubView) => { const s = store<PS>(hub, "pfBook", () => ({ done: {}, order: {}, exam: {} })); s.done ??= {}; s.order ??= {}; s.exam ??= {}; return s; };
 export const pfBookDone = (hub: HubView, id: string) => ps(hub).done[id]?.length ?? 0;
-export interface PfNav { goTab: (t: string) => void; openDz: (id: string) => void; onAllDone?: () => void; onState?: () => void }
+export interface PfNav { goTab: (t: string) => void; openDz: (id: string) => void; onAllDone?: () => void }
 
 interface Ch { id: string; ic: string; t: string; kinds: PfKind[]; size: number; draw: (el: HTMLElement) => void }
 function para(el: HTMLElement, t: string) { return el.createEl("p", { cls: "mp-md-p mp-ml-p", text: t }); }
@@ -202,6 +203,41 @@ function chapters(hub: HubView, x: PfMat, nav: PfNav, color: string): Ch[] {
 	return out;
 }
 
-export function pfBookTab(hub: HubView, body: HTMLElement, x: PfMat, nav: PfNav, color: string): BookCtl {
-	return bookView(hub, body, chapters(hub, x, nav, color), ps(hub), { id: x.id, title: x.name, color, paged: false, onState: nav.onState ?? (() => undefined), onAllDone: nav.onAllDone, finish: { text: "Uji urutannya di mode OSCE sebelum lupa.", label: "Mulai OSCE", icon: "timer", on: () => nav.goTab("__osce") }, quiz: (h, c, ok) => quick(hub, h, x, c.kinds, ok) });
+export function pfBookTab(hub: HubView, body: HTMLElement, x: PfMat, nav: PfNav, color: string) {
+	const s = ps(hub);
+	const chs = chapters(hub, x, nav, color);
+	const done = new Set((s.done[x.id] ?? []).filter((id) => chs.some((c) => c.id === id)));
+	const dp = pfDeep(x.id);
+	const wrap = body.createDiv("mp-ml");
+	wrap.style.setProperty("--c", color);
+	const map = wrap.createDiv("mp-ml-map");
+	const mh = map.createDiv("mp-ml-maph");
+	const mt = mh.createDiv("mp-grow");
+	mt.createDiv({ cls: "mp-ml-mapt", text: "📘 Materi lengkap pemeriksaan" });
+	mt.createDiv({ cls: "mp-ml-maps", text: `${chs.length} bab · ${x.steps.length} langkah · ${x.abn.length} temuan${dp ? " · ✍️ materi pendalaman 5.1" : ""}` });
+	const ring = mh.createDiv("mp-ml-ring");
+	const toc = map.createDiv("mp-ml-toc");
+	const tb: Record<string, HTMLButtonElement> = {};
+	const els: Record<string, HTMLElement> = {};
+	chs.forEach((c, i) => { const b = toc.createEl("button", { cls: "mp-ml-tc" }); b.style.setProperty("--i", String(i)); b.createSpan({ cls: "mp-ml-tcn", text: String(i + 1) }); b.createSpan({ cls: "mp-ml-tci", text: c.ic }); b.createSpan({ cls: "mp-ml-tct", text: c.t }); b.createSpan({ cls: "mp-ml-tcok", text: "✓" }); b.onclick = () => { els[c.id]?.scrollIntoView({ behavior: "smooth", block: "start" }); els[c.id]?.addClass("is-flash"); window.setTimeout(() => els[c.id]?.removeClass("is-flash"), 900); }; tb[c.id] = b; });
+	const paint = () => { const n = chs.filter((c) => done.has(c.id)).length; ring.empty(); ring.style.setProperty("--p", String(Math.round((n * 100) / chs.length))); ring.createDiv({ cls: "mp-ml-ringv", text: `${n}/${chs.length}` }); ring.createDiv({ cls: "mp-ml-ringl", text: "dipahami" }); for (const c of chs) tb[c.id].toggleClass("is-done", done.has(c.id)); };
+	const mark = (c: Ch, on: boolean) => { const before = done.size; if (on) done.add(c.id); else done.delete(c.id); s.done[x.id] = [...done]; save(hub); paint(); if (on && done.size === chs.length && before < chs.length) { play("victory"); nav.onAllDone?.(); } };
+	const area = wrap.createDiv("mp-ml-area");
+	chs.forEach((c, i) => {
+		const sec = area.createDiv("mp-ml-ch" + (done.has(c.id) ? " is-done" : "")); els[c.id] = sec; sec.setAttr("data-ch", c.id);
+		const h = sec.createDiv("mp-ml-chh"); h.createSpan({ cls: "mp-ml-chn", text: String(i + 1) }); h.createSpan({ cls: "mp-ml-chi", text: c.ic }); h.createEl("h3", { cls: "mp-ml-cht", text: c.t }); const ok = h.createSpan({ cls: "mp-ml-chok" }); setIcon(ok, "check-circle-2");
+		const b = sec.createDiv("mp-ml-chb"); alatBab(hub, h, sec, b, { judul: `${x.name} — ${c.t}`, bab: c.t, lipat: true, tanda: () => !!s.mk?.[x.id]?.includes(c.id), setTanda: (on) => { s.mk ??= {}; const L = (s.mk[x.id] ?? []).filter((y) => y !== c.id); if (on) L.push(c.id); if (L.length) s.mk[x.id] = L; else delete s.mk[x.id]; save(hub); tb[c.id].toggleClass("is-mark", on); } });
+		try { c.draw(b); } catch (e) { console.error(e); }
+		const f = sec.createDiv("mp-ml-chf");
+		const qb = f.createEl("button", { cls: "mp-ml-mini", text: "🧠 Uji cepat" });
+		const pk = f.createEl("button", { cls: "mp-ml-mini mp-ml-pk" + (done.has(c.id) ? " is-on" : ""), text: done.has(c.id) ? "✓ Sudah paham" : "Saya paham bab ini" });
+		const qh = sec.createDiv("mp-ml-qhost");
+		const setOn = (on: boolean) => { mark(c, on); sec.toggleClass("is-done", on); pk.toggleClass("is-on", on); pk.setText(on ? "✓ Sudah paham" : "Saya paham bab ini"); };
+		qb.onclick = () => { qb.remove(); quick(hub, qh, x, c.kinds, () => { if (!done.has(c.id)) setOn(true); }); };
+		pk.onclick = () => setOn(!done.has(c.id));
+	});
+	paint(); const lompat = (i: number) => tb[chs[i].id].click(), isi = daftarIsi(hub, wrap, () => chs.map((c) => ({ t: c.t, ic: c.ic, done: done.has(c.id), mark: !!s.mk?.[x.id]?.includes(c.id) })), lompat);
+	babBerjalan(area, () => chs.map((c) => els[c.id]), (i) => { chs.forEach((c, j) => tb[c.id].toggleClass("is-cur", i === j)); isi.paint(i); });
+	if (!dp) body.createDiv({ cls: "mp-ml-auto", text: "🤖 Materi pendalaman (dasar teori, indikasi, alasan tiap langkah, kesalahan umum, kasus) untuk pemeriksaan ini sedang dilengkapi; bab lain tersusun dari materi dasar." });
+	body.createDiv({ cls: "mp-small mp-muted mp-ml-foot", text: "Ditulis ulang dengan bahasa sendiri merujuk Macleod's Clinical Examination 15th ed., Bates' Guide 13th ed., modul keterampilan klinis FK Indonesia & rubrik OSCE." });
 }

@@ -3,6 +3,9 @@
  * skor Bishop, taksiran berat janin, dan keamanan obat pada kehamilan & menyusui (dari database obat MedPro).
  * Sumber: Buku Saku Pelayanan Kesehatan Ibu (Kemenkes/WHO 2013), Pedoman ANC Terpadu Kemenkes 2020, ACOG CO 700 (2017), Williams Obstetrics 26th ed.
  */
+import { ambilTab } from "./f9/galeri";
+import { perjalananHamil } from "./f9/hamil";
+import { studioPartograf } from "./f9/partograf";
 import { OBS_EMERG } from "./f-g5";
 import { md } from "./f-ref";
 import { Notice } from "obsidian";
@@ -14,6 +17,7 @@ import { allDrugs, drugPicker } from "./medis";
 import { PCAT, lactCat, pregCat } from "./f-preg";
 import { renderObsDose } from "./f-obsdose";
 import type { Drug } from "./med-data";
+import { tanya } from "./ui/ds";
 
 const DAY = 864e5;
 const ui = { tab: "hpl", hpht: "", usgDate: "", usgW: NaN, usgD: 0, part: "", tfu: 30, pap: false, bishop: [0, 0, 0, 0, 0], drug: "" };
@@ -25,14 +29,26 @@ const gaOf = (lmp: Date, at = new Date()) => { const d = Math.floor((at.getTime(
 const addD = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
 
 export function renderObs(hub: HubView, el: HTMLElement) {
+	const t9 = ambilTab(hub, "mobstetri"); if (t9) ui.tab = t9;
 	const s = os(hub);
 	pageHead(el, { icon: "baby", title: "Obstetri", sub: "HPL & usia kehamilan, partograf digital, ringkasan ANC, skor Poedji Rochjati, KB (kriteria WHO), skor Bishop, taksiran berat janin, dan keamanan obat pada kehamilan & menyusui", color: "#db2777" });
-	tabs(el, [{ id: "hpl", label: "HPL & UK", icon: "calendar-heart" }, { id: "parto", label: "Partograf", icon: "chart-line", n: s.partos.filter((p) => !p.done).length }, { id: "anc", label: "ANC", icon: "clipboard-list" }, { id: "kspr", label: "Skor Poedji Rochjati", icon: "list-checks" }, { id: "kb", label: "KB", icon: "shield-check" }, { id: "bishop", label: "Bishop & TBJ", icon: "gauge" }, { id: "obat", label: "Obat hamil/menyusui", icon: "pill" }, { id: "dosis", label: "Dosis obstetri", icon: "calculator" }, { id: "darurat", label: "Kegawatan obstetri", icon: "siren" }], ui.tab, (id) => { ui.tab = id; ui.part = ""; hub.renderPage(); });
-	({ hpl, parto, anc, bishop, obat, dosis: (h: HubView, e: HTMLElement) => renderObsDose(h, e), kspr: (h: HubView, e: HTMLElement) => renderKspr(h, e), kb: (h: HubView, e: HTMLElement) => renderKb(h, e), darurat: (_h: HubView, e: HTMLElement) => obsEmerg(e) } as Record<string, (h: HubView, e: HTMLElement, s: OS) => void>)[ui.tab](hub, el, s);
+	tabs(el, [{ id: "hpl", label: "HPL & UK", icon: "calendar-heart" }, { id: "hamil", label: "Perjalanan kehamilan", icon: "heart-handshake" }, { id: "parto", label: "Partograf", icon: "chart-line", n: s.partos.filter((p) => !p.done).length }, { id: "partograf", label: "Studio partograf", icon: "chart-spline" }, { id: "anc", label: "ANC", icon: "clipboard-list" }, { id: "kspr", label: "Skor Poedji Rochjati", icon: "list-checks" }, { id: "kb", label: "KB", icon: "shield-check" }, { id: "bishop", label: "Bishop & TBJ", icon: "gauge" }, { id: "obat", label: "Obat hamil/menyusui", icon: "pill" }, { id: "dosis", label: "Dosis obstetri", icon: "calculator" }, { id: "darurat", label: "Kegawatan obstetri", icon: "siren" }], ui.tab, (id) => { ui.tab = id; ui.part = ""; hub.renderPage(); });
+	({ hpl, hamil: (h: HubView, e: HTMLElement) => perjalananHamil(h, e.createDiv()), partograf: (h: HubView, e: HTMLElement) => studioPartograf(h, e.createDiv()), parto, anc, bishop, obat, dosis: (h: HubView, e: HTMLElement) => renderObsDose(h, e), kspr: (h: HubView, e: HTMLElement) => renderKspr(h, e), kb: (h: HubView, e: HTMLElement) => renderKb(h, e), darurat: (_h: HubView, e: HTMLElement) => obsEmerg(e) } as Record<string, (h: HubView, e: HTMLElement, s: OS) => void>)[ui.tab](hub, el, s);
 }
 
 /** Kegawatan obstetri: simulasi langkah distosia bahu (HELPERR), prolaps tali pusat, persalinan sungsang. */
 function obsEmerg(el: HTMLElement) { md(el, OBS_EMERG); }
+
+/** HPL dari HPHT (Naegele) dan USG; USG dipakai bila selisihnya melebihi batas ACOG menurut usia kehamilan saat USG. */
+export function tentukanHpl(hpht: string, usgDate: string, usgW: number, usgD: number): { edd: Date | null; src: string } {
+	const lmp = hpht ? new Date(hpht) : null; let edd: Date | null = lmp && !isNaN(lmp.getTime()) ? addD(lmp, 280) : null, src = "Naegele (HPHT + 280 hari)";
+	if (usgDate && isFinite(usgW)) {
+		const ud = new Date(usgDate), gaUsg = usgW * 7 + usgD, eddUsg = addD(ud, 280 - gaUsg);
+		if (edd) { const diff = Math.abs(Math.round((ud.getTime() - lmp!.getTime()) / DAY) - gaUsg), lim = gaUsg < 9 * 7 ? 5 : gaUsg < 14 * 7 ? 7 : gaUsg < 16 * 7 ? 7 : gaUsg < 22 * 7 ? 10 : gaUsg < 28 * 7 ? 14 : 21; if (diff > lim) { edd = eddUsg; src = `USG (selisih ${diff} hari > ${lim} hari → pakai USG, ACOG)`; } else src = `HPHT (selisih dengan USG ${diff} hari ≤ ${lim} hari)`; } else { edd = eddUsg; src = "USG"; }
+	} return { edd, src };
+}
+export const JADWAL_HAMIL: [number, number, string][] = [[11, 14, "USG skrining: NT, konfirmasi UK & jumlah janin"], [16, 20, "Gerak janin mulai terasa (quickening)"], [18, 22, "USG anomali/morfologi"], [24, 28, "Skrining DM gestasional (TTGO 75 g)"], [27, 36, "Vaksin Tdap (bila tersedia); Td sesuai status T"], [28, 28, "Mulai hitung gerak janin; Rh(−): anti-D"], [36, 37, "Penilaian presentasi, rencana persalinan & P4K"], [40, 41, "Evaluasi kesejahteraan janin; pertimbangkan induksi ≥ 41 mgg"]];
+export const BAHAYA_HAMIL = ["Perdarahan per vaginam", "Sakit kepala hebat, pandangan kabur, kejang, bengkak wajah/tangan", "Demam tinggi", "Keluar air ketuban sebelum waktunya", "Gerak janin berkurang (< 10 kali dalam 12 jam)", "Muntah terus-menerus, tidak bisa makan", "Sesak napas, nyeri perut hebat"];
 
 // ------------------------------------------------------------------ HPL
 function hpl(hub: HubView, el: HTMLElement) {
@@ -47,20 +63,7 @@ function hpl(hub: HubView, el: HTMLElement) {
 	const out = el.createDiv();
 	const upd = () => {
 		out.empty();
-		const lmp = ui.hpht ? new Date(ui.hpht) : null;
-		let edd: Date | null = lmp && !isNaN(lmp.getTime()) ? addD(lmp, 280) : null;
-		let src = "Naegele (HPHT + 280 hari)";
-		if (ui.usgDate && isFinite(ui.usgW)) {
-			const ud = new Date(ui.usgDate); const gaUsg = ui.usgW * 7 + ui.usgD;
-			const eddUsg = addD(ud, 280 - gaUsg);
-			if (edd) {
-				const gaLmpAtUsg = Math.round((ud.getTime() - lmp!.getTime()) / DAY);
-				const diff = Math.abs(gaLmpAtUsg - gaUsg);
-				const lim = gaUsg < 9 * 7 ? 5 : gaUsg < 14 * 7 ? 7 : gaUsg < 16 * 7 ? 7 : gaUsg < 22 * 7 ? 10 : gaUsg < 28 * 7 ? 14 : 21;
-				if (diff > lim) { edd = eddUsg; src = `USG (selisih ${diff} hari > ${lim} hari → pakai USG, ACOG)`; }
-				else src = `HPHT (selisih dengan USG ${diff} hari ≤ ${lim} hari)`;
-			} else { edd = eddUsg; src = "USG"; }
-		}
+		const { edd, src } = tentukanHpl(ui.hpht, ui.usgDate, ui.usgW, ui.usgD);
 		if (!edd) { note(out, "Isi HPHT atau data USG.", "blue"); return; }
 		const lmpE = addD(edd, -280);
 		const ga = gaOf(lmpE);
@@ -71,7 +74,7 @@ function hpl(hub: HubView, el: HTMLElement) {
 		result(g, { label: "Sisa waktu", value: `${Math.max(0, Math.round((edd.getTime() - Date.now()) / DAY))} hari`, icon: "hourglass" });
 		const bar = out.createDiv("mp-obs-bar"); const f = bar.createDiv("mp-obs-bar-f"); f.style.width = Math.min(100, (ga.days / 280) * 100) + "%";
 		for (const w of [14, 28, 37, 40]) { const m = bar.createDiv("mp-obs-bar-m"); m.style.left = (w * 7 / 280) * 100 + "%"; m.setText(w + ""); }
-		const ms: [number, number, string][] = [[11, 14, "USG skrining: NT, konfirmasi UK & jumlah janin"], [16, 20, "Gerak janin mulai terasa (quickening)"], [18, 22, "USG anomali/morfologi"], [24, 28, "Skrining DM gestasional (TTGO 75 g)"], [27, 36, "Vaksin Tdap (bila tersedia); Td sesuai status T"], [28, 28, "Mulai hitung gerak janin; Rh(−): anti-D"], [36, 37, "Penilaian presentasi, rencana persalinan & P4K"], [40, 41, "Evaluasi kesejahteraan janin; pertimbangkan induksi ≥ 41 mgg"]];
+		const ms = JADWAL_HAMIL;
 		table(card(out, { title: "Jadwal penting kehamilan", icon: "calendar-range" }), ["Usia kehamilan", "Tanggal", "Kegiatan"], ms.map(([a, z, t]) => [a === z ? `${a} mgg` : `${a}–${z} mgg`, a === z ? tgl(addD(lmpE, a * 7)) : `${tgl(addD(lmpE, a * 7))} – ${tgl(addD(lmpE, z * 7))}`, t]));
 	};
 	upd();
@@ -93,7 +96,7 @@ function parto(hub: HubView, el: HTMLElement, s: OS) {
 		return;
 	}
 	backBar(el, "Semua partograf", () => { ui.part = ""; hub.renderPage(); });
-	const head = card(el, { title: `Partograf ${p.name}`, icon: "chart-line", sub: `${p.g} · mulai ${tgl(p.start, true)}`, right: (h) => { iconBtn(h, "file-down", "PDF", () => void partoPdf(hub, p)); iconBtn(h, "trash-2", "Hapus", () => { if (window.confirm("Hapus partograf ini?")) { s.partos = s.partos.filter((x) => x.id !== p.id); ui.part = ""; save(hub); hub.renderPage(); } }); } });
+	const head = card(el, { title: `Partograf ${p.name}`, icon: "chart-line", sub: `${p.g} · mulai ${tgl(p.start, true)}`, right: (h) => { iconBtn(h, "file-down", "PDF", () => void partoPdf(hub, p)); iconBtn(h, "trash-2", "Hapus", async () => { if (await tanya("Hapus partograf ini?")) { s.partos = s.partos.filter((x) => x.id !== p.id); ui.part = ""; save(hub); hub.renderPage(); } }); } });
 	// grafik
 	const act = p.rows.filter((r) => r.dil >= 4);
 	const t0 = act[0]?.t; const d0 = act[0]?.dil ?? 4;
@@ -170,7 +173,7 @@ function anc(hub: HubView, el: HTMLElement, s: OS) {
 	const b = card(el, { title: "Standar pelayanan ANC 10T", icon: "clipboard-check", right: (h) => btn(h, "Reset", "rotate-ccw", () => { s.anc = {}; save(hub); hub.renderPage(); }, "ghost") });
 	checklist(b, ANC10T, s.anc, () => save(hub), { key: "10t" });
 	table(card(el, { title: "Jadwal kunjungan ANC minimal 6 kali (Kemenkes 2020)", icon: "calendar" }), ["Trimester", "Kunjungan", "Catatan"], [["1 (0–12 mgg)", "2 kali", "Minimal 1 kali oleh dokter: skrining faktor risiko + USG"], ["2 (> 12–24 mgg)", "1 kali", "Pemeriksaan rutin, TTGO 24–28 mgg bila berisiko"], ["3 (> 24 mgg – lahir)", "3 kali", "Minimal 1 kali oleh dokter: USG, rencana persalinan & rujukan"]]);
-	bullets(card(el, { title: "Tanda bahaya kehamilan — segera ke fasilitas", icon: "triangle-alert", tone: "red" }), ["Perdarahan per vaginam", "Sakit kepala hebat, pandangan kabur, kejang, bengkak wajah/tangan", "Demam tinggi", "Keluar air ketuban sebelum waktunya", "Gerak janin berkurang (< 10 kali dalam 12 jam)", "Muntah terus-menerus, tidak bisa makan", "Sesak napas, nyeri perut hebat"]);
+	bullets(card(el, { title: "Tanda bahaya kehamilan — segera ke fasilitas", icon: "triangle-alert", tone: "red" }), BAHAYA_HAMIL);
 	const t = card(el, { title: "Tinggi fundus uteri yang diharapkan", icon: "ruler" });
 	table(t, ["Usia kehamilan", "TFU (palpasi)", "TFU (cm, McDonald)"], [["12 mgg", "1–3 jari di atas simfisis", "—"], ["16 mgg", "Pertengahan simfisis–pusat", "—"], ["20 mgg", "3 jari di bawah pusat", "≈ 20 cm"], ["24 mgg", "Setinggi pusat", "≈ 24 cm"], ["28 mgg", "3 jari di atas pusat", "≈ 28 cm"], ["32 mgg", "Pertengahan pusat–xifoid", "≈ 32 cm"], ["36 mgg", "3 jari di bawah xifoid", "≈ 36 cm"], ["40 mgg", "Pertengahan pusat–xifoid (kepala masuk PAP)", "≈ 33–36 cm"]]);
 }

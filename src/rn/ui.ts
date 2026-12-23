@@ -2,10 +2,11 @@
  * MedPro 5.12–5.13 — Catatan RemNote: halaman catatan, tab di halaman penyakit, kartu (lewat Studio Flashcard/FSRS),
  * kuis, tautan manual ke penyakit, catatan per bab, sebutan obat/pemfis, target belajar, perubahan sejak impor terakhir.
  */
+import { catatJawab } from "../f9/dasar";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "../hub-view";
 import { pageHead } from "../kit";
-import { dsBtn, dsCard, dsEmpty, dsSection } from "../ui/ds";
+import { dsBtn, dsCard, dsEmpty, dsSection, tanya } from "../ui/ds";
 import { play } from "../sound";
 import { arenaAddXp } from "../arena";
 import { DISEASES, diseaseById } from "../med-dis";
@@ -58,7 +59,7 @@ export async function openRnQuiz(hub: HubView, o: { title: string; ranges?: [num
 		const pick = (k: number) => {
 			if (picked >= 0) return; picked = k;
 			btns.forEach((b, j) => { b.disabled = true; if (j === q.ans) b.addClass("is-right"); else if (j === k) b.addClass("is-wrong"); });
-			if (k === q.ans) { score++; play("correct"); } else { miss.push(q); play("wrong"); }
+			if (k === q.ans) { score++; play("correct"); } else { miss.push(q); play("wrong"); } catatJawab(hub, { modul: "Kuis catatan", topik: o.title, benar: k === q.ans, soal: q.q + (q.sub ? ` ${q.sub}` : ""), jawab: q.opts[k], kunci: q.opts[q.ans], xp: 0 });
 			const row = w.createDiv("mp-dzq-row");
 			const lb = row.createEl("button", { cls: "mp-k-btn", text: "📒 Lihat catatan" }); lb.onclick = () => { ov.close(); goNode(hub, pk.nodes[q.n].p >= 0 ? pk.nodes[q.n].p : q.n); };
 			const nb = row.createEl("button", { cls: "mp-k-btn is-primary", text: i + 1 >= qs.length ? "Lihat hasil" : "Soal berikutnya →" }); nb.style.setProperty("--c", C); nb.onclick = () => { i++; show(); };
@@ -409,7 +410,7 @@ function manage(hub: HubView, host: HTMLElement, pk: RnPack) {
 	if (cached < pk.img.length) dsBtn(row, `Simpan ${pk.img.length - cached} gambar offline`, { icon: "download", size: "sm", on: async () => { const r = await rnCacheImages(hub, pk, (d, t, f) => st.setText(`Mengunduh gambar ${d}/${t}${f ? ` · ${f} gagal` : ""}…`)); st.setText(`Gambar offline: ${rnImgCachedCount(pk)}/${pk.img.length}${r.fail ? ` · ${r.fail} gagal (cek internet; gambar yang dihapus di RemNote tidak bisa diunduh)` : " ✓"}`); } });
 	dsBtn(row, "Ekspor kartu MedPro ke RemNote", { icon: "share", size: "sm", on: () => void import("./tools").then(({ openExportRemNote }) => openExportRemNote(hub)) });
 	const del = c.createDiv("mp-rn-prow");
-	dsBtn(del, "Hapus catatan dari MedPro", { icon: "trash-2", variant: "danger", size: "sm", on: async () => { if (!window.confirm("Hapus catatan RemNote dari MedPro? File asli RemNote-mu tidak terpengaruh. Jadwal kartu tetap disimpan (dan cadangan dibuat dulu).")) return; await rnRemove(hub); UI.node = -1; hub.renderPage(); } });
+	dsBtn(del, "Hapus catatan dari MedPro", { icon: "trash-2", variant: "danger", size: "sm", on: async () => { if (!await tanya("Hapus catatan RemNote dari MedPro? File asli RemNote-mu tidak terpengaruh. Jadwal kartu tetap disimpan (dan cadangan dibuat dulu).")) return; await rnRemove(hub); UI.node = -1; hub.renderPage(); } });
 }
 function importBox(hub: HubView, host: HTMLElement, big: boolean) {
 	const inp = host.createEl("input", { attr: { type: "file", accept: ".zip,.json,application/zip,application/json" } }); inp.style.display = "none";

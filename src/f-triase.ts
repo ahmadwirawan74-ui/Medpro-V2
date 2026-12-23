@@ -6,6 +6,7 @@ import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { cppt } from "./med-cppt";
 import { askText, alertBox, btn, card, copy, empty, iconBtn, jam, note, pageHead, pdfBuild, pdfSave, seg, select, store, tabs, text, tgl, Tone, uid } from "./kit";
+import { tanya } from "./ui/ds";
 
 export type TCat = "merah" | "kuning" | "hijau" | "hitam" | "abu";
 export const TC: Record<TCat, { l: string; sub: string; color: string; tone: Tone }> = {
@@ -208,7 +209,7 @@ function list(hub: HubView, el: HTMLElement, inc: Incident) {
 			c2.notes.push({ id: uid(), pid: id, t: Date.now(), s: `Korban ${inc.type} (${inc.name}), ditemukan di ${v.where || "-"}.`, o: v.inj, a: `Triase ${TC[v.cat].l} (${v.sys.toUpperCase()})`, p: v.acts.join(", "), instr: "", vit: {}, dx: [], by: "" });
 			v.pid = id; hub.plugin.requestSave(); new Notice("Pasien CPPT dibuat"); hub.renderPage();
 		}, "soft");
-		btn(ar, "Hapus kartu", "trash-2", () => { if (window.confirm(`Hapus ${v.no}?`)) { inc.victims = inc.victims.filter((x) => x.id !== v.id); hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
+		btn(ar, "Hapus kartu", "trash-2", async () => { if (await tanya(`Hapus ${v.no}?`)) { inc.victims = inc.victims.filter((x) => x.id !== v.id); hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
 	}
 }
 

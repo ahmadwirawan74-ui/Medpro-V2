@@ -7,6 +7,8 @@ import type { HubView } from "./hub-view";
 import { num } from "./med-engine";
 import { copyText, disclaimer, field, med, seg, toNum } from "./medis";
 import { acc, chipRow, mlist, nrm } from "./med-ui";
+import { ambilTab } from "./f9/galeri";
+import { asamBasa, bacaLab } from "./f9/lab9";
 
 const T = { tab: "agd" };
 const A: Record<string, number> = { ph: 0, pco2: 0, hco3: 0, po2: 0, fio2: 21, age: 40, na: 0, cl: 0, alb: 4, lac: 0 };
@@ -14,14 +16,17 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export function renderLab(hub: HubView, el: HTMLElement) {
+	const dari = ambilTab(hub, "medlab"); if (dari) T.tab = dari as typeof T.tab;
 	const head = el.createDiv("mp-mx-pagehead");
 	const ht = head.createDiv("mp-grow");
 	ht.createEl("h2", { text: "🧪 Lab & AGD" });
 	ht.createDiv({ cls: "mp-small mp-muted", text: `Analisis gas darah bertahap, koreksi elektrolit, dan ${REF.length} nilai rujukan laboratorium` });
-	chipRow(el, [{ id: "agd", label: "Analisis gas darah", icon: "🫧" }, { id: "elek", label: "Elektrolit & koreksi", icon: "🧂" }, { id: "ref", label: "Nilai rujukan", icon: "📋" }], T.tab, (v) => { T.tab = v; hub.renderPage(); }, "mp-lab-tabs");
+	chipRow(el, [{ id: "agd", label: "Analisis gas darah", icon: "🫧" }, { id: "elek", label: "Elektrolit & koreksi", icon: "🧂" }, { id: "ref", label: "Nilai rujukan", icon: "📋" }, { id: "baca", label: "Baca hasil lab", icon: "🔎" }, { id: "asam", label: "Diagram asam-basa", icon: "⚖️" }], T.tab, (v) => { T.tab = v; hub.renderPage(); }, "mp-lab-tabs");
 	const body = el.createDiv("mp-lab-body");
 	if (T.tab === "agd") agd(hub, body);
 	else if (T.tab === "elek") elek(hub, body);
+	else if (T.tab === "baca") bacaLab(hub, body);
+	else if (T.tab === "asam") asamBasa(hub, body);
 	else refTable(body);
 	disclaimer(el);
 }

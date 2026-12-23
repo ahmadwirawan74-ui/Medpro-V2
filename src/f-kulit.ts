@@ -6,6 +6,8 @@ import type { HubView } from "./hub-view";
 import { DISEASES } from "./med-dis";
 import { openDisease } from "./medis3";
 import { nrm } from "./med-ui";
+import { ambilTab } from "./f9/galeri";
+import { renderRakitLesi } from "./f9/rakitlesi";
 import { btn, card, empty, esc, note, pageHead, tabs } from "./kit";
 
 export interface Eflo { id: string; n: string; kind: "primer" | "sekunder" | "khusus"; d: string; ex: string }
@@ -73,7 +75,7 @@ export function efloSvg(id: string): string {
 	return S.join("");
 }
 
-interface SkinDx { n: string; lesi: string[]; conf?: string[]; warna?: string[]; lok: string[]; gejala?: string[]; key?: string }
+export interface SkinDx { n: string; lesi: string[]; conf?: string[]; warna?: string[]; lok: string[]; gejala?: string[]; key?: string }
 export const SKIN_DX: SkinDx[] = [
 	{ n: "Pitiriasis versikolor", lesi: ["makula", "skuama"], warna: ["hipopigmentasi", "hiperpigmentasi"], lok: ["badan", "leher", "lengan atas"], gejala: ["gatal saat berkeringat"], key: "versikolor" },
 	{ n: "Tinea korporis/kruris", lesi: ["plak", "papul", "vesikel", "skuama"], conf: ["anular", "polisiklik"], warna: ["eritema"], lok: ["badan", "lipatan", "selangkangan", "bokong"], gejala: ["gatal", "tepi aktif, tengah menyembuh"], key: "tinea" },
@@ -112,9 +114,10 @@ export function skinRank(sel: Record<string, string[]>) {
 }
 
 export function renderKulit(hub: HubView, el: HTMLElement) {
-	el.addClass("mp-k");
+	el.addClass("mp-k"); const dari = ambilTab(hub, "mkulit"); if (dari) ui.tab = dari;
 	pageHead(el, { icon: "hand", title: "Atlas kulit", sub: "Efloresensi primer & sekunder dengan ilustrasi penampang kulit, dan diagnosis banding dari bentuk, susunan, warna, lokasi, dan gejala", color: "#c2410c" });
-	tabs(el, [{ id: "eflo", label: "Efloresensi", icon: "layers" }, { id: "ddx", label: "Diagnosis banding lesi", icon: "list-tree" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	tabs(el, [{ id: "eflo", label: "Efloresensi", icon: "layers" }, { id: "ddx", label: "Diagnosis banding lesi", icon: "list-tree" }, { id: "rakit", label: "Rakit lesi", icon: "pencil-ruler" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	if (ui.tab === "rakit") { renderRakitLesi(hub, el.createDiv()); return; }
 	if (ui.tab === "eflo") {
 		tabs(el, [{ id: "primer", label: "Primer" }, { id: "sekunder", label: "Sekunder" }, { id: "khusus", label: "Khusus" }], ui.kind, (id) => { ui.kind = id as Eflo["kind"]; hub.renderPage(); }, "is-sub");
 		const g = el.createDiv("mp-kl-grid");

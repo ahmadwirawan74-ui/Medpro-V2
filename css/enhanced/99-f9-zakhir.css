@@ -1,0 +1,12 @@
+/* MedPro 9 — keterbacaan: kontras teks minimal 4,5:1 dan dua tabel yang melebar di HP */
+.mp[data-mp-theme] {
+	.mp-9 .mp-9-chip.is-on, .mp-9-chips .mp-9-chip.is-on { background: color-mix(in srgb, var(--c, #2563eb) 74%, #06122a); border-color: transparent; color: #fff; }
+	.mp-9 .mp-ds-empty-s, .mp-9-tumpuk .mp-ds-empty-s, [class*="mp-9"] .mp-ds-empty-s { color: var(--ds-text-2); }
+	.mp-9-kv-k button.is-on { background: #1d4ed8; color: #fff; } .mp-9-tb.is-pdm .is-lm, .mp-9 th, .mp-9-isr, .mp-9-isr span { color: var(--ds-text-2); } .mp-9-isr b, .mp-9-isr .k { color: var(--ds-text); }
+}
+@container mp (max-width: 560px) { .mp[data-mp-theme] { .mp-ak-tab { display: block; max-width: 100%; overflow-x: auto; } .mp-k-badge.mp-v3-in { max-width: 100%; white-space: normal; } } }
+.mp.is-dark[data-mp-theme] { .mp-9-isr * { color: var(--ds-text-2); } .mp-9-isr > :first-child { color: var(--ds-text); } }
+.mp[data-mp-theme] .mp-9-gw .th { color: var(--ds-text-2); }
+.mp[data-mp-theme] .mp-9-gw .tg .s > span, .mp[data-mp-theme] .mp-9-gw .tg .s > b, .mp[data-mp-theme] .mp-9-gw .tg .s > i { color: color-mix(in srgb, var(--c, #475569) 62%, var(--ds-text)); }
+.mp.is-dark[data-mp-theme] .mp-9-nk .is-on, .mp.is-dark[data-mp-theme] .mp-9 [class*="kal"] .is-kini .n { background: #1d4ed8; }
+.mp[data-mp-theme] .mp-9-gw .ax .th, .mp[data-mp-theme] .mp-9-gw .ax * { color: var(--ds-text-2); }

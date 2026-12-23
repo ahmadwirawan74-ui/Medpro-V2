@@ -1,0 +1,38 @@
+/* ---------- Atlas anatomi 3D ---------- */
+.mp-a3-canvas { position: absolute; inset: 0; display: block; outline: none; cursor: grab; touch-action: none; }
+.mp-a3-canvas:active { cursor: grabbing; }
+.mp-a3-labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.mp-a3-label { position: absolute; transform: translate(-6px, -50%); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mp-a3-dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); flex: none; }
+.mp-a3-label.is-sel .mp-a3-dot { background: #0ea5e9; width: 11px; height: 11px; }
+.mp-a3-ltext { font-size: 11.5px; font-weight: 750; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--mp-surface) 88%, transparent); color: var(--text-normal); box-shadow: 0 1px 6px rgba(0,0,0,.18); max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.mp-a3-label.is-sel .mp-a3-ltext { background: #0ea5e9; color: #fff; }
+.mp-a3-def { font-size: 12.5px; line-height: 1.55; }
+.mp-a3-topic { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--mp-line); }
+.mp-a3-topic-h { font-weight: 800; font-size: 13px; }
+.mp-a3-approx { padding: 6px 9px; border-radius: 10px; background: color-mix(in srgb, #0ea5e9 9%, transparent); }
+.mp-a3-attr { margin-top: 8px; line-height: 1.5; }
+.mp-a3-tnode > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-size: 12.5px; list-style: none; }
+.mp-a3-tnode > summary::before { content: "▸"; color: var(--text-muted); width: 10px; transition: transform .15s; }
+.mp-a3-tnode[open] > summary::before { transform: rotate(90deg); }
+.mp-a3-tname { font-weight: 650; cursor: pointer; }
+.mp-a3-tname:hover { color: #e11d48; text-decoration: underline; }
+.mp-a3-tcount { margin-left: auto; font-size: 11px; color: var(--text-muted); background: var(--mp-panel); padding: 0 6px; border-radius: 999px; }
+.mp-a3-tkids { padding-left: 14px; border-left: 1px solid var(--mp-line); margin-left: 4px; display: flex; flex-direction: column; }
+.mp .mp-a3-tleaf { all: unset; cursor: pointer; font-size: 12.5px; padding: 3px 4px; border-radius: 6px; color: var(--text-muted); }
+.mp .mp-a3-tleaf.is-id { color: var(--text-normal); }
+.mp .mp-a3-tleaf:hover { background: var(--mp-panel); color: #e11d48; }
+
+.mp-an-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.mp .mp-an-li { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--mp-line); background: var(--mp-surface); }
+.mp .mp-an-li:hover { border-color: var(--c); }
+.mp .mp-an-li.is-flat { border-style: dashed; }
+.mp .mp-an-li.is-seen::after { content: "✓"; font-size: 10px; color: #16a34a; font-weight: 900; }
+.mp-an-fn { font-size: 13.5px; line-height: 1.55; }
+.mp-an-dz { display: flex; flex-wrap: wrap; gap: 5px; }
+.mp-an-qlabel { font-size: 12.5px; color: var(--text-muted); }
+@container mp (max-width: 420px) {
+	.mp-a3-ltext { max-width: 160px; font-size: 11px; }
+}
+.mp-a3-label.is-group .mp-a3-dot { background: #f59e0b; width: 11px; height: 11px; }
+.mp-a3-label.is-group .mp-a3-ltext { background: #f59e0b; color: #1c1917; }

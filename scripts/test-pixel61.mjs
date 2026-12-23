@@ -132,3 +132,27 @@ assert.equal(PixelClinicGame.prototype.followPath.call(fake65),null);
 fake65.tlState=()=>({a:'g',b:'r'});
 assert.ok(PixelClinicGame.prototype.followPath.call(fake65)[0]>0);
 console.log('6.5 • Pintu dua arah dan lampu lalu lintas lulus.');
+// 9.0: karier, ruang baru, nama warga
+assert.equal(U.J9.length, 7);
+for (const [k, r] of Object.entries(U.ruang9)) {
+	assert.ok(U.layout('reg61_' + r[3], defaultState()).some((o) => o.pintu9 === k), 'Pintu ' + k);
+	assert.ok(U.valid61({ door: 5, floor: 0, items: U.layout('ruang9_' + k, defaultState()) }), 'Denah ' + k);
+	assert.ok(SCENE_DEFS['ruang9_' + k].exits[0].spawn, 'Jalan pulang ' + k);
+}
+for (const j of U.J9) {
+	assert.ok(SCENE_DEFS[j[2]], j[1]);
+	for (const t of j[6]) assert.ok(U.T9[t], t);
+}
+const K = { ...PixelClinicGame.prototype, st: defaultState(), audio: { play() {} }, toast() {}, requestSave() {}, updateHUD() {}, gainXP() {}, addCoins(n) { this.st.coins += n; }, achEvent() {} };
+K.st.time = 600; K.st.level = 1;
+U.mulai9(K); const kr = U.kr9(K);
+assert.equal(kr.j, 0); assert.equal(kr.sif.t.length, 3);
+for (const t of kr.sif.t) U.catat9(K, t.k, 5);
+assert.ok(kr.sif.t.every((t) => t.n === U.T9[t.k][1]));
+assert.equal(U.naik9(K), false);
+kr.sif.op = 1; const uang = K.st.coins; U.selesai9(K);
+assert.ok(K.st.coins > uang); assert.equal(kr.hit.sif, 1); assert.equal(kr.hit.operan, 1);
+Object.assign(kr.hit, { sif: 3, mg: 4, cases: 2 }); assert.equal(U.naik9(K), true); assert.equal(kr.j, 1); assert.deepEqual(Object.keys(kr.hit), []);
+const lama = { ...K, st: defaultState() }; lama.st.level = 45; assert.equal(U.kr9(lama).j, 4);
+const orang = Array.from({ length: 12 }, () => ({ name: 'Bu Siti' })); U.unik9(orang, new Set()); assert.equal(new Set(orang.map((o) => o.name)).size, 12);
+console.log('9.0 • Tujuh jenjang karier, tiga ruang baru dan nama warga lulus.');

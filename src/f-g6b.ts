@@ -11,6 +11,7 @@ import type { HubView } from "./hub-view";
 import { btn, card, iconBtn, note, select, store, svgToPng, text } from "./kit";
 import { md, refPage } from "./f-ref";
 import { copyText } from "./medis";
+import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ genogram
 interface Person { id: string; name: string; sex: "L" | "P" | "?"; age: string; dead: boolean; cond: string[]; father?: string; mother?: string; spouse?: string; div?: boolean; index?: boolean; gen: number }
@@ -123,7 +124,7 @@ function genoTab(hub: HubView, el: HTMLElement) {
 	const act = el.createDiv("mp-k-row"); act.style.setProperty("--c", "#16a34a");
 	btn(act, "Simpan genogram PNG ke vault", "image", () => void savePng(hub, F), "primary");
 	btn(act, "Salin uraian genogram", "copy", () => copyText(genoText(F)), "soft");
-	btn(act, "Mulai baru", "rotate-ccw", () => { if (!confirm("Hapus genogram ini dan mulai baru?")) return; F.people = [{ id: "p1", name: "Pasien", sex: "L", age: "", dead: false, cond: [], index: true, gen: 0 }]; sv(); redraw(); }, "ghost");
+	btn(act, "Mulai baru", "rotate-ccw", async () => { if (!await tanya("Hapus genogram ini dan mulai baru?")) return; F.people = [{ id: "p1", name: "Pasien", sex: "L", age: "", dead: false, cond: [], index: true, gen: 0 }]; sv(); redraw(); }, "ghost");
 	el.insertBefore(act, pv);
 	redraw();
 }

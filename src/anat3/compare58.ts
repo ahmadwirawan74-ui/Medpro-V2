@@ -8,6 +8,7 @@ import { embeddedBin, isFemale, nameOf } from "../anat3d-store";
 import { FEMALE_FILE, packExists, readPack } from "../packs";
 import { Ctx, Mode, regMode } from "./ctx";
 import { note, ph } from "./ui58";
+import { lepasLUT } from "../gl-lepas";
 
 interface MSys { id: string; mesh: THREE.Mesh; col: THREE.BufferAttribute; base: Float32Array; objs: { n: string; v0: number; vn: number }[] }
 class Mini {
@@ -47,7 +48,7 @@ class Mini {
 		this.cam.position.copy(src.position); this.cam.quaternion.copy(src.quaternion); this.cam.up.copy(src.up); this.cam.fov = src.fov; this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
 		this.r.render(this.scene, this.cam);
 	}
-	dispose() { for (const s of this.sys.values()) { s.mesh.geometry.dispose(); (s.mesh.material as THREE.Material).dispose(); } this.r.dispose(); this.cv.remove(); }
+	dispose() { lepasLUT(this.r, this.scene); for (const s of this.sys.values()) { s.mesh.geometry.dispose(); (s.mesh.material as THREE.Material).dispose(); } this.r.dispose(); this.r.forceContextLoss(); this.cv.remove(); }
 }
 const CMP = { mini: null as Mini | null, pane: null as HTMLElement | null, hook: null as null | (() => void), err: "", busy: false };
 async function start(c: Ctx) {

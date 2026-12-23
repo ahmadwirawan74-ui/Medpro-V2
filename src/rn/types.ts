@@ -18,7 +18,7 @@ export type Seg =
 	| { s: 1 };
 
 /** Kotak image occlusion — koordinat pecahan (0–1) terhadap ukuran gambar. */
-export interface Occ { x: number; y: number; w: number; h: number; id: string; l?: string; /** 1 = oval */ e?: 1; /** grup: kotak bergrup sama = satu kartu */ g?: string }
+export interface Occ { x: number; y: number; w: number; h: number; id: string; l?: string; /** 1 = oval */ e?: 1; /** grup: kotak bergrup sama = satu kartu */ g?: string; /** MedPro 9: titik poligon atau garis bebas, pecahan 0–1 di dalam kotak x,y,w,h */ p?: [number, number][] }
 
 export interface RnNode {
 	/** isi utama (kiri "::") */

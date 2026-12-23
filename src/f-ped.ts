@@ -2,6 +2,8 @@
  * MedPro 1.2 — Pediatri: grafik pertumbuhan WHO (BB/U, PB-TB/U, BB/PB-TB, IMT/U) & CDC 2000 dengan z-score dan status gizi
  * (Permenkes RI No. 2/2020 tentang Standar Antropometri Anak), jadwal imunisasi IDAI 2027, milestone perkembangan (CDC 2022), skrining KPSP.
  */
+import { ambilTab } from "./f9/galeri";
+import { bukuTumbuh } from "./f9/bukutumbuh";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { coverChart, GChart, GCHARTS, gchart, GInd, gInterp, gTab, growthSvg, GMode, GW, GH } from "./f-growth";
@@ -10,6 +12,7 @@ import { GROWTH, LMS } from "./f-ped-data";
 import { CDC_SHEETS, CdcSet, CdcSheet, cdcSheetFor, cdcSheetSvg, CH as CDC_H, CW as CDC_W } from "./f-cdc-sheet";
 import { imunBody } from "./f-imun27";
 import { askText, alertBox, backBar, badge, btn, bullets, card, checklist, docInfo, empty, fmtN, grid, iconBtn, isoDay, listItem, note, num, pageHead, PdfBlock, pdfBuild, pdfSave, result, save, seg, select, store, svgToPng, table, tabs, text, tgl, toggle, Tone, uid } from "./kit";
+import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ LMS
 function interp(tab: LMS[], x: number): [number, number, number] | null {
@@ -101,10 +104,12 @@ export const ageMonths = (dob: string, at: string) => { const a = new Date(dob),
 const ageTxt = (m: number) => !isFinite(m) ? "–" : m < 1 ? `${Math.round(m * 30.4)} hari` : m < 24 ? `${fmtN(m, 1)} bulan` : `${Math.floor(m / 12)} th ${Math.floor(m % 12)} bln`;
 
 export function renderPed(hub: HubView, el: HTMLElement) {
+	if (ambilTab(hub, "mpediatri") === "buku") ui.tab = "buku";
 	const s = ps(hub);
 	pageHead(el, { icon: "baby", title: "Pediatri", sub: "Grafik pertumbuhan WHO & CDC dengan z-score dan status gizi, jadwal imunisasi IDAI, milestone perkembangan, dan skrining KPSP", color: "#16a34a" });
-	tabs(el, [{ id: "tumbuh", label: "Pertumbuhan", icon: "ruler" }, { id: "anak", label: "Data anak", icon: "users", n: s.children.length }, { id: "imun", label: "Imunisasi IDAI", icon: "syringe" }, { id: "kembang", label: "Perkembangan & KPSP", icon: "puzzle" }, { id: "gizi", label: "Gizi buruk", icon: "soup" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	tabs(el, [{ id: "tumbuh", label: "Pertumbuhan", icon: "ruler" }, { id: "buku", label: "Buku tumbuh", icon: "book-heart" }, { id: "anak", label: "Data anak", icon: "users", n: s.children.length }, { id: "imun", label: "Imunisasi IDAI", icon: "syringe" }, { id: "kembang", label: "Perkembangan & KPSP", icon: "puzzle" }, { id: "gizi", label: "Gizi buruk", icon: "soup" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
 	if (ui.tab === "tumbuh") quick(hub, el, s);
+	else if (ui.tab === "buku") bukuTumbuh(hub, el.createDiv());
 	else if (ui.tab === "anak") children(hub, el, s);
 	else if (ui.tab === "imun") vaccines(hub, el, s);
 	else if (ui.tab === "gizi") renderGizi(hub, el);
@@ -386,7 +391,7 @@ function children(hub: HubView, el: HTMLElement, s: PedS) {
 		return;
 	}
 	backBar(el, "Semua anak", () => { ui.child = ""; hub.renderPage(); });
-	const b = card(el, { title: c.name, icon: "baby", right: (h) => iconBtn(h, "trash-2", "Hapus", () => { if (window.confirm("Hapus data anak ini?")) { s.children = s.children.filter((x) => x.id !== c.id); ui.child = ""; save(hub); hub.renderPage(); } }) });
+	const b = card(el, { title: c.name, icon: "baby", right: (h) => iconBtn(h, "trash-2", "Hapus", async () => { if (await tanya("Hapus data anak ini?")) { s.children = s.children.filter((x) => x.id !== c.id); ui.child = ""; save(hub); hub.renderPage(); } }) });
 	const r = b.createDiv("mp-k-row");
 	text(r, "Nama/inisial", c.name, (v) => { c.name = v; save(hub); });
 	seg(r, [["m", "Laki-laki"], ["f", "Perempuan"]], c.sex, (v) => { c.sex = v; save(hub); hub.renderPage(); }, "JK");

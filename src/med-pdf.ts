@@ -19,8 +19,8 @@ export function pdfSafe(s: string): string {
 }
 
 export interface PdfCtx { doc: jsPDF; W: number; H: number; M: number; y: number }
-export function newPdf(format: "a4" | "a5" | [number, number] = "a4", orient: "p" | "l" = "p"): PdfCtx {
-	const doc = new jsPDF({ unit: "mm", format, orientation: orient, compress: true });
+export function newPdf(format: "a4" | "a5" | "f4" | [number, number] = "a4", orient: "p" | "l" = "p"): PdfCtx {
+	const doc = new jsPDF({ unit: "mm", format: format === "f4" ? [215, 330] : format, orientation: orient, compress: true });
 	doc.setFont("helvetica", "normal");
 	const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
 	return { doc, W, H, M: Array.isArray(format) ? 4 : format === "a5" ? 10 : 14, y: Array.isArray(format) ? 4 : format === "a5" ? 10 : 14 };

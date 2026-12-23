@@ -6,6 +6,8 @@ import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { cppt } from "./med-cppt";
 import { newPdf, savePdf } from "./med-pdf";
+import { ambilTab } from "./f9/galeri";
+import { studioLeaflet } from "./f9/leaflet";
 import { btn, card, esc, iconBtn, note, pageHead, select, store, svgToPng, tabs, text, uid } from "./kit";
 
 // ------------------------------------------------------------------ ikon vektor
@@ -46,7 +48,7 @@ export const IC: Record<string, Ic> = {
 	alert: (x, y, s) => g(x, y, s, `<path d="M50 8 L94 88 H6 Z" fill="#facc15" stroke="#a16207" stroke-width="4"/><rect x="45" y="34" width="10" height="30" rx="4" fill="#0f172a"/><circle cx="50" cy="74" r="6" fill="#0f172a"/>`),
 	hospital: (x, y, s) => g(x, y, s, `<rect x="14" y="30" width="72" height="60" fill="#f8fafc" stroke="#334155" stroke-width="4"/><rect x="42" y="12" width="16" height="44" fill="#ef4444"/><rect x="28" y="26" width="44" height="16" fill="#ef4444"/><rect x="42" y="66" width="16" height="24" fill="#94a3b8"/>`),
 };
-interface Leaf { id: string; t: string; color: string; hero: string[]; sec: { ic: string; t: string; p: string[] }[]; foot: string }
+export interface Leaf { id: string; t: string; color: string; hero: string[]; sec: { ic: string; t: string; p: string[] }[]; foot: string }
 export const LEAFS: Leaf[] = [
 	{ id: "dm", t: "Kencing Manis (Diabetes)", color: "#0ea5e9", hero: ["plate", "walk", "pill"], foot: "Kontrol gula darah teratur di Puskesmas/Prolanis.", sec: [
 		{ ic: "plate", t: "Atur makan", p: ["Isi piring: ½ sayur & buah, ¼ nasi, ¼ lauk.", "Kurangi gula, teh/kopi manis, kue, minuman kemasan.", "Makan teratur 3 kali + selingan sehat."] },
@@ -153,7 +155,8 @@ function wrapPx(t: string, size: number, maxW: number, bold = false, indent = 0)
 	return out;
 }
 /** Leaflet A4: tata letak otomatis tanpa teks terpotong — huruf dikecilkan seperlunya (min ±80%), lalu lanjut ke halaman berikutnya. */
-export function leafPages(L: Leaf, faskes = ""): string[] {
+export function leafPages(L: Leaf, faskes = "", besar = 0): string[] {
+	if (besar) return layoutLeaf(L, faskes, besar, true)!;
 	for (const sc of [1, 0.94, 0.88, 0.82]) { const r = layoutLeaf(L, faskes, sc, false); if (r) return r; }
 	return layoutLeaf(L, faskes, 0.82, true)!;
 }
@@ -257,9 +260,11 @@ export function pillCardSvg(s: { name: string; meds: Med[] }, pi = 0, pn = 1): {
 
 const ui = { tab: "leaf", leaf: "dm" };
 export function renderLeaflet(hub: HubView, el: HTMLElement) {
+	if (ambilTab(hub, "mleaflet") === "studio") ui.tab = "studio";
 	el.addClass("mp-k");
 	pageHead(el, { icon: "newspaper", title: "Leaflet & kartu obat bergambar", sub: "Materi edukasi siap cetak berbahasa sederhana, dan kartu minum obat bergambar matahari/bulan untuk pasien yang tidak bisa membaca", color: "#ea580c" });
-	tabs(el, [{ id: "leaf", label: "Leaflet edukasi", icon: "newspaper" }, { id: "kartu", label: "Kartu minum obat", icon: "pill" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	tabs(el, [{ id: "leaf", label: "Leaflet edukasi", icon: "newspaper" }, { id: "studio", label: "Studio", icon: "palette" }, { id: "kartu", label: "Kartu minum obat", icon: "pill" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	if (ui.tab === "studio") { studioLeaflet(hub, el.createDiv()); return; }
 	const faskes = cppt(hub).header.faskes || "";
 	if (ui.tab === "leaf") {
 		const chips = el.createDiv("mp-k-chips");
@@ -299,7 +304,7 @@ export function renderLeaflet(hub: HubView, el: HTMLElement) {
 		btn(el, "PDF kartu (A4 mendatar)", "printer", () => void leafPdf(hub, pillCardPages(s), `Kartu obat ${s.name || "pasien"}`, 1123, "l"), "primary");
 	}
 }
-async function leafPdf(hub: HubView, pages: { svg: string; h: number }[], name: string, w: number, orient: "p" | "l" = "p") {
+export async function leafPdf(hub: HubView, pages: { svg: string; h: number }[], name: string, w: number, orient: "p" | "l" = "p") {
 	new Notice("Menyiapkan PDF…");
 	const c = newPdf("a4", orient); const mw = c.W - 16, mh = c.H - 16;
 	for (let i = 0; i < pages.length; i++) {

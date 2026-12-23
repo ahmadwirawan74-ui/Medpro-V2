@@ -1,0 +1,51 @@
+/* ==========================================================================
+   MedPro 5.13 Enhanced — tambahan token. Semua warna, huruf, sudut, bayangan tetap token --ds-* milik 5.13
+   (css/99zz1-pro-tokens.css, css/99zz6-pro-ceria.css). Di sini hanya warna pendamping yang dipakai fitur baru,
+   latar hitam pekat (AMOLED), kepadatan, dan pilihan pengguna di Pusat tampilan.
+   ========================================================================== */
+.mp[data-mp-theme], body.mp-theme-pro .mp-modal {
+	--e-violet: #7c3aed; --e-violet-ink: #5b21b6; --e-violet-soft: #f1ebfe;
+	--e-rose: #e11d48; --e-rose-ink: #b4133a; --e-rose-soft: #fdebf0;
+	--e-orange: #ea580c; --e-orange-ink: #a83c08; --e-orange-soft: #fdf0e7;
+	--e-teal: #0f9488; --e-teal-ink: #0b7468; --e-teal-soft: #e2f5f2;
+	--e-slate: #64748b; --e-slate-ink: #475569; --e-slate-soft: #eef2f8;
+	--e-line-red: color-mix(in srgb, var(--ds-danger) 34%, var(--ds-border)); --e-line-amber: color-mix(in srgb, var(--ds-warning) 38%, var(--ds-border)); --e-line-green: color-mix(in srgb, var(--ds-success) 34%, var(--ds-border)); --e-line-blue: color-mix(in srgb, var(--ds-info) 34%, var(--ds-border));
+	--e-mark: #ffe48a;
+	--e-press: 100ms; --e-hover: 160ms; --e-tab: 190ms; --e-panel: 220ms; --e-ease: cubic-bezier(.2, .8, .2, 1);
+}
+.mp.is-dark[data-mp-theme], body.mp-theme-pro-dark .mp-modal, body.theme-dark.mp-theme-pro-auto .mp-modal {
+	--e-violet: #a78bfa; --e-violet-ink: #c4b5fd; --e-violet-soft: rgba(167, 139, 250, .16);
+	--e-rose: #fb7185; --e-rose-ink: #fda4af; --e-rose-soft: rgba(251, 113, 133, .15);
+	--e-orange: #fb923c; --e-orange-ink: #fdba74; --e-orange-soft: rgba(251, 146, 60, .15);
+	--e-teal: #2dd4bf; --e-teal-ink: #5eead4; --e-teal-soft: rgba(45, 212, 191, .14);
+	--e-slate: #94a3b8; --e-slate-ink: #cbd5e1; --e-slate-soft: rgba(148, 163, 184, .14);
+	--e-mark: #8a6d1a;
+}
+
+/* ---------- latar hitam pekat (AMOLED): palet gelap 5.13 yang sama, hanya latar digelapkan ---------- */
+.mp.mp-amoled[data-mp-theme] {
+	--ds-bg: #000; --ds-surface: #0a1020; --ds-surface-2: #0d1528; --ds-sunken: #070c19; --ds-sunken-2: #121c34; --ds-border: #18233f;
+	--ds-shadow-xs: none; --ds-shadow-sm: 0 0 0 1px rgba(120, 150, 220, .08); --ds-shadow-md: 0 0 0 1px rgba(120, 150, 220, .14);
+	.mp-main { background: #000; }
+	.mp-nav { background: linear-gradient(180deg, #0c1533 0%, #070d22 60%, #050918 100%) !important; }
+}
+
+/* ---------- kepadatan pilihan pengguna ---------- */
+.mp.mp-dens-compact[data-mp-theme] { :is(.mp-k-card, .mp-md-card, .mp-ds-card) { padding: 14px 16px; } .mp-page { padding-top: 8px; } :is(.mp-k-card, .mp-md-card) + :is(.mp-k-card, .mp-md-card) { margin-top: 10px; } }
+.mp.mp-dens-comfy[data-mp-theme] { :is(.mp-k-card, .mp-md-card, .mp-ds-card) { padding: 26px 28px; } .mp-page { line-height: 1.65; } }
+
+/* ---------- ukuran teks: konten diperbesar, kecuali kanvas 3D, peta, gambar tanda, dan permainan ---------- */
+.mp.mp-fzoom[data-mp-theme] .mp-main > .mp-page:not(.mp-page-medanat, .mp-page-mgeo, .mp-page-mgame) { zoom: var(--mp-fz, 1); }
+
+/* ---------- privasi: nama & nomor RM disamarkan sampai disentuh ---------- */
+.mp.mp-privacy :is(.mp-id, .mp-pv, .mp-ap-n, .mp-ap-t, .mp-cp-pname, .mp-cp-name, .mp-pt-name, .mp-rw-name) { filter: blur(6px); transition: filter var(--ds-t2, 180ms); }
+.mp.mp-privacy :is(.mp-id, .mp-pv, .mp-ap-n, .mp-ap-t, .mp-cp-pname, .mp-cp-name, .mp-pt-name, .mp-rw-name):is(:hover, :focus, :focus-within, :active) { filter: none; }
+
+/* ---------- mode hemat: tanpa bayangan besar, kabur, dan animasi ---------- */
+.mp.mp-hemat[data-mp-theme] { --ds-shadow-sm: 0 0 0 1px var(--ds-border); --ds-shadow-md: 0 0 0 1px var(--ds-border-strong); * { backdrop-filter: none !important; animation-iteration-count: 1 !important; } .mp-ban-art svg { filter: none !important; } }
+
+/* ---------- pesan galat halaman (isi lain tetap jalan) ---------- */
+.mp[data-mp-theme] { .mp-err { margin: 28px auto; max-width: 560px; padding: 22px 24px; border-radius: var(--ds-r-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-sm); border: 1px solid var(--e-line-red); } .mp-err-t { font-family: var(--ds-display); font-weight: 700; font-size: 16px; color: var(--ds-danger-text); } .mp-err-s { margin: 6px 0 14px; color: var(--ds-text-2); font-size: 13.5px; } }
+
+/* tombol polos di komponen baru: lepaskan bentuk tombol bawaan Obsidian (tinggi tetap, bayangan) — kekhususan rendah agar gaya komponennya menang */
+:where(.mp[data-mp-theme]) button:is(.t, .pj, .r, .mp-dzk-kv) { all: unset; box-sizing: border-box; cursor: pointer; }

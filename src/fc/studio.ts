@@ -5,7 +5,7 @@
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "../hub-view";
 import { pageHead } from "../kit";
-import { dsBtn, dsCard, dsConfirm, dsEmpty, dsSection, dsTabs } from "../ui/ds";
+import { dsBtn, dsCard, dsConfirm, dsEmpty, dsSection, dsTabs, tanya } from "../ui/ds";
 import { rnLoad } from "../rn/store";
 import { ioSection, type UserIo } from "../rn/io";
 import { DECK_COLORS, DECK_ICONS, deckDelete, deckSave, decksLoad, deckUid, onDecks } from "./decks";
@@ -132,7 +132,7 @@ function deckCard(hub: HubView, el: HTMLElement, d: Deck) {
 		it("🔀", "Latihan acak (tidak mengubah jadwal)", () => void runDeck(hub, d, { scope: "semua", order: "acak", practice: true }));
 		it("🌱", "Hanya kartu baru", () => void runDeck(hub, d, { scope: "baru", order: "urut" }));
 		it("✏️", "Ubah dek", () => { S.draft = JSON.parse(JSON.stringify(d)) as Deck; S.tab = "buat"; hub.renderPage(); });
-		it("🗑️", "Hapus dek", async () => { if (!window.confirm(`Hapus dek "${d.name}"? Jadwal kartunya tetap disimpan.`)) return; await deckDelete(hub.plugin, d.id); hub.renderPage(); });
+		it("🗑️", "Hapus dek", async () => { if (!await tanya(`Hapus dek "${d.name}"? Jadwal kartunya tetap disimpan.`)) return; await deckDelete(hub.plugin, d.id); hub.renderPage(); });
 		const off = (ev: PointerEvent) => { if (!m.contains(ev.target as Node)) { m.remove(); document.removeEventListener("pointerdown", off, true); } }; window.setTimeout(() => document.addEventListener("pointerdown", off, true), 0);
 	};
 	void (async () => {
@@ -319,14 +319,14 @@ function sync(hub: HubView, el: HTMLElement) {
 	void (async () => {
 		const bs = await listBackups(); bc.empty();
 		if (!bs.length) { bc.createDiv({ cls: "mp-small mp-muted", text: "Belum ada cadangan — dibuat otomatis setelah ulangan pertama hari ini." }); }
-		for (const b of bs.slice(0, 30)) { const r = bc.createDiv("mp-fc-bak"); const tt = r.createDiv("mp-grow"); tt.createDiv({ cls: "mp-strong", text: `${b.day} · ${b.why || "harian"}` }); tt.createDiv({ cls: "mp-small mp-muted", text: `${fmt(b.cards)} kartu berjadwal · ${fmt(b.reviews)} ulangan tercatat · perangkat ${b.dev}` }); dsBtn(r, "Pulihkan", { icon: "rotate-ccw", size: "sm", on: async () => { if (!window.confirm(`Pulihkan dari cadangan ${b.day}? Kartu yang hilang/lebih lama akan diisi dari cadangan; progres yang lebih baru tetap dipakai. Cadangan keadaan sekarang dibuat dulu.`)) return; const r2 = await restoreBackup(b.path); new Notice(r2 ? `✅ Dipulihkan: ${r2.cards} kartu diperbarui dari cadangan.` : "Gagal membaca cadangan."); hub.renderPage(); } }); }
+		for (const b of bs.slice(0, 30)) { const r = bc.createDiv("mp-fc-bak"); const tt = r.createDiv("mp-grow"); tt.createDiv({ cls: "mp-strong", text: `${b.day} · ${b.why || "harian"}` }); tt.createDiv({ cls: "mp-small mp-muted", text: `${fmt(b.cards)} kartu berjadwal · ${fmt(b.reviews)} ulangan tercatat · perangkat ${b.dev}` }); dsBtn(r, "Pulihkan", { icon: "rotate-ccw", size: "sm", on: async () => { if (!await tanya(`Pulihkan dari cadangan ${b.day}? Kartu yang hilang/lebih lama akan diisi dari cadangan; progres yang lebih baru tetap dipakai. Cadangan keadaan sekarang dibuat dulu.`)) return; const r2 = await restoreBackup(b.path); new Notice(r2 ? `✅ Dipulihkan: ${r2.cards} kartu diperbarui dari cadangan.` : "Gagal membaca cadangan."); hub.renderPage(); } }); }
 	})();
 	dsSection(el, "Cadangan data MedPro lainnya", { sub: "Pasien, catatan jaga, pengaturan (data.json) — dicadangkan harian di perangkat ini saja (berisi data pasien, sengaja tidak disinkron)" });
 	const lc = dsCard(el, {}); lc.createDiv({ cls: "mp-small mp-muted", text: "Memuat…" });
 	void (async () => {
 		const xs = await listLocalData(p); lc.empty();
 		if (!xs.length) lc.createDiv({ cls: "mp-small mp-muted", text: "Belum ada — dibuat otomatis sekali sehari." });
-		for (const x of xs) { const r = lc.createDiv("mp-fc-bak"); const tt = r.createDiv("mp-grow"); tt.createDiv({ cls: "mp-strong", text: x.day }); tt.createDiv({ cls: "mp-small mp-muted", text: `${Math.round(x.size / 1024)} KB` }); dsBtn(r, "Pulihkan", { icon: "rotate-ccw", size: "sm", on: async () => { if (!window.confirm(`Kembalikan SEMUA data MedPro (pasien, catatan, pengaturan) ke keadaan ${x.day}? Data sekarang dicadangkan dulu. Obsidian perlu dimuat ulang setelahnya.`)) return; const ok = await restoreLocalData(p, x.path); new Notice(ok ? "✅ Data dipulihkan. Muat ulang Obsidian (Ctrl/⌘+R) agar semua halaman memakai data ini." : "Gagal memulihkan."); } }); }
+		for (const x of xs) { const r = lc.createDiv("mp-fc-bak"); const tt = r.createDiv("mp-grow"); tt.createDiv({ cls: "mp-strong", text: x.day }); tt.createDiv({ cls: "mp-small mp-muted", text: `${Math.round(x.size / 1024)} KB` }); dsBtn(r, "Pulihkan", { icon: "rotate-ccw", size: "sm", on: async () => { if (!await tanya(`Kembalikan SEMUA data MedPro (pasien, catatan, pengaturan) ke keadaan ${x.day}? Data sekarang dicadangkan dulu. Obsidian perlu dimuat ulang setelahnya.`)) return; const ok = await restoreLocalData(p, x.path); new Notice(ok ? "✅ Data dipulihkan. Muat ulang Obsidian (Ctrl/⌘+R) agar semua halaman memakai data ini." : "Gagal memulihkan."); } }); }
 	})();
 }
 

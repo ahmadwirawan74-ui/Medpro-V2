@@ -9,16 +9,18 @@ import { Notice, normalizePath, TAbstractFile } from "obsidian";
 import type { HubView } from "../hub-view";
 import type MedProPlugin from "../main";
 import { DISEASES } from "../med-dis";
-import { dsBtn, dsCard, dsSection } from "../ui/ds";
+import { dsBtn, dsCard, dsSection, tanya } from "../ui/ds";
 import { decMd, encMd, ensureDir, fcDir } from "../fc/store";
 import type { FcItem } from "../fc/types";
 import { RN_DIR } from "./store";
 import { overlay } from "./ov";
+import { svg } from "../ui/kit8";
 import { zoomImage } from "./render";
 import type { Occ } from "./types";
 
-export interface UserIo { id: string; t: string; img: string; w: number; h: number; r: Occ[]; dz?: string; made: number; upd?: number; seq?: 1; one?: 1 }
-const IMG_DIR = `${RN_DIR}/gambar`;
+export interface UserIo { id: string; t: string; img: string; w: number; h: number; r: Occ[]; dz?: string; made: number; upd?: number; seq?: 1; one?: 1; /** MedPro 9: keterangan gambar, pertanyaan dan penjelasan per kartu, label pencarian */ an?: IoAn[]; tq?: Record<string, { q?: string; b?: string }>; tag?: string[] }
+export interface IoAn { id: string; j: "teks" | "panah" | "sorot" | "nomor"; x: number; y: number; x2?: number; y2?: number; t?: string; c?: string }
+export const IMG_DIR = `${RN_DIR}/gambar`;
 const LEGACY = `${RN_DIR}/io-saya.json`;
 const ioDir = (p: MedProPlugin) => `${fcDir(p)}/io`;
 let IO: Map<string, UserIo> | null = null;
@@ -80,13 +82,18 @@ export function groupsOf(it: UserIo): { key: string; rs: Occ[] }[] {
 function mask(w: HTMLElement, r: Occ, cls: string, label?: string) {
 	const m = w.createDiv({ cls: `mp-rn-mask ${cls}${r.e ? " is-oval" : ""}` });
 	m.style.left = `${r.x * 100}%`; m.style.top = `${r.y * 100}%`; m.style.width = `${r.w * 100}%`; m.style.height = `${r.h * 100}%`;
+	if (r.p) { m.addClass("is-poli"); const s = svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }); svg("polygon", { points: r.p.map(([a, b]) => `${(a * 100).toFixed(2)},${(b * 100).toFixed(2)}`).join(" "), "vector-effect": "non-scaling-stroke" }, s); m.appendChild(s); }
 	if (label) m.createSpan({ cls: "mp-rn-mask-l", text: label });
 	return m;
 }
+/** Keterangan di atas gambar: tulisan, panah, sorotan, dan nomor. */
+export function lukisAn(w: Element, A: IoAn[], iw: number, ih: number): SVGSVGElement { const W = 1000, H = Math.round((1000 * ih) / Math.max(1, iw)), s = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "mp-io-an", "aria-hidden": "true" }) as SVGSVGElement; w.appendChild(s); for (const a of A) { const c = a.c ?? "#dc2626", x = a.x * W, y = a.y * H, x2 = (a.x2 ?? a.x) * W, y2 = (a.y2 ?? a.y) * H, g = svg("g", { "data-an": a.id }, s); if (a.j === "sorot") svg("rect", { x: Math.min(x, x2), y: Math.min(y, y2), width: Math.abs(x2 - x), height: Math.abs(y2 - y), fill: c, "fill-opacity": .3, rx: 4 }, g); else if (a.j === "panah") { const r = Math.atan2(y2 - y, x2 - x), l = 20; svg("path", { d: `M${x} ${y}L${x2} ${y2}M${x2 - Math.cos(r - .45) * l} ${y2 - Math.sin(r - .45) * l}L${x2} ${y2}L${x2 - Math.cos(r + .45) * l} ${y2 - Math.sin(r + .45) * l}`, stroke: c, "stroke-width": 5, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, g); } else if (a.j === "nomor") { svg("circle", { cx: x, cy: y, r: 17, fill: c, stroke: "#fff", "stroke-width": 2.5 }, g); svg("text", { x, y: y + 7, "text-anchor": "middle", "font-size": 20, "font-weight": 700, fill: "#fff" }, g).textContent = a.t ?? ""; } else svg("text", { x, y, "font-size": 25, "font-weight": 650, fill: c, stroke: "#fff", "stroke-width": 5, "paint-order": "stroke" }, g).textContent = a.t ?? ""; } return s; }
 /** Gambar wajah kartu IO. */
 export function ioFace(host: HTMLElement, p: MedProPlugin, hub: HubView, it: UserIo, key: string, reveal: boolean, forceOne?: boolean) {
 	const gs = groupsOf(it); const gi = gs.findIndex((g) => g.key === key); const one = forceOne ?? !!it.one;
+	const kt = it.tq?.[key]; if (kt?.q) host.createDiv({ cls: "mp-io-tq", text: kt.q });
 	const draw = (w: HTMLElement) => {
+		if (it.an?.length) lukisAn(w, it.an, it.w, it.h);
 		gs.forEach((g, k) => {
 			for (const r of g.rs) {
 				if (k === gi) mask(w, r, reveal ? "is-ans" : "is-target", reveal ? undefined : "?");
@@ -104,7 +111,7 @@ export function ioFace(host: HTMLElement, p: MedProPlugin, hub: HubView, it: Use
 	const bar = fig.createDiv("mp-rn-figbar");
 	const z = bar.createEl("button", { cls: "mp-rn-chip", text: "🔍 Perbesar", attr: { type: "button" } });
 	z.onclick = (e) => { e.stopPropagation(); zoomImage(hub, src, draw); };
-	if (reveal) { const ls = gs[gi]?.rs.map((r) => r.l).filter(Boolean) ?? []; if (ls.length) host.createDiv({ cls: "mp-fc-a mp-io-ans", text: ls.join(" · ") }); }
+	if (reveal) { const ls = gs[gi]?.rs.map((r) => r.l).filter(Boolean) ?? []; if (ls.length) host.createDiv({ cls: "mp-fc-a mp-io-ans", text: ls.join(" · ") }); if (kt?.b) host.createDiv({ cls: "mp-io-tb", text: kt.b }); }
 }
 /** Kartu Studio Flashcard dari satu IO. */
 export function ioItems(hub: HubView, it: UserIo, ord0 = 0, forceOne?: boolean): FcItem[] {
@@ -123,7 +130,7 @@ export function ioItems(hub: HubView, it: UserIo, ord0 = 0, forceOne?: boolean):
 export interface IoSeed { img: string; t?: string; rects?: Occ[]; w?: number; h?: number; dz?: string }
 const IMG_RE = /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i;
 /** Pemilih gambar dari vault (cari nama berkas). */
-function vaultPicker(hub: HubView, onPick: (path: string) => void) {
+export function vaultPicker(hub: HubView, onPick: (path: string) => void) {
 	const ov = overlay(hub, "Pilih gambar dari vault", "Gambar yang sudah ada di vault-mu (anatomi, rontgen, skema…)", "🗂️", { sticky: true });
 	const inp = ov.body.createEl("input", { cls: "mp-rn-in", attr: { type: "search", placeholder: "Cari nama gambar…", "aria-label": "Cari gambar" } });
 	const grid = ov.body.createDiv("mp-io-vgrid");
@@ -246,6 +253,7 @@ export function ioSection(hub: HubView, el: HTMLElement, onPractice?: (items: Us
 	dsSection(el, "Image occlusion buatanmu", { sub: "Dari berkas, vault, atau Atlas 3D — tanpa perlu RemNote" });
 	const c = dsCard(el, { cls: "mp-rn-box mp-io-box" });
 	const top = c.createDiv("mp-rn-prow");
+	dsBtn(top, "Buka studio oklusi", { icon: "square-dashed-mouse-pointer", size: "sm", on: () => hub.navigate("moklusi") });
 	const grid = c.createDiv("mp-io-grid");
 	const redraw = () => { el.empty(); ioSection(hub, el, onPractice); };
 	dsBtn(top, "Buat image occlusion", { icon: "plus", variant: "primary", size: "sm", on: () => openIoEditor(hub, undefined, redraw) });
@@ -261,7 +269,7 @@ export function ioSection(hub: HubView, el: HTMLElement, onPractice?: (items: Us
 			const row = card.createDiv("mp-rn-prow");
 			if (onPractice) dsBtn(row, "Latih", { icon: "play", size: "sm", variant: "soft", on: () => onPractice([it], it.t) });
 			dsBtn(row, "", { icon: "pencil", size: "sm", title: "Ubah", on: () => openIoEditor(hub, it, redraw) });
-			dsBtn(row, "", { icon: "trash-2", size: "sm", title: "Hapus", on: async () => { if (!window.confirm(`Hapus image occlusion "${it.t}"?`)) return; await ioDelete(hub.plugin, it); redraw(); } });
+			dsBtn(row, "", { icon: "trash-2", size: "sm", title: "Hapus", on: async () => { if (!await tanya(`Hapus image occlusion "${it.t}"?`)) return; await ioDelete(hub.plugin, it); redraw(); } });
 		}
 	})();
 }

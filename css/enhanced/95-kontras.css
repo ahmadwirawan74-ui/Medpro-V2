@@ -1,0 +1,80 @@
+/* Keterbacaan: teks yang di 5.13 terlalu pudar atau menyatu dengan latarnya. Warna kategori tetap, hanya terang–gelapnya disesuaikan. */
+.mp[data-mp-theme] {
+	:is(.mp-th-tab-d, .mp-geo-rank-sep, .mp-lvl-xp, .mp-badge-d) { color: var(--ds-text-3) !important; } .mp-th-tab:is(.is-on, [aria-selected="true"]) .mp-th-tab-d { color: rgba(255, 255, 255, .92) !important; }
+	:is(.mp-lvl-n, .mp-badge-t) { color: var(--ds-text-2) !important; } :is(.mp-lvl-step, .mp-badge):not(.is-on) { opacity: .74; }
+	.mp-gd-sc-t { color: var(--ds-text) !important; }
+	.mp-vp-case .mp-k-muted { color: #a9b8cf !important; }
+	:is(.mp-gz-goal.is-on .mp-gz-goal-d, .mp-gz-target-s, .mp-gz-target-l, .mp-bgn-ctag, .mp-cb-bigbtn-s, .mp-gd-big.is-red .mp-gd-big-s) { color: #fff !important; opacity: 1 !important; }
+	:is(.mp-kop-slot-pv, .mp-pk-card, .mp-kop-pvw) .mp-k-muted { color: #5b6b86 !important; }
+	.mp-mtbs-cls .mp-k-muted { color: #475569 !important; }
+}
+/* terang: teks kecil berwarna kategori di atas latar pucatnya sendiri digelapkan sedikit; warnanya tetap dikenali */
+.mp[data-mp-theme]:not(.is-dark) {
+	.mp-mx-gl-go { color: color-mix(in srgb, var(--gl, var(--interactive-accent)) 60%, #14213d) !important; }
+	:is(.mp-md-sevb, .mp-ml-defk) { color: color-mix(in srgb, var(--c) 62%, #14213d) !important; }
+	:is(.mp-ml-tc:not(.is-done) .mp-ml-tcn, .mp-ml-rvn, .mp-ml-csn) { color: color-mix(in srgb, var(--c) 58%, #14213d) !important; }
+	.mp-pm-h, .mp-pm-h * { color: color-mix(in srgb, var(--pm) 64%, #14213d) !important; }
+	.mp-ob-kl-sys1 { color: color-mix(in srgb, var(--c, #2f66f0) 62%, #14213d) !important; }
+	.mp-ob-step.is-warn .mp-ob-step-n { background: #b45309 !important; }
+	.mp-dzx-rfh > span:first-child { color: #b91c1c; }
+}
+/* tombol berisi teks putih: warnanya didalamkan sedikit; bentuk dan tempatnya tetap 5.13 */
+.mp[data-mp-theme] {
+	:is(button.mp-ar-sb.is-main, button.mp-ar-fb2.is-main) { background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 78%, #0b1f3f)); }
+	button.mp-ar-sb.is-main .mp-ar-sbs { color: rgba(255, 255, 255, .94); }
+	:is(.mp-ml-segb.is-on, .mp-ml-mini.is-main) { background: color-mix(in srgb, var(--c) 76%, #0b1f3f); }
+	:is(.mp-dzx-sb.is-on, .mp-dzx-tg.is-on, .mp-dzx-algob) { background: #0b7fb8; border-color: #0b7fb8; }
+}
+/* gelap: teks berwarna kategori diterangkan agar terbaca di permukaan 5.13 gelap */
+.mp.is-dark[data-mp-theme] {
+	.mp-bgn-pills { color: color-mix(in srgb, var(--c, #60a5fa) 42%, #fff) !important; }
+	:is(.mp-ag-cell:is(.is-holi, .is-sun, .is-red) .mp-ag-dn, .mp-ag-holit, .mp-md-warnline, .mp-md-mini.is-bad, .mp-bgn-dk, .mp-bgn-dk *) { color: #fca5a5 !important; }
+	:is(.mp-md-mini.is-inj, .mp-db-kn, .mp-x7-mc.is-q) { color: #c4b5fd !important; } .mp-rh-kick { color: #a9c3ff !important; }
+	:is(.mp-ad-val, .mp-td-k, .mp-md-mini.is-kid) { color: #5eead4 !important; }
+	:is(.mp-fr-pk, .mp-fr-keys .is-q) { color: #fbbf24 !important; } .mp-ag-hchip, .mp-ag-hchip > span:not(.mp-ag-hcd) { color: #fdba74 !important; } .mp-ag-hcd { color: #fff !important; }
+	.mp-rk-rxa, .mp-rk-rxsig, .mp-rk-sig, .mp-rk-need-v, .mp-rk-link { color: #f9a8d4 !important; }
+	/* chip & label obat, penyakit, dan interaksi */
+	.mp-ox-b { color: color-mix(in srgb, var(--e-chip, #60a5fa) 55%, #fff) !important; &:is(.is-ha, .is-bad, .is-lact-hindari, .is-preg-x, .is-qt) { --e-chip: #f87171; } &:is(.is-lact-aman, .is-ok, .is-fornas1) { --e-chip: #34d399; } &:is(.is-lact-hati, .is-warn, .is-lasa) { --e-chip: #fbbf24; } }
+	:is(.mp-md-act, .mp-md-act *, .mp-tts-open, .mp-tts-open *, .mp-ox-gv) { color: #5eead4 !important; } .mp-md-route { color: #67e8f9 !important; }
+	.mp-pm-h, .mp-pm-h * { color: #c4b5fd !important; } .mp-dzq-kchip, .mp-dzq-kchip * { color: #a9c3ff !important; }
+	.mp-wk-s > .is-nd.is-on { background: #55647f !important; } .mp-ob-step.is-warn .mp-ob-step-n { color: #14213d !important; }
+	/* kertas resep selalu putih: tautan di atasnya memakai biru tua, bukan biru muda mode gelap */
+	.mp-dz-paper .mp-dz-rl :is(.mp-small, .mp-small *, a) { color: #1d4ed8 !important; } .mp-dz-paper .mp-dz-kop .mp-small { color: #475569 !important; }
+	/* gambar mekanisme obat digambar di atas kertas terang: kertasnya dipertahankan, bukan dibalik */
+	.mp-moa-s { background: #f4f7fb; color: #1e293b; border-color: transparent; }
+	:is(b, mark).mp-hl:not(.mp-hl-num) { color: var(--ds-text) !important; }
+}
+/* ubin tingkat interaksi sedang: putih di atas kuning tidak terbaca di terang maupun gelap */
+.mp[data-mp-theme] .mp-md-sevtile[style*="#f59e0b"] { background: linear-gradient(135deg, #d98309, #b45f06); }
+
+/* teks putih di atas warna kategori yang terlalu muda: warnanya didalamkan sampai terbaca, coraknya tetap */
+.mp[data-mp-theme] {
+	button.mp-pomo2-fm { background: #15803d; }
+	button.mp-rw-fc.is-on, button.mp-rw-ab.is-pri { background: #0369a1; border-color: #0369a1; }
+	button.mp-gz-day.is-on { background: #15803d; :is(.mp-gz-day-w, .mp-gz-day-d) { color: #fff !important; } }
+	button.mp-gz-goal { background: #15803d !important; } .mp-gz-goal :is(.mp-gz-goal-t, .mp-gz-goal-d) { color: #fff; }
+	.mp-bgn-cpct { background: rgba(8, 20, 45, .3); }
+	:is(.mp-igd-tri, .mp-igd-trib) { background: color-mix(in srgb, var(--tc) 70%, #3b1d05); } .mp-gz-xb.is-on { background: color-mix(in srgb, var(--xc) 68%, #1c1206) !important; }
+	.mp-a3-pin-t { text-shadow: 0 1px 2px rgba(0, 0, 0, .65), 0 0 1px rgba(0, 0, 0, .6); }
+	.mp-sz-row .mp-sz-k { color: #fff !important; } .mp-sz-row.is-amber .mp-sz-k { background: #b45309; } .mp-sz-row.is-green .mp-sz-k { background: #15803d; } .mp-sz-row.is-red .mp-sz-k { background: #c81e1e; }
+	.mp-pk-card .mp-pk-card-f { color: #5b6b86 !important; }
+	.mp-ho-blk-h > .mp-ho-k { background: color-mix(in srgb, var(--bc) 78%, #0b1f3f); }
+}
+.mp[data-mp-theme]:not(.is-dark) {
+	.mp-rw-sev { filter: brightness(.72); } .mp-rh-pcard .m { color: color-mix(in srgb, var(--c) 58%, #14213d); }
+	.mp-ho-blk-h > :not(.mp-ho-k) { color: color-mix(in srgb, var(--bc) 58%, #14213d); } .mp-kl-ring-v { color: color-mix(in srgb, var(--rc) 62%, #14213d); } button.mp-kl-chip.is-on { color: color-mix(in srgb, var(--th, #0ea5e9) 62%, #14213d); }
+}
+.mp.is-dark[data-mp-theme] {
+	/* hasil klasifikasi & catatan yang di 5.13 tetap berkotak putih pada mode gelap */
+	.mp-mtbs-cls { color: var(--ds-text); &.is-red { background: rgba(248, 113, 113, .16); } &.is-amber { background: rgba(251, 191, 36, .15); } &.is-green { background: rgba(52, 211, 153, .14); } .mp-k-muted { color: var(--ds-text-2) !important; } }
+	.mp-st-note { background: rgba(52, 211, 153, .14); color: #a7f3d0; &.is-warn { background: rgba(251, 191, 36, .14); color: #fde68a; } }
+	.mp-jw-msg { background: #0b4a3e; color: #e7fdf3; }
+	.mp-rh-pcard .m { color: color-mix(in srgb, var(--c) 48%, #fff); }
+	:is(.mp-rw-vis, .mp-cp6-tag.is-due, .mp-poli-res.is-amber), :is(.mp-rw-vis, .mp-cp6-tag.is-due) mp-gw { color: #fcd34d; }
+	:is(.mp-rw-vis.is-ok, .mp-cp6-tag.is-ok, .mp-poli-res.is-green), :is(.mp-rw-vis.is-ok, .mp-cp6-tag.is-ok) mp-gw { color: #86efac; }
+	.mp-poli-res.is-red, .mp-ox-tag.is-link, .mp-ox-tag.is-link mp-gw, :is(.mp-cp6-tag, .mp-cp6-ss):is(.is-al, .is-bad, .is-red), .mp-cp6-tag.is-al mp-gw { color: #fca5a5 !important; }
+	button.mp-ho-rd:not(.is-on) { color: #86efac; &.is-rb { color: #c4b5fd; border-color: #a78bfa; } }
+	.mp-ox-stage { &[data-st="ok"] { color: #6ee7b7; } &[data-st="mid"] { color: #fde047; } &[data-st="low"] { color: #fdba74; } &[data-st="crit"] { color: #fca5a5; } }
+	button.mp-rw-go { background: linear-gradient(135deg, #0369a1, #1d4ed8) !important; &.is-done { background: linear-gradient(135deg, #15803d, #0f766e) !important; } }
+	.mp-ho-blk-h > :not(.mp-ho-k), .mp-ho-cont-h { color: color-mix(in srgb, var(--bc, #fb7185) 46%, #fff); } .mp-laut-timer { color: color-mix(in srgb, var(--c) 45%, #fff); } .mp-fc-sv { color: #c4b5fd; }
+}

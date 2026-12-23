@@ -10,7 +10,10 @@ import { DISEASES, Disease } from "./med-dis";
 import { med } from "./medis";
 import { openDisease } from "./medis3";
 import { patoMap } from "./dz-pato";
+import { bookJump } from "./dz-book";
 import { renderPatoMap } from "./dz-mindmap";
+import { ambilTab } from "./f9/galeri";
+import { renderMesin } from "./f9/mesin";
 
 const SYS: [string, string][] = [["", "Semua"], ["respirasi", "🫁 Respirasi"], ["kardio", "❤️ Kardio"], ["gi", "🍽️ Cerna"], ["hemato", "🩸 Hemato-imun"], ["endokrin", "🧪 Endokrin"], ["ginjal", "🫘 Ginjal"], ["saraf", "🧠 Saraf"], ["psikiatri", "💭 Psikiatri"], ["indra", "👁️ Indra"], ["kulit", "🧴 Kulit"], ["reproduksi", "🤰 Reproduksi"], ["muskulo", "🦴 Muskulo"], ["forensik", "⚖️ Forensik"]];
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -19,10 +22,11 @@ const st = (hub: HubView): PS => { const m = med(hub.plugin) as unknown as { pat
 
 export function renderPatoAtlas(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
-	const s = st(hub);
+	const s = st(hub), dari = ambilTab(hub, "mpato"); if (dari) s.tab = dari.split("#")[0];
 	pageHead(el, { icon: "network", title: "Atlas patofisiologi", sub: `Mindmap mekanisme ${DISEASES.length} penyakit: pemicu → mekanisme → mengapa gejala muncul → komplikasi → sasaran terapi`, color: "#7c3aed" });
-	tabs(el, [{ id: "atlas", label: "Atlas mindmap", icon: "network" }, { id: "latih", label: "Latihan alur", icon: "list-ordered" }], s.tab, (v) => { s.tab = v; hub.plugin.requestSave(); hub.renderPage(); });
+	tabs(el, [{ id: "atlas", label: "Atlas mindmap", icon: "network" }, { id: "mesin", label: "Mesin mekanisme", icon: "workflow" }, { id: "latih", label: "Latihan alur", icon: "list-ordered" }], s.tab, (v) => { s.tab = v; hub.plugin.requestSave(); hub.renderPage(); });
 	if (s.tab === "latih") return latihan(hub, el, s);
+	if (s.tab === "mesin") { renderMesin(hub, el.createDiv(), dari?.split("#")[1]); return; }
 	const f = card(el, { title: "Cari penyakit", icon: "search" });
 	text(f, "", s.q, (v) => { s.q = v; draw(); }, { ph: "mis. dengue, preeklamsia, gagal jantung…" });
 	const chips = f.createDiv("mp-pa-sys");
@@ -36,7 +40,7 @@ export function renderPatoAtlas(hub: HubView, el: HTMLElement) {
 		const b1 = bar.createEl("button", { cls: "mp-pm-btn", text: "📖 Buka materi lengkap" }); b1.onclick = () => openDisease(hub, d.id, "ringkas");
 		const b2 = bar.createEl("button", { cls: "mp-pm-btn", text: "🧩 Latih alur ini" }); b2.onclick = () => { s.tab = "latih"; s.quiz = newQuiz(d); hub.renderPage(); };
 		const b3 = bar.createEl("button", { cls: "mp-pm-btn", text: "✕ Tutup" }); b3.onclick = () => { s.open = ""; view.empty(); };
-		renderPatoMap(hub, c, d);
+		renderPatoMap(hub, c, d, (ch) => { bookJump(ch); openDisease(hub, d.id, "buku"); });
 		view.scrollIntoView({ block: "start" });
 	};
 	const draw = () => {

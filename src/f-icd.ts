@@ -12,13 +12,15 @@ import { cpptPrefill } from "./med-cppt";
 import { allDrugs, openDrug } from "./medis";
 import { openDisease } from "./medis3";
 import { nrm } from "./med-ui";
+import { ambilTab } from "./f9/galeri";
+import { pohonIcd } from "./f9/icdpohon";
 
 interface IcdData { v: string; chapters: [string, string, string, string][]; codes: [string, string, number][] }
 let ICD: IcdData | null = null;
 export function icd(): IcdData { if (!ICD) ICD = JSON.parse(strFromU8(unzlibSync(ICDBIN))) as IcdData; return ICD; }
 export const icdTitle = (code: string) => icd().codes.find((c) => c[0] === code)?.[1];
 
-interface IS { fornas: Record<string, FornasLv | "x">; fav: string[]; recent: string[] }
+export interface IS { fornas: Record<string, FornasLv | "x">; fav: string[]; recent: string[] }
 const ui = { tab: "icd10", q: "", q9: "", qf: "", ch: -1, g9: "", lv: "" as string };
 const is = (hub: HubView) => store<IS>(hub, "icd", () => ({ fornas: {}, fav: [], recent: [] }));
 export const fornasOf = (hub: HubView, id: string): FornasLv | "x" => is(hub).fornas[id] ?? FORNAS[id] ?? "";
@@ -40,10 +42,12 @@ export function icdSearch(q0: string, max = 60): { code: string; title: string; 
 }
 
 export function renderIcd(hub: HubView, el: HTMLElement) {
+	if (ambilTab(hub, "micd") === "pohon") ui.tab = "pohon";
 	const s = is(hub);
 	pageHead(el, { icon: "file-badge", title: "Kode ICD & Fornas", sub: "Cari kode diagnosis ICD-10 (WHO 2019) dan tindakan ICD-9-CM untuk klaim BPJS, plus penanda obat Formularium Nasional dan tingkat faskesnya", color: "#4f46e5" });
-	tabs(el, [{ id: "icd10", label: "ICD-10 diagnosis", icon: "stethoscope" }, { id: "icd9", label: "ICD-9-CM tindakan", icon: "hand" }, { id: "fornas", label: "Fornas", icon: "pill" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	tabs(el, [{ id: "icd10", label: "ICD-10 diagnosis", icon: "stethoscope" }, { id: "pohon", label: "Pohon kode", icon: "list-tree" }, { id: "icd9", label: "ICD-9-CM tindakan", icon: "hand" }, { id: "fornas", label: "Fornas", icon: "pill" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
 	if (ui.tab === "icd10") icd10(hub, el, s);
+	else if (ui.tab === "pohon") pohonIcd(hub, el.createDiv(), s);
 	else if (ui.tab === "icd9") icd9(hub, el);
 	else fornas(hub, el, s);
 }

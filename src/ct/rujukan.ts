@@ -6,7 +6,7 @@
  * Yang "belum" wajib masuk daftar telaah (MEDICAL-REVIEW-CHECKLIST.md) dan ditampilkan apa adanya kepada pengguna.
  */
 export type RefSt = "isi" | "bib" | "belum";
-export interface Ref { c: string; y: number; url?: string; doi?: string; st: RefSt; n?: string }
+export interface Ref { c: string; y: number; url?: string; doi?: string; st: RefSt; n?: string; /** tanggal tinjau bila berbeda dari TINJAU */ tj?: string }
 export const TINJAU = "2026-12-20";
 const B = (c: string, y: number, n?: string): Ref => ({ c, y, st: "belum", n }), FDA = (nama: string, prod: string, y: number, set: string, n: string): Ref => ({ c: `Label produk resmi (FDA) ${nama}, ${prod}`, y, url: set ? `https://api.fda.gov/drug/label.json?search=set_id:${set}` : undefined, st: "isi", n });
 export const RUJUK: Record<string, Ref> = {

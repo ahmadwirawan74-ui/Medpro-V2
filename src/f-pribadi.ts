@@ -242,7 +242,7 @@ export function renderKios(hub: HubView, el: HTMLElement) {
 	const r = c.createDiv("mp-k-row");
 	text(r, "Judul di layar", s.title, (v) => { s.title = v; hub.plugin.requestSave(); }, { ph: (med(hub.plugin).doc?.addr || "Nama klinik/puskesmas") });
 	num(r, "Detik per slide", s.sec, (v) => { s.sec = Math.max(4, v); hub.plugin.requestSave(); }, { w: "140px", min: 4 });
-	btn(c, "▶ Mulai layar penuh", "play", () => kiosk(hub), "primary");
+	btn(c, "Mulai layar penuh", "play", () => kiosk(hub), "primary");
 	const l = card(el, { title: "Pilih slide", icon: "list-checks" });
 	SLIDES.forEach((x, i) => toggle(l, `${x[0]} ${x[1]}`, s.on[i] !== false, (v) => { s.on[i] = v; hub.plugin.requestSave(); }));
 	const cu = card(el, { title: "Slide sendiri", icon: "plus-square", sub: "mis. jadwal praktik, info BPJS, pengumuman" });

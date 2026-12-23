@@ -1,0 +1,50 @@
+/* Kerangka 5.13 + kemampuan baru: wadah tab, tab internal, timer fokus & aksi cepat di bilah atas, pratinjau pencarian, seret favorit, mode fokus. */
+.mp .mp-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.mp .mp-col > .mp-main { flex: 1; min-height: 0; outline: none; }
+.mp .mp-col > .mp-main[hidden] { display: none !important; }
+.mp[data-mp-theme] {
+	/* tab internal: tampil bila ada ≥ 2 tab */
+	.mp-wtabs { display: flex; align-items: center; gap: 6px; flex: none; padding: 8px 20px 0; background: var(--ds-bg); min-width: 0; }
+	.mp-wtabs.is-off { display: none; }
+	.mp-wtabs-row { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+	.mp-wtabs-row::-webkit-scrollbar { display: none; }
+	.mp-wtab { position: relative; display: flex; align-items: center; gap: 8px; min-width: 96px; max-width: 200px; height: 36px; padding: 0 6px 0 12px; border-radius: 12px; background: color-mix(in srgb, var(--ds-surface) 55%, transparent); color: var(--ds-text-2); font-size: 13px; font-weight: 500; cursor: pointer; transition: background var(--e-hover) var(--e-ease), box-shadow var(--e-hover) var(--e-ease), color var(--e-hover); }
+	.mp-wtab:hover { background: var(--ds-surface); color: var(--ds-text); }
+	.mp-wtab.is-on { background: var(--ds-surface); color: var(--ds-text); font-weight: 600; box-shadow: var(--ds-shadow-sm), inset 0 -2.5px 0 var(--c, var(--ds-primary)); }
+	.mp-wtab-ic { display: grid; place-items: center; color: var(--c, var(--ds-primary)); flex: none; svg { width: 16px; height: 16px; } }
+	.mp-wtab-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.mp-wtab-x { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: var(--ds-text-3); cursor: pointer; opacity: 0; svg { width: 14px; height: 14px; } }
+	.mp-wtab:is(:hover, .is-on, :focus-within) .mp-wtab-x { opacity: 1; }
+	.mp-wtab-x:hover { background: var(--ds-danger-soft); color: var(--ds-danger-text); }
+	.mp-wtab.is-pin { min-width: 0; padding: 0 12px; } .mp-wtab.is-drag { opacity: .45; } .mp-wtab.is-over { box-shadow: -3px 0 0 -0px var(--ds-primary); }
+	.mp-wtab-add { width: 34px; height: 34px; flex: none; }
+	/* bilah atas: timer fokus ringkas & aksi cepat */
+	.mp-top-pm { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 11px; border-radius: 99px; background: var(--e-rose-soft); color: var(--e-rose-ink); font-family: var(--ds-display); font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; cursor: pointer; flex: none; transition: box-shadow var(--e-hover) var(--e-ease); }
+	.mp-top-pm:is(.is-off, :empty) { display: none; }
+	.mp-top-pm:hover { box-shadow: var(--ds-shadow-sm); }
+	.mp-top-pm.is-pause { background: var(--ds-sunken); color: var(--ds-text-2); }
+	.mp-top-pmr { width: 18px; height: 18px; border-radius: 50%; flex: none; background: conic-gradient(currentColor calc(var(--p, 0) * 360deg), color-mix(in srgb, currentColor 24%, transparent) 0); -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px); }
+	.mp-top-add { color: var(--ds-primary-text); background: var(--ds-surface); box-shadow: var(--ds-shadow-sm); border-radius: 50%; }
+	.mp-top-add:hover { background: var(--ds-primary-soft); }
+	.mp-topbar-root { color: var(--ds-text-2); }
+	.mp-qact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+	.mp-qact-pop { width: min(420px, calc(100vw - 24px)); }
+	/* favorit diseret */
+	.mp-nav-item.is-drag { opacity: .45; } .mp-nav-item.is-up { box-shadow: inset 0 2px 0 #9fc0ff; } .mp-nav-item.is-dn { box-shadow: inset 0 -2px 0 #9fc0ff; }
+	/* bilah atas ringkas */
+	&.mp-bar-ringkas { .mp-top-search { width: 48px; padding: 0; justify-content: center; } :is(.mp-top-search-t, .mp-top-search-k, .mp-top-met, .mp-top-mechev, .mp-ap-t) { display: none; } .mp-top-mecard { padding: 4px; } }
+	/* sidebar disembunyikan penuh */
+	&.mp-nav-hidden .mp-nav { display: none; }
+	/* mode fokus membaca */
+	&.mp-fokus { :is(.mp-nav, .mp-topbar, .mp-wtabs, .mp-bnav, .mp-fab, .mp-float) { display: none !important; } .mp-page { max-width: 920px; margin-inline: auto; padding-top: 26px; } }
+	.mp-fokus-x { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 60; box-shadow: var(--ds-shadow-md); background: var(--ds-surface); }
+}
+@container mp (max-width: 1280px) { .mp[data-mp-theme]:not(.mp-narrow) .mp-top-r { gap: 8px; } }
+@container mp (max-width: 1180px) { .mp[data-mp-theme] .mp-top-add { display: none; } }
+@container mp (max-width: 760px) { .mp[data-mp-theme] { .mp-top-pm { height: 36px; padding: 0 10px 0 8px; font-size: 12.5px; } .mp-fokus-x { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } } }
+
+/* HP: tombol tambahan di kepala halaman muat satu baris */
+.mp[data-mp-theme].mp-narrow {
+	.mp-k-head-act:has(> .mp-k-btn + .mp-k-btn) { gap: 6px; > .mp-k-btn.is-soft { padding-inline: 13px; } }
+	.mp-ban .mp-k-head-act { gap: 6px; > .mp-k-ibtn { width: 35px; height: 35px; } > .mp-k-ibtn:disabled { display: none; } }
+}

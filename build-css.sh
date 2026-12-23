@@ -1,5 +1,4 @@
 #!/bin/bash
-# 7.2: styles.css dirakit dari folder css8/ (sistem desain MedPro 8: token → dasar → komponen → kerangka → halaman/modul)
-# memakai scripts/build-css.mjs (esbuild, diperkecil). Folder css/ lama tidak dipakai lagi.
+# styles.css dirakit dari folder css/: 71 berkas asli 5.13.0 (urutan sama) lalu css/enhanced/ (fitur baru & penyempurnaan).
 cd "$(dirname "$0")"
-MP_CSS=css8 node scripts/build-css.mjs
+node scripts/build-css.mjs "$@"

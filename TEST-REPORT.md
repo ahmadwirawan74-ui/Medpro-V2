@@ -1,12 +1,13 @@
-# Laporan uji — MedPro 8.0 Classic Reborn (cabang `classic-reborn`, pratinjau desain)
+# TEST-REPORT — laporan uji
 
-Dijalankan 21 Desember 2026 di atas kode 7.7.0 + lapisan pratinjau A/B/C. Nomor versi tetap 7.7.0.
+Dijalankan 23 Desember 2026 di cabang `restorasi-513`. Tidak ada uji yang dihapus, dilewati, atau dilonggarkan. Laporan versi lama ada di `docs/arsip/`.
+
+## Rangkaian bawaan
 
 | Rangkaian | Perintah | Hasil |
 |---|---|---|
 | Pemeriksaan tipe | `npx tsc -noEmit` | Lulus |
-| Build produksi | `npm run build` | Lulus (main.js 26,2 MB) |
-| Gaya | `bash build-css.sh` | Lulus, tanpa peringatan; styles.css 1.985 KB |
+| Build produksi | `npm run build` | Lulus |
 | Validasi data | `npm run validate` | Tidak ada galat |
 | Klinis | `npm run test:klinis` | 227 lulus, 0 gagal |
 | Anatomi | `npm run test:anatomi` | 118 lulus, 0 gagal |
@@ -14,72 +15,40 @@ Dijalankan 21 Desember 2026 di atas kode 7.7.0 + lapisan pratinjau A/B/C. Nomor 
 | Farmakokinetik | `npm run test:fk` | 13 lulus, 0 gagal |
 | Penyakit | `npm run test:penyakit` | 2.482 lulus, 0 gagal |
 | Pixel Clinic | `npm run test:pixel` | Lulus |
-| Render | 22 halaman kunci × 5 tampilan × laptop/HP × terang/gelap di harness | Tanpa galat halaman (lihat UI-VISUAL-REGRESSION.md) |
+| Mesin 70 fitur | `npm run test:f9` | 529 lulus, 0 gagal |
 
-Tidak ada uji yang dihapus atau dilewati.
+`package.json` tidak memiliki perintah lint.
 
----
+## Penjaga restorasi
 
-# Laporan uji MedPro 7.7.0
-
-| Rangkaian | Perintah | Hasil |
-|---|---|---|
-| Pemeriksaan tipe | `npx tsc -noEmit` | Lulus |
-| Validasi data | `node scripts/validate-data.mjs` | Tidak ada galat |
-| Klinis | `npm run test:klinis` | 227 lulus |
-| Anatomi | `npm run test:anatomi` | 118 lulus |
-| Resep | `npm run test:resep` | 36 lulus |
-| Farmakokinetik | `npm run test:fk` | 13 lulus |
-| **Penyakit (baru)** | `npm run test:penyakit` | 2.482 lulus |
-| Pixel Clinic | `npm run test:pixel` | Lulus |
-| Build | `npm run build` | Berhasil |
-| Sapuan 165 halaman | harness, 1440×900 & 390×844 (mode HP) | 0 masalah |
-| Mesin widget dasbor | harness `dops.mjs` | Berfungsi, tanpa galat konsol |
-
-`test:penyakit` memeriksa:
-- jumlah penyakit (≥ 815) dan id unik;
-- setiap aturan kalkulator cocok dengan ≥ 1 penyakit (menemukan 1 aturan mati, sudah diperbaiki);
-- kalkulator hanya dipilih dari daftar, tanpa duplikat, maksimal 6, dan kosong bila tidak cocok;
-- jarak edit dan pencarian salah ketik ("pnemonia", "tuberkolosis", "diabtes", dll.);
-- kueri acak tidak menghasilkan tebakan.
-
-## Uji end-to-end fitur 7.7 (harness)
-
-| Uji | Hasil |
+| Pemeriksaan | Hasil |
 |---|---|
-| Ruang klinis: tandai positif/negatif/tidak dapat dinilai → draf SOAP | S/O hanya berisi butir yang ditandai; P = "[Rencana — belum dilakukan]" saja sebelum tombol sisip |
-| Kirim SOAP ke CPPT | Pindah ke CPPT, kolom diagnosis kosong (dipilih dokter) |
-| Kalkulator terkait, 20 aturan × penyakit contoh | 20/20 menampilkan kalkulator yang sesuai. Ditemukan dan diperbaiki: "Glasgow-Blatchford" salah muncul untuk stroke, MELD untuk hepatitis A akut, cairan luka bakar untuk DBD, aturan Alvarado/IPSS tanpa kalkulator. |
-| Peta pengetahuan, 9 penyakit | 0 simpul bertumpuk |
-| Sorotan: pilih teks → warna → pindah tab → kembali | Sorotan dipulihkan; tidak ada lingkaran mutasi |
-| Koleksi: buat dari saran → tampil di beranda | Berfungsi |
-| Tabel: 815 penyakit, 60 baris pertama, tampilkan lagi | Berfungsi; kartu di HP |
-| Pencarian "pnemonia" | Label "Ejaan mirip", 4 hasil pneumonia |
-| Pencarian "sesak napas" | Label "Cocok dengan isi materi — bukan diagnosis" |
-| Riwayat pencarian | Muncul saat kolom kosong difokuskan; bisa dihapus |
-| Posisi gulir per tab | Kembali ke posisi sebelumnya |
-| Mode gelap & terang, laptop & HP | 32 tangkapan layar, tanpa galat konsol |
+| 71 berkas `css/` identik dengan tag 5.13.0 | Ya |
+| `src/license.ts` dan `src/license-config.ts` identik dengan versi terakhir | Ya |
+| Nomor versi di `manifest.json` | 9.0.0 |
+| Halaman dibuka di laptop dan HP, terang dan gelap | 165 dari 165 tanpa galat konsol |
+| Halaman melebar ke samping di 10 ukuran layar | 0 |
+| Urutan tab, menu, ubin terhadap 5.13.0 | 268 deret, urutan lama utuh; 8 deret mendapat tab atau menu baru |
+| Alur kerja dengan ketukan sungguhan, 5.13.0 dan sekarang | 14 dari 14 lulus, jumlah ketukan sama |
+| Elemen halaman lama yang tertahan di memori | 0 halaman |
 
-Belum diuji: perangkat Android fisik (seleksi teks native Android dan pembaca suara), iPad, layar 320 px, Obsidian versi lama (< 1.4).
+## Uji interaksi
 
----
+Dijalankan di laptop 1440×900 dan HP 390×844, sebagian juga di mode gelap.
 
-## Arsip: laporan uji 7.6.0
+| Uji | Yang dipastikan |
+|---|---|
+| Gerak | Penanda tab bergeser, salin menjadi centang, hapus di kolom cari, menu tekan lama, mati saat gerak dikurangi |
+| Panel | Fokus tidak keluar dari laci setelah 40 kali Tab, Esc menutup |
+| Dialog | Esc dan Batal tidak menghapus apa pun; Kosongkan menghapus; tidak ada dialog bawaan peramban |
+| Sorotan | Pilih teks, warnai, buka ulang, hapus; 53 singkatan dikenali; hanya satu bilah teks terpilih |
+| Resep | Pintasan panel, status tiap kategori, “belum dievaluasi” saat data kosong |
+| Daftar isi bab | Judul tidak tertutup; angka posisi benar; hilang saat pindah tab |
+| Patofisiologi | Putar, jeda, mundur, ketuk langkah, sorot jalur, ciutkan, perbesar, geser, layar penuh, buka bab, simpan SVG |
+| Cari di materi | Jumlah hasil, lompat, frasa yang terpotong huruf tebal, mode bab per bab, tidak mengubah isi |
+| Kuis | Tombol 1–4 dan Enter, tandai soal, keyakinan, tinjauan, performa per topik tersimpan |
+| Riwayat kalkulator | Kosong sampai hasil disalin; hapus satu; kosongkan |
 
-| Rangkaian | Perintah | Hasil |
-|---|---|---|
-| Pemeriksaan tipe | `npx tsc -noEmit` | Lulus |
-| Validasi data | `node scripts/validate-data.mjs` | Tidak ada galat |
-| Klinis | `npm run test:klinis` | 227 lulus |
-| Anatomi | `npm run test:anatomi` | 118 lulus |
-| Resep | `npm run test:resep` | 36 lulus |
-| Farmakokinetik | `npm run test:fk` | 13 lulus |
-| Pixel Clinic | `npm run test:pixel` | Lulus |
-| Build | `npm run build` | Berhasil |
-| Sapuan 165 halaman | harness, 1440×900 & 390×844 (mode HP) | 0 masalah |
-| Mesin widget dasbor | harness `dops.mjs` | Sunting/galeri/tambah/urungkan/batal/simpan berfungsi |
-| Mode gelap | tangkapan layar halaman utama | Konsisten |
+## Yang belum diuji
 
-Uji visual per fitur (tangkapan layar): tema berwarna di HP & laptop, Pemeriksaan fisik, Lab/EKG/Antidot/Favorit/Prosedur, perbandingan + PDF, pohon & peta golongan, farmakokinetik, 9 diagram mekanisme, draf & latihan resep, garis waktu 24 jam, penjelajah tata laksana.
-
-Belum diuji: perangkat Android fisik, iPad, layar 320 px & 1920 px secara menyeluruh, cetak fisik.
+Obsidian desktop dan HP Android asli, model anatomi HD, layanan daring (masuk akun, sinkron, unduhan paket), dan plugin lain di vault yang sama. Lihat `KNOWN-LIMITATIONS.md`.

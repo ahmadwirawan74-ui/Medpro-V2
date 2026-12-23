@@ -11,6 +11,8 @@ import { nextNumber } from "./letterhead";
 import { letterheadOn } from "./med-pdf";
 import { backBar, btn, card, grid, isoDay, note, num, pageHead, pdfBuild, PdfBlock, pdfSave, save, seg, select, store, text, tile, toggle } from "./kit";
 import { med } from "./medis";
+import { ambilTab } from "./f9/galeri";
+import { studioSurat } from "./f9/surat";
 
 export type Kind = "sakit" | "rujukan" | "sehat" | "consent" | "resume";
 const KINDS: [Kind, string, string, string, string][] = [
@@ -23,10 +25,10 @@ const KINDS: [Kind, string, string, string, string][] = [
 interface F { [k: string]: string }
 interface SS { counter: Record<string, number>; last: Record<string, F> }
 const ss = (hub: HubView) => store<SS>(hub, "surat", () => ({ counter: {}, last: {} }));
-const ui = { kind: "" as Kind | "", pid: "", f: {} as F };
+const ui = { studio: false, kind: "" as Kind | "", pid: "", f: {} as F };
 const today = () => new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-export function openSurat(hub: HubView, kind: Kind, pid = "") { ui.kind = kind; ui.pid = pid; ui.f = {}; if (pid) prefill(hub, kind, pid); hub.navigate("msurat"); }
+export function openSurat(hub: HubView, kind: Kind, pid = "") { ui.studio = false; ui.kind = kind; ui.pid = pid; ui.f = {}; if (pid) prefill(hub, kind, pid); hub.navigate("msurat"); }
 
 function lastNote(hub: HubView, pid: string): CpptNote | undefined { return cppt(hub).notes.filter((n) => n.pid === pid).sort((a, b) => b.t - a.t)[0]; }
 function prefill(hub: HubView, kind: Kind, pid: string) {
@@ -46,9 +48,12 @@ function prefill(hub: HubView, kind: Kind, pid: string) {
 }
 
 export function renderSurat(hub: HubView, el: HTMLElement) {
+	if (ambilTab(hub, "msurat") === "studio") { ui.studio = true; ui.kind = ""; }
+	if (ui.studio && !ui.kind) { backBar(el, "Semua surat", () => { ui.studio = false; hub.renderPage(); }); pageHead(el, { icon: "file-pen", title: "Studio surat", sub: "Isi, lihat lembarnya langsung, lalu periksa sebelum dicetak", color: "#7c3aed" }); studioSurat(hub, el.createDiv()); return; }
 	if (!ui.kind) {
 		pageHead(el, { icon: "mail", title: "Surat medis", sub: "Surat keterangan sakit, rujukan BPJS, keterangan sehat, informed consent, dan resume medis — terisi otomatis dari CPPT & identitas dokter, ekspor PDF", color: "#7c3aed" });
 		const g = grid(el, 260);
+		tile(g, { icon: "file-pen", title: "Studio surat", sub: "Delapan jenis surat dengan pratinjau lembar langsung, templat pribadi, dan label DRAF", color: "#7c3aed", on: () => { ui.studio = true; hub.renderPage(); } });
 		for (const [k, t, ic, c, sub] of KINDS) tile(g, { icon: ic, title: t, sub, color: c, on: () => { ui.kind = k; ui.f = { ...(ss(hub).last[k] ?? {}) }; hub.renderPage(); } });
 		const d = med(hub.plugin).doc;
 		if (!d?.name) note(el, "Lengkapi identitas dokter (nama, SIP, alamat praktik) di Pengaturan MedPro agar kop dan tanda tangan surat terisi.", "amber");

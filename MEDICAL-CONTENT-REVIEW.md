@@ -1,4 +1,25 @@
-# Tinjauan konten medis — Penyakit (MedPro 7.7.0)
+# Tinjauan konten medis
+
+## MedPro 9.0.0
+
+**Status: belum ditelaah dokter atau apoteker.** Tidak ada klaim persetujuan klinis. Database penyakit, obat, resep, dan anatomi tidak diubah.
+
+| Isi baru | Berkas | Yang perlu ditelaah lebih dulu |
+|---|---|---|
+| Tanda bahaya ABCDE dan per sistem | `src/f9/data/bahaya.ts` | Ambang tanda vital dan kelengkapan butir |
+| Triase ATS dan START | `data/triase.ts`, `bencana-inti.ts` | Kategori kunci tiap pasien |
+| Resusitasi | `data/resus.ts` | Urutan obat dan penilaian |
+| Antibiotik AWaRe dan spektrum | `data/abx.ts` | Kategori AWaRe 2025 dan aktivitas terhadap kuman |
+| Dosis ginjal dan hati | memakai `renal-dose.ts` lama | Tidak berubah, hanya tampilannya |
+| 22 pasien virtual | `data/virtual.ts` | Temuan, tindakan tepat, dan tindakan berbahaya |
+| 10 misi escape room | `data/misi.ts` | Kesimpulan dan pembahasan |
+| 27 topik ujian lisan | `data/lisan.ts` | Poin jawaban rujukan |
+| Mekanisme penyakit | `data/mekanisme.ts` | Urutan dan sasaran obat |
+| Atlas (kranial, fundus, otoskopi, preparat, lesi, fraktur, EKG) | `data/*.ts` | Kesesuaian gambar dengan kelainannya |
+| Partograf, kehamilan, vaksin program | `partograf.ts`, `hamil.ts`, `vaksin9.ts` | Ambang LCG 2020 dan jadwal program terbaru |
+| 60 tonggak sejarah dan 9 perbandingan pedoman | `data/sejarah.ts` | Tahun dan versi pedoman |
+
+## Penyakit (MedPro 7.7.0)
 
 **Status: belum ditinjau oleh dokter/apoteker peninjau.** Tidak ada klaim persetujuan klinis.
 

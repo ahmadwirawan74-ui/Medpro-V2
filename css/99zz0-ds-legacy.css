@@ -1,0 +1,77 @@
+/* ==========================================================================
+   MedPro 5.2 — token design system untuk TEMA LAMA (Biru Kaca, Modern gelap/terang, Klasik).
+   Komponen baru 5.2 (bilah atas, notifikasi, menu profil, pencarian Ctrl K, Favorit,
+   Kuis & latihan, tab/segmen/badge) memakai token --ds-*. Di tema lama token itu
+   diturunkan dari variabel tema lama sehingga komponen baru tetap serasi,
+   sementara tampilan lama lainnya tidak berubah.
+   ========================================================================== */
+.mp:not([data-mp-theme^="pro"]) {
+	--ds-primary: var(--mp-brand, var(--interactive-accent));
+	--ds-primary-hover: color-mix(in srgb, var(--ds-primary) 86%, #000);
+	--ds-primary-active: color-mix(in srgb, var(--ds-primary) 74%, #000);
+	--ds-primary-soft: color-mix(in srgb, var(--ds-primary) 13%, transparent);
+	--ds-primary-soft-2: color-mix(in srgb, var(--ds-primary) 24%, transparent);
+	--ds-primary-text: color-mix(in srgb, var(--ds-primary) 72%, var(--text-normal));
+	--ds-on-primary: #ffffff;
+	--ds-sky: color-mix(in srgb, var(--ds-primary) 8%, transparent);
+	--ds-sky-strong: color-mix(in srgb, var(--ds-primary) 22%, transparent);
+	--ds-accent: #0f9488;
+	--ds-accent-hover: #0c7d73;
+	--ds-accent-soft: color-mix(in srgb, #0f9488 15%, transparent);
+	--ds-accent-text: color-mix(in srgb, #0f9488 72%, var(--text-normal));
+	--ds-bg: var(--background-primary);
+	--ds-surface: var(--background-primary);
+	--ds-surface-2: var(--background-primary-alt, var(--background-primary));
+	--ds-sunken: var(--background-secondary);
+	--ds-sunken-2: var(--background-modifier-hover);
+	--ds-border: var(--mp-line, var(--background-modifier-border));
+	--ds-border-strong: var(--background-modifier-border-hover, var(--mp-line, var(--background-modifier-border)));
+	--ds-text: var(--text-normal); --ds-text-2: var(--text-muted); --ds-text-3: var(--text-muted); --ds-text-4: var(--text-faint);
+	--ds-success: #10b981; --ds-success-soft: color-mix(in srgb, #10b981 15%, transparent); --ds-success-text: color-mix(in srgb, #10b981 70%, var(--text-normal));
+	--ds-warning: #f59e0b; --ds-warning-soft: color-mix(in srgb, #f59e0b 16%, transparent); --ds-warning-text: color-mix(in srgb, #d97706 75%, var(--text-normal));
+	--ds-danger: #ef4444; --ds-danger-soft: color-mix(in srgb, #ef4444 14%, transparent); --ds-danger-text: color-mix(in srgb, #ef4444 75%, var(--text-normal));
+	--ds-info: #0ea5e9; --ds-info-soft: color-mix(in srgb, #0ea5e9 14%, transparent); --ds-info-text: color-mix(in srgb, #0ea5e9 72%, var(--text-normal));
+	--ds-hover: var(--background-modifier-hover);
+	--ds-pressed: color-mix(in srgb, var(--ds-primary) 18%, transparent);
+	--ds-disabled-bg: var(--background-modifier-hover); --ds-disabled-fg: var(--text-faint);
+	--ds-focus: 0 0 0 3px color-mix(in srgb, var(--ds-primary) 32%, transparent);
+	--ds-scrim: rgba(0, 0, 0, .45);
+	--ds-shadow-xs: 0 1px 2px rgba(0, 0, 0, .08);
+	--ds-shadow-sm: 0 2px 10px -4px rgba(0, 0, 0, .22);
+	--ds-shadow-md: 0 14px 34px -16px rgba(0, 0, 0, .38);
+	--ds-shadow-lg: 0 24px 60px -22px rgba(0, 0, 0, .55);
+	--ds-r-xs: 6px; --ds-r-sm: 8px; --ds-r-md: 12px; --ds-r-lg: 16px; --ds-r-xl: 20px; --ds-r-pill: 999px;
+	--ds-font: var(--font-interface); --ds-display: var(--font-interface);
+	--ds-fs-h1: 22px; --ds-fs-h2: 18px; --ds-fs-h3: 15.5px;
+	--ds-t1: 120ms; --ds-t2: 180ms; --ds-t3: 260ms;
+	--ds-nav-w: 252px; --ds-rail-w: 68px; --ds-top-h: 56px; --ds-bnav-h: 64px; --ds-page-max: 1120px;
+	--ds-grad: linear-gradient(135deg, var(--mp-brand, var(--interactive-accent)), var(--mp-brand2, var(--mp-brand, var(--interactive-accent))));
+	--ds-grad-hero: var(--ds-grad);
+	--ds-grad-violet: linear-gradient(135deg, #7c5cff, #4f6bff);
+}
+
+/* bilah atas baru di tema lama: kelompok kiri/kanan, kartu avatar */
+.mp:not([data-mp-theme^="pro"]) .mp-topbar { flex-wrap: nowrap; }
+.mp:not([data-mp-theme^="pro"]) .mp-topbar-t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.mp:not([data-mp-theme^="pro"]) .mp-topbar-grp { display: inline-flex; align-items: center; gap: 5px; }
+.mp:not([data-mp-theme^="pro"]) .mp-topbar-sep { display: inline-flex; }
+.mp:not([data-mp-theme^="pro"]) .mp-topbar-sep svg { width: 14px; height: 14px; }
+.mp:not([data-mp-theme^="pro"]) .mp-top-search { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; height: 34px; width: clamp(180px, 24vw, 300px); padding: 0 10px; border-radius: 10px; border: 1px solid var(--ds-border); background: var(--ds-sunken); color: var(--text-muted); cursor: pointer; font-size: 13px; }
+.mp:not([data-mp-theme^="pro"]) .mp-top-search:hover { color: var(--text-normal); border-color: var(--ds-primary); }
+.mp:not([data-mp-theme^="pro"]) .mp-top-search-k kbd { font-size: 10.5px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--ds-border); background: var(--ds-surface); color: var(--text-muted); font-family: var(--font-monospace); }
+.mp:not([data-mp-theme^="pro"]) .mp-top-bell { position: relative; }
+.mp:not([data-mp-theme^="pro"]) .mp-top-bell-n { top: 0; right: -2px; min-width: 15px; height: 15px; font-size: 9.5px; font-weight: 800; line-height: 1; }
+.mp:not([data-mp-theme^="pro"]) .mp-top-mecard { display: inline-flex; align-items: center; gap: 8px; }
+.mp:not([data-mp-theme^="pro"]) .mp-top-av, .mp:not([data-mp-theme^="pro"]) .mp-nav-av { display: grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; background: color-mix(in srgb, var(--ds-primary) 18%, transparent); color: var(--ds-primary-text); font-weight: 800; }
+.mp:not([data-mp-theme^="pro"]) .mp-top-av { width: 32px; height: 32px; font-size: 13px; }
+@container mp (max-width: 1080px) {
+	.mp:not([data-mp-theme^="pro"]) .mp-top-search { width: 40px; padding: 0; justify-content: center; }
+	.mp:not([data-mp-theme^="pro"]) :is(.mp-top-search-t, .mp-top-search-k) { display: none; }
+}
+/* sorotan kata kunci hasil pencarian (Ctrl K) di tema lama */
+.mp:not([data-mp-theme^="pro"]) :is(.mp-qs, .mp-qs-list, .mp-ds-hl) mark { background: color-mix(in srgb, #f5c542 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* ---------- perbaikan umum (semua tema) ---------- */
+/* ubin "Bagian klinis": label satu kata panjang (mis. Gastroenterologi) tidak lagi menabrak ubin sebelahnya */
+.mp .mp-bgn-mini { width: auto; min-width: 78px; padding-inline: 2px; }
+.mp .mp-bgn-minit { white-space: nowrap; }

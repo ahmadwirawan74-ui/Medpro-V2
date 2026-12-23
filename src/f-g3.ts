@@ -6,6 +6,8 @@
  * (deteksi dini kanker payudara & leher rahim); ACG/USPSTF kolorektal 2021; Permenkes 1501/2010 & Pedoman PE-KLB Kemenkes;
  * PMK 56/2016 Penyakit Akibat Kerja; Permenaker 5/2018 (NAB kebisingan 85 dBA/8 jam); NIOSH 1998.
  */
+import { ambilTab } from "./f9/galeri";
+import { linimasaVaksin } from "./f9/vaksin9";
 import type { HubView } from "./hub-view";
 import { btn, card, fmtN, result, store, table, tgl } from "./kit";
 import { md, numIn, refPage } from "./f-ref";
@@ -171,7 +173,7 @@ function kerja(hub: HubView, el: HTMLElement) {
 - Ergonomi kerja duduk/komputer: aturan 20-20-20 untuk mata (tiap 20 menit, lihat 20 kaki/6 m, selama 20 detik), istirahat peregangan tiap jam`);
 }
 
-export function renderVaksin(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "vaksin", icon: "syringe", title: "Imunisasi kejar & vaksin dewasa", sub: "Jadwal susulan otomatis dari riwayat buku KIA, vaksinasi dewasa, umrah/haji & kedokteran perjalanan", color: "#16a34a", tabs: [["kejar", "Imunisasi kejar anak", "calendar-check", catchup], ["dewasa", "Dewasa & perjalanan", "plane", DEWASA]] }); }
+export function renderVaksin(hub: HubView, el: HTMLElement) { const t9 = ambilTab(hub, "mvaksin"), rt = store<Record<string, string>>(hub, "reftab", () => ({})); if (t9) rt.vaksin = t9; else rt.vaksin ??= "kejar"; refPage(hub, el, { key: "vaksin", icon: "syringe", title: "Imunisasi kejar & vaksin dewasa", sub: "Jadwal susulan otomatis dari riwayat buku KIA, vaksinasi dewasa, umrah/haji & kedokteran perjalanan", color: "#16a34a", tabs: [["linimasa", "Linimasa vaksin", "gantt-chart", linimasaVaksin], ["kejar", "Imunisasi kejar anak", "calendar-check", catchup], ["dewasa", "Dewasa & perjalanan", "plane", DEWASA]] }); }
 export function renderSkrining(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "skrining", icon: "scan-search", title: "Skrining kanker", sub: "IVA/papsmear/HPV, SADARI & SADANIS, kolorektal (FIT), paru, hati, nasofaring, tanda bahaya & alur rujukan", color: "#be185d", tabs: [["kanker", "Skrining", "scan-search", KANKER]] }); }
 export function renderEpid(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "epid", icon: "trending-up", title: "Epidemiologi & KLB", sub: "Attack rate & CFR, kurva epidemi dari tanggal sakit, langkah penyelidikan KLB, draf laporan W1", color: "#ea580c", tabs: [["epid", "KLB", "trending-up", epid]] }); }
 export function renderKerja(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "kerja", icon: "hard-hat", title: "Kesehatan kerja", sub: "Kalkulator paparan bising, 7 langkah diagnosis penyakit akibat kerja, surat laik kerja/terbang/menyelam", color: "#ca8a04", tabs: [["kerja", "Kesehatan kerja", "hard-hat", kerja]] }); }

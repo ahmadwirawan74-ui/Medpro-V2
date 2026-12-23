@@ -3,8 +3,10 @@
  * Dilengkapi fonokardiogram bergerak, penjelasan, tautan titik auskultasi 3D, dan kuis tebak bunyi.
  * Bunyi sintetis adalah pendekatan didaktik — dengarkan dengan headphone/earphone (frekuensi rendah).
  */
+import { catatJawab } from "./f9/dasar";
 import type { HubView } from "./hub-view";
 import { openAnatMode } from "./med-anat";
+import { bukaAlat } from "./ct/dwi";
 import { play } from "./sound";
 import { alertBox, btn, card, grid, note, pageHead, tabs, tile, Tone } from "./kit";
 
@@ -39,27 +41,31 @@ export const SOUNDS: Snd[] = [
 ];
 
 // ------------------------------------------------------------------ mesin audio
-class Engine {
+export class Engine {
 	ctx: AudioContext | null = null; master: GainNode | null = null; noiseBuf: AudioBuffer | null = null; timer = 0; next = 0; snd: Snd | null = null; hr = 72; on = false; t0 = 0; vol = 0.8;
-	start(s: Snd, hr: number) {
-		this.stop();
+	/** Konteks audio dan derau putih; dipakai juga oleh Studio stetoskop. */
+	protected siap(): AudioContext {
 		if (!this.ctx) { const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; this.ctx = new AC(); }
 		const c = this.ctx; void c.resume();
+		if (!this.noiseBuf) { const n = c.sampleRate * 2; this.noiseBuf = c.createBuffer(1, n, c.sampleRate); const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+		return c;
+	}
+	start(s: Snd, hr: number) {
+		this.stop(); const c = this.siap();
 		this.master = c.createGain(); this.master.gain.value = this.vol;
 		const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = s.grp === "jantung" ? 1400 : 2600;
 		this.master.connect(lp); lp.connect(c.destination);
-		if (!this.noiseBuf) { const n = c.sampleRate * 2; this.noiseBuf = c.createBuffer(1, n, c.sampleRate); const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
 		this.snd = s; this.hr = hr; this.on = true; this.next = c.currentTime + 0.08; this.t0 = this.next;
 		this.timer = window.setInterval(() => this.sched(), 60);
 		this.sched();
 	}
 	stop() { this.on = false; window.clearInterval(this.timer); this.timer = 0; if (this.master) { try { this.master.gain.setTargetAtTime(0, this.ctx!.currentTime, 0.02); const m = this.master; window.setTimeout(() => m.disconnect(), 200); } catch { /* */ } } this.master = null; }
 	setVol(v: number) { this.vol = v; if (this.master && this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
-	private sched() {
+	protected sched() {
 		if (!this.on || !this.ctx || !this.snd) return;
 		while (this.next < this.ctx.currentTime + 0.5) { const cy = this.snd.cycle(this.hr); for (const e of cy.ev) this.play(e, this.next + e.t); this.next += cy.len; }
 	}
-	private env(g: GainNode, t: number, e: Ev) {
+	protected env(g: GainNode, t: number, e: Ev) {
 		const p = g.gain; const a = e.amp, d = e.dur;
 		p.setValueAtTime(0.0001, t);
 		switch (e.shape) {
@@ -70,8 +76,8 @@ class Engine {
 			default: p.linearRampToValueAtTime(a, t + Math.min(0.03, d * 0.2)); p.setValueAtTime(a, t + d * 0.85); p.linearRampToValueAtTime(0.0001, t + d);
 		}
 	}
-	private play(e: Ev, t: number) {
-		const c = this.ctx!; const out = this.master!;
+	protected play(e: Ev, t: number, out: AudioNode = this.master!) {
+		const c = this.ctx!;
 		if (e.kind === "thump") {
 			const o = c.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(e.f * 1.6, t); o.frequency.exponentialRampToValueAtTime(e.f, t + e.dur * 0.6);
 			const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(e.amp, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0005, t + e.dur);
@@ -97,7 +103,9 @@ class Engine {
 	phase(): number { if (!this.on || !this.ctx || !this.snd) return -1; const len = this.snd.cycle(this.hr).len; return (((this.ctx.currentTime - this.t0) % len) + len) % len / len; }
 }
 const E = new Engine();
-export const stopAusk = () => E.stop();
+/** Penghenti tambahan (Studio stetoskop) ikut dipanggil saat halaman ditinggalkan. */
+export const HENTI_AUSK = new Set<() => void>();
+export const stopAusk = () => { E.stop(); for (const f of HENTI_AUSK) f(); };
 /** Fase siklus (0..1) untuk kursor fonokardiogram; −1 bila tidak berbunyi. */
 export const auskFase = () => E.phase();
 export const auskAktif = (id: string) => E.now() === id;
@@ -107,6 +115,7 @@ const ui = { tab: "jantung" as "jantung" | "paru" | "kuis", cur: "normal", hr: 7
 export function renderAusk(hub: HubView, el: HTMLElement) {
 	const act = pageHead(el, { icon: "audio-lines", title: "Simulasi auskultasi", sub: "Bunyi jantung & paru disintesis langsung oleh aplikasi (tanpa rekaman) — fonokardiogram, penjelasan, titik auskultasi 3D, dan kuis tebak bunyi", color: "#e11d48" });
 	btn(act, "Titik auskultasi 3D", "person-standing", () => { E.stop(); openAnatMode(hub, "ausk"); }, "soft");
+	btn(act, "Stetoskop virtual", "stethoscope", () => { E.stop(); bukaAlat(hub, "mauskultasi"); }, "soft");
 	tabs(el, [{ id: "jantung", label: "Bunyi jantung", icon: "heart" }, { id: "paru", label: "Bunyi paru", icon: "wind" }, { id: "kuis", label: "Kuis tebak bunyi", icon: "target" }], ui.tab, (id) => { E.stop(); ui.tab = id as typeof ui.tab; if (id !== "kuis") ui.cur = SOUNDS.find((s) => s.grp === id)!.id; hub.renderPage(); });
 	note(el, "Gunakan earphone/headphone. Bunyi sintetis menyerupai pola, durasi, dan nada bunyi asli untuk belajar mengenali; bunyi pasien sesungguhnya lebih bervariasi.", "blue", "headphones");
 	if (ui.tab === "kuis") return quiz(hub, el);
@@ -174,7 +183,7 @@ function quiz(hub: HubView, el: HTMLElement) {
 	for (const id of q.opts) {
 		const o = SOUNDS.find((x) => x.id === id)!;
 		const b = opts.createEl("button", { cls: "mp-ausk-opt" + (q.ans ? (id === q.cur ? " is-right" : id === q.ans ? " is-wrong" : "") : ""), text: o.name });
-		b.onclick = () => { if (q.ans) return; q.ans = id; q.n++; if (id === q.cur) { q.score++; play("correct"); } else play("wrong"); hub.renderPage(); };
+		b.onclick = () => { if (q.ans) return; q.ans = id; q.n++; catatJawab(hub, { modul: "Kuis auskultasi", topik: s.name, benar: id === q.cur, soal: `Mengenali bunyi ${s.name}`, jawab: o.name, kunci: s.name, xp: 0 }); if (id === q.cur) { q.score++; play("correct"); } else play("wrong"); hub.renderPage(); };
 	}
 	if (q.ans) btn(el, "Soal berikutnya", "arrow-right", () => { E.stop(); newQ(); hub.renderPage(); }, "primary");
 }

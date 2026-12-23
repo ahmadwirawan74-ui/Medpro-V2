@@ -2,6 +2,7 @@
  * MedPro 5.13 — Mode ujian UKMPPD: soal campuran berwaktu dari materi MedPro + catatan RemNote-mu.
  * Proporsi per sistem mengikuti jumlah penyakit SKDI per sistem (tingkat 4 & 3B diberi bobot lebih) — bukan kisi-kisi resmi.
  */
+import { catatJawab } from "../f9/dasar";
 import { Notice } from "obsidian";
 import type { HubView } from "../hub-view";
 import { arenaAddXp } from "../arena";
@@ -10,7 +11,7 @@ import { DISEASES, diseaseById, type Disease } from "../med-dis";
 import { openDisease } from "../medis3";
 import { store } from "../kit";
 import { play } from "../sound";
-import { dsBtn } from "../ui/ds";
+import { dsBtn, tanya } from "../ui/ds";
 import { buildMcq, rangesOf } from "../rn/quiz";
 import { rnLoad } from "../rn/store";
 import { overlay, setBar } from "../rn/ov";
@@ -88,7 +89,7 @@ function runExam(hub: HubView, qs: ExQ[], minutes: number) {
 		dsBtn(nav, "", { icon: "chevron-left", title: "Sebelumnya", size: "sm", on: () => { if (i > 0) { i--; draw(); } } });
 		dsBtn(nav, flag.has(i) ? "Batal tandai" : "Tandai", { icon: "flag", size: "sm", on: () => { if (flag.has(i)) flag.delete(i); else flag.add(i); draw(); } });
 		dsBtn(nav, "", { icon: "chevron-right", title: "Berikutnya", size: "sm", on: () => { if (i < qs.length - 1) { i++; draw(); } } });
-		dsBtn(nav, "Selesai & nilai", { icon: "check", variant: "primary", size: "sm", on: () => { const left = ans.filter((x) => x < 0).length; if (left && !window.confirm(`${left} soal belum dijawab. Selesaikan ujian sekarang?`)) return; finish(); } });
+		dsBtn(nav, "Selesai & nilai", { icon: "check", variant: "primary", size: "sm", on: async () => { const left = ans.filter((x) => x < 0).length; if (left && !await tanya(`${left} soal belum dijawab. Selesaikan ujian sekarang?`)) return; finish(); } });
 		const grid = b.createDiv("mp-ex-grid");
 		qs.forEach((_, k) => { const x = grid.createEl("button", { cls: "mp-ex-gi" + (k === i ? " is-cur" : "") + (ans[k] >= 0 ? " is-ans" : "") + (flag.has(k) ? " is-flag" : ""), text: String(k + 1), attr: { type: "button" } }); x.onclick = () => { i = k; draw(); }; });
 		ov.key((e) => { const k = "12345abcde".indexOf(e.key.toLowerCase()); if (k >= 0 && k % 5 < q.opts.length) { e.preventDefault(); ans[i] = k % 5; if (i < qs.length - 1) i++; draw(); } else if (e.key === "ArrowRight") { if (i < qs.length - 1) { i++; draw(); } } else if (e.key === "ArrowLeft") { if (i > 0) { i--; draw(); } } });
@@ -97,6 +98,7 @@ function runExam(hub: HubView, qs: ExQ[], minutes: number) {
 		if (finished) return; finished = true; window.clearInterval(tk); ov.key(null);
 		const secs = Math.round((Date.now() - t0) / 1000); const ok = qs.filter((q, k) => ans[k] === q.ans).length; const pct = Math.round((ok / qs.length) * 100);
 		const sys: Record<string, [number, number]> = {}; qs.forEach((q, k) => { const s = (sys[q.sys] ??= [0, 0]); s[1]++; if (ans[k] === q.ans) s[0]++; });
+		qs.forEach((q, k) => { if (ans[k] >= 0) catatJawab(hub, { modul: "Ujian UKMPPD", topik: diseaseById(q.dz)?.name ?? "Catatan pengguna", sys: q.sys, dz: q.dz || undefined, benar: ans[k] === q.ans, soal: q.q + (q.sub ? ` ${q.sub}` : ""), jawab: q.opts[ans[k]], kunci: q.opts[q.ans], bahas: q.why, xp: 0 }); });
 		const H = hist(hub).h; H.push({ t: Date.now(), n: qs.length, ok, secs, sys }); if (H.length > 50) H.splice(0, H.length - 50); hub.plugin.requestSave();
 		const b = ov.body; b.empty(); setBar(ov, 1);
 		const r = b.createDiv("mp-fc-end");

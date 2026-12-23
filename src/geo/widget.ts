@@ -11,6 +11,7 @@ import { createGeoMap, type GeoMapCtl } from "./map";
 import { setGeoFocus } from "./page";
 import { effLevel, indCache, infoRows, kasusDs, openDataManager, resolveSel, selectRow, statChips } from "./ui";
 import type { Lvl } from "./types";
+import { saatLepas } from "../ui/lepas";
 
 export function geoDashCard(hub: HubView, host: HTMLElement) {
 	const g = geoStore(hub.plugin);
@@ -92,6 +93,6 @@ export function geoDashCard(hub: HubView, host: HTMLElement) {
 	};
 	if (typeof IntersectionObserver !== "undefined") {
 		const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); boot(); } }, { rootMargin: "120px" });
-		io.observe(mapHost);
+		io.observe(mapHost); saatLepas(mapHost, () => io.disconnect());
 	} else window.setTimeout(boot, 1200);
 }

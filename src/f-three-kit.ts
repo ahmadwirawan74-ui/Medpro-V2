@@ -7,6 +7,8 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { palette, sysGeo, systems } from "./anat3d-store";
+import { saatLepas } from "./ui/lepas";
+import { lepasLUT } from "./gl-lepas";
 
 export const C = { white: 0xecece8, warm: 0xd8d8d4, alu: 0xc4c7cc, char: 0x1e2022, orange: 0xff5500, cobalt: 0x1d5bff, yellow: 0xffb800, red: 0xe62e2d, wood: 0xb07a4a, woodD: 0x8a5a33, rubber: 0x2a2c2e, steel: 0xa9adb3, skin: 0xe2b896, glass: 0x9fd7ff };
 const MATS = new Map<string, THREE.Material>();
@@ -135,7 +137,7 @@ export function miniViewer(host: HTMLElement, obj: THREE.Object3D, o: { h?: numb
 	const cam = new THREE.PerspectiveCamera(35, 1, rad / 50, rad * 50);
 	let dist = rad / Math.tan((35 * Math.PI) / 360) * 1.25, yaw = 0.6, pitch = 0.25, drag = false, lx = 0, ly = 0, auto = o.auto !== false, raf = 0, idle = 0;
 	const size = () => { const w = wrap.clientWidth || 300, h = wrap.clientHeight || 240; r.setSize(w, h, false); r.domElement.style.width = "100%"; r.domElement.style.height = "100%"; cam.aspect = w / h; cam.updateProjectionMatrix(); };
-	size(); const ro = new ResizeObserver(size); ro.observe(wrap);
+	size(); const ro = new ResizeObserver(size); ro.observe(wrap); saatLepas(wrap, () => ro.disconnect());
 	const el = r.domElement; el.style.touchAction = "none";
 	const pts = new Map<number, [number, number]>(); let pinch0 = 0;
 	el.addEventListener("pointerdown", (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); drag = true; lx = e.clientX; ly = e.clientY; auto = false; el.setPointerCapture(e.pointerId); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
@@ -151,7 +153,7 @@ export function miniViewer(host: HTMLElement, obj: THREE.Object3D, o: { h?: numb
 		cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 0, 0);
 		r.render(sc, cam); raf = requestAnimationFrame(loop);
 	};
-	const stop = () => { cancelAnimationFrame(raf); ro.disconnect(); disposeTree(sc); r.dispose(); r.forceContextLoss(); };
+	const stop = () => { cancelAnimationFrame(raf); ro.disconnect(); lepasLUT(r, sc); disposeTree(sc); for (const m of MATS.values()) m.dispose(); /* material bersama: lepas kaitan ke renderer ini, tetap bisa dipakai lagi */ r.dispose(); r.forceContextLoss(); };
 	raf = requestAnimationFrame(loop);
 	return { stop };
 }

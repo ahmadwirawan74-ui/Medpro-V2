@@ -14,15 +14,15 @@ import { drugById, openDrug } from "../medis";
 import { redFlags } from "../dz-extra";
 import { dsConfirm, dsDrawer } from "../ui/ds";
 import { btn } from "../ui/kit8";
-import { tile } from "../ui/tiles";
+import { tile } from "../ui/ikon";
 import { KALK } from "../kalk/def";
 import { relatedCalcsFrom } from "./kalk-map";
 export const relatedCalcs = (d: Disease) => relatedCalcsFrom(d, KALK);
 
 export function calcChips(hub: HubView, host: HTMLElement, d: Disease) {
 	const C = relatedCalcs(d); if (!C.length) return;
-	const w = host.createDiv("mp5-calc"); w.createDiv({ cls: "k", text: "Kalkulator terkait" });
-	for (const c of C) { const b = w.createEl("button", { cls: "mp5-calc-b", attr: { type: "button", title: c.s ?? c.t } }); tile(b, "kalkulator", 22); b.createSpan({ text: c.t }); b.onclick = () => (c.id === "@mlukabakar" ? hub.navigate("mlukabakar") : openKalk(hub, c.id)); }
+	const w = host.createDiv("mp-kt"); w.createDiv({ cls: "mp-dza-k", text: "Kalkulator terkait" });
+	for (const c of C) { const b = w.createEl("button", { cls: "mp-kt-b", attr: { type: "button", title: c.s ?? c.t } }); tile(b, "kalkulator", 22); b.createSpan({ text: c.t }); b.onclick = () => (c.id === "@mlukabakar" ? hub.navigate("mlukabakar") : openKalk(hub, c.id)); }
 }
 
 // ------------------------------------------------------------------ ruang klinis: checklist 4 status
@@ -43,20 +43,20 @@ const groups = (d: Disease): Grp[] => [
 const key = (g: string, i: number) => `${g}:${i}`;
 export function clinicalWs(hub: HubView, b: HTMLElement, d: Disease, goTab: (t: string) => void, openDz: (id: string) => void) {
 	const S = ws(hub), cur = (S.c[d.id] ??= {}), G = groups(d).filter((g) => g.items.length);
-	const top = b.createDiv("mp5-ws-top"); top.createDiv({ cls: "mpu-hint", text: "Checklist belajar/klinis untuk penyakit ini. Butir kosong = belum diperiksa (bukan normal). Isian tidak tersimpan ke rekam pasien; draf SOAP baru masuk CPPT setelah Anda tinjau." });
-	const sum = top.createDiv("mp5-ws-sum"), acts = top.createDiv("mp5-ws-acts");
+	const top = b.createDiv("mp-wk-top"); top.createDiv({ cls: "mp-small mp-muted", text: "Checklist belajar/klinis untuk penyakit ini. Butir kosong = belum diperiksa (bukan normal). Isian tidak tersimpan ke rekam pasien; draf SOAP baru masuk CPPT setelah Anda tinjau." });
+	const sum = top.createDiv("mp-wk-sum"), acts = top.createDiv("mp-dz-links");
 	btn(acts, "Buat draf SOAP", "clipboard-plus", () => soap(hub, d, cur), "primary", { sm: true });
 	btn(acts, "Obat", "pill", () => goTab("obat"), "", { sm: true }); if (d.rx.length) btn(acts, "Resep panduan", "resep", () => goTab("rx"), "", { sm: true }); btn(acts, "Draf resep", "file-pen-line", () => hub.navigate("medresep"), "", { sm: true });
 	btn(acts, "Pemeriksaan fisik", "stethoscope", () => hub.navigate("medpf"), "", { sm: true }); btn(acts, "CPPT", "clipboard-list", () => hub.navigate("medcppt"), "", { sm: true }); btn(acts, "Gawat darurat", "siren", () => hub.navigate("mdarurat"), "", { sm: true });
 	btn(acts, "Kosongkan", "rotate-ccw", async () => { if (await dsConfirm(hub.contentEl, { title: "Kosongkan checklist?", message: "Semua butir kembali ke \u201cBelum diperiksa\u201d.", confirm: "Kosongkan" })) { S.c[d.id] = {}; hub.plugin.requestSave(); hub.renderPage(); } }, "ghost", { sm: true });
 	calcChips(hub, top, d);
-	const upd = () => { const v = Object.values(cur); sum.empty(); for (const [s, l, c] of ST) { const n = s === 0 ? G.filter((g) => g.check).reduce((a, g) => a + g.items.length, 0) - v.length : v.filter((x) => x === s).length; sum.createSpan({ cls: "mp5-ws-n is-" + c, text: `${n} ${l.toLowerCase()}` }); } };
+	const upd = () => { const v = Object.values(cur); sum.empty(); for (const [s, l, c] of ST) { const n = s === 0 ? G.filter((g) => g.check).reduce((a, g) => a + g.items.length, 0) - v.length : v.filter((x) => x === s).length; sum.createSpan({ cls: "mp-wk-n is-" + c, text: `${n} ${l.toLowerCase()}` }); } };
 	for (const g of G) {
-		const sec = b.createDiv("mp5-ws-g"); sec.style.setProperty("--c", g.col); const h = sec.createDiv("h"); tile(h.createSpan("i"), g.tile, 28); h.createSpan({ cls: "t", text: g.t }); h.createSpan({ cls: "c", text: String(g.items.length) });
+		const sec = b.createDiv("mp-wk-g"); sec.style.setProperty("--c", g.col); const h = sec.createDiv("h"); tile(h.createSpan("i"), g.tile, 28); h.createSpan({ cls: "t", text: g.t }); h.createSpan({ cls: "c", text: String(g.items.length) });
 		g.items.forEach((t, i) => {
-			const r = sec.createDiv("mp5-ws-r"); r.createDiv({ cls: "x", text: t });
+			const r = sec.createDiv("mp-wk-r"); r.createDiv({ cls: "x", text: t });
 			if (!g.check) { if (g.k === "dd") { const dz = DISEASES.find((x) => x.name.toLowerCase() === t.toLowerCase().split(/[(,]/)[0].trim()); if (dz) btn(r, "Buka", "arrow-right", () => openDz(dz.id), "ghost", { sm: true }); } return; }
-			const sg = r.createDiv({ cls: "mp5-ws-s", attr: { role: "radiogroup", "aria-label": t } }), k2 = key(g.k, i);
+			const sg = r.createDiv({ cls: "mp-wk-s", attr: { role: "radiogroup", "aria-label": t } }), k2 = key(g.k, i);
 			for (const [s, l, c] of ST) { const x = sg.createEl("button", { cls: "is-" + c, text: l, attr: { type: "button", role: "radio" } }); const on = (cur[k2] ?? 0) === s; x.toggleClass("is-on", on); x.setAttr("aria-checked", String(on)); x.onclick = () => { if (s === 0) delete cur[k2]; else cur[k2] = s; sg.querySelectorAll("button").forEach((y) => { const o = y === x; y.toggleClass("is-on", o); y.setAttr("aria-checked", String(o)); }); r.toggleClass("is-pos", s === 1); hub.plugin.requestSave(); upd(); }; }
 			r.toggleClass("is-pos", cur[k2] === 1);
 		});
@@ -73,11 +73,11 @@ function soap(hub: HubView, d: Disease, cur: Record<string, St>) {
 	const P = ["[Rencana — belum dilakukan]", ...pick("pn", 0).slice(0, 6).map((x) => `Periksa: ${x}`)];
 	const TX = [...d.farm.slice(0, 4).map((x) => `Pertimbangan dari materi (sesuaikan pasien): ${x}`), ...d.non.slice(0, 3).map((x) => `Nonfarmakologi (dari materi): ${x}`), ...(d.edu.length ? [`Edukasi: ${d.edu.slice(0, 2).join("; ")}`] : [])];
 	dsDrawer(hub.contentEl, "Draf SOAP", (b, close) => {
-		b.createDiv({ cls: "mpu-hint", text: "Hanya butir yang Anda tandai positif/negatif yang ditulis. Tinjau dan ubah sebelum dikirim; CPPT tetap meminta Anda menyimpan." });
+		b.createDiv({ cls: "mp-small mp-muted", text: "Hanya butir yang Anda tandai positif/negatif yang ditulis. Tinjau dan ubah sebelum dikirim; CPPT tetap meminta Anda menyimpan." });
 		const f: Record<string, HTMLTextAreaElement> = {};
-		for (const [k, l, v] of [["s", "S — Subjektif", S], ["o", "O — Objektif", O], ["a", "A — Asesmen", A], ["p", "P — Rencana", P]] as const) { const w = b.createDiv("mp5-soap"); w.createDiv({ cls: "l", text: l }); const t = w.createEl("textarea", { attr: { rows: String(Math.min(8, Math.max(3, v.length + 1))) } }); t.value = v.join("\n"); f[k] = t; }
-		if (TX.length) { const ins = btn(b.createDiv("mpu-actrow"), "Sisipkan pertimbangan tata laksana dari materi", "list-plus", () => { f.p.value = `${f.p.value.trimEnd()}\n${TX.join("\n")}`; f.p.rows = Math.min(12, f.p.value.split("\n").length + 1); ins.disabled = true; }, "soft", { sm: true }); }
-		const a = b.createDiv("mpu-actrow");
+		for (const [k, l, v] of [["s", "S — Subjektif", S], ["o", "O — Objektif", O], ["a", "A — Asesmen", A], ["p", "P — Rencana", P]] as const) { const w = b.createDiv("mp-soap"); w.createDiv({ cls: "l", text: l }); const t = w.createEl("textarea", { attr: { rows: String(Math.min(8, Math.max(3, v.length + 1))) } }); t.value = v.join("\n"); f[k] = t; }
+		if (TX.length) { const ins = btn(b.createDiv("mp-dz-links"), "Sisipkan pertimbangan tata laksana dari materi", "list-plus", () => { f.p.value = `${f.p.value.trimEnd()}\n${TX.join("\n")}`; f.p.rows = Math.min(12, f.p.value.split("\n").length + 1); ins.disabled = true; }, "soft", { sm: true }); }
+		const a = b.createDiv("mp-dz-links");
 		// Diagnosis CPPT sengaja tidak diisi: dokter memilih diagnosis kerja sendiri di CPPT.
 		btn(a, "Kirim ke CPPT untuk ditinjau", "clipboard-plus", () => { close(); cpptPrefill(hub, { s: f.s.value, o: f.o.value, a: f.a.value, p: f.p.value }); }, "primary");
 		btn(a, "Salin", "copy", () => { void navigator.clipboard?.writeText(`S:\n${f.s.value}\n\nO:\n${f.o.value}\n\nA:\n${f.a.value}\n\nP:\n${f.p.value}`); new Notice("Draf SOAP disalin"); });
@@ -97,9 +97,9 @@ export function knowledgeGraph(hub: HubView, b: HTMLElement, d: Disease, openDz:
 		{ k: "r", t: "Faktor risiko & etiologi", col: "#65a30d", items: [...(d.etio ?? [])].slice(0, 5).map((t) => ({ t })) },
 	].filter((c) => c.items.length);
 	const st = store<{ off: string[] }>(hub, "dzGraph", () => ({ off: [] }));
-	const w = b.createDiv("mp5-kg"), bar = w.createDiv("mp5-kg-bar"), box = w.createDiv("mp5-kg-box"), info = w.createDiv({ cls: "mp5-kg-info", attr: { "aria-live": "polite" } });
-	bar.createSpan({ cls: "mpu-hint", text: "Relasi diambil dari isi materi ini (tidak ditebak). Klik simpul untuk detail." });
-	const chips = bar.createDiv("mp5-kg-chips");
+	const w = b.createDiv("mp-kg"), bar = w.createDiv("mp-kg-bar"), box = w.createDiv("mp-kg-box"), info = w.createDiv({ cls: "mp-kg-info", attr: { "aria-live": "polite" } });
+	bar.createSpan({ cls: "mp-small mp-muted", text: "Relasi diambil dari isi materi ini (tidak ditebak). Klik simpul untuk detail." });
+	const chips = bar.createDiv("mp-kg-chips");
 	const draw = () => {
 		box.empty(); const on = CATS.filter((c) => !st.off.includes(c.k)), NS = "http://www.w3.org/2000/svg", W = 980, H = 680, cx = W / 2, cy = H / 2;
 		const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `Peta pengetahuan ${d.name}`); box.appendChild(svg);
@@ -124,15 +124,15 @@ export function knowledgeGraph(hub: HubView, b: HTMLElement, d: Disease, openDz:
 		for (const n of NN) {
 			const c = n.c, it = n.it;
 			if (!it) { const hg = el("g", {}); el("rect", { x: n.x - 70, y: n.y - 15, width: 140, height: 30, rx: 15, fill: c.col }, hg); el("text", { x: n.x, y: n.y + 4.5, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#fff" }, hg).textContent = c.t; continue; }
-			const g = el("g", { class: "mp5-kg-n" + (it.on ? " is-link" : ""), tabindex: 0, role: "button", "aria-label": `${c.t}: ${it.t}` });
-			el("rect", { x: n.x - n.w / 2, y: n.y - 13, width: n.w, height: 26, rx: 13, fill: "var(--mp-surface, #fff)", stroke: c.col, "stroke-width": 1.6 }, g); el("text", { x: n.x, y: n.y + 4, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, g).textContent = n.lab;
+			const g = el("g", { class: "mp-kg-n" + (it.on ? " is-link" : ""), tabindex: 0, role: "button", "aria-label": `${c.t}: ${it.t}` });
+			el("rect", { x: n.x - n.w / 2, y: n.y - 13, width: n.w, height: 26, rx: 13, fill: "var(--ds-surface)", stroke: c.col, "stroke-width": 1.6 }, g); el("text", { x: n.x, y: n.y + 4, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, g).textContent = n.lab;
 			const pick = () => { info.empty(); const h = info.createDiv("h"); h.style.setProperty("--c", c.col); h.createSpan({ cls: "k", text: c.t }); info.createDiv({ cls: "t", text: it.t }); if (it.on) btn(info, c.k === "o" ? "Buka monografi obat" : "Buka materi penyakit", "arrow-right", it.on, "", { sm: true }); };
 			g.addEventListener("click", pick); g.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter") pick(); });
 		}
-		const cg = el("g", {}); el("circle", { cx, cy, r: 62, fill: "#4f46e5" }, cg); const words = d.name.split(" "), L: string[] = []; for (const x of words) { if (L.length && (L[L.length - 1] + " " + x).length <= 14) L[L.length - 1] += " " + x; else L.push(x); }
+		const cg = el("g", {}); el("circle", { cx, cy, r: 62, fill: "var(--ds-primary)" }, cg); const words = d.name.split(" "), L: string[] = []; for (const x of words) { if (L.length && (L[L.length - 1] + " " + x).length <= 14) L[L.length - 1] += " " + x; else L.push(x); }
 		L.slice(0, 4).forEach((t, i, A) => { el("text", { x: cx, y: cy + (i - (A.length - 1) / 2) * 15 + 4, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#fff" }, cg).textContent = t; });
 	};
-	for (const c of CATS) { const x = chips.createEl("button", { cls: "mp5-kg-chip", text: `${c.t} (${c.items.length})`, attr: { type: "button", "aria-pressed": String(!st.off.includes(c.k)) } }); x.style.setProperty("--c", c.col); x.toggleClass("is-off", st.off.includes(c.k)); x.onclick = () => { st.off = st.off.includes(c.k) ? st.off.filter((y) => y !== c.k) : [...st.off, c.k]; x.toggleClass("is-off", st.off.includes(c.k)); x.setAttr("aria-pressed", String(!st.off.includes(c.k))); hub.plugin.requestSave(); draw(); }; }
+	for (const c of CATS) { const x = chips.createEl("button", { cls: "mp-kg-chip", text: `${c.t} (${c.items.length})`, attr: { type: "button", "aria-pressed": String(!st.off.includes(c.k)) } }); x.style.setProperty("--c", c.col); x.toggleClass("is-off", st.off.includes(c.k)); x.onclick = () => { st.off = st.off.includes(c.k) ? st.off.filter((y) => y !== c.k) : [...st.off, c.k]; x.toggleClass("is-off", st.off.includes(c.k)); x.setAttr("aria-pressed", String(!st.off.includes(c.k))); hub.plugin.requestSave(); draw(); }; }
 	btn(bar, "Ekspor ke Canvas", "layout-dashboard", () => void exportCanvas(hub, d, CATS.filter((c) => !st.off.includes(c.k))), "", { sm: true });
 	draw();
 }

@@ -9,7 +9,8 @@ import { addTask, patientById, patientSelect } from "./f-common";
 import { alertBox, backBar, badge, btn, card, empty, fmtN, grid, isoDay, kv, lineChart, listItem, note, num, pageHead, result, save, seg, store, table, tabs, text, tgl, toggle, Tone, uid } from "./kit";
 import { EFIKASI_BERAT, EFIKASI_GLUKOSA, SUMBER_DM26, saranDm, targetHba1c, type ProfilDm, type Saran } from "./dm26";
 import { DRUGS } from "./med-data";
-import { openDrug } from "./obat/ruang";
+import { openDrug } from "./medis";
+import { tanya } from "./ui/ds";
 
 interface KV { id: string; date: string; sbp?: number; dbp?: number; gdp?: number; gd2pp?: number; hba1c?: number; cr?: number; bb?: number; ldl?: number; acr?: number; note?: string }
 interface KP {
@@ -139,7 +140,7 @@ function detail(hub: HubView, el: HTMLElement, s: KS, p: KP) {
 			const c3 = card(el, { title: "Obat yang sedang dipakai", icon: "pill" });
 			for (const [id, label] of OBAT_DM) toggle(c3, label, (p.obat ?? []).includes(id), (v) => { const set = new Set(p.obat ?? []); if (v) set.add(id); else set.delete(id); p.obat = [...set]; save(hub); });
 		}
-		btn(el, "Hapus pasien dari daftar kronis", "trash-2", () => { if (window.confirm("Hapus pasien ini dari pemantauan kronis?")) { s.pts = s.pts.filter((x) => x.id !== p.id); ui.open = ""; save(hub); hub.renderPage(); } }, "ghost");
+		btn(el, "Hapus pasien dari daftar kronis", "trash-2", async () => { if (await tanya("Hapus pasien ini dari pemantauan kronis?")) { s.pts = s.pts.filter((x) => x.id !== p.id); ui.open = ""; save(hub); hub.renderPage(); } }, "ghost");
 		return;
 	}
 	if (ui.tab === "kunjungan") {

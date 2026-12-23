@@ -33,7 +33,7 @@ export function pulihkan(hub: Hp, c: Cad) { cadangkan(hub, c.key as CtKey); akar
 export function ctHapusPasien(hub: HubView, pid: string) { const x = akar(hub); for (const k of ["ctBalans", "ctHemo", "ctLuka", "ctNeuro", "ctPed", "ctLapor"]) { const d = x[k] as { p?: Any } | undefined; if (d?.p) delete d.p[pid]; } for (const k of ["ctTimer", "ctTf", "ctEkg", "ctLapor"]) { const d = x[k] as { L?: { pid?: string }[] } | undefined; if (d?.L) d.L = d.L.filter((y) => y.pid !== pid); } const u = x.ctUmum as Umum | undefined; if (u?.riw) u.riw = u.riw.filter((r) => r.pid !== pid); const c = x.ctCadangan as Cad[] | undefined; if (c) x.ctCadangan = c.filter((y) => !JSON.stringify(y.d).includes(`"${pid}"`)); hub.plugin.requestSave(); }
 
 // ---------------------------------------------------------------- umum: favorit, pemakaian, riwayat
-export interface Riw { id: string; t: number; alat: Page; judul: string; teks: string; pid?: string; d?: unknown }
+export interface Riw { id: string; t: number; alat: Page; judul: string; teks: string; pid?: string; d?: unknown; /** id kalkulator bila berasal dari Kalkulator klinis */ kalk?: string }
 interface Umum { riw: Riw[]; n: Record<string, number>; akhir: string[]; fav: string[]; pin: string[] }
 export const umum = (hub: HubView) => ct<Umum>(hub, "ctUmum", () => ({ riw: [], n: {}, akhir: [], fav: [], pin: [] }));
 export function pakai(hub: HubView, id: Page) { const u = umum(hub); if (u.akhir[0] === id) return; u.n[id] = (u.n[id] ?? 0) + 1; u.akhir = [id, ...u.akhir.filter((x) => x !== id)].slice(0, 14); hub.plugin.requestSave(); }

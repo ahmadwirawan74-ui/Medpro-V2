@@ -8,6 +8,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { bakeAO, fixWinding, type AOJob } from "./anat3d-ao";
 import { classify, colorFor, EYE_RE, HAIR_RE, LIGHTS, ROUGH, type LightPreset, type LookCfg } from "./anat3d-look";
 import { AObj, head, objects, palette, prefetchGeo, sysGeo, sysPositions, systems } from "./anat3d-store";
+import { lepasLUT } from "./gl-lepas";
 
 /** 7.3: AO & perbaikan arah segitiga disimpan per array indeks sistem (bertahan antar-penampil selama model sama). */
 const AO_CACHE = new WeakMap<Uint32Array, Float32Array>();
@@ -1360,6 +1361,7 @@ export class Atlas3D {
 		this.restoreExplode();
 		window.cancelAnimationFrame(this.raf); this.raf = 0;
 		this.ro?.disconnect();
+		if (this.renderer) lepasLUT(this.renderer, this.scene);
 		for (const sm of this.sys.values()) { sm.geo.dispose(); sm.mat.dispose(); }
 		this.sys.clear();
 		this.pickMat.dispose(); this.pickMatInner.dispose(); this.pickTarget.dispose();

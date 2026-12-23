@@ -8,8 +8,10 @@
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
+import { artiDari, kartuArti } from "./f9/istilah";
 import { ABBR, ABBR_RX } from "./ui/singkatan";
 import { icon } from "./ui/kit8";
+import { saatLepas } from "./ui/lepas";
 
 export const READ_PAGES = new Set(["medpenyakit", "medobat", "medpf", "mprosedur"]);
 interface RS { size: number; lh: number; hl: boolean; serif: boolean; marks: Record<string, string[]> }
@@ -61,9 +63,9 @@ function emphasize(root: HTMLElement) {
 // ------------------------------------------------------------------ singkatan: garis titik + kepanjangan saat diarahkan/diketuk
 /** Penanda pertama tiap singkatan per bagian (bukan setiap kemunculan) supaya teks tetap tenang. */
 function abbreviate(root: HTMLElement) {
-	for (const sec of Array.from(root.querySelectorAll<HTMLElement>("[data-ab]:not([data-abd])"))) {
+	for (const sec of Array.from(root.querySelectorAll<HTMLElement>(":is([data-ab], .mp-ml-chb, .mp-mx-acc-b, .mp-dzx-rf, .mp-dza-c):not([data-abd])"))) {
 		sec.dataset.abd = "1"; const seen = new Set<string>(); const w = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT); const L: Text[] = []; let n: Node | null; while ((n = w.nextNode())) { const p = (n as Text).parentElement; if (p && !p.closest("button, a, input, textarea, select, h1, h2, h3, code, abbr, summary, [data-no-hl]")) L.push(n as Text); }
-		for (const t of L) { ABBR_RX.lastIndex = 0; const s = t.data; let m: RegExpExecArray | null, last = 0; const f = document.createDocumentFragment(); let any = false; while ((m = ABBR_RX.exec(s))) { if (seen.has(m[0])) continue; seen.add(m[0]); any = true; if (m.index > last) f.appendChild(document.createTextNode(s.slice(last, m.index))); const a = document.createElement("abbr"); a.className = "mpu-abbr mp-hl"; a.tabIndex = 0; a.dataset.tip = ABBR[m[0]]; a.setAttribute("aria-label", `${m[0]}, ${ABBR[m[0]]}`); a.textContent = m[0]; f.appendChild(a); last = m.index + m[0].length; } if (!any) continue; if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.replaceWith(f); }
+		for (const t of L) { ABBR_RX.lastIndex = 0; const s = t.data; let m: RegExpExecArray | null, last = 0; const f = document.createDocumentFragment(); let any = false; while ((m = ABBR_RX.exec(s))) { if (seen.has(m[0])) continue; seen.add(m[0]); any = true; if (m.index > last) f.appendChild(document.createTextNode(s.slice(last, m.index))); const a = document.createElement("abbr"); a.className = "mp-abbr mp-hl"; a.tabIndex = 0; a.dataset.tip = ABBR[m[0]]; a.setAttribute("aria-label", `${m[0]}, ${ABBR[m[0]]}`); a.textContent = m[0]; f.appendChild(a); last = m.index + m[0].length; } if (!any) continue; if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); t.replaceWith(f); }
 	}
 }
 
@@ -75,14 +77,14 @@ function selectionTools(hub: HubView, page: HTMLElement) {
 	const on = () => {
 		if (!page.isConnected) { doc.removeEventListener("selectionchange", on); selOff(); return; } window.clearTimeout(t);
 		t = window.setTimeout(() => {
-			const s = doc.getSelection(), txt = s?.toString().trim() ?? ""; const a = s?.anchorNode?.parentElement; if (!s || s.isCollapsed || txt.length < 3 || !a || !page.contains(a) || a.closest("input, textarea, [contenteditable], .mpu-sel, button")) { if (!SEL?.matches(":hover")) selOff(); return; }
-			selOff(); const root = hub.contentEl, R = root.getBoundingClientRect(), r = s.getRangeAt(0).getBoundingClientRect(); if (!r.width) return; const b = (SEL = root.createDiv({ cls: "mpu-sel", attr: { role: "toolbar", "aria-label": "Teks terpilih" } })); b.onpointerdown = (e) => e.preventDefault(); const title = (page.querySelector("[data-title], h1")?.textContent ?? "").trim();
+			const s = doc.getSelection(), txt = s?.toString().trim() ?? ""; const a = s?.anchorNode?.parentElement; if (!s || s.isCollapsed || txt.length < 3 || !a || !page.contains(a) || a.closest("input, textarea, [contenteditable], .mp-selmenu, button, [data-sorot]")) { if (!SEL?.matches(":hover")) selOff(); return; }
+			selOff(); const root = hub.contentEl, R = root.getBoundingClientRect(), r = s.getRangeAt(0).getBoundingClientRect(); if (!r.width) return; const b = (SEL = root.createDiv({ cls: "mp-selmenu", attr: { role: "toolbar", "aria-label": "Teks terpilih" } })); b.onpointerdown = (e) => e.preventDefault(); const title = (page.querySelector("[data-title], h1")?.textContent ?? "").trim();
 			const act = (ic: string, l: string, f: () => void) => { const x = b.createEl("button", { attr: { type: "button" } }); icon(x, ic, 15); x.createSpan({ text: l }); x.onclick = () => { f(); selOff(); }; };
 			act("copy", "Salin", () => { void navigator.clipboard?.writeText(`${txt}\n(MedPro: ${title})`); }); const li = a.closest<HTMLElement>("li, p"); if (li && !li.closest(SKIP)) act("highlighter", li.hasClass("is-mark") ? "Hapus stabilo" : "Stabilo", () => { toggleMark(hub, page, li); s.removeAllRanges(); });
-			const k = page.dataset.note; if (k) act("sticky-note", "Ke catatan", () => { const n = med(hub.plugin).notes; n[k] = `${n[k] ? n[k].trimEnd() + "\n" : ""}- ${txt}`; hub.plugin.requestSave(); page.dispatchEvent(new CustomEvent("mp-note", { detail: n[k] })); s.removeAllRanges(); }); act("search", "Cari", () => hub.palette(txt.slice(0, 60)));
+			const k = page.dataset.note; if (k) act("sticky-note", "Ke catatan", () => { const n = med(hub.plugin).notes; n[k] = `${n[k] ? n[k].trimEnd() + "\n" : ""}- ${txt}`; hub.plugin.requestSave(); page.dispatchEvent(new CustomEvent("mp-note", { detail: n[k] })); s.removeAllRanges(); }); act("search", "Cari", () => hub.palette(txt.slice(0, 60))); const ar = artiDari(txt); if (ar) act("book-a", "Arti", () => kartuArti(hub, ar, r));
 			const w = b.offsetWidth; b.style.left = Math.max(8, Math.min(R.width - w - 8, r.left - R.left + r.width / 2 - w / 2)) + "px"; const y = r.top - R.top - b.offsetHeight - 8; b.style.top = (y < 60 ? r.bottom - R.top + 8 : y) + "px";
 		}, 220);
-	}; doc.addEventListener("selectionchange", on);
+	}; doc.addEventListener("selectionchange", on); saatLepas(page, () => { window.clearTimeout(t); doc.removeEventListener("selectionchange", on); });
 }
 function toggleMark(hub: HubView, page: HTMLElement, li: HTMLElement) {
 	const r = rs(hub), k = keyOf(hub, page), hs = hashOf(li.textContent ?? ""), arr = r.marks[k] ?? [], on = !li.hasClass("is-mark"); li.toggleClass("is-mark", on); r.marks[k] = on ? [...new Set([...arr, hs])] : arr.filter((x) => x !== hs); if (!r.marks[k].length) delete r.marks[k]; hub.plugin.requestSave();
@@ -163,8 +165,8 @@ export function enhanceReading(hub: HubView, page: HTMLElement) {
 	run();
 	if (!OBS.has(page)) {
 		let raf = 0;
-		const mo = new MutationObserver((ms) => { if (ms.every((m) => [...m.addedNodes].every((n) => n.nodeType !== 1 || (n as HTMLElement).classList?.contains("mp-hl")))) return; if (raf) return; raf = window.requestAnimationFrame(() => { raf = 0; run(); }); });
-		mo.observe(page, { childList: true, subtree: true }); OBS.set(page, mo); selectionTools(hub, page);
+		const mo = new MutationObserver((ms) => { if (ms.every((m) => [...m.addedNodes].every((n) => n.nodeType !== 1 || (n as HTMLElement).matches?.(".mp-hl, .mp-srt")))) return; if (raf) return; raf = window.requestAnimationFrame(() => { raf = 0; run(); }); });
+		mo.observe(page, { childList: true, subtree: true }); OBS.set(page, mo); saatLepas(page, () => mo.disconnect()); selectionTools(hub, page);
 		page.addEventListener("dblclick", (e) => {
 			const li = (e.target as HTMLElement).closest<HTMLElement>("li, p");
 			if (!li || li.closest(SKIP) || !page.contains(li)) return;

@@ -51,29 +51,29 @@ function quiz(hub: HubView, kinds: Kind[], N = 8): Q[] {
 
 export function openRxTraining(hub: HubView) {
 	dsDrawer(hub.contentEl, "Latihan resep", (body) => {
-		body.addClass("mprx-tr");
-		const mark = body.createDiv({ cls: "mprx-tr-flag", attr: { role: "note" } }); mark.createEl("b", { text: "MODE LATIHAN — DATA FIKTIF" }); mark.createSpan({ text: " · pasien rekaan, tidak tersimpan ke resep, CPPT, atau pasien mana pun. Kunci jawaban dihitung oleh mesin resep MedPro dari database obat." });
-		const host = body.createDiv("mprx-tr-b"); let kinds: Kind[] = ["tulis", "baca", "jumlah"];
+		body.addClass("mp-rxtr");
+		const mark = body.createDiv({ cls: "mp-rxtr-flag", attr: { role: "note" } }); mark.createEl("b", { text: "MODE LATIHAN — DATA FIKTIF" }); mark.createSpan({ text: " · pasien rekaan, tidak tersimpan ke resep, CPPT, atau pasien mana pun. Kunci jawaban dihitung oleh mesin resep MedPro dari database obat." });
+		const host = body.createDiv("mp-rxtr-b"); let kinds: Kind[] = ["tulis", "baca", "jumlah"];
 		const menu = () => {
 			host.empty(); const S = ts(hub), last = S.hist.slice(-5).reverse();
 			host.createEl("h3", { text: "Pilih jenis latihan" });
-			const g = host.createDiv("mprx-tr-kinds");
-			for (const [ks, t, s2] of [[["tulis", "baca", "jumlah"], "Campuran", "8 soal: tulis, baca, dan jumlah"], [["tulis"], KIND.tulis, "instruksi → signa"], [["baca"], KIND.baca, "signa → bahasa pasien"], [["jumlah"], KIND.jumlah, "dosis × frekuensi × hari"]] as [Kind[], string, string][]) { const b = g.createEl("button", { cls: "mprx-tr-k", attr: { type: "button" } }); b.createDiv({ cls: "t", text: t }); b.createDiv({ cls: "s", text: s2 }); b.onclick = () => { kinds = ks; run(); }; }
-			if (last.length) { const h = host.createDiv("mprx-tr-hist"); h.createDiv({ cls: "l", text: "Riwayat latihan" }); for (const x of last) h.createDiv({ text: `${new Date(x.t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${x.ok}/${x.n} benar` }); }
-			if (S.wrong.length) { const h = host.createDiv("mprx-tr-hist"); h.createDiv({ cls: "l", text: "Kesalahan terakhir untuk diulas" }); for (const w of S.wrong.slice(0, 5)) { const r = h.createDiv("w"); r.createDiv({ cls: "q", text: w.ask }); r.createDiv({ cls: "a", text: `Jawaban: ${w.ans}` }); } btn(h, "Kosongkan daftar kesalahan", "trash", () => { S.wrong = []; hub.plugin.requestSave(); menu(); }, "", { sm: true }); }
+			const g = host.createDiv("mp-rxtr-kinds");
+			for (const [ks, t, s2] of [[["tulis", "baca", "jumlah"], "Campuran", "8 soal: tulis, baca, dan jumlah"], [["tulis"], KIND.tulis, "instruksi → signa"], [["baca"], KIND.baca, "signa → bahasa pasien"], [["jumlah"], KIND.jumlah, "dosis × frekuensi × hari"]] as [Kind[], string, string][]) { const b = g.createEl("button", { cls: "mp-rxtr-k", attr: { type: "button" } }); b.createDiv({ cls: "t", text: t }); b.createDiv({ cls: "s", text: s2 }); b.onclick = () => { kinds = ks; run(); }; }
+			if (last.length) { const h = host.createDiv("mp-rxtr-hist"); h.createDiv({ cls: "l", text: "Riwayat latihan" }); for (const x of last) h.createDiv({ text: `${new Date(x.t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${x.ok}/${x.n} benar` }); }
+			if (S.wrong.length) { const h = host.createDiv("mp-rxtr-hist"); h.createDiv({ cls: "l", text: "Kesalahan terakhir untuk diulas" }); for (const w of S.wrong.slice(0, 5)) { const r = h.createDiv("w"); r.createDiv({ cls: "q", text: w.ask }); r.createDiv({ cls: "a", text: `Jawaban: ${w.ans}` }); } btn(h, "Kosongkan daftar kesalahan", "trash", () => { S.wrong = []; hub.plugin.requestSave(); menu(); }, "", { sm: true }); }
 		};
 		const run = () => {
-			const Qs = quiz(hub, kinds); let i = 0, ok = 0; if (!Qs.length) { host.empty(); host.createDiv({ cls: "mpu-hint", text: "Belum bisa membuat soal dari database obat saat ini." }); return; }
+			const Qs = quiz(hub, kinds); let i = 0, ok = 0; if (!Qs.length) { host.empty(); host.createDiv({ cls: "mp-small mp-muted", text: "Belum bisa membuat soal dari database obat saat ini." }); return; }
 			const show = () => {
 				host.empty(); if (i >= Qs.length) { const S = ts(hub); S.hist.push({ t: Date.now(), ok, n: Qs.length }); S.hist.splice(0, Math.max(0, S.hist.length - 30)); hub.plugin.requestSave(); try { arenaAddXp(hub, ok * 2); } catch { /* */ }
-					const e = host.createDiv("mprx-tr-end"); e.createDiv({ cls: "v", text: `${ok}/${Qs.length}` }); e.createDiv({ text: `benar · +${ok * 2} XP` }); const a = e.createDiv("a"); btn(a, "Latihan lagi", "rotate-ccw", run, "", { cls: "is-primary" }); btn(a, "Pilih jenis lain", "list", menu, ""); return; }
-				const q = Qs[i]; const top = host.createDiv("mprx-tr-top"); top.createSpan({ cls: "k", text: KIND[q.kind] }); top.createSpan({ text: `Soal ${i + 1} dari ${Qs.length}` }); top.createSpan({ cls: "s", text: `Skor ${ok}` });
-				host.createDiv({ cls: "mprx-tr-pt", text: "Pasien latihan: dewasa, 35 tahun, 60 kg, tanpa alergi (fiktif)" });
-				host.createEl("h3", { text: q.ask }); const sub = host.createDiv("mprx-tr-sub"); for (const ln of q.sub.split("\n")) sub.createDiv({ text: ln });
-				const L = host.createDiv("mprx-tr-opts"); let done = false;
-				q.opts.forEach((t, k) => { const b = L.createEl("button", { cls: "mprx-tr-o", text: t, attr: { type: "button" } }); b.onclick = () => { if (done) return; done = true; const right = k === q.ans; if (right) ok++; else { const S = ts(hub); S.wrong.unshift({ ask: `${q.ask} — ${q.sub.replace(/\n/g, " · ")}`, ans: q.opts[q.ans], t: Date.now() }); S.wrong.splice(20); hub.plugin.requestSave(); }
+					const e = host.createDiv("mp-rxtr-end"); e.createDiv({ cls: "v", text: `${ok}/${Qs.length}` }); e.createDiv({ text: `benar · +${ok * 2} XP` }); const a = e.createDiv("a"); btn(a, "Latihan lagi", "rotate-ccw", run, "", { cls: "is-primary" }); btn(a, "Pilih jenis lain", "list", menu, ""); return; }
+				const q = Qs[i]; const top = host.createDiv("mp-rxtr-top"); top.createSpan({ cls: "k", text: KIND[q.kind] }); top.createSpan({ text: `Soal ${i + 1} dari ${Qs.length}` }); top.createSpan({ cls: "s", text: `Skor ${ok}` });
+				host.createDiv({ cls: "mp-rxtr-pt", text: "Pasien latihan: dewasa, 35 tahun, 60 kg, tanpa alergi (fiktif)" });
+				host.createEl("h3", { text: q.ask }); const sub = host.createDiv("mp-rxtr-sub"); for (const ln of q.sub.split("\n")) sub.createDiv({ text: ln });
+				const L = host.createDiv("mp-rxtr-opts"); let done = false;
+				q.opts.forEach((t, k) => { const b = L.createEl("button", { cls: "mp-rxtr-o", text: t, attr: { type: "button" } }); b.onclick = () => { if (done) return; done = true; const right = k === q.ans; if (right) ok++; else { const S = ts(hub); S.wrong.unshift({ ask: `${q.ask} — ${q.sub.replace(/\n/g, " · ")}`, ans: q.opts[q.ans], t: Date.now() }); S.wrong.splice(20); hub.plugin.requestSave(); }
 					L.querySelectorAll("button").forEach((x, j) => { x.toggleClass("is-ok", j === q.ans); x.toggleClass("is-bad", j === k && !right); (x as HTMLButtonElement).disabled = true; });
-					const w = host.createDiv("mprx-tr-why " + (right ? "is-ok" : "is-bad")); w.createEl("b", { text: right ? "Benar. " : "Belum tepat. " }); w.createSpan({ text: q.why }); btn(host, i + 1 < Qs.length ? "Soal berikutnya" : "Lihat hasil", "arrow-right", () => { i++; show(); }, "", { cls: "is-primary" }); }; });
+					const w = host.createDiv("mp-rxtr-why " + (right ? "is-ok" : "is-bad")); w.createEl("b", { text: right ? "Benar. " : "Belum tepat. " }); w.createSpan({ text: q.why }); btn(host, i + 1 < Qs.length ? "Soal berikutnya" : "Lihat hasil", "arrow-right", () => { i++; show(); }, "", { cls: "is-primary" }); }; });
 			};
 			show();
 		};

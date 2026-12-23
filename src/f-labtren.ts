@@ -7,7 +7,10 @@ import type { HubView } from "./hub-view";
 import { cppt } from "./med-cppt";
 import { openLabOcr } from "./cppt-plus";
 import { patientById, patientSelect } from "./f-common";
-import { alertBox, badge, btn, card, empty, fmtN, iconBtn, lineChart, note, num, pageHead, save, store, text, tgl, uid } from "./kit";
+import { alertBox, badge, btn, card, empty, fmtN, iconBtn, lineChart, note, num, pageHead, save, store, tabs, text, tgl, uid } from "./kit";
+import { ambilTab } from "./f9/galeri";
+import { dasborTren } from "./f9/lab9";
+import { tanya } from "./ui/ds";
 
 export interface LabP { k: string; l: string; u: string; lo?: number; hi?: number; loF?: number; hiF?: number; g: string; d?: number }
 export const LABP: LabP[] = [
@@ -40,6 +43,7 @@ export const LABP: LabP[] = [
 	{ k: "hco3", l: "HCO₃", u: "mEq/L", lo: 22, hi: 26, g: "AGD", d: 0 },
 ];
 export interface LabEntry { id: string; t: number; v: Record<string, number> }
+const TB = { v: "serial" };
 interface LS { labs: Record<string, LabEntry[]>; pid: string; sel: string[] }
 const ls = (hub: HubView) => store<LS>(hub, "labs", () => ({ labs: {}, pid: "", sel: ["hb", "cr", "k"] }));
 const range = (p: LabP, sex: string): [number | undefined, number | undefined] => (sex === "P" && p.loF !== undefined ? [p.loF, p.hiF] : [p.lo, p.hi]);
@@ -69,6 +73,9 @@ export function renderLabTren(hub: HubView, el: HTMLElement) {
 	const s = ls(hub);
 	const act = pageHead(el, { icon: "chart-line", title: "Grafik lab serial", sub: "Hasil lab berulang per pasien CPPT: grafik tren, nilai abnormal ditandai, dan ringkasan otomatis masuk ke SBAR & PDF CPPT", color: "#f59e0b" });
 	btn(act, "Lab & AGD", "flask-conical", () => hub.navigate("medlab"), "soft");
+	const dari = ambilTab(hub, "mlabtren"); if (dari) TB.v = dari === "dasbor" ? "dasbor" : "serial";
+	tabs(el, [{ id: "serial", label: "Lab serial", icon: "chart-line" }, { id: "dasbor", label: "Dasbor tren", icon: "layout-dashboard" }], TB.v, (v) => { TB.v = v; hub.renderPage(); });
+	if (TB.v === "dasbor") { dasborTren(hub, el.createDiv()); return; }
 	const top = el.createDiv("mp-k-row");
 	patientSelect(top, hub, s.pid, (v) => { s.pid = v; save(hub); hub.renderPage(); }, "Pasien", false);
 	if (!cppt(hub).patients.length) { empty(el, "users", "Belum ada pasien CPPT", "Tambahkan pasien di menu CPPT terlebih dahulu."); btn(el, "Buka CPPT", "clipboard-list", () => hub.navigate("medcppt"), "primary"); return; }
@@ -112,7 +119,7 @@ export function renderLabTren(hub: HubView, el: HTMLElement) {
 	const tbl = wrap.createEl("table", { cls: "mp-k-table mp-lt-table" });
 	const hr = tbl.createEl("thead").createEl("tr"); hr.createEl("th", { text: "Parameter" });
 	const cols = E.slice(-8);
-	for (const e of cols) { const th = hr.createEl("th"); th.createDiv({ text: new Date(e.t).toLocaleDateString("id-ID", { day: "2-digit", month: "short" }) }); th.createDiv({ cls: "mp-k-muted", text: new Date(e.t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) }); const x = th.createDiv(); iconBtn(x, "trash-2", "Hapus", () => { if (window.confirm("Hapus hasil lab ini?")) { s.labs[s.pid] = (s.labs[s.pid] ?? []).filter((y) => y.id !== e.id); save(hub); hub.renderPage(); } }); }
+	for (const e of cols) { const th = hr.createEl("th"); th.createDiv({ text: new Date(e.t).toLocaleDateString("id-ID", { day: "2-digit", month: "short" }) }); th.createDiv({ cls: "mp-k-muted", text: new Date(e.t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) }); const x = th.createDiv(); iconBtn(x, "trash-2", "Hapus", async () => { if (await tanya("Hapus hasil lab ini?")) { s.labs[s.pid] = (s.labs[s.pid] ?? []).filter((y) => y.id !== e.id); save(hub); hub.renderPage(); } }); }
 	const tb = tbl.createEl("tbody");
 	for (const p of avail) {
 		const tr = tb.createEl("tr"); const td0 = tr.createEl("td"); td0.createDiv({ cls: "mp-strong", text: p.l }); const [lo, hi] = range(p, pt.sex); td0.createDiv({ cls: "mp-k-muted", text: `${p.u}${lo !== undefined ? ` · ${fmtN(lo, p.d)}–${fmtN(hi!, p.d)}` : ""}` });

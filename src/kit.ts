@@ -6,9 +6,10 @@
 import { Modal, Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
+import { ikonHalaman, punyaIkon } from "./ui/art2";
+import { luncur } from "./ui/gerak";
 import { drawInk, footerPages, kop, measure, newPdf, para, PdfCtx, pdfSafe, savePdf, signExtra } from "./med-pdf";
-import { modColor, modIcon, pageIdOf } from "./shell/modul";
-import { isMed, medIcon } from "./ui/icons";
+import { saatLepas } from "./ui/lepas";
 
 export type Tone = "" | "red" | "amber" | "green" | "blue" | "violet" | "slate" | "teal";
 
@@ -33,18 +34,18 @@ export const jam = (t: number) => new Date(t).toLocaleTimeString("id-ID", { hour
 export const isoDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // ------------------------------------------------------------------ tata letak
-/** Ikon dua nada MedPro bila tersedia, selain itu Lucide. */
-export const kitIcon = (h: HTMLElement, name: string, size = 18) => { if (isMed(name)) medIcon(h, name, size); else setIcon(h, name); };
-/** 8.0: kepala halaman ringkas — ikon & warna identitas modul, judul (h1), keterangan, dan wadah aksi (dikembalikan).
- *  Di dalam halaman bertab (tabHub) tampil sebagai judul bagian, bukan kepala kedua. */
+/** Satu pintu untuk ikon komponen (kepala halaman, kartu, tab). */
+export const kitIcon = (h: HTMLElement, name: string, size = 18) => { void size; setIcon(h, name); };
+/** Kepala halaman bergradasi: ikon, judul, subjudul, dan wadah tombol aksi (dikembalikan). */
 export function pageHead(el: HTMLElement, o: { icon: string; title: string; sub?: string; color: string; badge?: string }): HTMLElement {
 	el.addClass("mp-k");
-	const pid = el.hasClass("mp-page") ? pageIdOf(el) : undefined;
-	el.style.setProperty("--c", pid ? modColor(pid) : o.color);
-	const h = el.createDiv("mp-k-head" + (pid ? "" : " is-sub"));
-	kitIcon(h.createDiv("mp-k-head-ic"), pid ? modIcon(pid) : o.icon, pid ? 23 : 18);
+	el.style.setProperty("--c", o.color);
+	const h = el.createDiv("mp-k-head");
+	// kotak ikon 5.13 tetap; isinya ikon ilustratif modul bila ada (kepala utama halaman saja), selain itu ikon garis asli
+	const pg = el.closest<HTMLElement>(".mp[data-page]")?.dataset.page ?? "", ic = h.createDiv("mp-k-head-ic"), utama = !!pg && punyaIkon(pg) && !el.closest(".mp-page")?.querySelector(".mp-k-head-ic.is-art");
+	if (utama) { ic.addClass("is-art"); ic.appendChild(ikonHalaman(pg)); } else kitIcon(ic, o.icon, 23);
 	const t = h.createDiv("mp-k-head-t");
-	const tt = t.createEl(pid ? "h1" : "h2", { cls: "mp-k-head-title" });
+	const tt = t.createDiv({ cls: "mp-k-head-title", attr: { role: "heading", "aria-level": el.hasClass("mp-page") ? "1" : "2" } });
 	tt.createSpan({ text: o.title });
 	if (o.badge) tt.createSpan({ cls: "mp-k-head-badge", text: o.badge });
 	if (o.sub) t.createDiv({ cls: "mp-k-head-sub", text: o.sub });
@@ -64,7 +65,7 @@ export function tabs(el: HTMLElement, items: TabItem[], cur: string, on: (id: st
 		b.setAttr("data-id", it.id);
 		b.onclick = () => { if (it.id !== cur) on(it.id); };
 	}
-	tabKeys(row);
+	tabKeys(row); luncur(row);
 	return row;
 }
 /** ←/→/Home/End berpindah fokus antartab; tab terpilih digulir ke dalam pandangan. */
@@ -265,8 +266,9 @@ export function seg<T extends string>(el: HTMLElement, opts: [T, string][], cur:
 	const s = f.createDiv({ cls: "mp-k-seg", attr: { role: "radiogroup", "aria-label": label || "Pilihan" } });
 	for (const [v, l] of opts) {
 		const b = s.createEl("button", { cls: "mp-k-seg-b" + (v === cur ? " is-on" : ""), text: l, attr: { type: "button", role: "radio", "aria-checked": String(v === cur) } });
-		b.onclick = (e) => { e.preventDefault(); s.querySelectorAll(".mp-k-seg-b").forEach((x) => { x.removeClass("is-on"); x.setAttribute("aria-checked", "false"); }); b.addClass("is-on"); b.setAttr("aria-checked", "true"); on(v); };
+		b.onclick = (e) => { e.preventDefault(); s.querySelectorAll(".mp-k-seg-b").forEach((x) => { x.removeClass("is-on"); x.setAttribute("aria-checked", "false"); }); b.addClass("is-on"); b.setAttr("aria-checked", "true"); luncur(s, { segmen: true, pilih: true }); on(v); };
 	}
+	luncur(s, { segmen: true });
 	return s;
 }
 export function toggle(el: HTMLElement, label: string, val: boolean, on: (v: boolean) => void, sub = ""): HTMLElement {
@@ -449,7 +451,7 @@ export type PdfBlock =
 	| { img: string; iw: number; ih: number; center?: boolean } | { page: true };
 
 /** Bangun PDF dari blok sederhana. format a4/a5; kop opsional. */
-export function pdfBuild(o: { title: string; kop?: { title: string; lines: string[]; right?: string }; blocks: PdfBlock[]; format?: "a4" | "a5"; footer?: string; orient?: "p" | "l" }): PdfCtx {
+export function pdfBuild(o: { title: string; kop?: { title: string; lines: string[]; right?: string }; blocks: PdfBlock[]; format?: "a4" | "a5" | "f4"; footer?: string; orient?: "p" | "l" }): PdfCtx {
 	const c = newPdf(o.format ?? "a4", o.orient ?? "p");
 	const { doc, W, M } = c;
 	const CW = W - 2 * M;
@@ -507,7 +509,7 @@ export function docInfo(hub: HubView) { return med(hub.plugin).doc ?? { name: ""
 
 /** Penanda waktu yang berdetak (untuk timer). Mengembalikan fungsi berhenti. */
 export function ticker(el: HTMLElement, ms: number, fn: () => void): () => void {
-	const id = window.setInterval(() => { if (!el.isConnected) { window.clearInterval(id); return; } fn(); }, ms);
+	const id = window.setInterval(() => { if (!el.isConnected) { window.clearInterval(id); return; } fn(); }, ms); saatLepas(el, () => window.clearInterval(id));
 	return () => window.clearInterval(id);
 }
 export const mmss = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };

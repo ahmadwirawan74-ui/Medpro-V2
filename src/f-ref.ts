@@ -84,11 +84,11 @@ export function tree(el: HTMLElement, nodes: Record<string, TNode>, start = "sta
 
 // ------------------------------------------------------------------ halaman bertab
 export type TabBody = string | ((hub: HubView, el: HTMLElement) => void);
-export interface RefCfg { key: string; icon: string; title: string; sub: string; color: string; tabs: [string, string, string, TabBody][]; foot?: string }
+export interface RefCfg { /** tombol di kepala halaman */ act?: (h: HTMLElement) => void; key: string; icon: string; title: string; sub: string; color: string; tabs: [string, string, string, TabBody][]; foot?: string }
 export function refPage(hub: HubView, el: HTMLElement, C: RefCfg) {
 	const st = store<Record<string, string>>(hub, "reftab", () => ({}));
 	el.addClass("mp-k");
-	pageHead(el, { icon: C.icon, title: C.title, sub: C.sub, color: C.color });
+	const act = pageHead(el, { icon: C.icon, title: C.title, sub: C.sub, color: C.color }); C.act?.(act);
 	const cur = C.tabs.find((t) => t[0] === st[C.key]) ? st[C.key] : C.tabs[0][0];
 	if (C.tabs.length > 1) tabs(el, C.tabs.map(([id, label, icon]) => ({ id, label, icon })), cur, (id) => { st[C.key] = id; hub.plugin.requestSave(); hub.renderPage(); });
 	const body = C.tabs.find((t) => t[0] === cur)![3];

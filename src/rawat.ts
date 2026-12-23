@@ -10,6 +10,9 @@ import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { tabHub, setHubTab } from "./tab-hub";
 import { CpptNote, CpptPatient, CpptVit, cppt, cpptNewNote, cpptOpenPatient, renderMedCppt } from "./med-cppt";
+import { ambilTab } from "./f9/galeri";
+import { papanOperan } from "./f9/operan";
+import { seg } from "./ui/kit8";
 import { handoverPdf, jaga, renderJagaTasks, sbarText } from "./med-jaga";
 import { losDays } from "./cppt-plus";
 import { KVit, activeIgd, news2, sbar as igdSbar, ptOf } from "./klinik";
@@ -149,7 +152,11 @@ function sections(txt: string): Record<"S" | "B" | "A" | "R", string> {
 	return o;
 }
 const SB: [keyof ReturnType<typeof sections>, string, string, string][] = [["S", "Situation", "Siapa & masalah utama sekarang", "#0ea5e9"], ["B", "Background", "Riwayat, diagnosis, alergi, terapi", "#7c3aed"], ["A", "Assessment", "TTV, tren, penilaian Anda", "#f59e0b"], ["R", "Recommendation", "Yang perlu dilakukan / dipantau", "#16a34a"]];
+let papan = false;
 function serah(hub: HubView, el: HTMLElement) {
+	if (ambilTab(hub, "medjaga") === "papan") papan = true;
+	seg(el, [["", "SBAR per pasien", "repeat"], ["papan", "Papan operan", "columns-3"]], papan ? "papan" : "", (v) => { papan = v === "papan"; hub.renderPage(); }, "Tampilan serah terima");
+	if (papan) { papanOperan(hub, el.createDiv()); return; }
 	const c = cppt(hub); const j = jaga(hub.plugin); const H = ho(hub);
 	const act = c.patients.filter((x) => !x.done).sort((a, b) => sevRank(sevOf(hub, a.id)) - sevRank(sevOf(hub, b.id)) || (autoSev(hub, b.id).score ?? -1) - (autoSev(hub, a.id).score ?? -1));
 	const igd = H.igd ? activeIgd(hub) : [];

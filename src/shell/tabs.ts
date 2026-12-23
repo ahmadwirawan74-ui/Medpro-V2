@@ -1,12 +1,11 @@
 /**
- * MedPro 8 — tab internal seperti peramban: buka, sematkan, gandakan, tutup, pulihkan, seret urutan, pindah lewat keyboard.
+ * MedPro — tab internal seperti peramban: buka, sematkan, gandakan, tutup, pulihkan, seret urutan, pindah lewat keyboard.
  * Tiap tab punya wadah gulir sendiri (.mp-main). Isi tab ringan dibiarkan hidup (disembunyikan) sehingga isian formulir dan
  * posisi gulir tidak hilang; modul berat (3D, peta, game) dilepas saat ditinggalkan dan digambar ulang saat kembali.
  */
 import { Menu, setIcon } from "obsidian";
 import type { HubView, Page } from "../hub-view";
 import { PAGES } from "../hub-view";
-import { medIcon } from "../ui/icons";
 import { modColor, modIcon, modName } from "./modul";
 import { ui } from "./prefs";
 import { readState, titleOf, writeState } from "./state";
@@ -21,8 +20,8 @@ export class TabSet {
 	list: HTab[] = [];
 	cur!: HTab;
 	private closed: { page: Page; st?: unknown; pin?: boolean }[] = [];
-	private strip: HTMLElement | null = null;
-	constructor(private hub: HubView, private host: HTMLElement, private hook: (pane: HTMLElement) => void) {}
+	private strip: HTMLElement;
+	constructor(private hub: HubView, private host: HTMLElement, private hook: (pane: HTMLElement) => void) { this.strip = host.createDiv("mp-wtabs is-off"); }
 
 	private make(page: Page, o: Partial<HTab> = {}): HTab {
 		const pane = this.host.createDiv({ cls: "mp-main", attr: { role: "tabpanel", tabindex: "-1" } }); pane.hidden = true;
@@ -93,31 +92,30 @@ export class TabSet {
 		m.showAtMouseEvent(e);
 	}
 	/** Bilah tab. Mode otomatis: baru tampil bila ada ≥ 2 tab, supaya layar tetap lega. */
-	mount(strip: HTMLElement) { this.strip = strip; this.draw(); }
 	draw() {
-		const el = this.strip; if (!el) return; el.empty();
+		const el = this.strip; el.empty();
 		const mode = ui(this.hub.plugin).tabs, narrow = this.hub.contentEl.hasClass("mp-narrow");
 		const on = !narrow && mode !== "mati" && (mode === "selalu" || this.list.length > 1);
 		el.toggleClass("is-off", !on); if (!on) return;
-		const row = el.createDiv({ cls: "mpu-tabrow", attr: { role: "tablist", "aria-label": "Tab MedPro" } });
+		const row = el.createDiv({ cls: "mp-wtabs-row", attr: { role: "tablist", "aria-label": "Tab MedPro" } });
 		for (const t of this.list) {
 			const sel = t === this.cur; if (sel) t.t = titleOf(this.hub, t.page);
-			const b = row.createDiv({ cls: "mpu-wtab" + (sel ? " is-on" : "") + (t.pin ? " is-pin" : ""), attr: { role: "tab", "aria-selected": String(sel), tabindex: sel ? "0" : "-1", title: this.label(t), draggable: "true" } });
-			b.style.setProperty("--mp-mod", modColor(t.page));
-			medIcon(b, modIcon(t.page), 15);
+			const b = row.createDiv({ cls: "mp-wtab" + (sel ? " is-on" : "") + (t.pin ? " is-pin" : ""), attr: { role: "tab", "aria-selected": String(sel), tabindex: sel ? "0" : "-1", title: this.label(t), draggable: "true" } });
+			b.style.setProperty("--c", modColor(t.page));
+			setIcon(b.createSpan({ cls: "mp-wtab-ic", attr: { "aria-hidden": "true" } }), modIcon(t.page));
 			if (!t.pin) {
-				b.createSpan({ cls: "mpu-wtab-t", text: this.label(t) });
-				const x = b.createEl("button", { cls: "mpu-wtab-x", attr: { type: "button", "aria-label": `Tutup ${this.label(t)}`, tabindex: "-1" } }); setIcon(x, "x"); x.onclick = (e) => { e.stopPropagation(); this.close(t); };
+				b.createSpan({ cls: "mp-wtab-t", text: this.label(t) });
+				const x = b.createEl("button", { cls: "mp-wtab-x", attr: { type: "button", "aria-label": `Tutup ${this.label(t)}`, tabindex: "-1" } }); setIcon(x, "x"); x.onclick = (e) => { e.stopPropagation(); this.close(t); };
 			}
 			b.onclick = () => this.activate(t); b.onauxclick = (e) => { if (e.button === 1) { e.preventDefault(); this.close(t); } };
 			b.oncontextmenu = (e) => { e.preventDefault(); this.menu(t, e); };
-			b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.activate(t); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); this.step(e.key === "ArrowRight" ? 1 : -1); el.querySelector<HTMLElement>(".mpu-wtab.is-on")?.focus(); } else if (e.key === "Delete") this.close(t); };
+			b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.activate(t); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); this.step(e.key === "ArrowRight" ? 1 : -1); el.querySelector<HTMLElement>(".mp-wtab.is-on")?.focus(); } else if (e.key === "Delete") this.close(t); };
 			b.ondragstart = (e) => { e.dataTransfer?.setData("text/plain", t.id); if (e.dataTransfer) e.dataTransfer.effectAllowed = "move"; b.addClass("is-drag"); };
 			b.ondragend = () => b.removeClass("is-drag");
 			b.ondragover = (e) => { e.preventDefault(); b.addClass("is-over"); }; b.ondragleave = () => b.removeClass("is-over");
 			b.ondrop = (e) => { e.preventDefault(); const id = e.dataTransfer?.getData("text/plain"); const s = this.list.find((x) => x.id === id); if (!s || s === t) { b.removeClass("is-over"); return; } this.list.splice(this.list.indexOf(s), 1); this.list.splice(this.list.indexOf(t), 0, s); this.draw(); this.save(); };
 		}
-		const add = el.createEl("button", { cls: "mpu-ib mpu-wtab-add", attr: { type: "button", "aria-label": "Tab baru", title: "Tab baru" } }); setIcon(add, "plus"); add.onclick = () => this.hub.newTab();
-		el.querySelector<HTMLElement>(".mpu-wtab.is-on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+		const add = el.createEl("button", { cls: "mp-menu-btn mp-wtab-add", attr: { type: "button", "aria-label": "Tab baru", title: "Tab baru" } }); setIcon(add, "plus"); add.onclick = () => this.hub.newTab();
+		el.querySelector<HTMLElement>(".mp-wtab.is-on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 	}
 }

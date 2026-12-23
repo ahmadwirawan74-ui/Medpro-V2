@@ -234,7 +234,7 @@ SCENE_DEFS.house.exits[0].label = 'Keluar ke Kota';
 function townLayout(id, st) {
   if(id==='duty64'||id==='garage64')return pc6.room64(id);
   if(id==='museum63')return pc6.museum63();
-  if (/^(reg61|ward61|annex62|home63)_/.test(id)) return pc6.layout(id,st);
+  if (/^(reg61|ward61|annex62|home63|ruang9)_/.test(id)) return pc6.layout(id,st);
   const L = [];
   const add = (type, a, b, rot, extra) => L.push(Object.assign({ type, a, b, rot: rot || 0 }, extra || {}));
   if (id === 'toko') {

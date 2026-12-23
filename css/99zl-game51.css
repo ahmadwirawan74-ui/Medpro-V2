@@ -1,0 +1,541 @@
+/* ===================================================================
+ * Pixel Clinic 5.0 — Pusat Latihan (mini-game), pencapaian, efek hadiah
+ * =================================================================== */
+.pcl-root .pcl-xsmall {
+  font-size: var(--pcl-fs-xs);
+}
+.pcl-root .pcl-ok-text {
+  color: var(--pcl-ok);
+}
+.pcl-root .pcl-bad-text {
+  color: var(--pcl-danger);
+}
+.pcl-root .pcl-bad-text:empty {
+  display: none;
+}
+.pcl-root .pcl-linkbtn {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  margin-top: 4px;
+  color: var(--pcl-accent);
+  font: inherit;
+  font-size: var(--pcl-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pcl-root .pcl-chipx {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--pcl-surface-2);
+  color: var(--pcl-text);
+  font-size: var(--pcl-fs-xs);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pcl-root .pcl-chipx-coin {
+  background: var(--pcl-ok-soft);
+  color: var(--pcl-ok);
+}
+.pcl-root .pcl-chipx-best {
+  background: var(--pcl-accent-soft);
+  color: var(--pcl-accent);
+}
+.pcl-root .pcl-chipx-warn {
+  background: var(--pcl-warn-soft);
+  color: var(--pcl-warn);
+}
+.pcl-root .pcl-chipx-dim {
+  background: var(--pcl-surface-2);
+  color: var(--pcl-text-muted);
+  font-weight: 600;
+}
+
+/* ---------- Pusat Latihan ---------- */
+.pcl-root .pcl-mg-hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.pcl-root .pcl-mg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--pcl-surface);
+  border: 1px solid var(--pcl-line);
+  box-shadow: var(--pcl-shadow-sm);
+}
+.pcl-root .pcl-mg-ctop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pcl-root .pcl-mg-ic {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  border-radius: 12px;
+  background: var(--pcl-accent-soft);
+}
+.pcl-root .pcl-mg-ctitle {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pcl-root .pcl-mg-best {
+  color: #d39a24;
+  font-size: var(--pcl-fs-sm);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.pcl-root .pcl-mg-cfoot {
+  margin-top: auto;
+  gap: 8px;
+}
+
+/* ---------- Panel mini-game ---------- */
+.pcl-root .pcl-mgp .pcl-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pcl-root .pcl-mg-head {
+  gap: 8px;
+}
+.pcl-root .pcl-mg-cv {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border-radius: 12px;
+  border: 1px solid var(--pcl-line);
+  background: #06130e;
+}
+.pcl-root .pcl-mg-chips {
+  gap: 6px;
+  justify-content: center;
+}
+.pcl-root .pcl-mg-ctrl {
+  gap: 10px;
+  margin-top: 2px;
+}
+.pcl-root .pcl-mg-pump {
+  min-width: 220px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pcl-root .pcl-mg-pump:active {
+  transform: translateY(1px) scale(0.985);
+}
+.pcl-root .pcl-mg-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+.pcl-root .pcl-btn.pcl-mg-opt {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  border-radius: 12px;
+  min-height: 44px;
+  line-height: 1.35;
+  padding: 9px 14px;
+}
+.pcl-root .pcl-mg-fb {
+  padding: 12px 14px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.45;
+}
+.pcl-root .pcl-mg-fb-ok {
+  background: var(--pcl-ok-soft);
+  border: 1px solid color-mix(in srgb, var(--pcl-ok) 35%, transparent);
+}
+.pcl-root .pcl-mg-fb-bad {
+  background: var(--pcl-danger-soft);
+  border: 1px solid color-mix(in srgb, var(--pcl-danger) 30%, transparent);
+}
+.pcl-root .pcl-mg-result {
+  text-align: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--pcl-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.pcl-root .pcl-mg-stars {
+  font-size: 30px;
+  letter-spacing: 4px;
+  color: #e3a91f;
+  line-height: 1;
+}
+.pcl-root .pcl-mg-rtitle {
+  font-size: var(--pcl-fs-lg);
+  font-weight: 700;
+}
+.pcl-root .pcl-mg-rline {
+  font-size: var(--pcl-fs-sm);
+  color: var(--pcl-text);
+  max-width: 640px;
+  line-height: 1.45;
+}
+.pcl-root .pcl-mg-endrow {
+  gap: 8px;
+  margin-top: 4px;
+}
+.pcl-root .pcl-mg-review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--pcl-surface);
+  border: 1px solid var(--pcl-line);
+}
+.pcl-root .pcl-mg-rv {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pcl-root .pcl-mg-rv .pcl-linkbtn {
+  margin: 0;
+}
+.pcl-root .pcl-mg-vignette {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--pcl-surface);
+  border: 1px solid var(--pcl-line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  line-height: 1.45;
+}
+.pcl-root .pcl-mg-cc {
+  font-size: var(--pcl-fs-lg);
+  font-weight: 600;
+}
+.pcl-root .pcl-mg-timer {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--pcl-surface-3);
+  overflow: hidden;
+}
+.pcl-root .pcl-mg-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #5fcf62, #8be38d);
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+.pcl-root .pcl-mg-timer-fill.pcl-low {
+  background: linear-gradient(90deg, #e5484d, #f08b6a);
+}
+.pcl-root .pcl-mg-timer-s {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  color: var(--pcl-text);
+}
+@media (max-width: 560px) {
+  .pcl-root .pcl-mg-opts {
+    grid-template-columns: 1fr;
+  }
+  .pcl-root .pcl-mg-pump {
+    min-width: 0;
+    width: 100%;
+  }
+  .pcl-root .pcl-mg-ctrl .pcl-btn-big {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Pencapaian ---------- */
+.pcl-root .pcl-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+.pcl-root .pcl-ach {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--pcl-surface);
+  border: 1px solid var(--pcl-line);
+}
+.pcl-root .pcl-ach.pcl-locked {
+  opacity: 0.72;
+  background: var(--pcl-surface-2);
+}
+.pcl-root .pcl-ach-ic {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 50%;
+  background: var(--pcl-gold-soft);
+  box-shadow: inset 0 0 0 2px #e8c35a;
+}
+.pcl-root .pcl-ach.pcl-locked .pcl-ach-ic {
+  background: var(--pcl-surface-3);
+  box-shadow: inset 0 0 0 2px var(--pcl-line-strong);
+  filter: grayscale(1);
+}
+.pcl-root .pcl-ach-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pcl-root .pcl-ach-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pcl-surface-3);
+  overflow: hidden;
+  margin-top: 3px;
+}
+.pcl-root .pcl-ach-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #e3a91f, #ffd84d);
+}
+.pcl-root .pcl-ach-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pcl-gold-soft);
+  margin-bottom: 10px;
+}
+.pcl-root .pcl-ach-sum .pcl-big {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+/* ---------- Banner (naik level / pencapaian / hari baru) ---------- */
+.pcl-root .pcl-banner {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -10px) scale(0.92);
+  z-index: 40;
+  min-width: 260px;
+  max-width: min(440px, 92%);
+  padding: 16px 22px 14px;
+  border-radius: 18px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, rgba(106, 79, 208, 0.96), rgba(59, 48, 80, 0.96));
+  box-shadow: 0 18px 50px rgba(18, 12, 30, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease-out, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.pcl-root .pcl-banner.pcl-show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.pcl-root .pcl-banner.pcl-ach-banner {
+  background: linear-gradient(160deg, rgba(196, 134, 20, 0.97), rgba(120, 72, 18, 0.97));
+}
+.pcl-root .pcl-banner.pcl-day-banner {
+  background: linear-gradient(160deg, rgba(47, 108, 175, 0.96), rgba(38, 56, 107, 0.96));
+}
+.pcl-root .pcl-banner-k {
+  font-size: var(--pcl-fs-xs);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.85;
+  font-weight: 700;
+}
+.pcl-root .pcl-banner-t {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 4px 0 2px;
+}
+.pcl-root .pcl-banner-ic {
+  font-size: 34px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.pcl-root .pcl-banner-s {
+  font-size: var(--pcl-fs-sm);
+  opacity: 0.92;
+  line-height: 1.4;
+}
+.pcl-root.pcl-calm .pcl-banner {
+  transition: opacity 0.2s linear;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Koin & XP terbang ke HUD ---------- */
+.pcl-root .pcl-fly {
+  position: absolute;
+  z-index: 45;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transition: transform 0.75s cubic-bezier(0.5, -0.4, 0.7, 1), opacity 0.75s ease-in;
+  will-change: transform, opacity;
+}
+.pcl-root .pcl-fly-xp {
+  width: auto;
+  height: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  background: #8a73e3;
+}
+.pcl-root .pcl-bump {
+  animation: pcl-bump 0.45s ease-out;
+}
+@keyframes pcl-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pcl-root.pcl-calm .pcl-bump {
+  animation: none;
+}
+
+/* ---------- Kartu hari baru ---------- */
+.pcl-root .pcl-daycard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 10px 0 6px;
+  line-height: 1.45;
+}
+.pcl-root .pcl-daycard-ev {
+  margin-top: 6px;
+}
+.pcl-root.pcl-has-panel .pcl-banner {
+  top: 8px;
+  padding: 10px 18px 9px;
+  min-width: 220px;
+}
+.pcl-root.pcl-has-panel .pcl-banner .pcl-banner-ic {
+  display: none;
+}
+.pcl-root.pcl-has-panel .pcl-banner .pcl-banner-t {
+  font-size: 18px;
+}
+
+/* ---------- Kucing kesayangan ---------- */
+.pcl-root .pcl-input {
+  font: inherit;
+  font-size: var(--pcl-fs);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--pcl-line-strong);
+  background: var(--pcl-surface);
+  color: var(--pcl-text);
+  outline: none;
+  min-width: 0;
+}
+.pcl-root .pcl-input:focus {
+  border-color: var(--pcl-accent);
+  box-shadow: 0 0 0 3px var(--pcl-accent-soft);
+}
+.pcl-root .pcl-catbox {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--pcl-surface-2);
+  margin-bottom: 8px;
+}
+.pcl-root .pcl-cat-cv {
+  width: 108px;
+  height: 84px;
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 70%, rgba(240, 160, 75, 0.25), transparent 70%);
+}
+.pcl-root .pcl-cat-name {
+  font-weight: 700;
+  font-size: var(--pcl-fs-lg);
+  width: 100%;
+  max-width: 260px;
+  margin-bottom: 6px;
+}
+.pcl-root .pcl-cat-love {
+  color: #e5484d;
+  letter-spacing: 2px;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.pcl-root .pcl-hh-done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pcl-root .pcl-hh-done:empty {
+  display: none;
+}
+
+/* ---------- Foto layar ---------- */
+.pcl-root .pcl-photo-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #fff;
+  pointer-events: none;
+  animation: pcl-photo 0.45s ease-out forwards;
+}
+@keyframes pcl-photo {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.pcl-root .pcl-btn.pcl-mg-opt {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.pcl-root .pcl-btn.pcl-mg-opt > .pcl-xsmall {
+  font-weight: 500;
+  line-height: 1.35;
+}

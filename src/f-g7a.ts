@@ -11,6 +11,7 @@ import { alertBox, btn, card, copy, fmtN, note, pdfBuild, pdfSave, result, seg, 
 import { md, numIn, refPage, scoreCalc } from "./f-ref";
 import { docName } from "./f-common";
 import { med } from "./medis";
+import { tanya } from "./ui/ds";
 
 // ================================================================== TABUNG OKSIGEN
 const O2 = { mode: "bar" as "bar" | "psi" | "us", cap: 1000, full: 150, now: 120, res: 10, flow: 5, uscyl: "E", trip: 60 };
@@ -229,7 +230,7 @@ function sscTab(hub: HubView, el: HTMLElement) {
 		const pdf = pdfBuild({ title: "CHECKLIST KESELAMATAN BEDAH (WHO)", kop: { title: d?.addr || "Fasilitas Kesehatan", lines: [] }, blocks, footer: `Checklist keselamatan bedah · ${s.pt}` });
 		void pdfSave(hub, pdf, "Checklist bedah", `Checklist bedah ${s.pt || "pasien"}`);
 	}, "primary");
-	btn(a, "Kosongkan untuk pasien baru", "rotate-ccw", () => { if (window.confirm("Hapus semua isian checklist?")) { s.ok = {}; s.at = {}; s.pt = s.rm = s.proc = s.allergy = ""; hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
+	btn(a, "Kosongkan untuk pasien baru", "rotate-ccw", async () => { if (await tanya("Hapus semua isian checklist?")) { s.ok = {}; s.at = {}; s.pt = s.rm = s.proc = s.allergy = ""; hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
 	note(el, "Checklist WHO 2009 boleh disesuaikan dengan kebutuhan lokal (mis. penandaan implan, DVT profilaksis). Time out dilakukan dengan berhenti sejenak dan dibacakan keras oleh seluruh tim.", "blue");
 	void docName;
 }

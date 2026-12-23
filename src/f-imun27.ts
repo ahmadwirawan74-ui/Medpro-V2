@@ -24,8 +24,8 @@ export const KIND: Record<Kind, { l: string; d: string }> = {
 /** Kolom usia (bulan) persis seperti tabel IDAI. */
 export const COLS: { m: number; l: string }[] = [0, 1, 2, 3, 4, 5, 6, 9, 12, 15, 18, 24].map((m) => ({ m, l: m === 0 ? "Lahir" : String(m) })).concat(Array.from({ length: 16 }, (_, i) => ({ m: (i + 3) * 12, l: String(i + 3) })));
 type Span = [from: number, to: number, kind: Kind, label?: string];
-interface Dose { id: string; lbl: string; at: number; until?: number; max?: number; gap?: number; prog?: boolean; only?: "rv5" | "under9"; annual?: boolean }
-interface Vax { id: string; name: string; route: string; prog: string | null; spans: Span[]; doses: Dose[]; notes: string[]; cond?: "je" }
+export interface Dose { id: string; lbl: string; at: number; until?: number; max?: number; gap?: number; prog?: boolean; only?: "rv5" | "under9"; annual?: boolean }
+export interface Vax { id: string; name: string; route: string; prog: string | null; spans: Span[]; doses: Dose[]; notes: string[]; cond?: "je" }
 export const VAX27: Vax[] = [
 	{ id: "hb", name: "Hepatitis B", route: "IM", prog: "Program: HB-0 saat lahir, lanjut kombinasi 2–3–4 bulan & booster 18 bulan", spans: [[0, 0, "p", "0"], [1, 1, "c"], [2, 2, "p", "1"], [3, 3, "p", "2"], [4, 4, "p", "3"], [5, 9, "c"], [10, 10, "p", "4"], [11, 27, "c"]],
 		doses: [{ id: "0", lbl: "HB-0", at: 0, until: 0.25, prog: true }, { id: "1", lbl: "HB-1", at: 2, prog: true }, { id: "2", lbl: "HB-2", at: 3, prog: true }, { id: "3", lbl: "HB-3", at: 4, prog: true }, { id: "4", lbl: "HB-4 (18 bl)", at: 18, until: 18.99, prog: true }],
@@ -76,12 +76,12 @@ export const VAX27: Vax[] = [
 
 // ------------------------------------------------------------------ data anak (dipakai bersama halaman Pediatri)
 interface Flags { je: boolean; risk: boolean; rv: "prog" | "rv1" | "rv5"; mode: "idai" | "prog"; phone: string; bblr: boolean; hbsag: boolean; ibutb: boolean; flu9: boolean }
-interface Child { id: string; name: string; sex: "m" | "f"; dob: string; visits: unknown[]; vax: Record<string, string>; ms: Record<string, boolean>; i27?: Flags }
+export interface Child { id: string; name: string; sex: "m" | "f"; dob: string; visits: unknown[]; vax: Record<string, string>; ms: Record<string, boolean>; i27?: Flags }
 interface PedS { children: Child[]; std: "who" | "cdc" }
 const ps = (hub: HubView) => store<PedS>(hub, "ped", () => ({ children: [], std: "who" }));
 interface UI { tab: string; child: string; age: number; kind: "" | Kind; prog: boolean; sel: string; edit: string }
 const ui = (hub: HubView) => store<UI>(hub, "imun27", () => ({ tab: "tabel", child: "", age: -1, kind: "", prog: false, sel: "", edit: "" }));
-const flagsOf = (c: Child): Flags => (c.i27 ??= { je: false, risk: false, rv: "prog", mode: "idai", phone: "", bblr: false, hbsag: false, ibutb: false, flu9: false });
+export const flagsOf = (c: Child): Flags => (c.i27 ??= { je: false, risk: false, rv: "prog", mode: "idai", phone: "", bblr: false, hbsag: false, ibutb: false, flu9: false });
 const D_MO = 30.4375;
 const ageM = (dob: string, at = new Date()) => { const a = new Date(dob); return isNaN(a.getTime()) ? NaN : (at.getTime() - a.getTime()) / 864e5 / D_MO; };
 const ageTxt = (m: number) => !isFinite(m) ? "–" : m < 1 ? `${Math.max(0, Math.round(m * D_MO))} hari` : m < 24 ? `${Math.floor(m)} bulan ${Math.round((m % 1) * D_MO)} hari` : `${Math.floor(m / 12)} tahun ${Math.floor(m % 12)} bulan`;
@@ -90,9 +90,9 @@ const colOf = (m: number) => { let k = 0; COLS.forEach((c, i) => { if (m + 1e-6 
 const colTxt = (a: number, b: number) => { const f = (i: number, end = false) => { const c = COLS[i]; if (c.m === 0) return "lahir"; if (c.m < 36) return end && b !== a ? `${c.m} bulan` : `${c.m} bulan`; return `${c.m / 12} tahun`; }; return a === b ? (COLS[a].m === 0 ? "saat lahir" : COLS[a].m < 36 ? `usia ${COLS[a].m} bulan (${COLS[a].m} bulan 0 hari – ${COLS[a].m} bulan 29 hari)` : `usia ${COLS[a].m / 12} tahun`) : `usia ${f(a)} – ${f(b, true)}`; };
 
 // ------------------------------------------------------------------ status dosis
-type St = "done" | "now" | "late" | "soon" | "later" | "miss" | "na" | "wait";
-const ST: Record<St, { l: string; tone: "green" | "amber" | "red" | "blue" | "" | "slate" }> = { done: { l: "Sudah", tone: "green" }, now: { l: "Jatuh tempo", tone: "amber" }, late: { l: "Perlu dikejar", tone: "red" }, soon: { l: "≤ 1 bulan lagi", tone: "blue" }, later: { l: "Nanti", tone: "" }, miss: { l: "Terlewat (lewat batas usia)", tone: "slate" }, na: { l: "Tidak perlu", tone: "slate" }, wait: { l: "Tunggu dosis sebelumnya", tone: "" } };
-interface DS { v: Vax; d: Dose; st: St; due: Date; given?: string; key: string }
+export type St = "done" | "now" | "late" | "soon" | "later" | "miss" | "na" | "wait";
+export const ST: Record<St, { l: string; tone: "green" | "amber" | "red" | "blue" | "" | "slate" }> = { done: { l: "Sudah", tone: "green" }, now: { l: "Jatuh tempo", tone: "amber" }, late: { l: "Perlu dikejar", tone: "red" }, soon: { l: "≤ 1 bulan lagi", tone: "blue" }, later: { l: "Nanti", tone: "" }, miss: { l: "Terlewat (lewat batas usia)", tone: "slate" }, na: { l: "Tidak perlu", tone: "slate" }, wait: { l: "Tunggu dosis sebelumnya", tone: "" } };
+export interface DS { v: Vax; d: Dose; st: St; due: Date; given?: string; key: string }
 function dosesFor(v: Vax, f: Flags, A: number): Dose[] {
 	let ds = v.doses;
 	if (v.id === "pcv" && f.mode === "prog") ds = [{ id: "1", lbl: "PCV-1", at: 2, max: 60, prog: true }, { id: "2", lbl: "PCV-2", at: 3, max: 60, prog: true }, { id: "4", lbl: "PCV-3 (12 bl)", at: 12, until: 12.99, max: 60, prog: true, gap: 60 }];

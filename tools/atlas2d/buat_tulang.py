@@ -1,0 +1,24 @@
+from buat_tubuh import *
+O = objs(); T = {}
+B = lambda rx, side="r": [o for o in O if o["sys"] == "1" and re.search(rx, o["base"]) and (side is None or o["side"] == side)]
+def kotak(L):
+    P = np.fromfile(f"{D}/hd/1.pos", np.float32).reshape(-1, 3); Q = np.vstack([P[o["v0"]:o["v0"] + o["vn"]] for o in L]); return Q
+def foto(nama, L, arah, px=150, pad=.006, kort=.0016, ss=4, q=70, bk=None):
+    """bk: objek penentu bingkai, agar beberapa tulang punya bingkai yang sama."""
+    R, U, F = ARAH[arah] if isinstance(arah, str) else arah; Q = kotak(bk or L); a, b, c = Q @ np.array(R), Q @ np.array(U), Q @ np.array(F); w = a.max() - a.min() + 2 * pad; h = b.max() - b.min() + 2 * pad; pus = np.array(R) * (a.max() + a.min()) / 2 + np.array(U) * (b.max() + b.min()) / 2 + np.array(F) * (c.max() + c.min()) / 2
+    r = render(L, (R, U, F), tuple(pus), w, h, px * ss, lambda o: (238, 224, 196) if "artilage" not in o["base"] else (214, 226, 232)); im, m = bayang(r, ao=.8, tepi=.3); g = kecil(im, m, ss); ok, e1 = cv2.imencode(".webp", g[..., [2, 1, 0, 3]], [cv2.IMWRITE_WEBP_QUALITY, q]); cv2.imwrite(f"cek/{nama}.png", g[..., [2, 1, 0, 3]])
+    subprocess.run([f"{D}/sinar", "/tmp/r.cmd", "/tmp/s.out", str(kort)], check=True); d = open("/tmp/s.out", "rb").read(); W, H = struct.unpack("ii", d[:8]); t = np.frombuffer(d, np.float32, 2 * W * H, 8).reshape(2, H, W); lu, da = np.abs(t[0]), np.minimum(np.abs(t[1]), np.abs(t[0])); lu = cv2.medianBlur(lu, 5); da = cv2.medianBlur(da, 5); kortx = np.clip(lu - da, 0, None); mu = kortx * 95 + da * 17; rng = np.random.RandomState(2); tr = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.6 * ss / 2) * 1.6; mu = mu * (1 + tr * .09 * (da > .002)); x = 1 - np.exp(-mu); x = cv2.resize(x.astype(np.float32), (px, H // ss), interpolation=cv2.INTER_AREA); x = cv2.GaussianBlur(x, (0, 0), .55)
+    al = np.clip(x * 1.06, 0, 1); ok, e2 = cv2.imencode(".webp", np.dstack([np.full(al.shape + (3,), 255, np.uint8), (al * 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 60]); cv2.imwrite(f"cek/{nama}-x.png", (al * 255).astype(np.uint8))
+    T[nama] = {"w": px, "h": H // ss, "mm": round(w * 1000), "u": "data:image/webp;base64," + base64.b64encode(e1.tobytes()).decode(), "x": "data:image/webp;base64," + base64.b64encode(e2.tobytes()).decode()}; print(nama, px, H // ss, round(w * 1000), "mm", len(e1) // 1024, len(e2) // 1024, "KB")
+if __name__ == "__main__":
+    jari = r"(metacarpal|phalanx of .* finger of hand|Scaphoid|Lunate|Triquetrum|Pisiform|Trapez|Capitate|Hamate)"; kaki = r"(metatarsal|phalanx of .* finger of foot|Talus|Calcaneus|Cuboid|cuneiform|Navicular|Sesamoid)"
+    # Atlas fraktur memperbesar tempat patah, jadi tulang panjang dirender rapat (sekitar 2 px per mm).
+    P = dict(ss=3, q=62)
+    foto("humerus-ap", B("^Humerus"), "depan", 216, **P); foto("humerus-lat", B("^Humerus"), "kanan", 132, **P); foto("lenganbawah-ap", B("^(Radius|Ulna)"), "depan", 236, kort=.0012, **P); foto("lenganbawah-lat", B("^(Radius|Ulna)"), "kanan", 196, kort=.0012, **P)
+    foto("femur-ap", B("^Femur"), "depan", 224, kort=.0024, **P); foto("femur-lat", B("^Femur"), "kanan", 160, kort=.0024, **P); foto("tungkai-ap", B("^(Tibia|Fibula)"), "depan", 196, kort=.0019, **P); foto("tungkai-lat", B("^(Tibia|Fibula)"), "kanan", 160, kort=.0019, **P); foto("klavikula", B("^Clavicle"), "depan", 400, kort=.001, **P)
+    LB, TB = B("^(Radius|Ulna)"), B("^(Tibia|Fibula)")
+    for n, rx, bk, ko, a, b in (("radius", "^Radius", LB, .0012, 236, 196), ("ulna", "^Ulna", LB, .0012, 236, 196), ("tibia", "^Tibia", TB, .0019, 196, 160), ("fibula", "^Fibula", TB, .0013, 196, 160)): foto(n + "-ap", B(rx), "depan", a, kort=ko, bk=bk, **P); foto(n + "-lat", B(rx), "kanan", b, kort=ko, bk=bk, **P)
+    PG = [o for o in O if o["sys"] == "1" and re.search(r"^(Hip bone|Sacrum|Coccyx)", o["base"])]
+    for n, L in (("pelvis-kn", [o for o in PG if o["base"].startswith("Hip") and o["side"] == "r"]), ("pelvis-kr", [o for o in PG if o["base"].startswith("Hip") and o["side"] == "l"]), ("pelvis-sk", [o for o in PG if not o["base"].startswith("Hip")])): foto(n, L, "depan", 400, kort=.0012, bk=PG, **P)
+    foto("tangan-ap", B(jari), "depan", 270, kort=.0007, **P); foto("kaki-lat", B(kaki), "kanan", 300, kort=.0009); foto("kaki-ap", B(kaki), pandang((0, -.96, -.28), (0, 0, 1)), 230, kort=.0009, **P); foto("panggul", [o for o in O if o["sys"] == "1" and re.search(r"^(Hip bone|Sacrum|Coccyx)", o["base"])], "depan", 400, kort=.0012, **P); foto("vertebra-lat", B(r"^Vertebra (T12|L1|L2|L3|L4)", None), "kanan", 240, kort=.0009, **P); foto("vertebra-ap", B(r"^Vertebra (T12|L1|L2|L3|L4)", None), "depan", 150, kort=.0009); foto("rusuk", [o for o in O if o["sys"] == "1" and re.search(r"(rib$|sternum|Xiphoid|Costal|^Vertebra T|Clavicle|Scapula)", o["base"])], "depan", 360, kort=.0008)
+    json.dump(T, open("tulang.json", "w")); print(sum(len(json.dumps(x)) for x in T.values()) // 1024, "KB")

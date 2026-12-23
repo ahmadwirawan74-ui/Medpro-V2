@@ -1,6 +1,64 @@
 # Riwayat perubahan
 
-## Belum dirilis — MedPro 8.0 Classic Reborn (pengembangan, tahap pratinjau desain)
+## 9.0.0 — Tampilan 5.13 kembali, 70 fitur interaktif baru
+
+Lisensi, akun, token, database penyakit dan obat, rumus lama, serta data pengguna tidak berubah. Simpanan lama tetap terbaca; data fitur baru berada di kunci terpisah.
+
+### 70 fitur
+- **Asisten klinis**: papan diagnosis banding, peta gejala, anamnesis 20 keluhan, radar tanda bahaya, langkah klinis, studio nyeri, dan pembanding skor.
+- **Gawat darurat dan tindakan**: meja komando IGD, monitor dan resusitasi virtual, triase ATS, peta trauma, jahit luka, 69 instrumen, perawatan luka, atlas fraktur, meja tindakan, balans cairan, dan pompa infus.
+- **Obat**: studio campur IV, dosis ginjal dan hati, kehamilan dan menyusui, polifarmasi, penatagunaan antibiotik, dan konverter satuan.
+- **Laboratorium dan atlas**: pembaca hasil lab, asam-basa, mikroskop, urinalisis, radiologi dan DICOM, stetoskop, saraf kranial, lesi kulit, EKG 12 sadapan, funduskopi, otoskopi, USG, irisan CT/MRI, dan simulator fisiologi.
+- **Ibu, anak, dan gizi**: tumbuh kembang, vaksin, kehamilan, partograf, dan perencana menu.
+- **Ruang kerja**: surat rujukan dan keterangan, edukasi pasien, papan operan, Puskesmas, logbook, catatan suara, istilah medis, ICD, dan protokol.
+- **Belajar dan simulasi**: pasien virtual, escape room, analisis belajar, semesta pengetahuan, ujian lisan, istana memori, peta pikiran, oklusi gambar, buku kesalahan, mesin waktu, simulasi bencana, dan rakit simulasi.
+
+### Pixel Clinic
+- Karier tujuh jenjang dari mahasiswa sampai dokter rumah sakit, dengan sif, tugas, kejadian bercabang, dan operan SBAR.
+- Perpustakaan, kantin, dan ruang operasi simulasi. Mini-game baru: refleks pupil, operan SBAR, dan obat bernama mirip.
+- Diperbaiki: pintu lobi ke ruang jaga yang tertutup sofa, kendaraan yang menembus bangunan, titik datang di dalam perabot, dan warga dengan nama sama.
+
+### Pusat modul, widget, dan pencarian
+- Pusat modul: sakelar modul, paket aset lokal dengan pemeriksaan SHA-256, ukuran penyimpanan, dan lisensi aset.
+- 33 widget opsional. Tidak ada yang aktif sebelum Anda menambahkannya.
+- Pencarian menemukan 70 fitur dan membuka tab yang tepat. Tab Kuis pada halaman penyakit punya pintasan latihan.
+
+### Belum
+- Isi medis baru belum ditelaah klinisi, dan 62 dari 78 rujukan baru belum dicocokkan dengan sumber aslinya. Rinciannya di `MEDICAL-REFERENCES.md`.
+- Belum diuji di Obsidian dan Android sungguhan.
+
+### Dipulihkan
+- Tampilan, tata letak, urutan menu dan tab, warna, huruf, dan animasi 5.13.0 di seluruh aplikasi. Ke-71 berkas gaya 5.13.0 dipakai tanpa diubah; tambahan berada di `css/enhanced/`.
+- Beranda, Penyakit (12 tab asli), Obat, Resep, Pemeriksaan fisik, Kalkulator, sidebar, bilah atas, navigasi bawah, dan semua halaman lain.
+- Dihapus: tema 7.2–7.3 (Polos), Colorful Clinical, halaman tiga panel, warna aksen, bentuk sudut, serta pratinjau A/B/C. Rincian di `REMOVED-THEMES.md`.
+
+### Fitur 6.0–8.0 dipasang di dalam tampilan asli
+- Tab dan menu baru selalu berada sesudah yang asli. Rincian di `NEW-FEATURES-ADAPTATION.md`.
+- 46 penyakit di luar daftar SKDI, sorotan 5 warna, kepanjangan singkatan, alat bab, dan nama panggilan beranda dikembalikan.
+
+### Baru
+- **Patofisiologi interaktif**: pemutar langkah, sorot jalur, ciutkan cabang, geser dan cubit, layar penuh, buka bab terkait, simpan SVG.
+- **Cari di materi** (Ctrl+F) dengan jumlah hasil dan lompat antar hasil.
+- **Kuis penyakit**: tandai soal, tingkat keyakinan, tinjau jawaban salah, performa per topik, tombol 1–4.
+- **Riwayat hasil kalkulator**: terisi hanya saat hasil disalin atau disimpan ke CPPT.
+- **Ikon medis** SVG untuk semua modul, organ, dan sediaan, menggantikan emoji di antarmuka.
+- Penanda tab bergeser, tanda centang setelah menyalin, tombol hapus di kolom cari, menu tekan lama, lembar bawah yang bisa ditarik turun.
+- Daftar isi bab di tombol “Lompat ke bagian” dengan posisi (mis. 3/14).
+
+### Diperbaiki
+- Judul bab tidak lagi tertutup bilah tab; bilah “Kertas resep” di HP tidak lagi menutupi isian; peta pikiran di HP bisa diperbesar.
+- Teks keamanan obat dan resep tidak lagi menyebut “aman” saat data belum lengkap; tiap kategori menampilkan “belum dievaluasi” bila datanya kosong.
+- Konfirmasi hapus memakai dialog di dalam aplikasi; Esc selalu membatalkan.
+- Kontras lencana di mode gelap, bingkai ganda kolom cari, kotak hasil yang menempel, dan ikon ganda.
+
+### Performa
+- Halaman yang ditutup tidak lagi tertahan di memori. Di 5.13.0, setiap kali membuka detail penyakit tertinggal ±2.200 elemen; sekarang nol.
+- Gaya dan tata letak dihitung sekali per pindah halaman, bukan dua sampai tiga kali.
+
+### Dokumen
+- `RESTORATION-513-AUDIT`, `-PROGRESS`, `-COMPONENTS`, `-WORKFLOW`, `-PAGE-COVERAGE`, `-VISUAL-REPORT`, `NEW-FEATURES-ADAPTATION`, `REMOVED-THEMES`, `FEATURE-PARITY`, `TEST-REPORT`, `PERFORMANCE-REPORT`, `KNOWN-LIMITATIONS`, `NEXT-STEPS`. Dokumen tampilan lama dipindahkan ke `docs/arsip/`.
+
+## 8.0.0 (tag GitHub, manifest 7.7.0) — pratinjau Classic Reborn, dibatalkan
 
 Nomor versi resmi tetap 7.7.0 sampai disetujui. Belum di-commit, di-push, atau dirilis. Tidak ada perubahan pada lisensi, akun, token, database medis, atau data pengguna.
 

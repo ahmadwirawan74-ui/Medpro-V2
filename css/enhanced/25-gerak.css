@@ -1,0 +1,54 @@
+/* Gerak & umpan balik kecil (pasangannya src/ui/gerak.ts). Durasi: arah 120–180 ms, tekan 80–120, tab 150–220, panel 180–250.
+   Hanya transform & opacity, sekali jalan; semua mati bila perangkat atau Pusat tampilan meminta gerak dikurangi. */
+.mp[data-mp-theme] {
+	/* penanda tab/segmen yang bergeser */
+	.mp-k-seg, .mp-ds-tabs { position: relative; }
+	.mp-luncur { position: absolute; z-index: 0; pointer-events: none; will-change: transform, width; }
+	.is-luncur > :is([role="tab"], [role="radio"]) { position: relative; z-index: 1; }
+	.is-luncur > .is-on { background: transparent !important; box-shadow: none !important; }
+	/* salin berhasil: ikon menjadi centang sebentar */
+	.mp-cek { display: inline-grid; place-items: center; color: var(--ds-success); animation: mp-e-cek .32s var(--e-ease); svg { width: 100%; height: 100%; stroke-width: 2.8; } }
+	:is(.is-primary, .mp-btn-primary, .is-on) .mp-cek { color: currentColor; }
+	.is-tersalin { border-color: color-mix(in srgb, var(--ds-success) 55%, var(--ds-border)) !important; }
+	/* hapus kata kunci di kolom cari */
+	.mp-hapus { all: unset; box-sizing: border-box; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; border-radius: 50%; color: var(--ds-text-3); cursor: pointer; animation: mp-e-muncul .16s var(--e-ease); transition: background var(--e-hover), color var(--e-hover); svg { width: 16px; height: 16px; } }
+	.mp-hapus:hover { background: var(--ds-hover); color: var(--ds-text); } .mp-hapus:focus-visible { box-shadow: var(--ds-focus); }
+	/* kartu & ubin yang dapat ditekan: naik sedikit saat diarahkan, mengecil sedikit saat ditekan */
+	:is(.mp-qtile, .mp-pz-tile, .mp-pz-row, .mp-md-dcard, .mp-md-clscard, .mp-flow-card, .mp-bgn-card, .mp-bgn-tcard, .mp-dzh-tile, .mp-ar-mode, .mp-kl-tile) { transition: transform var(--e-hover) var(--e-ease), box-shadow var(--e-hover) var(--e-ease), border-color var(--e-hover); }
+	:is(.mp-qtile, .mp-pz-tile, .mp-md-dcard, .mp-md-clscard, .mp-flow-card, .mp-bgn-card, .mp-bgn-tcard, .mp-dzh-tile):active { transform: scale(.98); transition-duration: 90ms; }
+	:is(.mp-k-btn, .mp-ds-btn, .mp-k-chip, .mp-md-rchip, .mp-md-fchip, .mp-flow-chip, .mp-k-ibtn, .mp-ds-ibtn):not(:disabled):active { transform: scale(.965); transition-duration: 90ms; }
+	:is(.mp-k-btn, .mp-ds-btn, .mp-k-ibtn, .mp-ds-ibtn):is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
+	/* menu kartu dibuka dengan tekan lama: cegah pilihan teks & menu bawaan peramban */
+	[data-menu], [data-page]:not(.mp) { -webkit-touch-callout: none; }
+	/* lipatan <details>: isi membuka halus bila peramban mendukung */
+	details { interpolate-size: allow-keywords; }
+	details::details-content { opacity: 0; block-size: 0; overflow: clip; transition: block-size var(--e-panel) var(--e-ease), opacity var(--e-panel), content-visibility var(--e-panel) allow-discrete; }
+	details[open]::details-content { opacity: 1; block-size: auto; overflow: visible; }
+	/* daftar & cincin progres mengisi halus */
+	:is(.mp-ds-prog, .mp-k-bar, .mp-dzh-stbar, .mp-ar-bar) > div { transition: width .45s var(--e-ease); }
+	/* centang pada daftar cek */
+	input[type="checkbox"]:checked { animation: mp-e-cek .22s var(--e-ease); }
+	/* hasil cari & hasil hitung baru muncul lembut */
+	:is(.mp-dz-list, .mp-md-dgrid) > * { animation: mp-e-halus .18s var(--e-ease) backwards; }
+	:is(.mp-dz-list, .mp-md-dgrid) > :nth-child(n + 13) { animation: none; }
+}
+/* dialog, drawer & lembar bawah: tutup halus, tarikan turun di HP */
+.mp-ds-scrim.is-tutup { animation: mp-e-pudar .17s ease forwards; pointer-events: none; }
+.mp-ds-drawer.is-tutup { animation: mp-e-geserkanan .17s cubic-bezier(.4, 0, 1, 1) forwards; pointer-events: none; }
+.mp.mp-narrow .mp-ds-drawer.is-tutup { animation-name: mp-e-turunkan; }
+.mp-ds-dialog.is-tutup { animation: mp-e-kecil .15s ease forwards; pointer-events: none; }
+.mp-ds-drawer.is-tarik { transition: none !important; animation: none !important; } .mp-ds-drawer:not(.is-tarik) { transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.mp.mp-narrow .mp-ds-drawer { border-radius: 26px 26px 0 0; } .mp.mp-narrow .mp-ds-drawer-h { touch-action: none; }
+@keyframes mp-e-pudar { to { opacity: 0; } }
+@keyframes mp-e-geserkanan { to { transform: translateX(28px); opacity: 0; } }
+@keyframes mp-e-turunkan { to { transform: translateY(60%); opacity: 0; } }
+@keyframes mp-e-kecil { to { opacity: 0; scale: .97; } }
+@keyframes mp-e-cek { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes mp-e-halus { from { opacity: 0; transform: translateY(4px); } }
+.mp.mp-no-motion[data-mp-theme] :is(details, details::details-content, .mp-cek, .mp-hapus, .mp-dz-list > *, .mp-md-dgrid > *, input[type="checkbox"]) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .mp[data-mp-theme] :is(details, .mp-cek, .mp-hapus, .mp-dz-list > *, .mp-md-dgrid > *, input[type="checkbox"]) { animation: none !important; transition: none !important; } .mp[data-mp-theme] details::details-content { transition: none !important; } }
+/* gambar di penampil: membesar/mengecil halus saat diketuk */
+.mp-dzi-lb-fig img { animation: mp-e-kecilkan .2s cubic-bezier(.2, .8, .2, 1); } .mp-dzi-lb-fig.is-zoom img { animation-name: mp-e-besarkan; }
+@keyframes mp-e-besarkan { from { transform: scale(.55); } to { transform: none; } }
+@keyframes mp-e-kecilkan { from { transform: scale(1.12); opacity: .5; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mp-dzi-lb-fig img { animation: none !important; } } .mp-no-motion .mp-dzi-lb-fig img { animation: none !important; }

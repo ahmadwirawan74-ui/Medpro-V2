@@ -7,12 +7,14 @@
  *  • riwayat halaman untuk kartu "Lanjutkan pekerjaan" di Beranda
  */
 import { setIcon } from "obsidian";
+import { applyBanner } from "./ui/banner";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
 import { PAGES } from "./hub-view";
 import { isoDay } from "./kit";
 import { cpptDraftInfo, cpptResumeDraft } from "./med-cppt";
 import { enhanceReading } from "./reader";
+import type { Berdaftar } from "./ui/bab";
 
 type X = Record<string, unknown>;
 const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
@@ -127,23 +129,26 @@ function aidsOf(hub: HubView): Aids | null {
 		const aa: Aids = { main, top: tb, menu: mb, sheet, heads: [] };
 		a = aa; AIDS.set(hub, aa);
 		tb.onclick = () => main.scrollTo({ top: 0, behavior: "smooth" });
-		mb.onclick = () => { const open = !sheet.hasClass("is-open"); sheet.toggleClass("is-open", open); if (open) drawSheet(hub, aa); };
+		mb.onclick = () => { const w = hub.mainEl.querySelector<Berdaftar>(".mp-ml-berdaftar"); if (w?.mpDaftar && w.offsetParent) { w.mpDaftar(); return; } const open = !sheet.hasClass("is-open"); sheet.toggleClass("is-open", open); if (open) drawSheet(hub, aa); };
 		watchResults(hub, main);
 		let raf = 0;
 		main.addEventListener("scroll", () => { if (raf) return; raf = window.requestAnimationFrame(() => { raf = 0; onScroll(hub, aa); }); }, { passive: true });
 	}
 	// 5.9.1: setelah halaman digambar ulang & posisi gulir dipulihkan, progres/sorotan langsung disetel (tanpa
 	// bilah progres "tumbuh" dari 0 setiap kali halaman digambar ulang)
-	if (!RENDER_HOOKED.has(hub)) { RENDER_HOOKED.add(hub); hub.onRender(() => { const x = AIDS.get(hub); if (!x || x.main !== hub.mainEl) return; onScroll(hub, x); const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (jb) settleAnimations(jb, true); }); }
-	// 8.0: progres baca hidup di tepi bawah bilah atas (di luar wadah gulir)
-	if (hub.topEl && !hub.topEl.querySelector(".mp-v3-prog")) hub.topEl.createDiv("mp-v3-prog").createDiv("is-init");
+	if (!RENDER_HOOKED.has(hub)) { RENDER_HOOKED.add(hub); hub.onRender(() => { const x = AIDS.get(hub); if (!x || x.main !== hub.mainEl) return; onScroll(hub, x); const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (jb) settleAnimations(jb, true); tampakkanPilihan(hub.mainEl); }); }
+	// bilah progres hidup di topbar, yang dibuat ulang setiap render
+	const top = main.querySelector<HTMLElement>(":scope > .mp-topbar");
+	if (top && !top.querySelector(".mp-v3-prog")) top.createDiv("mp-v3-prog").createDiv("is-init");
 	return a;
 }
 const RENDER_HOOKED = new WeakSet<HubView>();
+/** MedPro 9: baris pilihan yang bergeser mendatar selalu memperlihatkan pilihan yang sedang aktif. */
+function tampakkanPilihan(main: HTMLElement) { for (const h of main.querySelectorAll<HTMLElement>(".mp-9-chips.is-gulir, .mp-9-ekp .ls, .mp-ekg-tabs, .mp-9-nk, [data-gulir]")) { if (h.scrollWidth <= h.clientWidth + 2) continue; const a = h.querySelector<HTMLElement>(".is-on"); if (a) h.scrollLeft = a.offsetLeft - h.offsetLeft - (h.clientWidth - a.offsetWidth) / 2; } }
 function onScroll(hub: HubView, a: Aids) {
 	const main = hub.mainEl; const max = main.scrollHeight - main.clientHeight;
 	const long = max > main.clientHeight * 1.2;
-	const bar = hub.topEl?.querySelector<HTMLElement>(".mp-v3-prog > div");
+	const bar = main.querySelector<HTMLElement>(":scope > .mp-topbar .mp-v3-prog > div");
 	if (bar) {
 		const w = long ? `${Math.min(100, (main.scrollTop / Math.max(1, max)) * 100)}%` : "0%";
 		if (bar.style.width !== w) bar.style.width = w;
@@ -152,31 +157,34 @@ function onScroll(hub: HubView, a: Aids) {
 	const show = main.scrollTop > main.clientHeight * 1.3;
 	const tg = (el: HTMLElement, c: string, on: boolean) => { if (el.hasClass(c) !== on) el.toggleClass(c, on); };
 	tg(a.top, "is-on", show);
+	if (a.menu.dataset.n && !main.querySelector(".mp-ml-berdaftar")) delete a.menu.dataset.n;
 	tg(a.menu, "is-on", show && a.heads.length >= 4);
 	if (!show) tg(a.sheet, "is-open", false);
 	// sorot chip "Lompat ke" yang aktif
 	const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (!jb || !a.heads.length) return;
-	const y = main.getBoundingClientRect().top + 90;
+	const y = main.getBoundingClientRect().top + 130;
 	let cur = 0; a.heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= y) cur = i; });
 	jb.querySelectorAll<HTMLElement>(".mp-v3-jc").forEach((c, i) => tg(c, "is-on", i === cur));
 }
 function goTo(hub: HubView, h: HTMLElement) {
 	const main = hub.mainEl;
-	const off = [...main.querySelectorAll<HTMLElement>(".mp-k-tabs, .mp-mx-study, .mp-dz-dtop, .mpu-sticky")].filter((e) => getComputedStyle(e).position === "sticky").reduce((s, e) => s + e.offsetHeight, 0);
+	const off = [...main.querySelectorAll<HTMLElement>(".mp-topbar, .mp-k-tabs, .mp-mx-study, .mp-dz-dtop")].filter((e) => getComputedStyle(e).position === "sticky").reduce((s, e) => s + e.offsetHeight, 0);
 	const y = h.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - off - 10;
 	main.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
 	const card = h.closest<HTMLElement>(".mp-k-card, .mp-md-card, section");
 	if (card) { card.removeClass("is-fold"); card.addClass("mp-v3-flash"); window.setTimeout(() => card.removeClass("mp-v3-flash"), 1200); }
 }
 function headsOf(page: HTMLElement): HTMLElement[] {
-	const cand = [...page.querySelectorAll<HTMLElement>(".mp-k-card-t, .mp-pz-sec, .mp-md-sec-t, .mp-md-card-t, .mp-rd-st, h2, h3")]
-		.filter((e) => !e.closest(".mp-k-head, .mp-th-head, .mp-flow, .mp-v3-jump, .mp-mx-hero, .mp-dzh-hero, [role=dialog], .mp-k-res") && (e.textContent ?? "").trim().length > 1 && e.offsetParent !== null);
+	const calon = [...page.querySelectorAll<HTMLElement>(".mp-k-card-t, .mp-pz-sec, .mp-md-sec-t, .mp-md-card-t, .mp-rd-st, h2, h3")]
+		.filter((e) => !e.closest(".mp-k-head, .mp-th-head, .mp-flow, .mp-v3-jump, .mp-mx-hero, .mp-dzh-hero, [role=dialog], .mp-k-res") && (e.textContent ?? "").trim().length > 1);
+	if (calon.length < 4) return []; // terlalu sedikit untuk "Lompat ke": tidak perlu membaca tata letak
+	const cand = calon.filter((e) => e.offsetParent !== null);
 	// hanya judul tingkat atas (bukan judul di dalam kartu yang ada di dalam kartu lain)
 	return cand.filter((e) => !cand.some((o) => o !== e && o.closest(".mp-k-card, .mp-md-card") && e.closest(".mp-k-card, .mp-md-card") !== o.closest(".mp-k-card, .mp-md-card") && o.closest(".mp-k-card, .mp-md-card")!.contains(e))).slice(0, 18);
 }
 function jumpNav(hub: HubView, page: HTMLElement, pid: string, a: Aids) {
 	a.heads = [];
-	if (NO_JUMP.has(pid) || page.hasClass("is-ws")) return; // ruang kerja tiga panel punya daftar isi sendiri
+	if (NO_JUMP.has(pid) || page.hasClass("mp-9") || page.querySelector(".mp-9")) return; // halaman interaktif MedPro 9 punya navigasinya sendiri
 	// 5.9.1: bilah "Lompat ke" dipasang SEKETIKA saat halaman digambar. Dulu dipasang 60 ms kemudian, sehingga
 	// setiap kali halaman digambar ulang (mengubah isian, memilih tab, sinkron) isinya meloncat ±45 px naik lalu
 	// turun lagi — terlihat seperti berkedip. Percobaan kedua tetap ada untuk isi yang dimuat menyusul.
@@ -186,9 +194,8 @@ function jumpNav(hub: HubView, page: HTMLElement, pid: string, a: Aids) {
 function placeJump(hub: HubView, page: HTMLElement, a: Aids): boolean {
 	if (!page.isConnected) return false;
 	const main = hub.mainEl;
-	if (main.scrollHeight < main.clientHeight * 2.4) return false;
 	const hs = headsOf(page);
-	if (hs.length < 4) return false;
+	if (hs.length < 4 || main.scrollHeight < main.clientHeight * 2.4) return false;
 	a.heads = hs;
 	page.querySelector(".mp-v3-jump")?.remove();
 	// letakkan setelah bilah tab (isi yang dilompati milik tab aktif), kalau tidak ada: setelah kepala halaman
@@ -259,40 +266,47 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 	const meta = PAGES[pid as keyof typeof PAGES]; if (meta) page.style.setProperty("--pc", meta.color);
 	if (nav) {
 		// animasi masuk berjenjang untuk blok tingkat atas
-		[...page.children].slice(0, 14).forEach((c, i) => { const e = c as HTMLElement; if (getComputedStyle(e).position === "sticky") return; e.style.setProperty("--i", String(i)); e.addClass("mp-v3-in"); });
+		// tulis dulu untuk semua, baca gaya sekali setelah halaman selesai digambar (dulu tulis-baca bergantian = gaya seluruh halaman dihitung berulang).
+		// Mikrotugas berjalan sebelum bingkai pertama tampil, jadi elemen lengket tidak sempat ikut beranimasi.
+		const L = [...page.children].slice(0, 14) as HTMLElement[]; L.forEach((e, i) => { e.style.setProperty("--i", String(i)); e.addClass("mp-v3-in"); });
+		queueMicrotask(() => { for (const e of L) if (e.isConnected && getComputedStyle(e).position === "sticky") { e.style.removeProperty("--i"); e.removeClass("mp-v3-in"); } });
 	}
 	try { countUp(page, pid); } catch (e) { console.error(e); }
-	const a = aidsOf(hub);
-	if (a) { a.sheet.removeClass("is-open"); jumpNav(hub, page, pid, a); }
 	try { draftDock(hub, pid, nav); } catch (e) { console.error(e); }
 	try { enhanceReading(hub, page); } catch (e) { console.error(e); }
+	try { applyBanner(hub, page); } catch (e) { console.error(e); }
+	// terakhir, karena membaca tata letak: semua perubahan isi halaman di atas sudah selesai sehingga dihitung sekali saja
+	const a = aidsOf(hub);
+	if (a) { a.sheet.removeClass("is-open"); jumpNav(hub, page, pid, a); }
 }
 
-/** Kartu sekali-tampil di Beranda: apa yang baru (5.2) dan cara memakainya. */
+/** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
+const NEWS = "9.0.0";
+/** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
 	const v = vs(hub);
-	if (set) { v.seen = "7.7.0"; hub.plugin.requestSave(); }
-	return v.seen === "7.7.0";
+	if (set) { v.seen = NEWS; hub.plugin.requestSave(); }
+	return v.seen === NEWS;
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU · 7.7.0" }); h.createSpan({ cls: "mp-v3-nt", text: "Penyakit: ruang klinis · peta pengetahuan · sorotan" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 9.0: tampilan 5.13 kembali, 70 fitur baru di dalamnya" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("stethoscope", "Ruang klinis penyakit", "Checklist tanda bahaya, anamnesis, pemeriksaan fisik dan penunjang dengan 4 status (positif, negatif, belum diperiksa, tidak dapat dinilai), lalu draf SOAP yang Anda tinjau sebelum masuk CPPT.");
-	it("share-2", "Peta pengetahuan", "Gejala, pemeriksaan, diagnosis banding, obat, komplikasi, dan faktor risiko dari isi materi dalam satu peta; bisa diekspor ke Obsidian Canvas.");
-	it("highlighter", "Sorotan & catatan", "Pilih teks di Materi lengkap untuk menyorot dengan 5 warna, menambah catatan, menyalin sebagai Markdown, atau mendengarkannya.");
-	it("calculator", "Kalkulator terkait", "Kalkulator MedPro yang relevan (mis. CURB-65, qSOFA, Wells, GCS) muncul di Ruang klinis dan Tata laksana.");
-	it("folder-heart", "Koleksi, tabel & hari ini", "Koleksi pribadi (mis. Jaga IGD), tabel 815 penyakit yang bisa diurutkan, penyakit & kasus hari ini, pencarian toleran salah ketik dan riwayat pencarian.");
-	it("smartphone", "Lebih nyaman di HP", "Header penyakit lebih pendek, tabel jadi kartu, posisi gulir tiap tab diingat.");
+	it("undo-2", "Susunan yang sudah dikenal", "Beranda, sidebar, daftar penyakit, dua belas tab materi, monografi obat, dan penulis resep kembali ke bentuk 5.13. Data, progres, dan pengaturan Anda tidak berubah.");
+	it("compass", "Asisten klinis dan IGD", "Papan diagnosis banding, peta gejala, radar tanda bahaya, meja komando, triase, trauma, dan pengenceran obat.");
+	it("scan", "Atlas yang bisa dioperasikan", "Radiologi, stetoskop, mikroskop, saraf kranial, funduskopi, USG, fraktur, instrumen, dan EKG 12 sadapan.");
+	it("graduation-cap", "Cara belajar baru", "Pasien virtual, ujian lisan, peta pikiran, istana memori, gambar bertutup, dan analisis belajar.");
+	it("gamepad-2", "Gim dan simulasi", "Karier dokter di Pixel Clinic, escape room, simulasi bencana, dan penyusun kasus sendiri.");
+	it("boxes", "Pusat modul", "Matikan modul yang tidak dipakai, kelola paket aset, dan lihat penyimpanan. Widget baru tersedia di Sesuaikan beranda.");
 	const row = c.createDiv("mp-v3-nrow");
-	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Alat klinis" });
-	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Sesuaikan beranda" });
+	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Lihat 70 fitur" });
+	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Pusat modul" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	fc.onclick = () => { done(); hub.navigate("mklinis"); };
-	rn.onclick = () => { done(); if (hub.page !== "med") hub.navigate("med"); window.setTimeout(() => hub.bodyEl.querySelector<HTMLButtonElement>(".m7-edit-btn")?.click(), 120); };
+	fc.onclick = () => { done(); hub.navigate("mstudio"); };
+	rn.onclick = () => { done(); hub.navigate("mmodul"); };
 	ok.onclick = done;
 }

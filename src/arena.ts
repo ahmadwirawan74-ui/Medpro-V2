@@ -20,6 +20,9 @@ import { openProc } from "./f-proc";
 import { isLearned, toggleLearned } from "./dz-learn";
 import { arenaDzQ, arenaDzTF, mysteryClues, mysteryOpts } from "./dz-quiz51";
 import { deepOf } from "./dz51/index";
+import { catatJawab } from "./f9/dasar";
+/** Nama topik soal untuk catatan belajar. */
+const topikQ = (q: { tag?: string }) => (q.tag ?? "").replace(/^[^\p{L}\d]+/u, "").trim();
 
 export type Dom = "obat" | "penyakit" | "pf" | "prosedur";
 type Mode = "kilat" | "bs" | "urut" | "kasus" | "kartu" | "latih";
@@ -81,7 +84,7 @@ function distinct(ans: string, pool: string[], n: number, ban: string[] = []): s
 	return out;
 }
 // ------------------------------------------------------------------ bentuk soal
-interface Q { q: string; sub?: string; opts: string[]; ans: number; why?: string; open?: () => void; tag?: string }
+interface Q { q: string; sub?: string; opts: string[]; ans: number; why?: string; open?: () => void; tag?: string; dz?: string }
 interface TF { s: string; v: boolean; why: string; open?: () => void; tag?: string }
 interface Ord { title: string; steps: string[]; open?: () => void }
 interface Card { id: string; front: string; fsub?: string; back: [string, string][]; open?: () => void }
@@ -116,7 +119,7 @@ const dzs = () => DISEASES.filter((d) => d.def && d.name && (!POOL || POOL.ids.h
 /** 5.1: soal penyakit berfokus pada penyakitnya (kasus, klinis, terapi, komplikasi, pembeda, patofisiologi…) — tanpa kode ICD/SKDI. */
 function qPenyakit(hub: HubView, fix?: Disease): Q | null {
 	const x = arenaDzQ(dzs(), R, fix); if (!x) return null;
-	return { q: x.q, sub: x.sub, opts: x.opts, ans: x.ans, why: x.why, tag: x.kind, open: () => openDisease(hub, x.dz) };
+	return { q: x.q, sub: x.sub, opts: x.opts, ans: x.ans, why: x.why, tag: x.kind, dz: x.dz, open: () => openDisease(hub, x.dz) };
 }
 function tfPenyakit(hub: HubView, fix?: Disease): TF | null {
 	const x = arenaDzTF(dzs(), R, fix); if (!x) return null;
@@ -293,7 +296,7 @@ function kilat(hub: HubView, dom: Dom) {
 		let lock = false;
 		const btns = q.opts.map((o, i) => { const b = g.createEl("button", { cls: "mp-ar-opt" }); b.createSpan({ cls: "mp-ar-ok", text: String(i + 1) }); b.createSpan({ text: o }); b.onclick = () => answer(i); return b; });
 		const answer = (i: number) => {
-			if (lock || over) return; lock = true; n++;
+			if (lock || over) return; lock = true; n++; catatJawab(hub, { modul: "Kuis kilat", topik: DISEASES.find((d) => d.id === q.dz)?.name ?? topikQ(q), sys: DISEASES.find((d) => d.id === q.dz)?.sys, dz: q.dz, benar: i === q.ans, soal: q.q + (q.sub ? ` ${q.sub}` : ""), jawab: q.opts[i], kunci: q.opts[q.ans], bahas: q.why, xp: 0 });
 			btns[q.ans].addClass("is-right");
 			if (i === q.ans) {
 				score++; combo++; bestCombo = Math.max(bestCombo, combo);
@@ -350,7 +353,7 @@ function bs(hub: HubView, dom: Dom) {
 	};
 	const answer = (v: boolean) => {
 		if (busy || !cur || i >= deck.length) return; busy = true;
-		const t = deck[i]; const ok = v === t.v;
+		const t = deck[i]; const ok = v === t.v; catatJawab(hub, { modul: "Benar atau salah", topik: DOM[dom].label, benar: ok, soal: t.s, jawab: v ? "Benar" : "Salah", kunci: `${t.v ? "Benar" : "Salah"}. ${t.why ?? ""}`.trim(), xp: 0 });
 		cur.addClass(v ? "is-out-r" : "is-out-l");
 		const old = cur; later(() => old.remove(), 400);
 		if (ok) { score++; xp += 8; play("correct"); } else { play("wrong"); miss.push({ q: t.s, a: t.why, open: t.open }); }
@@ -417,7 +420,7 @@ function kasus(hub: HubView, dom: Dom) {
 		const g = sh.body.createDiv("mp-ar-opts");
 		const btns = k.opts.map((o, i) => { const b = g.createEl("button", { cls: "mp-ar-opt" }); b.createSpan({ cls: "mp-ar-ok", text: String(i + 1) }); b.createSpan({ text: o }); b.onclick = () => guess(i); return b; });
 		const guess = (i: number) => {
-			if (lock) return; lock = true; more.disabled = true;
+			if (lock) return; lock = true; more.disabled = true; catatJawab(hub, { modul: "Kasus misteri", topik: k.name, sys: DISEASES.find((d) => d.name === k.name)?.sys, dz: DISEASES.find((d) => d.name === k.name)?.id, benar: i === k.ans, soal: k.clues.slice(0, shown).map(([a, b]) => `${a}: ${b}`).join(" "), jawab: k.opts[i], kunci: k.name, bahas: k.why, xp: 0 });
 			btns[k.ans].addClass("is-right");
 			if (i === k.ans) { const p = ptsAt(shown - 1); total += p; xp += Math.round(p / 5); floatTxt(btns[i], `+${p}`, "is-good"); play("correct"); }
 			else { btns[i].addClass("is-wrong"); play("wrong"); miss.push({ q: `Kasus: ${k.clues.map(([, v]) => v).slice(0, 1).join("")}`, a: k.name, open: k.open }); }
@@ -535,7 +538,7 @@ function latih(hub: HubView, dom: Dom, id: string) { POOL = null;
 		const btns = q.opts.map((o, j) => { const b = g.createEl("button", { cls: "mp-ar-opt" }); b.createSpan({ cls: "mp-ar-ok", text: String(j + 1) }); b.createSpan({ text: o }); b.onclick = () => answer(j); return b; });
 		const answer = (j: number) => {
 			if (lock) return; lock = true; btns[q.ans].addClass("is-right");
-			const ok = j === q.ans;
+			const ok = j === q.ans; catatJawab(hub, { modul: "Latih materi", topik: DISEASES.find((d) => d.id === q.dz)?.name ?? (topikQ(q) || name), sys: DISEASES.find((d) => d.id === q.dz)?.sys, dz: q.dz, benar: ok, soal: q.q + (q.sub ? ` ${q.sub}` : ""), jawab: q.opts[j], kunci: q.opts[q.ans], bahas: q.why, xp: 0 });
 			if (ok) { score++; play("correct"); floatTxt(btns[j], "+8", "is-good"); } else { btns[j].addClass("is-wrong"); play("wrong"); miss.push({ q: q.q + (q.sub ? ` — ${clip(q.sub, 80)}` : ""), a: q.opts[q.ans] === "✓ Benar" || q.opts[q.ans] === "✗ Salah" ? (q.why ?? q.opts[q.ans]) : q.opts[q.ans], open: q.open }); }
 			if (q.why) card.createDiv({ cls: "mp-ar-why" + (ok ? " is-ok" : ""), text: q.why });
 			const nx = card.createEl("button", { cls: "mp-ar-btn is-primary mp-ar-next", text: i + 1 >= deck.length ? "Lihat hasil →" : "Lanjut →" });

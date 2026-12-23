@@ -3,6 +3,7 @@
  * prosedural di atas kertas grid, kuis tebak irama, kalkulator (frekuensi, QTc, aksis), dan foto toraks skematis
  * interaktif dengan kalkulator CTR. Rujukan: Dubin, ECG Made Easy, AHA/ACC, Felson's Principles of Chest Roentgenology.
  */
+import { catatJawab } from "./f9/dasar";
 import type { HubView } from "./hub-view";
 import { renderEkgLead } from "./f-ekglead";
 import { num } from "./med-engine";
@@ -10,6 +11,8 @@ import { copyText, disclaimer, field, seg, toNum } from "./medis";
 import { acc, chipRow, mlist } from "./med-ui";
 import { play } from "./sound";
 import { btn } from "./util";
+import { ambilTab } from "./f9/galeri";
+import { renderSim12 } from "./f9/sim12";
 
 const NS = "http://www.w3.org/2000/svg";
 const T = { tab: "baca", rhythm: "nsr", cxr: "normal" };
@@ -107,13 +110,15 @@ function strip(parent: HTMLElement, r: Rhythm, dur = 6, h = 150) {
 }
 
 export function renderEkg(hub: HubView, el: HTMLElement) {
+	const dari = ambilTab(hub, "medekg"); if (dari) T.tab = dari;
 	const head = el.createDiv("mp-mx-pagehead");
 	const ht = head.createDiv("mp-grow");
 	ht.createEl("h2", { text: "📈 EKG & radiologi" });
 	ht.createDiv({ cls: "mp-small mp-muted", text: `Baca EKG sistematis · ${RHYTHMS.length} contoh irama · kuis · kalkulator QTc & aksis · foto toraks interaktif · anatomi konduksi, koroner & 12 sadapan` });
-	chipRow(el, [{ id: "baca", label: "Baca EKG", icon: "🧭" }, { id: "irama", label: "Galeri irama", icon: "💓" }, { id: "kuis", label: "Kuis irama", icon: "🎯" }, { id: "kalk", label: "Kalkulator", icon: "🧮" }, { id: "cxr", label: "Foto toraks", icon: "🩻" }, { id: "lead", label: "Anatomi & 12 sadapan", icon: "🫀" }], T.tab, (v) => { T.tab = v; hub.renderPage(); }, "mp-ekg-tabs");
+	chipRow(el, [{ id: "baca", label: "Baca EKG", icon: "🧭" }, { id: "irama", label: "Galeri irama", icon: "💓" }, { id: "kuis", label: "Kuis irama", icon: "🎯" }, { id: "kalk", label: "Kalkulator", icon: "🧮" }, { id: "cxr", label: "Foto toraks", icon: "🩻" }, { id: "lead", label: "Anatomi & 12 sadapan", icon: "🫀" }, { id: "sim12", label: "Simulator 12 sadapan", icon: "⚡" }], T.tab, (v) => { T.tab = v; hub.renderPage(); }, T.tab === "sim12" ? "mp-ekg-tabs is-f9" : "mp-ekg-tabs");
 	const body = el.createDiv("mp-ekg-body");
-	if (T.tab === "baca") baca(body);
+	if (T.tab === "sim12") renderSim12(hub, body);
+	else if (T.tab === "baca") baca(body);
 	else if (T.tab === "irama") gallery(body);
 	else if (T.tab === "kuis") quiz(hub, body);
 	else if (T.tab === "kalk") calc(body);
@@ -185,6 +190,7 @@ function quiz(hub: HubView, el: HTMLElement) {
 			const b = ob.createEl("button", { cls: "mp-pf-qopt mp-ekg-opt", text: o.name });
 			b.onclick = () => {
 				ob.querySelectorAll("button").forEach((z) => { (z as HTMLButtonElement).disabled = true; if (z.textContent === q.name) z.addClass("is-right"); });
+				catatJawab(hub, { modul: "Kuis EKG", topik: q.name, sys: "kardio", benar: o.id === q.id, soal: `Irama EKG dengan ciri: ${q.crit[0]}`, jawab: o.name, kunci: q.name, bahas: q.crit.join(" "), xp: 0 });
 				if (o.id === q.id) { score++; play("correct"); } else { b.addClass("is-wrong"); play("wrong"); }
 				box.createDiv({ cls: "mp-small mp-ekg-why", text: `💡 ${q.crit[0]}` });
 				i++; window.setTimeout(next, 1700);

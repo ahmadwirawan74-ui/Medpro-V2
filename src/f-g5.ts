@@ -6,6 +6,7 @@
  * WHO TB consolidated guidelines module 1 (2024); RCOG GTG 42 (distosia bahu), GTG 50 (prolaps tali pusat), GTG 20b (sungsang);
  * ESPEN clinical nutrition (2019/2023), NICE CG32 refeeding; ASHP/IDSA vancomycin AUC (2020); Hartford gentamicin (Nicolau 1995).
  */
+import { tombolAlat } from "./ct/dwi";
 import type { HubView } from "./hub-view";
 import { card, fmtN, note, result, store } from "./kit";
 import { md, numIn, refPage, scoreCalc } from "./f-ref";
@@ -249,7 +250,7 @@ export function tdm(hub: HubView, el: HTMLElement) {
 	md(el, `> Pedoman ASHP/IDSA 2020 menganjurkan dosis vankomisin berbasis AUC (target AUC24 400–600 mg·jam/L) dengan 2 kadar (puncak & lembah) atau perangkat Bayesian; kadar lembah 10–20 mg/L tetap dipakai bila AUC tidak tersedia.`);
 }
 
-export function renderLuka(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "luka", icon: "bandage", title: "Luka kronis & kaki diabetik", sub: "Wagner, derajat infeksi IWGDF/IDSA, pemilihan balutan (TIME), skala Braden & stadium luka tekan", color: "#b45309", tabs: [["kaki", "Kaki diabetik & balutan", "footprints", LUKA], ["braden", "Luka tekan (Braden)", "bed", braden]] }); }
+export function renderLuka(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "luka", icon: "bandage", title: "Luka kronis & kaki diabetik", sub: "Wagner, derajat infeksi IWGDF/IDSA, pemilihan balutan (TIME), skala Braden & stadium luka tekan", color: "#b45309", act: (h) => tombolAlat(hub, h, "mluka", "Peta & pemantauan luka", "person-standing"), tabs: [["kaki", "Kaki diabetik & balutan", "footprints", LUKA], ["braden", "Luka tekan (Braden)", "bed", braden]] }); }
 export function renderGine(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "gine", icon: "venus", title: "Ginekologi", sub: "Perdarahan uterus abnormal (PALM-COEIN), kontrasepsi darurat, keputihan & kriteria Amsel, menopause", color: "#db2777", tabs: [["g", "Ginekologi", "venus", GINE]] }); }
 export function renderUro(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "uro", icon: "droplet", title: "Urologi", sub: "Skor IPSS untuk BPH, ukuran kateter, retensi urin, batu saluran kemih, torsio testis & epididimitis", color: "#0e7490", tabs: [["u", "Urologi", "droplet", uro]] }); }
 export function renderMtbs(hub: HubView, el: HTMLElement) { refPage(hub, el, { key: "mtbs", icon: "baby", title: "MTBS & MTBM interaktif", sub: "Ketuk tanda yang ditemukan — klasifikasi berwarna (merah/kuning/hijau) dan tindakan langsung muncul", color: "#16a34a", tabs: [["mtbs", "Anak 2 bln–5 th (MTBS)", "baby", (h, e) => mtbsUi(h, e, MTBS, "mtbs")], ["mtbm", "Bayi muda < 2 bln (MTBM)", "milk", (h, e) => mtbsUi(h, e, MTBM, "mtbm")]], foot: "Ringkasan Buku Bagan MTBS Kemenkes. Selalu periksa tanda bahaya umum terlebih dahulu dan ikuti bagan resmi terbaru." }); }

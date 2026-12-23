@@ -13,7 +13,7 @@ import { DISEASES, Disease, LEVELS } from "./med-dis";
 import { openDisease } from "./medis3";
 import { nrm, sysColor } from "./med-ui";
 import { SKDI_SYS } from "./med-skdi";
-import { copy, fmtN, store } from "./kit";
+import { copy, store } from "./kit";
 import { play } from "./sound";
 import { cpptPrefill } from "./med-cppt";
 import { rxFromVisit } from "./rx-pro";
@@ -40,9 +40,10 @@ export const SYMS: Sym[] = [
 const GROUPS = [...new Set(SYMS.map((s) => s.g))];
 
 let IDX: { d: Disease; set: Set<string>; text: string }[] | null = null;
-let IDF: Record<string, number> = {};
-const nrmK = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-function index() {
+const IDF: Record<string, number> = {};
+export const nrmK = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+/** Indeks gejala per penyakit (dibangun sekali saat pertama dipakai). */
+export function index() {
 	if (IDX) return IDX;
 	IDX = DISEASES.map((d) => {
 		const core = nrmK([d.name, d.def, ...(d.klinis ?? []), ...(d.pf ?? []), ...(d.sub ?? [])].join(" . "));
@@ -54,7 +55,7 @@ function index() {
 	return IDX;
 }
 const STOP = new Set(["sejak", "dengan", "tidak", "sudah", "pasien", "keluhan", "disertai", "sering", "terasa", "kadang", "setelah", "sebelum", "minggu", "bulan", "tahun", "kanan", "seperti", "sekitar", "bagian", "terutama", "selama", "makin", "semakin", "masih", "hanya", "lebih", "kurang", "nyeri", "sakit", "badan", "tubuh", "rasa", "merah", "kulit"]);
-const symL = (id: string) => SYMS.find((s) => s.id === id)?.l ?? id;
+export const symL = (id: string) => SYMS.find((s) => s.id === id)?.l ?? id;
 /** Deteksi gejala dari teks bebas (keluhan utama, chip SOAP). */
 export function detectSyms(text: string): string[] { const t = nrmK(text); return SYMS.filter((s) => s.re.test(t)).map((s) => s.id); }
 
@@ -84,7 +85,7 @@ export function ddxRank(sel: string[], opts: { free?: string; age?: string; sys?
 	return out.sort((a, b) => b.score - a.score).slice(0, 30);
 }
 /** Gejala pembeda terbaik di antara kandidat teratas (belum ditanyakan). */
-function nextQuestions(R: Rank[], asked: Set<string>, n = 3): string[] {
+export function nextQuestions(R: Rank[], asked: Set<string>, n = 3): string[] {
 	const top = R.slice(0, 10); if (top.length < 2) return [];
 	const I = index(); const setOf = new Map(I.map((x) => [x.d.id, x.set]));
 	const tot = top.reduce((a, r) => a + Math.max(0.2, r.score), 0);
@@ -261,7 +262,7 @@ function card(hub: HubView, el: HTMLElement, s: DS, r: Rank, i: number, max: num
 	if (r.d.icd) meta.createSpan({ cls: "mp-dd-icd", text: r.d.icd });
 	const lv = LEVELS[r.d.lvl]; if (lv) { const b = meta.createSpan({ cls: "mp-dd-lvl", text: "SKDI " + r.d.lvl }); b.style.color = lv.color; }
 	const bar = t.createDiv("mp-dd-bar"); const f = bar.createDiv(); window.requestAnimationFrame(() => { f.style.width = pct + "%"; });
-	h.createSpan({ cls: "mp-dd-pct", text: fmtN(pct, 0) + "%" });
+	h.createSpan({ cls: "mp-dd-pct", text: `${r.hit.length}/${r.hit.length + r.miss.length}`, attr: { title: `${r.hit.length} dari ${r.hit.length + r.miss.length} temuan yang ada tercantum di materinya` } });
 	h.onclick = () => { s.open = open ? "" : r.d.id; redraw(); };
 	const ev = c.createDiv("mp-dd-ev");
 	for (const x of r.hit) ev.createSpan({ cls: "mp-dd-e is-hit", text: "✓ " + symL(x) });

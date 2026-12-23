@@ -40,6 +40,7 @@ import { registerBelajar58b } from "./anat3/belajar58b";
 import { registerCompare58 } from "./anat3/compare58";
 import { installUX, resumeButton, ux, uxName, uxOptions, type UXHost } from "./anat3/ux58";
 import { boundsOf } from "./anat3/spec";
+import { saatLepas } from "./ui/lepas";
 
 type Tab = "info" | "lapisan" | "materi" | "daftar" | "pin" | "ukur";
 type Axis = "none" | "x" | "y" | "z";
@@ -358,7 +359,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	}
 
 	// ---------- tata letak
-	const wrap = el.createDiv("mp-x3 mp-x7" + (narrow ? " is-sheet sheet-" + S.sheet : "") + (set0.anatLefty ? " is-lefty" : "") + (!narrow && set0.anatPanelOff ? " is-pnl-off" : ""));
+	const wrap = el.createDiv("mp-x3 mp-x7" + (set0.anatLefty ? " is-lefty" : "") + (!narrow && set0.anatPanelOff ? " is-pnl-off" : ""));
 	const stage = wrap.createDiv("mp-x3-stage");
 	stage.tabIndex = -1;
 	{ const bg = stageBg(set0); if (bg) stage.style.setProperty("--a3-bg", bg); stage.toggleClass("is-darkbg", /navy|arang/.test(set0.anatBg ?? "") || (!set0.anatBg && /gelap|kontras/.test(set0.anatLight ?? ""))); }
@@ -368,11 +369,11 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 		const r = wrap.getBoundingClientRect(); const sc = (wrap.closest(".mp-body, .mp-scroll, .view-content") as HTMLElement | null)?.scrollTop ?? 0;
 		// batas bawah = tepi atas navigasi bawah MedPro/Obsidian bila tampil di HP, selain itu tepi jendela
 		let bottom = window.innerHeight;
-		if (narrow) for (const n of [document.querySelector(".mpu-bn")?.parentElement, document.querySelector(".mobile-navbar")] as (HTMLElement | null | undefined)[]) { const t = n?.getBoundingClientRect(); if (t && t.height > 0 && t.top > window.innerHeight * 0.5) bottom = Math.min(bottom, t.top); }
+		if (narrow) for (const n of [hub.contentEl.querySelector(".mp-bnav"), document.querySelector(".mobile-navbar")] as (HTMLElement | null)[]) { const t = n?.getBoundingClientRect(); if (t && t.height > 0 && t.top > window.innerHeight * 0.5) bottom = Math.min(bottom, t.top); }
 		const h = Math.max(narrow ? 420 : 520, Math.round(bottom - (r.top + sc) - (narrow ? 6 : 14)));
 		wrap.style.setProperty("--a3h", h + "px");
 	};
-	window.requestAnimationFrame(fitH); window.addEventListener("resize", fitH);
+	window.requestAnimationFrame(fitH); window.addEventListener("resize", fitH); saatLepas(wrap, () => window.removeEventListener("resize", fitH));
 	const labelsEl = stage.createDiv("mp-a3-labels");
 	// 5.8: host UX (sematkan, urungkan, mengajar, aksesibilitas)
 	const uxHost: UXHost = { hub, v, root: wrap, stage, ctl, mode: () => S.mode, layers: () => [...S.layers], clip: () => [v.clip.axis, v.clip.t, v.clip.flip], toast: (t) => toast(t), redraw: () => drawPanel(), selectObj: (o) => selectObj(o, false, true), switchMode: (id) => switchMode(id), setLayers: (ls) => { S.layers = [...new Set(ls)]; syncLayers(); drawLDock(); } };
@@ -545,7 +546,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 	tbtn("rotate-ccw", "Reset tampilan (R)", () => resetView());
 	sep();
 	tbtn("image-down", "Simpan gambar beranotasi ke catatan", () => void exportImage(ctx, selName() || "Atlas 3D", true));
-	tbtn("maximize", "Layar penuh", () => { wrap.toggleClass("is-full", !wrap.hasClass("is-full")); window.requestAnimationFrame(fitH); v.requestRender(); });
+	tbtn("maximize", "Layar penuh", () => { const on = !wrap.hasClass("is-full"); wrap.toggleClass("is-full", on); if (narrow) { wrap.toggleClass("is-sheet", on); setSheet(S.sheet); } window.requestAnimationFrame(fitH); v.requestRender(); });
 	const lockB = tbtn("lock", "Kunci kamera (cegah putar tak sengaja)", () => { S.camLock = !S.camLock; v.controls.enabled = !S.camLock; lockB.toggleClass("is-on", S.camLock); toast(S.camLock ? "Kamera dikunci" : "Kamera dibuka"); }, S.camLock);
 	v.controls.enabled = !S.camLock;
 	tbtn("eye-off", "Sembunyikan antarmuka (hanya model)", () => { S.clean = true; wrap.addClass("is-clean"); });
@@ -716,7 +717,7 @@ export function renderAnatomy(hub: HubView, el: HTMLElement) {
 		col("Alat", [["/", "cari struktur"], ["I", "isolasi pilihan"], ["H", "sembunyikan pilihan"], ["A", "tampilkan semua"], ["X", "tembus pandang"], ["C", "potongan"], ["E", "urai"], ["D", "diseksi"], ["L", "label"], ["Esc", "batal / tutup"]]);
 	}
 	const kbdTip = Platform.isMobile ? null : stage.createDiv({ cls: "mp-x7-kh", text: "Tekan ? untuk pintasan" });
-	if (kbdTip) window.setTimeout(() => kbdTip.addClass("is-off"), 6000);
+	if (kbdTip) { const kt = window.setTimeout(() => kbdTip.addClass("is-off"), 6000); saatLepas(wrap, () => window.clearTimeout(kt)); }
 
 	// ---------- konteks mode
 	const ctx: Ctx = {

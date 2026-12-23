@@ -1,9 +1,9 @@
 {
-	"id": "medpro-all-in-one",
-	"name": "MedPro All In One",
-	"version": "7.7.0",
-	"minAppVersion": "1.4.0",
-	"description": "Beranda yang bisa diatur dengan ruang Belajar dan Klinis. Materi SKDI, atlas 3D, 14 alat klinis (cairan, pengenceran obat, elektrolit, timer, laporan, dan lainnya), kuis, flashcard, Pomodoro, obat, resep, CPPT, kalkulator, Rehab & Olahraga, GeoHealth dan Pixel Clinic. Perlu akun dari admin.",
-	"author": "Ahmad Wirawan",
-	"isDesktopOnly": false
+  "id": "medpro-all-in-one",
+  "name": "MedPro All In One",
+  "version": "9.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Beranda yang bisa diatur dengan ruang Belajar dan Klinis. Materi SKDI, atlas 3D, 14 alat klinis (cairan, pengenceran obat, elektrolit, timer, laporan, dan lainnya), kuis, flashcard, Pomodoro, obat, resep, CPPT, kalkulator, Rehab & Olahraga, GeoHealth dan Pixel Clinic. Perlu akun dari admin.",
+  "author": "Ahmad Wirawan",
+  "isDesktopOnly": false
 }

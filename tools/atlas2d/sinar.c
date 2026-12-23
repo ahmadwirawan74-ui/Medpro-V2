@@ -1,0 +1,14 @@
+// ketebalan tulang (DRR): sama argumennya dengan raster, + offset normal ke dalam (m) per berkas; keluaran float tebal luar & tebal dalam
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+static void *slurp(const char *f, size_t *n){ static struct {char f[256]; void*p; size_t n;} c[64]; static int k; for(int i=0;i<k;i++) if(!strcmp(c[i].f,f)){*n=c[i].n; return c[i].p;} FILE *h=fopen(f,"rb"); if(!h){fprintf(stderr,"tidak ada %s\n",f);exit(1);} fseek(h,0,SEEK_END); *n=ftell(h); rewind(h); void *b=malloc(*n); if(fread(b,1,*n,h)!=*n)exit(2); fclose(h); strcpy(c[k].f,f); c[k].p=b; c[k].n=*n; k++; return b; }
+int main(int c,char **v){ float off=atof(v[3]); FILE *f=fopen(v[1],"r"); int W,H,n; float S,R[3],U[3],F[3],C[3]; if(fscanf(f,"%d %d %f %f %f %f %f %f %f %f %f %f %f %f %f %d",&W,&H,&S,R,R+1,R+2,U,U+1,U+2,F,F+1,F+2,C,C+1,C+2,&n)!=16) return 3; float *T=calloc(2L*W*H,4);
+ for(int i=0;i<n;i++){ char a[256],b[256]; long t0,tn; int id,r,g,bb,s; if(fscanf(f,"%255s %255s %ld %ld %d %d %d %d %d",a,b,&t0,&tn,&id,&r,&g,&bb,&s)!=9) return 4; size_t np,ni; float *P=slurp(a,&np); uint32_t *I=slurp(b,&ni); np/=12; uint32_t lo=~0u,hi=0; for(long k=3*t0;k<3*(t0+tn);k++){ if(I[k]<lo)lo=I[k]; if(I[k]>hi)hi=I[k]; }
+  long m=hi-lo+1; float *N=calloc(3*m,4); double vol=0; for(long t=t0;t<t0+tn;t++){ float *x=P+3L*I[3*t],*y=P+3L*I[3*t+1],*z=P+3L*I[3*t+2],e1[3],e2[3],q[3]; for(int j=0;j<3;j++){e1[j]=y[j]-x[j];e2[j]=z[j]-x[j];} q[0]=e1[1]*e2[2]-e1[2]*e2[1]; q[1]=e1[2]*e2[0]-e1[0]*e2[2]; q[2]=e1[0]*e2[1]-e1[1]*e2[0]; vol+=x[0]*q[0]+x[1]*q[1]+x[2]*q[2]; for(int k=0;k<3;k++) for(int j=0;j<3;j++) N[3*(I[3*t+k]-lo)+j]+=q[j]; } float sg=vol>0?1:-1;
+  for(int pass=0;pass<2;pass++) for(long t=t0;t<t0+tn;t++){ float X[3],Y[3],Z[3]; for(int k=0;k<3;k++){ uint32_t w=I[3*t+k]; float *q=P+3L*w,*nn=N+3*(w-lo),l=sqrtf(nn[0]*nn[0]+nn[1]*nn[1]+nn[2]*nn[2])+1e-20f,r0[3]; for(int j=0;j<3;j++) r0[j]=q[j]-C[j]-(pass?off*sg*nn[j]/l:0); X[k]=W*.5f+S*(r0[0]*R[0]+r0[1]*R[1]+r0[2]*R[2]); Y[k]=H*.5f-S*(r0[0]*U[0]+r0[1]*U[1]+r0[2]*U[2]); Z[k]=r0[0]*F[0]+r0[1]*F[1]+r0[2]*F[2]; }
+   float A=(X[1]-X[0])*(Y[2]-Y[0])-(X[2]-X[0])*(Y[1]-Y[0]); if(fabsf(A)<1e-9f) continue; float sn=(A>0?1:-1)*sg; int x0=fmaxf(0,floorf(fminf(X[0],fminf(X[1],X[2])))),x1=fminf(W-1,ceilf(fmaxf(X[0],fmaxf(X[1],X[2])))),y0=fmaxf(0,floorf(fminf(Y[0],fminf(Y[1],Y[2])))),y1=fminf(H-1,ceilf(fmaxf(Y[0],fmaxf(Y[1],Y[2]))));
+   for(int yy=y0;yy<=y1;yy++) for(int xx=x0;xx<=x1;xx++){ float px=xx+.5013f,py=yy+.4987f,w1=((px-X[0])*(Y[2]-Y[0])-(X[2]-X[0])*(py-Y[0]))/A,w2=((X[1]-X[0])*(py-Y[0])-(px-X[0])*(Y[1]-Y[0]))/A; if(w1<0||w2<0||w1+w2>=1) continue; T[(long)pass*W*H+(long)yy*W+xx]+=sn*(Z[0]+w1*(Z[1]-Z[0])+w2*(Z[2]-Z[0])); } } free(N); }
+ f=fopen(v[2],"wb"); fwrite(&W,4,1,f); fwrite(&H,4,1,f); fwrite(T,4,2L*W*H,f); fclose(f); return 0; }

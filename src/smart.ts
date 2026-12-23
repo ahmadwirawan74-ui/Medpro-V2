@@ -9,16 +9,13 @@
 import { Notice, setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { PAGES } from "./hub-view";
-import { siblingsOf } from "./pusat";
-import { modColor, modIcon, modName } from "./shell/modul";
-import { pageTile } from "./shell/sidebar";
-import { tile } from "./ui/tiles";
+import { openPusat, pusatOf, terkaitOf } from "./pusat";
 import { allDrugs, calcDrug, med } from "./medis";
 import { Patient, ageMonths, ageText, ckdEpi, searchDrugs } from "./med-engine";
 import { cppt, cpptPrefillFor } from "./med-cppt";
 import type { CpptPatient } from "./med-cppt";
 import { labsOf } from "./f-labtren";
-import { kitIcon, store } from "./kit";
+import { store } from "./kit";
 import { ks } from "./klinik";
 import { rxs } from "./rx-pro";
 import { autoSev as sevOf } from "./rawat";
@@ -261,22 +258,38 @@ const FLOW: Partial<Record<Page, [Page, string][]>> = {
 };
 const NO_FLOW = new Set<string>(["med", "mpusat", "mronde", "medanat", "mlukabakar", "mdermatom", "mneuro", "melektroda", "mpomodoro", "mlayar", "mkios", "mbinder"]);
 export function flowStrip(hub: HubView, host: HTMLElement) {
-	if (NO_FLOW.has(hub.page) || host.hasClass("is-ws")) return;
+	if (NO_FLOW.has(hub.page)) return;
 	const next = (FLOW[hub.page] ?? []).filter(([p]) => PAGES[p] && p !== hub.page);
-	const rel = siblingsOf(hub.page).filter((p) => PAGES[p] && !next.some(([n]) => n === p)).slice(0, 8);
+	const pz = pusatOf(hub.page);
+	const rel = terkaitOf(hub.page, (p) => !!PAGES[p] && !next.some(([n]) => n === p));
 	const hasRes = !!host.querySelector(".mp-k-res");
 	if (!next.length && !rel.length && !hasRes) return;
-	const w = host.createEl("nav", { cls: "mp-flow", attr: { "aria-label": "Langkah berikutnya & alat terkait" } });
-	const row = (t: string) => { const r = w.createDiv("mp-flow-r"); r.createSpan({ cls: "mp-flow-h", text: t }); return r.createDiv("mp-flow-row"); };
-	const item = (h: HTMLElement, pg: Page, label: string, sub = false) => { const b = h.createEl("button", { cls: "mp-flow-i" + (sub ? " is-sub" : ""), attr: { type: "button", title: PAGES[pg]!.desc } }); b.style.setProperty("--mp-mod", modColor(pg)); if (!(hub.contentEl.hasClass("mp-b") && tile(b, pageTile(pg), 22))) kitIcon(b, modIcon(pg), 16); b.createSpan({ text: label }); b.onclick = () => hub.navigate(pg); };
+	const w = host.createDiv("mp-flow");
 	if (hasRes) {
-		const p = PT(hub), r = row("Hasil");
-		const act = (ic: string, t: string, on: () => void) => { const b = r.createEl("button", { cls: "mp-flow-i", attr: { type: "button" } }); kitIcon(b, ic, 16); b.createSpan({ text: t }); b.onclick = on; };
-		act("clipboard-plus", p.pid ? `Catat ke CPPT ${p.name ?? ""}` : "Catat ke CPPT", () => { const t = harvest(hub); if (!t) { new Notice("Belum ada hasil untuk dicatat"); return; } cpptPrefillFor(hub, p.pid ?? "", { o: t }); });
-		act("copy", "Salin semua hasil", () => { const t = harvest(hub); if (!t) { new Notice("Belum ada hasil untuk disalin"); return; } void navigator.clipboard?.writeText(t); new Notice("Hasil disalin"); });
+		const a = w.createDiv("mp-flow-acts");
+		const p = PT(hub);
+		const rec = a.createEl("button", { cls: "mp-flow-act is-pri" }); setIcon(rec.createSpan(), "clipboard-plus"); rec.createSpan({ text: p.pid ? `Catat hasil ke CPPT ${p.name ?? ""}` : "Catat hasil ke CPPT" });
+		rec.onclick = () => { const t = harvest(hub); if (!t) { new Notice("Belum ada hasil untuk dicatat"); return; } cpptPrefillFor(hub, p.pid ?? "", { o: t }); };
+		const cp = a.createEl("button", { cls: "mp-flow-act" }); setIcon(cp.createSpan(), "copy"); cp.createSpan({ text: "Salin semua hasil" });
+		cp.onclick = () => { const t = harvest(hub); if (!t) { new Notice("Belum ada hasil untuk disalin"); return; } void navigator.clipboard?.writeText(t); new Notice("📋 Hasil disalin"); };
 	}
-	if (next.length) { const r = row("Berikutnya"); for (const [pg, why] of next) item(r, pg as Page, why); }
-	if (rel.length) { const r = row("Terkait"); for (const pg of rel) item(r, pg, modName(pg), true); }
+	if (next.length) {
+		w.createDiv({ cls: "mp-flow-h", text: "➜ Langkah berikutnya" });
+		const row = w.createDiv("mp-flow-next");
+		next.forEach(([pg, why], i) => {
+			const m = PAGES[pg]!; const b = row.createEl("button", { cls: "mp-flow-card", attr: { "data-page": pg } }); b.style.setProperty("--c", m.color);
+			b.createSpan({ cls: "mp-flow-n", text: String(i + 1) });
+			setIcon(b.createSpan("mp-flow-ic"), m.icon);
+			const t = b.createSpan("mp-flow-t"); t.createSpan({ cls: "mp-flow-why", text: why }); t.createSpan({ cls: "mp-flow-lab", text: m.label });
+			b.onclick = () => hub.navigate(pg);
+		});
+	}
+	if (rel.length) {
+		const hh = w.createDiv({ cls: "mp-flow-h is-sub", text: `Terkait · ${pz!.e} Pusat ${pz!.t}` });
+		const all = hh.createEl("button", { cls: "mp-flow-all", text: "Lihat pusat →" }); all.onclick = () => openPusat(hub, pz!.id);
+		const row = w.createDiv("mp-flow-rel");
+		for (const pg of rel) { const m = PAGES[pg]!; const b = row.createEl("button", { cls: "mp-flow-chip", attr: { "data-page": pg } }); b.style.setProperty("--c", m.color); setIcon(b.createSpan("mp-flow-cic"), m.icon); b.createSpan({ text: m.label }); b.onclick = () => hub.navigate(pg); }
+	}
 }
 
 /** Kumpulkan hasil kalkulator yang sedang tampil sebagai teks (untuk CPPT / salin). */
@@ -293,7 +306,28 @@ export function harvest(hub: HubView): string {
 	return `${PAGES[hub.page]?.label ?? "Kalkulator"} — ${new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}${p.setAt ? ` (pasien ${ptShort(p)})` : ""}\n${[...new Set(lines)].slice(0, 14).join("\n")}`;
 }
 
-// ================================================================ perlu perhatian (beranda & lonceng)
+/** Kartu pasien aktif di beranda: akses cepat ke alat yang memakai data pasien. */
+export function activeCard(hub: HubView, el: HTMLElement) {
+	const p = PT(hub); const set = !!p.setAt;
+	const c = el.createDiv("mp-ap-home" + (set ? " is-set" : ""));
+	const top = c.createDiv("mp-ap-home-top");
+	top.createDiv({ cls: "mp-ap-home-av", text: p.type === "anak" ? "🧒" : p.sex === "P" ? "👩" : "👨" });
+	const t = top.createDiv("mp-ap-home-t");
+	t.createDiv({ cls: "mp-ap-home-k", text: set ? "PASIEN AKTIF" : "BELUM ADA PASIEN AKTIF" });
+	t.createDiv({ cls: "mp-ap-home-n", text: set ? (p.name || (p.type === "anak" ? "Pasien anak" : "Pasien dewasa")) : "Atur sekali, terpakai di semua alat" });
+	t.createDiv({ cls: "mp-ap-home-s", text: set ? `${ptShort(p)}${p.h ? ` · ${p.h} cm` : ""}${p.scr ? ` · Kr ${f1(p.scr)}` : ""}${p.preg ? " · hamil" : ""}` : "Dosis, resep, cairan, skor & kalkulator terisi otomatis" });
+	const ch = top.createEl("button", { cls: "mp-ap-home-ch", text: set ? "Ubah" : "Atur" }); ch.onclick = () => ctxPop(hub);
+	if (!set) return;
+	const g = c.createDiv("mp-ap-home-acts");
+	const A = (e: string, l: string, on: () => void) => { const b = g.createEl("button"); b.createSpan({ cls: "mp-ap-home-e", text: e }); b.createSpan({ text: l }); b.onclick = on; };
+	A("💊", "Dosis obat", () => hub.navigate("mdosis"));
+	A("📝", "Resep", () => hub.navigate("medresep"));
+	A("🧮", "Kalkulator", () => hub.navigate("medtools"));
+	A("💧", "Cairan", () => hub.navigate("mcairan37"));
+	if (p.pid) { A("✍️", "SOAP", () => cpptPrefillFor(hub, p.pid ?? "", {})); A("🗂️", "Profil", () => { void import("./pasien").then((m) => m.openPasien(hub, p.pid ?? "")); }); }
+}
+
+// ================================================================ perlu perhatian (beranda)
 interface Att { lvl: 3 | 2 | 1; ic: string; t: string; s: string; go: () => void }
 /** Kumpulkan hal yang perlu ditindaklanjuti dari semua fitur: pasien kritis, lab kritis, tugas jaga terlambat, antibiotik ≥ hari ke-7, IGD menunggu lama, kontrol hari ini. */
 export function attention(hub: HubView): Att[] {
@@ -335,6 +369,15 @@ export function attention(hub: HubView): Att[] {
 	} catch { /* */ }
 	return out.sort((a, b) => b.lvl - a.lvl);
 }
+export function attentionCard(hub: HubView, el: HTMLElement) {
+	const L = attention(hub); if (!L.length) return;
+	const c = el.createDiv("mp-att");
+	const h = c.createDiv("mp-att-h"); h.createSpan({ text: "Perlu perhatian" }); h.createSpan({ cls: "mp-att-n", text: String(L.length) });
+	const list = c.createDiv("mp-att-list");
+	for (const a of L.slice(0, 6)) { const r = list.createEl("button", { cls: "mp-att-row is-l" + a.lvl }); r.createSpan({ cls: "mp-att-ic", text: a.ic }); const t = r.createSpan("mp-att-t"); t.createSpan({ cls: "mp-att-tt", text: a.t }); t.createSpan({ cls: "mp-att-s", text: a.s }); setIcon(r.createSpan("mp-att-go"), "chevron-right"); r.onclick = a.go; }
+	if (L.length > 6) c.createDiv({ cls: "mp-att-more", text: `+${L.length - 6} lainnya` });
+}
+
 // ================================================================ perintah cepat (pencarian)
 export function intents(hub: HubView, Q: string): Group | null {
 	const q = ` ${Q.toLowerCase().replace(/,/g, ".")} `;

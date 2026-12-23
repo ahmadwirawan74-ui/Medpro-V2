@@ -1,29 +1,39 @@
 /**
- * MedPro 8 — preferensi tampilan (Pusat tampilan): tema, aksen, ukuran & jenis huruf, kepadatan, sudut, gerak,
- * lebar sidebar, navigasi bawah, pintasan, kontras, privasi, mode hemat. Disimpan di settings.ui (ikut data plugin),
- * kepadatan & ukuran huruf dipisah untuk layar lebar dan HP. Dipasang sebagai variabel CSS + kelas, tanpa memuat ulang.
+ * MedPro — preferensi tampilan (halaman Pusat tampilan): ukuran & jenis huruf, kepadatan, gerak,
+ * lebar sidebar, navigasi bawah, pintasan, kontras, privasi, mode hemat. Disimpan di settings.ui (ikut data plugin);
+ * ukuran huruf & kepadatan dipisah untuk layar lebar dan HP. Nilai bawaan = tampilan 5.13 apa adanya: variabel CSS
+ * hanya dipasang bila pengguna mengubahnya. Warna aksen & bentuk sudut mengikuti 5.13 (pilihan 7.x disimpan di `lama`).
  */
 import type MedProPlugin from "../main";
 import type { Page } from "../hub-view";
-import { applyBodyTheme, normTheme } from "../theme";
+import { applyBodyTheme, clearBodyTheme, isDarkNow, normTheme, themeAttr } from "../theme";
 
 export type Dens = "compact" | "balanced" | "comfy";
-/** 8.0 Classic Reborn — varian tampilan yang sedang dipratinjau ("" = tampilan 7.7 saat ini). */
-export type CrVariant = "" | "a" | "b" | "c";
-export const CR_VARIANTS: CrVariant[] = ["a", "b", "c"];
 export type BnavId = Page | "@cari" | "@aksi" | "@menu";
 export type KeyId = "palet" | "cari" | "kembali" | "maju" | "tabBaru" | "tabTutup" | "tabPulih" | "tabKanan" | "tabKiri" | "beranda" | "pasien" | "fokus" | "sidebar" | "privasi";
 export interface UiPrefs {
-	v: 1; accent: string; fz: number; fzHp: number; font: "inter" | "sistem" | "obsidian"; dens: Dens; densHp: Dens; navW: number; rad: "tegas" | "normal" | "lembut";
-	anim: "penuh" | "halus" | "mati"; toolbar: "lengkap" | "ringkas"; hc: boolean; privacy: boolean; hemat: boolean; tabs: "otomatis" | "selalu" | "mati"; bottom: BnavId[]; cr?: CrVariant; keys: Partial<Record<KeyId, string>>; preset: string;
+	v: number; fz: number; fzHp: number; font: "inter" | "sistem" | "obsidian"; dens: Dens; densHp: Dens; navW: number;
+	anim: "penuh" | "halus" | "mati"; toolbar: "lengkap" | "ringkas"; hc: boolean; privacy: boolean; hemat: boolean; tabs: "otomatis" | "selalu" | "mati";
+	/** Slot navigasi bawah HP pilihan pengguna; kosong = susunan bawaan 5.13. */ bottom: BnavId[]; keys: Partial<Record<KeyId, string>>; preset: string;
+	/** Setelan 7.x–8.x sebelum dipindahkan ke tampilan 5.13 (bisa dipulihkan). */ lama?: Record<string, unknown>;
 }
-export const ACCENTS: [string, string][] = [["#2563eb", "Biru"], ["#4f46e5", "Nila"], ["#0f766e", "Teal"], ["#04805a", "Zamrud"], ["#7c3aed", "Ungu"], ["#be185d", "Merah muda"], ["#c2410c", "Jingga"], ["#334155", "Grafit"]];
-export const DEF_BOTTOM: BnavId[] = ["med", "@cari", "@aksi", "mfavorit", "@menu"];
 export const DEF_KEYS: Record<KeyId, string> = { palet: "Mod+K", cari: "/", kembali: "Alt+ArrowLeft", maju: "Alt+ArrowRight", tabBaru: "Alt+T", tabTutup: "Alt+W", tabPulih: "Alt+Shift+T", tabKanan: "Alt+]", tabKiri: "Alt+[", beranda: "Alt+H", pasien: "Alt+P", fokus: "Alt+F", sidebar: "Alt+B", privasi: "Alt+Shift+P" };
-export const KEY_LABEL: Record<KeyId, string> = { palet: "Palet perintah & pencarian", cari: "Cari cepat", kembali: "Kembali", maju: "Maju", tabBaru: "Tab baru", tabTutup: "Tutup tab", tabPulih: "Pulihkan tab yang ditutup", tabKanan: "Tab berikutnya", tabKiri: "Tab sebelumnya", beranda: "Ke Beranda", pasien: "Pasien aktif", fokus: "Mulai / jeda fokus", sidebar: "Ciutkan sidebar", privasi: "Mode privasi" };
-const DEF: UiPrefs = { v: 1, accent: "#2563eb", fz: 1, fzHp: 1, font: "inter", dens: "compact", densHp: "comfy", navW: 236, rad: "normal", anim: "penuh", toolbar: "lengkap", hc: false, privacy: false, hemat: false, tabs: "otomatis", bottom: DEF_BOTTOM, keys: {}, preset: "" };
-export const defPrefs = (): UiPrefs => ({ ...DEF, bottom: [...DEF_BOTTOM], keys: {} });
+export const KEY_LABEL: Record<KeyId, string> = { palet: "Pencarian & perintah", cari: "Cari cepat", kembali: "Kembali", maju: "Maju", tabBaru: "Tab baru", tabTutup: "Tutup tab", tabPulih: "Pulihkan tab yang ditutup", tabKanan: "Tab berikutnya", tabKiri: "Tab sebelumnya", beranda: "Ke Beranda", pasien: "Pasien aktif", fokus: "Mulai / jeda fokus", sidebar: "Ciutkan sidebar", privasi: "Mode privasi" };
+const DEF: UiPrefs = { v: 2, fz: 1, fzHp: 1, font: "inter", dens: "balanced", densHp: "balanced", navW: 252, anim: "penuh", toolbar: "lengkap", hc: false, privacy: false, hemat: false, tabs: "otomatis", bottom: [], keys: {}, preset: "" };
+export const defPrefs = (): UiPrefs => ({ ...DEF, bottom: [], keys: {} });
 
+/** Navigasi bawah bawaan 7.x (termasuk milik preset peran) — bukan pilihan pribadi, jadi kembali ke susunan 5.13. */
+const OLD_BOTTOM = new Set(["med,@cari,@aksi,mfavorit,@menu", "med,medpenyakit,@aksi,mflash,@menu", "med,mpasien,@aksi,medpenyakit,@menu", "med,mpasien,@aksi,medobat,@menu", "med,mpoli,@aksi,medresep,@menu", "mgadar,migd,@aksi,mdosis,@menu", "med,mlatihan,@aksi,mflash,@menu", "med,@cari,mfavorit,@menu", "med,@cari,@aksi,mpasien,@menu"]);
+/** 7.x/8.x → 5.13: nilai BAWAAN lama dipindahkan ke nilai 5.13; pilihan pribadi (huruf, kepadatan, navigasi, pintasan) tetap dipakai. Nilai lama disimpan di `lama`. */
+function toClassic(u: UiPrefs) {
+	const o = u as unknown as Record<string, unknown>;
+	u.lama = { accent: o.accent, rad: o.rad, dens: o.dens, densHp: o.densHp, navW: o.navW, bottom: o.bottom, cr: o.cr, v: o.v };
+	if (u.dens === "compact") u.dens = "balanced";
+	if (u.densHp === "comfy") u.densHp = "balanced";
+	if (u.navW === 236) u.navW = 252;
+	if (Array.isArray(u.bottom) && OLD_BOTTOM.has(u.bottom.join())) u.bottom = [];
+	delete o.cr; delete o.accent; delete o.rad; u.v = 2;
+}
 export function ui(p: MedProPlugin): UiPrefs {
 	const s = p.data.settings as { ui?: Partial<UiPrefs> };
 	if (!s.ui) {
@@ -37,31 +47,41 @@ export function ui(p: MedProPlugin): UiPrefs {
 		} catch { /* penyimpanan lokal tidak tersedia */ }
 		s.ui = u;
 	}
-	const u = s.ui as UiPrefs; for (const k in DEF) if ((u as unknown as Record<string, unknown>)[k] === undefined) (u as unknown as Record<string, unknown>)[k] = (defPrefs() as unknown as Record<string, unknown>)[k];
-	if (!Array.isArray(u.bottom) || !u.bottom.length) u.bottom = [...DEF_BOTTOM];
+	const u = s.ui as UiPrefs;
+	if ((u.v ?? 1) < 2) { toClassic(u); p.requestSave?.(); }
+	for (const k in DEF) if ((u as unknown as Record<string, unknown>)[k] === undefined) (u as unknown as Record<string, unknown>)[k] = (defPrefs() as unknown as Record<string, unknown>)[k];
+	if (!Array.isArray(u.bottom)) u.bottom = [];
 	return u;
 }
-const D_VAL: Record<Dens, string> = { compact: ".86", balanced: "1", comfy: "1.16" };
-const R_VAL = { tegas: ".45", normal: "1", lembut: "1.4" } as const;
-const A_VAL = { penuh: "1", halus: ".6", mati: "0" } as const;
+const D_VAL: Record<Dens, number> = { compact: .84, balanced: 1, comfy: 1.16 };
 const FONT = { inter: "", sistem: "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif", obsidian: "var(--font-interface-theme, system-ui), system-ui, sans-serif" } as const;
-const VARS = ["--mp-fz", "--mp-d", "--mp-rz", "--mp-mz", "--mp-acc", "--mp-font", "--mp-nav-w"];
-/** Pasang preferensi ke body (variabel) dan semua tampilan MedPro yang terbuka (kelas). */
+const SP = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 } as Record<string, number>;
+/** Variabel untuk satu setelan (kosong = nilai asli 5.13). */
+export function prefVars(u: UiPrefs, narrow: boolean): Record<string, string> {
+	const v: Record<string, string> = {}, fz = narrow ? u.fzHp : u.fz, d = D_VAL[narrow ? u.densHp : u.dens];
+	v["--mp-fz"] = fz !== 1 ? String(fz) : ""; v["--mp-d"] = d !== 1 ? String(d) : "";
+	for (const k in SP) v["--ds-s" + k] = d !== 1 ? `${Math.round(SP[k] * d)}px` : "";
+	v["--ds-nav-w"] = u.navW !== DEF.navW ? `${Math.max(200, Math.min(340, u.navW))}px` : ""; v["--ds-font"] = FONT[u.font];
+	for (const [k, t] of [["1", 120], ["2", 180], ["3", 260]] as const) v["--ds-t" + k] = u.anim === "halus" ? `${Math.round(t * .6)}ms` : "";
+	return v;
+}
+export const zoomOf = (u: UiPrefs, narrow: boolean) => (narrow ? u.fzHp : u.fz);
+/** Pasang preferensi ke semua tampilan MedPro yang terbuka, tanpa memuat ulang halaman. */
 export function applyPrefs(p: MedProPlugin, roots: HTMLElement[]) {
-	const u = ui(p), b = document.body, narrow = roots.some((r) => r.hasClass("mp-narrow"));
-	b.addClass("mp-ui"); applyBodyTheme(normTheme(p.data.settings.theme)); b.toggleClass("mp-hc", u.hc);
-	const set = (k: string, v: string) => { if (v) b.style.setProperty(k, v); else b.style.removeProperty(k); };
-	set("--mp-fz", String(narrow ? u.fzHp : u.fz)); set("--mp-d", D_VAL[narrow ? u.densHp : u.dens]); set("--mp-rz", R_VAL[u.rad]); set("--mp-mz", A_VAL[u.anim]);
-	set("--mp-acc", u.accent === DEF.accent ? "" : u.accent); set("--mp-font", FONT[u.font]); set("--mp-nav-w", `${Math.max(200, Math.min(340, u.navW))}px`);
+	const u = ui(p), b = document.body, th = normTheme(p.data.settings.theme);
+	applyBodyTheme(th); b.addClass("mp-ui"); b.toggleClass("mp-hc", u.hc);
 	for (const r of roots) {
-		r.toggleClass("mp-no-motion", u.anim === "mati"); r.toggleClass("mp-privacy", u.privacy); r.toggleClass("mp-hemat", u.hemat); r.toggleClass("mp-bar-ringkas", u.toolbar === "ringkas");
-		r.toggleClass("is-dark", b.hasClass("mp-dark"));
-		// 8.0 Classic Reborn: kelas varian (pratinjau sampai desain dipilih)
-		r.toggleClass("mp-cr", !!u.cr); for (const v of CR_VARIANTS) r.toggleClass("mp-cr-" + v, u.cr === v);
+		const narrow = r.hasClass("mp-narrow"), V = prefVars(u, narrow);
+		for (const k in V) { if (V[k]) r.style.setProperty(k, V[k]); else if (r.style.getPropertyValue(k)) r.style.removeProperty(k); }
+		r.setAttr("data-mp-theme", themeAttr(th).attr); r.removeClass("mp-glass");
+		r.toggleClass("mp-amoled", th === "pro-amoled"); r.toggleClass("is-dark", isDarkNow(th));
+		r.toggleClass("mp-fzoom", zoomOf(u, narrow) !== 1);
+		r.toggleClass("mp-dens-compact", (narrow ? u.densHp : u.dens) === "compact"); r.toggleClass("mp-dens-comfy", (narrow ? u.densHp : u.dens) === "comfy");
+		r.toggleClass("mp-a11y-hc", u.hc); r.toggleClass("mp-no-motion", u.anim === "mati"); r.toggleClass("mp-privacy", u.privacy); r.toggleClass("mp-hemat", u.hemat); r.toggleClass("mp-bar-ringkas", u.toolbar === "ringkas");
 	}
 }
 /** Bersihkan semua jejak di body saat plugin dimatikan. */
-export function clearPrefs() { const b = document.body; b.removeClass("mp-ui", "mp-dark", "mp-amoled", "mp-hc"); for (const v of VARS) b.style.removeProperty(v); }
+export function clearPrefs() { clearBodyTheme(); document.body.removeClass("mp-ui", "mp-hc"); }
 
 // ---------------------------------------------------------------- pintasan
 const isMac = () => /mac/i.test(navigator.platform ?? "");
@@ -82,12 +102,12 @@ export function keyFrom(e: KeyboardEvent): string {
 // ---------------------------------------------------------------- preset peran
 export interface UiPreset { id: string; t: string; d: string; icon: string; mode: "learn" | "clinic"; home: string; set: Partial<UiPrefs>; fav: Page[] }
 export const UI_PRESETS: UiPreset[] = [
-	{ id: "mahasiswa", t: "Mahasiswa kedokteran", d: "Materi, flashcard dan kuis di depan; teks sedikit lebih besar.", icon: "toga", mode: "learn", home: "belajar", set: { dens: "balanced", fz: 1.04, bottom: ["med", "medpenyakit", "@aksi", "mflash", "@menu"] }, fav: ["medpenyakit", "medpf", "medanat", "mflash", "mlatihan"] },
-	{ id: "koas", t: "Koas", d: "Bangsal dan belajar seimbang: pasien, follow-up, obat, kartu.", icon: "stetoskop", mode: "clinic", home: "koas", set: { dens: "compact", bottom: ["med", "mpasien", "@aksi", "medpenyakit", "@menu"] }, fav: ["medcppt", "medpenyakit", "medobat", "medpf", "mlogbook"] },
-	{ id: "internsip", t: "Internsip", d: "Portofolio, rujuk atau tuntas, poli dan IGD.", icon: "dokumen", mode: "clinic", home: "fktp", set: { dens: "compact", bottom: ["med", "mpasien", "@aksi", "medobat", "@menu"] }, fav: ["minternsip", "mrujuk", "mpoli", "migd", "medresep"] },
-	{ id: "umum", t: "Dokter umum", d: "Poli dan FKTP: pasien, resep, surat, ICD-10.", icon: "rs", mode: "clinic", home: "fktp", set: { dens: "compact", bottom: ["med", "mpoli", "@aksi", "medresep", "@menu"] }, fav: ["mpoli", "medresep", "medobat", "micd", "msurat"] },
+	{ id: "mahasiswa", t: "Mahasiswa kedokteran", d: "Materi, flashcard dan kuis di depan; teks sedikit lebih besar.", icon: "toga", mode: "learn", home: "belajar", set: { dens: "balanced", fz: 1.04, bottom: ["med", "medpenyakit", "@cari", "mflash", "@menu"] }, fav: ["medpenyakit", "medpf", "medanat", "mflash", "mlatihan"] },
+	{ id: "koas", t: "Koas", d: "Bangsal dan belajar seimbang: pasien, follow-up, obat, kartu.", icon: "stetoskop", mode: "clinic", home: "koas", set: { dens: "balanced", bottom: ["med", "mpasien", "@aksi", "medpenyakit", "@menu"] }, fav: ["medcppt", "medpenyakit", "medobat", "medpf", "mlogbook"] },
+	{ id: "internsip", t: "Internsip", d: "Portofolio, rujuk atau tuntas, poli dan IGD.", icon: "dokumen", mode: "clinic", home: "fktp", set: { dens: "balanced", bottom: ["med", "mpasien", "@aksi", "medobat", "@menu"] }, fav: ["minternsip", "mrujuk", "mpoli", "migd", "medresep"] },
+	{ id: "umum", t: "Dokter umum", d: "Poli dan FKTP: pasien, resep, surat, ICD-10.", icon: "rs", mode: "clinic", home: "fktp", set: { dens: "balanced", bottom: ["med", "mpoli", "@aksi", "medresep", "@menu"] }, fav: ["mpoli", "medresep", "medobat", "micd", "msurat"] },
 	{ id: "igd", t: "Dokter IGD", d: "Kegawatan satu ketukan, kontras tegas, gerak minimal.", icon: "sirene", mode: "clinic", home: "igd", set: { dens: "balanced", anim: "halus", bottom: ["mgadar", "migd", "@aksi", "mdosis", "@menu"] }, fav: ["mgadar", "migd", "mdarurat", "mresus", "mdosis"] },
 	{ id: "ujian", t: "Persiapan ujian", d: "Kuis, ulangan jatuh tempo, statistik dan fokus.", icon: "kuis", mode: "learn", home: "ukmppd", set: { dens: "balanced", bottom: ["med", "mlatihan", "@aksi", "mflash", "@menu"] }, fav: ["mlatihan", "mflash", "medpenyakit", "mkasus", "mpomodoro"] },
-	{ id: "minimal", t: "Minimalis", d: "Hanya yang perlu: bilah ringkas, tanpa animasi.", icon: "tampilan", mode: "learn", home: "minimal", set: { dens: "compact", toolbar: "ringkas", anim: "halus", tabs: "mati", bottom: ["med", "@cari", "mfavorit", "@menu"] }, fav: [] },
-	{ id: "mahir", t: "Pengguna mahir", d: "Paling padat: tab selalu tampil, sudut tegas, serba keyboard.", icon: "kalkulator", mode: "clinic", home: "koas", set: { dens: "compact", fz: .96, tabs: "selalu", rad: "tegas", bottom: ["med", "@cari", "@aksi", "mpasien", "@menu"] }, fav: ["medpenyakit", "medobat", "medresep", "medtools", "medcppt"] },
+	{ id: "minimal", t: "Minimalis", d: "Hanya yang perlu: bilah ringkas, tanpa animasi.", icon: "tampilan", mode: "learn", home: "minimal", set: { dens: "balanced", toolbar: "ringkas", anim: "halus", tabs: "mati", bottom: ["med", "@cari", "mfavorit", "@menu"] }, fav: [] },
+	{ id: "mahir", t: "Pengguna mahir", d: "Paling padat: tab selalu tampil, serba keyboard.", icon: "kalkulator", mode: "clinic", home: "koas", set: { dens: "compact", fz: .96, tabs: "selalu", bottom: ["med", "@cari", "@aksi", "mpasien", "@menu"] }, fav: ["medpenyakit", "medobat", "medresep", "medtools", "medcppt"] },
 ];

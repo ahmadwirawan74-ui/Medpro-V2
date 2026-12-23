@@ -1,94 +1,192 @@
 /**
- * MedPro 8 — bahasa ikon yang seragam: emoji di label antarmuka diganti ikon SVG (dua nada atau garis) saat tampil.
+ * Bahasa ikon yang seragam: emoji di label antarmuka diganti ikon SVG saat tampil — benda & istilah medis memakai ikon
+ * berwarna keluarga 5.13 (src/ui/art.ts, art2.ts), simbol & status memakai ikon garis bernada warna.
  * Teks sumbernya tidak diubah, jadi pesan WhatsApp, PDF, dan catatan yang disalin tetap seperti semula.
  * Emoji yang membawa makna isi (bendera, makanan pada menu gizi, ekspresi wajah skala nyeri) sengaja dibiarkan.
  */
-import { medIcon } from "./icons";
+import { setIcon } from "obsidian";
+import { ikon } from "./art2";
 
-/** emoji → "ikon" atau "ikon|nada" (nada = nama token warna). Ikon dua nada didahulukan untuk istilah medis. */
+/** emoji → "*ikon" (berwarna) atau "ikon-garis|nada". */
 const MAP: Record<string, string> = {};
 const add = (s: string) => { for (const row of s.trim().split("\n")) { const [ic, ...es] = row.trim().split(/\s+/); for (const e of es) MAP[e] = ic; } };
 add(`
+*stethoscope 🩺 ⚕
+*fisik 👩‍⚕️ 👨‍⚕️ 🧑‍⚕️ 👩‍⚕ 👨‍⚕ 🧑‍⚕
+*saraf 🧠 🤕 😵 🥴
+*farmasi 💊
+*tulis 📝 ✍
+*catatan 🗒 📒 📓
+*petir ⚡ 💥
+*syringe 💉
+*target 🎯
+*kardio 🫀
+*heart ❤ ♥ 💞 💚 💙 🧡 💜 💔 ❤‍🔥
+*jantungalat 💓 💗
+*clipboard 📋
+*kompas 🧭
+*flask 🧪 ⚗
+*sel 🧫
+*bumil 🤰 🫄
+*stopwatch ⏱ ⏲
+*jamklinis ⏰
+*jam 🕘 🕑 🕐 🕒 🕓 🕔 🕕 🕙 ⌛ ⏳ ⌚
+*pomodoro 🍅
+*hemato 🩸
+*timbangan ⚖
+*air 💧 💦
+*api 🔥 🌋
+*star ⭐ 🌟 ★
+*ambulans 🚑
+*respirasi 🫁
+*anginn 🌬 🫧 💨
+*rs 🏥 🏨 🏛
+*indra 👁 👀 👓
+*salepjar 🧴 🫙 🧱
+*calendar 📅 🗓 📆
+*statistik 📈 📊
+*ide 💡
+*igd 🚨 🆘
+*trofi 🎉 🎊 🎈 🏆 🥇
+*medali 🏅 🎖
+*mahkota 👑
+*kanker 🎗 🎀
+*book 📖
+*bukubiru 📘 📗 📙 📕
+*rak 📚
+*bayi 👶 🍼 🤱 👩‍🍼
+*anak 🧒 👦 👧
+*user 👤 🧑 👨 👩 🙋 🙍
+*lansia 👴 👵 🧓 🦯
+*anatomi 🧍
+*gambar 🖼
+*tampilan 🎨
+*flashcard 🗂 🃏 🎴 📇
+*folder 📁 📂 🗃
+*interaction 🔁 🔄 🔃
+*ginjal 🫘
+*muskulo 🦴
+*kaki 🦵
+*telapak 🦶
+*puzzle 🧩
+*bed 🛏 🛌
+*pesan 💬 🗣 💭 🗯
+*plester 🩹
+*geo 🌏 🌍 🌐 🌎
+*peta 🗺
+*cari 🔎 🔍 🕵
+*kotak 📦
+*kotakalat 🧰
+*virus 🦠
+*bulan 🌙 🌛
+*tidur 😴 💤
+*rehab 🏋
+*otot 💪
+*olahraga 🏃 🚴 🏊 🚵 🏃‍♂ 🏋‍♂ ⚽ 🏸 🤸 🧘
+*pankreas 🍬 🍭 🍩
+*radiologi 🩻
+*pengaturan ⚙ 🛠 🔧 🔨
+*label 🏷
+*telinga 👂
+*hidung 👃 🤧
+*masker 😷
+*calculator 🧮 🔢
+*shield 🛡
+*mikroskop 🔬
+*tangan ✋ 🖐 🖐️ 👋 🤲 ✊ 🧤 💅 🤏
+*gizi 🥗 🥬 🍎
+*tautan 🔗 ⛓ 🧷
+*rumah 🏠 🏡 🏘 🚪 🏢
+*termometer 🌡 🤒
+*gi 🫃 🤢 🤮
+*daun 🌿 🌱 🍃 🌾 🪴
+*pohon 🌳 🌴
+*kaliper 📏 📐
+*pixel 🎮 🕹
+*toga 🎓
+*kamera 📷 📸
+*dadu 🎲
+*dokumen 📄 📃 📜 📑 📰 🧾
+*matahari 🌅 ☀ 🌤 🌇 🌞
+*dna 🧬
+*nyamuk 🦟 🐛 🪲 🐝 🪳
+*printer 🖨
+*bakteri 🪱
+*ponsel 📱 📲 📟
+*gigi 🦷
+*komunitas 👥
+*keluarga 👨‍👩‍👧 👪 👨‍👩‍👧‍👦
+*telepon 📞 ☎
+*bedah 🔪 🪡 🧵 🗡
+*tiroid 🦋
+*racun ☠ 💀
+*jamur 🍄
+*usus 💩
+*ginekologi 🌸
+*lemak 🧈
+*toilet 🚻 🚽
+*tikus 🐀
+*uburubur 🪼
+*ikan 🐟
+*bulubabi 🦔
+*kerang 🐚
+*karang 🪸
+turtle|ok 🐢
+rabbit|warn 🐇
+coffee|warn ☕
+milk|info 🥛
+citrus|warn 🍊
+grape|violet 🫐
+wine|violet 🍶
+smile|warn 🙂
+mouse 🖱
+zoom-in 🛞
+chef-hat|warn 🧑‍🍳 👩‍🍳 👨‍🍳
+sofa 🛋
+pickaxe|warn ⛏
+wheat|warn 🍚
+drumstick|crit 🍗
+droplet|ok 🥑 🫒
+droplet|warn 🟨
+grid-3x3|ok 🟩
+*hewan 🐍
+*lonceng 🔔
+*sekolah 🏫
+*kartuid 🪪
+*roket 🚀
+*surat 📨 ✉ 📧
+*komputer 🖥 💻 📺
+*ombak 🌊 🏖
+*uang 💰
+*merokok 🚭
 triangle-alert|warn ⚠ 🚧
 circle-check|ok ✅ ✔ ☑ 🆗
 x|crit ❌ ✖ ❎
 ban|crit ⛔ 🚫 🔞
 circle-alert|crit ❗ ❕ ‼
-circle-help ❓ ❔ 🤔
-stetoskop 🩺 👩‍⚕️ 👨‍⚕️ 🧑‍⚕️ 👩‍⚕ 👨‍⚕ 🧑‍⚕ ⚕
-otak|violet 🧠
-obat|emerald 💊
-notebook-pen 📝 ✍ 🗒 📒
-zap|warn-b ⚡ 💥
-suntik|info 💉
-target|crit 🎯
-jantung|rose 🫀 ❤ 💓 💗 ♥ 💔 ❤‍🔥 💞 💙 💚 🧡 💜
-clipboard-list 📋 🧾
-compass 🧭
-lab|warn 🧪 ⚗ 🧫
-rahim|pink 🤰 🫄
-fokus ⏱ ⏲ ⏰ 🕘 🕑 🕐 🕒 🕓 🕔 🕕 🕙 ⌛ ⏳ ⌚ 🍅
-darah|crit 🩸
-scale ⚖
-infus|info 💧 💦
-flame|orange 🔥
-bintang|warn ⭐ 🌟 ★
-ambulans|crit 🚑
-paru|info 🫁 🌬 🫧 💨
-rs|info 🏥 🏨 🏛
-mata|info 👁 👀 👓
+circle-help|info ❓ ❔ 🤔
 play ▶ ⏯
-tabung-salep 🧴 🫙
-kalender|orange 📅 🗓 📆
-trending-up 📈
 trending-down 📉
-lightbulb|warn 💡
-sirene|crit 🚨 🆘
-party-popper|warn 🎉 🎊 🎈
-buku|violet 📖 📚 📘 📗 📙 📕
-bayi|sky 👶 🍼
-user 👤 🧑 👨 👩 🧍 🙋 👴 👵 🧓 🙍
-baby-face|sky 🧒 👦 👧
-image 🖼 🎨
-kartu|violet 🗂 🃏 🎴 📇 📁 📂 🗃
-repeat 🔁 🔄 🔃
-ginjal|warn 🫘
-tulang 🦴
-puzzle|violet 🧩
-bed|info 🛏 🛌
-message-circle 💬 🗣 💭 🗯
-bandage|rose 🩹
-peta|ok 🗺 🌏 🌍 🌐
-search 🔎 🔍 🕵
-package 📦 🧰
+moon|violet 🌑
+sparkles|violet ✨ 🆕 💎 🪄
+footprints|ok 🚶 👣 🚶‍♂
+pointer|info 👆 ☝ 👇 ✌
+utensils 🍽 🍳 🍲 🥣
+*sirup 🥄
+*supositoria 🔻
+*inhaler 🌫
+*infus 🫗
+flask-round 🧂
 arrow-left-right ↔
 arrow-up-right ↗
 arrow-down-right ↘
 corner-down-left ↩
-arrow-right ➡ 🔜
+arrow-right ➡ 🔜 ➜
 arrow-left ⬅
 save 💾
-virus|crit 🦠
-moon|violet 🌙 🌛 😴 💤
-rehab|turq 🏋 💪 🤸
-candy 🍬 🍭 🍩
-radiologi|slateblue 🩻
-settings ⚙ 🛠 🔧 🔨
-tag 🏷
 map-pin|crit 📍 📌
-telinga|warn 👂
-kalkulator|info 🧮 🔢
-sparkles|violet ✨ 🆕 💎 🪄
-imun|ok 🛡
-footprints 🚶 👣
-mikroskop|violet 🔬
-hand ✋ 🖐 🖐️ 👋 👆 ☝ 👇 🤲 ✌ 🤏 ✊
-utensils 🍽 🥄 🍳 🍲 🥣
-link 🔗 ⛓ 🧷
-rumah|info 🏠 🏡 🏘 🚪 🏢
-flask-round 🧂
-thermometer|crit 🌡 🤒
-lambung|orange 🫃 🤢 🤮
+bookmark|info 🔖
+square|info ⬜
 volume-2 🔊 🔉 🔈 📢 📣
 volume-x 🔇
 info|info ℹ
@@ -98,98 +196,66 @@ circle-dot|ok 🟢
 circle-dot|info 🔵 🟣 ⚪ ⚫
 pencil ✏ 🖊 🖍 ✒
 plus ➕ ✚
-statistik|info 📊
-leaf|ok 🌿 🌱 🍃 🌳 🌾 🪴
-ruler 📏 📐
 heart-handshake|rose 🙏 🤝 🤗 🕯
-gim|violet 🎮 🕹
-toga|violet 🎓
 pause ⏸
 square ⏹
-camera 📷 📸
 copyright ©
 lock 🔒 🔐 🔏 🔑
 lock-open 🔓
-dices|violet 🎲
-dokumen 📄 📃 📜 📑 📰
-sun|warn 🌅 ☀ 🌤 🌇 🌞
-baby-bottle|pink 🤱 👩‍🍼
-activity|ok 🏃 🚴 🏊 🚵 🏃‍♂ 🚶‍♂ 🏋‍♂ ⚽ 🏸
-dna|violet 🧬
-bug|warn 🦟 🐛 🪲 🐝 🪳
 shuffle 🔀 🎰
 skip-back ◀ ⏮
 skip-forward ⏭
-printer 🖨
 rotate-cw 🌀
-bakteri|ok 🪱
-smartphone 📱 📲 📟
-gigi|cyan 🦷
 flag|crit 🚩 🏁 🎌
-hidung|warn 👃
-trophy|warn 🏆 🥇 🏅 🎖 👑 🎗
-komunitas|info 👥 👨‍👩‍👧 👪 👨‍👩‍👧‍👦
-cloud|info ☁ 🌫 🌧
+cloud|info ☁ 🌧
+snowflake|info ❄ 🧊
 flashlight 🔦
-otak|crit 🤕 😵 🥴
 eye-off 🙈
 pin 📎
 upload 📤
 download 📥 ⬇
-wind 🧘 😮‍💨
-phone 📞 ☎
+wind 😮‍💨
 headphones 🎧 🎵 🎶 🎼
 satellite-dish 📡
-bedah 🔪 ✂ 🪡 🧵 🗡
+scissors ✂ ✁
 trash-2 🗑
-tiroid|warn 🦋
-chevrons-down 🔻 🔽
-racun|crit ☠ 💀 🐍
+chevrons-down 🔽
 mars|info ♂ 🚹
 venus|pink ♀
 check|ok 👍
-bell|warn 🔔
-droplets|info 🧼 🚽 🚿 🛁 🧻 🚰
+droplets|info 🧼 🚿 🛁 🧻 🚰
 bot 🤖
-syringe 💅
-school 🏫
-id-card 🪪
-rocket|violet 🚀
 keyboard ⌨
 shopping-cart 🛒
-send 📨 ✉ 📧
-monitor 🖥 💻 📺
-waves|info 🌊 🏖
-siren|crit 🌋 ⛺
+tent ⛺
 inbox 📭 🗄
-scissors ✁
 circle-x|crit ⭕
-timer ⏲️
 mic 🎤
 film 🎬
-layers 📓 🎫
-globe 🌎
-alarm-smoke ☢
+layers 🎫
+fire-extinguisher|crit 🧯
+magnet 🧲
+feather 🪶
+radiation|warn ☢
 `);
-const ALIAS: Record<string, string> = { "tabung-salep": "lab", "baby-face": "bayi", hidung: "wind", "baby-bottle": "bayi" };
-const TONE: Record<string, string> = { warn: "var(--mp-warn-ink)", "warn-b": "var(--mp-warn-b)", ok: "var(--mp-ok-ink)", crit: "var(--mp-crit-ink)", info: "var(--mp-info-ink)", violet: "var(--mp-violet-ink)", rose: "var(--mp-rose-ink)", pink: "var(--mp-rose-ink)", orange: "var(--mp-orange-ink)", turq: "var(--mp-teal-ink)", emerald: "var(--mp-ok-ink)", sky: "var(--mp-info-ink)", cyan: "var(--mp-teal-ink)", slateblue: "var(--mp-info-ink)" };
+const TONE: Record<string, string> = { warn: "var(--ds-warning)", ok: "var(--ds-success)", crit: "var(--ds-danger)", info: "var(--ds-primary)", violet: "#7c3aed", rose: "#e11d48", pink: "#db2777" };
 const clean = (e: string) => e.replace(/\uFE0F/g, "");
 for (const k of Object.keys(MAP)) { const c = clean(k); if (c !== k) { MAP[c] = MAP[k]; delete MAP[k]; } }
 /** Satu emoji lengkap (termasuk gabungan ZWJ & pemilih variasi). */
-const EMO = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|\p{Emoji_Modifier})*)|[★♂♀]/gu;
-const HAS = /\p{Extended_Pictographic}|[★♂♀]/u;
-const SKIP = "textarea, input, script, style, pre, code, svg, [contenteditable='true'], [data-emoji], .mp-gz-menu, .mpu-raw";
+const EMO = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|\p{Emoji_Modifier})*)|[★♂♀➜]/gu;
+const HAS = /\p{Extended_Pictographic}|[★♂♀➜]/u;
+const SKIP = "textarea, input, script, style, pre, code, svg, [contenteditable='true'], [data-emoji], .mp-gz-menu, .mp-raw";
 
-function glyph(e: string): HTMLElement | null {
-	const m = MAP[clean(e).replace(/\p{Emoji_Modifier}/gu, "")]; if (!m) return null;
-	const [ic, tone] = m.split("|"); const h = document.createElement("span"); h.className = "mpu-g"; h.setAttribute("aria-hidden", "true");
-	if (tone && TONE[tone]) h.style.setProperty("--gc", TONE[tone]);
-	const x = medIcon(h, ALIAS[ic] ?? ic); if (!x.querySelector("svg")) return null;
-	// ikon garis butuh kelas Lucide langsung; ikon dua nada memakai warna nada
-	x.removeAttribute("style"); if (tone && TONE[tone]) x.style.color = "var(--gc)"; else x.style.color = "inherit"; x.style.width = x.style.height = "100%";
-	return h;
+/** Emoji yang artinya bergantung pada halaman: di alat bagian, zaitun dipakai sebagai lambang hati (Child-Pugh). */
+const KHUSUS: [string, Record<string, string>][] = [["[class*='mp-bgn'], [class*='mp-bt-']", { "🫒": "*hati" }], [".mp-cx-be, .mp-cx-bt2", { "🩸": "*darahwb", "🔴": "*darahprc", "🫧": "*darahwe", "🟡": "*darahtc", "🟨": "*darahffp", "❄": "*darahcryo" }]];
+/** Ikon untuk satu emoji; null bila tidak dipetakan. */
+export function glyph(e: string, at?: Element): HTMLElement | null {
+	const k = clean(e).replace(/\p{Emoji_Modifier}/gu, ""), m = (at && KHUSUS.find(([sel, x]) => x[k] && at.closest(sel))?.[1][k]) || MAP[k]; if (!m) return null;
+	if (m[0] === "*") { const x = ikon(m.slice(1)); if (!x) return null; x.addClass("mp-g"); return x; }
+	const [ic, tone] = m.split("|"), h = document.createElement("span"); h.className = "mp-g is-ln"; h.setAttribute("aria-hidden", "true"); setIcon(h, ic); if (!h.querySelector("svg")) return null; if (tone && TONE[tone]) h.style.color = TONE[tone]; return h;
 }
-/** Ganti emoji pada semua simpul teks di dalam `root`. Aman dipanggil berulang. */
+/** Ganti emoji pada semua simpul teks di dalam `root`. Aman dipanggil berulang.
+ *  Ikon + teksnya dibungkus satu elemen <mp-gw> supaya di wadah flex tetap satu butir seperti teks aslinya. */
 export function iconize(root: Node) {
 	const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (HAS.test(n.nodeValue ?? "") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
 	const L: Text[] = []; let n: Node | null; while ((n = tw.nextNode())) L.push(n as Text);
@@ -197,22 +263,23 @@ export function iconize(root: Node) {
 		const p = t.parentElement; if (!p || p.closest(SKIP)) continue;
 		const s = t.nodeValue ?? "";
 		if (p.tagName === "OPTION") { const c = s.replace(EMO, (e) => (MAP[clean(e)] ? "" : e)).replace(/^\s+/, ""); if (c && c !== s) t.nodeValue = c; continue; }
-		const f = document.createDocumentFragment(); let i = 0, hit = false;
+		const f = document.createDocumentFragment(); let i = 0, hit = 0;
 		for (const m of s.matchAll(EMO)) {
-			const g = glyph(m[0]); if (!g) continue; const at = m.index ?? 0; hit = true;
+			const g = glyph(m[0], p); if (!g) continue; const at = m.index ?? 0; hit++;
 			const before = s.slice(i, at); if (before) f.appendChild(document.createTextNode(before)); f.appendChild(g); i = at + m[0].length;
-			while (s[i] === " ") i++;
+			// spasi setelah ikon dibuat tak terputus supaya ikon tidak tertinggal di akhir baris
+			if (s[i] === " " && s[i + 1] !== undefined) { while (s[i] === " ") i++; f.appendChild(document.createTextNode("\u00a0")); }
 		}
 		if (!hit) continue;
 		const rest = s.slice(i); if (rest) f.appendChild(document.createTextNode(rest));
-		t.replaceWith(f);
+		if (hit === 1 && f.childNodes.length === 1) { t.replaceWith(f); continue; }
+		const w = document.createElement("mp-gw"); w.appendChild(f); t.replaceWith(w);
 	}
 }
-/** Pantau elemen yang menyusul digambar (tab, hasil, laci) — satu kali jalan per kelompok perubahan, sebelum dilukis. */
+/** Pantau elemen yang menyusul digambar (tab, hasil, laci): hanya simpul baru yang diperiksa, sebelum dilukis. */
 export function watchGlyphs(root: HTMLElement): () => void {
 	const mo = new MutationObserver((ms) => {
-		const S = new Set<Node>();
-		for (const m of ms) { if (!m.addedNodes.length) continue; const t = m.target as HTMLElement; const el = t.nodeType === 1 ? t : t.parentElement; if (!el || !el.isConnected) continue; S.add(el.closest(".mp-page") ?? (el === root ? root : [...root.children].find((c) => c.contains(el)) ?? el)); }
+		const S = new Set<Node>(); for (const m of ms) for (const n of Array.from(m.addedNodes)) { const x = n.nodeType === 3 ? n.parentNode : n; if (x && x.isConnected && x.nodeType === 1) S.add(x); }
 		for (const x of S) if (HAS.test(x.textContent ?? "")) iconize(x);
 	});
 	mo.observe(root, { childList: true, subtree: true }); return () => mo.disconnect();

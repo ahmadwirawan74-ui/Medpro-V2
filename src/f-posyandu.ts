@@ -12,6 +12,7 @@ import { alertBox, btn, card, copy, empty, fmtN, note, pdfBuild, pdfSave, result
 import { md } from "./f-ref";
 import { agenda } from "./agenda";
 import { bestChart, gInterp, gTab } from "./f-growth";
+import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ data
 interface Rec { bb?: number; tb?: number; cara?: "B" | "T"; lila?: number; lk?: number; vitA?: boolean; asi?: boolean; edema?: boolean; note?: string }
@@ -223,7 +224,7 @@ function editBalita(hub: HubView, el: HTMLElement, s: PosState, b: Balita | null
 		Object.assign(v, tmp); if (!b) s.list.push(v); s.sel = v.id; hub.plugin.requestSave(); new Notice(`✅ ${v.nama} disimpan`); hub.renderPage();
 	}, "primary");
 	btn(a, "Batal", "x", () => { s.sel = b ? b.id : ""; hub.renderPage(); }, "ghost");
-	if (b) btn(a, "Hapus balita", "trash", () => { if (window.confirm(`Hapus ${b.nama} beserta semua data penimbangannya?`)) { s.list = s.list.filter((x) => x.id !== b.id); s.sel = ""; hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
+	if (b) btn(a, "Hapus balita", "trash", async () => { if (await tanya(`Hapus ${b.nama} beserta semua data penimbangannya?`)) { s.list = s.list.filter((x) => x.id !== b.id); s.sel = ""; hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
 }
 function detail(hub: HubView, el: HTMLElement, s: PosState, b: Balita) {
 	const top = el.createDiv("mp-k-row");

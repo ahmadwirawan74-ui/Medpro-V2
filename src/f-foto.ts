@@ -8,6 +8,7 @@ import type { HubView } from "./hub-view";
 import type { CpptPatient } from "./med-cppt";
 import { askText, btn, card, empty, iconBtn, seg, store, tgl, uid } from "./kit";
 import { safeName } from "./med-pdf";
+import { tanya } from "./ui/ds";
 
 export interface Foto { id: string; pid: string; path: string; t: number; kind: string; label: string; w: number; h: number }
 const fs = (hub: HubView) => store<{ items: Foto[] }>(hub, "foto", () => ({ items: [] }));
@@ -60,7 +61,7 @@ export function photoSection(hub: HubView, el: HTMLElement, pt: CpptPatient) {
 		const im = it.createEl("img", { attr: { src: src(hub, f), alt: f.label, loading: "lazy" } });
 		im.onclick = () => { if (ui.cmp) { if (ui.a !== f.id && ui.b !== f.id) ui.b = f.id; hub.renderPage(); } else window.open(src(hub, f)); };
 		const m = it.createDiv("mp-foto-meta"); m.createSpan({ text: `${KINDS.find((k) => k[0] === f.kind)?.[1] ?? f.kind}${f.label ? " · " + f.label : ""}` }); m.createSpan({ cls: "mp-k-muted", text: tgl(f.t, true) });
-		iconBtn(it, "trash-2", "Hapus foto", async () => { if (!window.confirm("Hapus foto ini dari vault?")) return; try { await hub.plugin.app.vault.adapter.remove(f.path); } catch { /* sudah tidak ada */ } const s = fs(hub); s.items = s.items.filter((x) => x.id !== f.id); hub.plugin.requestSave(); hub.renderPage(); }, "mp-foto-del");
+		iconBtn(it, "trash-2", "Hapus foto", async () => { if (!await tanya("Hapus foto ini dari vault?")) return; try { await hub.plugin.app.vault.adapter.remove(f.path); } catch { /* sudah tidak ada */ } const s = fs(hub); s.items = s.items.filter((x) => x.id !== f.id); hub.plugin.requestSave(); hub.renderPage(); }, "mp-foto-del");
 	}
 }
 function compare(hub: HubView, el: HTMLElement, ps: Foto[]) {

@@ -127,7 +127,7 @@ export const hasMoa = (c: DrugClass) => !!SC[c.id];
 export function moaDiagram(host: HTMLElement, c: DrugClass): boolean {
 	const sc = SC[c.id]; if (!sc) return false;
 	const w = host.createDiv("mp-moa"); w.style.setProperty("--c", c.color);
-	const hd = w.createDiv("mp-moa-h"); hd.createEl("h3", { text: `Mekanisme kerja: ${c.name}` }); hd.createDiv({ cls: "mpu-hint", text: "Diagram konseptual (bukan skala). Isi mengikuti teks mekanisme golongan di MedPro; rujukan umum: Katzung, Basic & Clinical Pharmacology." });
+	const hd = w.createDiv("mp-moa-h"); hd.createEl("h3", { text: `Mekanisme kerja: ${c.name}` }); hd.createDiv({ cls: "mp-k-hint", text: "Diagram konseptual (bukan skala). Isi mengikuti teks mekanisme golongan di MedPro; rujukan umum: Katzung, Basic & Clinical Pharmacology." });
 	const tg = w.createDiv({ cls: "mp-k-seg mp-moa-tg", attr: { role: "radiogroup", "aria-label": "Perbandingan" } });
 	const stage = w.createDiv("mp-moa-s"); stage.innerHTML = `<svg viewBox="0 0 640 290" role="img" aria-label="Diagram mekanisme ${c.name}"><defs><marker id="moa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker></defs>${sc.svg}</svg>`;
 	const txt = w.createDiv({ cls: "mp-moa-t", attr: { "aria-live": "polite" } }), nav = w.createDiv("mp-moa-n");

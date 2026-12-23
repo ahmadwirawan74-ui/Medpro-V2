@@ -1,26 +1,102 @@
-MedPro All In One — 8.0 Classic Reborn (PRA-RILIS PRATINJAU DESAIN) — lampiran GitHub Release
+MedPro All In One 9.0.0 — bacaan sebelum mengunggah
 
-Ini BUKAN rilis resmi. manifest.json tetap 7.7.0 (nomor versi belum diubah).
-Tag rilis: 8.0.0-pratinjau.1 · target cabang: classic-reborn
-Centang "Set as a pre-release"; JANGAN centang "Set as the latest release".
+Tag rilis: 9.0.0 (sama persis dengan manifest.json, tanpa huruf v)
 
-Isi Release:
-  1. main.js               (±26 MB)
-  2. manifest.json         (versi 7.7.0)
-  3. styles.css            (±1,9 MB; termasuk desain pratinjau A/B/C)
-  4. anat3d-hd.bin         (±22 MB, model anatomi HD laki-laki)
-  5. anat3d-female2.bin    (±7,4 MB, model perempuan ringan)
-  6. anat3d-female2-hd.bin (±23 MB, model perempuan HD)
-  7. medpro-ocr.bin        (±4,4 MB, mesin OCR foto lab)
-  8. medpro-rehab.bin      (paket Rehab & Olahraga)
-  9. SHA256SUMS.txt        (cek integritas)
+LANGKAH
+1. Buka salinan lokal repositori Medpro-V2. Simpan cadangan pekerjaan Anda.
+2. Hapus berkas lama yang tercantum di bagian bawah. Menyalin saja tidak menghapusnya.
+3. Salin semua isi folder medpro-all-in-one-github ke akar repositori, termasuk .github,
+   .gitignore, dan .npmrc. Jangan menyentuh folder .git.
+4. Commit lalu push ke cabang main. Tunggu pemeriksaan build selesai.
+5. Buat rilis dengan SATU cara:
+   a. Tab Actions > "Rilis plugin" > Run workflow, kosongkan isian tag; atau
+   b. Releases > Draft a new release > tag 9.0.0 > unggah semua berkas dari
+      ZIP medpro-rilis-github-v9.0.0 kecuali BACA-INI.txt dan CATATAN-RILIS.md. Isi catatannya ada di CATATAN-RILIS.md.
 
-Cara mencoba: pasang file 1–3, buka MedPro > Pusat tampilan > Tema & warna >
-"Pratinjau desain 8.0" > pilih A, B, atau C (Mati = tampilan 7.7).
-Data pengguna dan tata letak beranda tidak diubah.
+PENTING
+- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 9.0.0.
+- Tag 8.0.0 yang sudah ada berisi manifest 7.7.0. Biarkan saja.
+- Jangan mengunggah data.json, kunci rahasia, atau node_modules.
 
-PENTING:
-- File .bin TIDAK berubah dari 7.7.0. Karena manifest masih 7.7.0, plugin mengunduh
-  file 4–8 dari Release 7.7.0 (lalu Release terbaru). Lampiran di sini cadangan. NAMA FILE JANGAN DIUBAH.
-- Buat Release ini MANUAL dari halaman Releases. Workflow "🚀 Rilis plugin" akan
-  menolak tag ini (tag ≠ versi manifest) — itu wajar, abaikan.
+BERKAS LAMA YANG PERLU DIHAPUS DARI REPOSITORI
+(dibandingkan dengan isi main terakhir, commit ed8b3bf)
+
+- css8/00-token.css
+- css8/01-dasar.css
+- css8/02-komponen.css
+- css8/03-kerangka.css
+- css8/04-tema-b.css
+- css8/halaman/alat.css
+- css8/halaman/beranda.css
+- css8/halaman/beranda2.css
+- css8/halaman/beranda3-b.css
+- css8/halaman/direktori.css
+- css8/halaman/farmakokinetik.css
+- css8/halaman/kalkulator.css
+- css8/halaman/obat.css
+- css8/halaman/obat2-b.css
+- css8/halaman/penyakit.css
+- css8/halaman/penyakit2-b.css
+- css8/halaman/pf.css
+- css8/halaman/resep.css
+- css8/halaman/studio513.css
+- css8/halaman/zz-warna-b.css
+- css8/halaman/zz-zcr.css
+- css8/modul/00-animasi.css
+- css8/modul/90-pulih-513.css
+- css8/modul/96-cr-513.css
+- css8/modul/97-cr-a-materi.css
+- css8/modul/agenda.css
+- css8/modul/anatomi.css
+- css8/modul/anatomi2-studio.css
+- css8/modul/bagian.css
+- css8/modul/darurat.css
+- css8/modul/dokumen.css
+- css8/modul/dosis.css
+- css8/modul/geo.css
+- css8/modul/gizi.css
+- css8/modul/ibuanak.css
+- css8/modul/igd-poli.css
+- css8/modul/kartu.css
+- css8/modul/klinis.css
+- css8/modul/latihan.css
+- css8/modul/obat.css
+- css8/modul/pasien.css
+- css8/modul/penunjang.css
+- css8/modul/penyakit.css
+- css8/modul/permainan.css
+- css8/modul/pf.css
+- css8/modul/rehab.css
+- css8/modul/remnote.css
+- css8/modul/resep.css
+- design-preview/AUDIT-UI-UX.md
+- design-preview/a.css
+- design-preview/a.js
+- design-preview/art-lama.js
+- design-preview/b.css
+- design-preview/b.js
+- design-preview/c.css
+- design-preview/c.js
+- design-preview/dasar.css
+- design-preview/data.js
+- design-preview/icons-v1.js
+- design-preview/icons.js
+- design-preview/index.html
+- design-preview/util.js
+- src/dz/klasik.ts
+- src/dz/ruang.ts
+- src/obat/ruang.ts
+- src/pf/ruang.ts
+- src/rx/ruang.ts
+- src/shell/bottomnav.ts
+- src/shell/palette.ts
+- src/shell/sidebar-cr.ts
+- src/shell/sidebar.ts
+- src/shell/topbar.ts
+- src/ui/art6.ts
+- src/ui/buku.ts
+- src/ui/icons.ts
+- src/ui/studio513.ts
+- src/ui/tiles.ts
+- src/ui/v6/illustrations.ts
+- src/ui/vivify.ts

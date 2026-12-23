@@ -8,6 +8,7 @@ import type { HubView } from "./hub-view";
 import { play } from "./sound";
 import { addCpptNote, docName, patientById, patientSelect } from "./f-common";
 import { askText, alertBox, backBar, badge, btn, bullets, card, checklist, copy, empty, fmtN, grid, jam, listItem, mmss, note, num, pageHead, pdfBuild, pdfSave, save, seg, steps, store, tabs, tgl, ticker, tile, toN, uid, Tone } from "./kit";
+import { tanya } from "./ui/ds";
 
 // ================================================================ alur keputusan
 export interface FNode { t: string; tone?: Tone; d?: string[]; dose?: string[]; warn?: string; opts?: { l: string; to: string; tone?: Tone }[]; end?: boolean }
@@ -301,7 +302,7 @@ function renderCode(hub: HubView, el: HTMLElement, s: ES) {
 	// --- akhiri
 	const end = panel.createDiv("mp-cb-end");
 	btn(end, "ROSC — selesai", "heart-handshake", () => finish(hub, s, "ROSC"), "primary");
-	btn(end, "Hentikan resusitasi", "square", () => { if (window.confirm("Hentikan resusitasi dan catat waktu kematian?")) finish(hub, s, "Resusitasi dihentikan (TOD " + jam(Date.now()) + ")"); }, "danger");
+	btn(end, "Hentikan resusitasi", "square", async () => { if (await tanya("Hentikan resusitasi dan catat waktu kematian?")) finish(hub, s, "Resusitasi dihentikan (TOD " + jam(Date.now()) + ")"); }, "danger");
 	btn(end, "Buka algoritma ACLS", "git-branch", () => { ui.tab = "alur"; ui.flow = "acls"; ui.path = []; hub.renderPage(); }, "ghost");
 }
 
@@ -352,7 +353,7 @@ function renderLogs(hub: HubView, el: HTMLElement, s: ES) {
 		let pid = c.pid;
 		patientSelect(pw, hub, pid, (v) => (pid = v), "Masukkan ke CPPT pasien");
 		btn(pw, "Tambah ke CPPT", "clipboard-plus", () => { if (addCpptNote(hub, pid, { s: "", o: sessionText(hub, c), a: "Henti jantung — " + (c.outcome ?? ""), p: c.outcome === "ROSC" ? "Perawatan pasca-ROSC: target SpO₂ 92–98%, MAP ≥65, EKG 12 sadapan, cari penyebab" : "" })) { c.pid = pid; save(hub); } });
-		btn(el.createDiv("mp-k-row"), "Hapus catatan ini", "trash-2", () => { if (window.confirm("Hapus catatan resusitasi ini?")) { s.logs = s.logs.filter((x) => x.id !== c.id); ui.view = ""; save(hub); hub.renderPage(); } }, "ghost");
+		btn(el.createDiv("mp-k-row"), "Hapus catatan ini", "trash-2", async () => { if (await tanya("Hapus catatan resusitasi ini?")) { s.logs = s.logs.filter((x) => x.id !== c.id); ui.view = ""; save(hub); hub.renderPage(); } }, "ghost");
 		return;
 	}
 	if (!s.logs.length) { empty(el, "history", "Belum ada riwayat resusitasi", "Sesi Code Blue yang selesai akan tersimpan di sini."); return; }

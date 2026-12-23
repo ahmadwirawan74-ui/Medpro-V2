@@ -6,6 +6,7 @@ import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { addTask } from "./f-common";
 import { badge, btn, card, empty, fmtN, grid, iconBtn, isoDay, note, num, pageHead, result, save, searchBox, select, store, table, tabs, text, uid } from "./kit";
+import { tanya } from "./ui/ds";
 
 interface Contact { id: string; name: string; kind: string; spes: string; place: string; phone: string; wa: string; note: string; days: number[]; from: string; to: string; fav?: boolean }
 interface Shift { id: string; date: string; start: string; end: string; place: string; type: string; note: string }
@@ -71,7 +72,7 @@ function contacts(hub: HubView, el: HTMLElement, s: KS) {
 		const a = b.createDiv("mp-k-row");
 		btn(a, "Simpan", "save", () => { if (!c.name.trim()) { new Notice("Isi nama kontak."); return; } if (!ed) s.contacts.push(c); ui.edit = ""; save(hub); hub.renderPage(); }, "primary");
 		btn(a, "Batal", null, () => { ui.edit = ""; hub.renderPage(); }, "ghost");
-		if (ed) btn(a, "Hapus", "trash-2", () => { if (window.confirm("Hapus kontak ini?")) { s.contacts = s.contacts.filter((x) => x.id !== c.id); ui.edit = ""; save(hub); hub.renderPage(); } }, "ghost");
+		if (ed) btn(a, "Hapus", "trash-2", async () => { if (await tanya("Hapus kontak ini?")) { s.contacts = s.contacts.filter((x) => x.id !== c.id); ui.edit = ""; save(hub); hub.renderPage(); } }, "ghost");
 		return;
 	}
 	const top = el.createDiv("mp-k-row");

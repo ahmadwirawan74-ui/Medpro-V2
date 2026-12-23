@@ -14,6 +14,7 @@ import { ivlLabel, newCard, preview, schedule, type FsCard, type Rating } from "
 import { buildQueue, countOf, LEARN_AHEAD, stateOf } from "./queue";
 import { cardOrNew, fcFlush, fcInit, fcSet, getCard, isStar, putCard, resetCards, restoreCard, setFlag, streak, todayCounts } from "./store";
 import type { FcItem, QOpt } from "./types";
+import { tanya } from "../ui/ds";
 
 export interface ReviewOpt {
 	title: string; sub?: string; color?: string; icon?: string;
@@ -25,7 +26,7 @@ export interface ReviewOpt {
 	backLabel?: string;
 }
 export interface SessionResult { n: number; g: [number, number, number, number]; secs: number; fresh: number; againIds: string[]; ids: string[] }
-const SRC_IC: Record<FcItem["src"], [string, string]> = { rn: ["📒", "RemNote"], dz: ["🩺", "Penyakit"], obat: ["💊", "Obat"], pf: ["🩻", "Pemfis"], md: ["📝", "Obsidian"], io: ["🖼️", "Image occlusion"] };
+const SRC_IC: Record<FcItem["src"], [string, string]> = { rn: ["📒", "RemNote"], dz: ["🩺", "Penyakit"], obat: ["💊", "Obat"], pf: ["🩻", "Pemfis"], md: ["📝", "Obsidian"], io: ["🖼️", "Image occlusion"], ist: ["🏛️", "Istana memori"] };
 const G_L: Record<Rating, [string, string]> = { 1: ["Lagi", "↺"], 2: ["Sulit", "😬"], 3: ["Bisa", "✓"], 4: ["Mudah", "⚡"] };
 const SESSION_COINS = { n: 0 };
 /** Koin Pixel Clinic dari ulangan kartu (diambil game saat dibuka). */
@@ -99,7 +100,7 @@ export async function openReview(hub: HubView, o: ReviewOpt): Promise<void> {
 			item(isStar(cur.id) ? "⭐" : "☆", isStar(cur.id) ? "Hapus bintang" : "Bintangi kartu ini", () => { setFlag(cur!.id, !isStar(cur!.id)); drawMeta(); });
 			if (cur.open) item("📖", "Buka materi sumber", () => { const f = cur!.open!; close(); f(); });
 			item("⏸️", "Tangguhkan kartu ini", () => { setFlag(cur!.id, undefined, true); new Notice("Kartu ditangguhkan — aktifkan lagi di Studio Flashcard › Pengaturan."); advance(); });
-			item("🔁", "Atur ulang jadwal kartu ini", () => { if (!window.confirm("Mulai ulang jadwal kartu ini dari nol?")) return; resetCards([cur!.id]); show(cur!); });
+			item("🔁", "Atur ulang jadwal kartu ini", async () => { if (!await tanya("Mulai ulang jadwal kartu ini dari nol?")) return; resetCards([cur!.id]); show(cur!); });
 		}
 		item("↶", "Urungkan nilai terakhir", () => doUndo());
 		const off = (ev: PointerEvent) => { if (!m.contains(ev.target as Node)) { m.remove(); document.removeEventListener("pointerdown", off, true); } };

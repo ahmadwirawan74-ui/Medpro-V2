@@ -2,10 +2,8 @@
  * MedPro — layar masuk (login sekali per perangkat), layar terkunci (ban/suspend/kedaluwarsa/perlu online),
  * token darurat, dan bagian "Akun & langganan" di pengaturan.
  */
-import { logoMark } from "./ui/logo";
-import { illustrations } from "./ui/v6/illustrations";
 import { LICENSE_ENDPOINT } from "./license-config";
-import { Notice, Setting } from "obsidian";
+import { Notice, Setting, setIcon } from "obsidian";
 import type MedProPlugin from "./main";
 import type { LicStatus } from "./license";
 
@@ -27,14 +25,9 @@ export function renderLogin(plugin: MedProPlugin, root: HTMLElement) {
 	const L = plugin.lic;
 	const st = L.status();
 	const wrap = root.createDiv("mp-lic");
-	const entry = wrap.createDiv("m6-entry");
-	const artwork = entry.createDiv({ cls: "m6-entry-art", attr: { "aria-hidden": "true" } });
-	artwork.createSpan({ cls: "m6-over", text: "MEDPRO  " + plugin.manifest.version });
-	artwork.createEl("strong", { text: "Ruang belajar dan praktik klinis." });
-	artwork.createEl("img", { attr: { alt: "", src: illustrations[0] } });
-	const card = entry.createDiv("mp-lic-card");
+	const card = wrap.createDiv("mp-lic-card");
 	const brand = card.createDiv("mp-lic-brand");
-	logoMark(brand.createDiv("mp-brand-mark"), 44);
+	setIcon(brand.createDiv("mp-brand-mark"), "stethoscope");
 	const bt = brand.createDiv(); bt.createDiv({ cls: "mp-lic-name", text: "MedPro" }); bt.createDiv({ cls: "mp-lic-sub", text: "All In One · untuk dokter & mahasiswa kedokteran" });
 	const [title, sub] = TITLES[st.code] ?? ["MedPro terkunci", ""];
 	card.createEl("h2", { cls: "mp-lic-title", text: title });

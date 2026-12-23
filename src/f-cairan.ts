@@ -10,7 +10,7 @@
  */
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
-import { alertBox, btn, card, fmtN, num, seg, store, toggle } from "./kit";
+import { alertBox, btn, card, fmtN, grid, note, num, result, seg, store, toggle } from "./kit";
 import { copyText, med } from "./medis";
 import { apls, holliday } from "./med-engine";
 
@@ -26,15 +26,14 @@ interface Step { t: string; fluid: string; ml: number; min: number; note?: strin
 const tpm = (mlh: number, df: number) => (mlh * df) / 60;
 const ibw = (hCm: number, child: boolean) => child ? NaN : Math.max(0, hCm - 100 - (hCm - 150) / 4); // Broca modifikasi (perkiraan)
 
-/** Isian pasien & kondisi di `el`, rencana bertahap di `res` (dihitung ulang tiap perubahan). */
-export function renderCairanPlan(hub: HubView, el: HTMLElement, res: HTMLElement, cond: Cond) {
-	const s = cs(hub); s.cond = cond;
+export function renderCairan26(hub: HubView, el: HTMLElement) {
+	const s = cs(hub);
 	const sv = () => hub.plugin.requestSave();
 	const re = () => { sv(); hub.renderPage(); };
 
 	// ---------------------------------------------------------------- 1. pasien
-	const c1 = card(el, { title: "Pasien", icon: "pasien" });
-	seg(c1, [["anak", "Anak (< 18 th)"], ["dewasa", "Dewasa"]], s.who, (v) => { s.who = v; if (v === "dewasa" && s.w < 30) { s.w = 60; s.ageY = 30; } if (v === "anak" && s.ageY >= 18) { s.ageY = 4; s.w = 16; } re(); });
+	const c1 = card(el, { title: "1 · Pasien", icon: "user", sub: "Anak atau dewasa, berat badan, usia" });
+	seg(c1, [["anak", "🧒 Anak (< 18 th)"], ["dewasa", "🧑 Dewasa"]], s.who, (v) => { s.who = v; if (v === "dewasa" && s.w < 30) { s.w = 60; s.ageY = 30; } if (v === "anak" && s.ageY >= 18) { s.ageY = 4; s.w = 16; } re(); });
 	const r1 = c1.createDiv("mp-k-row mp-k-wrap");
 	const wIn = num(r1, "Berat badan", s.w, (v) => { s.w = v; s.wAuto = false; sv(); out(); }, { unit: "kg", w: "120px" });
 	num(r1, "Usia", s.ageY, (v) => { s.ageY = v; autoW(); sv(); out(); }, { unit: "tahun", w: "110px" });
@@ -44,7 +43,14 @@ export function renderCairanPlan(hub: HubView, el: HTMLElement, res: HTMLElement
 	if (s.who === "anak") { const a = c1.createEl("a", { cls: "mp-k-hint", text: "BB tidak diketahui? Pakai perkiraan dari usia (APLS)", href: "#" }); a.onclick = (e) => { e.preventDefault(); s.wAuto = true; autoW(); sv(); out(); new Notice("BB diperkirakan dari usia — timbang bila memungkinkan"); }; }
 
 	// ---------------------------------------------------------------- 2. kebutuhan
-	const c2 = card(el, { title: "Kondisi", icon: "infus" });
+	const c2 = card(el, { title: "2 · Kebutuhan cairan", icon: "droplets", sub: "Pilih kondisi pasien" });
+	const conds: [Cond, string, string][] = [["rumatan", "💧", "Rumatan"], ["dehidrasi", "🚽", "Dehidrasi (diare)"], ["syok", "🚨", "Syok / resusitasi"], ["dbd", "🦟", "DBD"], ["luka", "🔥", "Luka bakar"]];
+	const cg = c2.createDiv("mp-cr-conds");
+	for (const [id, ic, l] of conds) {
+		const b = cg.createEl("button", { cls: "mp-cr-cond" + (s.cond === id ? " is-on" : "") });
+		b.createSpan({ cls: "mp-cr-cond-ic", text: ic }); b.createSpan({ text: l });
+		b.onclick = () => { s.cond = id; re(); };
+	}
 	const opt = c2.createDiv("mp-k-row mp-k-wrap");
 	if (s.cond === "rumatan") {
 		if (s.who === "dewasa") toggle(opt, "Lansia rapuh / gagal jantung / gagal ginjal / malnutrisi", s.frail, (v) => { s.frail = v; sv(); out(); }, "Pakai 20–25 mL/kg/hari");
@@ -76,9 +82,31 @@ export function renderCairanPlan(hub: HubView, el: HTMLElement, res: HTMLElement
 	}
 
 	// ---------------------------------------------------------------- 3. hasil
-	seg(c2, [["20", "Makro 20"], ["15", "15 tts/mL"], ["60", "Mikro 60"]], String(s.df) as "20", (v) => { s.df = +v; sv(); out(); }, "Set infus yang dipakai");
-	const out = () => draw(hub, res, s);
+	const c3 = card(el, { title: "3 · Rencana cairan", icon: "clipboard-list" });
+	const dfRow = c3.createDiv("mp-k-row mp-k-wrap");
+	seg(dfRow, [["20", "Set makro 20 tts/mL"], ["15", "Set 15 tts/mL"], ["60", "Set mikro 60 tts/mL"]], String(s.df) as "20", (v) => { s.df = +v; sv(); out(); }, "Set infus yang dipakai");
+	const body = c3.createDiv();
+	const out = () => draw(hub, body, s);
 	out();
+
+	// ---------------------------------------------------------------- 4. tetesan cepat
+	const c4 = card(el, { title: "Hitung tetesan cepat", icon: "timer", sub: "Volume ÷ waktu → mL/jam & tetes/menit" });
+	const r4 = c4.createDiv("mp-k-row mp-k-wrap");
+	num(r4, "Volume", s.vol, (v) => { s.vol = v; sv(); t4(); }, { unit: "mL", w: "120px" });
+	num(r4, "Habis dalam", s.dur, (v) => { s.dur = v; sv(); t4(); }, { unit: "jam", w: "120px" });
+	const o4 = c4.createDiv();
+	const t4 = () => {
+		o4.empty();
+		if (!(s.vol > 0 && s.dur > 0)) { o4.createDiv({ cls: "mp-k-muted", text: "Isi volume dan lama pemberian." }); return; }
+		const mlh = s.vol / s.dur;
+		const g = grid(o4, 150);
+		result(g, { label: "Kecepatan", value: fmtN(mlh, 0), unit: "mL/jam", tone: "blue" });
+		result(g, { label: "Makro (20 tts/mL)", value: fmtN(Math.round(tpm(mlh, 20)), 0), unit: "tts/menit", sub: `1 tetes tiap ${fmtN(60 / tpm(mlh, 20), 1)} detik`, tone: "green" });
+		result(g, { label: "Set 15 tts/mL", value: fmtN(Math.round(tpm(mlh, 15)), 0), unit: "tts/menit" });
+		result(g, { label: "Mikro (60 tts/mL)", value: fmtN(Math.round(mlh), 0), unit: "tts/menit", sub: "= mL/jam" });
+	};
+	t4();
+	note(el, "Rumus: tetes/menit = mL/jam × faktor tetes ÷ 60 → makro 20: mL/jam ÷ 3; mikro 60: sama dengan mL/jam. Hitungan adalah titik awal — nilai ulang klinis (nadi, CRT, kesadaran, diuresis, edema/ronki) dan sesuaikan.", "amber", "shield-alert");
 }
 
 function draw(hub: HubView, el: HTMLElement, s: CS) {
@@ -224,7 +252,7 @@ function draw(hub: HubView, el: HTMLElement, s: CS) {
 			chip("lama", durTxt(st.min));
 			chip("kecepatan", `${fmtN(mlh, 0)} mL/jam`, "is-main");
 			const t = tpm(mlh, s.df);
-			chip(`tts/menit, set ${s.df}`, st.bolus && t > 120 ? "guyur" : fmtN(Math.round(t), 0), "is-main");
+			chip(`tetes/menit (set ${s.df})`, st.bolus && t > 120 ? "guyur" : fmtN(Math.round(t), 0), "is-main");
 			if (st.bolus) b.createDiv({ cls: "mp-small", text: "Bolus: guyur dengan klem terbuka penuh, pressure bag, atau dorong dengan spuit 50 mL (push-pull)." });
 			if (st.note) b.createDiv({ cls: "mp-small", text: st.note });
 			lines.push(`${i + 1}. ${st.t}: ${st.fluid} ${fmtN(st.ml, 0)} mL dalam ${durTxt(st.min)} = ${fmtN(mlh, 0)} mL/jam${st.bolus ? " (bolus)" : ` ≈ ${fmtN(Math.round(t), 0)} tpm (set ${s.df})`}${st.note ? ` — ${st.note}` : ""}`);
@@ -242,8 +270,5 @@ function durTxt(min: number) {
 	return Number.isInteger(h) ? `${h} jam` : `${fmtN(h, 1)} jam`;
 }
 
-/** Tab "Hitung cairan" di halaman Cairan & transfusi: pilih kondisi, isian kiri, rencana kanan. */
-export function renderCairanTab(hub: HubView, el: HTMLElement) {
-	const s = cs(hub); seg(el, [["rumatan", "Rumatan"], ["dehidrasi", "Dehidrasi"], ["syok", "Syok"], ["dbd", "DBD"], ["luka", "Luka bakar"]], s.cond, (v) => { s.cond = v; hub.plugin.requestSave(); hub.renderPage(); }, "Kebutuhan");
-	const g = el.createDiv("mpk-g is-plan"); renderCairanPlan(hub, g.createDiv("mpk-in"), g.createDiv("mpk-o"), s.cond);
-}
+/** Buka tab "Cairan & infus" pada kondisi tertentu (dipakai kalkulator & halaman penyakit). */
+export function setCairanCond(hub: HubView, c: string) { cs(hub).cond = c as Cond; }

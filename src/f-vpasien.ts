@@ -6,6 +6,9 @@ import type { HubView } from "./hub-view";
 import { rnOsceBox } from "./rn/ui";
 import { alertBox, btn, bullets, card, empty, fmtN, note, pageHead, store } from "./kit";
 import { play } from "./sound";
+import { tabs } from "./f9/dasar";
+import { setTab, tabOf } from "./f9/galeri";
+import { renderVirtual } from "./f9/virtual";
 
 type K = "hr" | "sbp" | "dbp" | "rr" | "spo2" | "gcs" | "temp" | "gds";
 type Vit = Record<K, number>;
@@ -161,7 +164,7 @@ function act(hub: HubView, a: Act) {
 export function renderVPasien(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
 	pageHead(el, { icon: "monitor-dot", title: "Pasien virtual", sub: "Kasus bercabang dengan monitor hidup — tindakan tepat memperbaiki tanda vital, kesalahan atau menunggu memperburuk pasien", color: "#be123c" });
-	if (!SIM) return picker(hub, el);
+	if (!SIM) { const t9 = tabOf(hub, "mvpasien", "gawat"); tabs(el, [{ id: "bebas", label: "Tanpa batas", icon: "pasien" }, { id: "gawat", label: "Kasus gawat", icon: "monitor" }], t9, (v) => { setTab(hub, "mvpasien", v); hub.renderPage(); }); if (t9 === "bebas") return renderVirtual(hub, el); return picker(hub, el); }
 	const st = SIM; const c = caseOf(st.cid);
 	const top = el.createDiv("mp-k-row");
 	btn(top, "Keluar", "arrow-left", () => { SIM = null; hub.renderPage(); }, "ghost");

@@ -73,9 +73,9 @@ export function renderRehab(h: HubView, el: HTMLElement) {
 	const act = pageHead(el, { icon: "dumbbell", title: "Rehab & Olahraga", sub: "Program rehabilitasi per kondisi, pustaka 1.185 latihan bergambar, resep latihan, tes fungsional dan jurnal", color: "#0d9488", badge: "7.0" });
 	dsBtn(act, "Kedokteran olahraga", { icon: "stethoscope", size: "sm", on: () => h.navigate("molahraga"), title: "PAR-Q+, evaluasi pra-partisipasi & cedera olahraga" });
 	const T: [Tab, string, string][] = [["hari", "Hari ini", "sun"], ["program", "Program rehab", "clipboard-list"], ["pustaka", "Pustaka latihan", "library"], ["resep", "Resep latihan", "calculator"], ["tes", "Tes fungsional", "timer"], ["jurnal", "Jurnal", "line-chart"]];
-	const nav = el.createDiv({ cls: "mp-rh-tabs", attr: { role: "tablist", "aria-label": "Bagian Rehab & Olahraga" } });
+	const nav = el.createDiv({ cls: "mp-k-tabs mp-rh-tabs", attr: { role: "tablist", "aria-label": "Bagian Rehab & Olahraga" } });
 	for (const [id, label, glyph] of T) {
-		const b = nav.createEl("button", { cls: "mp-rh-tab" + (TAB === id ? " is-on" : ""), attr: { type: "button", role: "tab", "aria-selected": String(TAB === id) } });
+		const b = nav.createEl("button", { cls: "mp-k-tab" + (TAB === id ? " is-on" : ""), attr: { type: "button", role: "tab", "aria-selected": String(TAB === id) } });
 		ic(b, glyph); b.createSpan({ text: label });
 		b.onclick = () => { if (TAB === id && !OPEN.prog) return; TAB = id; OPEN = {}; h.renderPage(); };
 	}
@@ -87,7 +87,7 @@ export function renderRehab(h: HubView, el: HTMLElement) {
 		else if (TAB === "resep") prescription(h, body);
 		else if (TAB === "tes") tests(h, body);
 		else journal(h, body);
-	} catch (e) { console.error(e); body.createDiv({ cls: "mp-rh-note is-red", text: "Bagian ini gagal dimuat: " + (e as Error).message }); }
+	} catch (e) { console.error(e); body.createDiv({ cls: "mp-k-alert is-red", text: "Bagian ini gagal dimuat: " + (e as Error).message }); }
 	credits(el);
 }
 function credits(el: HTMLElement) {
@@ -101,14 +101,14 @@ function credits(el: HTMLElement) {
 
 // ==================================================================== kartu & bagian kecil
 function sec(parent: HTMLElement, title: string, glyph: string, sub?: string): HTMLElement {
-	const s = parent.createEl("section", { cls: "mp-rh-sec" });
-	const hd = s.createDiv("mp-rh-sec-h"); ic(hd, glyph); hd.createEl("h3", { text: title });
+	const s = parent.createEl("section", { cls: "mp-k-card mp-rh-sec" });
+	const hd = s.createDiv("mp-k-card-h mp-rh-sec-h"); ic(hd, glyph); hd.createEl("h3", { text: title });
 	if (sub) s.createDiv({ cls: "mp-rh-sub", text: sub });
 	return s;
 }
 function note(parent: HTMLElement, tone: "red" | "amber" | "green" | "blue", title: string, lines: string[]) {
-	const n = parent.createDiv("mp-rh-note is-" + tone);
-	const hd = n.createDiv("mp-rh-note-h"); ic(hd, tone === "red" ? "octagon-alert" : tone === "amber" ? "triangle-alert" : tone === "green" ? "circle-check" : "info"); hd.createSpan({ text: title });
+	const n = parent.createDiv("mp-k-alert is-" + tone);
+	const hd = n.createDiv("mp-k-alert-h"); ic(hd, tone === "red" ? "octagon-alert" : tone === "amber" ? "triangle-alert" : tone === "green" ? "circle-check" : "info"); hd.createSpan({ text: title });
 	const ul = n.createEl("ul"); for (const l of lines) ul.createEl("li", { text: l });
 }
 function thumb(parent: HTMLElement, rxOrLib: RX | LibEx | undefined, cls = "mp-rh-thumb") {
@@ -202,14 +202,14 @@ function logActivity(h: HubView) {
 		const TYPES: [string, string, number, number][] = [["Jalan kaki", "footprints", 3.5, 4.3], ["Lari", "zap", 8.3, 9.8], ["Bersepeda", "bike", 4.0, 8.0], ["Renang", "waves", 5.8, 9.8], ["Senam/aerobik", "music", 5.0, 7.3], ["Futsal/sepak bola", "goal", 7.0, 10.0], ["Bulu tangkis", "feather", 5.5, 7.0], ["Yoga/peregangan", "flower-2", 2.5, 4.0], ["Latihan beban", "dumbbell", 3.5, 6.0], ["Lainnya", "activity", 3.5, 6.0]];
 		let ty = 0, int: "ringan" | "sedang" | "berat" = "sedang";
 		const tl = body.createDiv("mp-rh-chips");
-		TYPES.forEach(([t, g], i) => { const b = tl.createEl("button", { cls: "mp-rh-chip" + (i === ty ? " is-on" : ""), attr: { type: "button" } }); ic(b, g); b.createSpan({ text: t }); b.onclick = () => { ty = i; tl.querySelectorAll(".mp-rh-chip").forEach((x, k) => x.toggleClass("is-on", k === i)); upd(); }; });
+		TYPES.forEach(([t, g], i) => { const b = tl.createEl("button", { cls: "mp-k-chip" + (i === ty ? " is-on" : ""), attr: { type: "button" } }); ic(b, g); b.createSpan({ text: t }); b.onclick = () => { ty = i; tl.querySelectorAll(".mp-k-chip").forEach((x, k) => x.toggleClass("is-on", k === i)); upd(); }; });
 		const row = body.createDiv("mp-rh-grid2");
 		const min = numField(row, "Durasi (menit)", 30, 1, 600);
 		const kg = numField(row, "Berat badan (kg)", s.kg, 20, 300);
 		body.createDiv({ cls: "mp-rh-lbl", text: "Intensitas" });
-		const seg = body.createDiv("mp-rh-seg");
+		const seg = body.createDiv("mp-k-seg");
 		for (const [v, l] of [["ringan", "Ringan · bisa bernyanyi"], ["sedang", "Sedang · bisa bicara"], ["berat", "Berat · sulit bicara"]] as const) {
-			const b = seg.createEl("button", { cls: "mp-rh-segb" + (int === v ? " is-on" : ""), text: l, attr: { type: "button" } });
+			const b = seg.createEl("button", { cls: "mp-k-seg-b" + (int === v ? " is-on" : ""), text: l, attr: { type: "button" } });
 			b.onclick = () => { int = v; seg.querySelectorAll("button").forEach((x) => x.toggleClass("is-on", x === b)); upd(); };
 		}
 		const out = body.createDiv("mp-rh-out");
@@ -218,7 +218,7 @@ function logActivity(h: HubView) {
 			out.setText(`≈ ${fmt(kcalPerMin(met, +kg.value || s.kg) * (+min.value || 0))} kkal · ${met} MET · ${int === "ringan" ? "tidak dihitung ke target aerobik" : int === "berat" ? "dihitung 2× ke target (setara sedang)" : "dihitung ke target aerobik"}`);
 		};
 		min.oninput = upd; kg.oninput = upd; upd();
-		const nt = body.createEl("input", { cls: "mp-rh-input", type: "text", attr: { placeholder: "Catatan (opsional)", "aria-label": "Catatan" } });
+		const nt = body.createEl("input", { cls: "mp-ds-input mp-rh-input", type: "text", attr: { placeholder: "Catatan (opsional)", "aria-label": "Catatan" } });
 		dsBtn(body, "Simpan", { icon: "check", variant: "primary", on: () => {
 			const m = Math.max(1, Math.round(+min.value || 0)); s.kg = +kg.value || s.kg;
 			const t = TYPES[ty][0];
@@ -229,7 +229,7 @@ function logActivity(h: HubView) {
 }
 function numField(parent: HTMLElement, label: string, val: number, min: number, max: number, step = 1): HTMLInputElement {
 	const l = parent.createEl("label", { cls: "mp-rh-field" }); l.createSpan({ text: label });
-	const i = l.createEl("input", { cls: "mp-rh-input", type: "number", attr: { min: String(min), max: String(max), step: String(step), inputmode: "decimal" } });
+	const i = l.createEl("input", { cls: "mp-ds-input mp-rh-input", type: "number", attr: { min: String(min), max: String(max), step: String(step), inputmode: "decimal" } });
 	i.value = String(val); return i;
 }
 
@@ -237,10 +237,10 @@ function numField(parent: HTMLElement, label: string, val: number, min: number, 
 function progList(h: HubView, el: HTMLElement) {
 	const s = S(h);
 	const top = el.createDiv("mp-rh-row mp-rh-filter");
-	const q = top.createEl("input", { cls: "mp-rh-input mp-rh-search", type: "search", attr: { placeholder: "Cari kondisi, mis. lutut, stroke, hamil…", "aria-label": "Cari program" } });
+	const q = top.createEl("input", { cls: "mp-ds-input mp-rh-input mp-rh-search", type: "search", attr: { placeholder: "Cari kondisi, mis. lutut, stroke, hamil…", "aria-label": "Cari program" } });
 	const groups = ["", ...new Set(PROGS.map((p) => p.grp))];
 	const chips = el.createDiv("mp-rh-chips");
-	for (const g of groups) { const b = chips.createEl("button", { cls: "mp-rh-chip" + (PGRP === g ? " is-on" : ""), text: g || "Semua", attr: { type: "button" } }); b.onclick = () => { PGRP = g; h.renderPage(); }; }
+	for (const g of groups) { const b = chips.createEl("button", { cls: "mp-k-chip" + (PGRP === g ? " is-on" : ""), text: g || "Semua", attr: { type: "button" } }); b.onclick = () => { PGRP = g; h.renderPage(); }; }
 	const grid = el.createDiv("mp-rh-pgrid");
 	const draw = () => {
 		grid.empty();
@@ -289,7 +289,7 @@ function editRoutine(h: HubView, r: Routine) {
 	const s = S(h);
 	dsDrawer(h.contentEl, "Ubah rutinitas", (body, close) => {
 		body.addClass("mp-rh-form");
-		const name = body.createEl("input", { cls: "mp-rh-input", type: "text", attr: { "aria-label": "Nama rutinitas" } }); name.value = r.t;
+		const name = body.createEl("input", { cls: "mp-ds-input mp-rh-input", type: "text", attr: { "aria-label": "Nama rutinitas" } }); name.value = r.t;
 		name.onchange = () => { r.t = name.value.trim() || r.t; r.upd = Date.now(); save(h); };
 		const list = body.createDiv("mp-rh-edit");
 		const draw = () => {
@@ -298,17 +298,17 @@ function editRoutine(h: HubView, r: Routine) {
 			r.items.forEach((it, i) => {
 				const row = list.createDiv("mp-rh-li");
 				row.createDiv({ cls: "mp-rh-li-t", text: itemName(it.x) });
-				const d = row.createEl("input", { cls: "mp-rh-input mp-rh-dose", type: "text", attr: { "aria-label": "Dosis", title: "Format: 3x10 · 3x30d (tahan detik) · 1x10m (menit) · @5 tahan · /s per sisi" } }); d.value = it.d;
+				const d = row.createEl("input", { cls: "mp-ds-input mp-rh-input mp-rh-dose", type: "text", attr: { "aria-label": "Dosis", title: "Format: 3x10 · 3x30d (tahan detik) · 1x10m (menit) · @5 tahan · /s per sisi" } }); d.value = it.d;
 				d.onchange = () => { const p = parseDose(d.value); it.d = encDose(p); d.value = it.d; save(h); };
-				const up = row.createEl("button", { cls: "mp-rh-ibtn", attr: { type: "button", "aria-label": "Naikkan" } }); setIcon(up, "arrow-up"); up.disabled = i === 0;
+				const up = row.createEl("button", { cls: "mp-ds-ibtn", attr: { type: "button", "aria-label": "Naikkan" } }); setIcon(up, "arrow-up"); up.disabled = i === 0;
 				up.onclick = () => { [r.items[i - 1], r.items[i]] = [r.items[i], r.items[i - 1]]; save(h); draw(); };
-				const del = row.createEl("button", { cls: "mp-rh-ibtn", attr: { type: "button", "aria-label": "Hapus" } }); setIcon(del, "x");
+				const del = row.createEl("button", { cls: "mp-ds-ibtn", attr: { type: "button", "aria-label": "Hapus" } }); setIcon(del, "x");
 				del.onclick = () => { r.items.splice(i, 1); save(h); draw(); };
 			});
 		};
 		draw();
 		body.createDiv({ cls: "mp-rh-lbl", text: "Tambah latihan rehab (bahasa Indonesia)" });
-		const sel = body.createEl("select", { cls: "mp-rh-input", attr: { "aria-label": "Pilih latihan" } });
+		const sel = body.createEl("select", { cls: "mp-ds-input mp-rh-input", attr: { "aria-label": "Pilih latihan" } });
 		sel.createEl("option", { text: "— pilih —", value: "" });
 		for (const reg of [...new Set(RXS.map((x) => x.reg))]) { const og = sel.createEl("optgroup", { attr: { label: reg } }); for (const x of RXS.filter((y) => y.reg === reg)) og.createEl("option", { text: x.n, value: x.id }); }
 		sel.onchange = () => { if (!sel.value) return; r.items.push({ x: sel.value, d: "3x10" }); sel.value = ""; save(h); draw(); };
@@ -319,7 +319,7 @@ function editRoutine(h: HubView, r: Routine) {
 }
 function progView(h: HubView, el: HTMLElement, p: Prog) {
 	const s = S(h);
-	const back = el.createEl("button", { cls: "mp-rh-back", attr: { type: "button" } }); ic(back, "arrow-left"); back.createSpan({ text: "Semua program" });
+	const back = el.createEl("button", { cls: "mp-ds-btn is-ghost is-sm mp-rh-back", attr: { type: "button" } }); ic(back, "arrow-left"); back.createSpan({ text: "Semua program" });
 	back.onclick = () => { OPEN = {}; h.renderPage(); };
 	const hd = el.createDiv("mp-rh-phead"); hd.style.setProperty("--c", p.col);
 	const pi = hd.createDiv("mp-rh-pic is-lg"); ic(pi, p.ic);
@@ -377,10 +377,10 @@ function assign(h: HubView, p: Prog, phi: number) {
 	dsDrawer(h.contentEl, "Berikan ke pasien", (body, close) => {
 		body.addClass("mp-rh-form");
 		body.createDiv({ cls: "mp-rh-sub", text: `${p.t} · fase ${phi + 1} (${p.ph[phi].t})` });
-		const nm = body.createEl("input", { cls: "mp-rh-input", type: "text", attr: { placeholder: "Nama/inisial pasien", "aria-label": "Nama pasien", list: "mp-rh-pts" } });
+		const nm = body.createEl("input", { cls: "mp-ds-input mp-rh-input", type: "text", attr: { placeholder: "Nama/inisial pasien", "aria-label": "Nama pasien", list: "mp-rh-pts" } });
 		const dl = body.createEl("datalist", { attr: { id: "mp-rh-pts" } });
 		try { const pts = (cppt(h) as unknown as { patients?: { name?: string }[] }).patients ?? []; for (const x of pts.slice(0, 50)) if (x.name) dl.createEl("option", { attr: { value: x.name } }); } catch { /* */ }
-		const nt = body.createEl("input", { cls: "mp-rh-input", type: "text", attr: { placeholder: "Catatan (mis. 3×/minggu, kontrol 2 minggu)", "aria-label": "Catatan" } });
+		const nt = body.createEl("input", { cls: "mp-ds-input mp-rh-input", type: "text", attr: { placeholder: "Catatan (mis. 3×/minggu, kontrol 2 minggu)", "aria-label": "Catatan" } });
 		const row = body.createDiv("mp-rh-row");
 		dsBtn(row, "Simpan & cetak PDF", { icon: "printer", variant: "primary", on: () => { const name = nm.value.trim() || "Pasien"; s.pts.push({ id: uid(), name, prog: p.id, ph: phi, t: Date.now(), note: nt.value.trim() }); save(h); close(); void handout(h, p, phi, name, nt.value.trim()); } });
 		dsBtn(row, "Simpan saja", { icon: "check", on: () => { s.pts.push({ id: uid(), name: nm.value.trim() || "Pasien", prog: p.id, ph: phi, t: Date.now(), note: nt.value.trim() }); save(h); close(); new Notice("Disimpan"); } });
@@ -429,7 +429,7 @@ function rxDrawer(h: HubView, id: string, dose?: string) {
 		const le = r.r && lib ? lib.by.get(r.r) : undefined;
 		poseViewer(body, lib, le, KIND_IC[r.k]);
 		const chips = body.createDiv("mp-rh-chips");
-		for (const t of [r.reg, r.k[0].toUpperCase() + r.k.slice(1), ["", "Mudah", "Sedang", "Lanjut"][r.lv], r.eq]) chips.createSpan({ cls: "mp-rh-tag", text: t });
+		for (const t of [r.reg, r.k[0].toUpperCase() + r.k.slice(1), ["", "Mudah", "Sedang", "Lanjut"][r.lv], r.eq]) chips.createSpan({ cls: "mp-ds-badge", text: t });
 		if (dose) body.createDiv({ cls: "mp-rh-dosebig", text: doseText(dose) });
 		body.createDiv({ cls: "mp-rh-lbl", text: "Cara melakukan" });
 		const ol = body.createEl("ol", { cls: "mp-rh-steps" }); r.st.forEach((x) => ol.createEl("li", { text: x }));
@@ -454,11 +454,11 @@ function addToRoutine(h: HubView, x: string, d: string) {
 function libDetail(h: HubView, host: HTMLElement, e: LibEx, lib: Lib, inner = false) {
 	if (!inner) poseViewer(host, lib, e);
 	const chips = host.createDiv("mp-rh-chips");
-	for (const t of [CAT[e.cat], DIFF[e.diff], e.eq.map(eqName).join(", "), e.mech ? MECH[e.mech] : "", e.force ? FORCE[e.force] : "", e.uni ? "Satu sisi" : "", e.body ? BODY[e.body] : "", ...(e.mp ?? []).map((m) => PATTERN[m] ?? m)].filter(Boolean)) chips.createSpan({ cls: "mp-rh-tag", text: t as string });
+	for (const t of [CAT[e.cat], DIFF[e.diff], e.eq.map(eqName).join(", "), e.mech ? MECH[e.mech] : "", e.force ? FORCE[e.force] : "", e.uni ? "Satu sisi" : "", e.body ? BODY[e.body] : "", ...(e.mp ?? []).map((m) => PATTERN[m] ?? m)].filter(Boolean)) chips.createSpan({ cls: "mp-ds-badge", text: t as string });
 	const mus = host.createDiv("mp-rh-mus");
 	const mrow = (title: string, list: string[]) => { if (!list.length) return; mus.createDiv({ cls: "mp-rh-lbl", text: title }); const r = mus.createDiv("mp-rh-mus-r"); for (const m of list) { const c = r.createDiv("mp-rh-mus-c"); const u = musImg(lib, m); if (u) c.createEl("img", { attr: { src: u, alt: "" } }); c.createSpan({ text: MUS[m] ?? m.replace(/_/g, " ") }); } };
 	mrow("Otot utama", e.pm); mrow("Otot pendukung", e.sm);
-	const safe = e.tags.filter((t) => SAFE[t]); if (safe.length) { const r = host.createDiv("mp-rh-chips"); for (const t of safe) { const c = r.createSpan({ cls: "mp-rh-tag is-green" }); ic(c, "shield-check"); c.createSpan({ text: SAFE[t] }); } }
+	const safe = e.tags.filter((t) => SAFE[t]); if (safe.length) { const r = host.createDiv("mp-rh-chips"); for (const t of safe) { const c = r.createSpan({ cls: "mp-ds-badge is-green" }); ic(c, "shield-check"); c.createSpan({ text: SAFE[t] }); } }
 	if (e.goals.length) host.createDiv({ cls: "mp-rh-sub", text: "Tujuan: " + e.goals.map((g) => GOAL[g] ?? g).join(", ") });
 	if (e.ds) { host.createDiv({ cls: "mp-rh-lbl", text: "Deskripsi (EN)" }); host.createEl("p", { cls: "mp-rh-en", text: e.ds, attr: { lang: "en" } }); }
 	if (e.ins?.length) { host.createDiv({ cls: "mp-rh-lbl", text: "Langkah (EN, RepDB)" }); const ol = host.createEl("ol", { cls: "mp-rh-steps mp-rh-en", attr: { lang: "en" } }); e.ins.forEach((x) => ol.createEl("li", { text: x })); }
@@ -472,7 +472,7 @@ function libDetail(h: HubView, host: HTMLElement, e: LibEx, lib: Lib, inner = fa
 	}
 	if (e.vg && !inner) {
 		const sib = lib.ex.filter((x) => x.vg === e.vg && x.id !== e.id).slice(0, 8);
-		if (sib.length) { host.createDiv({ cls: "mp-rh-lbl", text: "Variasi" }); const g = host.createDiv("mp-rh-chips"); for (const x of sib) { const b = g.createEl("button", { cls: "mp-rh-chip", text: x.n, attr: { type: "button" } }); b.onclick = () => libDrawer(h, x); } }
+		if (sib.length) { host.createDiv({ cls: "mp-rh-lbl", text: "Variasi" }); const g = host.createDiv("mp-rh-chips"); for (const x of sib) { const b = g.createEl("button", { cls: "mp-k-chip", text: x.n, attr: { type: "button" } }); b.onclick = () => libDrawer(h, x); } }
 	}
 	if (e.url) { const a = host.createEl("a", { cls: "mp-rh-ext", text: "Lihat animasi 3D di movekit.com ↗", href: e.url, attr: { target: "_blank", rel: "noopener" } }); a.title = "Situs MoveKit (pratinjau berwatermark, di luar MedPro)"; }
 }
@@ -490,9 +490,9 @@ function libDrawer(h: HubView, e: LibEx) {
 
 // ==================================================================== PUSTAKA
 function library(h: HubView, el: HTMLElement) {
-	const seg = el.createDiv("mp-rh-seg is-wide");
+	const seg = el.createDiv("mp-k-seg mp-rh-segw");
 	for (const [v, l] of [["rx", `Latihan rehab MedPro (${RXS.length}, bahasa Indonesia)`], ["lib", "Pustaka lengkap (1.185 latihan)"]] as const) {
-		const b = seg.createEl("button", { cls: "mp-rh-segb" + (LIBMODE === v ? " is-on" : ""), text: l, attr: { type: "button" } });
+		const b = seg.createEl("button", { cls: "mp-k-seg-b" + (LIBMODE === v ? " is-on" : ""), text: l, attr: { type: "button" } });
 		b.onclick = () => { LIBMODE = v; h.renderPage(); };
 	}
 	if (LIBMODE === "rx") return rxLibrary(h, el);
@@ -513,7 +513,7 @@ function library(h: HubView, el: HTMLElement) {
 	});
 }
 function rxLibrary(h: HubView, el: HTMLElement) {
-	const q = el.createEl("input", { cls: "mp-rh-input mp-rh-search", type: "search", attr: { placeholder: "Cari latihan rehab: lutut, bahu, napas, keseimbangan…", "aria-label": "Cari latihan rehab" } });
+	const q = el.createEl("input", { cls: "mp-ds-input mp-rh-input mp-rh-search", type: "search", attr: { placeholder: "Cari latihan rehab: lutut, bahu, napas, keseimbangan…", "aria-label": "Cari latihan rehab" } });
 	const out = el.createDiv();
 	const draw = () => {
 		out.empty();
@@ -538,10 +538,10 @@ function rxLibrary(h: HubView, el: HTMLElement) {
 }
 function libBrowser(h: HubView, el: HTMLElement, lib: Lib) {
 	const top = el.createDiv("mp-rh-libtop");
-	const q = top.createEl("input", { cls: "mp-rh-input mp-rh-search", type: "search", attr: { placeholder: "Cari: squat, dada, tanpa alat, kettlebell…", "aria-label": "Cari latihan" } });
+	const q = top.createEl("input", { cls: "mp-ds-input mp-rh-input mp-rh-search", type: "search", attr: { placeholder: "Cari: squat, dada, tanpa alat, kettlebell…", "aria-label": "Cari latihan" } });
 	q.value = LIBQ.q;
 	const sel = (label: string, opts: [string, string][], key: keyof LibQuery) => {
-		const s = top.createEl("select", { cls: "mp-rh-input", attr: { "aria-label": label } });
+		const s = top.createEl("select", { cls: "mp-ds-input mp-rh-input", attr: { "aria-label": label } });
 		for (const [v, l] of opts) s.createEl("option", { text: l, value: v });
 		s.value = String(LIBQ[key]); s.onchange = () => { (LIBQ as unknown as Record<string, string>)[key] = s.value; LIBN = 36; draw(); };
 	};
@@ -550,7 +550,7 @@ function libBrowser(h: HubView, el: HTMLElement, lib: Lib) {
 	sel("Tingkat", [["", "Semua tingkat"], ...Object.entries(DIFF)], "diff");
 	sel("Keamanan", [["", "Semua"], ...Object.entries(SAFE)], "safe");
 	sel("Sumber", [["", "Semua sumber"], ["repdb", "RepDB (bergambar)"], ["mk", "MoveKit (metadata)"]], "src");
-	const rb = top.createEl("button", { cls: "mp-rh-chip" + (LIBQ.rehab ? " is-on" : ""), attr: { type: "button", "aria-pressed": String(LIBQ.rehab) } }); ic(rb, "heart-handshake"); rb.createSpan({ text: "Ramah rehab" });
+	const rb = top.createEl("button", { cls: "mp-k-chip" + (LIBQ.rehab ? " is-on" : ""), attr: { type: "button", "aria-pressed": String(LIBQ.rehab) } }); ic(rb, "heart-handshake"); rb.createSpan({ text: "Ramah rehab" });
 	rb.onclick = () => { LIBQ.rehab = !LIBQ.rehab; rb.toggleClass("is-on", LIBQ.rehab); rb.setAttr("aria-pressed", String(LIBQ.rehab)); LIBN = 36; draw(); };
 	const mg = el.createDiv({ cls: "mp-rh-musgrid", attr: { role: "group", "aria-label": "Pilih kelompok otot" } });
 	for (const g of GROUPS) {
@@ -638,7 +638,7 @@ export function openPlayer(h: HubView, o: PlayOpts) {
 	function draw() {
 		ov.empty();
 		const top = ov.createDiv("mp-rh-ptop");
-		const x = top.createEl("button", { cls: "mp-rh-ibtn is-light", attr: { type: "button", "aria-label": "Tutup" } }); setIcon(x, "x"); x.onclick = () => void close();
+		const x = top.createEl("button", { cls: "mp-ds-ibtn is-light", attr: { type: "button", "aria-label": "Tutup" } }); setIcon(x, "x"); x.onclick = () => void close();
 		const tt = top.createDiv("mp-rh-ptt"); tt.createDiv({ cls: "t", text: o.title }); tt.createDiv({ cls: "s", text: phase === "done" ? "Selesai" : `Latihan ${i + 1} dari ${items.length}` });
 		const pb = ov.createDiv("mp-rh-pbar"); pb.createEl("i").style.width = ((phase === "done" ? items.length : i) / items.length) * 100 + "%";
 		const main = ov.createDiv("mp-rh-pmain");
@@ -647,7 +647,7 @@ export function openPlayer(h: HubView, o: PlayOpts) {
 			main.createDiv({ cls: "mp-rh-sub", text: `${items.length} latihan · ±${Math.round(items.reduce((a, it) => a + doseSecs(it.d, s.rest), 0) / 60)} menit · istirahat ${s.rest} detik` });
 			scale(main, "Nyeri saat ini (0–10)", p0, (v) => (p0 = v));
 			const rr = main.createDiv("mp-rh-row is-center");
-			for (const r of [15, 30, 45, 60, 90]) { const b = rr.createEl("button", { cls: "mp-rh-chip" + (s.rest === r ? " is-on" : ""), text: `Istirahat ${r} dtk`, attr: { type: "button" } }); b.onclick = () => { s.rest = r; save(h); draw(); }; }
+			for (const r of [15, 30, 45, 60, 90]) { const b = rr.createEl("button", { cls: "mp-k-chip" + (s.rest === r ? " is-on" : ""), text: `Istirahat ${r} dtk`, attr: { type: "button" } }); b.onclick = () => { s.rest = r; save(h); draw(); }; }
 			const list = main.createDiv("mp-rh-plist");
 			items.forEach((it) => { const m = meta(it); const r = list.createDiv("mp-rh-li"); r.createDiv({ cls: "mp-rh-li-t", text: m.n }); r.createSpan({ cls: "mp-rh-sub", text: doseText(it.d) }); });
 			const go = dsBtn(main, "Mulai", { icon: "play", variant: "primary", size: "lg", on: () => { phase = "work"; play("click"); draw(); } }); go.focus();
@@ -660,7 +660,7 @@ export function openPlayer(h: HubView, o: PlayOpts) {
 			let rpe = 4, p1 = p0;
 			scale(main, "Seberapa berat? (Borg CR10: 0 = istirahat, 10 = maksimal)", rpe, (v) => (rpe = v));
 			scale(main, "Nyeri sekarang (0–10)", p1, (v) => (p1 = v));
-			const nt = main.createEl("input", { cls: "mp-rh-input", type: "text", attr: { placeholder: "Catatan (opsional)", "aria-label": "Catatan sesi" } });
+			const nt = main.createEl("input", { cls: "mp-ds-input mp-rh-input", type: "text", attr: { placeholder: "Catatan (opsional)", "aria-label": "Catatan sesi" } });
 			const row = main.createDiv("mp-rh-row is-center");
 			dsBtn(row, "Simpan ke jurnal", { icon: "check", variant: "primary", size: "lg", on: () => {
 				const aer = Math.round(aerSec / 60);
@@ -687,9 +687,9 @@ export function openPlayer(h: HubView, o: PlayOpts) {
 		poseViewer(main, libCached(), m.le, KIND_IC[m.kind] ?? "dumbbell");
 		main.createEl("h2", { cls: "mp-rh-pname", text: m.n });
 		const info = main.createDiv("mp-rh-pinfo");
-		info.createSpan({ cls: "mp-rh-tag is-strong", text: `Set ${set}/${d.sets}` });
-		if (d.side) info.createSpan({ cls: "mp-rh-tag is-amber", text: side === 0 ? "Sisi kanan" : "Sisi kiri" });
-		info.createSpan({ cls: "mp-rh-tag", text: d.unit === "rep" ? `${d.reps} repetisi${d.hold ? ` · tahan ${d.hold} dtk` : ""}` : d.unit === "dtk" ? `tahan ${d.reps} detik` : `${d.reps} menit` });
+		info.createSpan({ cls: "mp-ds-badge is-strong", text: `Set ${set}/${d.sets}` });
+		if (d.side) info.createSpan({ cls: "mp-ds-badge is-amber", text: side === 0 ? "Sisi kanan" : "Sisi kiri" });
+		info.createSpan({ cls: "mp-ds-badge", text: d.unit === "rep" ? `${d.reps} repetisi${d.hold ? ` · tahan ${d.hold} dtk` : ""}` : d.unit === "dtk" ? `tahan ${d.reps} detik` : `${d.reps} menit` });
 		const w = workSecs();
 		if (w) {
 			main.createDiv({ cls: "mp-rh-ptime", text: mmss(started ? left : w) });
@@ -699,14 +699,14 @@ export function openPlayer(h: HubView, o: PlayOpts) {
 		const ol = steps.createEl("ol", { cls: "mp-rh-steps" }); m.st.forEach((z) => ol.createEl("li", { text: z }));
 		if (m.cue) steps.createDiv({ cls: "mp-rh-cue", text: m.cue });
 		const ctl = ov.createDiv("mp-rh-pctl");
-		const prev = ctl.createEl("button", { cls: "mp-rh-ibtn is-light", attr: { type: "button", "aria-label": "Latihan sebelumnya" } }); setIcon(prev, "skip-back"); prev.disabled = i === 0;
+		const prev = ctl.createEl("button", { cls: "mp-ds-ibtn is-light", attr: { type: "button", "aria-label": "Latihan sebelumnya" } }); setIcon(prev, "skip-back"); prev.disabled = i === 0;
 		prev.onclick = () => { run = false; started = false; window.clearInterval(timer); i = Math.max(0, i - 1); set = 1; side = 0; draw(); };
 		const big = ctl.createEl("button", { cls: "mp-rh-pbig", attr: { type: "button" } });
 		ic(big, w ? (run ? "pause" : "play") : "check");
 		big.createSpan({ text: w ? (run ? "Jeda" : started ? "Lanjutkan" : "Mulai timer") : d.side && side === 0 ? "Selesai sisi kanan" : "Selesai set" });
 		big.onclick = primary;
-		const sp = ctl.createEl("button", { cls: "mp-rh-ibtn is-light", attr: { type: "button", "aria-label": "Bacakan langkah" } }); setIcon(sp, "volume-2"); sp.onclick = () => speak(m.n, m.st.join(". "), ov);
-		const nx = ctl.createEl("button", { cls: "mp-rh-ibtn is-light", attr: { type: "button", "aria-label": "Lewati latihan" } }); setIcon(nx, "skip-forward");
+		const sp = ctl.createEl("button", { cls: "mp-ds-ibtn is-light", attr: { type: "button", "aria-label": "Bacakan langkah" } }); setIcon(sp, "volume-2"); sp.onclick = () => speak(m.n, m.st.join(". "), ov);
+		const nx = ctl.createEl("button", { cls: "mp-ds-ibtn is-light", attr: { type: "button", "aria-label": "Lewati latihan" } }); setIcon(nx, "skip-forward");
 		nx.onclick = () => { run = false; started = false; window.clearInterval(timer); set = 1; side = 0; if (i < items.length - 1) { i++; phase = "work"; } else phase = "done"; draw(); };
 		big.focus();
 	}
@@ -729,15 +729,15 @@ function prescription(h: HubView, el: HTMLElement) {
 	const c = sec(el, "Data pasien", "user-round");
 	const g = c.createDiv("mp-rh-grid3");
 	const age = numField(g, "Usia (tahun)", f.age, 5, 110), kg = numField(g, "BB (kg)", f.kg, 20, 300), cm = numField(g, "TB (cm)", f.cm, 80, 230), hr = numField(g, "Denyut istirahat (x/mnt)", f.hr, 30, 140);
-	const sx = c.createDiv("mp-rh-seg");
-	for (const [v, l] of [["l", "Laki-laki"], ["p", "Perempuan"]] as const) { const b = sx.createEl("button", { cls: "mp-rh-segb" + (f.sex === v ? " is-on" : ""), text: l, attr: { type: "button" } }); b.onclick = () => { f.sex = v; sx.querySelectorAll("button").forEach((y) => y.toggleClass("is-on", y === b)); calc(); }; }
+	const sx = c.createDiv("mp-k-seg");
+	for (const [v, l] of [["l", "Laki-laki"], ["p", "Perempuan"]] as const) { const b = sx.createEl("button", { cls: "mp-k-seg-b" + (f.sex === v ? " is-on" : ""), text: l, attr: { type: "button" } }); b.onclick = () => { f.sex = v; sx.querySelectorAll("button").forEach((y) => y.toggleClass("is-on", y === b)); calc(); }; }
 	const tg = (label: string, k: "bb" | "act" | "sym") => { const b = c.createEl("label", { cls: "mp-rh-check" }); const i = b.createEl("input", { type: "checkbox" }); i.checked = f[k]; b.createSpan({ text: label }); i.onchange = () => { f[k] = i.checked; calc(); }; };
 	tg("Rutin berolahraga ≥ 30 menit intensitas sedang, ≥ 3×/minggu selama ≥ 3 bulan", "act");
 	tg("Ada gejala saat aktivitas (nyeri dada, sesak tidak wajar, pusing/pingsan, berdebar, klaudikasio, edema tungkai)", "sym");
 	tg("Minum penyekat beta", "bb");
 	c.createDiv({ cls: "mp-rh-lbl", text: "Kondisi penyerta" });
 	const cc = c.createDiv("mp-rh-chips");
-	for (const [id, l] of CONDS) { const b = cc.createEl("button", { cls: "mp-rh-chip" + (f.cond.includes(id) ? " is-on" : ""), text: l, attr: { type: "button", "aria-pressed": String(f.cond.includes(id)) } }); b.onclick = () => { f.cond = f.cond.includes(id) ? f.cond.filter((x) => x !== id) : [...f.cond, id]; b.toggleClass("is-on", f.cond.includes(id)); b.setAttr("aria-pressed", String(f.cond.includes(id))); calc(); }; }
+	for (const [id, l] of CONDS) { const b = cc.createEl("button", { cls: "mp-k-chip" + (f.cond.includes(id) ? " is-on" : ""), text: l, attr: { type: "button", "aria-pressed": String(f.cond.includes(id)) } }); b.onclick = () => { f.cond = f.cond.includes(id) ? f.cond.filter((x) => x !== id) : [...f.cond, id]; b.toggleClass("is-on", f.cond.includes(id)); b.setAttr("aria-pressed", String(f.cond.includes(id))); calc(); }; }
 	const out = el.createDiv();
 	for (const i of [age, kg, cm, hr]) i.oninput = () => calc();
 	function calc() {
@@ -759,7 +759,7 @@ function prescription(h: HubView, el: HTMLElement) {
 		tr(["Ringan", "30–39%", `${z(30)}–${z(39)}`, "9–11", "2", "Bisa bernyanyi"]);
 		tr(["Sedang", "40–59%", `${z(40)}–${z(59)}`, "12–13", "3–4", "Bisa bicara, tidak bisa bernyanyi"]);
 		tr(["Berat", "60–89%", `${z(60)}–${z(89)}`, "14–17", "5–6", "Hanya beberapa kata"]);
-		if (f.bb) zc.createDiv({ cls: "mp-rh-note is-amber", text: "Penyekat beta menumpulkan respons denyut — gunakan RPE 12–13 (sedang) dan uji bicara, bukan denyut target." });
+		if (f.bb) zc.createDiv({ cls: "mp-k-alert is-amber", text: "Penyekat beta menumpulkan respons denyut — gunakan RPE 12–13 (sedang) dan uji bicara, bukan denyut target." });
 		const fc = sec(out, "Resep FITT-VP", "clipboard-list", "Frekuensi · Intensitas · Waktu · Tipe · Volume · Progresi");
 		const lansia = f.age >= 65;
 		const rows: [string, string, string, string, string][] = [
@@ -774,7 +774,7 @@ function prescription(h: HubView, el: HTMLElement) {
 		fc.createDiv({ cls: "mp-rh-sub", text: "Progresi: naikkan durasi dahulu, lalu frekuensi, terakhir intensitas — sekitar 5–10% per minggu. Kurangi waktu duduk; aktivitas apa pun lebih baik daripada tidak sama sekali (WHO 2020)." });
 		for (const id of f.cond) {
 			const p = PROG_BY.get(CONDS.find((x) => x[0] === id)?.[2] ?? ""); if (!p) continue;
-			const n = out.createDiv("mp-rh-note is-blue"); const hd = n.createDiv("mp-rh-note-h"); ic(hd, p.ic); hd.createSpan({ text: p.t });
+			const n = out.createDiv("mp-k-alert is-blue"); const hd = n.createDiv("mp-k-alert-h"); ic(hd, p.ic); hd.createSpan({ text: p.t });
 			const ul = n.createEl("ul"); for (const x of [...p.pre, ...p.red.slice(0, 1)]) ul.createEl("li", { text: x });
 			const b = n.createEl("button", { cls: "mp-rh-link", text: "Buka program " + p.t + " →", attr: { type: "button" } }); b.onclick = () => openRehabProgram(h, p.id);
 		}
@@ -811,7 +811,7 @@ const STEADI: Record<"l" | "p", number[]> = { l: [14, 12, 12, 11, 10, 8, 7], p: 
 function tests(h: HubView, el: HTMLElement) {
 	const s = S(h), f = s.fitt;
 	const out = (box: HTMLElement, tone: "green" | "amber" | "red" | "blue", txt: string) => { box.querySelector(".mp-rh-res")?.remove(); const d = box.createDiv("mp-rh-res is-" + tone); d.setText(txt); };
-	const sexSeg = (box: HTMLElement, on: () => void) => { const sg = box.createDiv("mp-rh-seg"); for (const [v, l] of [["l", "Laki-laki"], ["p", "Perempuan"]] as const) { const b = sg.createEl("button", { cls: "mp-rh-segb" + (f.sex === v ? " is-on" : ""), text: l, attr: { type: "button" } }); b.onclick = () => { f.sex = v; sg.querySelectorAll("button").forEach((y) => y.toggleClass("is-on", y === b)); on(); }; } };
+	const sexSeg = (box: HTMLElement, on: () => void) => { const sg = box.createDiv("mp-k-seg"); for (const [v, l] of [["l", "Laki-laki"], ["p", "Perempuan"]] as const) { const b = sg.createEl("button", { cls: "mp-k-seg-b" + (f.sex === v ? " is-on" : ""), text: l, attr: { type: "button" } }); b.onclick = () => { f.sex = v; sg.querySelectorAll("button").forEach((y) => y.toggleClass("is-on", y === b)); on(); }; } };
 	const DEF: TestDef[] = [
 		{ k: "6mwt", t: "Tes jalan 6 menit (6MWT)", ic: "footprints", sub: "Kapasitas fungsional — PPOK, gagal jantung, rehab", build: (b, done) => {
 			const g = b.createDiv("mp-rh-grid3"); const d = numField(g, "Jarak (m)", 400, 0, 1200), a = numField(g, "Usia", f.age, 18, 100), t = numField(g, "TB (cm)", f.cm, 100, 220), w = numField(g, "BB (kg)", f.kg, 25, 250);
@@ -861,7 +861,7 @@ function tests(h: HubView, el: HTMLElement) {
 		{ k: "sarcf", t: "SARC-F + lingkar betis", ic: "ruler", sub: "Penapisan sarkopenia di layanan primer", build: (b, done) => {
 			const Q: [string, string[]][] = [["Kekuatan: kesulitan mengangkat/membawa beban 4,5 kg", ["Tidak", "Sedikit", "Banyak/tidak mampu"]], ["Bantuan berjalan: kesulitan berjalan melintasi ruangan", ["Tidak", "Sedikit", "Banyak/pakai alat/tidak mampu"]], ["Bangkit dari kursi/tempat tidur", ["Tidak", "Sedikit", "Banyak/perlu bantuan"]], ["Naik 10 anak tangga", ["Tidak", "Sedikit", "Banyak/tidak mampu"]], ["Jatuh dalam 1 tahun terakhir", ["Tidak pernah", "1–3 kali", "≥ 4 kali"]]];
 			const ans = Q.map(() => 0);
-			Q.forEach(([q, o], qi) => { b.createDiv({ cls: "mp-rh-lbl", text: q }); const sg = b.createDiv("mp-rh-seg"); o.forEach((l, k) => { const x = sg.createEl("button", { cls: "mp-rh-segb" + (k === 0 ? " is-on" : ""), text: `${l} (${k})`, attr: { type: "button" } }); x.onclick = () => { ans[qi] = k; sg.querySelectorAll("button").forEach((y) => y.toggleClass("is-on", y === x)); u(); }; }); });
+			Q.forEach(([q, o], qi) => { b.createDiv({ cls: "mp-rh-lbl", text: q }); const sg = b.createDiv("mp-k-seg"); o.forEach((l, k) => { const x = sg.createEl("button", { cls: "mp-k-seg-b" + (k === 0 ? " is-on" : ""), text: `${l} (${k})`, attr: { type: "button" } }); x.onclick = () => { ans[qi] = k; sg.querySelectorAll("button").forEach((y) => y.toggleClass("is-on", y === x)); u(); }; }); });
 			const g = b.createDiv("mp-rh-grid2"); const cf = numField(g, "Lingkar betis (cm)", 34, 15, 60, 0.5); sexSeg(b, () => u());
 			const u = () => { const sc = ans.reduce((a, x) => a + x, 0); const cut = f.sex === "l" ? 34 : 33; const lowC = +cf.value < cut; const calf = sc + (lowC ? 10 : 0); const pos = sc >= 4 || lowC || calf >= 11;
 				const txt = `SARC-F ${sc}/10 · lingkar betis ${fmt(+cf.value, 1)} cm${lowC ? ` (< ${cut})` : ""} · SARC-CalF ${calf} → ${pos ? "positif: periksa kekuatan genggam/5× duduk-berdiri (kemungkinan sarkopenia)" : "negatif"}`; out(b, pos ? "amber" : "green", txt); return { sc, txt }; };
@@ -872,14 +872,14 @@ function tests(h: HubView, el: HTMLElement) {
 	for (const d of DEF) {
 		const det = el.createEl("details", { cls: "mp-rh-test" });
 		const sm = det.createEl("summary"); const pi = sm.createDiv("mp-rh-pic"); ic(pi, d.ic); const tt = sm.createDiv(); tt.createDiv({ cls: "t", text: d.t }); tt.createDiv({ cls: "mp-rh-sub", text: d.sub });
-		const last = s.tests.filter((x) => x.k === d.k).slice(-1)[0]; if (last) sm.createSpan({ cls: "mp-rh-tag", text: new Date(last.t).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) });
+		const last = s.tests.filter((x) => x.k === d.k).slice(-1)[0]; if (last) sm.createSpan({ cls: "mp-ds-badge", text: new Date(last.t).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) });
 		let built = false;
 		det.ontoggle = () => {
 			if (!det.open || built) return; built = true;
 			const box = det.createDiv("mp-rh-testb");
 			d.build(box, (v, txt) => { s.tests.push({ id: uid(), t: Date.now(), k: d.k, v, txt }); save(h); arenaAddXp(h, 3); new Notice("Hasil tes disimpan"); hist(); });
 			const hb = det.createDiv("mp-rh-hist");
-			const hist = () => { hb.empty(); const L = s.tests.filter((x) => x.k === d.k).slice(-6).reverse(); if (!L.length) return; hb.createDiv({ cls: "mp-rh-lbl", text: "Riwayat" }); for (const x of L) { const r = hb.createDiv("mp-rh-li"); r.createDiv({ cls: "mp-rh-li-t", text: new Date(x.t).toLocaleDateString("id-ID") + " · " + x.txt }); const del = r.createEl("button", { cls: "mp-rh-ibtn", attr: { type: "button", "aria-label": "Hapus" } }); setIcon(del, "x"); del.onclick = () => { s.tests = s.tests.filter((y) => y.id !== x.id); save(h); hist(); }; } };
+			const hist = () => { hb.empty(); const L = s.tests.filter((x) => x.k === d.k).slice(-6).reverse(); if (!L.length) return; hb.createDiv({ cls: "mp-rh-lbl", text: "Riwayat" }); for (const x of L) { const r = hb.createDiv("mp-rh-li"); r.createDiv({ cls: "mp-rh-li-t", text: new Date(x.t).toLocaleDateString("id-ID") + " · " + x.txt }); const del = r.createEl("button", { cls: "mp-ds-ibtn", attr: { type: "button", "aria-label": "Hapus" } }); setIcon(del, "x"); del.onclick = () => { s.tests = s.tests.filter((y) => y.id !== x.id); save(h); hist(); }; } };
 			hist();
 		};
 	}
@@ -905,8 +905,8 @@ function journal(h: HubView, el: HTMLElement) {
 	const top = el.createDiv("mp-rh-grid2");
 	const tc = top.createDiv("mp-rh-box");
 	tc.createDiv({ cls: "mp-rh-lbl", text: "Target aerobik mingguan" });
-	const seg = tc.createDiv("mp-rh-seg");
-	for (const v of [75, 150, 200, 300]) { const b = seg.createEl("button", { cls: "mp-rh-segb" + (s.target === v ? " is-on" : ""), text: `${v} mnt`, attr: { type: "button" } }); b.onclick = () => { s.target = v; save(h); h.renderPage(); }; }
+	const seg = tc.createDiv("mp-k-seg");
+	for (const v of [75, 150, 200, 300]) { const b = seg.createEl("button", { cls: "mp-k-seg-b" + (s.target === v ? " is-on" : ""), text: `${v} mnt`, attr: { type: "button" } }); b.onclick = () => { s.target = v; save(h); h.renderPage(); }; }
 	tc.createDiv({ cls: "mp-rh-sub", text: "WHO 2020: dewasa 150–300 menit sedang (atau 75–150 menit berat) per minggu + kekuatan ≥ 2 hari." });
 	const ex = top.createDiv("mp-rh-box");
 	ex.createDiv({ cls: "mp-rh-lbl", text: "Ekspor" });
@@ -945,7 +945,7 @@ function journal(h: HubView, el: HTMLElement) {
 		const r = lc.createDiv("mp-rh-li");
 		const t = r.createDiv("mp-rh-li-t"); t.createDiv({ cls: "n", text: x.title });
 		t.createDiv({ cls: "s", text: [new Date(x.t).toLocaleString("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), `${x.min} mnt`, x.aer ? `${x.aer} mnt aerobik` : "", x.str ? "kekuatan" : "", x.rpe !== undefined ? `RPE ${x.rpe}` : "", x.p0 !== undefined ? `nyeri ${x.p0}→${x.p1}` : "", x.note ?? ""].filter(Boolean).join(" · ") });
-		const del = r.createEl("button", { cls: "mp-rh-ibtn", attr: { type: "button", "aria-label": "Hapus catatan" } }); setIcon(del, "trash-2");
+		const del = r.createEl("button", { cls: "mp-ds-ibtn", attr: { type: "button", "aria-label": "Hapus catatan" } }); setIcon(del, "trash-2");
 		del.onclick = async () => { if (await dsConfirm(h.contentEl, { title: "Hapus catatan sesi?", message: x.title, confirm: "Hapus", danger: true })) { s.log = s.log.filter((y) => y.id !== x.id); save(h); h.renderPage(); } };
 	}
 }
@@ -986,5 +986,5 @@ export function rehabDiseaseLinks(h: HubView, host: HTMLElement, dz: string) {
 	const box = host.createDiv("mp-rh-dz");
 	ic(box, "dumbbell");
 	box.createSpan({ cls: "t", text: "Rehab & latihan:" });
-	for (const p of ps) { const b = box.createEl("button", { cls: "mp-rh-chip", text: p.t, attr: { type: "button" } }); b.onclick = () => openRehabProgram(h, p.id); }
+	for (const p of ps) { const b = box.createEl("button", { cls: "mp-k-chip", text: p.t, attr: { type: "button" } }); b.onclick = () => openRehabProgram(h, p.id); }
 }

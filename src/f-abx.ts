@@ -7,6 +7,7 @@
 import type { HubView } from "./hub-view";
 import { alertBox, badge, btn, card, fmtN, note, num, pageHead, result, save, searchBox, seg, store, table, tabs, text, toggle, Tone } from "./kit";
 import { nrm } from "./med-ui";
+import { tanya } from "./ui/ds";
 
 interface Abx { id: string; name: string; grp: string; first: string[]; alt?: string[]; allergy: string[]; dur: string; notes?: string[]; org?: string }
 export const INFEKSI: Abx[] = [
@@ -144,5 +145,5 @@ function abg(hub: HubView, el: HTMLElement, s: AS) {
 		}
 	}
 	const a = el.createDiv("mp-k-row");
-	btn(a, "Kosongkan antibiogram", "trash-2", () => { if (window.confirm("Hapus semua nilai antibiogram?")) { s.abg = {}; save(hub); hub.renderPage(); } }, "ghost");
+	btn(a, "Kosongkan antibiogram", "trash-2", async () => { if (await tanya("Hapus semua nilai antibiogram?")) { s.abg = {}; save(hub); hub.renderPage(); } }, "ghost");
 }

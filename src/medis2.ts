@@ -2,6 +2,7 @@
  * Bagian Medis v19: panduan golongan obat (farmakologi), antidot & keracunan, kuis farmakologi,
  * dan kalkulator klinis tambahan (ekuivalensi steroid, konversi opioid, skor klinis).
  */
+import { catatJawab } from "./f9/dasar";
 import { Notice } from "obsidian";
 import { pregCat } from "./f-preg";
 import type { HubView } from "./hub-view";
@@ -61,7 +62,7 @@ export function renderMedClass(hub: HubView, el: HTMLElement) {
 	};
 	mk("", "✨ Semua");
 	for (const g of CLASS_GROUPS) if (CLASSES.some((c) => c.group === g)) mk(g, g);
-	const vw = el.createDiv("mp-k-seg mp-cls-view"); vw.setAttr("role", "radiogroup"); vw.setAttr("aria-label", "Tampilan golongan");
+	const vw = bar.createDiv("mp-k-seg mp-cls-view"); vw.setAttr("role", "radiogroup"); vw.setAttr("aria-label", "Tampilan golongan");
 	for (const [id, l] of [["kartu", "Kartu"], ["pohon", "Pohon"], ["peta", "Peta"]] as const) { const b = vw.createEl("button", { cls: "mp-k-seg-b" + (clsView === id ? " is-on" : ""), text: l, attr: { type: "button", role: "radio", "aria-checked": String(clsView === id) } }); b.onclick = () => { clsView = id; vw.querySelectorAll(".mp-k-seg-b").forEach((x) => { x.toggleClass("is-on", x === b); x.setAttr("aria-checked", String(x === b)); }); draw(); }; }
 	const grid = el.createDiv("mp-md-clsgrid");
 	const draw = () => {
@@ -141,7 +142,7 @@ function clsMap(hub: HubView, host: HTMLElement, list2: DrugClass[], all: Drug[]
 	lines.slice(0, 3).forEach((l, i, A) => { const t = el(cg, "text", { x: cx, y: cy + (i - (A.length - 1) / 2) * 15 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 13, "font-weight": 800 }); t.textContent = l; });
 	if (clsGroup) { const t = el(cg, "text", { x: cx, y: cy + 44, "text-anchor": "middle", fill: "#fff", "font-size": 10, opacity: 0.85 }); t.textContent = "‹ semua kelompok"; cg.addEventListener("click", () => pickGroup("")); }
 	window.requestAnimationFrame(() => { if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2; });
-	wrap.createDiv({ cls: "mpu-hint", text: clsGroup ? "Klik golongan untuk membuka mekanisme, indikasi, dan daftar obatnya." : "Klik kelompok untuk melihat golongan di dalamnya." });
+	wrap.createDiv({ cls: "mp-k-hint", text: clsGroup ? "Klik golongan untuk membuka mekanisme, indikasi, dan daftar obatnya." : "Klik kelompok untuk melihat golongan di dalamnya." });
 }
 
 function classDetail(hub: HubView, el: HTMLElement, c: DrugClass, all: Drug[]) {
@@ -474,7 +475,7 @@ export function renderMedQuiz(hub: HubView, el: HTMLElement) {
 		}
 		b.onclick = () => {
 			if (QZ.picked !== null) return;
-			QZ.picked = i;
+			QZ.picked = i; catatJawab(hub, { modul: "Kuis obat", topik: DRUGS.find((x) => x.id === q.drug)?.name ?? "Obat", benar: i === q.ans, soal: q.prompt, jawab: q.opts[i], kunci: q.opts[q.ans], bahas: q.explain, xp: 0 });
 			const ok = i === q.ans;
 			(q as Q & { got?: boolean }).got = ok;
 			st.total++;

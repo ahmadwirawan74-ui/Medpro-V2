@@ -10,8 +10,30 @@
 ![lisensi](https://img.shields.io/badge/lisensi-MIT-green)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.4.0-0d9488)
 
-<img src="docs/screenshots/medpro70-beranda.png" width="900" alt="Beranda MedPro 7.0 yang bisa diatur">
+<img src="docs/screenshots/klasik-beranda.webp" width="900" alt="Beranda MedPro dengan tampilan 5.13.0 dan ikon medis baru">
 </div>
+
+## 9.0.0 — Tampilan 5.13.0 kembali, 70 fitur interaktif baru
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Panduan](PANDUAN-PENGGUNAAN.md) · [Riwayat perubahan](CHANGELOG.md) · [70 fitur](FEATURE-GALLERY.md) · [Hasil uji](TEST-REPORT.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
+
+- **70 fitur baru atau ditingkatkan**, dari papan diagnosis banding, meja komando IGD, dan atlas yang bisa dioperasikan sampai penyusun kasus sendiri. Buka **Studio & simulator** untuk melihat semuanya.
+- **Pixel Clinic: karier dokter.** Tujuh jenjang, sif, tugas, dan operan.
+- **Pusat modul** untuk mematikan modul, memasang paket aset, dan melihat penyimpanan. **33 widget** opsional di beranda.
+- **Tampilan 5.13.0 kembali di semua halaman**: tata letak, urutan tab dan menu, warna, huruf, dan animasinya. 71 berkas gaya 5.13.0 dipakai tanpa diubah. Tema yang dibuat sesudahnya dihapus.
+- **Fitur 6.0–8.0 tetap ada** dan dipasang di dalam tampilan itu: penjelajah penyakit, lembar obat, ruang kerja resep, 14 alat klinis, Rehab & Olahraga, dan Pixel Clinic 6.5. Tab dan menu baru berada sesudah yang asli.
+- **Baru**: patofisiologi interaktif, pencarian di dalam materi, kuis dengan tingkat keyakinan dan performa per topik, riwayat hasil kalkulator, serta ikon medis SVG di semua halaman.
+- **Terang dan gelap, laptop dan HP.** Lisensi, akun, database medis, rumus, dan data pengguna tidak berubah.
+
+<img src="docs/screenshots/klasik-modul.webp" width="900" alt="Materi penyakit, lembar obat, resep, dan patofisiologi interaktif">
+
+<img src="docs/screenshots/klasik-hp.webp" width="900" alt="Beranda, Penyakit, Obat, dan Resep di layar HP, terang dan gelap">
+
+<img src="docs/screenshots/v9-atlas.webp" width="900" alt="Stetoskop, mikroskop, EKG 12 sadapan, dan irisan CT di MedPro 9">
+
+<img src="docs/screenshots/v9-simulasi.webp" width="900" alt="Pasien virtual, simulasi bencana, rakit simulasi, dan Pixel Clinic di MedPro 9">
+
+Gambar memakai data contoh pada simulasi Obsidian di Chromium. Isi medis baru di 9.0 belum ditelaah klinisi.
 
 ## 7.0.0 — Beranda yang bisa diatur · Rehab & Olahraga
 
@@ -60,7 +82,7 @@ Kedua gambar menggunakan data contoh dalam simulasi tampilan Obsidian di Chromiu
 
 **Pembaruan dari versi sebelumnya** — Cadangkan vault, nonaktifkan plugin, lalu salin tujuh berkas aplikasi ke `.obsidian/plugins/medpro-all-in-one/` tanpa menghapus `data.json`. Lihat [petunjuk pemasangan](BACA-INI-RILIS.txt) dan [cakupan pengujian](docs/UJI-6.5.0.md).
 
-Untuk membangun dari kode sumber, jalankan `npm ci`, `bash build-css.sh`, `npm run validate`, lalu `npm run build` dari akar proyek.
+Untuk membangun dari kode sumber, jalankan `npm ci`, `bash build-css.sh`, `npm run validate`, `npm run test:f9`, lalu `npm run build` dari akar proyek.
 
 
 > **Pemberitahuan (disclosures):**
@@ -298,7 +320,7 @@ Ekspor PDF memakai [jsPDF](https://github.com/parallax/jsPDF) (MIT), tampilan 3D
 
 ```bash
 npm install
-./build-css.sh  # rakit css8/ (token, dasar, komponen, kerangka, halaman, modul, permainan) → styles.css
+./build-css.sh  # rakit css/ (gaya asli 5.13) + css/enhanced/ (penyempurnaan) → styles.css
 npm run dev     # build otomatis saat file berubah
 npm run build   # build produksi → main.js
 ```
@@ -310,7 +332,7 @@ python3 tools/anat3d_names.py -w     # nama Indonesia → src/anat3d-names.ts
 python3 tools/anat3d_content.py -w   # materi Indonesia ↔ struktur 3D → src/anat3d-content.ts
 ```
 
-**Pixel Clinic (5.0):** kode game ada di `src/game/` — `engine/*.js` (mesin game; digabung urut nama berkas menjadi modul virtual `pcl-engine` oleh `pclEnginePlugin` di `esbuild.config.mjs`; kota 5.9: `05d_city.js` gedung & properti, `06c_city.js` peta & interior, `09c_city.js` lalu lintas/warga/toko/kegiatan, `98_city_hooks.js` kaitan ke mesin, `10e_emr2.js` layar anamnesis & PF baru), `klinis/` (5.9: `hx-bank.ts` bank pertanyaan, `hx-gen.ts` generator jawaban, `pf.ts` item & temuan PF, `overlay.ts` obstetri/jiwa/trauma/konsistensi, `enrich.ts` penggabung per kasus), `casegen.ts` (kasus otomatis dari database penyakit SKDI), `bridge.ts` (data obat/PF/prosedur & navigasi ke MedPro), `view.ts` (tab game), `launcher.ts` (halaman bagian, menu samping & kartu beranda), dan `daily.ts` (pasien harian). Gayanya di folder `css8/permainan/` (sejak 7.2).
+**Pixel Clinic (5.0):** kode game ada di `src/game/` — `engine/*.js` (mesin game; digabung urut nama berkas menjadi modul virtual `pcl-engine` oleh `pclEnginePlugin` di `esbuild.config.mjs`; kota 5.9: `05d_city.js` gedung & properti, `06c_city.js` peta & interior, `09c_city.js` lalu lintas/warga/toko/kegiatan, `98_city_hooks.js` kaitan ke mesin, `10e_emr2.js` layar anamnesis & PF baru), `klinis/` (5.9: `hx-bank.ts` bank pertanyaan, `hx-gen.ts` generator jawaban, `pf.ts` item & temuan PF, `overlay.ts` obstetri/jiwa/trauma/konsistensi, `enrich.ts` penggabung per kasus), `casegen.ts` (kasus otomatis dari database penyakit SKDI), `bridge.ts` (data obat/PF/prosedur & navigasi ke MedPro), `view.ts` (tab game), `launcher.ts` (halaman bagian, menu samping & kartu beranda), dan `daily.ts` (pasien harian). Gayanya di `css/99zz99-pcl4.css`, `css/99zzz3-pcl5.css`, `css/99zzz4-pcl51.css`, dan `css/enhanced/9x-permainan-*.css`.
 
 **Merilis versi baru:** `npm version patch` (atau `minor`/`major`), lalu `git push && git push --tags`. GitHub Actions membangun plugin dan membuat Release berisi `main.js`, `manifest.json`, dan `styles.css`.
 

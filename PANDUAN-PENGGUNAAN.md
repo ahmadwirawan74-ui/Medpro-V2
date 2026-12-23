@@ -1,68 +1,71 @@
-# Panduan penggunaan MedPro 7.7.0 (fitur baru)
+# Panduan penggunaan MedPro — tampilan 5.13.0 dengan fitur terbaru
 
-## Penyakit — beranda modul
-- **Laptop**: beranda tampil di kanan saat belum ada penyakit dibuka. **HP**: ketuk ikon topi toga di kepala daftar penyakit.
-- **Penyakit hari ini** dan **Kasus klinis hari ini** (Pixel Clinic, pasien virtual dengan data fiktif).
-- **Koleksi saya**: buka penyakit › chip **Koleksi** di header › centang koleksi atau buat baru (contoh: Stase Bedah, Jaga IGD, Persiapan UKMPPD). Di beranda: **Ubah nama** / **Hapus** (hanya koleksinya yang dihapus).
-- **Tabel penyakit**: buka panelnya. Urutkan A–Z, Z–A, terakhir dibuka, atau SKDI. Saring per sistem dan status (belum/sudah dipelajari, favorit). Bintang langsung mengubah favorit. Pilihan urutan tersimpan.
+Bila Anda pernah memakai 5.13.0, tidak ada yang perlu dipelajari ulang: menu, tab, dan tombol berada di tempat yang sama. Panduan ini hanya menjelaskan cara memasang dan letak kemampuan yang datang sesudahnya.
 
-## Penyakit — pencarian
-- Salah ketik tetap ditemukan (mis. "pnemonia"), dengan label **Ejaan mirip**.
-- Hasil yang cocok karena gejala/obat di isi materi diberi label **bukan diagnosis**.
-- Klik kolom cari yang kosong untuk **riwayat pencarian**; **Hapus riwayat** untuk mengosongkan.
+## Memasang dan memperbarui
 
-## Penyakit — halaman detail
-- **Ruang klinis**: tandai tiap butir **Positif / Negatif / Belum diperiksa / Tidak dapat dinilai**. Tersimpan per penyakit sebagai catatan belajar, bukan rekam medis. Jangan isi identitas pasien.
-  - **Buat draf SOAP**: periksa dan ubah teksnya. **Sisipkan pertimbangan tata laksana dari materi** bila perlu. **Kirim ke CPPT untuk ditinjau**: CPPT tetap meminta Anda memilih diagnosis dan menyimpan.
-  - **Kalkulator terkait**: langsung membuka kalkulator MedPro (juga ada di tab Tata laksana).
-- **Peta pengetahuan**: ketuk simpul untuk detail. Diagnosis banding dan obat yang ada di database bisa dibuka. Matikan kategori dengan chip di atas. **Ekspor ke Canvas** menyimpan `MedPro/Peta penyakit/<nama>.canvas` di vault.
-- **Sorotan & catatan**: di **Materi lengkap**, pilih teks lalu pilih warna:
-  - kuning = penting;
-  - merah = tanda bahaya;
-  - hijau = tata laksana;
-  - biru = diagnosis;
-  - ungu = pelajari ulang.
+**Pertama kali**
+1. Ekstrak ZIP plugin. Isinya satu folder `medpro-all-in-one`.
+2. Salin folder itu ke `<vault>/.obsidian/plugins/`.
+3. Buka Obsidian → Pengaturan → Plugin komunitas → aktifkan **MedPro All In One**.
 
-  Tombol lain di bilah seleksi: **Catatan**, **Salin**, **Markdown**, **Cari**, dan **Dengar**. Daftar "Sorotan & catatan saya" ada di atas materi. Bila materi diperbarui dan teksnya berubah, sorotan tetap disimpan dan diberi tanda.
-- Posisi gulir tiap tab diingat selama sesi.
+**Memperbarui dari versi lama**
+1. Cadangkan `<vault>/.obsidian/plugins/medpro-all-in-one/data.json`. Semua progres, catatan, resep, flashcard, dan pasien ada di berkas ini.
+2. Timpa `main.js`, `manifest.json`, dan `styles.css`. **Jangan hapus `data.json`.**
+3. Tutup lalu buka lagi Obsidian.
 
-## Daftar keterbatasan 7.7
-- Tidak ada **kriteria diagnosis interaktif**, **linimasa penyakit**, **peta epidemiologi**, atau **clinical pathway baru**. Data terverifikasinya belum ada di MedPro.
-- Filter **akut/kronis, infeksi, usia, emergency** tidak tersedia karena metadata ini tidak ada di database.
-- **Grid bergambar per penyakit** dan urutan **"paling sering dilihat"** tidak dibuat. Belum ada ilustrasi per penyakit yang lisensinya jelas, dan jumlah kunjungan tidak pernah dicatat.
-- **Glosarium istilah medis** (definisi, sinonim, flashcard) belum ada. Yang ada: tooltip singkatan dan tombol Cari di bilah seleksi.
-- **Sorotan**:
-  - Teks yang melintasi beberapa paragraf disimpan di daftar, tetapi tidak diberi warna di teks.
-  - Sorotan hanya ada di tab Materi lengkap dan Fokus.
-  - Di Android, menu seleksi bawaan sistem bisa muncul berdampingan dengan bilah MedPro.
-- **Pembaca suara** bergantung pada dukungan suara Indonesia di perangkat.
-- **Dua alternatif pratinjau desain** tidak dibuat karena gaya B sudah Anda pilih.
-- Belum diuji di perangkat Android fisik.
+Saat pertama dibuka, setelan tampilan 7.x dipindahkan ke nilai 5.13. Nilai lamanya tetap disimpan. Untuk kembali ke versi sebelumnya, pasang lagi berkas versi lama dan pulihkan `data.json` cadangan.
 
----
+## Letak fitur baru
 
-## Arsip: fitur 7.6.0
-
-## Tema berwarna
-Aktif otomatis. Untuk kembali ke tampilan polos: Beranda › Atur › Gaya › "Polos". Sidebar bisa disembunyikan dari tombol di bawah sidebar.
+| Yang dicari | Letaknya |
+|---|---|
+| Semua 70 fitur 9.0 dengan cara pakai dan batasannya | Menu → **Studio & simulator**, atau ketik namanya di pencarian (Ctrl+K) |
+| Mematikan modul, paket aset, penyimpanan | **Data & pengaturan** → **Pusat modul** |
+| Latihan untuk satu penyakit | Detail penyakit → tab **Kuis** → **Latih penyakit ini** |
+| Karier dokter | Pixel Clinic → **Ponsel** → **Karier** |
+| Membuat kasus sendiri | **Rakit simulasi** |
+| Widget beranda | Gulir ke bawah di Beranda → **Ruang kerja saya** → **Tambah widget** |
+| Terang, gelap, ukuran huruf, pintasan | Menu profil → **Pusat tampilan** |
+| Alat klinis (pengenceran, balans cairan, timer, dan lainnya) | Menu samping, akhir kelompok **Klinik & obat** |
+| Rehab & olahraga | Menu samping, akhir kelompok **Belajar** |
+| Ruang klinis, alur klinis, peta pengetahuan, poin & kasus | Detail penyakit, tab setelah **Sumber** |
+| Koleksi, daftar ringkas, kisi bergambar, tabel | Halaman Penyakit, di bawah kepala dan di kanan atas daftar |
+| Bandingkan, koleksi, mode fokus, baca sebagai buku | Detail penyakit → **… Lainnya** |
+| Simulasi kadar obat | Halaman Obat → **Simulasi kadar obat** |
+| Semua kalkulator | Kalkulator klinis → tab terakhir |
+| Auskultasi, luka, dan transfusi versi lanjutan | Tombol di halaman aslinya |
 
 ## Penyakit
-- Buka penyakit → tab berwarna di atas: Materi lengkap, Ringkasan, Patofisiologi, Diagnosis & PF, **Tata laksana**, dst.
-- Tata laksana: kotak tanda bahaya, lalu "Obat dalam materi ini" — arahkan kursor untuk pratinjau, **Monografi**, **Cek interaksi** (masuk daftar Interaksi), **Kandidat resep** (minta konfirmasi; periksa dosis sesuai pasien).
-- **Bandingkan**: sampai 4 penyakit, "Hanya perbedaan", geser kolom, **Simpan perbandingan**, **Salin Markdown**, **Ekspor PDF** (tersimpan di `MedPro/Perbandingan`).
 
-## Obat
-- Halaman Obat › **Farmakokinetik**: atur dosis, F, ka, Vd, t½, interval, jumlah dosis; **Putar**, **Simpan sebagai pembanding**. Semua parameter hipotetis — bukan dosis pasien.
-- Golongan obat: pilih **Kartu / Pohon / Peta**. Buka golongan untuk diagram **Mekanisme kerja** (Langkah demi langkah · Tanpa obat · Dengan obat). Diagram juga ada di tab Farmakologi obat.
-- Interaksi: tambahkan ≥2 obat untuk melihat matriks. "—" berarti tidak ditemukan pada data, bukan pasti aman.
+- **Pilih teks** di Materi lengkap untuk menyorot (5 warna), memberi catatan, menyalin, atau mendengarkan. Singkatan bergaris titik menampilkan kepanjangannya saat disentuh.
+- **Kepala bab**: salin, tandai, dan ciutkan. Tombol bulat di kanan bawah membuka daftar isi dan menunjukkan posisi, misalnya 3/14.
+- **Cari di materi**: ikon kaca pembesar di samping “Belajar bab per bab”, atau Ctrl+F. Enter ke hasil berikutnya, Shift+Enter ke sebelumnya, Esc menutup.
+- **Patofisiologi**: tombol putar mengikuti mekanisme langkah demi langkah. Di **Peta pikiran**, ketuk simpul untuk menyorot jalurnya dan membuka bab terkait, ketuk nama cabang untuk menciutkan, seret untuk menggeser, cubit atau Ctrl+roda untuk memperbesar. Ada layar penuh dan simpan sebagai SVG.
+- **Kuis**: tombol 1–4 memilih jawaban, Enter ke soal berikutnya. Soal bisa ditandai. Di akhir kuis ada tinjauan jawaban salah dan performa per topik.
 
 ## Resep
-- **Input cepat**: ketik `amoksisilin 500 mg kap 3x1 5 hari no XV` → periksa pratinjau → Tambahkan.
-- **Draf**: "Resep baru" menyimpan draf lama. Tombol **Draf (n)** untuk melanjutkan, menggandakan, atau menghapus.
-- **Jadwal** (Alt+J): grid Pagi–Malam dan **garis waktu 24 jam**; ubah jam sesuai kebiasaan pasien; **Salin jadwal**.
-- **Kertas PDF**: pilih A5 atau A4 di sebelah tombol PDF resep.
-- **Latihan resep**: menu ⋯ › Latihan resep (data fiktif, tidak masuk resep nyata).
-- **Pintasan**: tekan `?` di halaman Resep untuk daftar lengkap (Alt+Q input cepat, Alt+F cari obat, Alt+P pratinjau, Alt+S pemeriksaan, Alt+I interaksi, Alt+J jadwal, Alt+B biaya, Alt+D draf, Ctrl+Z urungkan, Ctrl+Enter PDF).
 
-## Pemeriksaan fisik
-Filter wilayah berikon di atas daftar; di detail, cincin menunjukkan langkah yang sudah dilatih; tab Referensi/Praktik/OSCE berwarna.
+- **Input cepat**: ketik satu baris, misalnya `amoksisilin 500 mg kap 3x1 5 hari no XV`.
+- Beberapa draf, matriks interaksi, jadwal minum 24 jam, dan latihan resep ada di dalam penulis resep yang sama.
+- Tulisan “tidak ditemukan pada data tersedia” bukan berarti aman. Kategori yang datanya belum diisi ditulis **belum dievaluasi**.
+
+## Pintasan papan ketik
+
+| Tombol | Fungsi |
+|---|---|
+| Ctrl/Cmd + K | Cari dan perintah |
+| / | Cari cepat |
+| Alt + ← / → | Kembali / maju |
+| Alt + H, Alt + P, Alt + F, Alt + B | Beranda, pasien aktif, fokus, menu samping |
+| Alt + T, Alt + W | Tab baru, tutup tab |
+| Ctrl/Cmd + F | Cari di materi (tab Materi lengkap) |
+| ? di halaman Resep | Daftar pintasan Resep |
+
+Semua pintasan umum bisa diubah di Pusat tampilan.
+
+## Bila ada masalah
+
+- **Tampilan tidak berubah**: `styles.css` belum tertimpa. Salin ulang lalu mulai ulang Obsidian.
+- **Terasa berat di HP lama**: Pusat tampilan → Gerak: Mati, dan pakai model anatomi Ringan.
+- **Paket HD, OCR, atau rehab gagal diunduh**: nomor versi pada manifest harus sama dengan tag rilis di GitHub.

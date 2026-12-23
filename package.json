@@ -1,6 +1,6 @@
 {
 	"name": "medpro-all-in-one",
-	"version": "7.7.0",
+	"version": "9.0.0",
 	"description": "Penyakit SKDI dengan materi lengkap interaktif, game simulasi klinik Pixel Clinic, anatomi 3D, pemeriksaan fisik, obat, CPPT, SBAR, resep, lab, EKG, antidot, 37 modul klinis & kalkulator skor untuk dokter dan mahasiswa kedokteran. Perlu akun dari admin.",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
@@ -12,7 +12,8 @@
 		"test:anatomi": "node scripts/test-anatomi.mjs",
 		"test:resep": "node scripts/test-resep.mjs",
 		"test:fk": "node scripts/test-fk.mjs",
-		"test:penyakit": "node scripts/test-penyakit.mjs"
+		"test:penyakit": "node scripts/test-penyakit.mjs",
+		"test:f9": "node scripts/test-f9.mjs"
 	},
 	"keywords": [
 		"obsidian",

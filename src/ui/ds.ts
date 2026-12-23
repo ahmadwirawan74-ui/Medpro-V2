@@ -6,6 +6,7 @@
  * dialog konfirmasi, drawer/bottom sheet, popover/menu, tab ber-ARIA, pagination, akordeon, sorot hasil cari.
  */
 import { setIcon } from "obsidian";
+import { luncur } from "./gerak";
 
 export type DsTone = "" | "blue" | "teal" | "green" | "amber" | "red" | "violet" | "slate";
 type Variant = "" | "primary" | "ghost" | "soft" | "danger";
@@ -118,6 +119,29 @@ export function dsToast(root: HTMLElement, text: string, o: { kind?: "success" |
 	window.setTimeout(close, o.ms ?? 3200);
 }
 
+// ---------------------------------------------------------------- perilaku bersama dialog, drawer, dan lembar bawah
+/** Fokus berputar di dalam panel selama terbuka, lalu kembali ke tombol pemicunya. */
+export function jagaFokus(d: HTMLElement): () => void {
+	const back = d.ownerDocument.activeElement as HTMLElement | null;
+	d.addEventListener("keydown", (e) => {
+		if (e.key !== "Tab") return; const F = Array.from(d.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])")).filter((x) => !x.hasAttribute("disabled") && x.getClientRects().length > 0); if (!F.length) return;
+		const cur = d.ownerDocument.activeElement, a = F[0], z = F[F.length - 1]; if (e.shiftKey && (cur === a || !d.contains(cur))) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && (cur === z || !d.contains(cur))) { e.preventDefault(); a.focus(); }
+	});
+	return () => { const cur = d.ownerDocument.activeElement; if (back?.isConnected && !back.matches("input, textarea, select") && (!cur || cur === d.ownerDocument.body || d.contains(cur))) back.focus({ preventScroll: true }); };
+}
+/** Tutup dengan gerak singkat; langsung hilang bila gerak dimatikan. */
+function tutupHalus(root: HTMLElement, ...els: HTMLElement[]) {
+	const diam = root.hasClass("mp-no-motion") || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+	for (const x of els) { if (diam) { x.remove(); continue; } x.addClass("is-tutup"); x.setAttr("aria-hidden", "true"); window.setTimeout(() => x.remove(), 170); }
+}
+/** HP: lembar bawah dapat ditarik turun dari kepalanya untuk ditutup. */
+function tarikTutup(d: HTMLElement, h: HTMLElement, close: () => void) {
+	let y0 = 0, dy = 0, on = false; const lepas = () => { if (!on) return; on = false; d.removeClass("is-tarik"); if (dy > 90) close(); else d.style.transform = ""; };
+	h.addEventListener("touchstart", (e) => { if (e.touches.length !== 1 || (e.target as HTMLElement).closest("button")) return; on = true; dy = 0; y0 = e.touches[0].clientY; d.addClass("is-tarik"); }, { passive: true });
+	h.addEventListener("touchmove", (e) => { if (!on) return; dy = Math.max(0, e.touches[0].clientY - y0); d.style.transform = `translateY(${dy}px)`; }, { passive: true });
+	h.addEventListener("touchend", lepas, { passive: true }); h.addEventListener("touchcancel", lepas, { passive: true });
+}
+
 /** Dialog konfirmasi di dalam MedPro. Resolve true bila dikonfirmasi. */
 export function dsConfirm(root: HTMLElement, o: { title: string; message: string; confirm?: string; cancel?: string; danger?: boolean; icon?: string }): Promise<boolean> {
 	return new Promise((res) => {
@@ -125,31 +149,65 @@ export function dsConfirm(root: HTMLElement, o: { title: string; message: string
 		const d = root.createDiv({ cls: "mp-ds-dialog" + (o.danger ? " is-danger" : ""), attr: { role: "alertdialog", "aria-modal": "true", "aria-labelledby": "mp-ds-dlg-t" } });
 		setIcon(d.createDiv({ cls: "mp-ds-dialog-ic", attr: { "aria-hidden": "true" } }), o.icon ?? (o.danger ? "triangle-alert" : "circle-help"));
 		d.createEl("h2", { cls: "mp-ds-dialog-t", text: o.title, attr: { id: "mp-ds-dlg-t" } });
-		d.createDiv({ cls: "mp-ds-dialog-m", text: o.message });
-		const a = d.createDiv("mp-ds-dialog-a");
-		const done = (v: boolean) => { scrim.remove(); d.remove(); root.removeEventListener("keydown", key, true); res(v); };
+		if (o.message) d.createDiv({ cls: "mp-ds-dialog-m", text: o.message });
+		const a = d.createDiv("mp-ds-dialog-a"), fokus = jagaFokus(d);
+		const done = (v: boolean) => { tutupHalus(root, scrim, d); root.removeEventListener("keydown", key, true); fokus(); res(v); };
 		const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } };
 		root.addEventListener("keydown", key, true);
-		dsBtn(a, o.cancel ?? "Batal", { variant: "ghost", on: () => done(false) });
+		const batal = dsBtn(a, o.cancel ?? "Batal", { variant: "ghost", on: () => done(false) });
 		const ok = dsBtn(a, o.confirm ?? "Ya, lanjutkan", { variant: o.danger ? "danger" : "primary", on: () => done(true) });
 		scrim.onclick = () => done(false);
-		window.setTimeout(() => ok.focus(), 30);
+		window.setTimeout(() => (o.danger ? batal : ok).focus(), 30); // tindakan berbahaya: Enter tidak langsung menjalankannya
 	});
 }
 
+/** Wadah dialog tanpa perlu meneruskan `hub`: panel MedPro yang sedang dipakai (atau elemen layar penuh di dalamnya). */
+function akarDialog(): HTMLElement | null {
+	const doc = activeDocument ?? document, fs = doc.fullscreenElement as HTMLElement | null; if (fs?.closest(".mp")) return fs;
+	return (doc.activeElement as HTMLElement | null)?.closest<HTMLElement>(".view-content.mp") ?? doc.querySelector<HTMLElement>(".workspace-leaf.mod-active .view-content.mp") ?? Array.from(doc.querySelectorAll<HTMLElement>(".view-content.mp")).find((x) => x.offsetParent) ?? null;
+}
+const KATA: [RegExp, string][] = [[/^Hapus/, "Hapus"], [/^Kosongkan/, "Kosongkan"], [/^Pindahkan/, "Gabungkan"], [/^Hentikan/, "Hentikan"], [/^Mulai ulang/, "Mulai ulang"], [/^Ganti/, "Ganti"], [/^Tambahkan/, "Tambahkan"], [/^Kembalikan/, "Kembalikan"], [/^Pulihkan/, "Pulihkan"], [/^Catat/, "Catat"], [/[Kk]irim/, "Kirim"]];
+/** Pengganti window.prompt (tidak didukung Electron/Obsidian): dialog isian 5.13. null = dibatalkan. */
+export const tanyaTeks = (judul: string, nilai = "", ya = "Simpan"): Promise<string | null> => { const root = akarDialog(); return root ? dsPrompt(root, { title: judul, value: nilai, confirm: ya }) : Promise.resolve(null); };
+/** Pengganti window.confirm dengan dialog 5.13: kalimat pertama jadi judul, tombol memakai kata kerjanya. */
+export function tanya(pesan: string, ya?: string): Promise<boolean> {
+	const root = akarDialog(); if (!root) return Promise.resolve(window.confirm(pesan));
+	const t = pesan.trim(), k = t.indexOf("?"), satu = k > 0 && !t.slice(0, k).includes("\n"), judul = satu ? t.slice(0, k + 1) : t.split("\n")[0].replace(/[:.]$/, ""), sisa = t.slice(satu ? k + 1 : t.split("\n")[0].length).trim();
+	return dsConfirm(root, { title: judul, message: sisa, confirm: ya ?? KATA.find(([r]) => r.test(t))?.[1] ?? "Lanjutkan", danger: /^(Hapus|Kosongkan|Pindahkan|Hentikan|Kembalikan SEMUA)|\bhapus\b/i.test(t) });
+}
+/** Dialog isian singkat (pengganti window.prompt yang tidak tersedia di Obsidian). null = batal. */
+export function dsPrompt(root: HTMLElement, o: { title: string; label?: string; value?: string; ph?: string; area?: boolean; confirm?: string }): Promise<string | null> {
+	return new Promise((res) => {
+		const back = document.activeElement as HTMLElement | null, scrim = root.createDiv("mp-ds-scrim"), d = root.createDiv({ cls: "mp-ds-dialog is-prompt", attr: { role: "dialog", "aria-modal": "true", "aria-label": o.title } });
+		d.createEl("h2", { cls: "mp-ds-dialog-t", text: o.title }); if (o.label) d.createDiv({ cls: "mp-ds-dialog-m", text: o.label });
+		const i = o.area ? d.createEl("textarea", { cls: "mp-ds-input", attr: { rows: "3", placeholder: o.ph ?? "", "aria-label": o.title } }) : d.createEl("input", { type: "text", cls: "mp-ds-input", attr: { placeholder: o.ph ?? "", "aria-label": o.title } }); i.value = o.value ?? "";
+		jagaFokus(d); const done = (v: string | null) => { tutupHalus(root, scrim, d); root.removeEventListener("keydown", key, true); back?.focus?.({ preventScroll: true }); res(v); };
+		const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(null); } else if (e.key === "Enter" && (!o.area || e.ctrlKey || e.metaKey) && e.target === i) { e.preventDefault(); done(i.value); } };
+		root.addEventListener("keydown", key, true); const a = d.createDiv("mp-ds-dialog-a"); dsBtn(a, "Batal", { variant: "ghost", on: () => done(null) }); dsBtn(a, o.confirm ?? "Simpan", { variant: "primary", on: () => done(i.value) }); scrim.onclick = () => done(null); window.setTimeout(() => { i.focus(); i.select(); }, 30);
+	});
+}
+
+const BUKA = new Set<() => void>();
+/** Tutup drawer & popover yang masih terbuka (dipanggil saat berpindah halaman). */
+export function tutupPanel() { for (const f of [...BUKA]) f(); }
 /** Drawer kanan (PC) / bottom sheet (HP). Mengembalikan fungsi tutup. */
 export function dsDrawer(root: HTMLElement, title: string, build: (body: HTMLElement, close: () => void) => void): () => void {
-	root.querySelector(":scope > .mp-ds-drawer")?.remove(); root.querySelector(":scope > .mp-ds-scrim.is-drawer")?.remove();
+	root.querySelectorAll(":scope > .mp-ds-drawer, :scope > .mp-ds-scrim.is-drawer").forEach((x) => x.remove());
 	const scrim = root.createDiv("mp-ds-scrim is-drawer");
 	const d = root.createDiv({ cls: "mp-ds-drawer", attr: { role: "dialog", "aria-modal": "true", "aria-label": title } });
 	const h = d.createDiv("mp-ds-drawer-h");
 	h.createDiv({ cls: "mp-ds-drawer-t", text: title });
-	const close = () => { scrim.remove(); d.remove(); root.removeEventListener("keydown", key, true); };
+	const fokus = jagaFokus(d);
+	const close = () => { BUKA.delete(close); tutupHalus(root, scrim, d); root.removeEventListener("keydown", key, true); fokus(); }; BUKA.add(close);
 	const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
 	root.addEventListener("keydown", key, true);
-	dsIconBtn(h, "x", "Tutup", close);
-	scrim.onclick = close;
+	const x = dsIconBtn(h, "x", "Tutup", close);
+	// isian yang sudah diketik tidak hilang karena salah ketuk di luar panel: ketukan pertama hanya mengingatkan
+	let isian = false, ingat = false; d.addEventListener("input", (e) => { if ((e.target as HTMLElement).matches("textarea, input:not([type=search], [type=checkbox], [type=radio], [data-nosave])")) isian = true; });
+	scrim.onclick = () => { if (isian && !ingat) { ingat = true; dsToast(root, "Isian di panel ini belum disimpan. Ketuk di luar sekali lagi untuk menutup.", { kind: "warning" }); return; } close(); };
+	if (root.hasClass("mp-narrow")) tarikTutup(d, h, close);
 	build(d.createDiv("mp-ds-drawer-b"), close);
+	window.setTimeout(() => { if (d.isConnected && !d.contains(d.ownerDocument.activeElement)) x.focus({ preventScroll: true }); }, 40);
 	return close;
 }
 
@@ -166,13 +224,15 @@ export function dsPopover(root: HTMLElement, anchor: HTMLElement, build: (pop: H
 		const a = anchor.getBoundingClientRect(), r = root.getBoundingClientRect();
 		const top = a.bottom - r.top + 8;
 		const right = Math.max(8, r.right - a.right);
-		pop.style.top = top + "px"; pop.style.right = right + "px";
+		pop.style.top = top + "px"; pop.style.right = right + "px"; pop.style.left = "";
+		// jangan sampai keluar dari sisi kiri layar bila tombolnya ada di kiri
+		if (pop.offsetLeft < 8) { pop.style.right = "auto"; pop.style.left = Math.max(8, Math.min(a.left - r.left, r.width - pop.offsetWidth - 8)) + "px"; }
 		pop.style.maxHeight = Math.max(200, r.bottom - a.bottom - 24) + "px"; pop.style.overflowY = "auto";
 	};
-	const close = () => { pop.remove(); document.removeEventListener("pointerdown", off, true); root.removeEventListener("keydown", key, true); anchor.setAttr("aria-expanded", "false"); };
+	const close = () => { BUKA.delete(close); pop.remove(); document.removeEventListener("pointerdown", off, true); root.removeEventListener("keydown", key, true); anchor.setAttr("aria-expanded", "false"); };
 	const off = (e: Event) => { if (!pop.contains(e.target as Node) && !anchor.contains(e.target as Node)) close(); };
 	const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); close(); anchor.focus(); } };
-	build(pop, close);
+	BUKA.add(close); build(pop, close);
 	place();
 	anchor.setAttr("aria-expanded", "true");
 	window.setTimeout(() => { document.addEventListener("pointerdown", off, true); root.addEventListener("keydown", key, true); }, 0);
@@ -203,7 +263,7 @@ export function dsTabs(parent: HTMLElement, items: { id: string; label: string; 
 		b.onkeydown = (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = btns[(i + d + btns.length) % btns.length]; n.focus(); n.click(); };
 		btns.push(b);
 	});
-	return row;
+	luncur(row); return row;
 }
 
 /** Pagination sederhana (1-based). */

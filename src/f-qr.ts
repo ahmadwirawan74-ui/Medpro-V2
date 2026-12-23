@@ -19,6 +19,7 @@ import { setOpenTeam, syncPanel } from "./f-sync";
 import { docName } from "./f-common";
 import { nrm } from "./med-ui";
 import { alertBox, btn, card, copy, empty, note, pageHead, seg, store, tabs, text, tgl, toggle, uid } from "./kit";
+import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ Base45 (RFC 9285)
 const B45 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
@@ -401,8 +402,8 @@ function dupes(hub: HubView, el: HTMLElement) {
 		k.createDiv({ text: `A: ${a.rm ? "RM " + a.rm + " · " : ""}${cnt(a)} catatan · dibuat ${tgl(a.created)}` });
 		k.createDiv({ text: `B: ${b.rm ? "RM " + b.rm + " · " : ""}${cnt(b)} catatan · dibuat ${tgl(b.created)}` });
 		const r = k.createDiv("mp-k-row");
-		btn(r, "Gabung ke A", "git-merge", () => { if (window.confirm(`Pindahkan catatan ${b.name} (B) ke A lalu hapus B?`)) { mergePatients(hub, a, b); hub.renderPage(); } }, "soft");
-		btn(r, "Gabung ke B", "git-merge", () => { if (window.confirm(`Pindahkan catatan ${a.name} (A) ke B lalu hapus A?`)) { mergePatients(hub, b, a); hub.renderPage(); } }, "soft");
+		btn(r, "Gabung ke A", "git-merge", async () => { if (await tanya(`Pindahkan catatan ${b.name} (B) ke A lalu hapus B?`)) { mergePatients(hub, a, b); hub.renderPage(); } }, "soft");
+		btn(r, "Gabung ke B", "git-merge", async () => { if (await tanya(`Pindahkan catatan ${a.name} (A) ke B lalu hapus A?`)) { mergePatients(hub, b, a); hub.renderPage(); } }, "soft");
 	}
 }
 

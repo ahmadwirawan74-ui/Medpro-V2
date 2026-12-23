@@ -5,10 +5,10 @@
  * Dipasang lewat DOMParser (bukan innerHTML); id gradien dibuat unik per salinan agar tidak bentrok.
  */
 
-const lg = (id: string, a: string, b: string, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const rg = (id: string, a: string, b: string, cx = .35, cy = .3, r = .8) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
-const sh = (cx: number, cy: number, rx: number, ry: number, o = .14) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#1e3a8a" opacity="${o}"/>`;
-const gl = (cx: number, cy: number, rx: number, ry: number, o = .55, rot = 0) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}"${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ""}/>`;
+export const lg = (id: string, a: string, b: string, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+export const rg = (id: string, a: string, b: string, cx = .35, cy = .3, r = .8) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+export const sh = (cx: number, cy: number, rx: number, ry: number, o = .14) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#1e3a8a" opacity="${o}"/>`;
+export const gl = (cx: number, cy: number, rx: number, ry: number, o = .55, rot = 0) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}"${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ""}/>`;
 const svg = (vb: string, body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" fill="none">${body}</svg>`;
 const spark = (x: number, y: number, s: number, c = "#fff", o = .9) => `<path class="mp-a-spark" d="M${x} ${y - s}C${x + s * .18} ${y - s * .18} ${x + s * .18} ${y - s * .18} ${x + s} ${y}C${x + s * .18} ${y + s * .18} ${x + s * .18} ${y + s * .18} ${x} ${y + s}C${x - s * .18} ${y + s * .18} ${x - s * .18} ${y + s * .18} ${x - s} ${y}C${x - s * .18} ${y - s * .18} ${x - s * .18} ${y - s * .18} ${x} ${y - s}Z" fill="${c}" opacity="${o}"/>`;
 const plus = (x: number, y: number, s: number, c = "#fff", o = .5) => `<path class="mp-a-plus" d="M${x} ${y - s}v${s * 2}M${x - s} ${y}h${s * 2}" stroke="${c}" stroke-width="${s * .7}" stroke-linecap="round" opacity="${o}"/>`;
@@ -131,7 +131,7 @@ const HEART = svg("0 0 240 200", `<defs>${lg("ht-r", "#ff8a8a", "#dc2626", 0, 0,
 const ECG = svg("0 0 300 60", `<path class="mp-a-ecg" pathLength="100" d="M0 34h90l10-18 16 34 14-30 10 14h40c8 0 10-14 22-14s14 14 22 14h76" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>`);
 
 // ------------------------------------------------------------------ IKON MODUL (gaya 3D lembut, 64×64)
-const I = (body: string, defs = "") => svg("0 0 64 64", `<defs>${defs}</defs>${sh(32, 58, 20, 3.4)}${body}`);
+export const I = (body: string, defs = "") => svg("0 0 64 64", `<defs>${defs}</defs>${sh(32, 58, 20, 3.4)}${body}`);
 const ICONS: Record<string, string> = {
 	home: I(`<path d="M10 30L32 11l22 19v20a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="url(#a)"/><path d="M6 31L32 8l26 23" stroke="url(#b)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="38" width="12" height="18" rx="3" fill="#fbbf24"/>${gl(20, 30, 5, 3)}`, lg("a", "#7cb7ff", "#2f6fe4") + lg("b", "#3b82f6", "#1e40af")),
 	book: I(`<path d="M5 17c9-4 18-4 27 2 9-6 18-6 27-2v34c-9-3-18-3-27 3-9-6-18-6-27-3z" fill="url(#a)"/><path d="M9 14c8-3 15-2 23 3v31c-8-5-15-6-23-3zM55 14c-8-3-15-2-23 3v31c8-5 15-6 23-3z" fill="url(#b)"/><path d="M14 23c5-1 9-.4 13 1.4M14 29c5-1 9-.4 13 1.4M14 35c5-1 9-.4 13 1.4M37 24.4c4-1.8 8-2.4 13-1.4M37 30.4c4-1.8 8-2.4 13-1.4M37 36.4c4-1.8 8-2.4 13-1.4" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round"/>${gl(18, 17, 6, 1.8)}`, lg("a", "#60a5fa", "#1d4ed8") + lg("b", "#ffffff", "#dbeafe")),
@@ -189,16 +189,17 @@ const FORMS: Record<string, string> = {
 const ALL: Record<string, string> = { doctor: DOCTOR, tomato: TOMATO, brain: BRAIN, pill: PILL, lungs: LUNGS, rx: RX, hospital: HOSPITAL, heart: HEART, ecg: ECG };
 
 let SEQ = 0;
-/** Pasang SVG sebagai elemen (id gradien dibuat unik per salinan). */
-function mount(markup: string, cls: string, label = ""): HTMLElement {
-	const n = ++SEQ;
-	const uniq = markup.replace(/id="([a-z0-9-]+)"/gi, `id="$1-m${n}"`).replace(/url\(#([a-z0-9-]+)\)/gi, `url(#$1-m${n})`);
-	const doc = new DOMParser().parseFromString(uniq, "image/svg+xml");
-	const wrap = document.createElement("span");
+const TPL = new Map<string, Element | null>();
+/** Pasang SVG sebagai elemen. Markup diurai sekali lalu disalin; id gradien dibuat unik per salinan agar tidak bentrok. */
+export function mount(markup: string, cls: string, label = ""): HTMLElement {
+	let t = TPL.get(markup); if (t === undefined) { const e = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement; t = e && e.nodeName.toLowerCase() === "svg" ? e : null; TPL.set(markup, t); }
+	const n = ++SEQ, wrap = document.createElement("span");
 	wrap.className = cls;
 	if (label) { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", label); } else wrap.setAttribute("aria-hidden", "true");
-	const el = doc.documentElement;
-	if (el && el.nodeName.toLowerCase() === "svg") wrap.appendChild(document.importNode(el, true));
+	if (t) {
+		const el = document.importNode(t, true); wrap.appendChild(el);
+		if (markup.includes("url(#")) for (const x of Array.from(el.querySelectorAll("*"))) { if (x.id) x.id += `-m${n}`; for (const k of ["fill", "stroke", "filter", "clip-path", "mask"]) { const v = x.getAttribute(k); if (v && v.startsWith("url(#")) x.setAttribute(k, v.replace(")", `-m${n})`)); } }
+	}
 	return wrap;
 }
 export type ArtName = "doctor" | "tomato" | "brain" | "pill" | "lungs" | "rx" | "hospital" | "heart" | "ecg";

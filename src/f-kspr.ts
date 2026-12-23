@@ -6,6 +6,7 @@ import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { addCpptNote, addTask, patientSelect } from "./f-common";
 import { alertBox, btn, card, empty, fmtN, isoDay, listItem, note, pdfBuild, pdfSave, result, select, store, table, text, tgl, uid } from "./kit";
+import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ KSPR
 export const KSPR: [string, string, number][] = [
@@ -150,7 +151,7 @@ export function renderKb(hub: HubView, el: HTMLElement) {
 	if (!s.clients.length) empty(r, "calendar-heart", "Belum ada klien", "Pengingat masuk ke Tugas jaga 3 hari sebelum jadwal.");
 	for (const c of s.clients) {
 		const m = KB_METHODS.find((x) => x.id === c.method); const due = nextDue(c); const d = due ? Math.round((due.getTime() - Date.now()) / 864e5) : NaN;
-		listItem(r, { icon: "💉", title: `${c.name} · ${m?.l ?? c.method}`, sub: `Mulai ${tgl(new Date(c.date))}${due ? ` · jadwal ulang ${tgl(due)}` : ""}`, right: isFinite(d) ? (d < 0 ? `terlambat ${-d} hari` : `${d} hari lagi`) : "", tone: isFinite(d) ? (d < 0 ? "red" : d <= 7 ? "amber" : "green") : "", on: () => { if (window.confirm(`Catat kunjungan ulang ${c.name} hari ini?`)) { c.date = isoDay(); const nd = nextDue(c); if (nd) addTask(hub, `KB ${m?.l}: kunjungan ulang ${c.name}`, { due: nd.getTime() - 3 * 864e5 }); hub.plugin.requestSave(); hub.renderPage(); } } });
+		listItem(r, { icon: "💉", title: `${c.name} · ${m?.l ?? c.method}`, sub: `Mulai ${tgl(new Date(c.date))}${due ? ` · jadwal ulang ${tgl(due)}` : ""}`, right: isFinite(d) ? (d < 0 ? `terlambat ${-d} hari` : `${d} hari lagi`) : "", tone: isFinite(d) ? (d < 0 ? "red" : d <= 7 ? "amber" : "green") : "", on: async () => { if (await tanya(`Catat kunjungan ulang ${c.name} hari ini?`)) { c.date = isoDay(); const nd = nextDue(c); if (nd) addTask(hub, `KB ${m?.l}: kunjungan ulang ${c.name}`, { due: nd.getTime() - 3 * 864e5 }); hub.plugin.requestSave(); hub.renderPage(); } } });
 	}
 	if (s.clients.length) note(r, "Ketuk klien untuk mencatat kunjungan ulang hari ini (jadwal berikutnya dihitung otomatis).", "slate");
 	void result; void table; void alertBox; void fmtN; void patientSelect;

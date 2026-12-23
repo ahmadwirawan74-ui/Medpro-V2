@@ -16,6 +16,7 @@ import { docName, patientSelect } from "./f-common";
 import { med } from "./medis";
 import { alertBox, btn, card, copy, empty, note, pageHead, select, seg, store, tabs, text, toggle } from "./kit";
 import type FlashcardPlugin from "./main";
+import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ penyimpanan
 interface PtExtra { nik: string; bpjs: string; phone: string; ihs: string; pob: string }
@@ -238,8 +239,8 @@ function satusehat(hub: HubView, el: HTMLElement, sel: CpptNote[]) {
 	btn(r, "Simpan .json", "file-down", () => void saveVault(hub, `SATUSEHAT ${fname(pt.name)} ${dmy(Date.now())}.json`, JSON.stringify(bundle, null, 2)), "soft");
 	btn(r, "Kirim ke SATUSEHAT (beta)", "send", async () => {
 		if (!sel.length) { new Notice("Pilih minimal satu kunjungan"); return; }
-		if (warn.length && !window.confirm("Masih ada data yang belum lengkap:\n• " + warn.join("\n• ") + "\n\nTetap kirim?")) return;
-		if (!window.confirm(`Kirim ${sel.length} kunjungan ${pt.name} ke SATUSEHAT (${s.org.env.toUpperCase()})?`)) return;
+		if (warn.length && !await tanya("Masih ada data yang belum lengkap:\n• " + warn.join("\n• ") + "\n\nTetap kirim?")) return;
+		if (!await tanya(`Kirim ${sel.length} kunjungan ${pt.name} ke SATUSEHAT (${s.org.env.toUpperCase()})?`)) return;
 		try { const res = await ssFhir(hub, "POST", "", bundle); const ok = res.status >= 200 && res.status < 300; ui.res = JSON.stringify(res.json, null, 2).slice(0, 6000); logIt(hub, "SATUSEHAT kirim bundle", ok, `${pt.name} · HTTP ${res.status}`); new Notice(ok ? "✅ Terkirim ke SATUSEHAT" : `Gagal (HTTP ${res.status}) — lihat respons`); }
 		catch (e) { ui.res = (e as Error).message; logIt(hub, "SATUSEHAT kirim bundle", false, (e as Error).message); new Notice((e as Error).message); }
 		hub.renderPage();
@@ -288,7 +289,7 @@ function pcare(hub: HubView, el: HTMLElement, n: CpptNote | undefined) {
 	const a = k.createDiv("mp-k-row");
 	const send = async (kind: "daftar" | "kunj") => {
 		let body: unknown; try { body = JSON.parse(kind === "daftar" ? ui.daftarTxt : ui.kunjTxt); } catch { new Notice("JSON tidak valid"); return; }
-		if (!window.confirm(`Kirim ${kind === "daftar" ? "pendaftaran" : "kunjungan"} ${pt.name} ke PCare (${s.pc.env.toUpperCase()})?`)) return;
+		if (!await tanya(`Kirim ${kind === "daftar" ? "pendaftaran" : "kunjungan"} ${pt.name} ke PCare (${s.pc.env.toUpperCase()})?`)) return;
 		const res = await pcCall(hub, "POST", kind === "daftar" ? s.pc.epDaftar : s.pc.epKunj, body);
 		ui.res = `${res.meta}\n${JSON.stringify(res.data, null, 2)}`.slice(0, 5000); logIt(hub, `PCare ${kind === "daftar" ? "pendaftaran" : "kunjungan"}`, res.ok, `${pt.name} · ${res.meta}`);
 		new Notice(res.ok ? "✅ Diterima PCare" : `PCare: ${res.meta}`, 7000); hub.renderPage();

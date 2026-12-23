@@ -4,6 +4,8 @@
  * menyediakan navigasi "Pelajari di MedPro" (penyakit, obat, pemeriksaan fisik, prosedur, halaman).
  * Game berjalan di tab sendiri; navigasi membuka/menampilkan tab MedPro tanpa menutup game.
  */
+import { DISEASES } from "../med-dis";
+import { catatJawab } from "../f9/dasar";
 import { PROCS } from "../f-proc-data";
 import { checkIx } from "../med-engine";
 import { encMd, decMd, ensureDir } from "../fc/store";
@@ -142,6 +144,7 @@ export function buildBridge(plugin: MedProPlugin) {
 			// pasien harian: dicatat walau XP dimatikan
 			const D = dailyCase(H);
 			const firstDaily = info.mp === D.mp && markDailyDone(H, info.score);
+			{ const d9 = DISEASES.find((x) => x.id === info.mp); catatJawab(H, { modul: "Pixel Clinic", topik: d9?.name ?? info.mp, sys: d9?.sys, dz: d9?.id, benar: info.score >= 70, soal: `Kasus Pixel Clinic: ${d9?.name ?? info.mp}`, jawab: `Nilai ${Math.round(info.score)} (${info.grade})`, kunci: "Nilai 70 atau lebih", xp: 0 }); }
 			if (info.settings?.mpXp === false) return 0;
 			let xp = XP_BY_GRADE[info.grade] ?? 0;
 			// kasus yang diulang: XP penuh hanya bila nilainya naik (mendorong memperbaiki, bukan mengulang yang sudah dikuasai)

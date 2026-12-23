@@ -9,7 +9,7 @@ export const FORMS: { id: Form; name: string; icon: string; latin: string; note:
 	{ id: "salep", name: "Salep", icon: "🫙", latin: "ungt.", note: "Berminyak & oklusif — lesi kering, bersisik, likenifikasi, telapak.", base: "vaselin" },
 	{ id: "krim", name: "Krim", icon: "🧴", latin: "cream", note: "Tidak lengket, mudah dicuci — wajah, lipatan, lesi subakut, area berambut tipis.", base: "krimdasar" },
 	{ id: "pasta", name: "Pasta", icon: "🧱", latin: "pasta", note: "Kaku & menyerap eksudat — melindungi area terbatas (popok, perianal).", base: "zno" },
-	{ id: "bedak", name: "Bedak", icon: "🌫️", latin: "pulv. adsp.", note: "Kering & mendinginkan — lipatan lembap, miliaria, varisela, pencegahan.", base: "talk" },
+	{ id: "bedak", name: "Bedak", icon: "🫙", latin: "pulv. adsp.", note: "Kering & mendinginkan — lipatan lembap, miliaria, varisela, pencegahan.", base: "talk" },
 	{ id: "losio", name: "Losio", icon: "💧", latin: "lotio", note: "Cair-kocok — area luas, berambut, kulit kepala, akut tidak basah.", base: "losiobase" },
 ];
 
@@ -74,7 +74,7 @@ export const TPLS: Tpl[] = [
 	{ id: "tinea-radang", name: "Mikonazol + hidrokortison 1%", dz: "Tinea/kandida intertriginosa yang sangat meradang (singkat)", icon: "🍄", form: "krim", base: "krimdasar", total: 15, items: [["mikonazol", 2], ["hidrokortison", 1]], age: "dewasa", area: "lipatan", dzId: "kandidosis-kutis" },
 	{ id: "seboroik", name: "Krim sulfur 3% + salisilat 2%", dz: "Dermatitis seboroik wajah/kulit kepala ringan", icon: "🧑", form: "krim", base: "krimdasar", total: 20, items: [["sulfur", 3], ["salisilat", 2]], age: "dewasa", area: "wajah", dzId: "dermatitis-seboroik" },
 	{ id: "akne", name: "Krim sulfur 5% + salisilat 2% (akne)", dz: "Akne komedonal/papul ringan (alternatif murah)", icon: "🙂", form: "krim", base: "krimdasar", total: 15, items: [["sulfur", 5], ["salisilat", 2]], age: "dewasa", area: "wajah", dzId: "akne" },
-	{ id: "miliaria", name: "Bedak salisil 2% + mentol 0,5%", dz: "Miliaria, varisela (antigatal), lipatan lembap", icon: "🌫️", form: "bedak", base: "talk", total: 50, items: [["salisilat", 2], ["mentol", 0.5]], age: "anak", area: "badan", dzId: "miliaria" },
+	{ id: "miliaria", name: "Bedak salisil 2% + mentol 0,5%", dz: "Miliaria, varisela (antigatal), lipatan lembap", icon: "🫙", form: "bedak", base: "talk", total: 50, items: [["salisilat", 2], ["mentol", 0.5]], age: "anak", area: "badan", dzId: "miliaria" },
 	{ id: "gatal", name: "Losio kalamin + mentol 0,5%", dz: "Gatal akibat gigitan serangga, urtikaria ringan, varisela", icon: "🦟", form: "losio", base: "losiobase", total: 60, items: [["mentol", 0.5]], age: "anak", area: "badan", dzId: "gigitan-serangga" },
 	{ id: "popok", name: "Pasta seng + nistatin (ruam popok kandida)", dz: "Ruam popok dengan lesi satelit kandida", icon: "👶", form: "pasta", base: "zno", total: 30, items: [["nistatin-jadi", 15]], age: "bayi", area: "lipatan", dzId: "napkin-eczema" },
 	{ id: "melasma", name: "Krim hidrokuinon 4% (malam)", dz: "Melasma / hiperpigmentasi (bukan hamil)", icon: "🌙", form: "krim", base: "krimdasar", total: 15, items: [["hidrokuinon", 4]], age: "dewasa", area: "wajah", dzId: "melasma" },

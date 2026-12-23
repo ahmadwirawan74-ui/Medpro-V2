@@ -32,7 +32,6 @@ import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./
 
 import { DEFAULT_THEME, normTheme, THEME_OPTIONS, type MedProTheme } from "./theme";
 import { applyPrefs, clearPrefs, type UiPrefs } from "./shell/prefs";
-import { modColor } from "./shell/modul";
 export type { MedProTheme };
 export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; /** 7.3: tampilan atlas 3D */ anatLook?: string; anatLight?: string; anatAO?: boolean; anatHair?: boolean; anatBg?: string; anatLefty?: boolean; anatPanelOff?: boolean; /** 7.3: penanda kamera cepat per model */ anatCams?: Record<string, { n: string; p: number[]; t: number[] }[]>; theme?: MedProTheme; gameRibbon?: boolean; /** 8.0: preferensi Pusat tampilan */ ui?: UiPrefs }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
@@ -60,8 +59,6 @@ export default class MedProPlugin extends Plugin {
 		await this.lic.init();
 		this.lic.onChange(() => this.rebuildViews());
 		this.register(() => clearPrefs());
-		// 8.0: warna identitas modul (satu sumber: src/shell/modul.ts) dipakai semua komponen lama lewat PAGES
-		for (const pg of Object.keys(PAGES) as Page[]) if (PAGES[pg]) PAGES[pg]!.color = modColor(pg);
 		// 5.2: design system Klinis jadi tampilan bawaan (sekali)
 		if (!(this.data as { ui52?: boolean }).ui52) { (this.data as { ui52?: boolean }).ui52 = true; const t = this.data.settings.theme as string | undefined; if (!t || t === "glass") this.data.settings.theme = DEFAULT_THEME; }
 		// 5.4: tema lama dihapus → pilihan lama yang tersimpan dipetakan ke tema Klinis terdekat (gelap tetap gelap)
@@ -267,8 +264,8 @@ class MedProSettingTab extends PluginSettingTab {
 		txt("Telepon", d.phone, (v) => (d.phone = v));
 		new Setting(el).setName("Kop surat, logo & tanda tangan").setDesc("Logo klinik/RS, tanda tangan, stempel, dan format nomor surat untuk semua PDF.").addButton((b) => b.setButtonText("Atur").onClick(() => { void p.open("mkop" as Page); }));
 		new Setting(el).setHeading().setName("Tampilan & suara");
-		new Setting(el).setName("Tema").setDesc("Otomatis = ikut terang/gelap Obsidian. Ukuran huruf, kepadatan, aksen, pintasan, dan preset ada di Pusat tampilan.")
-			.addDropdown((dd) => { for (const [id, label] of THEME_OPTIONS) dd.addOption(id, label); dd.setValue(normTheme(p.data.settings.theme)).onChange((v) => p.applyTheme(normTheme(v))); })
+		new Setting(el).setName("Tema").setDesc("Otomatis = ikut terang/gelap Obsidian. Ukuran huruf, kepadatan, navigasi, dan pintasan ada di Pusat tampilan.")
+			.addDropdown((dd) => { for (const [id, label] of THEME_OPTIONS) if (id !== "pro-amoled" || normTheme(p.data.settings.theme) === id) dd.addOption(id, label); /* latar hitam pekat = sakelar di Pusat tampilan */ dd.setValue(normTheme(p.data.settings.theme)).onChange((v) => p.applyTheme(normTheme(v))); })
 			.addButton((b) => b.setButtonText("Pusat tampilan").onClick(() => { void p.open("mtampilan" as Page); }));
 		new Setting(el).setName("Efek suara").addToggle((t) => t.setValue(p.data.settings.sound).onChange((v) => { p.data.settings.sound = v; configureSound({ enabled: v, sfxVol: 0.6, musicVol: 0.4 }); p.requestSave(); }));
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
