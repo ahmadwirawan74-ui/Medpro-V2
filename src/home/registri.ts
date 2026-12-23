@@ -4,6 +4,7 @@ import { gameHomeCard } from "../game/launcher";
 import type { HubView } from "../hub-view";
 import { modColor } from "../shell/modul";
 import type { Widget } from "./ruang";
+import * as WK from "../kal/ui/widget";
 import * as W from "./widgets";
 import * as WB from "./widgets-b";
 import * as W9 from "./widgets9";
@@ -50,8 +51,17 @@ export const WIDGETS = (hub: HubView): Widget[] => [
 	{ id: "target", t: "Target harian", icon: "fokus", cat: "belajar", tile: "statistik", need: "XP latihan, flashcard, Pomodoro", color: "#4f46e5", desc: "Tiga cincin: XP latihan, kartu yang diulang, dan menit fokus. Target bisa diubah.", size: "m", sizes: ["s", "m", "l"], render: W2.wTarget },
 	{ id: "prestasi", t: "Prestasi & beruntun", icon: "medali", cat: "statistik", tile: "favorit", need: "XP, hari beruntun, fokus, flashcard", color: "#d97706", desc: "Level, XP menuju level berikutnya, hari beruntun, lencana, dan tantangan minggu ini.", modes: ["learn"], size: "m", sizes: ["m", "l"], render: W2.wAchieve },
 	{ id: "soal", t: "Mini kuis", icon: "kuis", cat: "belajar", tile: "kuis", need: "Soal latihan dari database penyakit", color: "#7c3aed", desc: "Satu soal pilihan ganda per kali, per sistem atau acak, dengan pembahasan.", size: "l", sizes: ["m", "l"], render: W2.wQuiz },
-	{ id: "ujian", t: "Hitung mundur ujian", icon: "toga", cat: "produktif", tile: "kalender", need: "Agenda bertipe ujian yang Anda isi", color: "#ea580c", desc: "Sisa hari menuju UKMPPD, OSCE, ujian stase, atau presentasi dari agenda Anda.", size: "m", sizes: ["s", "m", "l"], render: W2.wExam },
+	{ id: "ujian", t: "Hitung mundur", icon: "toga", cat: "produktif", tile: "kalender", need: "Ujian, hari penting, dan tenggat yang Anda isi", color: "#ea580c", desc: "Sisa hari menuju UKMPPD, OSCE, ujian stase, presentasi, wisuda, atau hari penting lain dari agenda Anda.", size: "m", sizes: ["s", "m", "l"], render: WK.wHitung },
 	{ id: "ekg", t: "Tantangan EKG", icon: "ekg", cat: "interaktif", tile: "ekg", need: "Pustaka irama EKG (sinyal simulasi)", color: "#0f766e", desc: "Tebak irama dari strip EKG simulasi, lihat kriteria, putar sebagai monitor.", size: "m", sizes: ["s", "m", "l"], render: W2.wEcg },
+	// 9.1: widget kalender, nonaktif sampai ditambahkan sendiri
+	{ id: "klnext", cat: "produktif", tile: "kalender", need: "Kalender", t: "Kegiatan berikutnya", icon: "kalender", color: modColor("magenda"), desc: "Yang sedang berlangsung dan berikutnya, dengan hitung mundur.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: WK.wBerikut },
+	{ id: "klminggu", cat: "produktif", tile: "kalender", need: "Kalender", t: "Minggu ini", icon: "kalender", color: modColor("magenda"), desc: "Tujuh hari sebagai garis waktu: dinas, kegiatan, hari kosong, dan libur.", size: "l", sizes: ["m", "l", "xl"], full: true, baru: true, render: WK.wMinggu },
+	{ id: "klstat", cat: "statistik", tile: "statistik", need: "Jadwal dinas", t: "Beban dinas bulan ini", icon: "statistik", color: "#5457e0", desc: "Jumlah dinas, jam terjadwal, malam, dan hari tanpa dinas.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: WK.wStat },
+	{ id: "kltugas", cat: "produktif", tile: "osce", need: "Tugas pribadi", t: "Tugas hari ini", icon: "kuis", color: "#0ea5e9", desc: "Daftar centang, prioritas, dan tambah cepat. Tugas pasien tidak ikut.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: WK.wTugas },
+	{ id: "klbelajar", cat: "belajar", tile: "buku", need: "Kalender, Pomodoro, flashcard", t: "Rencana belajar hari ini", icon: "toga", color: "#9448d6", desc: "Sesi belajar terjadwal, menit fokus, dan kartu jatuh tempo.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: WK.wBelajar },
+	{ id: "klbiasa", cat: "produktif", tile: "favorit", need: "Kebiasaan", t: "Kebiasaan", icon: "bintang", color: "#7c4ddb", desc: "Kebiasaan hari ini, runtun, dan peta 28 hari.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: WK.wKebiasaan },
+	{ id: "klkosong", cat: "produktif", tile: "pomodoro", need: "Kalender", t: "Waktu kosong", icon: "jamklinis", color: "#10995b", desc: "Celah hari ini dan besok; ketuk untuk langsung menjadwalkan.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: WK.wKosong },
+	{ id: "klrotasi", cat: "produktif", tile: "osce", need: "Rotasi internship atau koas", t: "Rotasi internship", icon: "stetoskop", color: "#5457e0", desc: "Rotasi sekarang, sisa hari, dan rotasi berikutnya.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: WK.wRotasi },
 	// 9.0: widget fitur baru, semuanya nonaktif sampai ditambahkan sendiri
 	{ id: "pvhari", cat: "interaktif", tile: "pasien", need: "Bank skenario", t: "Pasien virtual hari ini", icon: "pasien", color: modColor("mvpasien"), desc: "Satu keluhan pasien fiktif setiap hari.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: W9.wPasienHari },
 	{ id: "lanjutsim", cat: "belajar", tile: "osce", need: "Simulasi berjalan", t: "Lanjutkan simulasi", icon: "lanjut", color: modColor("mstudio"), desc: "Simulasi yang belum selesai dari semua modul.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: W9.wLanjutSim },

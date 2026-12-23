@@ -3,10 +3,9 @@
  * tugas/tindak lanjut dari Tugas jaga, konsulen jaga, Posyandu & BIAS, ujian, stase), pengingat, kebiasaan (habit),
  * dan agregasi aktivitas belajar (Pomodoro, kuis, kartu) untuk peta panas & rekap bulanan.
  */
-import { Notice } from "obsidian";
 import type MedProPlugin from "./main";
 import { med } from "./medis";
-import { play } from "./sound";
+import { kembang, type Aturan } from "./kal/ulang";
 
 export type Kind = "jaga" | "kuliah" | "stase" | "ujian" | "pribadi" | "belajar" | "kontrol" | "tugas" | "posyandu" | "imunisasi" | "konsulen";
 export const KIND: Record<Kind, { label: string; color: string; icon: string }> = {
@@ -25,7 +24,16 @@ export const KIND: Record<Kind, { label: string; color: string; icon: string }> 
 /** Jenis yang bisa dibuat manual. */
 export const MANUAL: Kind[] = ["pribadi", "kuliah", "stase", "ujian", "belajar", "jaga", "imunisasi", "posyandu"];
 
-export interface Ev { id: string; title: string; kind: Kind; date: string; end?: string; start?: string; stop?: string; repeat?: "none" | "daily" | "weekly" | "monthly"; remind?: number[]; note?: string; topics?: string[]; hours?: number; place?: string; gen?: string }
+export interface Ev { id: string; title: string; kind: Kind; date: string; end?: string; start?: string; stop?: string; repeat?: "none" | "daily" | "weekly" | "monthly"; remind?: number[]; note?: string; topics?: string[]; hours?: number; place?: string; gen?: string;
+	/* 9.1 kalender dokter: semua opsional, versi lama mengabaikannya */
+	/** kategori & lapisan */ cat?: string; lay?: string; /** lama dalam menit (acara berjam) */ dur?: number; /** zona saat dibuat */ tz?: string;
+	/** aturan pengulangan lengkap; `repeat` tetap diisi bila setara */ rule?: Aturan; ex?: string[]; /** rangkaian asal & tanggal aslinya */ rid?: string; rtgl?: string;
+	/** status per tanggal untuk rangkaian, atau "" untuk acara tunggal */ st?: Record<string, StKeg>;
+	pri?: 1 | 2 | 3; color?: string; icon?: string; chk?: { t: string; d?: boolean }[]; lamp?: string[]; mod?: string; nt?: string; lock?: boolean; pin?: boolean; ct?: number; ut?: number;
+	/** waktu yang benar-benar dipakai (epoch) */ act?: { s: number; e: number }[];
+	/** dinas */ unit?: string; kode?: string; rekan?: string[]; pj?: string; ist?: number; tags?: string[]; /** tugas asal blok waktu */ tid?: string;
+	/** hasil & target kegiatan faskes */ hasil?: string; target?: string; dalam?: string }
+export type StKeg = "selesai" | "jalan" | "lewat" | "batal" | "tunda";
 export interface Habit { id: string; name: string; icon: string; days: number[]; log: Record<string, number>; created: number }
 export interface AgendaState { events: Ev[]; habits: Habit[]; notified: Record<string, number>; view: "bulan" | "minggu" | "agenda"; cursor: string; hide: Kind[]; tab: string; posDay: number; bias: boolean; sysNotif: boolean; widget: boolean; widgetOpen: boolean }
 export function agenda(p: MedProPlugin): AgendaState {
@@ -49,19 +57,11 @@ interface KontakS { contacts?: { name: string; spes: string; place: string; days
 interface PosS { nama?: string; desa?: string }
 const K = (p: MedProPlugin) => ((med(p) as unknown as { x?: Record<string, unknown> }).x ?? {}) as Record<string, unknown>;
 
+/** Aturan setara untuk acara lama yang hanya punya `repeat` (dulu acara bulanan tanggal 31 bergeser ke bulan berikutnya). */
+export const aturanEv = (e: Ev): Aturan | null => e.rule ?? (e.repeat === "daily" ? { f: "d", n: 1, sd: e.end } : e.repeat === "weekly" ? { f: "w", n: 1, sd: e.end } : e.repeat === "monthly" ? { f: "m", n: 1, sd: e.end } : null);
 function expand(e: Ev, from: string, to: string): string[] {
-	const out: string[] = [];
-	const rep = e.repeat ?? "none";
-	if (rep === "none") { const last = e.end && e.end > e.date ? e.end : e.date; if (last >= from && e.date <= to) out.push(e.date); return out; }
-	let d = e.date; let guard = 0;
-	while (d <= to && guard++ < 800) {
-		if (d >= from) out.push(d);
-		if (rep === "daily") d = addD(d, 1);
-		else if (rep === "weekly") d = addD(d, 7);
-		else { const x = dOf(d); x.setMonth(x.getMonth() + 1); d = isoD(x); }
-		if (e.end && d > e.end) break;
-	}
-	return out;
+	const r = aturanEv(e); if (r) return kembang(e.date, r, from, to, e.ex);
+	const last = e.end && e.end > e.date ? e.end : e.date; return last >= from && e.date <= to ? [e.date] : [];
 }
 const tOf = (date: string, time?: string) => new Date(`${date}T${time || "07:00"}`).getTime();
 
@@ -70,8 +70,8 @@ export function occurrences(p: MedProPlugin, from: string, to: string, withConsu
 	const a = agenda(p); const out: Occ[] = [];
 	for (const e of a.events) {
 		for (const d of expand(e, from, to)) {
-			const multi = (e.repeat ?? "none") === "none" && e.end && e.end > e.date ? { from: e.date, to: e.end } : undefined;
-			out.push({ key: `ev:${e.id}:${d}`, kind: e.kind, title: e.title, sub: [e.start ? `${e.start}${e.stop ? "–" + e.stop : ""}` : "", e.place].filter(Boolean).join(" · "), date: d, start: e.start, stop: e.stop, t: tOf(d, e.start), allDay: !e.start, ev: e, remind: e.remind, multi });
+			const multi = !aturanEv(e) && e.end && e.end > e.date ? { from: e.date, to: e.end } : undefined;
+			out.push({ key: `ev:${e.id}:${d}`, kind: e.kind, title: e.title, sub: [e.start ? `${e.start}${e.stop ? "–" + e.stop : ""}` : "", e.place].filter(Boolean).join(" · "), date: d, start: e.start, stop: e.stop, t: tOf(d, e.start), allDay: !e.start, ev: e, remind: e.remind, multi, done: e.st?.[aturanEv(e) ? d : ""] === "selesai" || undefined });
 		}
 	}
 	const k = K(p);
@@ -121,26 +121,6 @@ export function exams(p: MedProPlugin, learnedIds: string[], diseases: { id: str
 
 // ---------------------------------------------------------------- pengingat
 export function remindLabel(m: number) { return m === 0 ? "saat mulai" : m < 60 ? `${m} menit sebelum` : m < 1440 ? `${m / 60} jam sebelum` : `${m / 1440} hari sebelum`; }
-export function agendaReminders(p: MedProPlugin) {
-	const a = agenda(p); const now = Date.now();
-	const occ = occurrences(p, isoD(now - DAY), isoD(now + 8 * DAY));
-	let changed = false;
-	for (const o of occ) {
-		if (o.kind === "tugas" || o.done) continue;   // tugas sudah punya pengingat sendiri
-		for (const m of o.remind ?? []) {
-			const at = o.t - m * 60000; const key = `${o.key}:${m}`;
-			if (at > now || now - at > 6 * 3600e3 || a.notified[key]) continue;
-			a.notified[key] = now; changed = true;
-			const when = o.allDay ? (o.date === isoD() ? "hari ini" : o.date === isoD(now + DAY) ? "besok" : new Date(o.date).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" })) : `${o.date === isoD() ? "hari ini" : new Date(o.date).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" })} ${o.start ?? ""}`;
-			const msg = `${KIND[o.kind].icon} ${o.title} — ${when}${o.sub ? ` (${o.sub})` : ""}`;
-			new Notice(`⏰ Pengingat: ${msg}`, 15000); play("chime");
-			if (a.sysNotif && typeof Notification !== "undefined" && Notification.permission === "granted") { try { new Notification("MedPro · Pengingat", { body: msg }); } catch { /* */ } }
-		}
-	}
-	// bersihkan catatan lama
-	for (const [k, t] of Object.entries(a.notified)) if (now - t > 30 * DAY) { delete a.notified[k]; changed = true; }
-	if (changed) p.requestSave();
-}
 
 // ---------------------------------------------------------------- kebiasaan
 export const habitDue = (h: Habit, d = isoD()) => h.days.includes(dOf(d).getDay());

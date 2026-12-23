@@ -39,7 +39,7 @@ export const PUSAT: Pusat[] = [
 		groups: [["Penunjang & alat periksa", ["mradio", "malat", "melektroda", "mkaliper"]], ["Alat klinis", ["mklinis", "melektrolit", "mpolalab"]], ["Pencitraan & satuan", ["mpacs", "mmikroskop", "mkonversi", "mbandskor"]]] },
 	{ id: "dx", e: "🩺", t: "Diagnosis & Penyakit", short: "Diagnosis", d: "960 penyakit, diagnosis banding, keluhan utama, ICD-10", c: "#2563eb", icon: "search",
 		main: ["medpenyakit", "mddx", "mkeluhan", "micd"],
-		groups: [["Referensi", ["mskd", "mtanda", "mpato"]], ["Penalaran", ["mnalar", "mbandskor", "mistilah", "msemesta"]]] },
+		groups: [["Referensi", ["mskd", "mtanda", "mpato"]], ["Penalaran", ["mnalar", "mbandskor", "mrujukan", "mistilah", "msemesta"]]] },
 	{ id: "ibu", e: "🤰", t: "Ibu & Anak", short: "Ibu & anak", d: "Pediatri & grafik tumbuh, obstetri, neonatus, imunisasi, MTBS", c: "#db2777", icon: "baby",
 		main: ["mpediatri", "mobstetri", "mneonat", "mimun"],
 		groups: [["Anak", ["mmtbs", "mvaksin", "mkoreksi"]], ["Ibu", ["mgine"]]] },

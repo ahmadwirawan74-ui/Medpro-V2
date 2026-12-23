@@ -17,7 +17,7 @@ import { PF } from "./med-pf";
 import { PFM } from "./med-pf-skdi";
 import { deepOf, findDisease, frameOf, keyPoints, qa, redFlagsOf, splitTop } from "./dz51/index";
 import { KIND_IC, QKind, chapterQ } from "./dz-quiz51";
-import { klasTables, txLead } from "./dz-extra";
+import { klasTables, tandaT, txLead } from "./dz-extra";
 import { drugById, openDrug } from "./medis";
 import { openPf, openPfMat } from "./med-pfui";
 import { anatForDisease, openAnat } from "./med-anat";
@@ -26,6 +26,7 @@ import { store, save } from "./kit";
 import { play } from "./sound";
 import { rnChapterBox } from "./rn/ui";
 import { pasangCariMateri } from "./ui/cari-materi";
+import { BARU_T } from "./dz-plus-t";
 
 interface BookState { done: Record<string, string[]>; mode: "utuh" | "bab"; at: Record<string, number>; q: Record<string, number>; /** penanda per bab */ mk?: Record<string, string[]> }
 const bs = (hub: HubView) => { const s = store<BookState>(hub, "dzBook", () => ({ done: {}, mode: "utuh", at: {}, q: {} })); s.done ??= {}; s.at ??= {}; s.q ??= {}; s.mode ??= "utuh"; return s; };
@@ -256,7 +257,15 @@ function chapters(hub: HubView, d: Disease, nav: BookNav, color: string): Ch[] {
 		const cg = (p?.cegah ?? []).filter((c) => c !== "—");
 		if (cg.length) { sub(el, "🛡️", "Pencegahan"); mlist(el, cg); }
 		if (p?.ktrl?.length) { sub(el, "📅", isT(d) ? "Kontrol, pemantauan & target" : "Tindak lanjut & rujuk balik"); mlist(el, p.ktrl); }
+		tandaT(el, d.id, BARU_T.has(`${d.id}:ktrl`) ? "ktrl" : "cegah");
 		const b = el.createDiv("mp-ml-act"); const s = b.createEl("button", { cls: "mp-ml-mini", text: "💬 Leaflet & kalimat edukasi siap bagikan" }); s.onclick = () => nav.goTab("pasien");
+	} });
+
+	const pk = ([["a", "🧒", "Anak"], ["h", "🤰", "Kehamilan"], ["m", "🤱", "Menyusui"], ["l", "👵", "Lansia"]] as const).filter((r) => p?.pop?.[r[0]]);
+	if (pk.length) add({ id: "pop", ic: "👪", t: "Anak, hamil, menyusui & lansia", kinds: ["Terapi"], size: size(pk.map((r) => p?.pop?.[r[0]] ?? "")), draw: (el) => {
+		for (const [k, ic, t] of pk) { sub(el, ic, t); para(el, p?.pop?.[k] ?? ""); }
+		tandaT(el, d.id, "pop");
+		const b = el.createDiv("mp-ml-act"); const s = b.createEl("button", { cls: "mp-ml-mini", text: "💊 Status obat per kelompok" }); s.onclick = () => nav.goTab("pop");
 	} });
 
 	const komp = [...(d.komp ?? []), ...x.komp];

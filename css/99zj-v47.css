@@ -812,18 +812,8 @@
 .mp .mp-v3-nrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .mp .mp-v3-nrow > button { flex: 1 1 140px; }
 .mp button.mp-v3-ngo { margin-top: 12px; height: 40px; padding: 0 18px; border-radius: 999px; border: 0; font-weight: 850; color: #fff; background: linear-gradient(135deg, #7c3aed, #db2777); cursor: pointer; box-shadow: 0 10px 22px -12px #db2777; }
-
-/* ===== 4.7 — kalender: nama libur terbaca di layar sempit ===== */
-.mp .mp-ag-holi { font-size: 11px; }
-.mp.mp-narrow .mp-ag-holi { font-size: 11px; height: 4px; width: 62%; max-width: 30px; margin: 3px auto 0; border-radius: 4px; background: #ef4444; }
-.mp.mp-narrow .mp-ag-cell.is-cuti .mp-ag-holi { background: #f59e0b; }
-.mp.mp-narrow .mp-ag-holit { display: none; }
-.mp .mp-ag-hlist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; }
-.mp .mp-ag-hlh { font-size: 12px; font-weight: 850; color: var(--text-muted); margin-right: 2px; }
 .mp :where(.mp-ag-hlist) button.mp-ag-hchip { display: inline-flex; align-items: center; gap: 7px; height: auto; min-height: 32px; padding: 4px 12px 4px 5px; border-radius: 999px; border: 1px solid rgba(239, 68, 68, .35); background: rgba(239, 68, 68, .08); color: #b91c1c; font-size: 12.5px; font-weight: 750; cursor: pointer; box-shadow: none; transition: transform .15s; }
 .mp :where(.mp-ag-hlist) button.mp-ag-hchip:active { transform: scale(.97); }
 .mp :where(.mp-ag-hlist) button.mp-ag-hchip.is-cuti { border-color: rgba(245, 158, 11, .4); background: rgba(245, 158, 11, .1); color: #92400e; }
 .mp :where(.mp-ag-hlist) button.mp-ag-hchip.is-sel { box-shadow: 0 0 0 2px currentColor; }
-.mp .mp-ag-hcd { padding: 2px 8px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 850; white-space: nowrap; }
-.mp .mp-ag-hchip.is-cuti .mp-ag-hcd { background: #b45309; }
 .mp .mp-ag-lk:not(.is-on) { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }

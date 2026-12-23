@@ -90,6 +90,8 @@ export const CATS: { id: string; name: string; icon: string; color: string }[] =
 	{ id: "imun", name: "Reumatologi & imunologi", icon: "🛡️", color: "#64748b" },
 ];
 
+import { isiDariLabel } from "./label-fda";
+import { isiPantau } from "./pantau91";
 import { A, C, LACT_OK, PREG_SAFE, drop, fx, inj, kap, kg, kgd, syr, tab, tx } from "./med-helpers";
 import { DRUGS2 } from "./med-data2";
 import { DRUGS_DM26 } from "./med-data-dm26";
@@ -1738,7 +1740,7 @@ const EDU: Record<string, string[]> = {
 	sertralin: ["Efek penuh muncul 4–6 minggu; jangan berhenti mendadak.", "Laporkan bila muncul pikiran menyakiti diri."],
 };
 
-export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5, ...DRUGS6, ...DRUGS_DM26].map(applyDoseFix).map((d) => ({ ...d, preps: PREP_EXTRA[d.id]?.length ? [...d.preps, ...PREP_EXTRA[d.id].filter((x) => !d.preps.some((y) => y.label === x.label))] : d.preps, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
+export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5, ...DRUGS6, ...DRUGS_DM26].map(applyDoseFix).map(isiDariLabel).map(isiPantau).map((d) => ({ ...d, preps: PREP_EXTRA[d.id]?.length ? [...d.preps, ...PREP_EXTRA[d.id].filter((x) => !d.preps.some((y) => y.label === x.label))] : d.preps, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
 
 // ================================================================ INTERAKSI
 export type Sev = "kontra" | "mayor" | "moderat" | "minor";

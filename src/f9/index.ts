@@ -1,5 +1,6 @@
 /** MedPro 9 — pintu masuk halaman baru. Modul hanya menjalankan apa pun saat halamannya dibuka. */
 import { renderModul } from "./modul";
+import { renderRujukan } from "../resep/rujukan";
 import { renderRakit } from "./rakit";
 import { renderBencana } from "./simbencana";
 import { renderSejarah } from "./sejarah";
@@ -36,6 +37,6 @@ import { renderFraktur } from "./fraktur";
 import { renderFisiologi } from "./fisiologi";
 import { renderKonversi } from "./konversi";
 type Fn = (hub: HubView, el: HTMLElement) => void;
-const HAL: Partial<Record<Page9, Fn>> = { mstudio: renderStudio, mnalar: renderNalar, mnyeri: renderNyeri, mbandskor: renderBandSkor, mmonitor: renderMonitor, msimtriase: renderSimTriase, mkomando: renderKomando, mtrauma: renderTrauma, mobataman: renderObatAman, mkonversi: renderKonversi, mmikroskop: renderLabVirtual, mpacs: renderPacs, mskopi: renderSkopi, mkranial: renderKranial, mfraktur: renderFraktur, mfisiologi: renderFisiologi, mpuskesmas: renderPuskesmas, mprotokol: renderProtokol, mbedahlab: renderBedahlab, mpompa: renderPompa, mescape: renderEscape, mlisan: renderLisan, mcerdas: renderCerdas, mpetapikir: renderPetaPikir, msemesta: renderSemesta, moklusi: renderOklusi, mistana: renderIstana, msejarah: renderSejarah, msimbencana: renderBencana, mrakit: renderRakit, mmodul: renderModul, mistilah: renderIstilah, msuara: renderSuara };
+const HAL: Partial<Record<Page9, Fn>> = { mstudio: renderStudio, mnalar: renderNalar, mnyeri: renderNyeri, mbandskor: renderBandSkor, mmonitor: renderMonitor, msimtriase: renderSimTriase, mkomando: renderKomando, mtrauma: renderTrauma, mobataman: renderObatAman, mkonversi: renderKonversi, mmikroskop: renderLabVirtual, mpacs: renderPacs, mskopi: renderSkopi, mkranial: renderKranial, mfraktur: renderFraktur, mfisiologi: renderFisiologi, mpuskesmas: renderPuskesmas, mprotokol: renderProtokol, mbedahlab: renderBedahlab, mpompa: renderPompa, mescape: renderEscape, mlisan: renderLisan, mcerdas: renderCerdas, mpetapikir: renderPetaPikir, msemesta: renderSemesta, moklusi: renderOklusi, mistana: renderIstana, msejarah: renderSejarah, msimbencana: renderBencana, mrakit: renderRakit, mmodul: renderModul, mrujukan: renderRujukan, mistilah: renderIstilah, msuara: renderSuara };
 export function renderF9(hub: HubView, id: Page9, el: HTMLElement): void { el.addClass("mp-9"); const f = HAL[id]; if (f) f(hub, el); else empty(el, "wrench", "Halaman belum tersedia", id); }
 export const belumAda = (S: Page9[]) => S.filter((x) => !HAL[x]);

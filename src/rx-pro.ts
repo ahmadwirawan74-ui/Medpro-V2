@@ -8,13 +8,14 @@ import { PT, ctxPop, ptShort } from "./smart";
 import { alatResep, belumDiisi, catat, hapusBaris, jaga, resetUndo, statusKategori, sumberPasien, tandaBaris, tombolResep } from "./rx/alat";
 import { doseVisual, ixMatrix, quickBar, scheduleCard } from "./rx/studio";
 import { parkAndNew, parked, touch } from "./rx/drafts";
+import { keStudio, pintasStudio, renderStudio } from "./resep/studio";
 import { dsToast, tanya } from "./ui/ds";
 import { Notice, normalizePath, setIcon } from "obsidian";
 import qrcode from "qrcode-generator";
 import type { HubView } from "./hub-view";
 import type { Drug, Prep } from "./med-data";
 import { DISEASES, Disease, RxItem } from "./med-dis";
-import { DEFAULT_PT, Patient, ageMonths, apls, calc, crcl, num as nf, regText, searchDrugs } from "./med-engine";
+import { DOSIS_TETAP, DEFAULT_PT, Patient, ageMonths, apls, calc, crcl, num as nf, regText, searchDrugs } from "./med-engine";
 import { autoPrep, autoReg, parseAgeMonths, roman } from "./med-rx";
 import { allDrugs, catOf, med, openDrug } from "./medis";
 import { runCheck } from "./f-rxcheck";
@@ -39,14 +40,15 @@ import { Etk, doseThumb, etiketCard as etkCard, jarArt, packetArt } from "./dose
 // ================================================================== model
 export type Meal = "sebelum" | "sesudah" | "bersama" | "kosong" | "bebas" | "-";
 export interface PLine { k: string; d?: string; from?: string; name: string; prep: number; dose: number; unit: string; freq: number; days: number; qty?: number; meal: Meal; hs?: boolean; pg?: string; r?: string; s?: string; note?: string; auto?: boolean; form?: string; reg?: number;
-	/** 4.4: jumlah per pakai untuk sediaan non-mg (tetes, semprot, hirupan, ovula) */ per?: number; /** 4.4: lokasi pakai (OD/OS/ODS, AD/AS/ADS, NDS) */ site?: string; /** 4.4: area kulit (FTU) */ area?: string; /** 4.4: indikasi p.r.n. */ prn?: string; /** 4.4: jenis sediaan manual */ sk?: SedK; /** 4.4: baris racikan (salep/krim) */ rk?: boolean }
-export interface PPt { name: string; age: string; w: string; addr: string; sex: "L" | "P"; scr: string; egfr: string; preg: boolean; lact: boolean; allergy: string; phone: string }
+	/** 4.4: jumlah per pakai untuk sediaan non-mg (tetes, semprot, hirupan, ovula) */ per?: number; /** 4.4: lokasi pakai (OD/OS/ODS, AD/AS/ADS, NDS) */ site?: string; /** 4.4: area kulit (FTU) */ area?: string; /** 4.4: indikasi p.r.n. */ prn?: string; /** 4.4: jenis sediaan manual */ sk?: SedK; /** 4.4: baris racikan (salep/krim) */ rk?: boolean;
+	/** Resep Studio: interval jam yang ditulis dokter (mis. 8 = tiap 8 jam). Berbeda dari "3× sehari" dan tidak pernah diubah diam-diam. */ iv?: number; /** batas pemakaian per 24 jam untuk obat bila perlu */ mk?: number; /** jam minum yang ditetapkan pengguna, "HH:MM" */ jam?: string[]; /** regimen (indikasi) yang dipilih pengguna */ rf?: number; /** isi satu botol (mL) yang diserahkan */ isi?: number; /** mulai halaman baru di lembar resep */ pb?: boolean }
+export interface PPt { name: string; age: string; w: string; addr: string; sex: "L" | "P"; scr: string; egfr: string; preg: boolean; lact: boolean; allergy: string; phone: string; /** Resep Studio, semua opsional */ dob?: string; h?: string; hx?: string; hepar?: string; rutin?: string[]; kode?: string; /** status hamil/menyusui sudah ditanyakan */ tanyaHamil?: boolean }
 export interface DxRef { name: string; id: string; icd: string }
-export interface Draft { pid: string; pt: PPt; dx: string; dxId: string; icd: string; more?: DxRef[]; lines: PLine[]; note: string; ctrl: string; iter: number; renalAuto: boolean; cito?: boolean; pim?: boolean; pgOpt?: Record<string, { caps?: boolean; fill?: boolean }>; pgNext?: string }
+export interface Draft { pid: string; pt: PPt; dx: string; dxId: string; icd: string; more?: DxRef[]; lines: PLine[]; note: string; ctrl: string; iter: number; renalAuto: boolean; cito?: boolean; pim?: boolean; pgOpt?: Record<string, { caps?: boolean; fill?: boolean }>; pgNext?: string; /** sidik isi resep saat ditinjau pengguna; berubah isi = kembali DRAF */ sah?: { h: string; t: number } }
 export interface Fav { id: string; name: string; dx: string; dxId: string; lines: PLine[]; t: number }
 export interface Hist { id: string; t: number; pid: string; pname: string; dx: string; dxId: string; lines: PLine[]; pt: PPt; txt: string; n: number; abx: boolean; inj: boolean }
 export type Stock = "ada" | "sedikit" | "habis";
-interface RS { tab: string; draft: Draft; fav: Fav[]; hist: Hist[]; stock: Record<string, Stock>; sig: string; useSig: boolean; qr: boolean; month: string; hq: string; sq: string; showSig: boolean; panel: string; ptEdit?: boolean; safeOpen?: boolean; rkBack?: boolean }
+export interface RS { tab: string; draft: Draft; fav: Fav[]; hist: Hist[]; stock: Record<string, Stock>; sig: string; useSig: boolean; qr: boolean; month: string; hq: string; sq: string; showSig: boolean; panel: string; ptEdit?: boolean; safeOpen?: boolean; rkBack?: boolean; gaya?: "klasik" | "studio"; pilihGaya?: boolean }
 export const newPt = (): PPt => ({ name: "", age: "", w: "", addr: "", sex: "L", scr: "", egfr: "", preg: false, lact: false, allergy: "", phone: "" });
 export const newDraft = (): Draft => ({ pid: "", pt: newPt(), dx: "", dxId: "", icd: "", more: [], lines: [], note: "", ctrl: "", iter: 0, renalAuto: true });
 /** Semua diagnosis resep (utama + tambahan), mis. BPPV + Hipertensi + Vascular headache. */
@@ -105,8 +107,8 @@ function defPrep(d: Drug, type: "anak" | "dewasa"): number {
 function defDays(d: Drug): number { return isAbx(d) ? 5 : ["kardio", "endo"].includes(d.cat) ? 30 : d.cat === "topikal" ? 7 : 3; }
 export interface Auto { dose: number; unit: string; freq: number; prep: number; reg: number; lo?: number; hi?: number; regTxt?: string }
 /** Hitung dosis bawaan untuk pasien: regimen & sediaan dipilih otomatis (dosis anak per kg). */
-export function autoDose(d: Drug, c: Ctx, prepForce?: number): Auto {
-	const picked = autoReg(d, c.pt);
+export function autoDose(d: Drug, c: Ctx, prepForce?: number, regForce?: number): Auto {
+	const picked = regForce !== undefined && d.regs[regForce] ? { reg: d.regs[regForce], idx: regForce } : autoReg(d, c.pt);
 	let prep = prepForce !== undefined && prepForce >= 0 && d.preps[prepForce] ? prepForce : -1, dose = 0, unit = "mg", freq = 1, reg = -1, lo: number | undefined, hi: number | undefined, regTxt: string | undefined;
 	if (picked) {
 		reg = picked.idx; regTxt = regText(picked.reg);
@@ -167,8 +169,8 @@ export function newLine(d: Drug, c: Ctx, prepForce?: number, days?: number): PLi
 }
 /** Nilai yang dipakai: baris otomatis dihitung ulang tiap kali data pasien berubah. */
 export function eff(l: PLine, d: Drug | undefined, c: Ctx): { dose: number; unit: string; freq: number; a?: Auto } {
-	if (d && l.auto) { const a = autoDose(d, c, l.prep); return { dose: a.dose, unit: a.unit, freq: l.freq === 0 ? 0 : a.freq, a }; }
-	return { dose: l.dose, unit: l.unit, freq: l.freq };
+	if (d && l.auto) { const a = autoDose(d, c, l.prep, l.rf); return { dose: a.dose, unit: a.unit, freq: l.freq === 0 ? 0 : l.iv ? 24 / l.iv : a.freq, a }; }
+	return { dose: l.dose, unit: l.unit, freq: l.iv && l.freq > 0 ? 24 / l.iv : l.freq };
 }
 export function freeze(l: PLine, d: Drug | undefined, c: Ctx) { if (!l.auto) return; const e = eff(l, d, c); l.dose = e.dose; l.unit = e.unit; if (l.freq !== 0) l.freq = e.freq; l.auto = false; }
 
@@ -176,13 +178,13 @@ export function freeze(l: PLine, d: Drug | undefined, c: Ctx) { if (!l.auto) ret
 type Lvl = "red" | "amber" | "blue";
 export interface W { lvl: Lvl; cat: string; t: string; k?: string; act?: [string, () => void][] }
 export interface LO { sd: Sed; l: PLine; d?: Drug; p?: Prep; form: string; r: string; s: string; qty: number; units: number | null; ml: number | null; dose: number; unit: string; freq: number; puyer: boolean; abx: boolean; renal?: RD.RenalRule; renalOn: boolean; lay: string; slots: string[]; mealTxt: string; price: [number, number] | null; strength: string; narko: boolean; psiko: boolean; hep?: HepRule; hepOn?: boolean }
-const strengthOf = (p?: Prep) => (p ? p.label.replace(/^(Tablet( vagina)?|Kapsul|Kaplet|Sirup( kering)?( forte)?|Suspensi( forte)?|Drops?|Tetes( mata| telinga)?|Salep( mata)?|Injeksi|Ampul|Vial|Supositoria|Krim(\/salep|\/losio)?|Salep\/krim|Gel(\/krim| oral)?|Losio(\/sampo)?|Bedak|Sampo|Larutan(\/foam)?|Obat kumur|Semprot hidung|Spray|MDI|Turbuhaler|Patch|Sachet( untuk)?|Serbuk(\/suspensi)?|Pasta|Tinktur)\s*/i, "").trim() : "");
+export const strengthOf = (p?: Prep) => (p ? p.label.replace(/^(Tablet( vagina)?|Kapsul|Kaplet|Sirup( kering)?( forte)?|Suspensi( forte)?|Drops?|Tetes( mata| telinga)?|Salep( mata)?|Injeksi|Ampul|Vial|Supositoria|Krim(\/salep|\/losio)?|Salep\/krim|Gel(\/krim| oral)?|Losio(\/sampo)?|Bedak|Sampo|Larutan(\/foam)?|Obat kumur|Semprot hidung|Spray|MDI|Turbuhaler|Patch|Sachet( untuk)?|Serbuk(\/suspensi)?|Pasta|Tinktur)\s*/i, "").trim() : "");
 /** Nama zat tanpa kata bentuk sediaan (mis. "Hidrokortison krim 1% / 2,5%" → "Hidrokortison"). */
 const baseName = (n: string) => { const x = n.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+(krim|salep|gel|losio|tetes|tablet|kapsul|sirup|suspensi|bedak|sampo|larutan|obat kumur|semprot|inhaler|injeksi|supositoria|ovula|patch|tinktur)\b.*$/i, "").replace(/\s+\d.*$/, "").trim(); return x.length >= 3 ? x : n; };
 export function fracWord(u: number): string { const w = Math.floor(u + 1e-9), f = u - w; const fr = Math.abs(f - 0.5) < 0.01 ? "½" : Math.abs(f - 0.25) < 0.01 ? "¼" : Math.abs(f - 0.75) < 0.01 ? "¾" : f > 0.01 ? nf(f) : ""; return w && fr ? `${w}${fr}` : w ? String(w) : fr || nf(u); }
 function romanU(u: number): string { const w = Math.floor(u + 1e-9), f = u - w; const fr = Math.abs(f - 0.5) < 0.01 ? "½" : Math.abs(f - 0.25) < 0.01 ? "¼" : Math.abs(f - 0.75) < 0.01 ? "¾" : ""; if (!fr && f > 0.01) return nf(u); return `${w ? roman(w) : ""}${fr}` || "I"; }
 export function spoon(ml: number): string | null { const q = Math.round((ml / 5) * 4) / 4; if (Math.abs(q * 5 - ml) > 0.26 || q <= 0) return null; return `cth ${romanU(q)}`; }
-function slotsOf(freq: number, hsx?: boolean): string[] { if (freq <= 0) return []; if (freq < 1) return [hsx ? "Malam" : "Pagi"]; return freq === 1 ? [hsx ? "Malam" : "Pagi"] : freq === 2 ? ["Pagi", "Malam"] : freq === 3 ? ["Pagi", "Siang", "Malam"] : ["Pagi", "Siang", "Sore", "Malam"]; }
+export function slotsOf(freq: number, hsx?: boolean): string[] { if (freq <= 0) return []; if (freq < 1) return [hsx ? "Malam" : "Pagi"]; return freq === 1 ? [hsx ? "Malam" : "Pagi"] : freq === 2 ? ["Pagi", "Malam"] : freq === 3 ? ["Pagi", "Siang", "Malam"] : ["Pagi", "Siang", "Sore", "Malam"]; }
 const MEAL_ABBR: Record<Meal, string> = { sebelum: "a.c.", sesudah: "p.c.", bersama: "d.c.", kosong: "a.c.", bebas: "", "-": "" };
 const MEAL_LAY: Record<Meal, string> = { sebelum: "30 menit sebelum makan", sesudah: "sesudah makan", bersama: "bersama makan", kosong: "saat perut kosong (1 jam sebelum makan)", bebas: "boleh sebelum atau sesudah makan", "-": "" };
 function priceRows(hub: HubView) { return hs(hub).prices ?? PRICE0; }
@@ -223,9 +225,9 @@ export function lineOut(hub: HubView, l: PLine, c: Ctx): LO {
 	let qty = l.qty ?? 0;
 	const abbr = ABBR[form] ?? "";
 	const strength = strengthOf(p);
-	const fq = freq <= 0 ? "p.r.n." : freq < 1 ? "1 dd" : `${fmtN(freq, 0)} dd`;
+	const fq = freq <= 0 ? "p.r.n." : l.iv ? `o.${fmtN(l.iv, 0)}.h.` : freq < 1 ? "1 dd" : `${fmtN(freq, 0)} dd`;
 	const meal = MEAL_ABBR[l.meal] ? ` ${MEAL_ABBR[l.meal]}` : "";
-	const tail = `${meal}${l.hs && freq === 1 ? " h.s." : ""}${freq > 0 && freq < 1 ? " (tiap 48 jam)" : ""}${freq <= 0 && l.prn ? ` (bila ${l.prn})` : ""}${abx && freq > 0 ? " (habiskan)" : ""}${l.note ? ` (${l.note})` : ""}`;
+	const tail = `${meal}${l.hs && freq === 1 ? " h.s." : ""}${l.iv && freq > 0 ? ` (tiap ${fmtN(l.iv, 0)} jam)` : freq > 0 && freq < 1 ? " (tiap 48 jam)" : ""}${freq <= 0 && l.prn ? ` (bila ${l.prn})` : ""}${freq <= 0 && l.mk ? ` (maks. ${fmtN(l.mk, 0)}× dalam 24 jam)` : ""}${abx && freq > 0 ? " (habiskan)" : ""}${l.note ? ` (${l.note})` : ""}`;
 	const qtyTxt = (q: number) => `${roman(q)}${narko || psiko ? ` (${RD.terbilang(q)})` : ""}`;
 	let r = "", s = "", lay = "";
 	if (units !== null && !puyer) {
@@ -240,7 +242,7 @@ export function lineOut(hub: HubView, l: PLine, c: Ctx): LO {
 		s = `S ${fq} pulv I${tail}`;
 		lay = "1 bungkus puyer";
 	} else if (ml !== null) {
-		const vol = form === "drop" ? 15 : 60;
+		const vol = l.isi && l.isi > 0 ? l.isi : form === "drop" ? 15 : 60;
 		if (!qty) qty = Math.max(1, Math.ceil((ml * doses) / vol - 1e-9));
 		r = `${l.name} ${abbr} ${strength} fl. ${roman(qty)}`;
 		const sp = form === "syr" ? spoon(ml) : null;
@@ -293,7 +295,7 @@ export function lineOut(hub: HubView, l: PLine, c: Ctx): LO {
 		if (row) { const tabs = puyer ? Math.ceil(units * qty) : qty; price = [row[2] * tabs, row[3] * tabs]; }
 	}
 	const inj = form === "inj" || form === "inf";
-	return { sd, l, d, p, form, r, s, qty, units, ml, dose, unit, freq, puyer, abx, renal: rule ?? undefined, renalOn, hep: hrule ?? undefined, hepOn, lay, slots: inj ? [] : slotsOf(freq, l.hs), mealTxt: inj || topical || !(["oral", "cair"].includes(sd.g) || puyer) ? "" : MEAL_LAY[l.meal], price, strength, narko, psiko };
+	return { sd, l, d, p, form, r, s, qty, units, ml, dose, unit, freq, puyer, abx, renal: rule ?? undefined, renalOn, hep: hrule ?? undefined, hepOn, lay, slots: inj || l.iv ? [] : slotsOf(freq, l.hs), mealTxt: inj || topical || !(["oral", "cair"].includes(sd.g) || puyer) ? "" : MEAL_LAY[l.meal], price, strength, narko, psiko };
 }
 
 /** Blok resep: satu R/ (baris tunggal) atau puyer campuran (beberapa obat dalam satu puyer). */
@@ -312,7 +314,7 @@ export function blocksOf(hub: HubView, c: Ctx): { blocks: Block[]; los: LO[] } {
 		const n = f.l.qty ?? (f.freq > 0 ? Math.max(1, Math.ceil(f.freq * f.l.days - 1e-9)) : Math.max(1, 2 * f.l.days));
 		const rows = grp.map((x) => { const mg = toMg(x.dose, x.unit); return `${x.l.name} ${nf(mg >= 10 ? Math.round(mg) : Math.round(mg * 10) / 10)} ${x.unit === "x" ? "" : "mg"}`.trim(); });
 		const narko = grp.some((x) => x.narko || x.psiko);
-		const fq = f.freq <= 0 ? "p.r.n." : `${fmtN(Math.max(1, f.freq), 0)} dd`;
+		const fq = f.freq <= 0 ? "p.r.n." : f.l.iv ? `o.${fmtN(f.l.iv, 0)}.h.` : `${fmtN(Math.max(1, f.freq), 0)} dd`;
 		const meal = MEAL_ABBR[f.l.meal] ? ` ${MEAL_ABBR[f.l.meal]}` : "";
 		const opt = c.dr.pgOpt?.[g] ?? {};
 		const r = `${rows.join("\n")}${opt.fill ? "\nSacch. lact. q.s." : ""}\n    m.f. ${opt.caps ? "caps." : "pulv."} dtd No. ${roman(n)}${narko ? ` (${RD.terbilang(n)})` : ""}`;
@@ -337,6 +339,7 @@ export function safety(hub: HubView, c: Ctx, los: LO[], rerender: () => void): W
 			const alt = o.d.preps.map((pp, i) => ({ pp, i })).filter((x) => x.pp.form === "supp" && x.pp.mg && toMg(o.dose, o.unit) / x.pp.mg >= 0.5 && toMg(o.dose, o.unit) / x.pp.mg <= 2);
 			W.push({ lvl: "red", cat: "Sediaan", k: o.l.k, t: `${o.l.name} ${o.strength}: dosis ${nf(toMg(o.dose, o.unit))} mg = ${fracWord(o.units)} supositoria per kali — kekuatan sediaan tidak sesuai. Pilih kekuatan lain atau sediaan oral.`, act: alt.slice(0, 2).map((x) => [`Pakai ${x.pp.label}`, () => { o.l.prep = x.i; delete o.l.qty; sv(hub); rerender(); }] as [string, () => void]) });
 		}
+		else if (o.form === "supp" && o.units !== null && o.units % 1 !== 0) W.push({ lvl: "amber", cat: "Sediaan", k: o.l.k, t: `${o.l.name} ${o.strength}: ${fracWord(o.units)} supositoria per kali. Supositoria tidak terbagi akurat, utamakan kekuatan yang pas atau sediaan lain.` });
 		if (o.sd.g === "mata" && o.d && o.d.cat !== "topikal") W.push({ lvl: "amber", cat: "Sediaan", k: o.l.k, t: `${o.l.name}: periksa sediaan mata yang dipilih.` });
 	}
 	// pemeriksaan bersama (alergi, duplikasi, interaksi, usia, kehamilan, Fornas)
@@ -366,7 +369,7 @@ export function safety(hub: HubView, c: Ctx, los: LO[], rerender: () => void): W
 			if (o.renal.avoid) W.push({ lvl: "red", cat: "Ginjal", k, t: `${d.name} — ${o.renal.t}.` });
 			else if (o.renalOn) W.push({ lvl: "blue", cat: "Ginjal", k, t: `${d.name} disesuaikan otomatis (${c.crLbl} ${nf(c.cr)}): ${o.renal.t}.` });
 			else W.push({ lvl: "amber", cat: "Ginjal", k, t: `${d.name} perlu disesuaikan (${c.crLbl} ${nf(c.cr)}): ${o.renal.t}.`, act: o.l.r ? undefined : [["Sesuaikan otomatis", () => { dr.renalAuto = true; sv(hub); rerender(); }]] });
-		} else if (c.cr > 0 && c.cr < 60 && d.renal) W.push({ lvl: c.cr < 30 ? "amber" : "blue", cat: "Ginjal", k, t: `${d.name} — ${d.renal}` });
+		} else if (c.cr > 0 && c.cr < 60 && d.renal) W.push({ lvl: c.cr < 30 && !DOSIS_TETAP.test(d.renal) ? "amber" : "blue", cat: "Ginjal", k, t: `${d.name} — ${d.renal}` });
 		// hati (Child-Pugh)
 		if (o.hep) {
 			const cls = cpOf(c.hub, dr.pid);
@@ -439,8 +442,8 @@ export function safety(hub: HubView, c: Ctx, los: LO[], rerender: () => void): W
 
 // ================================================================== teks keluaran
 export const docOf = (hub: HubView) => med(hub.plugin).doc ?? { name: "", sip: "", addr: "", city: "", phone: "" };
-const dName = (n: string) => (n ? (n.toLowerCase().startsWith("dr") ? n : `dr. ${n}`) : "dr. ……………………");
-function hashCode(s: string): string { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } let h2 = 0x12345; for (let i = s.length - 1; i >= 0; i--) { h2 = Math.imul(h2 ^ s.charCodeAt(i), 0x5bd1e995) >>> 0; } const x = (h.toString(36) + h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g, "").padEnd(8, "7").slice(0, 8); return `${x.slice(0, 4)}-${x.slice(4)}`; }
+export const dName = (n: string) => (n ? (n.toLowerCase().startsWith("dr") ? n : `dr. ${n}`) : "dr. ……………………");
+export function hashCode(s: string): string { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } let h2 = 0x12345; for (let i = s.length - 1; i >= 0; i--) { h2 = Math.imul(h2 ^ s.charCodeAt(i), 0x5bd1e995) >>> 0; } const x = (h.toString(36) + h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g, "").padEnd(8, "7").slice(0, 8); return `${x.slice(0, 4)}-${x.slice(4)}`; }
 export function rxPlain(hub: HubView, c: Ctx, blocks: Block[]): string {
 	const doc = docOf(hub); const dr = c.dr; const W = 46;
 	const center = (s: string) => " ".repeat(Math.max(0, Math.floor((W - s.length) / 2))) + s;
@@ -464,10 +467,10 @@ function verifyText(hub: HubView, c: Ctx, blocks: Block[]): { code: string; text
 const DAYS_TXT = (n: number) => (n >= 28 && n % 7 === 0 ? `${n / 7} minggu` : `${n} hari`);
 export function layLine(o: LO): string {
 	if (o.form === "inj" || o.form === "inf") return o.lay;
-	const when = o.freq <= 0 ? `bila perlu${o.l.prn ? ` (${o.l.prn})` : ""}` : o.freq < 1 ? "1 kali setiap 2 hari" : `${fmtN(o.freq, 0)} kali sehari${o.slots.length ? ` (${o.slots.join(", ").toLowerCase()})` : ""}`;
+	const when = o.freq <= 0 ? `bila perlu${o.l.prn ? ` (${o.l.prn})` : ""}${o.l.mk ? `, paling banyak ${fmtN(o.l.mk, 0)} kali dalam 24 jam` : ""}` : o.l.iv ? `setiap ${fmtN(o.l.iv, 0)} jam` : o.freq < 1 ? "1 kali setiap 2 hari" : `${fmtN(o.freq, 0)} kali sehari${o.slots.length ? ` (${o.slots.join(", ").toLowerCase()})` : ""}`;
 	return `${o.lay}, ${when}${o.mealTxt ? `, ${o.mealTxt}` : ""}${o.l.days && o.freq > 0 ? `, selama ${DAYS_TXT(o.l.days)}` : ""}${o.l.note ? ` — ${o.l.note}` : ""}`;
 }
-function waText(hub: HubView, c: Ctx, los: LO[]): string {
+export function waText(hub: HubView, c: Ctx, los: LO[]): string {
 	const dr = c.dr; const fk = faskes(hub);
 	const L: string[] = [`Halo ${dr.pt.name || "Bapak/Ibu"} 👋`, `Berikut cara minum obat dari ${dName(docOf(hub).name)}${fk.name ? ` (${fk.name})` : ""}${dr.dx ? ` untuk ${dxLabel(dr)}` : ""}:`, ""];
 	los.forEach((o, i) => {
@@ -815,7 +818,7 @@ function rxPicker(parent: HTMLElement, hub: HubView, onPick: (d: Drug, prep?: nu
 }
 
 // ================================================================== tanda tangan digital
-function sigPad(hub: HubView, el: HTMLElement) {
+export function sigPad(hub: HubView, el: HTMLElement) {
 	const s = rxs(hub);
 	const box = el.createDiv("mp-rxp-sig");
 	const cv = box.createEl("canvas", { cls: "mp-rxp-sigcv", attr: { width: "600", height: "220" } });
@@ -845,11 +848,15 @@ function sigPad(hub: HubView, el: HTMLElement) {
 export function renderRxPro(hub: HubView, el: HTMLElement, diseaseList: (el: HTMLElement) => void) {
 	const s = rxs(hub);
 	el.addClass("mp-k");
+	if (!s.pilihGaya) s.gaya = "klasik"; // bawaan Klasik; Studio dipakai bila pengguna sendiri memilihnya
+	if (s.gaya === "studio") { renderStudio(hub, el, diseaseList); return; }
 	const act = pageHead(el, { icon: "file-text", title: "Resep", sub: "Tulis resep bebas dengan hitung jumlah otomatis, cek keamanan, PDF ber-QR, etiket bergambar & WhatsApp", color: "#0891b2" });
 	btn(act, "Cek resep pintar", "shield-check", () => hub.navigate("mcekresep"), "soft");
+	btn(act, "Tampilan Studio", "sparkles", () => { keStudio(hub, s.draft.lines.length ? "tulis" : "mulai"); }, "soft");
 	if (["tulis", ""].includes(s.tab) || !["penyakit", "fav", "riwayat", "stok", "stat"].includes(s.tab)) alatResep(hub, act, () => rerender(hub));
 	const T: [string, string, string, number?][] = [["tulis", "Tulis", "pen-line", s.draft.lines.length], ["penyakit", "Per penyakit", "stethoscope"], ["fav", "Favorit", "star", s.fav.length], ["riwayat", "Riwayat", "history", s.hist.length], ["stok", "Stok", "package", Object.values(s.stock).filter((x) => x === "habis").length], ["stat", "Statistik", "bar-chart-3"]];
 	tabs(el, T.map(([id, label, icon, n]) => ({ id, label, icon, n })), s.tab, (id) => { s.tab = id; sv(hub); rerender(hub); }, "mp-rxp-tabs");
+	if (!["penyakit", "fav", "riwayat", "stok", "stat"].includes(s.tab)) pintasStudio(hub, el);
 	if (s.tab === "penyakit") { const w = el.createDiv(); diseaseList(w); return; }
 	if (s.tab === "fav") return favTab(hub, el);
 	if (s.tab === "riwayat") return histTab(hub, el);
@@ -1283,7 +1290,7 @@ function lineCard(hub: HubView, box: HTMLElement, l: PLine, i: number, c: Ctx, r
 		if (!l.rk) doseVisual(body.createDiv("mp-rxv"), o);
 		// --- frekuensi
 		const fq = eff(l, d, cc).freq;
-		chipRow(body, "Berapa kali sehari", FREQS, String(fq), (v) => set(() => { l.freq = +v; delete l.qty; }));
+		chipRow(body, "Berapa kali sehari", FREQS, l.iv ? "" : String(fq), (v) => set(() => { l.freq = +v; delete l.iv; delete l.qty; }));
 		if (fq <= 0) {
 			const r = chipRow(body, "Bila perlu untuk", PRN_IND.map((x) => [x, x] as [string, string]), l.prn ?? "", (v) => { l.prn = l.prn === v ? undefined : v; sv(hub); draw(); live(); });
 			const b = r.createEl("button", { cls: "mp-rx4-chip is-add", text: "lainnya…" }); b.onclick = async () => { const t = await askText("Bila perlu untuk…", l.prn ?? "", "mis. nyeri kepala"); if (t !== null) { l.prn = t.trim() || undefined; sv(hub); draw(); live(); } };
@@ -1433,7 +1440,7 @@ export function costCard(hub: HubView, el: HTMLElement, los: LO[]) {
 
 /** 4.7: obat luar (selain per oral) memakai etiket biru, obat dalam etiket putih. */
 const isLuar = (o: LO) => !["oral", "cair", "lain"].includes(o.sd.g);
-function etkOf(hub: HubView, c: Ctx, o: LO): Etk {
+export function etkOf(hub: HubView, c: Ctx, o: LO): Etk {
 	const fk = faskes(hub); const doc = docOf(hub);
 	const prn = o.freq <= 0 || /p\.?\s?r\.?\s?n|bila perlu/i.test(`${o.s} ${o.l.note ?? ""}`);
 	const pr = (o.p ?? { form: o.sd.k === "kap" ? "kap" : o.sd.k === "supp" ? "supp" : o.sd.k === "drop" ? "drop" : ["syr", "susp"].includes(o.sd.k) ? "syr" : "tab", label: "" }) as Prep;
@@ -1477,7 +1484,7 @@ export function waCard(hub: HubView, el: HTMLElement, c: Ctx, los: LO[]) {
 }
 
 // ================================================================== tab lain
-function favTab(hub: HubView, el: HTMLElement) {
+export function favTab(hub: HubView, el: HTMLElement) {
 	const s = rxs(hub);
 	note(el, "Simpan racikan Anda dari tab Tulis (tombol Jadikan favorit). Dosis yang dihitung otomatis akan disesuaikan ulang dengan BB/usia pasien berikutnya.", "blue");
 	if (!s.fav.length) { empty(el, "star", "Belum ada favorit", "Susun resep di tab Tulis lalu tekan Jadikan favorit."); return; }
@@ -1490,7 +1497,7 @@ function favTab(hub: HubView, el: HTMLElement) {
 		btn(a, "Hapus", "trash-2", async () => { if (!await tanya(`Hapus favorit "${fv.name}"?`)) return; s.fav = s.fav.filter((x) => x !== fv); sv(hub); rerender(hub); }, "ghost");
 	}
 }
-function histTab(hub: HubView, el: HTMLElement) {
+export function histTab(hub: HubView, el: HTMLElement) {
 	const s = rxs(hub);
 	const k = card(el, { title: "Cari riwayat", icon: "search" });
 	const box = k.createDiv("mp-md-search"); setIcon(box.createSpan("mp-md-search-ic"), "search");
@@ -1518,7 +1525,7 @@ function histTab(hub: HubView, el: HTMLElement) {
 	inp.oninput = () => { s.hq = inp.value; draw(); };
 	draw();
 }
-function stockTab(hub: HubView, el: HTMLElement) {
+export function stockTab(hub: HubView, el: HTMLElement) {
 	const s = rxs(hub);
 	note(el, "Tandai ketersediaan obat di klinik/apotek Anda. Obat bertanda Habis akan diberi peringatan di resep beserta usulan penggantinya (golongan sama).", "blue");
 	const k = card(el, { title: "Stok obat klinik", icon: "package" });
@@ -1544,7 +1551,7 @@ function stockTab(hub: HubView, el: HTMLElement) {
 	inp.oninput = () => { s.sq = inp.value; draw(); };
 	draw();
 }
-function statTab(hub: HubView, el: HTMLElement) {
+export function statTab(hub: HubView, el: HTMLElement) {
 	const s = rxs(hub);
 	if (!s.hist.length) { empty(el, "bar-chart-3", "Belum ada data", "Statistik dihitung dari riwayat resep."); return; }
 	const mk = (t: number) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };

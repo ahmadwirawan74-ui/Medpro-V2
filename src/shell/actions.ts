@@ -13,6 +13,7 @@ import { modColor, modIcon } from "./modul";
 import { ui } from "./prefs";
 
 export interface Act { id: string; t: string; s: string; ic: string; c?: string; k?: string; go: () => void; on?: Page[]; mode?: "learn" | "clinic" }
+const aksiKal = (hub: HubView, a: string) => void import("../kal/ui/aksi").then((q) => q.aksi(hub, a));
 export function acts(hub: HubView): Act[] {
 	const P = hub.plugin, to = (p: Page) => () => hub.navigate(p), run = pomo(P).run, pid = PT(hub).pid ?? "";
 	const A = (id: string, t: string, s: string, pg: Page, go: () => void, o: Partial<Act> = {}): Act => ({ id, t, s, ic: modIcon(pg), c: modColor(pg), go, ...o });
@@ -26,7 +27,11 @@ export function acts(hub: HubView): Act[] {
 		A("fokus", run ? (isRunning(pomo(P)) ? "Jeda sesi fokus" : "Lanjutkan sesi fokus") : "Mulai sesi fokus", run ? "Timer sedang aktif" : `${pomo(P).focus} menit`, "mpomodoro", () => togglePomo(hub), { mode: "learn" }),
 		A("kuis", "Latihan soal", "Kuis kilat, benar/salah, kasus", "mlatihan", to("mlatihan"), { on: ["medpenyakit", "medpf"], mode: "learn" }),
 		A("ddx", "Diagnosis banding", "Dari gejala & temuan", "mddx", to("mddx"), { on: ["medpenyakit", "mkeluhan"] }),
-		A("acara", "Acara / jadwal baru", "Kalender & agenda", "magenda", to("magenda")),
+		A("acara", "Tambah jadwal", "Tulis dengan bahasa sehari-hari", "magenda", () => aksiKal(hub, "jadwal")),
+		A("harini", "Jadwal hari ini", "Kegiatan, tugas, dan waktu kosong", "magenda", () => aksiKal(hub, "hari")),
+		A("jagaber", "Jaga berikutnya", "Giliran terdekat di kalender", "magenda", () => aksiKal(hub, "jaga")),
+		A("kosongw", "Cari waktu kosong", "Celah di sela dinas", "magenda", () => aksiKal(hub, "kosong")),
+		A("tugasb", "Tambah tugas", "Daftar tugas pribadi", "magenda", () => aksiKal(hub, "tugas")),
 	];
 }
 /** Urut: cocok halaman → cocok mode → sisanya. */

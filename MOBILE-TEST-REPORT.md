@@ -1,16 +1,11 @@
-# MOBILE-TEST-REPORT — MedPro 8.0 Classic Reborn (tahap pratinjau)
+# Laporan uji ukuran layar
 
-Diuji 21 Desember 2026 di harness Chromium, viewport **390×844** (terang & gelap), 22 halaman kunci × 5 tampilan (5.13, 7.7, A, B, C). Bukan perangkat Android asli.
+23 Desember 2026, Chromium dengan Obsidian tiruan. Bukan HP Android sungguhan.
 
-| Pemeriksaan | Hasil |
-|---|---|
-| Galat konsol / galat halaman | 0 di semua tampilan dan halaman |
-| Overflow horizontal di wadah gulir utama | 0 halaman (diukur `scrollWidth − clientWidth` wadah gulir) |
-| Navigasi bawah (Beranda · Cari · + · Favorit · Menu) | Tampil di A/B/C; tidak menutupi isi terakhir |
-| Banner tambahan di materi penyakit HP | Diperbaiki (sebelumnya muncul banner "Penyakit" di atas materi A/B) |
-| Sapaan beranda B | Diperbaiki (teks dan tombol sempit karena ruang maskot) |
-| Bilah alat materi A/B di HP | Ikon saja, sticky di atas; chip "Lompat ke" bisa digeser |
+Ukuran: 360×800, 390×844, 412×915, 430×932, 844×390, 600×960, 768×1024, 1366×768, 1440×900, 1920×1080. Terang dan gelap bergantian.
 
-## Belum diuji (setelah desain dipilih)
+15 layar per ukuran, 150 layar, termasuk tampilan Klasik: tidak ada luapan ke samping, tombol keluar layar, tombol di bawah 24 px pada bagian Resep, tombol ikon tanpa nama, atau galat konsol.
 
-360×800, 412×915, 430×932, lanskap, tablet, split view; ukuran target sentuh per tombol (target ±44 px); papan ketik layar; WebView Android asli di Obsidian.
+Alur penuh (tulis, tinjau, jadwal, templat, racikan, latihan) dijalankan dengan klik nyata pada 1440×900 dan 390×844: 120 pemeriksaan lulus.
+
+Belum diuji: papan ketik layar, cubit untuk memperbesar, TalkBack, dan baterai di perangkat asli.

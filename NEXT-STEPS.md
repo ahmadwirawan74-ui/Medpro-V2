@@ -1,3 +1,13 @@
+<!-- resep-studio -->
+# Setelah Resep Studio
+
+1. Coba plugin uji di Obsidian Android, di vault cadangan.
+2. Minta apoteker meninjau data label dan daftar obat yang tidak boleh digerus.
+3. Lanjutkan mengisi celah obat dari label resmi: 207 obat belum punya data ginjal dan 237 belum punya data hati. Sebagian topikal dan cairan memang mungkin tidak memerlukannya.
+4. Coba kalender di HP: tekan lama untuk membuat, usap antarbulan, dan ekspor PDF.
+5. Unggah 9.1.0 memakai `PANDUAN-GITHUB.md`.
+<!-- /resep-studio -->
+
 # Langkah berikutnya
 
 ## Perlu orang

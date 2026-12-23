@@ -2,7 +2,7 @@
  * MedPro 7.4 — widget dashboard baru. Semua memakai data aktual MedPro; bila data belum ada, tampil keadaan kosong
  * (tanpa angka contoh). Pencarian tidak pernah memuat data pasien. EKG memakai sinyal sintetis yang diberi label.
  */
-import { addD, exams, isoD, occurrences } from "../agenda";
+import { addD, isoD, occurrences } from "../agenda";
 import { arenaDays, arenaStreak, arenaToday, levelOf } from "../arena";
 import { buildDzQuiz, rng, type DzQ } from "../dz-quiz51";
 import { learnedCount } from "../dz-learn";
@@ -173,18 +173,6 @@ export function wQuiz(h: HTMLElement, { hub }: Ctx) {
 		}
 	}
 	box.createDiv({ cls: "mp-k-hint", text: "Soal latihan disusun otomatis dari database penyakit MedPro." }); pick();
-}
-
-// ================================================================ 13 hitung mundur ujian (dari agenda pengguna)
-export function wExam(h: HTMLElement, { hub }: Ctx) {
-	const p = hub.plugin, L = exams(p, (med(p) as unknown as { dzLearned?: string[] }).dzLearned ?? [], DISEASES, (f, to) => focusMinBetween(pomo(p), f, to));
-	const b = pane(h, { title: "Hitung mundur ujian", icon: "toga", right: (r) => ib(r, "plus", "Tambah ujian di agenda", () => hub.navigate("magenda"), { cls: "is-sm" }) });
-	if (!L.length) { empty(b, "kalender", "Belum ada ujian di agenda", "Tambahkan UKMPPD, OSCE, ujian stase, atau presentasi — tanggalnya dari Anda.", { label: "Tambah di agenda", icon: "plus", on: () => hub.navigate("magenda") }); return; }
-	const e = L[0], c = b.createDiv("mp-hw-exam"); const big = c.createDiv("mp-hw-exam-d"); big.createDiv({ cls: "n", text: String(e.days) }); big.createDiv({ cls: "l", text: e.days === 1 ? "hari lagi" : "hari lagi" });
-	const tx = c.createDiv("mp-hw-exam-t"); tx.createDiv({ cls: "t", text: e.ev.title }); tx.createDiv({ cls: "s", text: new Date(e.date + "T00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) });
-	if (e.total) { const pr = tx.createDiv({ cls: "mp-hw-exam-p", attr: { role: "progressbar", "aria-valuenow": String(Math.round(e.pct * 100)), "aria-valuemin": "0", "aria-valuemax": "100", "aria-label": "Persiapan materi" } }); pr.createDiv().style.width = `${Math.round(e.pct * 100)}%`; tx.createDiv({ cls: "s", text: `Persiapan: ${e.learned}/${e.total} topik · ${nf(Math.round(e.hours))} jam fokus${e.target ? ` · target ${nf(e.target)} topik/hari` : ""}` }); }
-	if (L.length > 1) { const o = b.createDiv("mp-hw-exam-o"); for (const x of L.slice(1, 4)) { const r = o.createDiv("mp-hw-exam-i"); r.createSpan({ cls: "n", text: `${x.days} hr` }); r.createSpan({ text: x.ev.title }); } }
-	btn(b, "Buat rencana belajar", "toga", () => hub.navigate("magenda"), "soft", { sm: true });
 }
 
 // ================================================================ 20 tantangan EKG (sinyal sintetis, diberi label)

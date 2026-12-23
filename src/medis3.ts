@@ -24,6 +24,7 @@ import { parseAgeMonths, rxLine, rxText } from "./med-rx";
 import { SKDI_ROWS, SKDI_SKILLS, SKDI_SYS } from "./med-skdi";
 import { SK26_LONG, sk26Badge, sk26Items, sk26Of } from "./skd26";
 import { SKD26_REF } from "./skd2026";
+import { tautObat } from "./resep/taut";
 import { copyText, disclaimer, drugById, list, med, openDrug, section } from "./medis";
 import { play } from "./sound";
 import { dzQuiz, isLearned, progressPanel, toggleLearned } from "./dz-learn";
@@ -36,7 +37,7 @@ import { openPf } from "./med-pfui";
 import { anatForDisease, openAnat } from "./med-anat";
 import { rxPdfDoc, savePdf } from "./med-pdf";
 import { loadTemplate, renderRxPro, rxForDisease } from "./rx-pro";
-import { openCompare, openQuickCard } from "./dz-tools";
+import { PASANGAN, openCompare, openQuickCard } from "./dz-tools";
 import { pintasDz } from "./f9/konteks";
 import { renderPatoMap } from "./dz-mindmap";
 import { patoMap } from "./dz-pato";
@@ -54,6 +55,7 @@ import { hoverCard } from "./ui/hover";
 import { bertahap, pasangSaran, sorotKata } from "./ui/saran";
 import { fokusBaca } from "./ui/fokus";
 import { PLUS, cardsOf, dueCards, dxExtra, dzSettings, dzStats, fotoTab, klasTables, noteLearned, pasienTab, popTab, redFlagBox, ringkasExtra, roleBox, txLead, srcExtra, srsPanel, txExtra } from "./dz-extra";
+import { tahapTx } from "./dz/tahap";
 
 // ================================================================ util
 export { openDisease, openDiseaseSys } from "./dz/keadaan";
@@ -121,6 +123,7 @@ export function renderMedDisease(hub: HubView, el: HTMLElement) {
 	const lipat = root.createDiv("mp-dzh-lipat"); // koleksi & sorotan harian: terbuka hanya bila diminta
 	const fold = (ic: string, l: string, k: string, f: (h: HTMLElement) => void) => { const b = qa(ic, l, () => { const on = lipat.dataset.k !== k; lipat.empty(); lipat.dataset.k = on ? k : ""; quick.querySelectorAll("[data-lipat]").forEach((x) => x.toggleClass("is-on", on && x === b)); if (on) f(lipat); }); b.dataset.lipat = k; };
 	fold("🗂️", "Koleksi saya", "kol", (h) => collPane(hub, h, (id) => openDisease(hub, id)));
+	qa("⚖️", "Bandingkan", () => openCompare(hub, DISEASES[0], (id) => openDisease(hub, id), PASANGAN[0][1]));
 	fold("📅", "Penyakit hari ini", "hari", (h) => todayStrip(hub, h, (id) => openDisease(hub, id)));
 	try { bagianStrip(hub, root); } catch (e) { console.error(e); }
 	try { arenaPanel(hub, root, "penyakit"); } catch (e) { console.error(e); }
@@ -408,6 +411,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			}
 			dxExtra(hub, body, d, (id, tab) => openDisease(hub, id, tab));
 		} else if (DZ.tab === "tx") {
+			tahapTx(hub, body, d);
 			txLead(hub, body, d);
 			const rk = racikForDz(d.id);
 			if (rk.length) {
@@ -417,7 +421,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 				for (const t of rk) { const b = rc.createEl("button", { cls: "mp-rk-chip is-on", text: `${t.icon} ${t.name}` }); b.onclick = () => racikLoad(hub, t.id); }
 				rb.createDiv({ cls: "mp-rk-hint", text: "Gram, aturan pakai, etiket & resep dihitung otomatis di halaman Racik salep." });
 			}
-			sec("💊", "Farmakologi", d.farm, true, "is-accent");
+			sec("💊", "Farmakologi", d.farm, true, "is-accent"); window.setTimeout(() => { try { tautObat(hub, body); } catch (e) { console.error(e); } }, 0);
 			sec("🥗", "Nonfarmakologi", d.non);
 			sec("🗣️", "Edukasi pasien & keluarga", d.edu);
 			sec("⚠️", "Komplikasi", d.komp, true, "is-amber");

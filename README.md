@@ -13,6 +13,26 @@
 <img src="docs/screenshots/klasik-beranda.webp" width="900" alt="Beranda MedPro dengan tampilan 5.13.0 dan ikon medis baru">
 </div>
 
+## 9.1.0 — Resep, racikan, dosis, obat, penyakit, dan kalender dokter
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil uji](TEST-REPORT.md) · [Keterbatasan](KNOWN-LIMITATIONS.md) · [Kelengkapan obat](DRUG-COVERAGE-REPORT.md) · [Kelengkapan penyakit](DISEASE-COVERAGE-REPORT.md)
+
+- **Resep.** Klasik tetap tampilan utama. Jalan pintasnya membuka racikan, 18 pemeriksaan keamanan, jadwal minum, templat, dan latihan dengan pasien fiktif. Lembar resep punya 4 gaya dan bisa dicetak A5, A4, atau F4.
+- **Racikan** puyer, kapsul, dan oral cair, dengan dosis per bungkus dan pembulatan yang Anda pilih.
+- **Dosis.** Langkah hitungan, konversi antarsediaan, dan latihan membaca spuit.
+- **Obat.** Daftar bergambar, ringkas, atau tabel. Data label resmi FDA untuk 64 obat. Interaksi sebagai jaringan atau matriks.
+- **Penyakit.** Seluruh 815 materi kini punya pemeriksaan penunjang, tanda bahaya, prognosis, jadwal kontrol, dan pencegahan. Catatan anak, hamil, menyusui, dan lansia ada di 786 penyakit. Tata laksana dapat dibaca per tahap, pembanding penyakit memuat 14 parameter. Nama obat di tata laksana dapat ditekan.
+- **Pusat referensi** mengumpulkan semua sumber dan menunjukkan bagian yang belum bersumber.
+- **Kalender dokter.** Delapan tampilan, tulis jadwal dengan kalimat, jadwal dinas kelompok yang bisa disusun otomatis, tukar dinas, rencana belajar, rotasi internship, tugas, kebiasaan, dan statistik. Impor dan ekspor ICS, Excel, CSV, PDF, dan gambar.
+
+<img src="docs/screenshots/v91-kalender.webp" width="900" alt="Kalender bulan, susunan Perencana, jadwal dinas kelompok, dan tampilan HP">
+
+<img src="docs/screenshots/v91-resep.webp" width="900" alt="Resep Klasik dengan jalan pintas, lembar resep, pemeriksaan keamanan, dan racikan di HP">
+
+<img src="docs/screenshots/v91-penyakit.webp" width="900" alt="Tata laksana per tahap, tautan obat, pembanding penyakit, dan materi yang dilengkapi">
+
+Gambar memakai data contoh pada simulasi Obsidian di Chromium. Isi medis baru belum ditelaah klinisi.
+
 ## 9.0.0 — Tampilan 5.13.0 kembali, 70 fitur interaktif baru
 
 [Pemasangan](INSTALLATION-GUIDE.md) · [Panduan](PANDUAN-PENGGUNAAN.md) · [Riwayat perubahan](CHANGELOG.md) · [70 fitur](FEATURE-GALLERY.md) · [Hasil uji](TEST-REPORT.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)

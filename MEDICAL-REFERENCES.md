@@ -1,3 +1,13 @@
+<!-- resep-studio -->
+# Rujukan Resep Studio
+
+Label obat resmi FDA untuk 64 obat, dibaca 23 Desember 2026 lewat openFDA dan DailyMed. Alamat, tanggal label, dan sitasinya ada di `src/label-fda.ts` dan di halaman Pusat referensi. Pada 13 label, tanggal dan nomor pengenalnya tidak terbaca dan ditulis begitu.
+
+Yang diisi ke database hanya kolom yang kosong, dan selalu berakhir dengan "(label FDA)".
+
+Sumber penyakit yang dibaca langsung pada tanggal yang sama: AAOS OrthoInfo (stenosis lumbal, rotator cuff, epikondilitis, jari pelatuk, ACL, fasiitis plantaris), NIAMS (fibromialgia), Office on Women's Health (PMS), dan NIDDK (konstipasi). Untuk pencegahan: 13 lembar fakta WHO (PPOK, penyakit kardiovaskular, epilepsi, luka bakar, tenggelam, sepsis, preeklamsia, kelahiran preterm, botulisme, bunuh diri, jatuh, tuberkulosis, diabetes) dan 4 halaman NIDDK (batu ginjal, pankreatitis, batu empedu, perdarahan saluran cerna). Lembar WHO tentang gigitan ular dibaca tetapi tidak dipakai karena tidak memuat pertolongan pertama. Halaman NINDS tentang carpal tunnel dan halaman WHO tentang perdarahan postpartum gagal dibuka.
+<!-- /resep-studio -->
+
 # Rujukan medis fitur 9.0
 
 78 rujukan tercatat di `src/f9/rujuk.ts` dan tampil di halaman yang memakainya. Rujukan versi lama ada di `MEDICAL-CONTENT-REVIEW.md` dan di tiap kalkulator.

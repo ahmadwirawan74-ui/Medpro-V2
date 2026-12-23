@@ -1,5 +1,5 @@
 /*
- * Pixel Clinic — game simulasi klinik pixel-art isometrik, bagian dari MedPro 9.0.0.
+ * Pixel Clinic — game simulasi klinik pixel-art isometrik, bagian dari MedPro 9.1.0.
  *
  * Mesin game ditulis sebagai JavaScript biasa yang dipecah per bagian (src/game/engine/*.js).
  * Saat build, esbuild menggabungkan semua bagian ini (urut nama berkas) menjadi satu modul
@@ -12,7 +12,7 @@
 import { Platform, setIcon as pcIcon } from 'obsidian';
 
 const PlatformInfo = Platform || { isMobile: false };
-const PCL_VERSION = '9.0.0';
+const PCL_VERSION = '9.1.0';
 
 /**
  * Jembatan ke MedPro (diisi pclInstall dari bridge.ts). null = mode mandiri/pengujian.

@@ -187,8 +187,8 @@ const GEN: Record<QKind, Gen> = {
 		return mk("Edukasi", d, `Edukasi yang tepat untuk pasien ${d.name} adalah…`, a, distract(a, e, others(d, pool).flatMap((x) => x.edu.slice(0, 2)), r, 3, nameWords(d)), `Edukasi ${d.name}: ${clip(e.slice(0, 3).join("; "), 240)}.`, r);
 	},
 	Pencegahan: (d, pool, r) => {
-		const c = (PLUS[d.id]?.cegah ?? []).filter((x) => x.length > 10 && x !== "—"); if (!c.length) return null; const a = c[0];
-		return mk("Pencegahan", d, `Upaya pencegahan yang tepat untuk ${d.name} adalah…`, a, distract(a, c, others(d, pool).flatMap((x) => (PLUS[x.id]?.cegah ?? []).slice(0, 1)), r, 3, nameWords(d)), `Pencegahan ${d.name}: ${clip(c.join("; "), 240)}.`, r);
+		const bisa = (x: string) => x.length > 10 && !/^(Tidak (dapat|ada|perlu|selalu)|Umumnya|Hanya)/.test(x); const c = (PLUS[d.id]?.cegah ?? []).filter(bisa); if (!c.length) return null; const a = c[0];
+		return mk("Pencegahan", d, `Upaya pencegahan yang tepat untuk ${d.name} adalah…`, a, distract(a, c, others(d, pool).flatMap((x) => (PLUS[x.id]?.cegah ?? []).filter(bisa).slice(0, 1)), r, 3, nameWords(d)), `Pencegahan ${d.name}: ${clip(c.join("; "), 240)}.`, r);
 	},
 };
 

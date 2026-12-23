@@ -15,7 +15,7 @@ export function initials(name: string): string { const w = name.replace(/^(tn|ny
 /** Status kelengkapan sederhana yang bisa diperiksa dari draf itu sendiri. */
 export function completeness(d: Draft): { miss: string[]; ok: boolean } {
 	const miss: string[] = []; if (!d.pt.name.trim()) miss.push("nama pasien"); if (!d.pt.age.trim()) miss.push("umur"); if (!d.dx.trim() && !d.more?.length) miss.push("diagnosis");
-	if (!d.lines.length) miss.push("obat"); else if (d.lines.some((l) => !l.name.trim() || !(l.freq > 0 || l.pg) || !(l.days > 0 || l.qty))) miss.push("aturan pakai/lama");
+	if (!d.lines.length) miss.push("obat"); else if (d.lines.some((l) => !l.name.trim() || !(l.freq > 0 || l.pg || l.prn || l.r) || !(l.days > 0 || l.qty))) miss.push("aturan pakai/lama");
 	return { miss, ok: !miss.length };
 }
 export const touch = (hub: HubView) => { (rxs(hub) as RSx).draftAt = Date.now(); };

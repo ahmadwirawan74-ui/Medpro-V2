@@ -41,7 +41,7 @@ export const PLUS_Q: Record<string, DzPlus> = {
 		hy: ["Prostaglandin F2α → kontraksi & iskemia uterus", "OAINS dimulai saat awal haid/sebelumnya paling efektif"],
 	},
 	prediabetes: {
-		lab: [["GDP 100–125 mg/dL", "TTGO 2 jam 140–199 mg/dL", "HbA1c 5,7–6,4%"], ["Normal: GDP < 100, TTGO < 140, HbA1c < 5,7%"]],
+		lab: [["GDP 100–125 mg/dL (normal < 100)", "TTGO 2 jam 140–199 mg/dL (normal < 140)"], ["HbA1c 5,7–6,4% (normal < 5,7%)"]],
 		cegah: ["Turun BB 5–7%", "Aktivitas fisik ≥ 150 menit/minggu", "Kurangi gula & karbohidrat olahan"],
 		ktrl: ["Cek GDP/HbA1c tiap tahun", "Evaluasi BB, TD, lipid tiap 3–6 bulan"],
 		prog: "Perubahan gaya hidup intensif menurunkan risiko DM tipe 2 hingga 58% (Diabetes Prevention Program).",

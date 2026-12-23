@@ -4,6 +4,7 @@
  * Fornas/stok · pemantauan & efek samping · laktasi · merek · pengenceran IV · pengganti saat kosong · bandingkan obat ·
  * formularium & stok klinik · pindai kemasan (OCR) · kirim edukasi WhatsApp.
  */
+import { labelDari } from "./resep/label";
 import { comparePdf } from "./ui/cmp-pdf";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
@@ -12,7 +13,7 @@ import { renderTropis } from "./f-tropis";
 import { fmtN, store } from "./kit";
 import { setHubTab } from "./tab-hub";
 import { DRUGS, type Drug } from "./med-data";
-import { regText } from "./med-engine";
+import { ixOf, regText } from "./med-engine";
 import { OPIOIDS, STEROIDS } from "./med-ref";
 import { allDrugs, copyText, med, openDrug } from "./medis";
 import { MEREK } from "./obat-merek";
@@ -423,12 +424,17 @@ export function renderCompare(hub: HubView, el: HTMLElement) {
 	row("Indikasi", (d) => d.ind.slice(0, 4).join(" · "));
 	row("Dosis dewasa", (d) => d.regs.filter((r) => r.who === "dewasa").slice(0, 2).map((r) => `${r.label}: ${regText(r)}`).join(" | ") || "–");
 	row("Dosis anak", (d) => d.regs.filter((r) => r.who === "anak").slice(0, 2).map((r) => `${r.label}: ${regText(r)}`).join(" | ") || "Tidak ada");
+	row("Mekanisme", (d) => d.mech ?? "Belum tersedia");
+	row("Peringatan", (d) => d.warn.slice(0, 3).join(" · ") || "Belum tersedia");
+	row("Pemantauan", (d) => d.monitor ?? MON.find((m) => m.ids.includes(d.id))?.mon.join(" · ") ?? labelDari(d.id)?.pantau.join(" · ") ?? "Belum tersedia");
+	if (ds.some((d) => labelDari(d.id))) for (const [t, k] of [["Waktu paruh (label FDA)", "t12"], ["Kadar puncak (label FDA)", "tmax"], ["Makanan (label FDA)", "makan"]] as const) row(t, (d) => labelDari(d.id)?.[k] || "Belum tersedia");
+	row("Interaksi berat", (d) => ixOf(d, all).filter((x) => x.rule.sev === "kontra" || x.rule.sev === "mayor").slice(0, 6).map((x) => x.other.name).join(", ") || "Tidak tercatat");
 	row("Kontraindikasi", (d) => d.ci.slice(0, 3).join(" · "));
 	row("Efek samping", (d) => d.se.slice(0, 4).join(" · "));
 	row("Kehamilan", (d) => d.preg);
 	row("Menyusui", (d) => ({ aman: "✅ Aman", hati: "⚠️ Hati-hati", hindari: "⛔ Hindari" })[lactCat(d)]);
-	row("Ginjal", (d) => (RENAL[d.id] ? [...RENAL[d.id]].sort((a, b) => b.lt - a.lt).map((r) => r.t).join(" · ") : d.renal ?? "Tidak ada penyesuaian khusus"));
-	row("Hati", (d) => (HEP[d.id] ? `B: ${HEP[d.id].b} · C: ${HEP[d.id].c}` : d.hepar ?? "–"));
+	row("Ginjal", (d) => (RENAL[d.id] ? [...RENAL[d.id]].sort((a, b) => b.lt - a.lt).map((r) => r.t).join(" · ") : d.renal ?? "Belum tersedia"));
+	row("Hati", (d) => (HEP[d.id] ? `B: ${HEP[d.id].b} · C: ${HEP[d.id].c}` : d.hepar ?? "Belum tersedia"));
 	row("QT", (d) => (QT_KNOWN.has(d.id) ? "Dikenal ↑" : QT_POSS.has(d.id) ? "Kondisional" : "–"));
 	row("Status", (d) => [fornasOf(hub, d.id) === "fktp" ? "Fornas FKTP" : fornasOf(hub, d.id) === "fkrtl" ? "Fornas FKRTL" : "", regStatus(d.id)?.t ?? "", HIGH_ALERT[d.id] ? "High-alert" : ""].filter(Boolean).join(" · ") || "–");
 	const a = el.createDiv("mp-ox-acts");

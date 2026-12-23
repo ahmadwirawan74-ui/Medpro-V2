@@ -1,0 +1,42 @@
+/** Hubungan acara dengan materi, flashcard, Pomodoro, dan catatan Obsidian. Catatan yang sudah ada tidak pernah ditimpa. */
+import { Notice, normalizePath, TFile } from "obsidian";
+import type { HubView, Page } from "../../hub-view";
+import { PAGES } from "../../hub-view";
+import type { Ev } from "../../agenda";
+import { DISEASES, type Disease } from "../../med-dis";
+import { openDisease } from "../../medis3";
+import { focusSessions, pomo, startPhase } from "../../pomo";
+import { studyDue } from "../../fc/studio";
+import { bacaAturan } from "../ulang";
+import { lamaEv, type Kej } from "../mesin";
+import { awalMinggu, BULAN, hariKe, jamT, mnt, noHari, tglP, type Tgl } from "../waktu";
+import type { JagaTask } from "../../med-jaga";
+
+export const MODUL: [string, string, string][] = [["fc", "Flashcard jatuh tempo", "kartu"], ["mlatihan", "Kuis dan latihan", "soal"], ["medpenyakit", "Daftar penyakit", "belajar"], ["medobat", "Obat", "belajar"], ["medresep", "Resep", "admin"], ["mdosis", "Kalkulator dosis", "penelitian"], ["mkasus", "Kasus klinis", "kontrol"], ["mlogbook", "Logbook", "tulis"], ["mpuskesmas", "Alat Puskesmas", "puskesmas"], ["mpomodoro", "Fokus", "istirahat"], ["medcppt", "Rawat dan CPPT", "ranap"], ["migd", "IGD", "igd"]];
+const n = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); let NM: [string, string][] | null = null;
+/** penyakit yang namanya tertulis di judul (nama Indonesia, Inggris, atau singkatan di kurung) */
+export function materiDari(t: string): Disease | null { NM ??= DISEASES.flatMap((d) => [d.name, d.en ?? "", ...[...d.name.matchAll(/\(([^)]+)\)/g)].map((m) => m[1])].map((x) => [n(x.replace(/\([^)]*\)/g, "")), d.id] as [string, string]).filter(([x]) => x.length > 3)).sort((a, b) => b[0].length - a[0].length); const q = ` ${n(t)} `, h = NM.find(([x]) => q.includes(` ${x} `)); return h ? DISEASES.find((d) => d.id === h[1])! : null; }
+export const namaModul = (m: string): string => (m.startsWith("dz:") ? DISEASES.find((d) => d.id === m.slice(3))?.name ?? "Materi penyakit" : MODUL.find((x) => x[0] === m)?.[1] ?? PAGES[m as Page]?.label ?? "Modul");
+export function bukaModul(hub: HubView, m: string) { if (m.startsWith("dz:")) openDisease(hub, m.slice(3)); else if (m === "fc") void studyDue(hub); else if (PAGES[m as Page]) hub.navigate(m as Page); }
+/** Mulai Pomodoro yang terhubung dengan acara atau tugas. */
+export function mulaiFokus(hub: HubView, o: { ev?: Ev; asli?: Tgl; tk?: JagaTask; t: string; mod?: string }) { const s = pomo(hub.plugin); if (s.run && !s.run.waiting) { new Notice("Masih ada sesi fokus yang berjalan. Selesaikan atau hentikan dulu."); return false; } const d = o.mod?.startsWith("dz:") ? DISEASES.find((x) => x.id === o.mod!.slice(3)) : materiDari(o.t); s.topic = d ? { kind: "penyakit", id: d.id, label: d.name } : { kind: "bebas", id: "", label: o.t.slice(0, 60) }; s.task = o.tk ? "t:" + o.tk.id : o.ev ? `e:${o.ev.id}|${o.asli ?? ""}` : undefined; startPhase(hub.plugin, "focus", 0); return true; }
+/** menit yang benar-benar tercatat untuk kejadian ini: sesi fokus + mulai/selesai manual */
+export function aktual(hub: HubView, k: Kej): number { let t = 0; if (k.ev) { const q = `e:${k.ev.id}|${k.asli}`; for (const x of focusSessions(pomo(hub.plugin))) if (x.task === q) t += x.min; for (const a of k.ev.act ?? []) if (a.e > a.s && a.s >= k.s - 12 * 36e5 && a.s <= k.e + 12 * 36e5) t += (a.e - a.s) / 6e4; } else if (k.sh) { for (const a of k.sh.act ?? []) if (a.e > a.s) t += (a.e - a.s) / 6e4; } else if (k.tk) for (const x of focusSessions(pomo(hub.plugin))) if (x.task === "t:" + k.tk.id) t += x.min; return Math.round(t); }
+
+// ---------------------------------------------------------------- catatan
+const dir = (hub: HubView, s: string) => normalizePath(`${hub.plugin.data.settings.noteFolder || "MedPro"}/${s}`), nm = (s: string) => s.replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Tanpa judul";
+async function siap(hub: HubView, d: string) { const v = hub.app.vault; let p = ""; for (const s of d.split("/")) { p = p ? p + "/" + s : s; if (!v.getAbstractFileByPath(p)) try { await v.createFolder(p); } catch { /* sudah ada */ } } }
+export async function bukaCatatan(hub: HubView, path: string) { const f = hub.app.vault.getAbstractFileByPath(path); if (f instanceof TFile || f) await hub.plugin.openAt(path, 0); else new Notice("Catatan tidak ditemukan: " + path); }
+export async function buatCatatan(hub: HubView, path: string, isi: string): Promise<string> { const v = hub.app.vault; if (!v.getAbstractFileByPath(path)) { await siap(hub, path.split("/").slice(0, -1).join("/")); await v.create(path, isi); } return path; }
+export type JenisCat = "kegiatan" | "rapat" | "belajar" | "klinis";
+export function templatCat(j: JenisCat, k: Kej): string { const e = k.ev, fm = ["---", "medpro: agenda", `tanggal: ${k.d}`, k.hari ? "" : `mulai: "${jamT(k.m).replace(".", ":")}"`, k.hari ? "" : `selesai: "${jamT(k.mz).replace(".", ":")}"`, `kategori: ${k.cat}`, k.loc ? `lokasi: ${JSON.stringify(k.loc)}` : "", e ? `agenda_id: ${e.id}` : "", "---"].filter(Boolean).join("\n"), cek = e?.chk?.length ? e.chk.map((x) => `- [${x.d ? "x" : " "}] ${x.t}`).join("\n") : "- [ ] "; const B: Record<JenisCat, string> = { kegiatan: `## Catatan\n\n${e?.note ?? ""}\n\n## Persiapan\n\n${cek}\n`, rapat: `## Peserta\n\n${(e?.rekan ?? []).map((x) => "- " + x).join("\n") || "- "}\n\n## Agenda\n\n${cek}\n\n## Keputusan\n\n- \n\n## Tindak lanjut\n\n- [ ] \n`, belajar: `## Tujuan\n\n- \n\n## Ringkasan\n\n\n\n## Yang belum paham\n\n- \n\n## Pertanyaan untuk kartu\n\n- \n`, klinis: `> Jangan tulis nama, nomor rekam medis, atau data yang bisa mengenali pasien.\n\n## Kasus tanpa identitas\n\n\n\n## Yang dilakukan\n\n- \n\n## Pelajaran\n\n- \n\n## Yang perlu dibaca\n\n- \n` }; return `${fm}\n\n# ${k.t}\n\n${tglP(k.d, { th: true })}${k.hari ? "" : `, ${jamT(k.m)}–${jamT(k.mz)}`}\n\n${B[j]}`; }
+export const jalurCat = (hub: HubView, k: Kej) => dir(hub, `Agenda/${k.d.slice(0, 7)}/${k.d} ${nm(k.t)}.md`);
+/** Daily Note inti bila plugin intinya aktif: folder dan format nama mengikuti pengaturannya. */
+function harianInti(hub: HubView): { folder: string; fmt: string } | null { try { const pl = (hub.app as unknown as { internalPlugins?: { getPluginById?: (i: string) => { enabled?: boolean; instance?: { options?: { folder?: string; format?: string } } } | null } }).internalPlugins?.getPluginById?.("daily-notes"); return pl?.enabled ? { folder: pl.instance?.options?.folder ?? "", fmt: pl.instance?.options?.format || "YYYY-MM-DD" } : null; } catch { return null; } }
+export const mingguKe = (d: Tgl) => { const kam = noHari(d) + 4 - ((hariKe(d) + 6) % 7) - 1, y = new Date(kam * 864e5).getUTCFullYear(), a = Date.UTC(y, 0, 1) / 864e5; return { y, w: Math.floor((kam - a) / 7) + 1 }; };
+export async function catatanBerkala(hub: HubView, j: "hari" | "minggu" | "bulan", d: Tgl, isi = "") {
+	let path: string, t: string; if (j === "hari") { const o = harianInti(hub), M = (window as unknown as { moment?: (s: string) => { format: (f: string) => string } }).moment, nama = o && M ? M(d).format(o.fmt) : d; path = normalizePath(o ? `${o.folder ? o.folder + "/" : ""}${nama}.md` : dir(hub, `Harian/${d}.md`)); t = tglP(d, { th: true }); } else if (j === "minggu") { const w = mingguKe(d), a = awalMinggu(d); path = dir(hub, `Mingguan/${w.y}-M${String(w.w).padStart(2, "0")}.md`); t = `Minggu ${w.w}, mulai ${tglP(a, { hari: false, th: true })}`; } else { path = dir(hub, `Bulanan/${d.slice(0, 7)}.md`); t = `${BULAN[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`; }
+	const ada = !!hub.app.vault.getAbstractFileByPath(path); await buatCatatan(hub, path, `# ${t}\n\n${isi}\n`); await bukaCatatan(hub, path); return ada;
+}
+export async function simpanLampiran(hub: HubView, f: File): Promise<string> { const d = dir(hub, "Lampiran agenda"); await siap(hub, d); const e = f.name.includes(".") ? f.name.slice(f.name.lastIndexOf(".")) : "", b = nm(f.name.slice(0, f.name.length - e.length)); let path = `${d}/${b}${e}`; for (let i = 2; hub.app.vault.getAbstractFileByPath(path); i++) path = `${d}/${b} ${i}${e}`; await hub.app.vault.createBinary(path, await f.arrayBuffer()); return path; }
+export const ringkasEv = (e: Ev) => [`${tglP(e.date, { th: true })}`, isFinite(mnt(e.start)) ? `${jamT(mnt(e.start))}, ${lamaEv(e)} menit` : "sepanjang hari", e.rule ? bacaAturan(e.rule, e.date) : ""].filter(Boolean).join(" · ");

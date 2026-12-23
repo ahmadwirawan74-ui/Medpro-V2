@@ -1,0 +1,14 @@
+/** Audit otomatis database obat & penyakit → docs/audit/*.json dan ringkasan di layar. node scripts/audit-resep.mjs [--json] */
+import esbuild from "esbuild"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), ".."), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "medpro-aud-")), masuk = path.join(tmp, "e.ts"), keluar = path.join(tmp, "b.mjs"), P = (f) => JSON.stringify(path.join(root, f));
+fs.writeFileSync(masuk, `export { DRUGS, CATS } from ${P("src/med-data.ts")}; export { DISEASES } from ${P("src/med-dis.ts")}; export { MEREK } from ${P("src/obat-merek.ts")};`);
+await esbuild.build({ entryPoints: [masuk], bundle: true, format: "esm", platform: "node", target: "node18", outfile: keluar, logLevel: "error", external: ["obsidian"], loader: { ".webp": "empty", ".png": "empty", ".bin": "empty" } });
+const { DRUGS, CATS, DISEASES, MEREK } = await import(pathToFileURL(keluar).href);
+const ada = (x) => Array.isArray(x) ? x.length > 0 : typeof x === "string" ? x.trim().length > 0 : !!x;
+const hit = (L, f) => L.filter(f).length;
+const D = {}; for (const k of ["alias", "cls", "preps", "ind", "regs", "how", "ci", "warn", "se", "preg", "lact", "renal", "hepar", "mech", "monitor", "antidote", "tips", "edu"]) D[k] = hit(DRUGS, (d) => ada(d[k]));
+const kuat = hit(DRUGS, (d) => d.preps.some((p) => p.mg || p.mgMl)), banyak = hit(DRUGS, (d) => d.preps.length > 1), anak = hit(DRUGS, (d) => d.regs.some((r) => r.who === "anak")), dws = hit(DRUGS, (d) => d.regs.some((r) => r.who === "dewasa"));
+const regs = DRUGS.flatMap((d) => d.regs.map((r) => ({ d, r }))), nama = new Map(); for (const d of DRUGS) { const n = d.name.toLowerCase(); nama.set(n, (nama.get(n) ?? 0) + 1); }
+const F = {}; for (const x of DISEASES) for (const k in x) if (ada(x[k])) F[k] = (F[k] ?? 0) + 1;
+const out = { obat: DRUGS.length, merek: hit(DRUGS, (d) => ada(MEREK[d.id])), sediaan: DRUGS.reduce((a, d) => a + d.preps.length, 0), berkekuatan: kuat, banyakSediaan: banyak, regimen: regs.length, regimenTeks: hit(regs, (x) => x.r.kind === "text"), regimenMaks: hit(regs, (x) => x.r.max || x.r.maxDay || x.r.maxDayKg), anak, dewasa: dws, isian: D, ganda: [...nama].filter(([, n]) => n > 1).map(([n]) => n), tanpaKekuatan: DRUGS.filter((d) => !d.preps.some((p) => p.mg || p.mgMl)).map((d) => d.id), kategori: CATS.map((c) => [c.id, hit(DRUGS, (d) => d.cat === c.id)]), penyakit: DISEASES.length, isianPenyakit: F, tanpaRef: DISEASES.filter((x) => !ada(x.refs) && !ada(x.ref) && !ada(x.src)).length };
+fs.mkdirSync(path.join(root, "docs/audit"), { recursive: true }); fs.writeFileSync(path.join(root, "docs/audit/resep-obat.json"), JSON.stringify(out, null, 1)); console.log(JSON.stringify(out));

@@ -1,3 +1,17 @@
+<!-- resep-studio -->
+# Audit resep, 23 Desember 2026
+
+Audit sebelumnya ada di bawah. Yang ditemukan pada editor 9.0.0 sebelum pekerjaan ini:
+
+- Satu tampilan panjang, lembar resep jauh dari isian di HP.
+- Interval jam tidak bisa dibedakan dari kali sehari.
+- Belum ada jadwal minum, templat, mode latihan, dan racikan cair.
+- Obat "bila perlu" dihitung sebagai data yang kurang.
+- Status keamanan belum memisahkan "aman" dari "data belum ada".
+
+Semua ini ditangani di Resep Studio. Editor lama tetap ada sebagai tampilan Klasik.
+<!-- /resep-studio -->
+
 # Audit modul Resep (MedPro 7.6.0)
 
 ## Berkas

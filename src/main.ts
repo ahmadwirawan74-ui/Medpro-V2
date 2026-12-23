@@ -18,20 +18,19 @@ import { fcReminderTick, fcStartup, fcStatusBar } from "./fc/remind";
 import { legacyRnProgress, rnDetect, RN_DIR } from "./rn/store";
 import { RN_GAP } from "./rn/convert";
 import type { HubView } from "./hub-view";
-import { agendaReminders } from "./agenda";
 import { mmss, onPomo, PHASE, pomo, pomoTick, remaining, setPhaseEndHandler } from "./pomo";
 import { onPomoPhaseEnd } from "./f-pomo";
 import { disposeOcr, setOcrPlugin } from "./ocr";
 import { teamReady, teamSync } from "./f-sync";
 import { vaultSync, vsCfg, watchVault } from "./vaultsync";
 import { cekTimer, pasangMesinTimer } from "./ct/timer";
-import { checkReminders } from "./med-jaga";
 import { LicenseManager } from "./license";
 import { licenseSettings } from "./license-ui";
 import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./game/view";
 
 import { DEFAULT_THEME, normTheme, THEME_OPTIONS, type MedProTheme } from "./theme";
 import { applyPrefs, clearPrefs, type UiPrefs } from "./shell/prefs";
+import { ingatTick } from "./kal/ingat";
 export type { MedProTheme };
 export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; /** 7.3: tampilan atlas 3D */ anatLook?: string; anatLight?: string; anatAO?: boolean; anatHair?: boolean; anatBg?: string; anatLefty?: boolean; anatPanelOff?: boolean; /** 7.3: penanda kamera cepat per model */ anatCams?: Record<string, { n: string; p: number[]; t: number[] }[]>; theme?: MedProTheme; gameRibbon?: boolean; /** 8.0: preferensi Pusat tampilan */ ui?: UiPrefs }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
@@ -80,6 +79,7 @@ export default class MedProPlugin extends Plugin {
 			if (pg === "med" || !meta) continue;
 			this.addCommand({ id: `open-${pg}`, name: `Buka ${meta.label}`, callback: () => void this.open(pg as Page) });
 		}
+		for (const [id, name] of [["jadwal", "Kalender: tambah jadwal"], ["hari", "Kalender: jadwal hari ini"], ["jaga", "Kalender: jaga berikutnya"], ["kosong", "Kalender: cari waktu kosong"], ["tugas", "Kalender: tambah tugas"]]) this.addCommand({ id: `kalender-${id}`, name, callback: async () => { const v = await this.open(); (await import("./kal/ui/aksi")).aksi(v, id); } });
 		this.addCommand({ id: "import-flashcard", name: "Impor data Medis dari Flashcard Hafalan", callback: () => void this.importFromFlashcard(true) });
 		this.addSettingTab(new MedProSettingTab(this.app, this));
 		// 5.8: tautan obsidian://medpro-anat?s=… & blok kode ```medpro-anat``` membuka atlas 3D pada tampilan tersimpan
@@ -89,7 +89,7 @@ export default class MedProPlugin extends Plugin {
 		};
 		this.registerObsidianProtocolHandler("medpro-anat", (params) => { const st = params.s ? decState(params.s) : null; if (st) void openAnatState(st); else void this.open("medanat" as Page); });
 		this.registerMarkdownCodeBlockProcessor("medpro-anat", (src, el) => renderAnatBlock(src, el, (st) => void openAnatState(st)));
-		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { checkReminders(this); cekTimer(); agendaReminders(this); fcReminderTick(this); } }, 30000));
+		this.registerInterval(window.setInterval(() => { if (this.lic.ok) { cekTimer(); ingatTick(this); fcReminderTick(this); } }, 30000));
 		// 5.13: Studio Flashcard — jadwal FSRS bersama (MedPro/Kartu/*.md, ikut sinkron), pengingat & status bar
 		fcStatusBar(this);
 		this.addCommand({ id: "flashcard-due", name: "Studio Flashcard: ulang kartu jatuh tempo", callback: async () => { const v = await this.open("mflash" as Page); const { studyDue } = await import("./fc/studio"); void studyDue(v as unknown as HubView); } });
@@ -102,7 +102,7 @@ export default class MedProPlugin extends Plugin {
 		const drawSb = () => { const s = pomo(this); const r = s.run; if (!r) { sb.setText(""); sb.style.display = "none"; return; } sb.style.display = ""; sb.setText(`${PHASE[r.phase].icon} ${r.waiting ? "siap" : mmss(remaining(r))}${r.left !== undefined ? " ⏸" : ""}`); sb.setAttr("aria-label", "Pomodoro MedPro"); };
 		this.register(onPomo(drawSb)); drawSb();
 		this.registerInterval(window.setInterval(() => { if (pomo(this).run) pomoTick(this); }, 1000));
-		this.app.workspace.onLayoutReady(() => { pasangMesinTimer(this); if (this.lic.ok) { checkReminders(this); skpReminder(this); agendaReminders(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } void this.flashcardStartup(); });
+		this.app.workspace.onLayoutReady(() => { pasangMesinTimer(this); if (this.lic.ok) { skpReminder(this); ingatTick(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } void this.flashcardStartup(); });
 	}
 	/** 5.13: muat jadwal flashcard, pindahkan jadwal lama (kotak) ke FSRS sekali, kenali catatan RemNote dari perangkat lain. */
 	private async flashcardStartup() {

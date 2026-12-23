@@ -1,3 +1,9 @@
+<!-- resep-studio -->
+# Resep Studio
+
+30 gambar bentuk sediaan dan ilustrasi halaman Mulai digambar sebagai SVG untuk MedPro (`src/resep/bentuk.ts`, `src/resep/mulai.ts`). Tidak ada pustaka, huruf, atau gambar pihak ketiga yang ditambahkan.
+<!-- /resep-studio -->
+
 # Lisensi aset
 
 | Aset | Asal | Lisensi |

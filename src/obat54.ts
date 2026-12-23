@@ -10,6 +10,7 @@
  */
 import { moaDiagram } from "./obat/mekanisme";
 import { setIcon } from "obsidian";
+import { kartuLabel } from "./resep/label";
 import type { HubView } from "./hub-view";
 import type { Drug, Reg } from "./med-data";
 import { SEV_INFO } from "./med-data";
@@ -139,6 +140,7 @@ export function tabFarmakologi(hub: HubView, el: HTMLElement, d: Drug) {
 	if (c) try { moaDiagram(el, c); } catch (e) { console.error(e); }
 	const g = el.createDiv("mp-md-two");
 	const s1 = section(g, "⚙️", "Mekanisme kerja", "is-teal");
+	kartuLabel(hub, el, d.id);
 	s1.createDiv({ cls: "mp-md-p", text: d.mech ?? c?.mech ?? "Belum ada uraian mekanisme di database." });
 	if (d.mech && c && c.mech !== d.mech) {
 		const x = s1.createDiv("mp-ob-sub");
@@ -273,7 +275,7 @@ export function drugFaq(hub: HubView, el: HTMLElement, d: Drug) {
 	const pc = pregCat(d);
 	qa("Bolehkah untuk ibu hamil?", `${PCAT[pc]?.l ?? ""} — ${d.preg}`);
 	qa("Bolehkah saat menyusui?", d.lact);
-	qa("Perlu penyesuaian pada gangguan ginjal atau hati?", [d.renal ? `Ginjal: ${d.renal}` : "Ginjal: tidak ada penyesuaian khusus di database.", d.hepar ? `Hati: ${d.hepar}` : "Hati: tidak ada penyesuaian khusus di database."]);
+	qa("Perlu penyesuaian pada gangguan ginjal atau hati?", [d.renal ? `Ginjal: ${d.renal}` : "Ginjal: belum ada data di database, periksa label obat.", d.hepar ? `Hati: ${d.hepar}` : "Hati: belum ada data di database, periksa label obat."]);
 	qa("Efek samping apa yang perlu diwaspadai?", [...d.se.slice(0, 8), ...d.warn.slice(0, 4)]);
 	qa("Kapan tidak boleh dipakai?", d.ci);
 	if (d.antidote) qa("Bagaimana bila terjadi keracunan atau overdosis?", d.antidote);

@@ -2,6 +2,7 @@
  * MedPro All In One — tampilan utama (shell): navigasi samping (laptop) / laci (HP), kepala halaman, dan router.
  * Kerangka & perilaku = 5.13.0; tab internal, riwayat maju/mundur, pintasan yang bisa diubah, privasi & mode hemat dari 7.x berjalan di belakangnya.
  */
+import { hideHover } from "./ui/hover";
 import { ambilTab } from "./f9/galeri";
 import { renderDosisHub, setDosisTab } from "./f-dosis2";
 import { renderRacik } from "./racik";
@@ -90,7 +91,6 @@ import { renderTanda } from "./f-pato";
 import { renderPatoAtlas } from "./f-pato";
 import { renderSkd26 } from "./f-skd26";
 import { renderTidur } from "./f-pribadi";
-import { renderAgenda } from "./f-agenda";
 import { renderPomo } from "./f-pomo";
 import { mountFloat } from "./float";
 import { mmss, onPomo, PHASE, pomo, remaining } from "./pomo";
@@ -169,6 +169,7 @@ import { NAV_SECTIONS, navBlock, navGeoCard, navPusatGrid, navRecent } from "./u
 import { sapuLepas } from "./ui/lepas";
 import { KEYS9, PAGES9, type Page9 } from "./f9/daftar";
 import { renderF9 } from "./f9";
+import { renderKalender } from "./kal/ui/halaman";
 
 export const VIEW_TYPE_MEDPRO = "medpro-all-in-one";
 
@@ -306,7 +307,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mharga: { label: "Perkiraan harga resep", icon: "receipt", desc: "Estimasi biaya obat generik per resep; tabel harga bisa disesuaikan apotek/e-katalog", color: "#16a34a" },
 	mmerek: { label: "Nama dagang → generik", icon: "tags", desc: "Ketik merek obat Indonesia → zat aktif, sediaan, dosis & halaman obat", color: "#9333ea" },
 	mrme: { label: "Ekspor RME, SATUSEHAT & PCare", icon: "database", desc: "FHIR SATUSEHAT, bridging PCare BPJS, CSV untuk eClinic/DoctorTool/SIMKlinik", color: "#0e7490" },
-	magenda: { label: "Kalender & agenda", icon: "calendar-days", desc: "Kalender jaga, kontrol pasien, ujian & stase, to-do & kebiasaan, pengingat, rekap bulanan & peta aktivitas", color: "#4f46e5" },
+	magenda: { label: "Kalender & agenda", icon: "calendar-days", desc: "Kalender, giliran dan jadwal kelompok, tugas, rencana belajar, internship, kebiasaan, pengingat, dan statistik", color: "#4f46e5" },
 	mpomodoro: { label: "Fokus", icon: "timer", desc: "Timer fokus 25/5–90/20, topik SKDI, kuis kilat, kartu ulang, musik latar & statistik belajar", color: "#e11d48" },
 	mpasien: { label: "Rekam pasien terpadu", icon: "contact", desc: "Satu profil per pasien: CPPT, IGD, Poli, resep, lab, foto & tugas di garis waktu + skor klinis & penyesuaian dosis ginjal/hati otomatis", color: "#0ea5e9" },
 	mbed: { label: "Papan bed & pulang", icon: "bed-double", desc: "Denah bangsal visual (kosong, terisi, rencana pulang, isolasi) + checklist & ringkasan pasien pulang (PDF)", color: "#0284c7" },
@@ -378,7 +379,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mtanda: "mekanisme tanda klinis gejala sign semiologi ekg mengapa why",
 	mpato: "patofisiologi mindmap mekanisme alur peta pikiran pathophysiology latihan ukmppd",
 	mskd: "skdi skd 2026 kki standar kompetensi dokter tuntas rujuk keterampilan prosedur ukmppd",
-	magenda: "kalender jadwal agenda acara jaga shift ujian ukmppd osce stase kuliah todo to-do habit kebiasaan pengingat reminder kontrol rekap bulanan heatmap streak",
+	magenda: "kalender jadwal agenda acara jaga shift giliran dinas roster kelompok tukar jaga internship rotasi waktu kosong tugas hitung mundur beban kerja ekspor ics excel ujian ukmppd osce stase kuliah todo to-do habit kebiasaan pengingat reminder kontrol rekap bulanan heatmap streak",
 	mpomodoro: "pomodoro fokus timer belajar konsentrasi deep work 25 menit istirahat musik lofi kuis kilat flashcard",
 	mtidur: "sebelum tidur rangkuman harian review malam kuis kilat",
 	mkios: "ruang tunggu tv kios slide edukasi penyuluhan layar",
@@ -1128,7 +1129,7 @@ export class MedHubView extends ItemView {
 		if (this.rpTimes.length > 16 && !this.rpWarned) { this.rpWarned = true; console.warn(`[MedPro] halaman "${this.page}" digambar ulang ${this.rpTimes.length}× dalam 4 detik`, new Error("asal panggilan").stack); }
 		const m = this.mainEl, T = this.tabs.cur;
 		const keep = this.scrollToNext !== null || this.scrollTopNext ? 0 : m.scrollTop; // dibaca hanya bila perlu (membacanya memaksa tata letak halaman lama)
-		sweepMaps(); sapuLepas(); m.empty(); sweepMaps(); sapuLepas();
+		hideHover(); sweepMaps(); sapuLepas(); m.empty(); sweepMaps(); sapuLepas();
 		T.alive = true; T.dirty = false; T.touched = false;
 		this.contentEl.setAttr("data-page", this.page); this.contentEl.style.setProperty("--mp-mod", PAGES[this.page]?.color ?? "#1f5fd6");
 		this.syncTop();
@@ -1301,7 +1302,7 @@ export class MedHubView extends ItemView {
 			case "mpato": return renderPatoAtlas(this, page);
 			case "mskd": return renderSkd26(this, page);
 			case "mtidur": return renderTidur(this, page);
-			case "magenda": return renderAgenda(this, page);
+			case "magenda": return renderKalender(this, page);
 			case "mpomodoro": return renderPomo(this, page);
 			case "mkios": return renderKios(this, page);
 			case "mkartu": return renderKartu(this, page);

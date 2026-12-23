@@ -178,11 +178,11 @@ export function amount(p: Prep, dose: number, unit: string): Amount | null {
 	}
 	if (p.mg) {
 		const n = dose / p.mg;
-		const q = Math.round(n * 4) / 4;
-		const word = p.form === "kap" ? "kapsul" : p.form === "supp" ? "supositoria/rektal" : "tablet";
-		if (q < 0.25) return { main: `${num(n)} ${word}`, warn: "Dosis terlalu kecil untuk sediaan ini; gunakan sediaan cair.", tabs: n };
+		const supp = p.form === "supp", q = supp ? Math.round(n * 2) / 2 : Math.round(n * 4) / 4;
+		const word = p.form === "kap" ? "kapsul" : supp ? "supositoria" : "tablet";
+		if (q < 0.25) return { main: `${num(n)} ${word}`, warn: supp ? "Dosis terlalu kecil untuk supositoria ini; pilih kekuatan lain atau sediaan cair." : "Dosis terlalu kecil untuk sediaan ini; gunakan sediaan cair.", tabs: n };
 		const off = Math.abs(q - n) / n;
-		const warn = p.form === "kap" && q % 1 !== 0 ? "Kapsul tidak dapat dibagi; pilih sediaan lain atau bulatkan." : off > 0.12 ? `Pembulatan ke ${fracText(q)} ${word} menggeser dosis ${Math.round(off * 100)}%.` : undefined;
+		const warn = p.form === "kap" && q % 1 !== 0 ? "Kapsul tidak dapat dibagi; pilih sediaan lain atau bulatkan." : supp && q % 1 !== 0 ? "Supositoria tidak terbagi akurat. Utamakan kekuatan yang pas atau sediaan lain." : off > 0.12 ? `Pembulatan ke ${fracText(q)} ${word} menggeser dosis ${Math.round(off * 100)}%.` : undefined;
 		return { main: `${fracText(q)} ${word}`, sub: `tepatnya ${num(n)} ${word}`, tabs: q, warn };
 	}
 	return null;
@@ -194,7 +194,7 @@ export function signa(d: Drug, r: Reg, p: Prep | null, per: number): string {
 	const a = p ? amount(p, per, u) : null;
 	const freq = r.freq ?? 1;
 	if (isRate(u)) return `R/ ${d.name}${p ? " — " + p.label : ""}\n    Infus kontinu ${a ? a.main : ""} (${num(per, u)})${r.dur ? ` — ${r.dur}` : ""}\n    ${r.route} · ${r.every ?? ""}`;
-	const how = a?.ml !== undefined ? `${num(Math.round(a.ml * 10) / 10)} mL` : a?.tabs !== undefined ? `${fracText(a.tabs)} ${p?.form === "kap" ? "kaps" : "tab"}` : num(per, u);
+	const how = a?.ml !== undefined ? `${num(Math.round(a.ml * 10) / 10)} mL` : a?.tabs !== undefined ? `${fracText(a.tabs)} ${p?.form === "kap" ? "kaps" : p?.form === "supp" ? "supp" : "tab"}` : num(per, u);
 	const sig = r.every?.includes("tunggal") ? "S 1 dd (dosis tunggal)" : `S ${freq} dd`;
 	return `R/ ${d.name}${p ? " — " + p.label : ""}\n    ${sig} ${how} (${num(per, u)})${r.dur ? ` — ${r.dur}` : ""}\n    ${r.route} · ${r.every ?? ""}`;
 }
@@ -333,11 +333,13 @@ export function renalOf(pt: Patient): { val: number; label: string } | null {
 	return null;
 }
 
+/** Seluruh teksnya hanya menyatakan dosis tidak berubah, tanpa catatan pemantauan. Tidak diberi warna peringatan. */
+export const DOSIS_TETAP = /^(dosis |jadwal dosis )?tidak perlu[^;.]*\.?( \(label FDA\))?$/i;
 /** Peringatan khusus pasien untuk satu obat. */
 export function patientAlerts(d: Drug, pt: Patient): { lvl: "red" | "amber" | "blue"; t: string }[] {
 	const out: { lvl: "red" | "amber" | "blue"; t: string }[] = [];
 	const rf = renalOf(pt);
-	if (rf && rf.val < 60 && d.renal) out.push({ lvl: rf.val < 30 ? "red" : "amber", t: `Ginjal (${rf.label} ${num(rf.val)} mL/menit): ${d.renal}` });
+	if (rf && rf.val < 60 && d.renal) out.push({ lvl: DOSIS_TETAP.test(d.renal) ? "blue" : rf.val < 30 ? "red" : "amber", t: `Ginjal (${rf.label} ${num(rf.val)} mL/menit): ${d.renal}` });
 	if (pt.preg) { const c = pregCat(d); out.push({ lvl: c === "kontra" || c === "hindari" ? "red" : c === "hati" || c === "nodata" || c === "khusus" ? "amber" : "blue", t: `Kehamilan (${PCAT[c].l}): ${d.preg || "belum ada data — jangan dianggap aman"}` }); }
 	if (pt.lact) { const c = lactCat(d); out.push({ lvl: c === "kontra" || c === "hindari" ? "amber" : "blue", t: `Menyusui (${PCAT[c].l}): ${d.lact || "belum ada data"}` }); }
 	if (pt.type === "anak" && !d.regs.some((r) => r.who === "anak")) out.push({ lvl: "amber", t: "Tidak ada regimen anak di database untuk obat ini." });

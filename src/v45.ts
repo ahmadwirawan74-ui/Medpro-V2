@@ -281,7 +281,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 }
 
 /** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
-const NEWS = "9.0.0";
+const NEWS = "9.1.0k";
 /** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
@@ -292,21 +292,24 @@ export function whatsNewSeen(hub: HubView, set = false): boolean {
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 9.0: tampilan 5.13 kembali, 70 fitur baru di dalamnya" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 9.1: kalender dokter, resep, dan materi lebih lengkap" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("undo-2", "Susunan yang sudah dikenal", "Beranda, sidebar, daftar penyakit, dua belas tab materi, monografi obat, dan penulis resep kembali ke bentuk 5.13. Data, progres, dan pengaturan Anda tidak berubah.");
-	it("compass", "Asisten klinis dan IGD", "Papan diagnosis banding, peta gejala, radar tanda bahaya, meja komando, triase, trauma, dan pengenceran obat.");
-	it("scan", "Atlas yang bisa dioperasikan", "Radiologi, stetoskop, mikroskop, saraf kranial, funduskopi, USG, fraktur, instrumen, dan EKG 12 sadapan.");
-	it("graduation-cap", "Cara belajar baru", "Pasien virtual, ujian lisan, peta pikiran, istana memori, gambar bertutup, dan analisis belajar.");
-	it("gamepad-2", "Gim dan simulasi", "Karier dokter di Pixel Clinic, escape room, simulasi bencana, dan penyusun kasus sendiri.");
-	it("boxes", "Pusat modul", "Matikan modul yang tidak dipakai, kelola paket aset, dan lihat penyimpanan. Widget baru tersedia di Sesuaikan beranda.");
+	it("calendar-days", "Kalender dokter", "Tulis jadwal dengan kalimat, isi giliran dengan kuas, susun jadwal dinas kelompok, dan ekspor ke Excel, PDF, atau gambar. Jadwal lama Anda tetap ada.");
+	it("file-text", "Resep", "Klasik tetap tampilan utama. Racikan, pemeriksaan keamanan, jadwal minum, templat, dan latihan ada di jalan pintas di bawah tab Tulis.");
+	it("flask-conical", "Racikan", "Puyer, kapsul, dan oral cair. Dosis selalu ditulis per bungkus, dan pembulatan tablet Anda yang memilih.");
+	it("syringe", "Dosis", "Lihat cara menghitungnya, konversi antarsediaan, dan latih membaca spuit.");
+	it("pill", "Obat", "Daftar bergambar, ringkas, atau tabel. Data label resmi untuk 64 obat, dan semua obat punya catatan pemantauan.");
+	it("stethoscope", "Penyakit", "Tata laksana per tahap, pembanding 14 parameter dengan pasangan yang sering tertukar. Jadwal kontrol dan pencegahan kini ada di semua 815 penyakit, catatan anak, hamil, menyusui, dan lansia di 786 penyakit.");
+	it("library", "Pusat referensi", "Semua sumber di balik materi, lengkap dengan bagian yang belum punya sumber.");
 	const row = c.createDiv("mp-v3-nrow");
-	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Lihat 70 fitur" });
-	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Pusat modul" });
+	const kl = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka kalender" });
+	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka resep" });
+	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Pusat referensi" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	fc.onclick = () => { done(); hub.navigate("mstudio"); };
-	rn.onclick = () => { done(); hub.navigate("mmodul"); };
+	kl.onclick = () => { done(); hub.navigate("magenda"); };
+	fc.onclick = () => { done(); hub.navigate("medresep"); };
+	rn.onclick = () => { done(); hub.navigate("mrujukan"); };
 	ok.onclick = done;
 }

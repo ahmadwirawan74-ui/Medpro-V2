@@ -1,3 +1,21 @@
+<!-- resep-studio -->
+# Resep Studio
+
+| Isi | Status |
+|---|---|
+| Hitungan | Diuji otomatis |
+| Data label 64 obat | Diringkas dari label FDA, belum ditinjau apoteker atau dokter |
+| 8 kasus latihan dan 10 soal | Fiktif, merujuk materi MedPro, belum ditinjau klinisi |
+| Database obat | 60 kolom kosong diisi dari label, belum ditinjau |
+| Materi 18 penyakit | 9 dengan sumber yang dibaca langsung. Tanda bahaya, pemeriksaan awal, dan 9 lainnya disusun dari materi MedPro dan pengetahuan klinis umum. Belum ditinjau klinisi |
+| Pencegahan dan pemantauan 35 penyakit | Pencegahan diringkas dari WHO dan NIDDK, sebagian ditambah anjuran klinis umum. Pemantauan sebagian besar dari pengetahuan klinis umum. Belum ditinjau klinisi |
+| Jadwal kontrol 561 penyakit, pencegahan 599 penyakit, catatan kelompok khusus 786 penyakit | Ringkasan pengetahuan klinis umum tanpa sitasi per kalimat, belum ditinjau dokter |
+| Pemantauan obat dari `src/pantau91.ts` | Ringkasan pengetahuan umum, belum ditinjau apoteker |
+| Tautan obat 17 penyakit | Dipilih satu per satu dari teks terapinya; obat yang disebut untuk dihindari tidak dimasukkan |
+
+Data label tidak pernah mengubah dosis. Catatan ginjalnya ikut tampil di pemeriksaan keamanan bila fungsi ginjal di bawah 60, dengan tanda sumbernya. Label FDA dapat berbeda dari label BPOM.
+<!-- /resep-studio -->
+
 # Tinjauan konten medis
 
 ## MedPro 9.0.0

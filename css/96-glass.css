@@ -35,19 +35,15 @@
 .mp .mp-bnav-fin svg { width: 24px; height: 24px; }
 .mp .mp-bnav-ft { font-size: 12.5px; font-weight: 850; font-variant-numeric: tabular-nums; }
 .mp .mp-bnav-focus.is-on { transform: scale(1.04); }
-
-/* ================================================================ komponen 3.1 di tema kaca */
-
-/* pil status tim (CPPT) & sinkron kalender */
-.mp .mp-team-pill, .mp .mp-ag-sync { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 750; background: var(--mp-panel); border: 1px solid var(--mp-line); color: var(--text-muted); white-space: nowrap; }
-.mp .mp-team-pill svg, .mp .mp-ag-sync svg, .mp .mp-team-cog svg { width: 15px; height: 15px; }
-.mp .mp-team-pill.is-on, .mp .mp-ag-sync.is-on { color: #22c55e; border-color: color-mix(in srgb, #22c55e 45%, var(--mp-line)); }
-.mp .mp-team-pill.is-err, .mp .mp-ag-sync.is-err { color: #ef4444; }
-.mp .mp-team-pill.is-busy svg, .mp .mp-ag-sync.is-busy svg { animation: mpSpin 1s linear infinite; }
+.mp .mp-team-pill { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 750; background: var(--mp-panel); border: 1px solid var(--mp-line); color: var(--text-muted); white-space: nowrap; }
+.mp .mp-team-pill svg, .mp .mp-team-cog svg { width: 15px; height: 15px; }
+.mp .mp-team-pill.is-on { color: #22c55e; border-color: color-mix(in srgb, #22c55e 45%, var(--mp-line)); }
+.mp .mp-team-pill.is-err { color: #ef4444; }
+.mp .mp-team-pill.is-busy svg { animation: mpSpin 1s linear infinite; }
 .mp .mp-team-cog { all: unset; cursor: pointer; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--text-muted); }
 .mp .mp-sy-dot.is-err { color: #ef4444; }
 .mp .mp-x3-hdbn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 10px; border-radius: 16px; background: color-mix(in srgb, #2f6bff 12%, var(--mp-surface)); border: 1px solid color-mix(in srgb, #2f6bff 35%, var(--mp-line)); font-size: 12.5px; }
-@media (max-width: 640px) { .mp .mp-ag-syncl { display: none; } }
+@media (max-width: 640px) { }
 /* HP: timer sudah ada di tombol tengah navigasi bawah → sembunyikan mini-timer mengambang */
 .mp.mp-narrow .mp-mini { display: none !important; }
 .mp.mp-narrow .mp-savebar { margin-bottom: 0; }

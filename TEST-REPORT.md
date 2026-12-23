@@ -1,3 +1,22 @@
+<!-- resep-studio -->
+# Uji Resep Studio, 23 Desember 2026
+
+| Uji | Hasil |
+|---|---|
+| `tsc --noEmit`, `npm run build`, `npm run validate` | Lulus |
+| `test:studio` (baru) | 92 hitungan, 460 integrasi, 0 gagal |
+| `test:muat` (baru): `main.js` hasil build dapat dimuat | Lulus |
+| `test:resep` | 36, 0 gagal |
+| `test:klinis` | 227, 0 gagal |
+| `test:penyakit` | 2.482, 0 gagal |
+| `test:f9` | 529, 0 gagal |
+| `test:anatomi`, `test:fk`, `test:pixel` | 118, 13, lulus |
+| Alur lewat antarmuka | 120, 0 gagal |
+| Sapuan ukuran layar | 150 layar, 0 temuan |
+
+Tidak ada uji lama yang dihapus atau dilonggarkan. `license.ts` dan `license-config.ts` tidak berubah. Semua data pasien uji fiktif.
+<!-- /resep-studio -->
+
 # TEST-REPORT — laporan uji
 
 Dijalankan 23 Desember 2026 di cabang `restorasi-513`. Tidak ada uji yang dihapus, dilewati, atau dilonggarkan. Laporan versi lama ada di `docs/arsip/`.

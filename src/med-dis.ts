@@ -4,6 +4,8 @@
  * Macleod's Clinical Examination 15th ed. (2024), dan disesuaikan dengan konteks layanan primer Indonesia
  * (SKDI 2019, PPK/PNPK). Bukan salinan teks buku.
  */
+import { OBAT_91, SUMBER_91 } from "./dz-plus-r";
+import { SUMBER_S } from "./dz-plus-s";
 import { RX_EXTRA } from "./rx-extra";
 import { DIS_A, DIS_B, DIS_C, DIS_D } from "./med-dis-base";
 import { DIS_SKDI, SKDI_LINK } from "./med-dis-skdi";
@@ -71,6 +73,9 @@ export const DISEASES: Disease[] = [...DIS_A, ...DIS_B, ...DIS_C, ...DIS_D, ...D
 const BY_ID = new Map(DISEASES.map((d) => [d.id, d]));
 // 4.4: lengkapi resep panduan penyakit tingkat 4 yang belum punya resep
 for (const [id, rx] of Object.entries(RX_EXTRA)) { const d = BY_ID.get(id); if (d && !d.rx.length) { d.rx.push(...rx); for (const r of rx) for (const it of r.items) if (it.d && !d.drugs.includes(it.d)) d.drugs.push(it.d); } }
+// 9.1: sumber yang baru dibaca dan obat yang sudah tertulis di tata laksananya
+for (const [id, s] of [...Object.entries(SUMBER_91), ...Object.entries(SUMBER_S)]) { const d = BY_ID.get(id); if (d && !d.src.includes(s.t)) d.src = [...d.src, s.t]; }
+for (const [id, L] of Object.entries(OBAT_91)) { const d = BY_ID.get(id); if (d) d.drugs = [...new Set([...d.drugs, ...L])]; }
 export const diseaseById = (id: string) => BY_ID.get(id);
 /** Materi penyakit untuk baris SKDI ke-i. */
 export const diseaseForRow = (i: number) => { const id = SKDI_LINK[i]; return id ? BY_ID.get(id) : undefined; };

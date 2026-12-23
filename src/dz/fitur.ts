@@ -22,6 +22,9 @@ import { openPf } from "../med-pfui";
 import { SKDI_ROWS } from "../med-skdi";
 import { acc, mlist } from "../med-ui";
 import { drugById, med, openDrug } from "../medis";
+import { bentukDari, gambarBentuk } from "../resep/bentuk";
+import { kilat } from "../resep/kilat";
+import { addCompare } from "../obat-x";
 import { racikForDz, racikLoad } from "../racik";
 import { progForDisease } from "../rehab/data";
 import { openRehabFromLink } from "../rehab/link";
@@ -87,8 +90,8 @@ export function txExplorer(hub: HubView, b: HTMLElement, d: Disease) {
 	const ds = d.drugs.map((id) => drugById(hub.plugin, id)).filter((x): x is NonNullable<typeof x> => !!x); if (!ds.length) return;
 	const w = acc(b, "💊", `Obat dalam materi ini (${ds.length})`, false); w.createDiv({ cls: "mp-small mp-muted", text: "Pilihan terapi di materi bersifat umum dan tidak otomatis berlaku untuk setiap pasien. Tambahkan ke resep hanya setelah menilai pasien." });
 	for (const x of ds.slice(0, 18)) {
-		const c = w.createDiv("mp-dzo"), t = c.createEl("button", { cls: "mp-dzo-t", attr: { type: "button" } }); t.createDiv({ cls: "mp-strong", text: x.name }); t.createDiv({ cls: "mp-small mp-muted", text: x.cls }); t.onclick = () => openDrug(hub, x.id); hoverCard(t, (k) => pvDrug(k, x));
-		btn(c, { text: "Cek interaksi", icon: "zap", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { const m = med(hub.plugin); if (!m.inter.includes(x.id)) m.inter.push(x.id); hub.plugin.requestSave(); new Notice(`${x.name} masuk daftar cek interaksi (${m.inter.length} obat)`); } });
+		const c = w.createDiv("mp-dzo"), t = c.createEl("button", { cls: "mp-dzo-t", attr: { type: "button" } }); t.createDiv({ cls: "mp-strong", text: x.name }); t.createDiv({ cls: "mp-small mp-muted", text: x.cls }); gambarBentuk(t, bentukDari(x.preps[0], x.name), 34); t.onclick = () => kilat(hub, x); hoverCard(t, (k) => pvDrug(k, x));
+		btn(c, { text: "Bandingkan", icon: "scale", cls: "mp-btn-ghost mp-btn-sm", onClick: () => addCompare(hub, x.id) }); btn(c, { text: "Cek interaksi", icon: "zap", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { const m = med(hub.plugin); if (!m.inter.includes(x.id)) m.inter.push(x.id); hub.plugin.requestSave(); new Notice(`${x.name} masuk daftar cek interaksi (${m.inter.length} obat)`); } });
 		btn(c, { text: "Kandidat resep", icon: "plus", cls: "mp-btn-ghost mp-btn-sm", onClick: async () => { if (await dsConfirm(hub.contentEl, { title: `Tambahkan ${x.name} ke draf resep?`, message: "Dosis diisi dari regimen database dan wajib Anda periksa sesuai kondisi pasien (umur, berat badan, ginjal, alergi, kehamilan).", confirm: "Tambahkan" })) addDrugToRx(hub, x.id); } });
 	}
 }

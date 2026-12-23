@@ -245,7 +245,6 @@
 .mp input.mp-ref-w2i { min-height: 34px; }
 .mp button.mp-cx-clr { min-height: 32px; }
 .mp button.mp-cx-dot { height: 26px !important; padding: 10px 0 !important; background-clip: content-box !important; }
-.mp button.mp-ag-lk { min-height: 32px; }
 .mp a.mp-k-hint { display: inline-block; padding: 8px 0; }
 .mp .mp-k-steps-n { background: var(--c, #2563eb); }
 .mp .mp-k-seg-b.is-on { background: var(--c, #2563eb); }

@@ -1,6 +1,6 @@
-MedPro All In One 9.0.0 — bacaan sebelum mengunggah
+MedPro All In One 9.1.0 — bacaan sebelum mengunggah
 
-Tag rilis: 9.0.0 (sama persis dengan manifest.json, tanpa huruf v)
+Tag rilis: 9.1.0 (sama persis dengan manifest.json, tanpa huruf v)
 
 LANGKAH
 1. Buka salinan lokal repositori Medpro-V2. Simpan cadangan pekerjaan Anda.
@@ -10,16 +10,16 @@ LANGKAH
 4. Commit lalu push ke cabang main. Tunggu pemeriksaan build selesai.
 5. Buat rilis dengan SATU cara:
    a. Tab Actions > "Rilis plugin" > Run workflow, kosongkan isian tag; atau
-   b. Releases > Draft a new release > tag 9.0.0 > unggah semua berkas dari
-      ZIP medpro-rilis-github-v9.0.0 kecuali BACA-INI.txt dan CATATAN-RILIS.md. Isi catatannya ada di CATATAN-RILIS.md.
+   b. Releases > Draft a new release > tag 9.1.0 > unggah semua berkas dari
+      ZIP medpro-rilis-github-v9.1.0 kecuali BACA-INI.txt dan CATATAN-RILIS.md. Isi catatannya ada di CATATAN-RILIS.md.
 
 PENTING
-- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 9.0.0.
+- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 9.1.0.
 - Tag 8.0.0 yang sudah ada berisi manifest 7.7.0. Biarkan saja.
 - Jangan mengunggah data.json, kunci rahasia, atau node_modules.
 
 BERKAS LAMA YANG PERLU DIHAPUS DARI REPOSITORI
-(dibandingkan dengan isi main terakhir, commit ed8b3bf)
+(dibandingkan dengan isi main sebelum 9.0.0, commit ed8b3bf; lewati bila 9.0.0 sudah Anda unggah)
 
 - css8/00-token.css
 - css8/01-dasar.css

@@ -284,11 +284,14 @@ function healthCard(el: HTMLElement) {
 }
 
 /** Dipanggil mesin saat fase selesai: kuis kilat, centang tugas, catat kebiasaan. */
+/** Sesi fokus selesai belum tentu tugasnya selesai, jadi pengguna yang memutuskan. */
+function tanyaSelesai(p: HubView["plugin"], t: string, on: () => void) { const f = document.createDocumentFragment(), w = f.createDiv("mp-kal-ntf"); w.createDiv({ cls: "t", text: "Sesi fokus selesai" }); w.createDiv({ cls: "s", text: `Tandai “${t}” selesai?` }); const b = w.createDiv("b"), n = new Notice(f, 20000); for (const [l, g] of [["Tandai selesai", on], ["Belum", () => undefined]] as [string, () => void][]) b.createEl("button", { text: l, attr: { type: "button" } }).onclick = (e) => { e.stopPropagation(); g(); n.hide(); if (g === on) { p.requestSave(); p.refreshViews(true); } }; }
 export function onPomoPhaseEnd(hub: HubView | null, ended: Phase, s: PomoState, plugin: HubView["plugin"]) {
 	if (ended !== "focus") { UI.health++; return; }
 	if (s.quiz && s.run?.topic && s.run.topic.kind !== "bebas" && s.run.topic.kind !== "anatomi") s.pendingQuiz = s.run.topic;
 	const task = s.run?.task;
-	if (task?.startsWith("t:")) { const t = jaga(plugin).tasks.find((x) => x.id === task.slice(2)); if (t && !t.done) { t.done = true; t.doneAt = Date.now(); new Notice(`✅ Tugas “${t.text}” dicentang otomatis`); } s.task = undefined; }
+	if (task?.startsWith("t:")) { const t = jaga(plugin).tasks.find((x) => x.id === task.slice(2)); if (t && !t.done) tanyaSelesai(plugin, t.text, () => { t.done = true; t.doneAt = Date.now(); }); s.task = undefined; }
+	if (task?.startsWith("e:")) { const [id, d] = task.slice(2).split("|"); void import("./kal/ingat").then(({ sumber, selesaikan }) => { const b = sumber(plugin, `ev:${id}:${d}:0`); if (b?.kej && b.kej.st !== "selesai") tanyaSelesai(plugin, b.t, () => selesaikan(plugin, b)); }); }
 	if (task?.startsWith("h:")) { const h = agenda(plugin).habits.find((x) => x.id === task.slice(2)); if (h) { h.log[isoD()] = (h.log[isoD()] ?? 0) + 1; new Notice(`🔁 ${h.name} tercatat hari ini`); } }
 	void hub;
 }

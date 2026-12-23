@@ -14,8 +14,11 @@ import { play } from "./sound";
 import { btn } from "./util";
 import { setHubTab } from "./tab-hub";
 import type MedProPlugin from "./main";
+import type { Aturan } from "./kal/ulang";
 
-export interface JagaTask { id: string; text: string; pid?: string; due?: number; done?: boolean; t: number; pri?: "tinggi" | "normal"; notified?: boolean; doneAt?: number }
+export interface JagaTask { id: string; text: string; pid?: string; due?: number; done?: boolean; t: number; pri?: "tinggi" | "normal"; notified?: boolean; doneAt?: number;
+	/* 9.1 kalender dokter: opsional */
+	st?: "belum" | "jalan" | "tunggu" | "tinjau" | "selesai" | "batal"; est?: number; cat?: string; sub?: { t: string; d?: boolean }[]; desc?: string; arc?: boolean; ord?: number; nt?: string; mod?: string; rule?: Aturan; ct?: number; ut?: number; /** jatuh tempo tanpa jam */ hari?: boolean; /** prioritas hari ini (tanggal) */ utama?: string }
 export interface JagaState { tasks: JagaTask[]; sbar: Record<string, string>; shift: string }
 export function jaga(p: MedProPlugin): JagaState {
 	const m = med(p) as ReturnType<typeof med> & { jaga?: JagaState };
@@ -29,20 +32,6 @@ const dmy = (t: number) => new Date(t).toLocaleDateString("id-ID", { day: "numer
 const TPL = ["Cek GDS", "Cek hasil lab", "Visite ulang", "Observasi TTV", "Evaluasi nyeri", "Ganti/cek infus", "Konsul spesialis", "Edukasi keluarga", "Cek balans cairan", "Persiapan pulang"];
 
 /** Periksa tugas yang jatuh tempo & tampilkan pengingat (dipanggil tiap menit oleh plugin). */
-export function checkReminders(p: MedProPlugin) {
-	const j = jaga(p);
-	const now = Date.now();
-	const pts = (med(p) as { cppt?: CpptState }).cppt?.patients ?? [];
-	let changed = false;
-	for (const t of j.tasks) {
-		if (t.done || t.notified || !t.due || t.due > now) continue;
-		t.notified = true; changed = true;
-		const pt = pts.find((x) => x.id === t.pid);
-		new Notice(`⏰ Tugas jaga${t.pri === "tinggi" ? " (PENTING)" : ""}: ${t.text}${pt ? ` — ${pt.name}${pt.room ? ` (${pt.room})` : ""}` : ""}`, 12000);
-		play("chime");
-	}
-	if (changed) { p.requestSave(); p.refreshViews(true); }
-}
 
 const S = { tab: "tugas", pid: "", text: "", time: "", pri: "normal" as "tinggi" | "normal", showDone: false, sel: null as Set<string> | null };
 

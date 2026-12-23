@@ -17,7 +17,7 @@ export const SPACES: Space[] = [
 		["🦠", "Penyakit & diagnosis", ["medpenyakit", "mkeluhan", "mddx", "micd", "mskd"]],
 		["💊", "Obat", ["medobat", "mantibiotik", "mantikoag", "mmerek", "mharga"]],
 		["🧪", "Lab & penunjang", ["medlab", "mcairan", "medekg", "mradio", "mlayar"]],
-		["🛡️", "Keamanan obat & skor", ["mobataman", "mbandskor", "mistilah", "msemesta"]],
+		["🛡️", "Keamanan obat & skor", ["mobataman", "mbandskor", "mrujukan", "mistilah", "msemesta"]],
 	] },
 	{ id: "bidang", e: "🩺", t: "Panduan per bidang", short: "Bidang", d: "Penyakit dalam, saraf, bedah, kulit, ibu & anak, lansia", c: "#7c3aed", icon: "stethoscope", subs: [
 		["🏥", "Bagian klinis (11 stase)", ["mbagian"]],

@@ -1,3 +1,20 @@
+<!-- resep-studio -->
+# Performa Resep Studio, 23 Desember 2026
+
+Median 7 kali buka halaman, dalam milidetik. HP memakai CPU yang diperlambat 4 kali.
+
+| Halaman | Desktop, 9.0.0 | Desktop, baru | HP, 9.0.0 | HP, baru |
+|---|---:|---:|---:|---:|
+| Resep | 110 | 122 | 256 | 287 |
+| Dosis | 163 | 153 | 518 | 551 |
+| Daftar obat | 217 | 114 | 482 | 340 |
+| Interaksi | 62 | 63 | 206 | 201 |
+
+- Memori setelah 192 kali pindah halaman naik kurang dari 2 MB, sama seperti versi lama.
+- Tidak ada permintaan ke luar pada 150 layar yang diuji, jadi bagian ini berjalan tanpa internet.
+- Angka berubah beberapa persen tiap kali diukur. Belum diukur di HP sungguhan.
+<!-- /resep-studio -->
+
 # Laporan performa — MedPro 8.0 Classic Reborn (pratinjau, 21 Des 2026)
 
 Harness Chromium + Obsidian tiruan, CPU server 2 inti, median 3 kali buka halaman (dari Pengaturan tampilan) sampai dua frame tergambar. Fluktuasi ±30–40%; pakai untuk perbandingan relatif.

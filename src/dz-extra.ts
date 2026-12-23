@@ -32,6 +32,7 @@ import { ILLUS, illusFor } from "./dz-illus";
 import { PLUS } from "./dz-plus-all";
 import { deepOf } from "./dz51/index";
 import { allCards as fcAll } from "./fc/store";
+import { BARU_T, CATAT_T } from "./dz-plus-t";
 export { PLUS };
 export const PLUS_REVIEWED = "Desember 2026";
 
@@ -117,7 +118,7 @@ export function ringkasExtra(hub: HubView, body: HTMLElement, d: Disease, openD:
 		if (p.mn) k.createDiv({ cls: "mp-dzx-mn", text: `🧠 Mnemonik: ${p.mn}` });
 	}
 	if (p?.prog) acc(body, "📈", "Prognosis", false).createDiv({ cls: "mp-md-p", text: p.prog });
-	if (p?.cegah?.length && p.cegah[0] !== "—") mlist(acc(body, "🛡️", "Pencegahan", false), p.cegah);
+	if (p?.cegah?.length && p.cegah[0] !== "—") { const k = acc(body, "🛡️", "Pencegahan", false); mlist(k, p.cegah); tandaT(k, d.id, "cegah"); }
 	const kom = (KOMORB[d.id] ?? []).map((id) => diseaseById(id)).filter((x): x is Disease => !!x);
 	if (kom.length) {
 		const k = acc(body, "🔗", `Penyakit yang sering menyertai (${kom.length})`, false);
@@ -206,7 +207,7 @@ export function txLead(hub: HubView, body: HTMLElement, d: Disease) {
 }
 export function txExtra(hub: HubView, body: HTMLElement, d: Disease) {
 	const p = PLUS[d.id];
-	if (p?.ktrl?.length) mlist(acc(body, "📅", d.lvl === "4" ? "Kontrol, pemantauan & target terapi" : "Tindak lanjut & rujuk balik", true), p.ktrl);
+	if (p?.ktrl?.length) { const k = acc(body, "📅", d.lvl === "4" ? "Kontrol, pemantauan & target terapi" : "Tindak lanjut & rujuk balik", true); mlist(k, p.ktrl); tandaT(k, d.id, "ktrl"); }
 	taccBox(hub, acc(body, "🚑", "Rujukan BPJS: kriteria TACC & alasan siap salin", false), d);
 	const nf = NOTIF.filter((x) => x.re.test(`${d.name} ${d.en ?? ""} ${d.id}`));
 	if (nf.length) {
@@ -284,24 +285,27 @@ function taccBox(hub: HubView, el: HTMLElement, d: Disease) {
 }
 
 // ------------------------------------------------------------------ POPULASI KHUSUS
+/** penanda kecil untuk isi 9.1 yang belum ditelaah klinisi */
+export function tandaT(el: HTMLElement, id: string, bag: "ktrl" | "cegah" | "pop") { if (BARU_T.has(`${id}:${bag}`)) el.createDiv({ cls: "mp-small mp-muted mp-tandat", text: CATAT_T }); }
 export function popTab(hub: HubView, body: HTMLElement, d: Disease) {
 	const p = PLUS[d.id]?.pop ?? {};
 	const ids = [...new Set([...d.drugs, ...d.rx.flatMap((r) => r.items.map((i) => i.d).filter((v): v is string => !!v))])];
 	const ds = ids.map((id) => DRUGS.find((x) => x.id === id)).filter((x): x is (typeof DRUGS)[number] => !!x);
 	const pane = (icon: string, title: string, note: string | undefined, rows: [string, string, string][], empty: string) => {
-		const k = acc(body, icon, title, true);
+		const k = acc(body, icon, title, true, "is-pop");
 		if (note) k.createDiv({ cls: "mp-dzx-pnote", text: note });
 		if (rows.length) table(k, { t: "Obat terkait penyakit ini", h: ["Obat", "Status", "Catatan"], r: rows });
 		else if (!note) k.createDiv({ cls: "mp-small mp-muted", text: empty });
 	};
 	const anakRows: [string, string, string][] = ds.map((x) => { const reg = x.regs.find((r) => r.who === "anak"); const minAge = (x as unknown as { minAge?: number }).minAge; return [x.name, reg ? "Ada dosis anak" : "Tidak ada dosis anak di database", reg ? (reg.note ?? "Lihat kalkulator dosis anak") : "Konsultasikan/rujuk"] as [string, string, string]; void minAge; });
-	pane("🧒", "Anak", p.a, anakRows, "Tidak ada catatan khusus anak.");
+	pane("🧒", "Anak", p.a, anakRows, "Belum ada catatan khusus anak.");
 	const pr: [string, string, string][] = ds.map((x) => { const c = pregCat(x); return [x.name, PCAT[c]?.l ?? c, x.preg ?? PCAT[c]?.d ?? ""] as [string, string, string]; });
-	pane("🤰", "Kehamilan", p.h, pr, "—");
+	pane("🤰", "Kehamilan", p.h, pr, "Belum ada catatan khusus kehamilan.");
 	const lr: [string, string, string][] = ds.map((x) => { const c = lactCat(x); return [x.name, PCAT[c]?.l ?? c, x.lact ?? PCAT[c]?.d ?? ""] as [string, string, string]; });
-	pane("🤱", "Menyusui", p.m, lr, "—");
+	pane("🤱", "Menyusui", p.m, lr, "Belum ada catatan khusus menyusui.");
 	const lsRows: [string, string, string][] = ds.filter((x) => BEERS[x.id] || x.renal).map((x) => [x.name, BEERS[x.id] ? "Beers/STOPP" : "Sesuaikan ginjal", BEERS[x.id] ?? x.renal ?? ""] as [string, string, string]);
 	pane("👵", "Lansia (≥ 65 tahun)", p.l, lsRows, "Tidak ada obat terkait yang masuk kriteria Beers di database. Tetap mulai dosis rendah & cek fungsi ginjal.");
+	tandaT(body, d.id, "pop");
 	body.createDiv({ cls: "mp-small mp-muted", text: "Status obat kehamilan/menyusui dari database MedPro (ringkasan LactMed/kategori risiko). Verifikasi untuk tiap pasien." });
 }
 
@@ -372,7 +376,7 @@ export function pasienTab(hub: HubView, body: HTMLElement, d: Disease) {
 	const k = acc(body, "💬", "Edukasi pasien siap kirim WhatsApp", true, "is-accent");
 	const lay = (s: string) => s.replace(/\s*\([^)]*\)/g, "").replace(/\s{2,}/g, " ");
 	const rf = redFlags(d).slice(0, 4).map(lay);
-	const msg = [`Halo Bapak/Ibu 👋`, `Berikut penjelasan singkat tentang *${d.name}*:`, "", lay(d.def.split(/(?<=\.)\s/)[0]), "", "✅ *Yang perlu dilakukan di rumah:*", ...[...d.edu, ...d.non].slice(0, 5).map((x) => `• ${lay(x)}`), ...(p?.cegah?.length && p.cegah[0] !== "—" ? ["", "🛡️ *Pencegahan:*", ...p.cegah.slice(0, 3).map((x) => `• ${lay(x)}`)] : []), "", "⚠️ *Segera kembali/ke IGD bila:*", ...rf.map((x) => `• ${x}`), "", "Semoga lekas sembuh 🙏"].join("\n");
+	const msg = [`Halo Bapak/Ibu 👋`, `Berikut penjelasan singkat tentang *${d.name}*:`, "", lay(d.def.split(/(?<=\.)\s/)[0]), "", "✅ *Yang perlu dilakukan di rumah:*", ...[...d.edu, ...d.non].slice(0, 5).map((x) => `• ${lay(x)}`), ...(p?.cegah?.length && p.cegah[0] !== "—" && !BARU_T.has(d.id + ":cegah") ? ["", "🛡️ *Pencegahan:*", ...p.cegah.slice(0, 3).map((x) => `• ${lay(x)}`)] : []), "", "⚠️ *Segera kembali/ke IGD bila:*", ...rf.map((x) => `• ${x}`), "", "Semoga lekas sembuh 🙏"].join("\n");
 	const ta = k.createEl("textarea", { cls: "mp-md-note mp-dzx-wa", attr: { rows: "12" } });
 	ta.value = msg;
 	const r = k.createDiv("mp-dz-links");

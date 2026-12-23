@@ -1,3 +1,26 @@
+# Batasan Kalender dokter
+
+1. Pengingat hanya berjalan selama Obsidian terbuka. Untuk pengingat saat tertutup, ekspor ICS ke kalender ponsel.
+2. ICS adalah pertukaran sekali jalan. Tidak ada sinkronisasi dua arah dengan Google, Apple, atau Outlook.
+3. Libur nasional hanya tersedia untuk 2026 dan 2027 sesuai SKB. Tahun berikutnya diisi setelah keputusannya terbit.
+4. Tanggal Hijriah memakai hisab tabular dan bisa berbeda 1 sampai 2 hari dari penetapan Kementerian Agama.
+5. Jam giliran, kebutuhan orang, dan batas istirahat pada contoh bukan ketentuan resmi. Isi sesuai tempat Anda.
+6. Persetujuan tukar dinas dicatat manual. MedPro tidak mengirim permintaan ke orang lain.
+7. Seret, cubit, dan usap diuji di Chromium, belum di HP sungguhan.
+
+<!-- resep-studio -->
+# Batasan Resep Studio
+
+1. Belum diuji di Obsidian asli atau HP Android sungguhan.
+2. Isi medis dan kasus latihan belum ditinjau dokter atau apoteker.
+3. Dosis di database belum punya sitasi masing-masing.
+4. Data label resmi baru 64 obat dan berasal dari FDA, bukan BPOM.
+5. Stabilitas dan masa simpan racikan tidak tersedia.
+6. Jadwal kontrol, pencegahan, dan catatan kelompok khusus yang baru (`src/dz-plus-t.ts`) serta pemantauan obat (`src/pantau91.ts`) belum ditelaah klinisi dan tidak punya sitasi per kalimat.
+7. Batas ginjal famotidin di database (CrCl di bawah 50) berbeda dari label FDA terbaru (di bawah 60). Data lama tidak ditimpa dan perlu diputuskan apoteker.
+8. 225 regimen berupa teks sehingga tidak dihitung otomatis.
+<!-- /resep-studio -->
+
 # KNOWN-LIMITATIONS — batasan yang diketahui
 
 1. **Belum diuji di Obsidian asli.** Semua tangkapan layar dan uji dijalankan di Chromium dengan tiruan Obsidian. HP Android sungguhan, WebView-nya, papan ketik layar, dan plugin lain di vault Anda belum teruji.

@@ -21,9 +21,10 @@ import { tdm } from "./f-g5";
 import { renderGerus } from "./f-obat2";
 import { renderRacik } from "./racik";
 import { hubTab, setHubTab, tabHub } from "./tab-hub";
+import { bacaSpuit, konversiSediaan } from "./resep/dosis";
 import { konversiTab, programTab, renalHepTab, taperTab } from "./obat-x";
 
-type Tab = "satu" | "puyer" | "racik" | "ginjal" | "konversi" | "taper" | "program" | "darurat" | "gerus" | "manual" | "tdm";
+type Tab = "satu" | "sediaan" | "spuit" | "puyer" | "racik" | "ginjal" | "konversi" | "taper" | "program" | "darurat" | "gerus" | "manual" | "tdm";
 const KEY = "dosis";
 export function setDosisTab(hub: HubView, tab: Tab) { setHubTab(hub, KEY, tab); }
 
@@ -46,6 +47,8 @@ export function renderDosisHub(hub: HubView, el: HTMLElement) {
 		tabs: [
 			{ id: "satu", emoji: "💊", label: "Satu obat", icon: "pill", desc: "Dosis per BB → mL / tablet", render: (h, b) => { const box = b.createDiv("mp-dz2-satu"); renderMedCalc(h, box); box.querySelector(".mp-md-hero")?.remove(); } },
 			{ id: "puyer", emoji: "📦", label: "Puyer otomatis", icon: "package", desc: "Tablet, SL & resep dtd", render: renderPuyer, badge: nP ? String(nP) : undefined },
+			{ id: "sediaan", emoji: "🧪", label: "Konversi sediaan", icon: "arrow-left-right", desc: "mg ↔ mL, dua kadar", render: konversiSediaan },
+			{ id: "spuit", emoji: "💉", label: "Baca spuit", icon: "syringe", desc: "Skala & kuis volume", render: bacaSpuit },
 			{ id: "racik", emoji: "🧴", label: "Racik salep & krim", icon: "flask-conical", desc: "Gram, FTU, etiket obat luar", render: (h, b) => renderRacik(h, b, true) },
 			{ id: "ginjal", emoji: "🫘", label: "Ginjal & hati", icon: "activity", desc: "eGFR, Child-Pugh → dosis", render: renalHepTab },
 			{ id: "konversi", emoji: "🔄", label: "Konversi obat", icon: "repeat", desc: "Steroid, opioid, insulin, statin", render: konversiTab },
@@ -76,7 +79,7 @@ const WHEN: [string, string, string][] = [["pc", "sesudah makan", "p.c."], ["ac"
 /** Obat yang lazim diracik puyer (tombol tambah cepat). */
 const QUICK = ["paracetamol", "ibuprofen", "ctm", "deksklorfeniramin", "setirizin", "ambroksol", "bromheksin", "salbutamol", "deksametason", "metilprednisolon", "triamsinolon", "amoksisilin", "kotrimoksazol", "eritromisin", "sefadroksil", "domperidon", "zinc", "fenobarbital"];
 /** Jangan digerus / perhatian khusus bila diracik. */
-const NOCRUSH: Record<string, string> = {
+export const NOCRUSH: Record<string, string> = {
 	omeprazol: "Kapsul berisi butiran salut enterik — jangan digerus (rusak oleh asam lambung). Pakai sediaan cair/sachet atau buka kapsul tanpa menggerus butiran.",
 	esomeprazol: "Salut enterik — jangan digerus.", lansoprazol: "Salut enterik — jangan digerus.", pantoprazol: "Salut enterik — jangan digerus.",
 	bisakodil: "Salut enterik — jangan digerus (kram, iritasi lambung).", aspirin: "Tablet salut enterik jangan digerus; pakai tablet biasa/kunyah.",

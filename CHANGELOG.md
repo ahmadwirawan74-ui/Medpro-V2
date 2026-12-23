@@ -1,5 +1,57 @@
 # Riwayat perubahan
 
+## 9.1.0 — Resep, racikan, dosis, obat, penyakit, dan kalender dokter
+
+### Baru
+- **Kalender dokter** menggantikan halaman Kalender & agenda lama. Jadwal, giliran, tugas, dan kebiasaan lama tetap terbaca. Delapan tampilan: hari, 3 hari, minggu, bulan, tahun, agenda, giliran, dan linimasa. Dua susunan halaman: Klasik (bawaan) dan Perencana.
+- Tulis jadwal dengan bahasa sehari-hari. Yang belum jelas ditanyakan dulu, tidak langsung disimpan.
+- Seret untuk membuat, memindah, dan mengubah lama. Pilih banyak tanggal, isi giliran dengan kuas, salin, urungkan, ulangi, sampah, dan versi jadwal.
+- Pengulangan termasuk pola giliran, dengan pilihan mengubah kejadian ini, berikutnya, atau semua.
+- **Jadwal dinas kelompok** dengan penyusun otomatis: kebutuhan per giliran, cuti, kompetensi, jeda, batas hari dan malam. Aturan wajib tidak dilanggar; slot yang tidak bisa diisi ditampilkan beserta sebabnya. Ada tabel anggota, tabel unit, kalender, dan linimasa.
+- Tukar dinas dengan pemeriksaan dampaknya, dan perbandingan beban kerja.
+- Hari ini, tugas (daftar, papan, linimasa), rencana belajar dari celah kosong, ujian, rotasi internship, kebiasaan, hitung mundur, dan kegiatan Puskesmas.
+- Statistik, keseimbangan waktu, tinjauan minggu, dan putar ulang hari.
+- Pusat pengingat dengan tunda, jam tenang, riwayat, dan pengingat yang terlewat.
+- Impor ICS, CSV, Excel (termasuk tabel dinas), dan JSON dengan pratinjau dan deteksi ganda. Ekspor ICS, CSV, Excel, PDF, gambar, Markdown, dan JSON.
+- 8 widget beranda baru; widget Hitung mundur dan Jadwal jaga diperluas. Widget baru nonaktif sampai ditambahkan.
+- Resep Studio sebagai pilihan di samping tampilan Klasik (bawaan), dengan draf yang sama dan jalan pintas dari Klasik.
+- Pusat keamanan, jadwal minum, 4 gaya lembar resep, templat, latihan, serta racikan puyer, kapsul, dan oral cair.
+- Konversi sediaan, baca spuit, dan cara menghitung dosis.
+- Pusat referensi dan data label resmi untuk 64 obat.
+- Nama obat di tata laksana penyakit dapat ditekan.
+- Materi penyakit: 10 penyakit mendapat lapisan pendalaman dan 8 penyakit dilengkapi, sehingga 815 materi punya pemeriksaan penunjang, tanda bahaya, dan prognosis. Semua 171 penyakit tingkat 4 punya jadwal kontrol.
+- Pencegahan dan pemantauan untuk 35 penyakit gawat darurat dan kronik, dari lembar fakta WHO dan NIDDK.
+- Tata laksana per tahap di semua penyakit: awal, tanda bahaya, obat, tanpa obat, tindakan, rehabilitasi, kontrol, pencegahan, edukasi, dan rujuk.
+- 17 penyakit mendapat tautan obat yang sudah tertulis di tata laksananya.
+- 75 kolom kosong pada 52 obat diisi dari label resmi dan bertanda "(label FDA)".
+- **Jadwal kontrol dan pencegahan kini ada di semua 815 penyakit** (dulu 254 dan 216), ditulis menurut penyakitnya.
+- Catatan anak, hamil, menyusui, dan lansia di 786 penyakit (dulu 78), dengan bab baru di Materi lengkap.
+- Semua 356 obat punya catatan pemantauan (dulu 125).
+- Isi yang ditulis pada versi ini bertanda "belum ditelaah klinisi" di layar dan tidak ikut ke pesan WhatsApp untuk pasien.
+
+### Lebih baik
+- Katalog obat punya tampilan bergambar, ringkas, dan tabel, serta lebih cepat dibuka.
+- Pembanding penyakit: 14 parameter (dulu 7), 8 pasangan yang sering tertukar, filter persamaan, flashcard, dan susunan per parameter di HP. Dapat dibuka dari halaman Penyakit.
+- Interaksi obat sebagai jaringan atau matriks. Pembanding obat punya lebih banyak baris.
+
+### Diperbaiki
+- Baris penunjang pada pembanding penyakit tidak lagi kosong untuk sebagian besar penyakit, dan tombolnya terbaca di mode terang.
+- Nilai normal pada prediabetes tidak lagi muncul di daftar pemeriksaan rumah sakit.
+- Data ginjal atau hati yang kosong tidak lagi ditulis "tidak ada penyesuaian khusus".
+- Supositoria tidak lagi dihitung menjadi seperempat bagian.
+- Pratinjau obat tidak lagi menempel setelah pindah halaman.
+- Obat "bila perlu" tidak lagi dianggap kurang data.
+- Tabel obat per kelompok pasien tidak lagi terpotong di HP.
+
+- Acara bulanan tanggal 31 tidak lagi bergeser ke bulan berikutnya.
+- Sesi fokus yang selesai kini menanyakan dulu sebelum menandai tugasnya selesai.
+- Pengingat tugas tidak lagi menampilkan nama pasien, kecuali Anda menyalakannya.
+
+### Belum
+- Pengingat kalender hanya muncul selama Obsidian terbuka. Ekspor ICS bersifat sekali pindah, bukan sinkronisasi.
+- Isi medis baru belum ditelaah klinisi, dan belum diuji di Obsidian atau Android sungguhan.
+- Stabilitas racikan dan sitasi per dosis belum tersedia.
+
 ## 9.0.0 — Tampilan 5.13 kembali, 70 fitur interaktif baru
 
 Lisensi, akun, token, database penyakit dan obat, rumus lama, serta data pengguna tidak berubah. Simpanan lama tetap terbaca; data fitur baru berada di kunci terpisah.
