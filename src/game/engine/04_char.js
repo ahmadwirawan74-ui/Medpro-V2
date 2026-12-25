@@ -12,6 +12,8 @@ const CHAR_AY = 27;
 
 const SKIN_TONES = ['#ffe3cc', '#f7cba6', '#e8ad84', '#c98d62', '#a2673f', '#74462b'];
 const HAIR_COLORS = ['#2a2230', '#5a3826', '#8f5a32', '#e0b052', '#c9472f', '#f08bb2', '#4f82d8', '#e9e9f2'];
+/** Rambut pasien dan warga acak: hitam sampai cokelat tua, wajar untuk latar Indonesia. Pilihan warna di layar Karakter tidak dibatasi. */
+const RAMBUT_WAJAR = ['#2a2230', '#2a2230', '#241c22', '#3a2a26', '#4a3026', '#5a3826'];
 const HAIR_STYLES = [
   { id: 'pendek', name: 'Pendek' },
   { id: 'panjang', name: 'Panjang' },
@@ -983,7 +985,10 @@ function getCharSprite(L, dir, frame, pose) {
   if (SPRITE_CACHE.size > 3000) SPRITE_CACHE.clear();
   let cv = makeCanvas(CHAR_W, CHAR_H);
   // 5.12: gaya "chibi" baru (04b) atau gaya klasik
-  if (CHAR_STYLE === 'chibi') drawChibi(cv.getContext('2d'), L, d, frame, pose);
+  if (CHAR_STYLE === 'chibi') {
+    drawChibi(cv.getContext('2d'), L, d, GERAK_PEJAM[pose] ? 5 : pose && pose !== 'sit' ? 0 : frame, GERAK_DUDUK[pose] ? 'sit' : pose);
+    if (pose) chibiGerak(cv.getContext('2d'), L, d, frame, pose);
+  }
   else drawCharSprite(cv.getContext('2d'), L, d, frame, pose);
   polishOutline(cv, OUTLINE_COL, { rim: CHAR_STYLE === 'chibi' ? 0.08 : 0.1, low: 0, tint: CHAR_STYLE === 'chibi' ? 0.38 : 0.3 });
   if (flip) cv = flipCanvas(cv);
@@ -1015,7 +1020,7 @@ function randomPatientLook(illness, rng) {
   const kid = r() < 0.18;
   const elder = !kid && r() < 0.18;
   let style = pick(['pendek', 'pendek', 'panjang', 'cepol', 'jabrik', 'hijab', 'hijab', 'panjang']);
-  let hair = pick(HAIR_COLORS.slice(0, 5));
+  let hair = pick(RAMBUT_WAJAR);
   if (style === 'hijab') hair = pick(['#4f7fbf', '#c45a7a', '#6c9a5a', '#e0a040', '#8a6bbf', '#3a3a4a', '#d96b5a', '#f0e6d2']);
   if (elder) {
     hair = pick(['#d8d8e0', '#bfbfc8', '#e9e9f2']);

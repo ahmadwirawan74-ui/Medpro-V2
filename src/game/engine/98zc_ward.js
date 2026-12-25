@@ -43,7 +43,7 @@
      for(const w of this.st.ward)rows.push([w.bed,(w.visited?'✓ ':'')+wardBedLabel(w.bed),()=>this.openVisite(w)])
    }else{
      const pts=this.patients.filter(p=>!p.gone&&p.spotScene===id&&['wait','inRoom'].includes(p.state)).sort((a,b)=>a.q-b.q);
-     for(const pt of pts)rows.push([pt.spot,(pt.state==='wait'?'No. '+pt.q:pt.spot+' · '+pt.name.replace(/^(Tn|Ny|Nn|An|By)\. +/i,'').split(' ')[0])+' · '+(id==='igd'?(this.caseOf(pt).triase||'IGD'):pt.state==='wait'?'Panggil':'Periksa'),()=>pt.state==='wait'?this.callToPoli(pt):this.openEMR(pt)])
+     for(const pt of pts)rows.push([pt.spot,(pt.state==='wait'?'No. '+pt.q:pt.spot+' · '+pt.name.replace(/^(Tn|Ny|Nn|An|By|Sdr|Sdri)\. +/i,'').split(' ')[0])+' · '+(id==='igd'?(this.caseOf(pt).triase||'IGD'):pt.state==='wait'?'Panggil':'Periksa'),()=>pt.state==='wait'?this.callToPoli(pt):this.openEMR(pt)])
    }
    const key=id+rows.map(v=>v[0]+v[1]).join('|');
    if(key===b.dataset.state65)return;

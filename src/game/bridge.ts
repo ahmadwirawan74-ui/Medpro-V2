@@ -33,6 +33,7 @@ import { pomo as pixelPomo, todayCount as pixelFocus } from "../pomo";
 import { isLearned, toggleLearned } from "../dz-learn";
 import { DAILY_BONUS, dailyCase, markDailyDone } from "./daily";
 import { enrichCase, KLINIS_BANK } from "./klinis/enrich";
+import { jembatanRs } from "./rs/jembatan";
 
 export interface CaseDoneInfo { mp: string; caseId: string; score: number; grade: string; unit: string; settings?: { mpXp?: boolean }; repeat?: boolean; improved?: boolean; drill?: boolean }
 
@@ -79,6 +80,8 @@ export function buildBridge(plugin: MedProPlugin) {
 	for (const c of CATS) cats[c.id] = c.name;
 	return {
 		source: "MedPro " + plugin.manifest.version,
+		/** Pixel Hospital (pratinjau): karakter, kasus berskenario, dan tampilan konsultasi. */
+		rs: jembatanRs((jenis, id) => { if (jenis === "penyakit") { if (diseaseById(id)) withHub((h) => openDisease(h, id)); } else if (jenis === "obat") withHub((h) => openDrug(h, id)); else withHub((h) => openPf(h, id)); }),
         procedures61: PROCS,
         vault61: async (slot: number, value?: unknown) => {
             if (![1,2,3].includes(slot)) throw Error("Slot tidak valid");

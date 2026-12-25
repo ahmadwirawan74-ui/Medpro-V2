@@ -208,6 +208,13 @@ Object.assign(PixelClinicGame.prototype, {
     b.append(chat, pick);
     E._post = () => {
       chat.scrollTop = chat.scrollHeight;
+      // kelompok yang sedang dibuka selalu terlihat, baik sebagai pita (ponsel) maupun kolom (layar lebar)
+      const on = catRow.querySelector('.pcl-on');
+      if (on) {
+        const a = on.getBoundingClientRect(), r = catRow.getBoundingClientRect();
+        catRow.scrollLeft += a.left - r.left - (r.width - a.width) / 2;
+        catRow.scrollTop += a.top - r.top - (r.height - a.height) / 2;
+      }
       if (E._hxQ) search.focus();
     };
   },

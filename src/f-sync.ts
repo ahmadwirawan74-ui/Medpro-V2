@@ -11,6 +11,7 @@ import { copyText, med } from "./medis";
 import { GAS_CODE } from "./sync-gas";
 import { applyRemote, localChanges, markSynced, newMeta, RepItem, RepMeta } from "./replica";
 import { play } from "./sound";
+import { kenali, kunciR, naikkanVersi, tinjauMasuk } from "./alur/perangkat";
 
 export interface TeamCfg { url: string; room: string; key: string; on: boolean; last?: number; err?: string; meta: RepMeta; n?: number; lastIn?: number }
 type MX = { x?: Record<string, unknown>; cppt?: { patients: CpptPatient[]; notes: CpptNote[] }; jaga?: { tasks: { id: string; pid?: string }[] } };
@@ -68,14 +69,16 @@ export function teamSync(p: MedProPlugin, manual = false): Promise<number> {
 	if (running) return running;
 	running = (async () => {
 		const t = teamCfg(p); if (!teamReady(p)) return -1;
-		const cur = collect(p);
-		const mine = localChanges(t.meta, cur, docName(p));
+		naikkanVersi(p); let cur = collect(p);
+		let mine = localChanges(t.meta, cur, docName(p));
+		// 10.0: server hanya menyimpan versi terbaru, jadi versi rekan diambil dan dibandingkan sebelum versi kita dikirim
+		if (mine.length) { const r0 = await call(p, { a: "sync", since: t.meta.since, items: [] }); if (r0.ok) { const tj = tinjauMasuk(p, t.meta, r0.items ?? [], cur, docName(p), (k, d) => apply(p, k, d)); if (tj.bentrok) p.kabariBentrok(tj.bentrok); cur = collect(p); mine = localChanges(t.meta, cur, docName(p)); } }
 		const r = await call(p, { a: "sync", since: t.meta.since, items: mine });
 		const hadErr = t.err;
 		if (!r.ok) { t.err = r.msg ?? r.code ?? "gagal"; if (t.err !== hadErr) p.requestSave(); if (manual) new Notice("❌ Sinkron CPPT tim gagal: " + t.err, 8000); return -1; }
 		markSynced(t.meta, mine);
 		const theirs = (r.items ?? []).filter((x) => !mine.some((y) => y.k === x.k && y.u === x.u));
-		const n = applyRemote(t.meta, theirs, collect(p), (k, d) => apply(p, k, d));
+		const n = applyRemote(t.meta, theirs, collect(p), (k, d) => apply(p, k, d)); kenali(p, theirs.map((x) => kunciR(x.k)).filter((x): x is string => !!x));
 		t.meta.since = Math.max(t.meta.since, r.now ?? 0); t.last = Date.now(); t.err = undefined; t.n = (t.n ?? 0) + mine.length;
 		if (n) t.lastIn = Date.now();
 		// 5.9.1: simpan hanya bila ada yang berubah (dulu tersimpan tiap menit → memicu sinkron vault berantai)

@@ -334,7 +334,9 @@ class PixelClinicGame {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this._frame);
     const limit = this.settings.eco61 ? 20 : [24,30,45,60][this.settings.gfx61??2] || 48;
-    if(ts-this.last < 1000/limit-1) return;
+    // Jadwal bingkai berikutnya disimpan, supaya setelan 45 benar-benar rata-rata 45 di layar 60 Hz (dulu jatuh ke 30).
+    if (ts < (this._jadwal || 0) - 1) return;
+    this._jadwal = Math.max((this._jadwal || ts) + 1000 / limit, ts);
     let dt = (ts - this.last) / 1000;
     this.last = ts;
     if (!(dt > 0)) dt = 0;

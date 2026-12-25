@@ -13,6 +13,7 @@ import { normalizePath, TAbstractFile, TFile } from "obsidian";
 import type MedProPlugin from "./main";
 import { med } from "./medis";
 import { applyRemote, hashOf, localChanges, markSynced, newMeta, RepItem, RepMeta } from "./replica";
+import { kenali, kunciR, naikkanVersi, satukanVersi, tinjauMasuk, versiR } from "./alur/perangkat";
 
 type X = Record<string, unknown>;
 interface VS { on?: boolean; all?: boolean; last?: number; err?: string; n?: number; first?: number }
@@ -55,11 +56,11 @@ function collect(p: MedProPlugin): Map<string, unknown> {
 
 // ---------------------------------------------------------------- 3.7: semua data (generik)
 /** Jalur yang sudah ditangani butir lama, atau khusus perangkat ini (jangan direplikasi). */
-const SKIP = new Set(["med.x.vsync", "med.x.agenda.events", "med.x.agenda.habits", "med.jaga.tasks", "med.x.kontak.shifts", "med.x.pomo.log", "med.x.pomo.run", "med.x.team", "med.x.tabhub", "med.x.dosishub"]);
+const SKIP = new Set(["med.x.vsync", "med.x.agenda.events", "med.x.agenda.habits", "med.jaga.tasks", "med.x.kontak.shifts", "med.x.pomo.log", "med.x.pomo.run", "med.x.team", "med.x.tabhub", "med.x.dosishub", "med.x.vv10", "med.x.dev"]);
 const isObj = (v: unknown): v is X => !!v && typeof v === "object" && !Array.isArray(v);
 const isIdList = (v: unknown): v is { id: string }[] => Array.isArray(v) && v.length > 0 && v.every((o) => isObj(o) && typeof (o as { id?: unknown }).id === "string" && (o as { id: string }).id !== "");
-function walk(path: string, v: unknown, depth: number, out: Map<string, unknown>): boolean {
-	if (SKIP.has(path)) return true;
+function walk(path: string, v: unknown, depth: number, out: Map<string, unknown>, skip: Set<string> = SKIP): boolean {
+	if (skip.has(path)) return true;
 	if (isIdList(v)) { const ids = new Set<string>(); for (const it of v) { if (ids.has(it.id)) continue; ids.add(it.id); out.set(`g|i|${path}|${it.id}`, it); } out.set(`g|o|${path}`, [...ids]); return true; }
 	if (!isObj(v)) return false;
 	const keys = Object.keys(v);
@@ -67,10 +68,12 @@ function walk(path: string, v: unknown, depth: number, out: Map<string, unknown>
 	if (depth >= 2 && path !== "med.x" && keys.length > 24) { for (const k of keys) out.set(`g|r|${path}|${k}`, v[k]); out.set(`g|m|${path}`, 1); return true; }
 	if (depth > 5) return false;
 	const blob: X = {}; const it: string[] = [];
-	for (const k of keys) { if (walk(`${path}.${k}`, v[k], depth + 1, out)) it.push(k); else blob[k] = v[k]; }
+	for (const k of keys) { if (walk(`${path}.${k}`, v[k], depth + 1, out, skip)) it.push(k); else blob[k] = v[k]; }
 	out.set(`g|b|${path}`, { v: blob, it });
 	return true;
 }
+/** 10.0: seluruh data sebagai butir kecil, untuk menggabungkan data.json yang datang dari luar. */
+export const pecah = (m: unknown): Map<string, unknown> => { const out = new Map<string, unknown>(); walk("med", m, 1, out, new Set()); return out; };
 function collectAll(p: MedProPlugin, out: Map<string, unknown>) {
 	walk("med", med(p), 1, out);
 	out.set("g|v|xp", p.data.xp ?? 0);
@@ -83,7 +86,7 @@ function at(p: MedProPlugin, path: string, mk: () => unknown = () => ({})): { pa
 	if (cur[key] === undefined) cur[key] = mk();
 	return { parent: cur, key };
 }
-function applyAll(p: MedProPlugin, k: string, d: unknown | null) {
+export function applyAll(p: MedProPlugin, k: string, d: unknown | null) {
 	const [, kind, path, id] = k.split("|");
 	if (kind === "v") { if (path === "xp" && typeof d === "number") p.data.xp = d; return; }
 	if (kind === "b") {
@@ -171,8 +174,8 @@ function acceptable(p: MedProPlugin, it: RepItem, dev: string, all: boolean): bo
 // ---------------------------------------------------------------- berkas
 const fname = (k: string) => k.startsWith("g|") ? `data/${k.slice(2).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 70)}-${hashOf(k).split(":")[0]}.md` : k.replace(/[^a-zA-Z0-9_-]/g, "_") + ".md";
 const HEAD = "<!-- MedPro · data tersinkron antar perangkat. Jangan diedit/dihapus manual. -->\n```json\n";
-const enc = (it: RepItem) => HEAD + JSON.stringify(it) + "\n```\n";
-const dec = (s: string): RepItem | null => { const m = /```json\n([\s\S]*?)\n```/.exec(s); if (!m) return null; try { const it = JSON.parse(m[1]) as RepItem; return it && typeof it.k === "string" ? it : null; } catch { return null; } };
+const enc = (it: RepItem) => HEAD + JSON.stringify(it.d === null ? it : { ...it, c: hashOf(it.d) }) + "\n```\n";
+const dec = (s: string): RepItem | null => { const m = /```json\n([\s\S]*?)\n```/.exec(s); if (!m) return null; try { const it = JSON.parse(m[1]) as RepItem; return it && typeof it.k === "string" && (!it.c || it.d === null || hashOf(it.d) === it.c) ? it : null; } catch { return null; } };
 const written = new Map<string, string>();
 const rcache = new Map<string, { m: number; s: number; it: RepItem | null }>();   // berkas yang sudah dibaca (hemat baterai HP)   // path → hash isi yang terakhir kita tulis
 
@@ -185,22 +188,27 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 		try {
 			if (!vault.getAbstractFileByPath(folder)) { await vault.createFolder(folder).catch(() => undefined); }
 			const files = vault.getFiles().filter((f) => f.path.startsWith(folder + "/") && f.extension === "md");
-			const remote: RepItem[] = [];
+			const remote: RepItem[] = [], rusak = new Set<string>(); naikkanVersi(p);
 			for (const f of files) {
 				const c = rcache.get(f.path);
 				let it: RepItem | null;
 				if (c && c.m === f.stat.mtime && c.s === f.stat.size) it = c.it; else { it = dec(await vault.cachedRead(f)); rcache.set(f.path, { m: f.stat.mtime, s: f.stat.size, it }); }
-				if (it) remote.push(it);
+				if (it) remote.push(it); else rusak.add(f.path);
 			}
 			const meta = loadMeta(p); const dev = deviceId(p); const all = !!v.all;
 			// butir Pomodoro milik kita yang diubah/dinisankan perangkat lain (versi lama): terbitkan ulang versi kita
 			for (const it of remote) if (isPd(it.k) && pdOwner(it.k) === dev && it.u > (meta.u[it.k] ?? 0)) { meta.u[it.k] = it.u; meta.h[it.k] = "↻"; }
+			// 10.0: berkas yang rusak atau tercampur oleh penggabungan teks ditulis ulang dari data perangkat ini
+			if (rusak.size) for (const k of collect(p).keys()) if (rusak.has(`${folder}/${fname(k)}`)) meta.h[k] = "↻";
+			// 10.0: catatan klinis yang diubah di dua perangkat disimpan keduanya sampai ditinjau (alur/perangkat.ts)
+			const tj = tinjauMasuk(p, meta, remote.filter((x) => acceptable(p, x, dev, all)), collect(p), dev, (k, d) => applyAll(p, k, d));
 			let mine = localChanges(meta, collect(p), dev).filter((it) => publishable(p, it, dev, all));
 			// sinkron pertama di perangkat ini: data yang sudah ada di vault (dari perangkat lain) didahulukan,
 			// supaya HP yang masih kosong tidak menimpa data PC dengan nilai bawaan.
 			const firstAll = !!v.all && !v.first;
-			if (firstAll || Object.keys(meta.h).length === 0) { const rk = new Set(remote.map((x) => x.k)); mine = mine.filter((x) => !rk.has(x.k)); for (const x of remote) if (rk.has(x.k)) delete meta.h[x.k]; }
+			if (firstAll || Object.keys(meta.h).length === 0) { const rk = new Set(remote.map((x) => x.k)); mine = mine.filter((x) => !rk.has(x.k) || tj.paksa.has(x.k)); for (const x of remote) if (rk.has(x.k) && !tj.paksa.has(x.k)) delete meta.h[x.k]; }
 			if (mine.some((x) => x.k.startsWith("g|")) && !vault.getAbstractFileByPath(`${folder}/data`)) await vault.createFolder(`${folder}/data`).catch(() => undefined);
+			for (const it of mine) { const q = kunciR(it.k); if (q) it.v = versiR(p, q); }
 			for (const it of mine) {
 				const path = `${folder}/${fname(it.k)}`; const body = enc(it);
 				const ex = vault.getAbstractFileByPath(path);
@@ -210,13 +218,15 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 			markSynced(meta, mine);
 			const mk = new Set(mine.map((x) => x.k));
 			const n = applyRemote(meta, remote.filter((x) => !mk.has(x.k) && acceptable(p, x, dev, all)), collect(p), (k, d) => apply(p, k, d));
+			const baru = remote.filter((x) => !mk.has(x.k) && kunciR(x.k)); for (const x of baru) satukanVersi(p, kunciR(x.k)!, x.v, x.d === null); kenali(p, baru.map((x) => kunciR(x.k)!));
 			// bersihkan nisan (butir terhapus) yang sudah > 30 hari
 			for (const it of remote) if (it.d === null && Date.now() - it.u > 30 * 864e5) { const f = vault.getAbstractFileByPath(`${folder}/${fname(it.k)}`); if (f) await vault.delete(f).catch(() => undefined); }
 			meta.since = Date.now(); if (v.all && !v.first) v.first = Date.now();
 			saveMeta(p, meta);
 			v.last = Date.now(); v.err = undefined; v.n = files.length;
 			// 5.9.1: muat ulang "lembut" — ditunda saat pengguna sedang mengetik/menggulir, digabung bila beruntun
-			if (n) { p.requestSave(); try { p.refreshViews(true); } catch { /* tampilan belum siap */ } }
+			if (tj.bentrok) p.kabariBentrok(tj.bentrok);
+			if (n || tj.paksa.size) { p.requestSave(); try { p.refreshViews(true); } catch { /* tampilan belum siap */ } }
 			return n;
 		} catch (e) { v.err = (e as Error).message; return -1; }
 	})();

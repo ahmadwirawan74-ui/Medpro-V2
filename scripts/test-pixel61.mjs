@@ -27,9 +27,10 @@ vm.runInNewContext(code, ctx, { filename: 'pcl-test.js' });
 const { PCL_VERSION, pc6: U, defaultState, migrateState, SCENE_DEFS, ITEMS, xpToNext, PixelClinicGame } = ctx.module.exports;
 const json = (name) => JSON.parse(readFileSync(join(base, name), 'utf8'));
 const manifest = json('manifest.json');
-assert.equal(PCL_VERSION, manifest.version);
-assert.equal(json('package.json').version, PCL_VERSION);
-assert.equal(json('versions.json')[PCL_VERSION], manifest.minAppVersion);
+// Versi game berdiri sendiri: hanya naik bila gamenya berubah (terakhir 9.2.0). Versinya harus rilis yang pernah ada.
+assert.ok(json('versions.json')[PCL_VERSION], `versi game ${PCL_VERSION} tidak ada di versions.json`);
+assert.equal(json('package.json').version, manifest.version);
+assert.equal(json('versions.json')[manifest.version], manifest.minAppVersion);
 assert.equal(Object.keys(U.page).length, 21);
 for (const id of Object.keys(U.page)) assert.equal(typeof U[id], 'function', id);
 assert.equal(U.regions.length, 12);

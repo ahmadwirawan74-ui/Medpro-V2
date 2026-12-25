@@ -1,0 +1,4 @@
+/** QR mode byte (UTF-8) untuk teks latihan; pustaka yang sama dengan fitur QR MedPro. */
+import qrcode from "qrcode-generator";
+export function langkahKe(teks: string): boolean[][] { const u = new TextEncoder().encode(teks); let s = ""; for (const b of u) s += String.fromCharCode(b); const q = qrcode(0, "L"); q.addData(s, "Byte"); q.make(); const n = q.getModuleCount(); return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => q.isDark(r, c))); }
+export function qrSvg(teks: string, px = 260): string { const m = langkahKe(teks), n = m.length, s = px / (n + 8); let d = ""; m.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${((x + 4) * s).toFixed(2)} ${((y + 4) * s).toFixed(2)}h${s.toFixed(2)}v${s.toFixed(2)}h-${s.toFixed(2)}z`; })); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${px} ${px}" width="${px}" height="${px}"><rect width="${px}" height="${px}" fill="#fff"/><path d="${d}" fill="#0b1520"/></svg>`; }

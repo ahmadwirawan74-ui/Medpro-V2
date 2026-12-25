@@ -10,7 +10,7 @@
 import { setIcon } from "obsidian";
 import type { MedHubView as HubView } from "../hub-view";
 import { allFacilities, classify, classOf, FAC_COLOR, FAC_LABEL, fmt, geoStore, hiData, IDN_BOUNDS, IDN_MAX, kabAt, kabsOf, provLo, ref, region, regionName, SEQ, SRC, type Classes, type FC, type Ind } from "./data";
-import { loadMapLibre, reducedMotion, trackMap, webglOk } from "./lib";
+import { LOCALE, loadMapLibre, reducedMotion, trackMap, webglOk } from "./lib";
 import type { Bounds, Lvl, MLEvent, MLib, MLMap, MLMarker, MLPopup } from "./types";
 
 export interface GeoMapOpts {
@@ -47,14 +47,6 @@ export interface GeoMapCtl {
 
 /** Legenda ringkas/terbuka diingat per jenis peta selama sesi. */
 const LEGEND_OPEN: Record<"widget" | "page", boolean> = { widget: false, page: false };
-const LOCALE: Record<string, string> = {
-	"CooperativeGesturesHandler.WindowsHelpText": "Tekan Ctrl sambil menggulir untuk memperbesar peta",
-	"CooperativeGesturesHandler.MacHelpText": "Tekan ⌘ sambil menggulir untuk memperbesar peta",
-	"CooperativeGesturesHandler.MobileHelpText": "Gunakan dua jari untuk menggeser peta",
-	"NavigationControl.ZoomIn": "Perbesar", "NavigationControl.ZoomOut": "Perkecil", "NavigationControl.ResetBearing": "Arah utara",
-	"Popup.Close": "Tutup", "AttributionControl.ToggleAttribution": "Atribusi peta", "AttributionControl.MapFeedback": "Masukan peta",
-	"ScaleControl.Kilometers": "km", "ScaleControl.Meters": "m",
-};
 const OFM = "https://tiles.openfreemap.org/styles/positron";
 
 function palette(host: HTMLElement) {

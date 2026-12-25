@@ -8,6 +8,8 @@
  * pratinjau penerima crash), QR lebih renggang (≤ 320 karakter/QR) & diputar otomatis, kamera tidak mati di
  * tengah pemindaian multi-QR, cek CRC32 per paket, file serah terima .mpx, kirim WA, dan riwayat serah terima.
  */
+import { gabungPasienIP } from "./instruments/core/pasien";
+import { gabungPasienA10 } from "./alur/pasien";
 import { normalizePath, Notice } from "obsidian";
 import qrcode from "qrcode-generator";
 import jsQR from "jsqr";
@@ -157,7 +159,7 @@ export function mergePatients(hub: HubView, keep: CpptPatient, drop: CpptPatient
 	const keys = new Set(c.notes.filter((n) => n.pid === keep.id).map(noteKey));
 	c.notes = c.notes.filter((n) => { if (n.pid !== drop.id) return true; if (keys.has(noteKey(n))) return false; n.pid = keep.id; return true; });
 	const L = labStore(hub); if (L.labs[drop.id]) { L.labs[keep.id] = [...(L.labs[keep.id] ?? []), ...L.labs[drop.id]].sort((a, b) => a.t - b.t); delete L.labs[drop.id]; }
-	c.patients = c.patients.filter((x) => x.id !== drop.id);
+	gabungPasienIP(hub, drop.id, keep.id); gabungPasienA10(hub, drop.id, keep.id); c.patients = c.patients.filter((x) => x.id !== drop.id);
 	hub.plugin.requestSave();
 }
 

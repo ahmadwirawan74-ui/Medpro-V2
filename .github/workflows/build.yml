@@ -55,6 +55,12 @@ jobs:
       - name: "🧪 Validasi data materi & mesin soal"
         run: node scripts/validate-data.mjs
 
+      - name: "🧩 Uji Beranda 10, alur kasus, dan pembaruan"
+        run: |
+          npm run -s test:widget
+          npm run -s test:alur
+          npm run -s uji:pembaruan
+
       - name: "🎨 Cek styles.css sesuai folder css/"
         run: |
           cp styles.css /tmp/styles.lama.css
@@ -70,10 +76,16 @@ jobs:
           node scripts/pack-ocr.mjs
           node esbuild.config.mjs production
 
+      - name: "🖼️ Audit gambar latihan"
+        run: |
+          node scripts/audit-gambar.mjs | tee audit-gambar.txt
+          { echo "### 🖼️ Gambar latihan Rehab & Olahraga"; echo ""; cat audit-gambar.txt; echo ""; } >> "$GITHUB_STEP_SUMMARY"
+          git diff --quiet -- docs/rehab-studio || echo "::warning title=Laporan gambar belum diperbarui::Jalankan 'npm run build' lalu commit docs/rehab-studio."
+
       - name: "📏 Laporan ukuran"
         run: |
           kb() { echo $(( $(stat -c%s "$1") / 1024 )); }
-          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); rh=$(kb assets/medpro-rehab.bin); hd=$(kb assets/anat3d-hd.bin); fl=$(kb assets/anat3d-female2.bin); fhd=$(kb assets/anat3d-female2-hd.bin)
+          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); rh=$(kb assets/medpro-rehab.bin); ps=$(kb assets/medpro-pose.bin); hd=$(kb assets/anat3d-hd.bin); fl=$(kb assets/anat3d-female2.bin); fhd=$(kb assets/anat3d-female2-hd.bin)
           {
             echo "### 📦 MedPro ${VERSI} — hasil build"
             echo ""
@@ -87,6 +99,7 @@ jobs:
             echo "| \`anat3d-female2-hd.bin\` | ${fhd} KB | model perempuan HD — diunduh plugin |"
             echo "| \`medpro-ocr.bin\` | ${ocr} KB | diunduh plugin saat dibutuhkan |"
             echo "| \`medpro-rehab.bin\` | ${rh} KB | pustaka latihan — diunduh plugin |"
+            echo "| \`medpro-pose.bin\` | ${ps} KB | deteksi pose kamera (opsional) — diunduh plugin |"
             echo ""
             echo "Commit \`${GITHUB_SHA::7}\` · cabang \`${GITHUB_REF_NAME}\`"
           } >> "$GITHUB_STEP_SUMMARY"

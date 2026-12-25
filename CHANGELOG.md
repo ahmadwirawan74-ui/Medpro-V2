@@ -1,5 +1,100 @@
 # Riwayat perubahan
 
+## 10.0.0 — Beranda widget dan satu alur kasus
+
+### Baru
+- **Beranda 10**: kisi 12, 8, dan 4 kolom untuk komputer, tablet, dan ponsel. Seret, ubah ukuran, kunci, sematkan, gandakan, sembunyikan, urungkan, dan papan ketik.
+- **56 widget**: 10 utama, 40 pendukung, 6 pelengkap. Daftarnya di `docs/widget-studio/DAFTAR-PERIKSA-WIDGET.md`.
+- **Galeri** 140 widget dengan pratinjau hidup, pencarian, kategori, dan favorit.
+- **Tujuh preset** ditambah Kustom dan preset milik sendiri. Ekspor dan impor susunan.
+- **Tumpukan** dengan putaran otomatis, paling relevan, paku, dan tanda untuk hal genting yang tertutup.
+- **Pergantian preset otomatis** menurut jaga, fokus, latihan, dan waktu. Mati secara bawaan.
+- **Lima mode performa** dan pilihan otomatis yang mengikuti baterai serta setelan gerak perangkat.
+- **Privasi**: nama disamarkan di semua kartu Beranda termasuk ubin lama dan pemberitahuan timer, mode presentasi, dan isi klinis yang dikaburkan.
+- **Alur kasus** di rekam pasien (MP-001 sampai MP-010): yang berubah, angka, dokumen, keputusan, hasil susulan, konflik, putar ulang, tindak lanjut, dan Tutup jaga.
+- **Beda versi HP dan PC** (MP-132), **pemeriksaan sebelum pindah perangkat** (MP-133), **uji pembaruan pada salinan data** (MP-131), dan **perbandingan dengan 9.3.0** (MP-150).
+- Perintah uji `test:widget`, `test:alur`, dan `uji:pembaruan`.
+
+### Berubah
+- Beranda bawaan memakai Beranda 10. Susunan 9.x tidak dihapus dan bisa dipakai lagi lewat **Beranda klasik**.
+- Sinkronisasi vault membawa nomor versi dan sidik isi. Berkas yang rusak atau digabung oleh program lain ditolak lalu ditulis ulang.
+- `data.json` yang diganti program lain saat Obsidian terbuka digabung per butir (Obsidian 1.5.7 ke atas).
+- Tulisan yang belum tersimpan langsung ditulis ketika aplikasi ditinggalkan di HP.
+- Menghapus atau menggabungkan pasien ikut mengurus draf, dokumen, dan hasil susulannya.
+- Catatan CPPT yang diedit menyimpan versi sebelumnya.
+
+### Batas
+- Belum diuji di HP asli, Windows, dan macOS. Layanan cuaca, BMKG, radar, dan jurnal belum pernah dihubungi dari lingkungan uji.
+- Open-Meteo gratis hanya untuk pemakaian nonkomersial, dan RainViewer hanya untuk pemakaian pribadi serta pendidikan. Lihat `docs/widget-studio/SUMBER-DATA-DAN-API.md`.
+- 14 dari 150 usulan dikerjakan. Yang lain belum.
+
+## 9.3.0 — Rehab & Olahraga dan Alat Pemeriksaan
+
+### Baru
+- **Rehab & Olahraga ditulis ulang** menjadi sepuluh bagian dengan mode Pribadi dan Klinis. Data keduanya terpisah.
+- **Semua 1.286 latihan bergambar.** 914 memakai animasi 3D dari proyek GitHub 3D Human Exercise Model (MIT). Sebelumnya 477 latihan pustaka dan 35 latihan rehab tidak punya gambar.
+- **Studio gerakan**: 0,25× sampai 2×, per bingkai, lima arah pandang, warna otot, sudut sendi, dan fase kontraksi. Kesalahan umum diputar berdampingan dengan gerakan yang dianjurkan.
+- **Peta otot 3D**, pencarian dengan bahasa sehari-hari, perbandingan 2–4 latihan, dan sepuluh alasan mengganti latihan.
+- **Latihan pribadi**: penyusun program, perencana minggu, latihan langsung yang pulih setelah tertutup, pencatat beban, kesiapan harian, beban latihan, gizi, dan ukuran tubuh.
+- **Lari dan jalan**: GPS, interval, split, GPX, putar ulang, dan penyamaran lokasi awal serta akhir.
+- **Pasien rehabilitasi**: pusat kendali, peta jalan berbasis kriteria, peta nyeri, ROM dan kekuatan, latihan rumah dengan PDF bergambar, halaman HP, dan QR tanpa nama, serta laporan ke draf CPPT.
+- **25 program baru**, sehingga menjadi 48. Penyusun protokol dengan versi dan persetujuan.
+- **Analisis gerak, jalan, dan postur** dari kamera atau video, diproses di perangkat. Eksperimental.
+- **Atlas 40 cedera olahraga**, penilaian kembali berolahraga, studio napas, pelatih aktivitas harian, delapan permainan rehabilitasi, dan sepuluh simulasi kasus.
+- **Audit gambar otomatis** saat build. Build gagal bila ada gambar rusak atau hilang.
+- **Alat Pemeriksaan**: 25 alat dalam 12 bidang, dengan pencarian, favorit, riwayat, dan pemeriksaan cepat. Tujuh alat lama (Amsler, penggaris pupil, kartu baca, nada, Timed Up and Go, duduk ke berdiri, jalan 6 menit) tetap ada di halaman yang sama.
+- **Pusat kalibrasi** untuk ukuran layar, nol sensor, dan derau mikrofon.
+- **Alur siapkan, periksa, tinjau, simpan** dengan mutu rekaman, draf otomatis, mode pasien, layar penuh, dan label DEMO.
+- **Putar ulang** gambar dan gerakan, **perbandingan** antarhasil, **paket pemeriksaan**, dan ekspor PDF, CSV, JSON, serta Markdown.
+- **Layar pasien dan remote dokter** lewat papan tik, jendela kedua, atau ponsel kedua di Wi-Fi yang sama. Tanpa server.
+- Widget Beranda **Alat pemeriksaan**.
+
+### Berubah
+- 645 nama latihan ditulis ulang dalam bahasa Indonesia. Petunjuk 1.286 latihan berbahasa Indonesia.
+- Warna otot pada 47 animasi sumber yang keliru dibetulkan.
+- Tes fungsional pasien disimpan bersama pasiennya. Catatan lama tanpa pasien tidak dihubungkan otomatis.
+- Kartu "apa yang baru" di Beranda diganti untuk versi ini.
+- Kaliper EKG: gambar berada di atas isian, putar, luruskan perspektif, tempel ke kisi, deviasi ST, pilihan rumus QTc, dan simpan gambar beranotasi.
+- Penilaian luka, partograf, cairan, dan rehabilitasi bisa membuka alat ukur yang sesuai dan menerima hasilnya.
+- Menghapus atau menggabungkan pasien ikut menghapus atau memindahkan hasil Alat Pemeriksaannya.
+
+### Batas
+- Tidak ada alat yang sudah divalidasi klinis. Sensor, kamera, dan mikrofon ponsel nyata belum diuji. Lihat `docs/alat-pemeriksaan/`.
+- Isi rehabilitasi dan 73 gerakan susunan MedPro belum ditinjau klinisi. Lihat `docs/rehab-studio/`.
+
+## 9.2.0 — Pixel Hospital dan tampilan game baru
+
+### Baru
+- **Pixel Hospital**: konsultasi pasien dari pendaftaran sampai evaluasi. Dibuka dari layar judul, menu game, atau halaman Pixel Clinic.
+- Satu kasus lengkap, batuk pilek tiga hari: 49 pertanyaan atau ketik sendiri, 16 pemeriksaan interaktif, papan penalaran, resep simulasi, edukasi dengan teach-back, SOAP, dan evaluasi 10 kategori. Status draf, menunggu tinjauan dokter.
+- Dua cuplikan kasus: nyeri perut kanan bawah dan sesak malam hari.
+- Skills Lab: 15 keterampilan, tebak bunyi paru, dan tebak bunyi jantung.
+- Penampil foto toraks dan EKG: perbesar, geser, kontras, negatif, penanda, ukur, dan bandingkan.
+- **Tampilan Petualangan** untuk seluruh game: bingkai kayu, 190 lambang piksel pengganti emoji, fon piksel, latar kota yang hangat, tema terang dan gelap. Karakternya tetap karakter 9.1. Tampilan lama tersedia di Pengaturan → Tampilan game → Lama (9.1).
+- **Layar judul.** Permainan baru dimulai dari rumah dokter. Bisa dimatikan di Pengaturan.
+- Label "Belum diverifikasi" pada kasus lama. Isi, nilai, dan statistiknya tidak berubah.
+- Halaman pratinjau mandiri (`npm run pratinjau`) dan lembar sprite.
+
+### Ponsel
+- Tombol arah dan tombol A tidak lagi menutupi tombol lain, tegak maupun mendatar.
+- Rekam medis bisa dipakai saat ponsel mendatar. Sebelumnya isinya tertutup kepala dan kaki jendela.
+- Di tablet dan panel sempit, catatan klinis dibuka dengan tombol, sehingga hasil pemeriksaan tidak lagi terjepit.
+
+### Diperbaiki
+- `npm run build` gagal karena galat tipe pada berkas yang tidak dipakai.
+- Tanda vital di rekam medis game baru tampil setelah diukur.
+- Kelompok pertanyaan di rekam medis tersusun sebagai kolom, dan kelompok yang sedang dibuka selalu terlihat.
+- Cap "Kasus selesai" kini tampil sebagai cap. Sebelumnya hanya tulisan kecil di bawah jendela.
+- Papan nama ruangan dan gedung sekarang terbaca.
+- Pasien dan warga acak berambut hitam sampai cokelat tua.
+- Daftar antrean dan panel motor tidak lagi tertutup tombol Jaga dan Peta.
+- Nama pasien dengan sapaan "Sdr." tidak lagi hilang di daftar.
+- Setelan 45 FPS sekarang benar-benar rata-rata 45 di layar 60 Hz.
+- Katalog furnitur menulis "+undefined" pada barang tanpa nilai kenyamanan.
+
+### Simpanan
+- Sebelum format baru dipakai, satu salinan progres lama disimpan di `gameSebelumRs` dan tidak pernah ditimpa.
+
 ## 9.1.0 — Resep, racikan, dosis, obat, penyakit, dan kalender dokter
 
 ### Baru

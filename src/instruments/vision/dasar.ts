@@ -1,0 +1,24 @@
+/** Alat Pemeriksaan — potongan bersama alat mata: pilihan mata, jawaban arah (tombol, panah, usap), optotipe, dan pasangan OD/OS. */
+import type { HubView } from "../../f9/dasar";
+import { denganPapan } from "../core/media";
+import { S } from "../core/simpan";
+import type { Ktx, Opsi, Rekaman } from "../core/tipe";
+import { icon, segO, angkaO } from "../ui/umum";
+export const MATA: [string, string][] = [["od", "Kanan (OD)"], ["os", "Kiri (OS)"], ["odos", "Kedua mata"]];
+export const opsiMata = (h: HTMLElement, o: Opsi, dua = true) => segO(h, "Mata diperiksa", dua ? MATA : MATA.slice(0, 2), String(o.mata), (v) => (o.mata = v));
+export const KOREKSI: [string, string][] = [["tanpa", "Tanpa koreksi"], ["kacamata", "Dengan kacamata"], ["kontak", "Lensa kontak"], ["pinhole", "Pinhole"]];
+export const opsiKoreksi = (h: HTMLElement, o: Opsi) => segO(h, "Koreksi", KOREKSI, String(o.koreksi), (v) => (o.koreksi = v));
+export const jarakM = (h: HTMLElement, o: Opsi, k = "jarak", min = 1, maks = 6) => angkaO(h, "Jarak mata ke layar", Number(o[k]), (v) => (o[k] = v), { u: "m", min, maks, langkah: .1 });
+export const jarakCm = (h: HTMLElement, o: Opsi, min = 25, maks = 300) => angkaO(h, "Jarak mata ke layar", Number(o.jarakCm), (v) => (o.jarakCm = v), { u: "cm", min, maks });
+export type Arah = "kanan" | "bawah" | "kiri" | "atas";
+export const ARAH: Arah[] = ["kanan", "bawah", "kiri", "atas"];
+const IK: Record<Arah, string> = { kanan: "arrow-right", bawah: "arrow-down", kiri: "arrow-left", atas: "arrow-up" };
+/** Empat arah lewat tombol besar, panah papan tik, atau usapan di bidang periksa. */
+export function tombolArah(k: Ktx, h: HTMLElement, on: (a: Arah) => void) { const p = h.createDiv("mp-ip-pad"); for (const a of ["atas", "kiri", "bawah", "kanan"] as Arah[]) { const b = p.createEl("button", { cls: `is-${a}`, attr: { type: "button", "aria-label": a } }); icon(b, IK[a], 26); b.addEventListener("pointerdown", (e) => { e.preventDefault(); on(a); }); b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); on(a); } }); } k.lepas(denganPapan(k.el, (e) => { const a = ({ ArrowRight: "kanan", ArrowLeft: "kiri", ArrowUp: "atas", ArrowDown: "bawah" } as Record<string, Arah>)[e.key]; if (!a) return false; on(a); return true; })); usap(k.el, on); return p; }
+export function usap(el: HTMLElement, on: (a: Arah) => void) { let s: [number, number] | null = null; el.addEventListener("pointerdown", (e) => { s = [e.clientX, e.clientY]; }); el.addEventListener("pointerup", (e) => { if (!s) return; const x = e.clientX - s[0], y = e.clientY - s[1]; s = null; if (Math.hypot(x, y) < 36) return; on(Math.abs(x) > Math.abs(y) ? (x > 0 ? "kanan" : "kiri") : y > 0 ? "bawah" : "atas"); }); el.style.touchAction = "none"; }
+/** Optotipe digambar dari kisi 5 × 5 satuan (E, H, O, T, V) atau huruf Sloan; semuanya setinggi `px`. */
+export const BENTUK: Record<string, string> = { E: "M0 0H5V1H1V2H5V3H1V4H5V5H0Z", H: "M0 0H1V2H4V0H5V5H4V3H1V5H0Z", O: "M2.500 0A2.500 2.500 0 1 1 2.500 5A2.500 2.500 0 1 1 2.500 0ZM2.500 1A1.500 1.500 0 1 0 2.500 4A1.500 1.500 0 1 0 2.500 1Z", T: "M0 0H5V1H3V5H2V1H0Z", V: "M0 0H1.100L2.500 3.700L3.900 0H5L3 5H2Z", C: "M4.670 1.250A2.500 2.500 0 1 0 4.670 3.750L3.800 3.250A1.500 1.500 0 1 1 3.800 1.750Z", D: "M0 0H2.500A2.500 2.500 0 0 1 2.500 5H0ZM1 1V4H2.500A1.500 1.500 0 0 0 2.500 1Z", K: "M0 0H1V2.100L3.700 0H5.200L2.300 2.300L5.200 5H3.900L1.600 2.900L1 3.400V5H0Z", N: "M0 0H1.200L4 3.500V0H5V5H3.800L1 1.500V5H0Z", R: "M0 0H3.400A1.500 1.500 0 0 1 3.700 2.950L5 5H3.850L2.650 3H1V5H0ZM1 1V2H3.300A.5.5 0 0 0 3.300 1Z", S: "M4.900 1.500H3.850C3.700 1 3.200 .9 2.500 .9C1.700 .9 1.200 1.100 1.200 1.450C1.200 1.800 1.700 1.900 2.700 2.050C4.200 2.250 5 2.600 5 3.550C5 4.500 4 5 2.500 5C1 5 .1 4.450 0 3.400H1.100C1.200 3.900 1.700 4.100 2.500 4.100C3.400 4.100 3.900 3.900 3.900 3.500C3.900 3.100 3.400 3 2.300 2.850C.9 2.650 .1 2.350 .1 1.450C.1 .5 1.100 0 2.500 0C3.900 0 4.800 .5 4.900 1.500Z", Z: "M0 0H5V1L1.500 4H5V5H0V4L3.500 1H0Z" };
+export const SLOANX = ["C", "D", "H", "K", "N", "O", "R", "S", "V", "Z"], HOTV = ["H", "O", "T", "V"];
+export const optSvg = (b: string, px: number, w = "#000", rot = 0) => `<svg width="${px}" height="${px}" viewBox="0 0 5 5" style="display:block;overflow:visible;transform:rotate(${rot}deg)" shape-rendering="geometricPrecision"><path d="${BENTUK[b]}" fill="${w}" fill-rule="evenodd"/></svg>`;
+/** Hasil terbaru sisi lain pada pasien dan alat yang sama, paling lama 24 jam sebelumnya. */
+export const pasangan = (hub: HubView, r: Rekaman, k: string): Rekaman | undefined => { const l: Record<string, string> = { od: "os", os: "od", kanan: "kiri", kiri: "kanan" }, v = l[String(r.opsi[k])]; return v ? S(hub).H.find((x) => x.alat === r.alat && x.id !== r.id && (x.pid ?? "") === (r.pid ?? "") && x.opsi[k] === v && !!x.demo === !!r.demo && Math.abs(x.t - r.t) < 864e5) : undefined; };

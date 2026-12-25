@@ -26,6 +26,8 @@ declare module "pcl-engine" {
 		toggleFull(on?: boolean): void;
 		/** 5.12: HUD ringkas. */
 		toggleHudMin(on?: boolean): void;
+		/** Buka menu Pixel Hospital (pratinjau). */
+		menuRs?(halaman?: "menu" | "lab"): void;
 		/** 5.13: koin dari belajar flashcard MedPro. */
 		studyReward(n: number): void;
 		title: unknown;

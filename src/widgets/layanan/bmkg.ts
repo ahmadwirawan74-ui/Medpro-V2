@@ -1,0 +1,12 @@
+/** Data BMKG: gempa dan peringatan dini cuaca. Sumber wajib dicantumkan. */
+import type { HubView } from "../../hub-view";
+import { ambil, type Hasil } from "./jaring";
+import { jarakKm } from "./langit";
+export interface Gempa { t: number; lat: number; lon: number; m: number; dalam: string; w: string; pot: string; rasa?: string; peta?: string }
+export interface Siaga10 { t: number; judul: string; isi: string; url: string; oleh: string }
+export const SUMBER_BMKG = { n: "BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)", url: "https://www.bmkg.go.id/" };
+type G = Record<string, string>; const urai = (j: unknown): Gempa[] => { const g = (j as { Infogempa?: { gempa?: G | G[] } })?.Infogempa?.gempa; if (!g) throw new TypeError("bentuk"); return (Array.isArray(g) ? g : [g]).map((x) => { const [a, b] = String(x.Coordinates ?? x.coordinates ?? "").split(",").map(Number); return { t: Date.parse(x.DateTime), lat: a, lon: b, m: parseFloat(x.Magnitude), dalam: x.Kedalaman ?? "", w: x.Wilayah ?? "", pot: x.Potensi ?? "", rasa: x.Dirasakan && x.Dirasakan !== "-" ? x.Dirasakan : undefined, peta: x.Shakemap }; }).filter((x) => Number.isFinite(x.t) && Number.isFinite(x.lat) && Number.isFinite(x.m)); };
+export const gempaM5 = (h: HubView, paksa = false): Promise<Hasil<Gempa[]>> => ambil(h, "gempa5", "id", "https://www.bmkg.go.id/publik/gempa/m5", (r) => urai(r.json()), { umur: 15, usang: 720, paksa });
+export const gempaRasa = (h: HubView, paksa = false): Promise<Hasil<Gempa[]>> => ambil(h, "gemparasa", "id", "https://www.bmkg.go.id/publik/gempa/dirasakan", (r) => urai(r.json()), { umur: 15, usang: 720, paksa });
+export const siagaCuaca = (h: HubView, paksa = false): Promise<Hasil<Siaga10[]>> => ambil(h, "siaga", "id", "https://www.bmkg.go.id/alerts/nowcast/id", (r) => { const d = new DOMParser().parseFromString(r.text, "text/xml"); if (d.querySelector("parsererror") || !d.querySelector("channel")) throw new TypeError("bentuk"); return [...d.querySelectorAll("item")].map((i) => { const q = (n: string) => i.querySelector(n)?.textContent?.trim() ?? ""; return { t: Date.parse(q("pubDate")) || 0, judul: q("title").slice(0, 160), isi: q("description").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 700), url: /^https:\/\/(www\.)?bmkg\.go\.id\//.test(q("link")) ? q("link") : SUMBER_BMKG.url, oleh: q("author") || "BMKG" }; }); }, { umur: 10, usang: 60, paksa });
+export const dekat = (L: Gempa[], lat: number, lon: number) => L.map((g) => ({ ...g, km: jarakKm(lat, lon, g.lat, g.lon) })).sort((a, b) => a.km - b.km);

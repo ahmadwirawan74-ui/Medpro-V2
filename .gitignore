@@ -21,3 +21,6 @@ KUNCI-RAHASIA*
 # dibuat otomatis saat build (dilampirkan di Release, bukan isi repo)
 assets/medpro-ocr.bin
 rilis-*/
+
+# hasil bangun halaman pratinjau
+pratinjau/keluaran/

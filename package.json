@@ -1,10 +1,10 @@
 {
 	"name": "medpro-all-in-one",
-	"version": "9.1.0",
+	"version": "10.0.0",
 	"description": "Penyakit SKDI dengan materi lengkap interaktif, game simulasi klinik Pixel Clinic, anatomi 3D, pemeriksaan fisik, obat, CPPT, SBAR, resep, lab, EKG, antidot, 37 modul klinis & kalkulator skor untuk dokter dan mahasiswa kedokteran. Perlu akun dari admin.",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
-		"build": "tsc -noEmit && node scripts/pack-ocr.mjs && node esbuild.config.mjs production",
+		"build": "tsc -noEmit && node scripts/pack-ocr.mjs && node esbuild.config.mjs production && node scripts/audit-gambar.mjs",
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
 		"validate": "node scripts/validate-data.mjs",
 		"test:klinis": "node scripts/test-klinis.mjs",
@@ -16,7 +16,15 @@
 		"test:studio": "node scripts/test-studio.mjs && node scripts/test-studio-mesin.mjs",
 		"test:fk": "node scripts/test-fk.mjs",
 		"test:penyakit": "node scripts/test-penyakit.mjs",
-		"test:f9": "node scripts/test-f9.mjs"
+		"test:alat": "node scripts/test-alat-periksa.mjs",
+		"test:f9": "node scripts/test-f9.mjs",
+		"test:rs": "node scripts/test-rs.mjs",
+		"test:rehab": "node scripts/test-rehab.mjs",
+		"test:widget": "node scripts/test-widget.mjs",
+		"test:alur": "node scripts/test-alur.mjs && node scripts/test-perangkat.mjs",
+		"uji:pembaruan": "node scripts/uji-pembaruan.mjs",
+		"audit:gambar": "node scripts/audit-gambar.mjs",
+		"pratinjau": "node pratinjau/bangun.mjs"
 	},
 	"keywords": [
 		"obsidian",

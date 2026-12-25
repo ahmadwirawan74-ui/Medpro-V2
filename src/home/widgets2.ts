@@ -29,7 +29,7 @@ import { pclHomeData } from "../game/launcher";
 import { openPixelClinic } from "../game/view";
 
 const sod = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+export const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const nf = (n: number) => n.toLocaleString("id-ID");
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -65,7 +65,7 @@ type Hit = { k: "Penyakit" | "Obat" | "Fitur" | "Catatan"; t: string; s: string;
 const HKEY = "medpro-74-cari-riwayat";
 /** Jarak edit terbatas (≤ 2) untuk toleransi salah ketik. */
 function near(a: string, b: string): number { if (Math.abs(a.length - b.length) > 2) return 3; const v = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let prev = v[0]; v[0] = i; let rowMin = v[0]; for (let j = 1; j <= b.length; j++) { const tmp = v[j]; v[j] = Math.min(v[j] + 1, v[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = tmp; rowMin = Math.min(rowMin, v[j]); } if (rowMin > 2) return 3; } return v[b.length]; }
-function scoreOf(q: string, hay: string[]): number {
+export function scoreOf(q: string, hay: string[]): number {
 	let best = 0; for (const raw of hay) { const s = norm(raw); if (!s) continue; if (s === q) return 100; if (s.startsWith(q)) best = Math.max(best, 80); else if (s.includes(" " + q)) best = Math.max(best, 65); else if (s.includes(q)) best = Math.max(best, 50);
 		else if (q.length >= 4) for (const w of s.split(" ")) if (w.length >= 4 && near(q, w.slice(0, Math.max(q.length, 4))) <= (q.length >= 7 ? 2 : 1)) { best = Math.max(best, 35); break; } }
 	return best;

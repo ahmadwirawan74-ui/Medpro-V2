@@ -213,7 +213,7 @@
 			);
 			b.title = name;
 		}
-		if (d.running) U.el(row, 'p6-vitals', reading(pt, c).join('   ·   '));
+		if (d.running && this.ttvTerukur(pt)) U.el(row, 'p6-vitals', reading(pt, c).join('   ·   '));
 	};
 	P.tools61 = function (b, p, pt, c) {
 		const d = T(pt),

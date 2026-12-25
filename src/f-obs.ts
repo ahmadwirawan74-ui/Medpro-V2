@@ -6,6 +6,8 @@
 import { ambilTab } from "./f9/galeri";
 import { perjalananHamil } from "./f9/hamil";
 import { studioPartograf } from "./f9/partograf";
+import { DRAF_HIS } from "./instruments/hitung/his";
+import { bukaAlatIP } from "./instruments/ui/umum";
 import { OBS_EMERG } from "./f-g5";
 import { md } from "./f-ref";
 import { Notice } from "obsidian";
@@ -32,6 +34,7 @@ export function renderObs(hub: HubView, el: HTMLElement) {
 	const t9 = ambilTab(hub, "mobstetri"); if (t9) ui.tab = t9;
 	const s = os(hub);
 	pageHead(el, { icon: "baby", title: "Obstetri", sub: "HPL & usia kehamilan, partograf digital, ringkasan ANC, skor Poedji Rochjati, KB (kriteria WHO), skor Bishop, taksiran berat janin, dan keamanan obat pada kehamilan & menyusui", color: "#db2777" });
+	if (DRAF_HIS.part && s.partos.some((p) => p.id === DRAF_HIS.part)) { ui.tab = "parto"; ui.part = DRAF_HIS.part; }
 	tabs(el, [{ id: "hpl", label: "HPL & UK", icon: "calendar-heart" }, { id: "hamil", label: "Perjalanan kehamilan", icon: "heart-handshake" }, { id: "parto", label: "Partograf", icon: "chart-line", n: s.partos.filter((p) => !p.done).length }, { id: "partograf", label: "Studio partograf", icon: "chart-spline" }, { id: "anc", label: "ANC", icon: "clipboard-list" }, { id: "kspr", label: "Skor Poedji Rochjati", icon: "list-checks" }, { id: "kb", label: "KB", icon: "shield-check" }, { id: "bishop", label: "Bishop & TBJ", icon: "gauge" }, { id: "obat", label: "Obat hamil/menyusui", icon: "pill" }, { id: "dosis", label: "Dosis obstetri", icon: "calculator" }, { id: "darurat", label: "Kegawatan obstetri", icon: "siren" }], ui.tab, (id) => { ui.tab = id; ui.part = ""; hub.renderPage(); });
 	({ hpl, hamil: (h: HubView, e: HTMLElement) => perjalananHamil(h, e.createDiv()), partograf: (h: HubView, e: HTMLElement) => studioPartograf(h, e.createDiv()), parto, anc, bishop, obat, dosis: (h: HubView, e: HTMLElement) => renderObsDose(h, e), kspr: (h: HubView, e: HTMLElement) => renderKspr(h, e), kb: (h: HubView, e: HTMLElement) => renderKb(h, e), darurat: (_h: HubView, e: HTMLElement) => obsEmerg(e) } as Record<string, (h: HubView, e: HTMLElement, s: OS) => void>)[ui.tab](hub, el, s);
 }
@@ -127,6 +130,8 @@ function parto(hub: HubView, el: HTMLElement, s: OS) {
 	// input
 	const f = card(el, { title: "Catat pemeriksaan", icon: "plus", sub: "Pembukaan/penurunan tiap 4 jam (lebih sering bila perlu); DJJ & kontraksi tiap 30 menit" });
 	const row: PRow = { id: uid(), t: Date.now(), dil: last?.dil ?? 4, desc: last?.desc ?? 5, djj: 140, his: 3, hisDur: 40, ket: last?.ket ?? "U", mol: "0", n: 88, td: "", s: 36.8, urin: "", obat: "" };
+	if (DRAF_HIS.part === p.id) { row.his = DRAF_HIS.his ?? row.his; row.hisDur = DRAF_HIS.dur ?? row.hisDur; note(f, `Kontraksi dan lamanya diisi dari Pencatat kontraksi, ${tgl(DRAF_HIS.t ?? Date.now(), true)}. Lengkapi isian lain lalu simpan.`, "blue"); DRAF_HIS.part = undefined; }
+	btn(f.createDiv("mp-k-row"), "Catat kontraksi dengan waktu", "timer", () => bukaAlatIP(hub, "his", { pid: p.pid }), "soft");
 	const r1 = f.createDiv("mp-k-row");
 	text(r1, "Jam", new Date(row.t - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16), (v) => { const d = new Date(v); if (!isNaN(d.getTime())) row.t = d.getTime(); }, { type: "datetime-local", w: "200px" });
 	num(r1, "Pembukaan", row.dil, (v) => (row.dil = v), { unit: "cm", w: "110px" });

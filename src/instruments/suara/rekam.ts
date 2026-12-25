@@ -1,0 +1,22 @@
+/** Alat Pemeriksaan — perekam suara sementara: gelombang, spektrogram, dan pemutaran ulang di memori. Suara mentah tidak pernah disimpan ke data plugin. */
+import { bukaMik, sebabGagal } from "../core/media";
+import { profil } from "../core/kalibrasi";
+import type { HubView } from "../../f9/dasar";
+import { spektrum } from "../engines/suara";
+import { cssv, kanvas } from "../ui/umum";
+export interface Rek { s: Float32Array; sr: number }
+/** Satu rekaman terakhir per alat, hanya di memori, dibuang saat alat ditutup. */
+export const MEM: { r: Rek | null; id: string } = { r: null, id: "" };
+export class Perekam { potong: Float32Array[] = []; sr = 48000; on = false; private tutup: (() => void) | null = null; private akhir = new Float32Array(2048); gagal = "";
+	constructor(private el: HTMLElement, private tiap?: (s: Float32Array, ms: number) => void) {}
+	async buka(): Promise<boolean> { try { const m = await bukaMik(this.el, (s, t) => { this.akhir = new Float32Array(s); if (this.on) this.potong.push(this.akhir); this.tiap?.(s, t); }); this.sr = m.sr; this.tutup = m.tutup; return true; } catch (e) { this.gagal = sebabGagal(e, "mikrofon"); return false; } }
+	mulai() { this.potong = []; this.on = true; } stop(): Rek { this.on = false; const n = this.potong.reduce((a, x) => a + x.length, 0), s = new Float32Array(n); let o = 0; for (const p of this.potong) { s.set(p, o); o += p.length; } this.potong = []; return { s, sr: this.sr }; } terbaru = () => this.akhir; matikan() { this.on = false; this.tutup?.(); this.tutup = null; } }
+export const derauDari = (hub: HubView): number => { const d = profil(hub).derau; return d ? 10 ** (d.db / 20) : .002; };
+/** Gelombang langsung dari buffer mikrofon terakhir. */
+export function gelombang(h: HTMLElement, P: Perekam) { return kanvas(h, () => 92, (g, W, H) => { const s = P.terbaru(), c = P.on ? "#e11d48" : cssv(h, "--c", "#a16207"); g.strokeStyle = c; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i < W; i++) { const v = s[Math.floor((i / W) * s.length)] ?? 0, y = H / 2 - Math.max(-1, Math.min(1, v * 5)) * (H / 2 - 4); if (i) g.lineTo(i, y); else g.moveTo(i, y); } g.stroke(); }, { label: "Gelombang suara langsung" }); }
+/** Puncak gelombang per kolom, untuk gambar statis. */
+export const puncak = (r: Rek, n: number): number[] => Array.from({ length: n }, (_, i) => { const a = Math.floor((i / n) * r.s.length), b = Math.floor(((i + 1) / n) * r.s.length); let m = 0; for (let j = a; j < b; j++) { const v = Math.abs(r.s[j]); if (v > m) m = v; } return m; });
+export function spektro(h: HTMLElement, r: Rek, maksHz = 4000) { return kanvas(h, () => 150, (g, W, H) => { const N = 1024, n = Math.min(W, 520), b = document.createElement("canvas"), F = Math.floor((maksHz / r.sr) * N); b.width = n; b.height = F; const q = b.getContext("2d")!, im = q.createImageData(n, F); const K: Float32Array[] = []; let mx = 1e-9; for (let i = 0; i < n; i++) { const a = Math.floor((i / n) * Math.max(0, r.s.length - N)), m = spektrum(r.s.slice(a, a + N)); for (let f = 0; f < F; f++) if (m[f] > mx) mx = m[f]; K.push(m); } for (let i = 0; i < n; i++) for (let f = 0; f < F; f++) { const d = Math.max(0, 1 + (20 * Math.log10((K[i][f] || 1e-9) / mx)) / 62), j = ((F - 1 - f) * n + i) * 4; im.data[j] = Math.round(12 + 243 * Math.min(1, d * 1.5)); im.data[j + 1] = Math.round(18 + 210 * d * d); im.data[j + 2] = Math.round(52 + 90 * Math.sin(d * 3)); im.data[j + 3] = 255; } q.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(b, 0, 0, W, H); g.fillStyle = "#fff"; g.font = "500 11px sans-serif"; for (const f of [1000, 2000, 3000]) { const y = H - (f / maksHz) * H; g.fillText(`${f / 1000} kHz`, 6, y - 3); g.fillRect(0, y, 5, 1); } }, { label: "Spektrogram rekaman", dpr: 1 }); }
+let putarAc: AudioContext | null = null; let sumberP: AudioBufferSourceNode | null = null;
+export function putarSuara(r: Rek, a = 0, z = Infinity, usai?: () => void) { hentiSuara(); putarAc = new AudioContext(); const i0 = Math.max(0, Math.floor((a / 1000) * r.sr)), i1 = Math.min(r.s.length, isFinite(z) ? Math.ceil((z / 1000) * r.sr) : r.s.length), n = Math.max(1, i1 - i0), b = putarAc.createBuffer(1, n, r.sr); b.getChannelData(0).set(r.s.subarray(i0, i0 + n)); sumberP = putarAc.createBufferSource(); sumberP.buffer = b; sumberP.connect(putarAc.destination); sumberP.onended = () => { usai?.(); }; sumberP.start(); }
+export function hentiSuara() { try { sumberP?.stop(); } catch { /* sudah berhenti */ } sumberP = null; void putarAc?.close().catch(() => undefined); putarAc = null; }

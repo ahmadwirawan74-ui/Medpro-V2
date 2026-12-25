@@ -25,7 +25,10 @@ Saat pertama dibuka, setelan tampilan 7.x dipindahkan ke nilai 5.13. Nilai laman
 | Latihan untuk satu penyakit | Detail penyakit → tab **Kuis** → **Latih penyakit ini** |
 | Karier dokter | Pixel Clinic → **Ponsel** → **Karier** |
 | Membuat kasus sendiri | **Rakit simulasi** |
-| Widget beranda | Gulir ke bawah di Beranda → **Ruang kerja saya** → **Tambah widget** |
+| Menyusun Beranda, preset, dan 140 widget | Tombol **Ubah** di Beranda. Panduannya di `docs/widget-studio/PANDUAN-WIDGET.md` |
+| Beranda 9.x | Pengaturan Beranda → **Pakai Beranda klasik 9.x** |
+| Alur kasus, hasil susulan, papan keputusan | Halaman pasien → **Buka alur kasus** |
+| Beda versi HP dan PC, uji pembaruan | Cari **Sinkron PC & HP** |
 | Terang, gelap, ukuran huruf, pintasan | Menu profil → **Pusat tampilan** |
 | Alat klinis (pengenceran, balans cairan, timer, dan lainnya) | Menu samping, akhir kelompok **Klinik & obat** |
 | Rehab & olahraga | Menu samping, akhir kelompok **Belajar** |

@@ -35,6 +35,11 @@ import { QUOTES, ofDay } from "../ui/quotes";
 import { ikonHalaman } from "../ui/art2";
 import { WIDGETS } from "../home/registri";
 import { homeStore, renderRuang } from "../home/ruang";
+import { toko } from "../widgets/core/toko";
+import { Beranda } from "../widgets/halaman";
+import { pitaNaik } from "../alur/perangkat-ui";
+import { naik10 } from "../alur/salinan";
+import { aman } from "../widgets/core/rahasia";
 import { Q0, quickEdit, quickOf } from "../home/widgets";
 import { homeMode } from "../shell/mode";
 import { setIcon } from "obsidian";
@@ -46,6 +51,7 @@ const safe = (f: () => void) => { try { f(); } catch (e) { console.error(e); } }
 let INS: 7 | 30 | 365 = 7;
 
 export function renderDashboard(hub: HubView, el: HTMLElement) {
+	if (!toko(hub).klasik) { beranda10(hub, el); return; }
 	el.addClass("mp-dash");
 	const top = el.createDiv("mp-dash-top");
 	safe(() => heroBanner(hub, top));
@@ -81,11 +87,15 @@ export function renderDashboard(hub: HubView, el: HTMLElement) {
 	ada("agenda", () => todayRow(hub, el));
 	if (hub.fullNav) { safe(() => clinicPulse(hub, el)); safe(() => spaceLauncher(hub, el)); }
 	ada("game", () => gameHomeCard(hub, el));
-	safe(() => { const a = el.createDiv("mp-dash-atur"); dsBtn(a, "Sesuaikan beranda", { icon: "sliders-horizontal", variant: "ghost", size: "sm", on: () => sesuaikan(hub, () => ruang?.buka()) }); });
+	safe(() => { const a = el.createDiv("mp-dash-atur"); dsBtn(a, "Sesuaikan beranda", { icon: "sliders-horizontal", variant: "ghost", size: "sm", on: () => sesuaikan(hub, () => ruang?.buka()) }); dsBtn(a, "Pakai Beranda 10", { icon: "layout-dashboard", variant: "soft", size: "sm", on: () => { toko(hub).klasik = false; hub.plugin.requestSave(); hub.renderPage(); } }); });
 	disclaimer(el);
 	safe(() => countUp(el));
 }
 
+/** 10.0: Beranda berbasis kisi widget. Pengumuman dan peringatan tetap di atasnya. */
+function beranda10(hub: HubView, el: HTMLElement) {
+	el.addClass("mp-dash10"); const strips = el.createDiv("mp-dash-strips"); safe(() => pitaNaik(hub, strips, () => hub.renderPage())); if (naik10(hub.plugin)?.st !== "menunggu") safe(() => whatsNewStrip(hub, strips)); safe(() => importBanner(hub, strips)); try { const B = new Beranda(hub, el); if (!B.punya("today")) safe(() => attentionCard(hub, strips, (t) => aman(hub, t))); } catch (e) { console.error("MedPro beranda", e); const g = el.createDiv("mp-err"); g.createDiv({ cls: "mp-err-t", text: "Beranda widget gagal dibuka" }); g.createDiv({ cls: "mp-err-s", text: String((e as Error)?.message ?? e).slice(0, 200) }); dsBtn(g, "Pakai Beranda klasik", { variant: "primary", on: () => { toko(hub).klasik = true; hub.plugin.requestSave(); hub.renderPage(); } }); } disclaimer(el);
+}
 /** Bagian beranda 5.13 yang boleh disembunyikan. */
 const BAGIAN: [string, string, string][] = [["akses", "Akses cepat", "sepuluh ikon modul"], ["peta", "Indonesia Health Map", "peta data Kemenkes"], ["penyakit", "Terakhir dipelajari", "atau penyakit sering ditemui"], ["insight", "Insight belajar", "progres, fokus, XP"], ["rencana", "Daftar belajar hari ini", "langkah dari data Anda"], ["obat", "Obat", "favorit & terakhir"], ["kalkulator", "Kalkulator cepat", "enam hitungan"], ["tips", "Tips hari ini", "mutiara klinis"], ["agenda", "Agenda & pasien aktif", ""], ["game", "Pixel Clinic", "progres gim"]];
 /** Laci "Sesuaikan beranda": akses cepat, bagian yang tampil, dan widget tambahan. */
@@ -124,7 +134,7 @@ function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
 	t.createSpan({ cls: "mp-strip-b", text: "Yang baru" });
-	t.createSpan({ text: "MedPro 9.1 melengkapi resep, racikan, dosis, obat, dan materi penyakit. Lihat ringkasannya." });
+	t.createSpan({ text: "MedPro 10 membawa Beranda widget yang bisa disusun sendiri, alur satu kasus, dan pusat beda versi HP dan PC." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");

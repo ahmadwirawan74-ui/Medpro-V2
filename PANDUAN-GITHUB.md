@@ -6,13 +6,13 @@ Repositori: [ahmadwirawan74-ui/Medpro-V2](https://github.com/ahmadwirawan74-ui/M
 
 Obsidian dan plugin sendiri membaca `version` di `manifest.json`. Paket model anatomi, OCR, dan rehab dicari dulu di rilis dengan angka itu, baru di rilis terbaru. Karena itu **tag rilis harus sama persis dengan angka di manifest, tanpa awalan v**.
 
-Kode ini bermanifest **9.1.0**, jadi tag rilisnya **`9.1.0`**. Tag `8.0.0` yang sudah ada di GitHub menunjuk ke kode bermanifest 7.7.0. Biarkan tag itu, jangan dipakai untuk rilis ini.
+Kode ini bermanifest **10.0.0**, jadi tag rilisnya **`10.0.0`**. Versi 9.2.0 dan 9.3.0 tergabung di kode ini, jadi cukup terbitkan 10.0.0. Tag `8.0.0` yang sudah ada di GitHub menunjuk ke kode bermanifest 7.7.0. Biarkan tag itu, jangan dipakai untuk rilis ini.
 
 ## 1. Perbarui kode sumber
 
 1. Buka salinan lokal repositori yang sudah disinkronkan. Simpan pekerjaan Anda sebelum menggabungkan pembaruan.
 2. Ekstrak ZIP `medpro-all-in-one-untuk-github-…`. Salin **isi** folder `medpro-all-in-one-github` ke akar repositori, termasuk `.github`, `.gitignore`, dan `.npmrc`. Pertahankan folder `.git` milik repositori.
-3. **Hapus folder dan berkas yang sudah tidak ada di paket ini**, terutama `css8/` dan `design-preview/` bila masih ada. Menyalin saja tidak menghapus berkas lama. Daftar lengkapnya ada di `BACA-INI-RILIS.txt`.
+3. Dari 9.1.0 ke atas tidak ada berkas yang perlu dihapus.
 4. Jangan menyertakan `data.json`, kunci privat, token, catatan pasien, ZIP, folder rilis lokal, dan `node_modules/`.
 5. Buat commit, kirim ke GitHub, dan pastikan pemeriksaan build berhasil.
 
@@ -20,7 +20,7 @@ Kode ini bermanifest **9.1.0**, jadi tag rilisnya **`9.1.0`**. Tag `8.0.0` yang 
 
 **Lewat workflow bawaan.** Jalankan **Rilis plugin** di tab Actions pada cabang yang berisi commit tersebut. Biarkan isian tag kosong agar versi diambil dari manifest.
 
-**Secara manual.** Buka [halaman pembuatan rilis](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new), isi tag `9.1.0`, lalu unggah sembilan berkas berikut satu per satu.
+**Secara manual.** Buka [halaman pembuatan rilis](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new), isi tag `10.0.0`, lalu unggah sepuluh berkas berikut satu per satu.
 
 | Lampiran | Kegunaan |
 | --- | --- |
@@ -32,7 +32,8 @@ Kode ini bermanifest **9.1.0**, jadi tag rilisnya **`9.1.0`**. Tag `8.0.0` yang 
 | `anat3d-female2-hd.bin` | Model perempuan HD |
 | `medpro-ocr.bin` | Mesin OCR |
 | `medpro-rehab.bin` | Pustaka latihan Rehab & olahraga |
-| `SHA256SUMS.txt` | SHA-256 delapan berkas di atas |
+| `medpro-pose.bin` | Pembaca kerangka untuk analisis gerak, jalan, dan postur |
+| `SHA256SUMS.txt` | SHA-256 sembilan berkas di atas |
 
 `main.js` membaca versi dari manifest saat dijalankan. Jadi bila nomor versi diganti, cukup ganti `manifest.json`, lalu perbarui baris `manifest.json` di `SHA256SUMS.txt`. Workflow bawaan melakukannya sendiri.
 
@@ -45,7 +46,9 @@ npm ci
 bash build-css.sh
 npm run validate
 npm run test:klinis && npm run test:anatomi && npm run test:resep
-npm run test:fk && npm run test:penyakit && npm run test:pixel && npm run test:f9
+npm run test:fk && npm run test:penyakit && npm run test:pixel && npm run test:f9 && npm run test:rs
+npm run test:alat && npm run test:rehab
+npm run test:widget && npm run test:alur && npm run uji:pembaruan
 npm run build
 ```
 

@@ -1,3 +1,58 @@
+<!-- widget-studio -->
+# Batasan Beranda 10 dan alur kasus 10.0.0
+
+1. **Belum diuji di HP asli**, Windows, dan macOS. Sensor langkah, kompas, dan getaran belum pernah dicoba. Sudah dijalankan di Obsidian 1.14.4 untuk Linux.
+2. Bangku uji tidak punya akses ke Open-Meteo, BMKG, RainViewer, Europe PMC, dan Bank Dunia. Bentuk jawabannya mengikuti dokumentasi resmi, tetapi belum dicocokkan dengan jawaban asli.
+3. Open-Meteo gratis dan RainViewer **tidak boleh dipakai untuk produk berbayar**. Semua paket MedPro gratis. Bila kelak ada yang berbayar, isi kunci langganan Open-Meteo dan lepas widget radar. Izin BMKG untuk aplikasi pihak ketiga belum dipastikan.
+4. Data kesehatan pada peta dan bola dunia adalah data tahunan yang sudah terbit, bukan keadaan wabah hari ini.
+5. Pengingat di Beranda hanya berjalan selama Obsidian terbuka.
+6. Salinan draf dan catatan klinis terbaru disimpan di penyimpanan lokal perangkat selama 30 hari, tidak terenkripsi, sama seperti `data.json`.
+7. Pemeriksa konflik catatan membaca pola teks dan bisa melewatkan kalimat yang tidak lazim.
+8. Penyamaran nama hanya berlaku pada kartu Beranda; rincian yang Anda buka memakai nama asli. Nama panggilan pada tugas yang tidak ditautkan ke pasien tidak dikenali.
+9. Beranda klasik tidak lagi mendapat widget baru.
+10. Isi medis baru belum ditinjau klinisi. 136 dari 150 usulan belum dikerjakan.
+
+Rincian per widget: `docs/widget-studio/DAFTAR-PERIKSA-WIDGET.md`.
+<!-- /widget-studio -->
+
+<!-- rehab-studio -->
+# Batasan Rehab & Olahraga dan Alat Pemeriksaan 9.3.0
+
+1. Belum diuji di ponsel sungguhan, Windows, dan macOS. Sudah dijalankan di Obsidian 1.14.4 untuk Linux.
+2. Isi program, atlas cedera, simulator, dan 73 gerakan susunan MedPro belum ditinjau klinisi. 74 rujukan baru belum dicocokkan satu per satu (`docs/rehab-studio/RUJUKAN.md`).
+3. Analisis gerak, jalan, dan postur baru dicocokkan dengan animasi yang sudutnya diketahui, belum dengan orang sungguhan.
+4. Obsidian desktop tidak menyediakan lokasi. Lari direkam dari ponsel, GPX, atau catatan manual.
+5. 372 latihan belum punya animasi: 239 dua pose, 132 satu pose, 1 diagram. 18 kelompok gambar RepDB sama persis untuk latihan yang sedikit berbeda.
+6. 36 kelompok latihan muncul dua kali karena ada di dua sumber.
+7. Paket `medpro-pose.bin` baru bisa diunduh setelah rilis 9.3.0 Anda terbitkan. Sebelum itu, impor dari berkas.
+8. Tidak ada satu pun dari 25 alat pemeriksaan yang sudah divalidasi klinis (`docs/alat-pemeriksaan/BATAS-KLINIS.md`).
+
+<!-- /rehab-studio -->
+
+<!-- pixel-hospital -->
+# Batasan Pixel Hospital
+
+1. Sudah dijalankan di Obsidian 1.14.4 untuk Linux. Belum diuji di Obsidian Windows dan macOS, HP Android sungguhan, atau iPhone. Tangkapan Android adalah emulasi Chromium.
+2. Belum ada isi yang ditinjau dokter. Semua kasus berstatus draf.
+3. Satu kasus bisa dituntaskan. Nyeri perut dan sesak baru cuplikan: bisa ditanya dan diperiksa, belum bisa diselesaikan.
+4. Semua bunyi disintesis dan belum dinilai klinisi. Foto toraks dan EKG adalah ilustrasi.
+5. Mode ujian, pasien anak, kehamilan, kulit, muskuloskeletal, ABCDE bertahap, kunjungan ulang, dan pembuat kasus belum ada.
+6. Ruangan dan kendaraan masih gambar 9.1. Yang berganti gaya adalah panel, HUD, dan layar judul.
+7. Raut muka baru digambar saat pertama kali muncul. Di HP lambat bisa terasa jeda sekitar 0,1 detik.
+8. Di perangkat tanpa Web Audio, bunyi diganti teks, sehingga latihan tebak bunyi tidak berguna.
+9. Pencocokan pertanyaan bebas memakai kata kunci. Pertanyaan di luar isi kasus dijawab "maksudnya bagaimana, ya?".
+10. Isi mini-game lama (tensi, cuci tangan, EKG, dan lainnya) masih gambar 9.1 di dalam bingkai baru.
+11. Paket anatomi HD, OCR, dan rehab dicari dulu di rilis 9.3.0, lalu di rilis terbaru. Selama 9.3.0 belum Anda terbitkan di GitHub, paketnya diambil dari rilis terbaru yang ada.
+
+## Fitur yang perlu ditinjau
+
+- Kasus batuk pilek dan penilaian obatnya (dokter).
+- Titik auskultasi, urutan pemeriksaan perut, dan toleransi hasil ukur (dokter).
+- Bunyi paru, jantung, dan Korotkoff (dokter yang terbiasa mengajar auskultasi).
+- 17 kasus lama yang mewajibkan pasang infus karena salah baca teks (daftarnya di `MEDICAL-CONTENT-REVIEW.md`, keputusan pemilik).
+- Rumus monitor lama dan 529 kasus otomatis (keputusan pemilik).
+<!-- /pixel-hospital -->
+
 # Batasan Kalender dokter
 
 1. Pengingat hanya berjalan selama Obsidian terbuka. Untuk pengingat saat tertutup, ekspor ICS ke kalender ponsel.

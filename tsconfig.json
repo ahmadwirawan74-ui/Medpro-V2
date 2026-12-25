@@ -3,7 +3,11 @@
     "target": "ES2021",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["DOM", "DOM.Iterable", "ES2021"],
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2021"
+    ],
     "strict": true,
     "noImplicitAny": true,
     "noUnusedLocals": true,
@@ -11,5 +15,29 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/dz-plus.ts",
+    "src/dz/klasik.ts",
+    "src/dz/ruang.ts",
+    "src/home/engine.ts",
+    "src/obat/ruang.ts",
+    "src/pf/ruang.ts",
+    "src/rx/ruang.ts",
+    "src/shell/bottomnav.ts",
+    "src/shell/palette.ts",
+    "src/shell/sidebar-cr.ts",
+    "src/shell/sidebar.ts",
+    "src/shell/topbar.ts",
+    "src/ui/art6.ts",
+    "src/ui/buku.ts",
+    "src/ui/icons.ts",
+    "src/ui/studio513.ts",
+    "src/ui/tiles.ts",
+    "src/ui/v6/illustrations.ts",
+    "src/ui/vivify.ts"
+  ]
 }

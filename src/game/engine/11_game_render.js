@@ -313,7 +313,7 @@ Object.assign(PixelClinicGame.prototype, {
   charDrawable(ch, look, frame, isPlayer) {
     const X = isoX(ch.a, ch.b);
     const Y = isoY(ch.a, ch.b, 0);
-    const spr = getCharSprite(look, ch.dir, frame, '');
+    const spr = getCharSprite(look, ch.dir, frame, ch.gerak || '');
     return {
       a0: ch.a - 0.22, a1: ch.a + 0.22, b0: ch.b - 0.22, b1: ch.b + 0.22, z0: 0, z1: 30,
       wx0: X - 9, wy0: Y - 27, wx1: X + 9, wy1: Y + 3, ch, isPlayer,

@@ -1,3 +1,78 @@
+<!-- widget-studio -->
+# Uji 10.0.0, 25 Desember 2026
+
+- [Laporan uji Beranda 10 dan alur kasus](docs/widget-studio/LAPORAN-UJI.md)
+- [Matriks kompatibilitas](docs/widget-studio/MATRIKS-KOMPATIBILITAS.md)
+<!-- /widget-studio -->
+
+<!-- rehab-studio -->
+# Uji 9.3.0, 24 Desember 2026
+
+- Rehab & Olahraga: [docs/rehab-studio/LAPORAN-UJI.md](docs/rehab-studio/LAPORAN-UJI.md)
+- Alat Pemeriksaan: [docs/alat-pemeriksaan/LAPORAN-UJI.md](docs/alat-pemeriksaan/LAPORAN-UJI.md)
+<!-- /rehab-studio -->
+
+<!-- pixel-hospital -->
+# Uji Pixel Hospital 9.2.0, 24 Desember 2026
+
+| Uji | Hasil |
+|---|---|
+| `npm run build` (tipe, OCR, bundel) | Lulus. Pada 9.1.0 gagal dengan 34 galat tipe |
+| `npm run validate` | Lulus |
+| `test:rs` (baru): logika encounter, kasus, resep, simpanan | 21 lulus |
+| `node pratinjau/uji.mjs` (baru): kasus ekstrem di peramban | 21 lulus |
+| `test:klinis`, `test:resep`, `test:penyakit`, `test:f9` | 227, 36, 2.482, 529, 0 gagal |
+| `test:anatomi`, `test:fk`, `test:kalender`, `test:studio` | 118, 13, 107, 92 + 460, 0 gagal |
+| `test:pixel`, `test:muat` | Lulus |
+| Migrasi memakai salinan simpanan buatan 9.1.0 | 10 lulus |
+
+Uji antarmuka berikut memakai data MedPro penuh, bukan potongan data halaman pratinjau. Semuanya tanpa galat halaman.
+
+| Yang dimainkan | Ukuran layar |
+|---|---|
+| Kunjungan utuh kasus batuk pilek, nilai 100 | 1366×768, 390×844, 844×390 |
+| Rekam medis kasus lama dari anamnesis sampai pembahasan, 23 keadaan | 1366×768, 1920×1080, 820×1180, 390×844, 844×390. Tampilan Petualangan dan Lama |
+| 66 panel game | 1366×768 terang dan gelap, 820×1180, 390×844, 844×390 |
+| 71 layar yang jarang dibuka: 27 mini-game, ponsel, buku jaga, telekonsultasi, surat, OSCE, kuis | 1366×768 terang dan gelap, 390×844, 844×390 |
+| Tombol sentuh di poli, kota, dan lobi: tidak ada yang bertumpuk | 390×844, 412×915, 844×390, 820×1180 |
+
+Selain itu, 31 layar konsultasi dibuka di tiga ukuran (1366×768, 390×844, 844×390), dan 40 keadaan pemeriksaan dilihat satu per satu.
+
+## Obsidian asli
+
+Plugin 9.2.0 dipasang di vault kosong pada Obsidian 1.14.4 untuk Linux.
+
+- Plugin memuat tanpa galat dan tanpa pemberitahuan kesalahan.
+- Perintah membuka game menampilkan halaman masuk MedPro. Gerbang lisensi bekerja seperti di 9.1.0.
+- Untuk memeriksa isi gamenya, status lisensi diganti **di memori bangku uji saja**. Kode lisensi dan berkas plugin tidak diubah. Setelah dimuat ulang, gerbangnya kembali tertutup.
+- Layar judul, lobi, menu, pengaturan, klinik, rekam medis, anamnesis, pemeriksaan, tensi, dan resep dibuka di tema terang dan gelap tanpa galat.
+- Plugin dimatikan lalu dinyalakan lagi: hari, uang, XP, dan konsultasi yang belum selesai kembali utuh.
+
+## Kunjungan utuh
+
+Pasien datang, mendaftar, menunggu, dipanggil, duduk, 21 pertanyaan (dua diketik sendiri), 11 stasiun pemeriksaan, tiga kejadian tak terduga, diagnosis banding, resep, edukasi, SOAP, evaluasi, pasien pulang, simpan, muat ulang. XP, koin, dan statistik resmi tidak berubah karena kasusnya draf.
+
+## Kasus ekstrem
+
+Keluar di tengah pemeriksaan, tutup game di tengah anamnesis, ganti alat saat menempel, ulangi pengukuran, pindah sebelum selesai, pasien menolak, kembali dari halaman obat, rotasi layar, aplikasi ke latar belakang, tanpa audio, fon gagal dimuat, simpanan rusak, simpanan lama, galat saat membuka, buka-tutup 20 kali, sentuh dan cubit, papan ketik saja.
+
+## Cacat yang ditemukan pengujian ini dan sudah diperbaiki
+
+- Di ponsel mendatar, langkah anamnesis rekam medis tidak menampilkan pertanyaannya. Halaman pratinjau tidak menunjukkan ini karena datanya hanya potongan. Sejak itu semua panel diuji dengan data penuh.
+- Nama obat dan aturan pakai di kertas resep tidak terbaca di mode gelap.
+- Di tablet tegak, kolom hasil pemeriksaan hanya selebar satu kata.
+- Tombol "Ukur tanda vital" patah menjadi lima baris di ponsel.
+- Fon yang gagal dimuat menimbulkan galat yang tidak ditangani.
+- Gambar yang diperbesar tidak bisa digeser dengan dua jari.
+- Cahaya senter keluar dari mulut saat pemain mengambil spatel.
+- Pasien lain ikut tampak di ranjang selama konsultasi.
+- Galat saat membuka konsultasi bisa meninggalkan layar kosong.
+
+## Belum diuji
+
+HP Android sungguhan, iPhone, Obsidian di Windows dan macOS, dan penilaian bunyi oleh klinisi.
+<!-- /pixel-hospital -->
+
 <!-- resep-studio -->
 # Uji Resep Studio, 23 Desember 2026
 

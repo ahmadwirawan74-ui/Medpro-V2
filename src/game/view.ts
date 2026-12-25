@@ -49,6 +49,7 @@ export class ClinicGameView extends ItemView {
 		}
 		el.addClass("pcl-view-content");
 		await importStandaloneSave(this.plugin);
+		this.cadangkan();
 		try {
 			pclInstall(buildBridge(this.plugin));
 		} catch (e) {
@@ -72,6 +73,7 @@ export class ClinicGameView extends ItemView {
 		this.rewardTimer = window.setInterval(() => { if (this.game) { const n = takeStudyCoins(); if(n) this.game.studyReward(n); } }, 4000);
 		const pend = this.plugin.pclPending;
 		if (pend) { this.plugin.pclPending = null; window.setTimeout(() => this.practice(pend), 400); }
+		if (this.plugin.pclRsPending) { this.plugin.pclRsPending = false; const g = this.game; window.setTimeout(() => g?.menuRs?.(), 500); }
 		if (this.plugin.pclFullPending) { this.plugin.pclFullPending = false; const g = this.game; window.setTimeout(() => g?.toggleFull?.(true), 250); }
 	}
 
@@ -84,6 +86,9 @@ export class ClinicGameView extends ItemView {
 		}
 		this.flush();
 	}
+
+	/** Simpan satu salinan progres lama sebelum format baru (tambahan `rs`) ditulis. Salinan ini tidak pernah ditimpa. */
+	private cadangkan() { const D = this.plugin.data, g = D.game as PclSaveData | undefined; if (D.gameSebelumRs || !g?.save) return; try { D.gameSebelumRs = { versi: this.plugin.manifest.version, kapan: Date.now(), game: JSON.parse(JSON.stringify(g)) as unknown }; this.plugin.requestSave(); } catch (e) { console.error("[Pixel Hospital] cadangan progres gagal dibuat", e); } }
 
 	/** Latih kasus untuk penyakit MedPro tertentu (dipanggil dari halaman MedPro). */
 	practice(mp: string) {
@@ -126,7 +131,7 @@ async function importStandaloneSave(plugin: MedProPlugin) {
 }
 
 /** Buka (atau tampilkan) tab game; opsional langsung memanggil pasien kasus penyakit `mp`. */
-export async function openPixelClinic(plugin: MedProPlugin, mp?: string, opts?: { full?: boolean }) {
+export async function openPixelClinic(plugin: MedProPlugin, mp?: string, opts?: { full?: boolean; /** buka menu Pixel Hospital */ rs?: boolean }) {
 	const ws = plugin.app.workspace;
 	let leaf = ws.getLeavesOfType(VIEW_TYPE_PCL)[0];
 	// 5.12: "Main layar penuh" — game menutupi seluruh layar (bilah tab & navigasi HP tidak menutupi)
@@ -135,6 +140,7 @@ export async function openPixelClinic(plugin: MedProPlugin, mp?: string, opts?: 
 		if (v0 instanceof ClinicGameView && v0.game) window.setTimeout(() => v0.game?.toggleFull?.(true), 60);
 		else plugin.pclFullPending = true;
 	}
+	if (opts?.rs) { const v0 = leaf?.view; if (v0 instanceof ClinicGameView && v0.game) window.setTimeout(() => v0.game?.menuRs?.(), 60); else plugin.pclRsPending = true; }
 	if (!leaf) {
 		leaf = ws.getLeaf("tab");
 		await leaf.setViewState({ type: VIEW_TYPE_PCL, active: true });

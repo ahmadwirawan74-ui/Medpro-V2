@@ -545,7 +545,7 @@ Object.assign(PixelClinicGame.prototype, {
             card.appendChild(h('div', 'pcl-card-desc', def.desc || ''));
             const meta = h('div', 'pcl-shop-meta');
             const owned = (st.house.inv[id] || 0) + st.house.items.filter((it) => it.type === id).length;
-            meta.append(h('span', 'pcl-cozy', '♥ +' + def.cozy), h('span', 'pcl-muted', def.w + 'x' + def.d + (owned ? ' • Punya ' + owned : '')));
+            meta.append(h('span', 'pcl-cozy', def.cozy ? '♥ +' + def.cozy : ''), h('span', 'pcl-muted', def.w + 'x' + def.d + (owned ? ' • Punya ' + owned : '')));
             card.appendChild(meta);
             card.appendChild(this.btn(fmtNum(def.price), 'pcl-btn-buy', () => this.buyItem(id), 'coin'));
             grid.appendChild(card);
@@ -569,7 +569,7 @@ Object.assign(PixelClinicGame.prototype, {
     card.appendChild(h('div', 'pcl-card-name', (kind === 'wall' ? 'Wallpaper: ' : 'Lantai: ') + D.name));
     card.appendChild(h('div', 'pcl-card-desc', D.desc));
     const meta = h('div', 'pcl-shop-meta');
-    meta.append(h('span', 'pcl-cozy', '♥ +' + D.cozy));
+    meta.append(h('span', 'pcl-cozy', D.cozy ? '♥ +' + D.cozy : ''));
     card.appendChild(meta);
     const apply = () => {
       if (kind === 'wall') st.house.wallpaper = id;
@@ -856,6 +856,12 @@ Object.assign(PixelClinicGame.prototype, {
       b.appendChild(h('div', 'pcl-sub', 'Tampilan & kenyamanan mata'));
       row('Tema jendela', seg([['auto', 'Ikuti Obsidian'], ['light', 'Terang hangat'], ['dark', 'Gelap lembut']], s.uiTheme, (k) => (s.uiTheme = k)));
       row('Ukuran teks', seg([['s', 'Kecil'], ['m', 'Sedang'], ['l', 'Besar']], s.uiSize, (k) => (s.uiSize = k)));
+      if (this.setRs) row('Tampilan game', seg([[false, 'Petualangan'], [true, 'Lama (9.1)']], !!this.setRs().klasik, (k) => {
+        this.setRs().klasik = k;
+        this.kulitRs();
+        for (const id in this.scenes) this.scenes[id].bg = null;
+      }));
+      if (this.adaJudulRs) row('Layar judul saat game dibuka', seg([[true, 'Nyala'], [false, 'Mati']], this.setRs().judul !== false, (k) => (this.setRs().judul = k)));
       row('Gaya karakter', seg([['chibi', 'Chibi (baru)'], ['klasik', 'Klasik']], s.charStyle === 'klasik' ? 'klasik' : 'chibi', (k) => {
         s.charStyle = k;
         if (this.applyCharStyle) this.applyCharStyle();

@@ -19,6 +19,16 @@ export function b64ToU8(b64: string): Uint8Array {
 }
 export const gunzipText = (b64: string) => strFromU8(gunzipSync(b64ToU8(b64)));
 
+/** Teks bawaan peta dalam bahasa Indonesia. */
+export const LOCALE: Record<string, string> = {
+	"CooperativeGesturesHandler.WindowsHelpText": "Tekan Ctrl sambil menggulir untuk memperbesar peta",
+	"CooperativeGesturesHandler.MacHelpText": "Tekan ⌘ sambil menggulir untuk memperbesar peta",
+	"CooperativeGesturesHandler.MobileHelpText": "Gunakan dua jari untuk menggeser peta",
+	"NavigationControl.ZoomIn": "Perbesar", "NavigationControl.ZoomOut": "Perkecil", "NavigationControl.ResetBearing": "Arah utara",
+	"Popup.Close": "Tutup", "AttributionControl.ToggleAttribution": "Atribusi peta", "AttributionControl.MapFeedback": "Masukan peta",
+	"ScaleControl.Kilometers": "km", "ScaleControl.Meters": "m",
+};
+
 let LIB: Promise<MLib> | null = null;
 /** Muat MapLibre sekali (dicache). Menolak (reject) bila gagal — pemanggil menampilkan keadaan galat. */
 export function loadMapLibre(): Promise<MLib> {

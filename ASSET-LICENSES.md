@@ -12,6 +12,10 @@
 | Organ perempuan pada irisan dan atlas | Human Reference Atlas v1.5, HuBMAP | CC BY 4.0 |
 | Model anatomi 3D | Lihat `ANATOMY-ASSET-LICENSES.md` | CC BY-SA 4.0; telinga dalam dan ginjal memuat syarat nonkomersial |
 | Pustaka latihan | RepDB (repdb.co), MoveKit | Atribusi; CC BY 4.0 |
+| Gambar ruang kerja (Beranda 10) | KayKit Furniture Bits dan benda medis buatan MedPro | CC0; milik proyek |
+| Bola dunia (Beranda 10) | Natural Earth, World Bank WDI | Domain publik; CC BY 4.0 |
+| Animasi latihan 3D | 3D Human Exercise Model, Exercise Markup Language (GitHub, Agrim) | MIT; tubuh CC0 |
+| Pembaca kerangka video | MediaPipe Pose (Google) | Apache 2.0 |
 | Peta Indonesia | Lihat `assets/geo/SUMBER-DATA.md` | Menurut sumber |
 | Instrumen, janin, preparat mikroskop, retina, gendang telinga, lesi kulit, wajah pasien | Digambar dengan kode untuk MedPro | Milik proyek |
 | Ruangan escape room, peta bencana, gambar piksel, ikon warna | Digambar dengan kode untuk MedPro | Milik proyek |

@@ -80,6 +80,19 @@ Radiopaedia.org hanya ditautkan (tombol **Buka di Radiopaedia** / **Cari di Radi
 - Model bahasa Inggris `eng.traineddata` (tessdata "best", versi integer) dari [tesseract-ocr/tessdata_best](https://github.com/tesseract-ocr/tessdata_best) melalui paket `@tesseract.js-data/eng` — Apache License 2.0.
 Semuanya dibundel di `main.js` (terkompresi) dan dijalankan di perangkat; foto hasil lab tidak pernah diunggah.
 
+## Beranda widget (10.0.0)
+- **KayKit : Furniture Bits 1.0** — Kay Lousberg, https://www.kaylousberg.com — **CC0 1.0**. Dirender menjadi gambar ruang kerja bersama benda medis buatan MedPro. Teks lisensi: `licenses/LICENSE-kaykit-furniture-bits-CC0.txt`.
+- **Natural Earth** 1:110m — https://www.naturalearthdata.com — domain publik, lewat paket **world-atlas** 2.0.2 (© Michael Bostock, **ISC**). Teks lisensi: `licenses/LICENSE-world-atlas-2.0.2-ISC.txt`. Diubah oleh MedPro: dipadatkan dan digabung dengan indikator.
+- **World Development Indicators** — Bank Dunia, https://data.worldbank.org — **CC BY 4.0**. Sepuluh indikator, 2000 sampai 2025. Lembaga asal tiap indikator tampil di widget.
+- Layanan daring yang tidak dibundel: **Open-Meteo** (CC BY 4.0, gratis untuk nonkomersial; kualitas udara dari CAMS), **BMKG**, **RainViewer** (pribadi dan pendidikan), **Europe PMC** (EMBL-EBI). Syaratnya di `docs/widget-studio/SUMBER-DATA-DAN-API.md`.
+
+## Animasi latihan 3D dan pembaca kerangka (9.3.0)
+- **3D Human Exercise Model** dan **Exercise Markup Language** — https://github.com/agrim/3d-human-exercise-model · https://github.com/agrim/exercise-markup-language — **MIT**, © 2026 Agrim. Tubuh, 728 animasi, dan alat latihan dikemas ke `assets/gerak3d.bin` tanpa diubah bentuknya. Teks lisensi: `licenses/LICENSE-3d-human-exercise-model-MIT.txt`.
+- Permukaan tubuhnya berasal dari **MPFB / MakeHuman Community**, **CC0 1.0**.
+- **MediaPipe Pose** — `@mediapipe/pose` 0.5.1675469404, © Google LLC — **Apache 2.0**. Paket opsional `medpro-pose.bin`. Teks lisensi: `licenses/LICENSE-mediapipe-pose-Apache-2.0.txt`.
+
+Rincian perubahan ada di `assets/LICENSE-gerak3d.md`, dan daftar repositori yang diperiksa ada di `docs/rehab-studio/LISENSI-ASET.md`.
+
 ## Pustaka latihan Rehab & Olahraga (7.0)
 File `medpro-rehab.bin` (dilampirkan di Release, diunduh sekali oleh plugin; dibuat dengan `tools/rehab/pack_rehab.py`) berisi:
 - **RepDB Exercise Dataset (free tier)** — https://github.com/RepDB/exercise-dataset · https://repdb.co — **RepDB Free Tier License v1.0**: boleh dipakai di dalam aplikasi (personal & komersial) dengan atribusi “Exercise data by RepDB (repdb.co)”; **tidak boleh dipublikasikan ulang, dijual, atau dikemas ulang sebagai dataset/API**; gambar boleh diperkecil untuk pemakaian di dalam aplikasi; gambar tidak boleh dipakai sebagai masukan/pelatihan AI generatif. Disediakan “as is”, bukan nasihat medis. Perubahan oleh MedPro: gambar diperkecil ke 384 px (WebP), hanya teks bahasa Inggris yang disertakan, dikemas dalam satu berkas biner untuk pemakaian di dalam plugin.

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedPro Pixel Hospital 9.2.0: pratinjau</title>
+<meta name="claude:search" content="Permainan simulasi dokter bergaya pixel art dalam bahasa Indonesia. Pemain mewawancarai pasien, memeriksa dengan stetoskop, tensimeter, senter, dan alat lain, lalu menyusun diagnosis, resep simulasi, edukasi, dan SOAP. Halaman ini menampilkan dua pilihan tampilan, A petualangan dan B simulator, dengan 30 layar yang bisa dibuka langsung.">
+<style>/*GAYA*/</style>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1416; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); font: 500 14px/1.4 Inter, system-ui, sans-serif; }
+#bar { display: flex; gap: 6px; align-items: center; padding: 5px 8px; background: #1a1416; color: #fbeecb; overflow-x: auto; scrollbar-width: none; }
+#bar b { font: 400 16px/1.2 "MedPro Piksel", monospace; margin-right: 6px; white-space: nowrap; }
+#bar .pj { appearance: none; height: 36px; margin: 0; padding: 0 12px; border: 2px solid #6b4430; background: #2f1a14; color: #fbeecb; font: 600 13.5px/1 Inter, system-ui, sans-serif; border-radius: 0; cursor: pointer; white-space: nowrap; box-shadow: none; }
+#bar .pj.aktif { background: #f0c24a; color: #2f1a14; border-color: #f0c24a; }
+#bar .pj:focus-visible { outline: 3px solid #6fb7ff; outline-offset: 1px; }
+#bar select.pj { max-width: 230px; }
+#bar .hal { margin-left: auto; }
+body.tanpa-bar { grid-template-rows: minmax(0, 1fr); } body.tanpa-bar #bar { display: none; }
+#game { position: relative; min-height: 0; overflow: hidden; }
+#game > .pcl-root { position: absolute; inset: 0; }
+#pesan { position: fixed; z-index: 90; left: 50%; bottom: 18px; transform: translate(-50%, 20px); max-width: calc(100% - 24px); padding: 9px 14px; background: #241712; color: #fdf6e2; border: 2px solid #f0c24a; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+#pesan.tampil { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 700px) { #bar b, #bar .hal { display: none; } #bar .pj { padding: 0 8px; font-size: 13px; } #bar select.pj { flex: 1; min-width: 0; } }
+@media (max-height: 480px) { #bar { padding-block: 2px; } #bar .pj { height: 30px; } }
+</style>
+</head>
+<body>
+<div id="bar" role="toolbar" aria-label="Kendali pratinjau"></div>
+<div id="game"></div>
+<div id="pesan" role="status"></div>
+<script>/*SKRIP*/</script>
+</body>
+</html>

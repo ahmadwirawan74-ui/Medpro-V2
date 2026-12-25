@@ -1,0 +1,2 @@
+import type { Widget10 } from "../core/tipe"; import { agenda } from "./agenda"; import { anatomi } from "./anatomi"; import { atmosfer } from "./atmosfer"; import { geopulse } from "./geopulse"; import { globe } from "./globe"; import { instrumen } from "./instrumen"; import { kebunW } from "./kebun"; import { ruangkerja } from "./ruangkerja"; import { sif } from "./sif"; import { today } from "./today";
+export const UTAMA: Widget10[] = [atmosfer, anatomi, geopulse, sif, agenda, instrumen, kebunW, today, globe, ruangkerja];

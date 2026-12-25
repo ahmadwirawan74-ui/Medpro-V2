@@ -1,102 +1,20 @@
-MedPro All In One 9.1.0 — bacaan sebelum mengunggah
+MedPro All In One 10.0.0 — bacaan sebelum mengunggah
 
-Tag rilis: 9.1.0 (sama persis dengan manifest.json, tanpa huruf v)
+Tag rilis: 10.0.0 (sama persis dengan manifest.json, tanpa huruf v)
 
 LANGKAH
 1. Buka salinan lokal repositori Medpro-V2. Simpan cadangan pekerjaan Anda.
-2. Hapus berkas lama yang tercantum di bagian bawah. Menyalin saja tidak menghapusnya.
-3. Salin semua isi folder medpro-all-in-one-github ke akar repositori, termasuk .github,
-   .gitignore, dan .npmrc. Jangan menyentuh folder .git.
-4. Commit lalu push ke cabang main. Tunggu pemeriksaan build selesai.
-5. Buat rilis dengan SATU cara:
+2. Salin semua isi folder medpro-all-in-one-github ke akar repositori dan timpa
+   berkas yang sama, termasuk .github, .gitignore, dan .npmrc. Jangan menyentuh folder .git.
+   Dari 9.1.0, 9.2.0, atau 9.3.0 tidak ada berkas yang perlu dihapus.
+3. Commit lalu push ke cabang main. Tunggu pemeriksaan build selesai.
+4. Buat rilis dengan SATU cara:
    a. Tab Actions > "Rilis plugin" > Run workflow, kosongkan isian tag; atau
-   b. Releases > Draft a new release > tag 9.1.0 > unggah semua berkas dari
-      ZIP medpro-rilis-github-v9.1.0 kecuali BACA-INI.txt dan CATATAN-RILIS.md. Isi catatannya ada di CATATAN-RILIS.md.
+   b. Releases > Draft a new release > tag 10.0.0 > unggah sepuluh berkas di folder
+      medpro-rilis-10.0.0. Isi catatannya ada di CATATAN-RILIS.md.
 
 PENTING
-- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 9.1.0.
-- Tag 8.0.0 yang sudah ada berisi manifest 7.7.0. Biarkan saja.
-- Jangan mengunggah data.json, kunci rahasia, atau node_modules.
-
-BERKAS LAMA YANG PERLU DIHAPUS DARI REPOSITORI
-(dibandingkan dengan isi main sebelum 9.0.0, commit ed8b3bf; lewati bila 9.0.0 sudah Anda unggah)
-
-- css8/00-token.css
-- css8/01-dasar.css
-- css8/02-komponen.css
-- css8/03-kerangka.css
-- css8/04-tema-b.css
-- css8/halaman/alat.css
-- css8/halaman/beranda.css
-- css8/halaman/beranda2.css
-- css8/halaman/beranda3-b.css
-- css8/halaman/direktori.css
-- css8/halaman/farmakokinetik.css
-- css8/halaman/kalkulator.css
-- css8/halaman/obat.css
-- css8/halaman/obat2-b.css
-- css8/halaman/penyakit.css
-- css8/halaman/penyakit2-b.css
-- css8/halaman/pf.css
-- css8/halaman/resep.css
-- css8/halaman/studio513.css
-- css8/halaman/zz-warna-b.css
-- css8/halaman/zz-zcr.css
-- css8/modul/00-animasi.css
-- css8/modul/90-pulih-513.css
-- css8/modul/96-cr-513.css
-- css8/modul/97-cr-a-materi.css
-- css8/modul/agenda.css
-- css8/modul/anatomi.css
-- css8/modul/anatomi2-studio.css
-- css8/modul/bagian.css
-- css8/modul/darurat.css
-- css8/modul/dokumen.css
-- css8/modul/dosis.css
-- css8/modul/geo.css
-- css8/modul/gizi.css
-- css8/modul/ibuanak.css
-- css8/modul/igd-poli.css
-- css8/modul/kartu.css
-- css8/modul/klinis.css
-- css8/modul/latihan.css
-- css8/modul/obat.css
-- css8/modul/pasien.css
-- css8/modul/penunjang.css
-- css8/modul/penyakit.css
-- css8/modul/permainan.css
-- css8/modul/pf.css
-- css8/modul/rehab.css
-- css8/modul/remnote.css
-- css8/modul/resep.css
-- design-preview/AUDIT-UI-UX.md
-- design-preview/a.css
-- design-preview/a.js
-- design-preview/art-lama.js
-- design-preview/b.css
-- design-preview/b.js
-- design-preview/c.css
-- design-preview/c.js
-- design-preview/dasar.css
-- design-preview/data.js
-- design-preview/icons-v1.js
-- design-preview/icons.js
-- design-preview/index.html
-- design-preview/util.js
-- src/dz/klasik.ts
-- src/dz/ruang.ts
-- src/obat/ruang.ts
-- src/pf/ruang.ts
-- src/rx/ruang.ts
-- src/shell/bottomnav.ts
-- src/shell/palette.ts
-- src/shell/sidebar-cr.ts
-- src/shell/sidebar.ts
-- src/shell/topbar.ts
-- src/ui/art6.ts
-- src/ui/buku.ts
-- src/ui/icons.ts
-- src/ui/studio513.ts
-- src/ui/tiles.ts
-- src/ui/v6/illustrations.ts
-- src/ui/vivify.ts
+- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 10.0.0.
+- Jangan mengunggah data.json, kunci lisensi, atau node_modules.
+- Semua paket MedPro gratis. Jaga tetap begitu selama memakai Open-Meteo gratis dan RainViewer.
+- Izin memasang data BMKG belum dipastikan. Lihat docs/widget-studio/SUMBER-DATA-DAN-API.md.

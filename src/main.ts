@@ -31,10 +31,14 @@ import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./
 import { DEFAULT_THEME, normTheme, THEME_OPTIONS, type MedProTheme } from "./theme";
 import { applyPrefs, clearPrefs, type UiPrefs } from "./shell/prefs";
 import { ingatTick } from "./kal/ingat";
+import { periksaDraf } from "./alur/draf";
+import { kenali, lupakan, naikkanVersi, pulihkanJurnal } from "./alur/perangkat";
+import { terapkanLuar } from "./alur/luar";
+import { catatNaik } from "./alur/salinan";
 export type { MedProTheme };
 export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; /** 7.3: tampilan atlas 3D */ anatLook?: string; anatLight?: string; anatAO?: boolean; anatHair?: boolean; anatBg?: string; anatLefty?: boolean; anatPanelOff?: boolean; /** 7.3: penanda kamera cepat per model */ anatCams?: Record<string, { n: string; p: number[]; t: number[] }[]>; theme?: MedProTheme; gameRibbon?: boolean; /** 8.0: preferensi Pusat tampilan */ ui?: UiPrefs }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
-export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string; game?: unknown; pclImportChecked?: boolean }
+export interface MedProData { med?: MedState & Record<string, unknown>; settings: MedProSettings; lastPage?: string; xp: number; importAsked?: boolean; version?: string; game?: unknown; /** salinan progres game sebelum Pixel Hospital pertama kali dipakai */ gameSebelumRs?: { versi: string; kapan: number; game: unknown }; pclImportChecked?: boolean }
 const DEFAULTS: MedProData = { settings: { sound: true, confetti: true, noteFolder: "MedPro", anatHD: true }, xp: 0 };
 export const FLASHCARD_ID = "flashcard-hafalan";
 
@@ -45,12 +49,21 @@ export default class MedProPlugin extends Plugin {
 	pclPending: string | null = null;
 	/** 5.12: buka game langsung dalam mode layar penuh. */
 	pclFullPending = false;
+	/** buka menu Pixel Hospital setelah game terpasang */
+	pclRsPending = false;
 	private saveTimer: number | null = null;
+	/** 10.0: isi data.json yang terakhir dibaca atau ditulis perangkat ini. */
+	private dasar: string | null = null;
+	/** 10.0: yang ditemukan saat data dimuat, dikabarkan sesudah tampilan siap. */
+	private kabar = { pulih: 0, bentrok: 0 };
 
 	async onload() {
 		const raw = (await this.loadData()) as Partial<MedProData> | null;
 		this.data = { ...DEFAULTS, ...(raw ?? {}), settings: { ...DEFAULTS.settings, ...(raw?.settings ?? {}) } };
 		med(this);
+		// 10.0: catatan perangkat ini yang belum sampai ke berkas dikembalikan; dua versi yang bertabrakan disimpan keduanya
+		this.dasar = raw ? JSON.stringify(raw) : null; kenali(this); { const a = pulihkanJurnal(this), b = periksaDraf(this); this.kabar = { pulih: a.pulih + b.pulih, bentrok: a.bentrok + b.bentrok }; kenali(this); }
+		catatNaik(this, raw);
 		syncLetterhead(this);
 		this.data.version = this.manifest.version;
 		setOcrPlugin(this);
@@ -102,7 +115,9 @@ export default class MedProPlugin extends Plugin {
 		const drawSb = () => { const s = pomo(this); const r = s.run; if (!r) { sb.setText(""); sb.style.display = "none"; return; } sb.style.display = ""; sb.setText(`${PHASE[r.phase].icon} ${r.waiting ? "siap" : mmss(remaining(r))}${r.left !== undefined ? " ⏸" : ""}`); sb.setAttr("aria-label", "Pomodoro MedPro"); };
 		this.register(onPomo(drawSb)); drawSb();
 		this.registerInterval(window.setInterval(() => { if (pomo(this).run) pomoTick(this); }, 1000));
-		this.app.workspace.onLayoutReady(() => { pasangMesinTimer(this); if (this.lic.ok) { skpReminder(this); ingatTick(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } void this.flashcardStartup(); });
+		/* HP menutup aplikasi latar tanpa pemberitahuan: tulisan yang masih menunggu jeda simpan langsung ditulis begitu layar ditinggalkan. */
+		this.registerDomEvent(document, "visibilitychange", () => { if (document.visibilityState === "hidden" && this.saveTimer) void this.saveNow(); });
+		this.app.workspace.onLayoutReady(() => { pasangMesinTimer(this); if (this.kabar.pulih) this.requestSave(); if (this.kabar.bentrok) this.kabariBentrok(this.kabar.bentrok); if (this.lic.ok) { skpReminder(this); ingatTick(this); if (teamReady(this)) void teamSync(this); if (vsCfg(this).on) window.setTimeout(() => void vaultSync(this), 3000); } void this.flashcardStartup(); });
 	}
 	/** 5.13: muat jadwal flashcard, pindahkan jadwal lama (kotak) ke FSRS sekali, kenali catatan RemNote dari perangkat lain. */
 	private async flashcardStartup() {
@@ -118,19 +133,27 @@ export default class MedProPlugin extends Plugin {
 	}
 	onunload() { void import("./fc/store").then(({ fcFlush }) => fcFlush()); unloadGeo();
 		disposeAnat3D(); stopMusic(); void disposeOcr();
-		if (this.saveTimer) { window.clearTimeout(this.saveTimer); void this.saveData(this.data); }
+		if (this.saveTimer) { window.clearTimeout(this.saveTimer); naikkanVersi(this); void this.saveData(this.data); }
 	}
 
 	private saveReqL = new Set<() => void>();
 	private savedL = new Set<() => void>();
 	onSaveRequest(f: () => void) { this.saveReqL.add(f); return () => { this.saveReqL.delete(f); }; }
 	onSaved(f: () => void) { this.savedL.add(f); return () => { this.savedL.delete(f); }; }
-	private async persist() { await this.saveData(this.data); for (const f of [...this.savedL]) { try { f(); } catch { /* */ } } }
+	private async persist() { naikkanVersi(this); const s = JSON.stringify(this.data); await this.saveData(this.data); this.dasar = s; for (const f of [...this.savedL]) { try { f(); } catch { /* */ } } }
 	requestSave() {
 		if (this.saveTimer) window.clearTimeout(this.saveTimer);
 		this.saveTimer = window.setTimeout(() => { this.saveTimer = null; void this.persist(); }, 400);
 		for (const f of [...this.saveReqL]) { try { f(); } catch { /* */ } }
 	}
+	/** 10.0: Obsidian memanggil ini saat data.json diganti layanan sinkronisasi selagi MedPro terbuka. */
+	async onExternalSettingsChange() {
+		const raw = (await this.loadData()) as Record<string, unknown> | null; if (!raw || typeof raw !== "object" || !raw.med) return;
+		naikkanVersi(this); const h = terapkanLuar(this, raw, this.dasar, this.app.workspace.getLeavesOfType(VIEW_TYPE_PCL).length > 0); this.dasar = JSON.stringify(raw);
+		if (h.simpan) this.requestSave(); if (h.bentrok + h.draf) this.kabariBentrok(h.bentrok + h.draf); if (h.ambil + h.umum + h.bentrok + h.draf) { this.applyTheme(); this.refreshViews(true); }
+	}
+	/** 10.0: beri tahu tanpa menyebut nama pasien. */
+	kabariBentrok(n: number) { new Notice(`${n} catatan berbeda antara dua perangkat. Kedua versi disimpan. Tinjau di halaman Sinkron PC & HP.`, 10000); }
 	async saveNow() { if (this.saveTimer) { window.clearTimeout(this.saveTimer); this.saveTimer = null; } await this.persist(); }
 
 	async open(page?: Page): Promise<MedHubView> {
@@ -296,6 +319,7 @@ class MedProSettingTab extends PluginSettingTab {
 			const mm = med(p) as Record<string, any>;
 			if (mm.cppt) { mm.cppt.patients = []; mm.cppt.notes = []; }
 			if (mm.jaga) mm.jaga.tasks = [];
+			if (mm.x?.alur10) delete mm.x.alur10; lupakan(p);
 			await p.saveNow(); p.refreshViews(); new Notice("Data pasien dihapus.");
 		}));
 		el.createDiv({ cls: "setting-item-description", text: "🔒 Data pasien tersimpan di data plugin (.obsidian/plugins/medpro-all-in-one/data.json) pada perangkat ini. Jangan unggah file tersebut ke GitHub atau tempat umum." });

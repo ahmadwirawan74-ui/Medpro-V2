@@ -3,7 +3,7 @@
  * Setiap butir punya kunci (mis. "pt:abc"), stempel waktu `u`, dan isi `d` (null = dihapus).
  * Perubahan lokal dideteksi dengan sidik (hash) isi; butir terbaru (u terbesar) menang.
  */
-export interface RepItem { k: string; u: number; d: unknown | null; by?: string }
+export interface RepItem { k: string; u: number; d: unknown | null; by?: string; /** 10.0: hitungan versi per perangkat (butir klinis) */ v?: Record<string, number>; /** 10.0: sidik isi, untuk mengenali berkas yang rusak atau tercampur */ c?: string }
 export interface RepMeta { h: Record<string, string>; u: Record<string, number>; since: number }
 export const newMeta = (): RepMeta => ({ h: {}, u: {}, since: 0 });
 export function hashOf(x: unknown): string { const s = JSON.stringify(x) ?? ""; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ":" + s.length; }

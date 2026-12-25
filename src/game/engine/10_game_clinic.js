@@ -47,7 +47,7 @@ function patientLookFor(c, idt, r) {
   const L = randomPatientLook('', r);
   const fem = idt.sex === 'P';
   L.hairStyle = fem ? pick(['panjang', 'cepol', 'hijab', 'hijab', 'pendek', 'panjang', 'kuncir', 'poni', 'ikal', 'hijab']) : pick(['pendek', 'pendek', 'jabrik', 'pendek', 'cepak', 'ikal', 'cepak']);
-  L.hair = L.hairStyle === 'hijab' ? pick(['#4f7fbf', '#c45a7a', '#6c9a5a', '#e0a040', '#8a6bbf', '#3a3a4a', '#d96b5a', '#f0e6d2']) : pick(HAIR_COLORS.slice(0, 5));
+  L.hair = L.hairStyle === 'hijab' ? pick(['#4f7fbf', '#c45a7a', '#6c9a5a', '#e0a040', '#8a6bbf', '#3a3a4a', '#d96b5a', '#f0e6d2']) : pick(RAMBUT_WAJAR);
   if (idt.age >= 58) {
     if (L.hairStyle !== 'hijab') L.hair = pick(['#d8d8e0', '#bfbfc8', '#e9e9f2']);
     if (!fem && r() < 0.35) L.hairStyle = 'botak';

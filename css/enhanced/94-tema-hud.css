@@ -1,0 +1,69 @@
+/* ===================================================================
+ * HUD DUNIA — tampilan Petualangan. "Pelat" untuk keterangan, "tombol" untuk yang bisa ditekan.
+ * Awalan :is(.rs-hud, #rs-hud) memberi bobot setara id, jadi aturan lama kalah tanpa !important. Tampilan Lama tidak tersentuh.
+ * --rs-hudb = tepi bawah baris angka (diukur 98zf_rs_tema.js), supaya tombol Jaga/Peta tidak pernah tertimpa berapa pun barisnya.
+ * =================================================================== */
+:is(.rs-hud, #rs-hud) :is(.pcl-hud-stats .pcl-chip, .p6-fab, .pc62-fab, .pcl-scene-label, .pcl-acthint, .pcl-alabel, .beds65, .drive65, .pcl-toast, .pcl-carry),
+:is(.rs-hud, #rs-hud) :is(.pcl-hud-btns button, .pcl-ctxbar button, .pcl-ctxquick button, .dock64 button.p6-btn, .beds65 button.p6-btn, .drive65 button.p6-btn, button.p6-btn.tag64, button.p6-btn.back64) { border-radius: 0; box-shadow: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: 400 16px/1.15 "MedPro Piksel", ui-monospace, monospace; letter-spacing: 0; text-shadow: none; border: 6px solid transparent; image-rendering: pixelated; }
+:is(.rs-hud, #rs-hud) :is(.pcl-hud-stats .pcl-chip, .p6-fab, .pc62-fab, .pcl-scene-label, .pcl-acthint, .pcl-alabel, .beds65, .drive65, .pcl-toast, .pcl-carry) { border-image: var(--rs-b-plat) 8 fill / 8px; color: #fbeecb; }
+:is(.rs-hud, #rs-hud) :is(.pcl-hud-btns button, .pcl-ctxbar button, .pcl-ctxquick button, .dock64 button.p6-btn, .beds65 button.p6-btn, .drive65 button.p6-btn, button.p6-btn.tag64, button.p6-btn.back64) { border-image: var(--rs-b-tombol) 8 fill / 8px; color: #3a2318; }
+:is(.rs-hud, #rs-hud) :is(.pcl-hud-btns button, .pcl-ctxbar button, .pcl-ctxquick button, .dock64 button.p6-btn, .beds65 button.p6-btn, .drive65 button.p6-btn, button.p6-btn.tag64, button.p6-btn.back64):is(:active, .active, .pcl-on) { border-image-source: var(--rs-b-tekan); }
+:is(.rs-hud, #rs-hud) .pcl-chip * { font-family: inherit; font-weight: 400; color: inherit; }
+:is(.rs-hud, #rs-hud) :is(.dock64, .drive65, .beds65) button.p6-btn :is(.p6-icon, span) { color: inherit; font: inherit; }
+:is(.rs-hud, #rs-hud) :is(.pcl-toasts .pcl-toast, .pcl-actwrap .pcl-alabel) { font: 600 13.5px/1.35 "MedPro Simbol", Inter, system-ui, sans-serif; }
+:is(.rs-hud, #rs-hud) .pcl-toast { padding: 3px 10px; }
+:is(.rs-hud, #rs-hud) .pcl-actwrap .pcl-alabel { padding: 0 3px; max-width: 136px; text-align: center; font-size: 12.5px; line-height: 1.25; }
+:is(.rs-hud, #rs-hud) .pcl-alabel.pcl-dim { opacity: .72; }
+:is(.rs-hud, #rs-hud) .p6-minimap { border-radius: 0; }
+:is(.rs-hud, #rs-hud) .pcl-key { border-radius: 0; box-shadow: none; background: none; border: 5px solid transparent; border-image: var(--rs-b-tombol) 8 fill / 7px; color: #3a2318; font: 400 16px/1 "MedPro Piksel", ui-monospace, monospace; }
+
+/* spanduk (naik tingkat, pencapaian, hari baru) dan hadiah yang terbang ke baris angka */
+:is(.rs-hud, #rs-hud) .pcl-banner { border: 16px solid transparent; border-image: var(--rs-b-kayu) 8 fill / 16px; border-radius: 0; background: none; box-shadow: none; color: #3a2318; padding: 2px 14px 4px; } :is(.rs-hud, #rs-hud).pcl-theme-dark .pcl-banner { border-image-source: var(--rs-b-kayumalam); color: #f3e4c4; }
+:is(.rs-hud, #rs-hud) .pcl-banner .pcl-banner-k { font: 400 16px/1.2 "MedPro Piksel", ui-monospace, monospace; letter-spacing: 0; text-transform: none; opacity: 1; color: #96481a; } :is(.rs-hud, #rs-hud).pcl-theme-dark .pcl-banner .pcl-banner-k { color: #f0c24a; }
+:is(.rs-hud, #rs-hud) .pcl-banner .pcl-banner-t { font: 400 32px/1.05 "MedPro Piksel", ui-monospace, monospace; letter-spacing: 0; } :is(.rs-hud, #rs-hud) .pcl-banner .pcl-banner-s { font: 500 14px/1.4 "MedPro Simbol", Inter, system-ui, sans-serif; opacity: 1; }
+:is(.rs-hud, #rs-hud) .pcl-fly-xp { border: 6px solid transparent; border-image: var(--rs-b-plat) 8 fill / 8px; border-radius: 0; background: none; color: #fbeecb; padding: 0 3px; font: 400 16px/1.1 "MedPro Piksel", ui-monospace, monospace; }
+:is(.rs-hud, #rs-hud) .pcl-hud-stats .pcl-bar-xp > .pcl-fill { background: #7fd0a8; }
+
+/* dua tombol cepat sekaligus (panggil dan lanjut periksa): peta kecil naik supaya tidak tertimpa */
+:is(.rs-hud, #rs-hud):not(.pcl-touch-on, .pcl-narrow):has(.pcl-ctxquick button + button) :is(button.p6-fab, button.pc62-fab) { bottom: 122px; }
+
+/* pad arah dan tombol aksi */
+:is(.rs-hud, #rs-hud) .pcl-dpad { background: rgba(47, 26, 20, .34); border: 3px solid rgba(47, 26, 20, .42); border-radius: 18px; }
+:is(.rs-hud, #rs-hud) .pcl-dpad-arm { background: none; box-shadow: none; border-radius: 0; border: 6px solid transparent; border-image: var(--rs-b-tombol) 8 fill / 8px; }
+:is(.rs-hud, #rs-hud) .pcl-dpad-arm.pcl-on { border-image-source: var(--rs-b-tekan); }
+:is(.rs-hud, #rs-hud) .pcl-arrow-up { border-bottom-color: #3a2318; }
+:is(.rs-hud, #rs-hud) .pcl-arrow-down { border-top-color: #3a2318; }
+:is(.rs-hud, #rs-hud) .pcl-arrow-left { border-right-color: #3a2318; }
+:is(.rs-hud, #rs-hud) .pcl-arrow-right { border-left-color: #3a2318; }
+:is(.rs-hud, #rs-hud) .pcl-dpad-knob { background: #6b4430; border-color: #3a2318; border-radius: 6px; }
+:is(.rs-hud, #rs-hud) .pcl-abtn { border-radius: 0; background: none; box-shadow: none; border: 10px solid transparent; border-image: var(--rs-b-tekan) 8 fill / 14px; }
+:is(.rs-hud, #rs-hud) .pcl-abtn-a { font: 400 32px/1 "MedPro Piksel", ui-monospace, monospace; color: #3a2318; }
+
+/* letak: di bawah baris angka */
+:is(.rs-hud, #rs-hud) .dock64 { top: calc(var(--rs-hudb, 40px) + 7px); left: 8px; }
+:is(.rs-hud, #rs-hud) :is(.beds65, .drive65) { top: calc(var(--rs-hudb, 40px) + 54px); left: 8px; }
+:is(.rs-hud, #rs-hud) :is(.pcl-toasts, .pcl-scene-label) { top: calc(var(--rs-hudb, 40px) + 7px); }
+
+/* ponsel tegak */
+:is(.rs-hud, #rs-hud).pcl-narrow .pcl-hud { padding: calc(6px + env(safe-area-inset-top, 0px)) 5px 0; gap: 4px; }
+:is(.rs-hud, #rs-hud).pcl-narrow .pcl-hud-stats { gap: 3px; }
+:is(.rs-hud, #rs-hud).pcl-narrow .pcl-chip { height: 30px; padding: 0; gap: 4px; }
+:is(.rs-hud, #rs-hud).pcl-narrow .pcl-chip-lv .pcl-bar { width: 24px; }
+:is(.rs-hud, #rs-hud).pcl-narrow .pcl-hud-stats > .pcl-chip:nth-child(5) .pcl-icon { display: none; }
+:is(.rs-hud, #rs-hud).pcl-narrow .pcl-scene-label { top: auto; bottom: 230px; }
+:is(.rs-hud, #rs-hud).pcl-narrow .pcl-acthint { left: 8px; right: auto; transform: none; max-width: calc(100% - 132px); white-space: normal; }
+:is(.rs-hud, #rs-hud).pcl-touch-on .pcl-actwrap { align-items: flex-end; right: calc(12px + env(safe-area-inset-right, 0px)); }
+:is(.rs-hud, #rs-hud).pcl-touch-on.pcl-narrow .pcl-ctxbar { left: calc(90px + 69px * var(--scale65, 1) + env(safe-area-inset-left, 0px)); right: calc(58px + 39px * var(--scale65, 1) + env(safe-area-inset-right, 0px)); transform: none; display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 4px; }
+:is(.rs-hud, #rs-hud).pcl-touch-on.pcl-narrow .pcl-ctxbar button { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 44px; padding: 0; gap: 4px; justify-content: center; font: 600 13px/1.15 Inter, system-ui, sans-serif; }
+:is(.rs-hud, #rs-hud).pcl-touch-on.pcl-narrow .pcl-ctxbar button:first-child { grid-area: 1 / 1; } :is(.rs-hud, #rs-hud).pcl-touch-on.pcl-narrow .pcl-ctxbar button.pcl-btn-emote { grid-area: 1 / 2; }
+:is(.rs-hud, #rs-hud).pcl-touch-on.pcl-narrow .pcl-ctxquick { left: 8px; bottom: calc(164px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 136px); }
+:is(.rs-hud, #rs-hud).pcl-touch-on.pcl-narrow .pcl-ctxquick button { min-height: 44px; padding: 0 4px; font: 600 13.5px/1.2 Inter, system-ui, sans-serif; }
+
+:is(.rs-hud, #rs-hud).pcl-narrow:not(.pcl-touch-on) .pcl-ctxquick { left: 8px; right: auto; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 136px); align-items: flex-start; } :is(.rs-hud, #rs-hud).pcl-narrow:not(.pcl-touch-on) .pcl-acthint { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+
+/* ponsel mendatar: semua tombol bawah sebaris di antara pad dan tombol A */
+:is(.rs-hud, #rs-hud).pcl-short:not(.pcl-narrow) .pcl-scene-label { top: auto; bottom: 112px; }
+:is(.rs-hud, #rs-hud).pcl-short:not(.pcl-narrow) :is(.beds65, .drive65) { display: flex; align-items: center; gap: 6px; padding: 0 4px; max-width: calc(100% - 260px); }
+:is(.rs-hud, #rs-hud).pcl-touch-on.pcl-short:not(.pcl-narrow) .pcl-ctxbar { flex-direction: row; left: calc(92px + 69px * var(--scale65, 1) + env(safe-area-inset-left, 0px)); right: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: none; gap: 5px; }
+:is(.rs-hud, #rs-hud).pcl-touch-on.pcl-short:not(.pcl-narrow) .pcl-ctxquick { left: calc(92px + 69px * var(--scale65, 1) + env(safe-area-inset-left, 0px)); bottom: calc(60px + env(safe-area-inset-bottom, 0px)); max-width: 46%; }
+:is(.rs-hud, #rs-hud).pcl-short:not(.pcl-narrow):not(.pcl-touch-on) .pcl-ctxbar { left: 12px; transform: none; }

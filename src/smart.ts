@@ -6,6 +6,8 @@
  *  • Perintah cepat bahasa sehari-hari di pencarian ("dosis amoksisilin 15 kg", "anak 4 th 16 kg").
  *  • Data contoh satu ketukan untuk halaman yang masih kosong (dan bisa dihapus lagi).
  */
+import { hapusPasienIP } from "./instruments/core/pasien";
+import { hapusPasienA10 } from "./alur/pasien";
 import { Notice, setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { PAGES } from "./hub-view";
@@ -369,12 +371,12 @@ export function attention(hub: HubView): Att[] {
 	} catch { /* */ }
 	return out.sort((a, b) => b.lvl - a.lvl);
 }
-export function attentionCard(hub: HubView, el: HTMLElement) {
+export function attentionCard(hub: HubView, el: HTMLElement, sunting: (t: string) => string = (t) => t) {
 	const L = attention(hub); if (!L.length) return;
 	const c = el.createDiv("mp-att");
 	const h = c.createDiv("mp-att-h"); h.createSpan({ text: "Perlu perhatian" }); h.createSpan({ cls: "mp-att-n", text: String(L.length) });
 	const list = c.createDiv("mp-att-list");
-	for (const a of L.slice(0, 6)) { const r = list.createEl("button", { cls: "mp-att-row is-l" + a.lvl }); r.createSpan({ cls: "mp-att-ic", text: a.ic }); const t = r.createSpan("mp-att-t"); t.createSpan({ cls: "mp-att-tt", text: a.t }); t.createSpan({ cls: "mp-att-s", text: a.s }); setIcon(r.createSpan("mp-att-go"), "chevron-right"); r.onclick = a.go; }
+	for (const a of L.slice(0, 6)) { const r = list.createEl("button", { cls: "mp-att-row is-l" + a.lvl }); r.createSpan({ cls: "mp-att-ic", text: a.ic }); const t = r.createSpan("mp-att-t"); t.createSpan({ cls: "mp-att-tt", text: sunting(a.t) }); t.createSpan({ cls: "mp-att-s", text: a.s }); setIcon(r.createSpan("mp-att-go"), "chevron-right"); r.onclick = a.go; }
 	if (L.length > 6) c.createDiv({ cls: "mp-att-more", text: `+${L.length - 6} lainnya` });
 }
 
@@ -453,7 +455,7 @@ export function seedDemo(hub: HubView) {
 export function clearDemo(hub: HubView) {
 	const ids = new Set(demoIds(hub)); if (!ids.size) return;
 	const c = cppt(hub);
-	c.patients = c.patients.filter((p) => !ids.has(p.id)); c.notes = c.notes.filter((n) => !ids.has(n.pid));
+	c.patients = c.patients.filter((p) => !ids.has(p.id)); c.notes = c.notes.filter((n) => !ids.has(n.pid)); for (const id of ids) { hapusPasienIP(hub, id); hapusPasienA10(hub, id); }
 	const L = store<{ labs: Record<string, unknown> }>(hub, "labs", () => ({ labs: {} })); for (const id of ids) delete L.labs[id];
 	const R = rxs(hub); R.hist = R.hist.filter((h) => !ids.has(h.pid));
 	const K = ks(hub); K.visits = K.visits.filter((v) => !ids.has(v.pid));

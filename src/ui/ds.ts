@@ -5,7 +5,7 @@
  * tombol dengan state memuat, kartu interaktif, cincin progres, kerangka memuat, toast dalam aplikasi,
  * dialog konfirmasi, drawer/bottom sheet, popover/menu, tab ber-ARIA, pagination, akordeon, sorot hasil cari.
  */
-import { setIcon } from "obsidian";
+import { pasangIkon as setIcon } from "./ikon-aman";
 import { luncur } from "./gerak";
 
 export type DsTone = "" | "blue" | "teal" | "green" | "amber" | "red" | "violet" | "slate";

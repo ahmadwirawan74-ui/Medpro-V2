@@ -5,6 +5,7 @@ import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import type MedProPlugin from "./main";
 import { folderOf, vaultSync, vsCfg } from "./vaultsync";
+import { bagianPerangkat } from "./alur/perangkat-ui";
 
 const ago = (t?: number) => { if (!t) return "belum pernah"; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? "baru saja" : s < 3600 ? `${Math.round(s / 60)} menit lalu` : new Date(t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 export const syncOn = (p: MedProPlugin) => { const v = vsCfg(p); return !!(v.on && v.all); };
@@ -43,13 +44,16 @@ export function renderSync(hub: HubView, el: HTMLElement) {
 	}, "database");
 	sw("Sinkron kalender & to-do saja", "Acara, kebiasaan, to-do pribadi, shift jaga, log fokus (tanpa data pasien)", !!v.on && !v.all, (b) => { v.on = b; if (b) v.all = false; }, "calendar");
 
+	// ---- 10.0: beda versi, pindah perangkat, dan uji pembaruan
+	bagianPerangkat(hub, el);
+
 	// ---- cara kerja
 	const how = el.createDiv("mp-sy-card");
 	how.createDiv({ cls: "mp-sy-h", text: "🔄 Cara kerjanya" });
 	const ul = how.createEl("ul", { cls: "mp-sy-ul" });
 	for (const t of [
 		`Setiap data disimpan sebagai berkas catatan kecil di folder “${folderOf(p)}”. Obsidian Sync mengirimnya ke semua perangkat (terenkripsi end-to-end).`,
-		"Data dipecah per butir (per pasien, per catatan CPPT, per resep…), jadi PC dan HP boleh mengubah hal berbeda bersamaan tanpa saling menimpa. Bila butir yang SAMA diubah di dua perangkat, perubahan terbaru yang dipakai.",
+		"Data dipecah per butir (per pasien, per catatan CPPT, per resep…), jadi PC dan HP boleh mengubah hal berbeda bersamaan tanpa saling menimpa. Bila catatan klinis yang SAMA diubah di dua perangkat, kedua versi disimpan sampai Anda memilih. Untuk data lain, perubahan terbaru yang dipakai.",
 		"Saat pertama diaktifkan di perangkat kedua, data yang sudah ada di vault (dari perangkat pertama) didahulukan.",
 		"Berjalan otomatis: ±4 detik setelah Anda mengubah sesuatu, dan setiap 1 menit. Jangan ubah atau hapus berkas di folder Sinkron secara manual.",
 		`Folder catatan MedPro (Pengaturan → “Folder catatan MedPro”) harus SAMA di semua perangkat — saat ini “${p.data.settings.noteFolder || "MedPro"}”.`,

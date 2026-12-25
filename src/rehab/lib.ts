@@ -108,6 +108,8 @@ function parse(b: Uint8Array): Lib {
 	}
 	return { ex, by: new Map(ex.map((e) => [e.id, e])), mus: js.mus, eq: js.eq, blob, gen: js.gen };
 }
+/** Pasang paket yang sudah dibaca (dipakai audit gambar saat build dan pengujian). */
+export const pasangLib = (b: Uint8Array): Lib => (LIB = parse(b));
 /** Muat pustaka: dari folder plugin → (uji) URL → unduh dari GitHub Release. */
 export function loadLib(p: MedProPlugin, onStatus?: (t: string) => void, allowDownload = true): Promise<Lib | null> {
 	if (LIB) return Promise.resolve(LIB);

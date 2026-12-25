@@ -259,6 +259,7 @@ Object.assign(PixelClinicGame.prototype, {
     const foot = h('div', 'pcl-ex-foot');
     const prev = this.btn('Sebelumnya', 'pcl-btn-ghost', () => pnl.emrNav(-1));
     prev.prepend(h('span', 'pcl-ex-arrow', '‹'));
+    prev.setAttribute('aria-label', 'Sebelumnya');
     if (idx <= 0) prev.style.visibility = 'hidden';
     foot.appendChild(prev);
     const missing = this.emrMissing(pt, c);
@@ -354,6 +355,12 @@ Object.assign(PixelClinicGame.prototype, {
     l1.appendChild(h('span', 'pcl-ex-nm', pt.name));
     l1.appendChild(h('span', 'pcl-ex-badge ' + (igd ? 'pcl-b-igd' : 'pcl-b-poli'), igd ? 'IGD' : 'Poli Umum'));
     if (pt.drill) l1.appendChild(h('span', 'pcl-ex-badge pcl-b-drill', 'Latihan'));
+    // Label saja: isi, nilai, dan statistik kasus lama tidak berubah. Hilang bila kasus kelak punya data peninjau (c.tinjau).
+    if (!c.tinjau) {
+      const draf = h('span', 'pcl-ex-badge pcl-b-draf', 'Belum diverifikasi');
+      draf.title = 'Isi kasus ini ' + (c.gen ? 'disusun otomatis dari database MedPro dan ' : '') + 'belum diverifikasi dokter. Nilainya dihitung seperti biasa.';
+      l1.appendChild(draf);
+    }
     if (E.triase) {
       const tri = h('span', 'pcl-ex-badge pcl-b-tri', 'Triase ' + E.triase);
       tri.style.setProperty('--tri', MED_TRIASE[E.triase].col);
@@ -404,7 +411,8 @@ Object.assign(PixelClinicGame.prototype, {
       v.title = lbl + ': ' + val + (unit || '');
       return v;
     };
-    vit.append(
+    if (!this.ttvTerukur(pt)) vit.classList.add('pcl-ttv-kosong'), vit.append(h('span', 'pcl-ex-vl', 'Tanda vital belum diukur'), this.btn('Ukur tanda vital', 'pcl-btn-ok pcl-btn-sm', () => { E.ttv = true; this.emrTime(pt, 3); pnl.refresh(); }));
+    else vit.append(
       vchip('TD', td, tdNum > 0 ? ' mmHg' : '', !(tdNum > 0) ? !!c.dead || td === 'tidak terukur' : tdNum >= 140 || tdNum < 95, '🩸'),
       vchip('Nadi', nadi ? String(nadi) : 'tidak teraba', nadi ? '×/mnt' : '', !nadi || nadi > (pt.child ? 140 : 100) || nadi < 60, '💓'),
       vchip('Napas', rr ? String(rr) : 'tidak ada', rr ? '×/mnt' : '', !rr || rr > (pt.child ? 30 : 20), '🌬️'),
@@ -414,6 +422,13 @@ Object.assign(PixelClinicGame.prototype, {
     const outer = h('div', 'pcl-ex-top');
     outer.append(head, vit);
     return outer;
+  },
+
+  /** Angka tanda vital baru muncul setelah diukur. Pemeriksaan yang sudah berjalan di simpanan lama dianggap sudah diukur. */
+  ttvTerukur(pt) {
+    const E = pt.emr;
+    if (E.ttv === undefined) E.ttv = E.mins > 0;
+    return !!E.ttv;
   },
 
   /** Catatan klinis otomatis (format SOAP) — terisi sendiri dari tiap langkah. */
@@ -457,7 +472,7 @@ Object.assign(PixelClinicGame.prototype, {
     }
     const O = sec('O', 'Objektif');
     const [td, nadi, rr, suhu, spo2] = c.ttv;
-    line(O, 'TTV', [(parseInt(td, 10) > 0 ? 'TD ' + td : 'TD ' + td), nadi ? 'N ' + nadi : 'nadi tidak teraba', rr ? 'RR ' + rr : 'napas (−)', 'S ' + fmtTemp(suhu), spo2 ? 'SpO₂ ' + spo2 + '%' : 'SpO₂ tidak terukur'].join(' · '), false);
+    line(O, 'TTV', !this.ttvTerukur(pt) ? 'belum diukur' : [(parseInt(td, 10) > 0 ? 'TD ' + td : 'TD ' + td), nadi ? 'N ' + nadi : 'nadi tidak teraba', rr ? 'RR ' + rr : 'napas (−)', 'S ' + fmtTemp(suhu), spo2 ? 'SpO₂ ' + spo2 + '%' : 'SpO₂ tidak terukur'].join(' · '), false);
     if (c.unit === 'igd') for (const k of ['a', 'b', 'c', 'd', 'e']) if (E.abc[k]) line(O, k.toUpperCase(), (c.abcde && c.abcde[k]) || MED_ABCDE[k].def, !!(c.abcde && c.abcde[k]));
     if (kxn) this.kxNotesO(pt, c, kxn, line, O);
     else for (const k of this.emrPfOrder(pt)) line(O, MED_PF[k].name, this.emrFinding(pt, c, k), !!c.pf[k]);
@@ -1504,6 +1519,7 @@ Object.assign(PixelClinicGame.prototype, {
     tags.appendChild(h('span', 'pcl-tag', MED_SYS[caseSys(c)] || caseSys(c)));
     if (c.unit === 'igd' && c.triase) tags.appendChild(h('span', 'pcl-tag', 'Triase: ' + MED_TRIASE[c.triase].name));
     tags.appendChild(h('span', 'pcl-tag pcl-tag-src', c.gen ? 'Kasus otomatis (database MedPro)' : 'Kasus kurasi'));
+    if (!c.tinjau) tags.appendChild(h('span', 'pcl-tag', 'Belum diverifikasi dokter'));
     dz.appendChild(tags);
     if (L) dz.appendChild(h('div', 'pcl-small pcl-muted', L.desc + '.'));
     return dz;
@@ -1764,7 +1780,7 @@ Object.assign(PixelClinicGame.prototype, {
             if (q && !(c.name.toLowerCase().includes(q) || String(c.icd).toLowerCase().includes(q) || c.mp.includes(q))) return false;
             return true;
           }).sort((a, z) => (a.unit === z.unit ? a.name.localeCompare(z.name) : a.unit === 'poli' ? -1 : 1));
-          listWrap.appendChild(h('div', 'pcl-muted pcl-small', list.length + ' kasus' + (list.length > F.n ? ' — menampilkan ' + F.n : '')));
+          listWrap.appendChild(h('div', 'pcl-muted pcl-small', list.length + ' kasus' + (list.length > F.n ? ' — menampilkan ' + F.n : '') + '. Isi kasus belum diverifikasi dokter.'));
           const cg = h('div', 'pcl-casegrid');
           for (const c of list.slice(0, F.n)) {
             const seen = st.seen[c.id] != null;

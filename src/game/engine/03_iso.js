@@ -166,9 +166,21 @@ class Painter {
    * (a, b, z) = titik kiri-atas teks.
    */
   wallText(str, a, b, z, plane, color, outline) {
-    const spr = pixelTextSprite(str, color, outline);
     const [sx, sy] = this.pt(a, b, z);
     const x0 = Math.round(sx);
+    // Huruf 3x5 terlalu kecil untuk dimiringkan per kolom: goresan mendatarnya patah dan papan nama tak terbaca.
+    // Tiap huruf digambar tegak, lalu seluruh huruf turun mengikuti kemiringan dinding.
+    if (!outline && !this.flip) {
+      let x = 0;
+      for (const ch of str) {
+        const lebar = fontGlyph(ch)[0].length;
+        const dy = Math.floor((x + 1 + lebar / 2) / 2);
+        this.ctx.drawImage(pixelTextSprite(ch, color), x0 + x, Math.round(sy) + (plane === 'L' ? dy : -dy));
+        x += lebar + 1;
+      }
+      return;
+    }
+    const spr = pixelTextSprite(str, color, outline);
     for (let col = 0; col < spr.width; col++) {
       const dy = plane === 'L' ? Math.floor((col + 1) / 2) : -Math.floor((col + 1) / 2);
       let dx = x0 + col;

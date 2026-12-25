@@ -8,9 +8,10 @@ import type { HubView } from "./hub-view";
 import { openAnatMode } from "./med-anat";
 import { bukaAlat } from "./ct/dwi";
 import { play } from "./sound";
+import { Engine, type Ev } from "./f9/mesin-bunyi";
 import { alertBox, btn, card, grid, note, pageHead, tabs, tile, Tone } from "./kit";
 
-export type Ev = { t: number; kind: "thump" | "noise" | "tone" | "click"; dur: number; f: number; amp: number; shape?: "cd" | "flat" | "dec" | "cre" | "insp" | "exp"; q?: number; f2?: number };
+export { Engine, type Ev };
 export interface Snd { id: string; grp: "jantung" | "paru"; name: string; where: string; desc: string; dz: string[]; tone: Tone; cycle: (hr: number) => { len: number; ev: Ev[] } }
 
 const S1 = (t: number, a = 1): Ev[] => [{ t, kind: "thump", dur: 0.11, f: 42, amp: 0.9 * a }, { t: t + 0.012, kind: "thump", dur: 0.08, f: 58, amp: 0.5 * a }];
@@ -41,67 +42,6 @@ export const SOUNDS: Snd[] = [
 ];
 
 // ------------------------------------------------------------------ mesin audio
-export class Engine {
-	ctx: AudioContext | null = null; master: GainNode | null = null; noiseBuf: AudioBuffer | null = null; timer = 0; next = 0; snd: Snd | null = null; hr = 72; on = false; t0 = 0; vol = 0.8;
-	/** Konteks audio dan derau putih; dipakai juga oleh Studio stetoskop. */
-	protected siap(): AudioContext {
-		if (!this.ctx) { const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; this.ctx = new AC(); }
-		const c = this.ctx; void c.resume();
-		if (!this.noiseBuf) { const n = c.sampleRate * 2; this.noiseBuf = c.createBuffer(1, n, c.sampleRate); const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
-		return c;
-	}
-	start(s: Snd, hr: number) {
-		this.stop(); const c = this.siap();
-		this.master = c.createGain(); this.master.gain.value = this.vol;
-		const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = s.grp === "jantung" ? 1400 : 2600;
-		this.master.connect(lp); lp.connect(c.destination);
-		this.snd = s; this.hr = hr; this.on = true; this.next = c.currentTime + 0.08; this.t0 = this.next;
-		this.timer = window.setInterval(() => this.sched(), 60);
-		this.sched();
-	}
-	stop() { this.on = false; window.clearInterval(this.timer); this.timer = 0; if (this.master) { try { this.master.gain.setTargetAtTime(0, this.ctx!.currentTime, 0.02); const m = this.master; window.setTimeout(() => m.disconnect(), 200); } catch { /* */ } } this.master = null; }
-	setVol(v: number) { this.vol = v; if (this.master && this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
-	protected sched() {
-		if (!this.on || !this.ctx || !this.snd) return;
-		while (this.next < this.ctx.currentTime + 0.5) { const cy = this.snd.cycle(this.hr); for (const e of cy.ev) this.play(e, this.next + e.t); this.next += cy.len; }
-	}
-	protected env(g: GainNode, t: number, e: Ev) {
-		const p = g.gain; const a = e.amp, d = e.dur;
-		p.setValueAtTime(0.0001, t);
-		switch (e.shape) {
-			case "cd": p.linearRampToValueAtTime(a, t + d * 0.45); p.linearRampToValueAtTime(0.0001, t + d); break;
-			case "dec": p.linearRampToValueAtTime(a, t + 0.02); p.exponentialRampToValueAtTime(0.0005, t + d); break;
-			case "cre": p.exponentialRampToValueAtTime(a, t + d * 0.92); p.linearRampToValueAtTime(0.0001, t + d); break;
-			case "insp": p.linearRampToValueAtTime(a, t + d * 0.6); p.linearRampToValueAtTime(0.0001, t + d); break;
-			default: p.linearRampToValueAtTime(a, t + Math.min(0.03, d * 0.2)); p.setValueAtTime(a, t + d * 0.85); p.linearRampToValueAtTime(0.0001, t + d);
-		}
-	}
-	protected play(e: Ev, t: number, out: AudioNode = this.master!) {
-		const c = this.ctx!;
-		if (e.kind === "thump") {
-			const o = c.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(e.f * 1.6, t); o.frequency.exponentialRampToValueAtTime(e.f, t + e.dur * 0.6);
-			const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(e.amp, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0005, t + e.dur);
-			o.connect(g); g.connect(out); o.start(t); o.stop(t + e.dur + 0.02);
-			const n = c.createBufferSource(); n.buffer = this.noiseBuf; const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 220; const ng = c.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(e.amp * 0.35, t + 0.005); ng.gain.exponentialRampToValueAtTime(0.0005, t + e.dur * 0.6);
-			n.connect(f); f.connect(ng); ng.connect(out); n.start(t, Math.random()); n.stop(t + e.dur);
-		} else if (e.kind === "click") {
-			const n = c.createBufferSource(); n.buffer = this.noiseBuf; const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = e.f; f.Q.value = 1.2;
-			const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(e.amp, t + 0.001); g.gain.exponentialRampToValueAtTime(0.0005, t + e.dur);
-			n.connect(f); f.connect(g); g.connect(out); n.start(t, Math.random()); n.stop(t + e.dur + 0.01);
-		} else if (e.kind === "noise") {
-			const n = c.createBufferSource(); n.buffer = this.noiseBuf; n.loop = true; const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = e.f; f.Q.value = e.q ?? 1;
-			const g = c.createGain(); this.env(g, t, e); n.connect(f); f.connect(g); g.connect(out); n.start(t, Math.random()); n.stop(t + e.dur + 0.02);
-		} else {
-			const o = c.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(e.f, t); if (e.f2) o.frequency.linearRampToValueAtTime(e.f2, t + e.dur);
-			const vib = c.createOscillator(); vib.frequency.value = 6; const vg = c.createGain(); vg.gain.value = e.f * 0.012; vib.connect(vg); vg.connect(o.frequency);
-			const g = c.createGain(); this.env(g, t, e); o.connect(g); g.connect(out); o.start(t); vib.start(t); o.stop(t + e.dur + 0.02); vib.stop(t + e.dur + 0.02);
-		}
-	}
-	/** posisi dalam siklus (0..1) untuk kursor fonokardiogram */
-	/** id bunyi yang sedang berbunyi. */
-	now(): string { return this.on && this.snd ? this.snd.id : ""; }
-	phase(): number { if (!this.on || !this.ctx || !this.snd) return -1; const len = this.snd.cycle(this.hr).len; return (((this.ctx.currentTime - this.t0) % len) + len) % len / len; }
-}
 const E = new Engine();
 /** Penghenti tambahan (Studio stetoskop) ikut dipanggil saat halaman ditinggalkan. */
 export const HENTI_AUSK = new Set<() => void>();

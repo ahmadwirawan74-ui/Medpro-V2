@@ -65,7 +65,7 @@ import { renderKematian } from "./f-kematian";
 import { renderJiwa } from "./f-jiwa";
 import { renderGeriatri } from "./f-geriatri";
 import { renderKulit } from "./f-kulit";
-import { renderAlat } from "./f-alat";
+import { renderAlatPeriksa } from "./instruments";
 import { renderLeaflet } from "./f-leaflet";
 import { renderQr } from "./f-qr";
 import { lcdMonitor } from "./f-monitor";
@@ -298,7 +298,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mbedahwho: { label: "Checklist keselamatan bedah WHO", icon: "shield-check", desc: "Sign in, time out, sign out interaktif → PDF", color: "#0f766e" },
 	mkoreksi: { label: "Usia koreksi bayi prematur", icon: "baby", desc: "Usia kronologis, PMA & usia koreksi untuk tumbuh kembang dan imunisasi", color: "#db2777" },
 	molahraga: { label: "Kedokteran olahraga", icon: "dumbbell", desc: "PAR-Q+, evaluasi pra-partisipasi, resep FITT & zona denyut, cedera olahraga", color: "#ea580c" },
-	mrehab: { label: "Rehab & olahraga", icon: "dumbbell", desc: "Program rehabilitasi 23 kondisi, pustaka 1.185 latihan bergambar, pemutar sesi, resep FITT-VP, tes fungsional & jurnal", color: "#0d9488" },
+	mrehab: { label: "Rehab & olahraga", icon: "dumbbell", desc: "48 program rehabilitasi, 1.286 latihan bergambar dan animasi 3D, atlas cedera, analisis gerak, permainan rehab, resep FITT-VP, dan jurnal", color: "#0d9488" },
 	mdermo: { label: "Dermatoskopi", icon: "scan-search", desc: "ABCD (Total Dermoscopy Score) & 7-point checklist — lesi jinak vs ganas", color: "#a16207" },
 	mo2: { label: "Durasi tabung oksigen", icon: "cylinder", desc: "Berapa menit tabung O₂ bertahan pada aliran tertentu — transport & rujukan", color: "#0284c7" },
 	mjadwalwa: { label: "Jadwal minum obat → WhatsApp", icon: "alarm-clock", desc: "Jam minum obat harian & saat puasa Ramadan, aturan makan & tanda bahaya jadi pesan WA siap kirim", color: "#16a34a" },
@@ -344,7 +344,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mjiwa: { label: "Kesehatan jiwa", icon: "brain-circuit", desc: "SRQ-20, PHQ-9, GAD-7, risiko bunuh diri, psikofarmaka dasar", color: "#7c3aed" },
 	mgeriatri: { label: "Geriatri", icon: "accessibility", desc: "Barthel, tes mental singkat, risiko jatuh + TUG, obat pada lansia", color: "#a16207" },
 	mkulit: { label: "Atlas kulit", icon: "hand", desc: "Efloresensi bergambar & diagnosis banding lesi kulit", color: "#c2410c" },
-	malat: { label: "Alat periksa layar", icon: "eye", desc: "Kartu visus E/Snellen, baca dekat, Amsler, nada pendengaran, penggaris pupil", color: "#0e7490" },
+	malat: { label: "Alat pemeriksaan", icon: "scan-search", desc: "Visus, kontras, warna, tremor, goniometer, luka, Cobb, CTR, napas, kontraksi, infus, suara, dan uji kognitif di layar", color: "#0e7490" },
 	mleaflet: { label: "Leaflet & kartu obat", icon: "newspaper", desc: "Leaflet edukasi bergambar & kartu minum obat bergambar, siap cetak", color: "#ea580c" },
 	mlayar: { label: "Monitor pasien", icon: "monitor", desc: "Layar LCD: EKG berjalan, monitor tanda vital pasien, hasil lab & tren, foto toraks, daftar pasien", color: "#16a34a" },
 	mqr: { label: "Serah terima QR/SMS", icon: "qr-code", desc: "Kirim CPPT, SBAR, rujukan lewat QR/SMS tanpa internet; impor tanpa duplikat", color: "#0f766e" },
@@ -435,7 +435,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mpediatri: "anak bayi gizi stunting kurva tumbuh imunisasi f75 dosis anak", mobstetri: "hamil kehamilan kspr kb kontrasepsi partograf persalinan mgso4 oksitosin pph preeklamsia",
 	mlayar: "ekg lcd layar monitor vital lab rontgen", mdarurat: "code blue henti jantung rjp cpr acls resusitasi bls", mlaut: "ubur ikan selam tenggelam laut",
 	mtriase: "bencana gempa kapal korban massal start salt", mqr: "rujukan konsul serah terima sms qr", mvisum: "forensik luka polisi visum", mkematian: "meninggal jenazah sertifikat kematian",
-	medcppt: "soap pasien rekam medis catatan perkembangan visite ruangan bangsal serah terima sbar ipass", mjiwa: "depresi cemas bunuh diri psikiatri jiwa", malat: "mata visus snellen amsler telinga pendengaran pupil",
+	medcppt: "soap pasien rekam medis catatan perkembangan visite ruangan bangsal serah terima sbar ipass", mjiwa: "depresi cemas bunuh diri psikiatri jiwa", malat: "alat pemeriksaan toolkit instrumen kontras warna tremor spiral ketuk reaksi neglect goniometer rom luka cobb ctr skoliometer kontraksi infus tetes keseimbangan fonasi disartria jam trail making konvergensi mata visus snellen amsler telinga pendengaran pupil",
 	mleaflet: "edukasi penyuluhan cetak pamflet leaflet imunisasi stunting mpasi", mgiziklinis: "gizi imt bmi diet kalori menu makanan obesitas nutrisi pdf turun berat badan naik bb maintain otot bulking defisit menu 14 hari belanja dash 3j mediterania puasa intermiten vegetarian penukar olahraga met air minum",
 	mracik: "racik racikan salep krim pasta bedak losio topikal kulit ungt ungentum basis vaselin asam salisilat sulfur urea lcd whitfield 2-4 skabies tinea kalus ftu etiket obat luar",
 	mdosis: "ginjal hati egfr crcl child pugh konversi steroid opioid insulin statin tapering turun dosis obat program oat filariasis arv dosis obat puyer racikan pulveres sirup tablet sediaan mg kg bb anak sl saccharum lactis resep kalkulator dosis", manestesi: "anestesi bius spinal ett intubasi lidokain asa mallampati",
@@ -478,7 +478,7 @@ export class MedHubView extends ItemView {
 			if (!this.visibleNow()) { this.softPending = true; return; }   // dilanjutkan saat tab terlihat lagi
 			const a = this.contentEl.ownerDocument.activeElement as HTMLElement | null;
 			const typing = !!a && this.contentEl.contains(a) && !!a.closest?.("input, textarea, select, [contenteditable='true'], [contenteditable='']");
-			if (typing || Date.now() - this.lastUserAt < 1500 || Date.now() - this.softAt < 2000) { this.softT = window.setTimeout(tick, 1200); return; }
+			if (typing || this.contentEl.querySelector(".mp-ip-jalan") || Date.now() - this.lastUserAt < 1500 || Date.now() - this.softAt < 2000) { this.softT = window.setTimeout(tick, 1200); return; }
 			this.softAt = Date.now();
 			this.tabs?.markDirty();
 			this.renderPage();
@@ -720,7 +720,7 @@ export class MedHubView extends ItemView {
 			roT = 0; this.lebarC = root.clientWidth; if (!root.clientWidth) return;
 			const n = root.clientWidth < 760; const m = this.autoRail;
 			if (n === root.hasClass("mp-narrow") && m === mid) return;
-			const was = root.hasClass("mp-narrow"); flips.push(Date.now()); mid = m; root.toggleClass("mp-narrow", n); if (!n) this.toggleDrawer(false); this.plugin.applyTheme(); this.applyScreenModes(); this.renderNav(); if (was !== n) { this.tabs?.markDirty(); this.renderPage(); } else this.syncTop();
+			const was = root.hasClass("mp-narrow"); flips.push(Date.now()); mid = m; root.toggleClass("mp-narrow", n); if (!n) this.toggleDrawer(false); this.plugin.applyTheme(); this.applyScreenModes(); this.renderNav(); if (was !== n) { this.tabs?.markDirty(); /* memutar ponsel atau mengubah lebar jendela tidak boleh membuang pemeriksaan yang sedang berjalan */ if (this.contentEl.querySelector(".mp-ip-jalan")) this.syncTop(); else this.renderPage(); } else this.syncTop();
 		};
 		const ro = new ResizeObserver(() => {
 			this.lebarC = root.clientWidth; if (!root.clientWidth) return;
@@ -1220,7 +1220,7 @@ export class MedHubView extends ItemView {
 			case "mjiwa": return renderJiwa(this, page);
 			case "mgeriatri": return renderGeriatri(this, page);
 			case "mkulit": return renderKulit(this, page);
-			case "malat": return renderAlat(this, page);
+			case "malat": return renderAlatPeriksa(this, page);
 			case "mleaflet": return renderLeaflet(this, page);
 			case "mqr": return renderQr(this, page);
 			case "mlayar": { page.addClass("mp-k"); pageHead(page, { icon: "monitor", title: "Monitor", sub: "Layar LCD meja jaga: EKG berjalan, tanda vital pasien CPPT, hasil lab & tren, foto toraks, daftar pasien — tombol di bezel untuk berpindah", color: "#16a34a" }); lcdMonitor(this, page, { big: true }); return; }

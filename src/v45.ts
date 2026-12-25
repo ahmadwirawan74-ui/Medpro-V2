@@ -20,7 +20,7 @@ type X = Record<string, unknown>;
 const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
 interface V45 { hide: string[]; seen?: string }
 const vs = (hub: HubView): V45 => { const x = xs(hub); const v = (x.v45 ??= { hide: [] }) as V45; v.hide ??= []; return v; };
-const NO_JUMP = new Set(["med", "medresep", "mronde", "mpusat", "mbinder", "mlayar", "mkios", "mantrean"]);
+const NO_JUMP = new Set(["med", "medresep", "mronde", "mpusat", "mbinder", "mlayar", "mkios", "mantrean", "mrehab"]);
 
 // ------------------------------------------------------------------ draf aktif (dibaca langsung dari penyimpanan modul)
 export interface Draft { k: string; ic: string; t: string; s: string; page: string; go?: () => void; hide?: boolean }
@@ -281,7 +281,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 }
 
 /** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
-const NEWS = "9.1.0k";
+const NEWS = "10.0.0";
 /** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
@@ -292,24 +292,19 @@ export function whatsNewSeen(hub: HubView, set = false): boolean {
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 9.1: kalender dokter, resep, dan materi lebih lengkap" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 10: Beranda widget dan alur satu kasus" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("calendar-days", "Kalender dokter", "Tulis jadwal dengan kalimat, isi giliran dengan kuas, susun jadwal dinas kelompok, dan ekspor ke Excel, PDF, atau gambar. Jadwal lama Anda tetap ada.");
-	it("file-text", "Resep", "Klasik tetap tampilan utama. Racikan, pemeriksaan keamanan, jadwal minum, templat, dan latihan ada di jalan pintas di bawah tab Tulis.");
-	it("flask-conical", "Racikan", "Puyer, kapsul, dan oral cair. Dosis selalu ditulis per bungkus, dan pembulatan tablet Anda yang memilih.");
-	it("syringe", "Dosis", "Lihat cara menghitungnya, konversi antarsediaan, dan latih membaca spuit.");
-	it("pill", "Obat", "Daftar bergambar, ringkas, atau tabel. Data label resmi untuk 64 obat, dan semua obat punya catatan pemantauan.");
-	it("stethoscope", "Penyakit", "Tata laksana per tahap, pembanding 14 parameter dengan pasangan yang sering tertukar. Jadwal kontrol dan pencegahan kini ada di semua 815 penyakit, catatan anak, hamil, menyusui, dan lansia di 786 penyakit.");
-	it("library", "Pusat referensi", "Semua sumber di balik materi, lengkap dengan bagian yang belum punya sumber.");
+	it("layout-dashboard", "Beranda yang Anda susun sendiri", "56 widget: cuaca di atas Losari, anatomi 3D yang bergerak, peta kesehatan, jaga, agenda, kebun belajar, dan ruang kerja. Seret, ubah ukuran, tumpuk, dan simpan sebagai preset.");
+	it("git-compare-arrows", "Satu kasus, satu alur", "Lihat apa yang berubah sejak terakhir dibuka, telusuri asal setiap angka, dan periksa dampak bila berat badan dikoreksi.");
+	it("files", "Satu temuan, empat dokumen", "CPPT, SBAR, surat rujukan, dan edukasi pasien disusun dari angka yang sama. Semuanya tetap draf sampai Anda meninjau.");
+	it("test-tube", "Hasil susulan sampai tuntas", "Kultur, radiologi, dan konsul dipantau dari diminta sampai ditindaklanjuti. Tugas jaga berpindah hanya sesudah penerima menyetujui.");
+	it("smartphone", "HP dan PC tidak saling menimpa", "Catatan yang diubah di dua perangkat disimpan dua versi sampai Anda memilih.");
+	it("info", "Status isi", "Prakiraan cuaca dan kualitas udara adalah model, bukan pengukuran stasiun. Penghitung langkah masih percobaan. Isi susunan MedPro belum ditinjau klinisi.");
 	const row = c.createDiv("mp-v3-nrow");
-	const kl = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka kalender" });
-	const fc = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka resep" });
-	const rn = row.createEl("button", { cls: "mp-v3-ngo", text: "Pusat referensi" });
+	const ph = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka galeri widget" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	kl.onclick = () => { done(); hub.navigate("magenda"); };
-	fc.onclick = () => { done(); hub.navigate("medresep"); };
-	rn.onclick = () => { done(); hub.navigate("mrujukan"); };
+	ph.onclick = () => { done(); void import("./widgets/halaman").then((m) => m.bukaGaleriKini(hub)); };
 	ok.onclick = done;
 }

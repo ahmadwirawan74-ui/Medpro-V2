@@ -10,6 +10,7 @@
  */
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
+import { bukaAlatIP } from "./instruments/ui/umum";
 import { alertBox, btn, card, fmtN, grid, note, num, result, seg, store, toggle } from "./kit";
 import { copyText, med } from "./medis";
 import { apls, holliday } from "./med-engine";
@@ -94,6 +95,7 @@ export function renderCairan26(hub: HubView, el: HTMLElement) {
 	const r4 = c4.createDiv("mp-k-row mp-k-wrap");
 	num(r4, "Volume", s.vol, (v) => { s.vol = v; sv(); t4(); }, { unit: "mL", w: "120px" });
 	num(r4, "Habis dalam", s.dur, (v) => { s.dur = v; sv(); t4(); }, { unit: "jam", w: "120px" });
+	btn(c4.createDiv("mp-k-row"), "Ukur tetesan yang berjalan", "droplets", () => bukaAlatIP(hub, "infus", { opsi: { ft: [10, 15, 20, 60].includes(s.df) ? s.df : 20, target: s.vol > 0 && s.dur > 0 ? Math.round(s.vol / s.dur) : 0 } }), "soft");
 	const o4 = c4.createDiv();
 	const t4 = () => {
 		o4.empty();

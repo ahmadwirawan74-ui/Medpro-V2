@@ -187,6 +187,7 @@ export function gameHomeCard(hub: HubView, el: HTMLElement) {
 	const act = tx.createDiv("mp-pcl-home-act");
 	btn(act, S ? "Lanjutkan main" : "Mulai main", "play", () => void openPixelClinic(p), "primary");
 	btn(act, "Layar penuh", "maximize-2", () => void openPixelClinic(p, undefined, { full: true }), "soft");
+	btn(act, "Pixel Hospital", "stethoscope", () => void openPixelClinic(p, undefined, { rs: true }), "soft");
 	if (!D.done) btn(act, "Pasien harian", "target", () => void openPixelClinic(p, D.mp), "soft");
 	if (S && S.weak.length) btn(act, `Ulangi: ${S.weak[0].name.length > 22 ? S.weak[0].name.slice(0, 21) + "…" : S.weak[0].name}`, "rotate-ccw", () => void openPixelClinic(p, S.weak[0].mp), "soft");
 	else if (D.done) btn(act, "Kasus acak", "shuffle", () => void openPixelClinic(p, randomCase()), "soft");

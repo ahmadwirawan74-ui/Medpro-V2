@@ -13,6 +13,60 @@
 <img src="docs/screenshots/klasik-beranda.webp" width="900" alt="Beranda MedPro dengan tampilan 5.13.0 dan ikon medis baru">
 </div>
 
+## 10.0.0 — Beranda widget dan satu alur kasus
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Panduan widget](docs/widget-studio/PANDUAN-WIDGET.md) · [Alur kasus](docs/widget-studio/ALUR-KASUS.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil uji](docs/widget-studio/LAPORAN-UJI.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
+
+- **Beranda yang bisa disusun.** 56 widget baru dan 84 widget lama, tujuh preset, tumpukan, galeri dengan pratinjau hidup, dan susunan terpisah untuk komputer, tablet, dan ponsel. Beranda 9.x tetap ada sebagai Beranda klasik.
+- **Sepuluh widget utama.** Cuaca dengan langit yang sebenarnya, organ 3D, peta kesehatan Indonesia, sisa jaga, agenda, alat periksa, kebun belajar, saran harian, bola dunia, dan ruang kerja mini.
+- **Satu kasus, satu alur.** Yang berubah sejak terakhir dilihat, asal setiap angka, dampak koreksi, empat dokumen dari temuan yang sama, papan keputusan, hasil susulan, putar ulang, dan tutup jaga.
+- **HP dan komputer.** Catatan yang diubah di dua perangkat disimpan dua-duanya sampai Anda memilih. Pembaruan dicoba dulu pada salinan data.
+- **Privasi.** Nama pasien di kartu Beranda disamarkan secara bawaan. Tidak ada data pasien yang dikirim ke layanan cuaca, peta, atau jurnal.
+
+<img src="docs/screenshots/v10-beranda.webp" width="900" alt="Beranda 10: preset Utama, Klinis, dan Kebugaran">
+
+<img src="docs/screenshots/v10-widget.webp" width="900" alt="Sepuluh widget utama, termasuk ruang kerja siang dan malam serta cuaca senja dan hujan">
+
+<img src="docs/screenshots/v10-ponsel.webp" width="900" alt="Beranda di ponsel, tema terang dan gelap">
+
+<img src="docs/screenshots/v10-alur.webp" width="900" alt="Alur kasus: telusuri angka, dampak koreksi, papan keputusan, tutup jaga, putar ulang, dan beda versi HP dan PC">
+
+Gambar diambil dari plugin yang berjalan, dengan data DEMO. Belum diuji di HP asli, dan isi medisnya belum ditinjau klinisi.
+
+## 9.3.0 — Rehab & Olahraga dan Alat Pemeriksaan
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Panduan rehab](docs/rehab-studio/PANDUAN-PENGGUNA.md) · [Panduan 25 alat](docs/alat-pemeriksaan/PANDUAN-25-ALAT.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil uji](TEST-REPORT.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
+
+- **1.286 latihan, semuanya bergambar.** 914 berupa animasi 3D yang bisa diputar, diperlambat, dan dilihat dari semua sisi. Langkahnya berbahasa Indonesia.
+- **Mode pribadi.** Penyusun program, jadwal, latihan langsung, beban per otot, lari dengan GPS atau GPX, gizi, dan ukuran tubuh.
+- **Mode klinis.** Peta jalan rehabilitasi, peta nyeri, rentang gerak, latihan rumah bergambar, 48 program, penyusun protokol, dan laporan ke draf CPPT. Terpisah dari data pribadi.
+- **Kamera dan video.** Repetisi, sudut sendi, irama jalan, dan postur, diproses di perangkat. Masih eksperimental.
+- **Belajar.** Atlas 40 cedera olahraga dan 10 simulasi kasus rehabilitasi.
+- **Alat Pemeriksaan.** 25 alat ukur di layar, sensor, kamera, dan mikrofon, dengan kalibrasi, putar ulang, dan perbandingan.
+
+<img src="docs/screenshots/v93-rehab.webp" width="900" alt="Pustaka latihan, detail latihan dengan anatomi, pusat kendali pasien, dan perbandingan latihan">
+
+<img src="docs/screenshots/v93-ponsel.webp" width="900" alt="Rehab dan olahraga di ponsel: beranda, pustaka, detail latihan, dan pasien">
+
+<img src="docs/screenshots/v93-alat.webp" width="900" alt="Alat Pemeriksaan: halaman utama, putar ulang spiral, goniometer, dan sudut Cobb">
+
+Gambar diambil dari plugin yang berjalan, dengan data DEMO. Isi medis belum ditinjau klinisi, dan alat ukurnya belum divalidasi untuk diagnosis.
+
+## 9.2.0 — Pixel Hospital dan tampilan game baru
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Cara bermain](PIXEL-GAME-PANDUAN-BERMAIN.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil uji](TEST-REPORT.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
+
+- **Pixel Hospital.** Satu kunjungan pasien dari menyapa sampai memantau. Pertanyaan bisa diketik sendiri, tekanan darah diukur dengan memompa manset, dan bunyi jantung dicari dengan stetoskop. Setelah itu ada diagnosis banding, resep simulasi, edukasi, SOAP, dan evaluasi.
+- **Skills Lab.** 15 keterampilan pemeriksaan tanpa nilai, tebak bunyi paru, dan tebak bunyi jantung.
+- **Seluruh game satu gaya.** Bingkai kayu, 190 lambang piksel, layar judul, tema terang dan gelap. Karakternya tetap karakter 9.1. Tampilan lama bisa dipilih di Pengaturan game.
+- **Ponsel.** Tombol arah tidak lagi menutupi tombol lain, dan rekam medis bisa dipakai saat ponsel mendatar.
+
+<img src="docs/screenshots/v92-pixel-hospital.webp" width="900" alt="Layar judul, anamnesis, pengukuran tekanan darah, auskultasi paru, dan pemeriksaan tenggorok di ponsel">
+
+<img src="docs/screenshots/v92-panel.webp" width="900" alt="Rekam medis, pembahasan kasus, dan ponsel game dalam tampilan Petualangan, terang dan gelap">
+
+Gambar diambil dari game yang berjalan di Chromium. Satu kasus sudah lengkap, dua lagi masih cuplikan. Semuanya berstatus draf dan belum ditinjau dokter, jadi nilainya tidak masuk statistik resmi.
+
 ## 9.1.0 — Resep, racikan, dosis, obat, penyakit, dan kalender dokter
 
 [Pemasangan](INSTALLATION-GUIDE.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil uji](TEST-REPORT.md) · [Keterbatasan](KNOWN-LIMITATIONS.md) · [Kelengkapan obat](DRUG-COVERAGE-REPORT.md) · [Kelengkapan penyakit](DISEASE-COVERAGE-REPORT.md)
@@ -107,8 +161,8 @@ Untuk membangun dari kode sumber, jalankan `npm ci`, `bash build-css.sh`, `npm r
 
 > **Pemberitahuan (disclosures):**
 > - **Perlu akun** untuk akses penuh — akun dibuat oleh admin MedPro setelah verifikasi STR/SIP/KTM (tidak ada pendaftaran mandiri).
-> - **Perlu langganan berbayar** untuk akses penuh (paket bulanan, 6 bulan, 1 tahun, atau seumur hidup).
-> - **Akses jaringan:** cek lisensi ke server Google Apps Script admin (tanpa data pasien); gambar medis berlisensi bebas dari Wikimedia Commons saat atlas pertama kali menampilkannya (lalu disimpan offline); gambar penyakit dari Wikipedia/Wikimedia Commons saat halaman penyakit dibuka (yang dikirim hanya nama penyakit, bisa dimatikan di menu ⋯ kartu Gambar); dan pengiriman ke SATUSEHAT/PCare **hanya** bila Anda mengisi kredensial dan menekan tombol kirim. **Peta GeoHealth** bekerja tanpa internet; peta dasar online OpenFreeMap bersifat opsional (mati secara bawaan) dan bila dinyalakan memuat ubin peta dari `tiles.openfreemap.org`.
+> - **Perlu paket langganan aktif** untuk akses penuh (bulanan, 6 bulan, 1 tahun, atau seumur hidup). **Semua paket gratis** untuk akun terverifikasi. MedPro tidak dijual. Paket dipakai admin untuk memantau siapa saja yang memakainya, karena isinya untuk dokter, bukan orang awam. Data yang diterima admin tertulis di bagian [Privasi](#-privasi).
+> - **Akses jaringan:** cek lisensi ke server Google Apps Script admin (tanpa data pasien); widget Beranda yang mengambil cuaca dan kualitas udara dari Open-Meteo, peringatan cuaca dan gempa dari BMKG, radar hujan dari RainViewer, jurnal dari Europe PMC, serta data Bank Dunia bila diminta (rinciannya di [SUMBER-DATA-DAN-API.md](docs/widget-studio/SUMBER-DATA-DAN-API.md)); gambar medis berlisensi bebas dari Wikimedia Commons saat atlas pertama kali menampilkannya (lalu disimpan offline); gambar penyakit dari Wikipedia/Wikimedia Commons saat halaman penyakit dibuka (yang dikirim hanya nama penyakit, bisa dimatikan di menu ⋯ kartu Gambar); dan pengiriman ke SATUSEHAT/PCare **hanya** bila Anda mengisi kredensial dan menekan tombol kirim. **Peta GeoHealth** bekerja tanpa internet; peta dasar online OpenFreeMap bersifat opsional (mati secara bawaan) dan bila dinyalakan memuat ubin peta dari `tiles.openfreemap.org`.
 
 ---
 
@@ -315,7 +369,7 @@ Data lama **tidak hilang**. Saat MedPro pertama dibuka, muncul tombol **Impor se
 
 ## 🔒 Privasi
 
-- Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**), pengambilan gambar medis dari Wikimedia Commons (hanya saat atlas menampilkannya; tanpa data pasien), server **CPPT tim** Google Sheets **milik Anda sendiri** (opsional; bila diaktifkan, data pasien CPPT disinkronkan otomatis ke spreadsheet itu dan ke rekan yang memegang kunci ruangan yang sama), unduhan sekali paket model HD & mesin OCR dari Release GitHub MedPro (tanpa data apa pun), dan — **hanya bila Anda mengisi kredensial dan menekan tombol kirim** di halaman Ekspor RME — pengiriman data kunjungan ke **SATUSEHAT Kemenkes** (api-satusehat.kemkes.go.id) atau **PCare BPJS Kesehatan** (apijkn.bpjs-kesehatan.go.id). Selain itu data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR, memotret foto klinis/hasil lab (OCR berjalan di perangkat), atau menyalakan mode AR atlas (video kamera tidak disimpan); foto disimpan di vault Anda (`MedPro/Foto klinis/`). Sinkron kalender antar perangkat memakai Obsidian Sync Anda sendiri lewat file kecil di `MedPro/Sinkron/` (agenda, to-do umum, kebiasaan, jadwal jaga, riwayat fokus — **tanpa data pasien**).
+- Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**), **widget Beranda** (Open-Meteo, BMKG, RainViewer, Europe PMC, dan Bank Dunia; yang dikirim hanya koordinat yang dibulatkan sekitar 1 km, nama kota yang Anda cari, atau topik jurnal — **tanpa akun dan tanpa data pasien**), pengambilan gambar medis dari Wikimedia Commons (hanya saat atlas menampilkannya; tanpa data pasien), server **CPPT tim** Google Sheets **milik Anda sendiri** (opsional; bila diaktifkan, data pasien CPPT disinkronkan otomatis ke spreadsheet itu dan ke rekan yang memegang kunci ruangan yang sama), unduhan sekali paket model HD & mesin OCR dari Release GitHub MedPro (tanpa data apa pun), dan — **hanya bila Anda mengisi kredensial dan menekan tombol kirim** di halaman Ekspor RME — pengiriman data kunjungan ke **SATUSEHAT Kemenkes** (api-satusehat.kemkes.go.id) atau **PCare BPJS Kesehatan** (apijkn.bpjs-kesehatan.go.id). Selain itu data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR, memotret foto klinis/hasil lab (OCR berjalan di perangkat), atau menyalakan mode AR atlas (video kamera tidak disimpan); foto disimpan di vault Anda (`MedPro/Foto klinis/`). Sinkron kalender antar perangkat memakai Obsidian Sync Anda sendiri lewat file kecil di `MedPro/Sinkron/` (agenda, to-do umum, kebiasaan, jadwal jaga, riwayat fokus — **tanpa data pasien**).
 - **GeoHealth** hanya memetakan data **agregat per wilayah** (tidak ada identitas, alamat, atau titik lokasi pasien); jumlah kasus/kematian di bawah 5 disamarkan; data impor tersimpan lokal di `data.json`.
 - **Jangan pernah mengunggah `data.json`** ke GitHub atau tempat publik lain, karena berisi data pasien. `.gitignore` di repo ini sudah mengabaikannya.
 - Cadangan JSON (*Settings → MedPro All In One → Cadangkan data*, disimpan di folder `MedPro/`) dan PDF CPPT/resep/serah terima disimpan di vault kamu sendiri — perlakukan sebagai dokumen medis rahasia.
@@ -333,6 +387,8 @@ Materi medis ditulis ulang dengan bahasa sendiri dari referensi standar (SKDI 20
 Peta memakai [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 (BSD-3-Clause); batas wilayah dari [Alf-Anas/batas-administrasi-indonesia](https://github.com/Alf-Anas/batas-administrasi-indonesia) (Kemendagri/BIG, indikatif), kode/penduduk/luas dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT; Kepmendagri 2025, BIG 2024).
 
 Ekspor PDF memakai [jsPDF](https://github.com/parallax/jsPDF) (MIT), tampilan 3D memakai [three.js](https://threejs.org) (MIT), dan dekompresi memakai [fflate](https://github.com/101arrowz/fflate) (MIT). Rincian di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dan folder [`licenses/`](licenses/).
+
+**Animasi latihan**: [3D Human Exercise Model](https://github.com/agrim/3d-human-exercise-model) dan [Exercise Markup Language](https://github.com/agrim/exercise-markup-language) © 2026 Agrim (MIT), tubuh dari MakeHuman Community (CC0). Pembaca kerangka video: [MediaPipe Pose](https://github.com/google-ai-edge/mediapipe) © Google (Apache 2.0). Rincian di [docs/rehab-studio/LISENSI-ASET.md](docs/rehab-studio/LISENSI-ASET.md).
 
 **Pustaka latihan** (Rehab & Olahraga): Exercise data by [RepDB (repdb.co)](https://repdb.co) — RepDB Free Tier License v1.0, hanya untuk pemakaian di dalam aplikasi dengan atribusi, tidak boleh dipublikasikan ulang sebagai dataset; dan Exercise data by [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (metadata saja; media MoveKit tidak dibundel). [ExerciseDB](https://github.com/ExerciseDB/exercisedb-api) tidak dibundel karena datanya berupa API berbayar. Program rehab dan teks latihan berbahasa Indonesia ditulis oleh MedPro berdasarkan pedoman yang dicantumkan di tiap program.
 

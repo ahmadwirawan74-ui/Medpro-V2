@@ -4,6 +4,9 @@
  * tanda vital terstruktur, pemilih diagnosis + ICD-10 dari database penyakit, sisip resep (dosis menyesuaikan
  * BB/usia), salin dari catatan sebelumnya, grafik tren tanda vital, ekspor PDF (format formulir CPPT) & Markdown.
  */
+import { ambilDraf, bacaKursor, buangDraf, pasangKursor, simpanDraf, type DrafC } from "./alur/draf";
+import { hapusPasienIP } from "./instruments/core/pasien";
+import { hapusPasienA10 } from "./alur/pasien";
 import { Notice, TFile, normalizePath, setIcon } from "obsidian";
 import { caseStats, followUpCard, isoD, losDays, openLabOcr, patientTodos, wardBoard } from "./cppt-plus";
 import { labTrenFor } from "./f-labtren";
@@ -97,8 +100,8 @@ const docName = (hub: HubView) => { const d = med(hub.plugin).doc!; return d.nam
 const C = { view: "list" as "list" | "patient" | "edit" | "pform", pid: "", nid: "", q: "", filt: "aktif", pending: null as Pending | null, draft: null as CpptNote | null, pfOpen: false, pf: newPfState(), arch: false, archOpen: "", mode: "daftar" as "daftar" | "ruang" | "arsip" | "stat", back: "" };
 
 // 4.6: draf SOAP tersimpan otomatis (bertahan walau pindah halaman / aplikasi ditutup)
-interface CpDraft { pid: string; nid: string; note: CpptNote; t: number }
-const cx = (hub: HubView) => (((med(hub.plugin) as unknown as { x?: Record<string, unknown> }).x ??= {}) as { cpDraft?: CpDraft });
+type CpDraft = DrafC;
+const cx = (hub: HubView) => (((med(hub.plugin) as unknown as { x?: Record<string, unknown> }).x ??= {}) as { cpDraft?: CpDraft; cpDrafs?: Record<string, CpDraft> });
 export function cpptDraftInfo(hub: HubView): { name: string; t: number; editing: boolean } | null {
 	const d = cx(hub).cpDraft; if (!d || Date.now() - d.t > 3 * 864e5) return null;
 	const pt = cppt(hub).patients.find((x) => x.id === d.pid); if (!pt) return null;
@@ -376,7 +379,7 @@ function patientForm(hub: HubView, el: HTMLElement, c: CpptState, pt?: CpptPatie
 	hub.pageSave = savePt;
 	if (pt) btn(act, { text: "Hapus pasien & semua catatan", icon: "trash", cls: "mp-btn-danger mp-btn-sm", onClick: () => {
 		if (!confirmTwice(act, `hapus-${pt.id}`)) return;
-		c.patients = c.patients.filter((y) => y.id !== pt.id); c.notes = c.notes.filter((n) => n.pid !== pt.id);
+		c.patients = c.patients.filter((y) => y.id !== pt.id); c.notes = c.notes.filter((n) => n.pid !== pt.id); hapusPasienIP(hub, pt.id); hapusPasienA10(hub, pt.id);
 		p.requestSave(); C.pid = ""; C.view = "list"; hub.renderPage(); new Notice("Pasien dihapus");
 	} });
 	if (!pt) window.setTimeout(() => nm.i.focus(), 30);
@@ -576,7 +579,8 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 	const old = C.nid ? c.notes.find((n) => n.id === C.nid) : undefined;
 	const X = cx(hub);
 	let restored = 0;
-	if (!C.draft && !C.pending && X.cpDraft && X.cpDraft.pid === pt.id && X.cpDraft.nid === (C.nid || "") && Date.now() - X.cpDraft.t < 3 * 864e5) { C.draft = X.cpDraft.note; restored = X.cpDraft.t; }
+	const dr = ambilDraf(hub, pt.id, C.nid || "");
+	if (!C.draft && !C.pending && dr && Date.now() - dr.t < 14 * 864e5) { C.draft = dr.note; restored = dr.t; }
 	const n: CpptNote = C.draft ?? (old ? { ...old, vit: { ...old.vit }, dx: old.dx.map((d) => ({ ...d })) } : { id: "", pid: pt.id, t: Date.now(), s: "", o: "", a: "", p: "", instr: "", vit: {}, dx: [], by: docName(hub) });
 	n.pid = pt.id;
 	C.draft = n;
@@ -589,14 +593,15 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 	}
 	const top = el.createDiv("mp-dz-dtop mp-mx-top mp-cp6-etop");
 	const topBar = top;
-	btn(top, { icon: "x", text: C.back === "visite" ? "Kembali ke visite" : "Batal", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { delete X.cpDraft; p.requestSave(); C.draft = null; C.view = "patient"; if (C.back === "visite") { C.back = ""; C.view = "list"; setHubTab(hub, "rawat", "visite"); } hub.renderPage(); } });
+	btn(top, { icon: "x", text: C.back === "visite" ? "Kembali ke visite" : "Batal", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { buangDraf(hub, pt.id, C.nid || ""); C.draft = null; C.view = "patient"; if (C.back === "visite") { C.back = ""; C.view = "list"; setHubTab(hub, "rawat", "visite"); } hub.renderPage(); } });
 	top.createDiv({ cls: "mp-grow mp-cp-edtitle", text: `${old ? "Edit catatan" : "Catatan baru"} · ${pt.name}` });
 	const save = () => {
 		if (!n.s.trim() && !n.o.trim() && !n.a.trim() && !n.p.trim() && !n.dx.length && !Object.values(n.vit).some(Boolean)) { new Notice("Isi minimal satu bagian SOAP"); return; }
 		for (const k of Object.keys(n.vit) as (keyof CpptVit)[]) if (!n.vit[k]?.trim()) delete n.vit[k];
-		if (old) { Object.assign(old, n, { edited: Date.now() }); }
+		// 10.0: catatan yang sudah tersimpan tidak ditimpa diam-diam; versi sebelumnya ikut disimpan.
+		if (old) { const L9 = cppt(hub).notes, kini9 = L9.find((x) => x.id === old.id); if (!kini9) L9.push(old); /* catatan bisa diganti sinkronisasi selagi disunting */ const o = (kini9 ?? old) as CpptNote & { hist?: unknown[] }, q = o as unknown as Record<string, unknown>, m = n as unknown as Record<string, unknown>; if (["s", "o", "a", "p", "instr", "vit", "dx"].some((k) => JSON.stringify(q[k]) !== JSON.stringify(m[k]))) (o.hist ??= []).push({ t: Date.now(), by: o.by, s: o.s, o: o.o, a: o.a, p: o.p, instr: o.instr, vit: { ...o.vit }, dx: o.dx.map((d) => ({ ...d })) }); const h9 = o.hist; Object.assign(o, n, { edited: Date.now() }); if (h9) o.hist = h9; }
 		else c.notes.push({ ...n, id: uid() });
-		delete X.cpDraft;
+		buangDraf(hub, pt.id, C.nid || "");
 		p.requestSave(); play("chime");
 		C.draft = null; C.view = "patient";
 		if (C.back === "visite") { C.back = ""; C.view = "list"; setHubTab(hub, "rawat", "visite"); new Notice("💾 Disimpan — lanjut ke pasien berikutnya"); hub.renderPage(); return; }
@@ -715,7 +720,7 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 	btn(act, { text: "Simpan catatan", icon: "save", cls: "mp-btn-primary mp-cp-save2", onClick: save });
 	const prevAny = notesOf(c, pt.id).find((x) => x.id !== n.id);
 	if (prevAny && !old) btn(act, { text: "Salin S/O/A/P dari catatan terakhir", icon: "copy-plus", onClick: () => { C.draft = { ...carry(prevAny), vit: n.vit, t: n.t, s: n.s || prevAny.s }; hub.renderPage(); } });
-	btn(act, { text: "Batal", cls: "mp-btn-ghost", onClick: () => { delete X.cpDraft; p.requestSave(); C.draft = null; C.view = "patient"; hub.renderPage(); } });
+	btn(act, { text: "Batal", cls: "mp-btn-ghost", onClick: () => { buangDraf(hub, pt.id, C.nid || ""); C.draft = null; C.view = "patient"; hub.renderPage(); } });
 
 	// 4.6: pratinjau, navigasi bagian, NEWS2 langsung, simpan draf otomatis
 	const pvb = acc(el, "👁️", "Pratinjau catatan (format CPPT)", false, "mp-cp6-prev");
@@ -747,7 +752,7 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 		const rb = el.createDiv("mp-cp6-restored");
 		rb.createSpan({ text: `↺ Draf dipulihkan — tersimpan otomatis ${ago(restored)}` });
 		const x = rb.createEl("button", { text: "Buang draf" });
-		x.onclick = () => { delete X.cpDraft; p.requestSave(); C.draft = null; hub.renderPage(); };
+		x.onclick = () => { buangDraf(hub, pt.id, C.nid || ""); C.draft = null; hub.renderPage(); };
 		topBar.insertAdjacentElement("afterend", rb);
 	}
 	let tSave = 0;
@@ -766,11 +771,15 @@ function editor(hub: HubView, el: HTMLElement, c: CpptState, pt: CpptPatient) {
 			newsEl.createDiv({ cls: "mp-cp6-newsv", text: String(e.score) });
 			const t = newsEl.createDiv("mp-grow"); t.createDiv({ cls: "mp-cp6-newsk", text: "NEWS2 (dewasa)" }); t.createDiv({ cls: "mp-cp6-newsl", text: `${e.label} · nilai ulang tiap ${e.recheck} mnt` });
 		} else newsEl.createDiv({ cls: "mp-cp6-newsl", text: "Isi ≥ 3 dari RR, nadi, SpO₂, TD, suhu → skor NEWS2 dihitung otomatis." });
-		if (persist) { window.clearTimeout(tSave); tSave = window.setTimeout(() => { if (C.draft !== n) return; X.cpDraft = { pid: pt.id, nid: C.nid || "", note: n, t: Date.now() }; p.requestSave(); }, 700); }
+		// 10.0: draf disimpan per pasien pada saat itu juga, jadi berpindah pasien tidak pernah menghapusnya
+		if (persist && C.draft === n) { simpanDraf(hub, pt.id, nid0, n, bacaKursor(el, hub.mainEl)); window.clearTimeout(tSave); tSave = window.setTimeout(() => p.requestSave(), 500); }
 	};
+	const nid0 = C.nid || "", letak = () => { const k = bacaKursor(el, hub.mainEl), d = X.cpDrafs?.[pt.id + "|" + nid0]; if (k && d) d.kur = k; };
+	el.addEventListener("keyup", letak); el.addEventListener("click", letak); el.addEventListener("focusin", letak);
 	el.addEventListener("input", () => refresh(true));
 	el.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest(".mp-md-rchip, .mp-cp-dx-x, .mp-md-sug-row")) window.setTimeout(() => refresh(true), 0); });
 	refresh(false);
+	if (dr?.kur && restored) window.setTimeout(() => { if (el.isConnected) pasangKursor(el, hub.mainEl, dr.kur!); }, 60);
 }
 
 /** Teks resep untuk ditempel di P, dosis dihitung dari umur & BB terbaru pasien. */

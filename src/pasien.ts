@@ -4,6 +4,7 @@
  * dan surat — lengkap dengan garis waktu, daftar masalah, obat aktif, dan skor klinis yang terhitung otomatis dari
  * data yang sudah tercatat (NEWS2, qSOFA, SIRS, CURB-65, indeks syok, MAP, eGFR CKD-EPI 2021, CrCl Cockcroft-Gault, IMT).
  */
+import { panelAlur } from "./alur/ui";
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { CpptNote, CpptPatient, cppt, cpptNewNote, cpptNewPatient, cpptOpenPatient } from "./med-cppt";
@@ -193,6 +194,7 @@ function profile(hub: HubView, el: HTMLElement, pt: CpptPatient) {
 	qb("📨", "Rujukan", () => openSurat(hub, "rujukan", pt.id));
 	qb("📄", "Resume", () => openSurat(hub, "resume", pt.id));
 	qb("📋", "Salin ringkasan", () => void copy(summaryText(hub, pt), "Ringkasan pasien disalin"));
+	panelAlur(hub, el, pt.id);
 	// ---- tab
 	const tabs = el.createDiv("mp-pr-tabs");
 	const T: [string, string, string][] = [["ring", "🧾", "Ringkasan"], ["waktu", "🕘", "Garis waktu"], ["skor", "📊", "Skor otomatis"], ["obat", "💊", "Dosis ginjal"]];

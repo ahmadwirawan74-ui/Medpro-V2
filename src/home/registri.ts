@@ -1,4 +1,5 @@
 /** Daftar widget "Ruang kerja saya". Isi widget ada di widgets.ts, widgets2.ts, widgets-b.ts, dan ct/widget.ts. */
+import { wAlatPeriksa } from "../instruments/ui/widget";
 import * as CT from "../ct/widget";
 import { gameHomeCard } from "../game/launcher";
 import type { HubView } from "../hub-view";
@@ -96,4 +97,5 @@ export const WIDGETS = (hub: HubView): Widget[] => [
 	{ id: "bencana", cat: "hiburan", tile: "igd", need: "Simulasi bencana", t: "Tantangan bencana", icon: "sirene", color: modColor("msimbencana"), desc: "Satu skenario bencana setiap hari.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: W9.wBencana },
 	{ id: "pedoman", cat: "referensi", tile: "buku", need: "Linimasa pedoman", t: "Perubahan pedoman", icon: "alur", color: modColor("msejarah"), desc: "Yang berubah antara dua versi pedoman.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: W9.wPedoman },
 	{ id: "rakit", cat: "belajar", tile: "osce", need: "Rakit simulasi", t: "Kasus buatan saya", icon: "alur", color: modColor("mrakit"), desc: "Kasus bercabang yang Anda susun.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: W9.wRakit },
+	{ id: "alatperiksa", cat: "klinis", tile: "fisik", need: "Alat Pemeriksaan", t: "Alat pemeriksaan cepat", icon: "stetoskop", color: modColor("malat"), desc: "Alat favorit dan terakhir, pencarian, status perangkat, dan hasil terbaru.", size: "m", sizes: ["s", "m", "l"], full: true, baru: true, render: wAlatPeriksa },
 ];

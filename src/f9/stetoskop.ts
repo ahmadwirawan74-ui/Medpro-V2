@@ -1,48 +1,17 @@
 /** MedPro 9 — studio stetoskop (fitur 22): stetoskop diseret di torso, bunyi bercampur menurut jarak ke sumbernya, dengan fonokardiogram, bel atau diafragma, pembanding, dan kuis. Seluruh bunyi disintesis. */
-import { Engine, HENTI_AUSK, type Ev } from "../f-ausk";
+import { HENTI_AUSK, type Ev } from "../f-ausk";
+import { bobot, jam, ME, RY, type Pos } from "./mesin-bunyi";
 import { openAnatMode } from "../med-anat";
 import { openDisease } from "../medis3";
 import { DISEASES } from "../med-dis";
 import { gambar } from "./aset";
-import { KSS, TP, type Jam, type Kss, type Lt, type Sb, type Sisi, type Tp } from "./data/bunyi";
+import { KSS, TP, type Kss, type Sisi, type Tp } from "./data/bunyi";
 import { NORMAL, hitung, susun } from "./ekg12";
 import { acak } from "./mikroskop";
 import { btn, catatJawab, chip, geseran, gudang, ib, isi9, kanvas, kurangGerak, labelSim, pane, pilih, putar, saatLepas, seg, simpan, tag, titik, type HubView } from "./dasar";
 
 interface ST9 { k: string; kb: string; m: "jelajah" | "banding" | "kuis"; s: Sisi; x: number; y: number; vol: number; lj: number; bel: boolean; rs: boolean; og: boolean; tt: boolean; g: string; jq: "kasus" | "titik"; lh: "" | "jantung" | "napas" | "usus" }
-const RY = 452 / 400;
-const jarak = (l: Lt, x: number, y: number) => { let px = l[1], py = l[2]; if (l[5] !== undefined) { const dx = l[5] - l[1], dy = (l[6]! - l[2]) * RY, t = Math.max(0, Math.min(1, ((x - l[1]) * dx + (y - l[2]) * RY * dy) / (dx * dx + dy * dy || 1))); px = l[1] + (l[5] - l[1]) * t; py = l[2] + (l[6]! - l[2]) * t; } return Math.hypot(x - px, (y - py) * RY); };
-interface Pos { s: Sisi; x: number; y: number; tempel: boolean; bel: boolean; tahan: boolean }
-/** Kuat satu sumber bunyi di letak stetoskop. */
-export function bobot(k: Kss, b: Sb, p: Pos): number {
-	if (!p.tempel || (b.j === "napas" && p.tahan)) return 0; let g = 0; for (const l of b.l) if (l[0] === p.s) { const d = jarak(l, p.x, p.y) / l[3]; g = Math.max(g, l[4] * Math.exp(-1.15 * d * d)); }
-	if (b.id === "ves") for (const r of k.redup ?? []) if (r[0] === p.s) { const d = Math.hypot(p.x - r[1], (p.y - r[2]) * RY) / r[3]; g *= 1 - (1 - r[4]) * Math.max(0, Math.min(1, 1.6 - d * 1.35)); }
-	return g * (p.bel ? (b.rendah ? 1.3 : b.id === "S1" || b.id === "A2" || b.id === "P2" ? .8 : .5) : b.rendah ? .28 : 1);
-}
-const jam = (hr: number, insp: boolean): Jam => { const len = 60 / hr; return { len, s1: .02, s2: .02 + Math.min(.34, .12 + len * .28), insp }; };
-/** Mesin campuran: tiap sumber punya penguat sendiri sehingga geseran stetoskop terdengar mulus. */
-class Mesin extends Engine {
-	k: Kss | null = null; p: Pos = { s: "d", x: .5, y: .5, tempel: true, bel: false, tahan: false }; lj = 1; G = new Map<string, GainNode>(); an: AnalyserNode | null = null; bq: BiquadFilterNode | null = null; nj = 0; nn = 0; nu = 0; dj = 0; dn = 0; private B = new Float32Array(512); private R = acak(77);
-	main(k: Kss) {
-		this.stop(); const c = this.siap(); this.master = c.createGain(); this.master.gain.value = this.vol * 1.25; this.bq = c.createBiquadFilter(); this.an = c.createAnalyser(); this.an.fftSize = 1024; this.master.connect(this.bq); this.bq.connect(this.an); this.an.connect(c.destination); this.G.clear(); this.k = k; this.nada9();
-		k.s.forEach((b, i) => { const g = c.createGain(); g.gain.value = bobot(k, b, this.p); g.connect(this.master!); this.G.set(b.id + i, g); }); this.on = true; const t = c.currentTime + .08; this.nj = this.nn = this.nu = t; this.dj = this.dn = t; this.timer = window.setInterval(() => this.sched(), 60); this.sched();
-	}
-	private nada9() { if (this.bq) { this.bq.type = "lowpass"; this.bq.frequency.value = this.p.bel ? 420 : 3200; } }
-	atur() { const c = this.ctx; if (!c || !this.k) return; this.nada9(); this.k.s.forEach((b, i) => this.G.get(b.id + i)?.gain.setTargetAtTime(bobot(this.k!, b, this.p), c.currentTime, .045)); }
-	volume(v: number) { this.vol = v; if (this.master && this.ctx) this.master.gain.setTargetAtTime(v * 1.25, this.ctx.currentTime, .05); }
-	protected override sched() {
-		if (!this.on || !this.ctx || !this.k) return; const c = this.ctx, k = this.k, L = 1 / this.lj, akhir = c.currentTime + .5, rr = 60 / (k.rr ?? 15);
-		const kirim = (j: Sb["j"], t0: number, skala: number, h: Jam) => k.s.forEach((b, i) => { if (b.j !== j) return; const g = this.G.get(b.id + i); if (!g) return; for (const e of b.ev(h, () => this.R())) { const dur = e.kind === "click" ? e.dur : e.dur * skala * L, t = t0 + e.t * skala * L; if (t > c.currentTime - .02) this.play({ ...e, dur }, Math.max(t, c.currentTime + .004), g); } });
-		while (this.nn < akhir) { this.dn = this.nn; kirim("napas", this.nn, rr, jam(60, true)); this.nn += rr * L; }
-		while (this.nj < akhir) { const f = (((this.nj - this.dn) / (rr * L)) % 1 + 1) % 1, h = jam(k.hr ?? 74, f < .4 && !this.p.tahan); this.dj = this.nj; kirim("jantung", this.nj, 1, h); this.nj += h.len * L; }
-		while (this.nu < akhir) { kirim("usus", this.nu, 1, jam(60, true)); this.nu += 8 * L; }
-	}
-	/** Waktu berjalan sejak denyut atau napas terakhir, dalam detik model. */
-	sejak(j: "jantung" | "napas"): number { if (!this.on || !this.ctx) return -1; const len = j === "jantung" ? 60 / (this.k?.hr ?? 74) : 60 / (this.k?.rr ?? 15), t = (this.ctx.currentTime - (j === "jantung" ? this.dj : this.dn)) * this.lj; return ((t % len) + len) % len; }
-	gelombang(): Float32Array { if (this.on && this.an) this.an.getFloatTimeDomainData(this.B as Float32Array<ArrayBuffer>); else this.B.fill(0); return this.B; }
-	henti() { this.stop(); this.k = null; }
-}
-export const ME = new Mesin(); HENTI_AUSK.add(() => ME.henti());
+export { ME, bobot }; HENTI_AUSK.add(() => ME.henti());
 const M = { tahan: false, ab: "a" as "a" | "b", q: null as null | { b: string; o: string[]; jw: string; tp: string }, n: 0, ok: 0 };
 
 // ---------------------------------------------------------------- fonokardiogram

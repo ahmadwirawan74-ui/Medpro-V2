@@ -327,7 +327,8 @@ const pc6 = {
 			{ cls: 'p6-wheel' },
 		);
 	};
-	P.showTitle = function () {
+	/** Persiapan simpanan sebelum bermain; dipakai layar judul baru dan masuk langsung cara 9.1. */
+	P.siapkan61 = function () {
 		const first = !this.st.six;
 		U.start(this);
 		const state = this.x51();
@@ -341,6 +342,9 @@ const pc6 = {
 		}
 		if (this.settings.autoFull && !this._full && (this.touchDetected || this.root.classList.contains('pcl-narrow')))
 			this.toggleFull(true);
+	};
+	P.showTitle = function () {
+		this.siapkan61();
 		this.startFromTitle();
         if(!this.st.started){this.st.started=true;this.switchScene('duty64',[5.5,4,'down']);}
         this.updateContextBar();this.cam.init=false;this.showSceneLabel();
