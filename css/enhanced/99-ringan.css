@@ -1,0 +1,12 @@
+/* 10.0.1: daftar panjang. Baris di luar layar tidak dihitung gaya dan letaknya sampai hampir terlihat; tampilannya sama. Angka = perkiraan tinggi sebelum pernah terlihat. */
+.mp[data-mp-theme] {
+	.mp-dz-list:not(.is-kisi) > .mp-dz-row { content-visibility: auto; contain-intrinsic-size: auto 95px; }
+	.mp-pf-mgrid > .mp-pf-mcard { content-visibility: auto; contain-intrinsic-size: auto 140px; }
+	.mp-md-clsgrid > .mp-md-clscard { content-visibility: auto; contain-intrinsic-size: auto 236px; }
+}
+/* Menu samping lebih lebar 4 px dari wadahnya, sehingga di Windows dan Linux muncul bilah gulir mendatar yang tidak berguna. */
+.mp[data-mp-theme] .mp-nav-list { overflow-x: hidden; }
+/* Area gulir utama digulir oleh GPU sebagai satu lapisan. Tanpa ini, pada layar berkerapatan biasa (100–125%) seluruh isinya dilukis ulang tiap bingkai karena latarnya bergradien. */
+.mp .mp-main { will-change: scroll-position; }
+/* Kisi Beranda langsung tampil. Memudarkan seluruh kisi (satu lapisan sebesar halaman) ketika kartunya sedang diisi terlihat seperti kedipan di perangkat lambat. */
+.mp[data-mp-theme] .mp-page.mp-page.mp-page > .mp-w10.mp-w10.mp-w10 { animation: none; }

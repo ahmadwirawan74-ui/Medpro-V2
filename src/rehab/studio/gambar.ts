@@ -1,5 +1,6 @@
 /** Gambar latihan: pose diam yang digambar saat terlihat (antrean kecil + cache), pratinjau gerak, dan studio animasi (putar, lambat, per bingkai, sudut, otot, sendi, panah). */
 import { pasangIkon as setIcon } from "../../ui/ikon-aman";
+import { BelumSiap, saatSiap } from "../../paket-dasar";
 import { DIAGRAM_FOTO } from "./potret";
 import type { HubView } from "../../hub-view";
 import { exImg, libCached } from "../lib";
@@ -37,7 +38,7 @@ export function gambarLat(parent: HTMLElement, l: Lat | undefined, o: { cls?: st
 		if (o.hidup) { let id = 0, t0 = 0; const maju = (t: number) => { if (!box.isConnected || !k) return; t0 ||= t; gambarBingkai(cv, k, ((t - t0) / 1000) % k.d, cv.width, gelap(box)); id = requestAnimationFrame(maju); }; box.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return; k ??= klipLat(l); t0 = 0; id = requestAnimationFrame(maju); }); box.addEventListener("pointerleave", () => { if (id) { cancelAnimationFrame(id); id = 0; diam(); } }); }
 		return box;
 	}
-	const df = DIAGRAM_FOTO.get(l.x); if (df) { amati(box, () => { const u = df(); if (u) box.createEl("img", { attr: { src: u, alt: "", draggable: "false" } }); else { box.addClass("is-no"); setIcon(box.createSpan(), "image-off"); } }); return box; }
+	const df = DIAGRAM_FOTO.get(l.x); if (df) { const isi = () => { let u: string | null; try { u = df(); } catch (e) { if (!(e instanceof BelumSiap)) throw e; saatSiap(e.aset, () => { if (box.isConnected) isi(); }); return; } if (u) box.createEl("img", { attr: { src: u, alt: "", draggable: "false" } }); else { box.addClass("is-no"); setIcon(box.createSpan(), "image-off"); } }; amati(box, isi); return box; }
 	box.addClass("is-no"); setIcon(box.createSpan(), "image-off"); box.createEl("small", { text: "Gambar belum tersedia" }); return box;
 }
 function gambarBingkai(cv: HTMLCanvasElement, k: Klip, t: number, px: number, gl: boolean, kam?: Kamera) { const M = mesinGerak(); if (!M || M.hilang) return; const g = cv.getContext("2d")!; g.clearRect(0, 0, cv.width, cv.height); M.gambar(k, rangka(M.P, k, t), px, px, { kam: kam ?? kamKlip(k), gelap: gl, lantai: "bayangan" }); M.salin(g, px, px); }

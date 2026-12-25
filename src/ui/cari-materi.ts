@@ -34,11 +34,11 @@ export function pasangCariMateri(hub: HubView, alat: HTMLElement, area: HTMLElem
 	dsIconBtn(bar, "x", "Tutup pencarian (Esc)", () => tutup(), { size: "sm" });
 	const semua = bar.createEl("button", { cls: "mp-ml-mini", text: "Cari di semua bab", attr: { type: "button" } }); semua.onclick = () => o.semuaBab();
 	let R: Range[] = [], at = -1, jam = 0;
-	const bersih = () => { H?.delete("mp-cari"); H?.delete("mp-cari-kini"); R = []; at = -1; };
+	const bersih = () => { area.removeClass("mp-cari-on"); H?.delete("mp-cari"); H?.delete("mp-cari-kini"); R = []; at = -1; };
 	const ket = () => { const q = inp.value.trim(); jml.setText(q.length < 2 ? "" : R.length ? `${at + 1} dari ${R.length}` : "Tidak ada"); naik.disabled = turun.disabled = R.length < 2; semua.hidden = !o.satuBab() || q.length < 2; };
 	const cari = (lompat: boolean) => {
 		bersih(); const q = inp.value.trim();
-		if (q.length >= 2) { area.querySelectorAll(".mp-ml-ch.is-fold").forEach((e) => e.removeClass("is-fold")); R = temukan(area, q); if (R.length && H) { H.set("mp-cari", new Highlight(...R)); } }
+		if (q.length >= 2) { area.querySelectorAll(".mp-ml-ch.is-fold").forEach((e) => e.removeClass("is-fold")); R = temukan(area, q); if (R.length && H) { area.addClass("mp-cari-on"); H.set("mp-cari", new Highlight(...R)); } }
 		if (R.length) { const y = hub.mainEl.getBoundingClientRect().top + 190; at = Math.max(0, R.findIndex((r) => r.getBoundingClientRect().top >= y)); if (lompat) ke(at); }
 		ket();
 	};

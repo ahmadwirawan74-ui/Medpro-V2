@@ -1,20 +1,31 @@
-MedPro All In One 10.0.0 — bacaan sebelum mengunggah
+MedPro All In One 10.0.1 — bacaan sebelum mengunggah
 
-Tag rilis: 10.0.0 (sama persis dengan manifest.json, tanpa huruf v)
+Tag rilis: 10.0.1 (sama persis dengan manifest.json, tanpa huruf v)
+
+YANG BERBEDA DARI 10.0.0
+- main.js sekarang 11 MB. Pada 10.0.0 ukurannya 35 MB dan membuat Obsidian di HP tertutup
+  paksa saat dipasang lewat BRAT.
+- Gambar dan model bawaan dipindah ke dua berkas: anat3d.bin dan medpro-dasar.bin.
+  KEDUANYA WAJIB ikut diunggah ke rilis. Plugin mengunduhnya sekali sesudah dipasang.
+- Bila rilis 10.0.0 sudah terlanjur terbit, hapus rilis itu atau tandai sebagai pra-rilis.
 
 LANGKAH
 1. Buka salinan lokal repositori Medpro-V2. Simpan cadangan pekerjaan Anda.
 2. Salin semua isi folder medpro-all-in-one-github ke akar repositori dan timpa
    berkas yang sama, termasuk .github, .gitignore, dan .npmrc. Jangan menyentuh folder .git.
-   Dari 9.1.0, 9.2.0, atau 9.3.0 tidak ada berkas yang perlu dihapus.
+   Dari 9.1.0 sampai 10.0.0 tidak ada berkas yang perlu dihapus.
 3. Commit lalu push ke cabang main. Tunggu pemeriksaan build selesai.
 4. Buat rilis dengan SATU cara:
    a. Tab Actions > "Rilis plugin" > Run workflow, kosongkan isian tag; atau
-   b. Releases > Draft a new release > tag 10.0.0 > unggah sepuluh berkas di folder
-      medpro-rilis-10.0.0. Isi catatannya ada di CATATAN-RILIS.md.
+   b. Releases > Draft a new release > tag 10.0.1 > unggah dua belas berkas di folder
+      medpro-rilis-10.0.1. Isi catatannya ada di CATATAN-RILIS.md.
+
+BILA OBSIDIAN DI HP TERUS TERTUTUP KARENA 10.0.0
+- Jangan hapus folder plugin MedPro. data.json di dalamnya memuat semua data Anda.
+- Hapus hanya berkas main.js di folder itu, buka Obsidian, lalu pasang 10.0.1.
 
 PENTING
-- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 10.0.0.
+- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 10.0.1.
 - Jangan mengunggah data.json, kunci lisensi, atau node_modules.
 - Semua paket MedPro gratis. Jaga tetap begitu selama memakai Open-Meteo gratis dan RainViewer.
 - Izin memasang data BMKG belum dipastikan. Lihat docs/widget-studio/SUMBER-DATA-DAN-API.md.

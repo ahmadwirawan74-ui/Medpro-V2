@@ -326,6 +326,8 @@ export function looksReset(p: MedProPlugin): { was: number; now: number } | null
 
 // ------------------------------------------------------------------ migrasi data lama
 /** Pindahkan sekali: jadwal kotak RemNote 5.12, kartu penyakit lama (data.json). */
+/** Jadwal lama belum dipindah di perangkat ini. */
+export const perluPindah = () => !!ME && !ME.mig;
 export async function migrateLegacy(p: MedProPlugin, legacy: { rnProg?: Record<string, [number, string]>; dzSrs?: Record<string, { b: number; due: number }>; gapsRn: number[]; gapsDz: number[] }) {
 	if (!ME || ME.mig) return 0;
 	let n = 0;

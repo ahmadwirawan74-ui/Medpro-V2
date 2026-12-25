@@ -1,4 +1,4 @@
-# Lisensi `gerak3d.bin` (ditanam di `main.js`)
+# Lisensi `gerak3d.bin` (salinannya ada di `medpro-dasar.bin` sejak 10.0.1)
 
 Berkas ini berisi model manusia 3D, 728 animasi latihan, dan alat latihannya. Semuanya diambil apa adanya dari dua repositori GitHub milik Agrim, lisensi **MIT** (© 2026 Agrim, teks lengkap: `licenses/LICENSE-3d-human-exercise-model-MIT.txt`):
 

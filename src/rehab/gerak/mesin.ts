@@ -3,6 +3,7 @@
  * digambar bergantian lalu disalin ke kanvas 2D tujuannya, sehingga batas jumlah konteks WebGL di ponsel tidak pernah tercapai.
  * Rumus kulit pergelangan, pencahayaan, warna otot, dan bentuk alat diturunkan dari perender rujukan Exercise Markup Language (MIT, © 2026 Agrim).
  */
+import { BelumSiap } from "../../paket-dasar";
 import { paketGerak, type Klip, type PaketGerak, type Peran, type V3 } from "./paket";
 import { campur, kurang, pjg, qKali, qPutar, qSudut, silang, tambah, titik, type Q4, type Rangka } from "./hitung";
 
@@ -175,4 +176,4 @@ const faseU = (k: Klip, u: number) => { const t = u * k.d; let i = 0; while (i +
 
 let MESIN: MesinGerak | null = null, gagal = false;
 /** Mesin bersama; null bila perangkat tidak punya WebGL 2. */
-export function mesinGerak(): MesinGerak | null { if (MESIN || gagal) return MESIN; try { MESIN = new MesinGerak(); } catch (e) { gagal = true; console.warn("MedPro: penampil 3D tidak tersedia", e); } return MESIN; }
+export function mesinGerak(): MesinGerak | null { if (MESIN || gagal) return MESIN; try { MESIN = new MesinGerak(); } catch (e) { /* datanya belum terbaca: bukan kesalahan perangkat, jadi jangan dianggap gagal selamanya */ if (e instanceof BelumSiap) throw e; gagal = true; console.warn("MedPro: penampil 3D tidak tersedia", e); } return MESIN; }

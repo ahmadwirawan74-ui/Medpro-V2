@@ -14,7 +14,7 @@ export interface OpsiDef { k: string; t: string; jenis: "pilih" | "saklar" | "an
 export type Opsi = Record<string, unknown>;
 /** Asal dan umur data yang sedang tampil. */
 export interface Sumber { n: string; url?: string; t: number; k: "daring" | "luring" | "tersimpan" | "lama" | "galat" | "lokal"; j?: "aktual" | "prakiraan" | "model" | "historis" | "hitungan"; pesan?: string }
-export interface Putar { jalan(): void; henti(): void }
+export interface Putar { /** terus: tetap berputar walau kartunya tidak disorot, untuk putaran yang diminta pengguna */ jalan(terus?: boolean | (() => boolean)): void; henti(): void }
 export interface Pegangan { segarkan?: (paksa?: boolean) => void; tampak?: (v: boolean) => void; lepas?: () => void; /** ukuran berubah tanpa perlu dibuat ulang; kembalikan false bila perlu */ ubah?: (w: number, h: number) => boolean }
 export interface Konteks {
 	hub: HubView; id: string; el: HTMLElement; /** tempat tombol kecil di kepala widget; null bila widget polos */ aksi: HTMLElement; judul: (t: string) => void;

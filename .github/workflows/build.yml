@@ -76,6 +76,9 @@ jobs:
           node scripts/pack-ocr.mjs
           node esbuild.config.mjs production
 
+      - name: "🪶 Uji ringan (paket gambar, gaya, dan perakit main.js)"
+        run: npm run -s test:ringan
+
       - name: "🖼️ Audit gambar latihan"
         run: |
           node scripts/audit-gambar.mjs | tee audit-gambar.txt
@@ -85,7 +88,7 @@ jobs:
       - name: "📏 Laporan ukuran"
         run: |
           kb() { echo $(( $(stat -c%s "$1") / 1024 )); }
-          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); rh=$(kb assets/medpro-rehab.bin); ps=$(kb assets/medpro-pose.bin); hd=$(kb assets/anat3d-hd.bin); fl=$(kb assets/anat3d-female2.bin); fhd=$(kb assets/anat3d-female2-hd.bin)
+          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); rh=$(kb assets/medpro-rehab.bin); ps=$(kb assets/medpro-pose.bin); an=$(kb assets/anat3d.bin); ds=$(kb assets/medpro-dasar.bin); hd=$(kb assets/anat3d-hd.bin); fl=$(kb assets/anat3d-female2.bin); fhd=$(kb assets/anat3d-female2-hd.bin)
           {
             echo "### 📦 MedPro ${VERSI} — hasil build"
             echo ""
@@ -94,6 +97,8 @@ jobs:
             echo "| \`main.js\` | ${main} KB | dipasang BRAT/Obsidian |"
             echo "| \`styles.css\` | ${css} KB | dipasang BRAT/Obsidian |"
             echo "| \`manifest.json\` | $(kb manifest.json) KB | dipasang BRAT/Obsidian |"
+            echo "| \`anat3d.bin\` | ${an} KB | model anatomi — diunduh plugin sekali sesudah dipasang |"
+            echo "| \`medpro-dasar.bin\` | ${ds} KB | gambar bawaan — diunduh plugin sekali sesudah dipasang |"
             echo "| \`anat3d-hd.bin\` | ${hd} KB | diunduh plugin saat dibutuhkan |"
             echo "| \`anat3d-female2.bin\` | ${fl} KB | model perempuan ringan — diunduh plugin |"
             echo "| \`anat3d-female2-hd.bin\` | ${fhd} KB | model perempuan HD — diunduh plugin |"
@@ -103,7 +108,7 @@ jobs:
             echo ""
             echo "Commit \`${GITHUB_SHA::7}\` · cabang \`${GITHUB_REF_NAME}\`"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$main" -gt 25600 ]; then echo "::warning title=main.js besar::main.js ${main} KB (> 25 MB) — BRAT di Android bisa gagal memasang."; fi
+          if [ "$main" -gt 14648 ]; then echo "::error title=main.js terlalu besar::main.js ${main} KB (batas 15 MB) — BRAT di Android memuat berkas ini sebagai satu teks; berkas besar menutup paksa Obsidian."; exit 1; fi
 
       - name: "📤 Unggah hasil build (Artifact)"
         if: github.event_name != 'workflow_dispatch' || inputs.artefak

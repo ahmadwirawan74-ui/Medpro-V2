@@ -11,7 +11,7 @@ Bila Anda pernah memakai 5.13.0, tidak ada yang perlu dipelajari ulang: menu, ta
 
 **Memperbarui dari versi lama**
 1. Cadangkan `<vault>/.obsidian/plugins/medpro-all-in-one/data.json`. Semua progres, catatan, resep, flashcard, dan pasien ada di berkas ini.
-2. Timpa `main.js`, `manifest.json`, dan `styles.css`. **Jangan hapus `data.json`.**
+2. Timpa `main.js`, `manifest.json`, `styles.css`, `anat3d.bin`, dan `medpro-dasar.bin`. **Jangan hapus `data.json`.**
 3. Tutup lalu buka lagi Obsidian.
 
 Saat pertama dibuka, setelan tampilan 7.x dipindahkan ke nilai 5.13. Nilai lamanya tetap disimpan. Untuk kembali ke versi sebelumnya, pasang lagi berkas versi lama dan pulihkan `data.json` cadangan.

@@ -1,5 +1,5 @@
 /** MedPro 9 — atlas fraktur (fitur 44): gambar tulang dari model 3D dipotong menurut garis patah, lalu digeser, disudutkan, diputar, dan dipendekkan pada dua proyeksi; sinar-X sintetis memakai potongan yang sama. */
-import { butir, gambar } from "./aset";
+import { butir, gambar, pastikanAset } from "./aset";
 import { JENIS, KLAS, PRINSIP, TULANG, type Jp, type P2, type Tl } from "./data/fraktur";
 import { acak } from "./mikroskop";
 import { openAnat } from "../med-anat";
@@ -114,6 +114,7 @@ function soalBaru(s: FR) {
 	Object.assign(K4, { id: String(Math.random()), f, jw: "", q: tanya === "geser" ? "Fragmen distal tergeser ke mana?" : tanya === "sudut" ? "Puncak angulasinya mengarah ke mana?" : "Jenis patah apa ini?", b: tanya === "geser" ? K[f.gs > 0 ? 0 : 1] : tanya === "sudut" ? K[f.sd > 0 ? 1 : 0] : NMJ(j), o: tanya === "jenis" ? ack([NMJ(j), ...ack(lawan).slice(0, 3).map(NMJ)]) : [...K, tanya === "geser" ? "Tidak tergeser" : "Tidak ada angulasi"] });
 }
 export function renderFraktur(hub: HubView, el: HTMLElement) {
+	pastikanAset();
 	const s = gudang<FR>(hub, "belajar", "fraktur", () => ({ tl: "humerus", lk: 1, s: .5, j: "spiral", gs: 25, sd: 12, gl: 0, sl: 0, pt: 0, pk: 4, xr: false, pd: "ap", grs: false, lb: true, bd: false, md: "buat", nv: {} })), ul = () => { simpan(hub); hub.renderPage(); };
 	kepala(hub, el, "mfraktur", { sim: true }); const at = el.createDiv("mp-9-baris is-ujung mp-9-lt"); seg(at, [["buat", "Buat fraktur"], ["kuis", "Kuis sinar-X"]], s.md, (v) => { s.md = v as FR["md"]; K4.id = ""; ul(); }, "Mode");
 	const kuis = s.md === "kuis"; if (kuis && K4.n) tag(at, `${K4.ok} dari ${K4.n} benar`, { tone: K4.ok / K4.n >= .7 ? "green" : "amber" }); if (kuis && !K4.id) soalBaru(s);

@@ -1,11 +1,11 @@
 /**
  * Data atlas anatomi 3D (Z-Anatomy, turunan BodyParts3D — CC BY-SA 4.0).
- * 3.0: model ringan (`anat3d.bin`) dan model HD (`anat3d-hd.bin`, base64) sama-sama dibundel ke main.js — tanpa unduh/impor.
+ * Model ringan (`anat3d.bin`) dan model HD (`anat3d-hd.bin`) dibaca dari folder plugin (paket-dasar.ts dan packs.ts).
  * Aset biner didekode bertahap: header saat pertama dipakai,
  * geometri per sistem saat sistem itu ditampilkan, definisi (Wikipedia, CC BY-SA) saat kartu info dibuka.
  */
 import { strFromU8, unzlib, unzlibSync } from "fflate";
-import BIN from "../assets/anat3d.bin";
+import { aset } from "./paket-dasar";
 import { NAME_ID } from "./anat3d-names";
 import { aid } from "./aid/index";
 
@@ -32,7 +32,8 @@ interface Head {
 	groups: [string, number][]; latin: Record<string, string>; defs: [number, number];
 }
 
-let SRC: Uint8Array = BIN;
+/** null = model ringan bawaan */
+let SRC: Uint8Array | null = null; const sumber = (): Uint8Array => SRC ?? aset("anat3d");
 let H: Head | null = null;
 let GEO0 = 0;
 let SYS: ASys[] = [];
@@ -53,12 +54,12 @@ export function checkSource(b: Uint8Array): { ok: boolean; profile?: string; err
 }
 /** Ganti sumber model (mis. paket HD dari folder plugin). Semua cache direset. */
 export function setSource(b: Uint8Array | null) {
-	SRC = b ?? BIN; H = null; GEO0 = 0; SYS = []; OBJ = []; GRP = []; DEFS = null; GEO.clear();
+	SRC = b; H = null; GEO0 = 0; SYS = []; OBJ = []; GRP = []; DEFS = null; GEO.clear();
 }
 export const sourceProfile = () => load().profile ?? "lite";
 /** 5.6: model aktif — "lite" (bawaan), "hd" (paket HD laki-laki), "female" (paket organ perempuan HRA). */
 export type ModelKind = "lite" | "hd" | "female";
-export const modelKind = (): ModelKind => (SRC === BIN ? "lite" : sourceProfile() === "female" ? "female" : "hd");
+export const modelKind = (): ModelKind => (SRC === null ? "lite" : sourceProfile() === "female" ? "female" : "hd");
 export const isHD = () => modelKind() === "hd";
 export const isFemale = () => modelKind() === "female";
 /** 5.7: model perempuan lengkap (struktur & nama sama dengan model laki-laki + organ reproduksi perempuan). */
@@ -75,7 +76,7 @@ export function modelBounds(): { min: [number, number, number]; max: [number, nu
 
 function load(): Head {
 	if (H) return H;
-	const BIN = SRC;
+	const BIN = sumber();
 	if (String.fromCharCode(BIN[0], BIN[1], BIN[2], BIN[3]) !== "ZA3D") throw new Error("Aset anatomi 3D rusak");
 	const n = u32(BIN, 4);
 	H = JSON.parse(strFromU8(unzlibSync(BIN.subarray(8, 8 + n)))) as Head;
@@ -119,7 +120,7 @@ function fixSides(all: AObj[]) {
 
 export const head = () => load();
 /** 5.8: model bawaan (laki-laki ringan) — untuk perbandingan ♂/♀. */
-export const embeddedBin = (): Uint8Array => BIN;
+export const embeddedBin = (): Uint8Array => aset("anat3d");
 export const systems = () => (load(), SYS);
 export const objects = () => (load(), OBJ);
 export const groups = () => (load(), GRP);
@@ -138,15 +139,14 @@ let RAWSRC: Uint8Array | null = null;
 export function prefetchGeo(ids: string[], timeoutMs = 20000): Promise<void> {
 	try {
 		load();
-		if (RAWSRC !== SRC) { RAW.clear(); RAWSRC = SRC; }
-		const src = SRC;
+		const src = sumber(); if (RAWSRC !== src) { RAW.clear(); RAWSRC = src; }
 		const todo = [...new Set(ids)].filter((id) => !GEO.has(id) && !RAW.has(id) && SYS.some((x) => x.id === id));
 		if (!todo.length || typeof Worker === "undefined") return Promise.resolve();
 		const jobs = todo.map((id) => new Promise<void>((res) => {
 			const sy = SYS.find((x) => x.id === id)!; const [off, len, rawLen] = sy.off;
 			try {
 				unzlib(src.slice(GEO0 + off, GEO0 + off + len), { size: rawLen, consume: true }, (err, data) => {
-					if (!err && data && data.length === rawLen && SRC === src && !GEO.has(id)) RAW.set(id, data);
+					if (!err && data && data.length === rawLen && sumber() === src && !GEO.has(id)) RAW.set(id, data);
 					res();
 				});
 			} catch { res(); }
@@ -179,7 +179,7 @@ export function sysPositions(id: string): Float32Array {
 	const h = load();
 	const s = SYS.find((x) => x.id === id); if (!s) throw new Error("sistem tidak dikenal " + id);
 	const [off, len, rawLen] = s.off;
-	const pre = RAWSRC === SRC ? RAW.get(id) : undefined; if (pre) RAW.delete(id);
+	const SRC = sumber(), pre = RAWSRC === SRC ? RAW.get(id) : undefined; if (pre) RAW.delete(id);
 	return decodePos(pre ?? unzlibSync(SRC.subarray(GEO0 + off, GEO0 + off + len), { out: new Uint8Array(rawLen) }), s, h);
 }
 /** Dekode geometri satu sistem (posisi float32 meter, palet per verteks, indeks global dalam sistem). */
@@ -188,7 +188,7 @@ export function sysGeo(id: string): SysGeo {
 	const h = load();
 	const s = SYS.find((x) => x.id === id); if (!s) throw new Error("sistem tidak dikenal " + id);
 	const [off, len, rawLen] = s.off;
-	const pre = RAWSRC === SRC ? RAW.get(id) : undefined; if (pre) RAW.delete(id);
+	const SRC = sumber(), pre = RAWSRC === SRC ? RAW.get(id) : undefined; if (pre) RAW.delete(id);
 	const raw = pre ?? unzlibSync(SRC.subarray(GEO0 + off, GEO0 + off + len), { out: new Uint8Array(rawLen) });
 	const nv = s.nv, nt = s.nt;
 	const pos = decodePos(raw, s, h);
@@ -217,7 +217,7 @@ export function sysGeo(id: string): SysGeo {
 /** Definisi singkat (Wikipedia, bahasa Inggris) untuk nama dasar struktur/grup. */
 export function definition(base: string): string | undefined {
 	const h = load();
-	if (!DEFS) DEFS = JSON.parse(strFromU8(unzlibSync(SRC.subarray(GEO0 + h.defs[0], GEO0 + h.defs[0] + h.defs[1])))) as Record<string, string>;
+	if (!DEFS) { const SRC = sumber(); DEFS = JSON.parse(strFromU8(unzlibSync(SRC.subarray(GEO0 + h.defs[0], GEO0 + h.defs[0] + h.defs[1])))) as Record<string, string>; }
 	return DEFS[base] ?? DEFS[base.replace(/\s*\(.*?\)\s*/g, " ").trim()];
 }
 

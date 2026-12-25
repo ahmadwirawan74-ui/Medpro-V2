@@ -20,6 +20,7 @@ import { renderFavorit } from "./pages/favorit";
 import { renderDashboard } from "./pages/dashboard";
 import { renderGeoHealth } from "./geo/page";
 import { sweepMaps } from "./geo/lib";
+import { bacaSaatBuka, BelumSiap, kartuTunggu } from "./paket-dasar";
 import { renderLatihan } from "./pages/latihan";
 import { renderRemNote } from "./rn/ui";
 import { renderStudio } from "./fc/studio";
@@ -116,7 +117,7 @@ import { renderRehab } from "./rehab/ui";
 import { togglePomo } from "./shell/actions";
 import { homeMode } from "./shell/mode";
 import { applyPrefs, keyFrom, keyOf, ui, type KeyId } from "./shell/prefs";
-import { readState, titleOf, writeState } from "./shell/state";
+import { pasangTunda, readState, titleOf, writeState } from "./shell/state";
 import { TabSet, type HTab } from "./shell/tabs";
 import { renderTampilan } from "./shell/tampilan";
 import { pasangGerak } from "./ui/gerak";
@@ -163,6 +164,7 @@ import { isDarkNow, themeAttr } from "./theme";
 import { chubby } from "./ui/art";
 import { dsRing, tutupPanel } from "./ui/ds";
 import { learnedCount } from "./dz-learn";
+import { nanti } from "./shell/nanti";
 import { DISEASES } from "./med-dis";
 import { avatarButton, bellButton, navLabel, notifications, openActions, pomoMini, quickMenu, topSearch } from "./ui/shell";
 import { NAV_SECTIONS, navBlock, navGeoCard, navPusatGrid, navRecent } from "./ui/sidenav";
@@ -457,8 +459,12 @@ export class MedHubView extends ItemView {
 	get bodyEl(): HTMLElement { return this.mainEl; }
 	/** Bilah atas halaman yang sedang tampil (berada di dalam wadah gulir, seperti 5.13). */
 	get topEl(): HTMLElement | null { return this.mainEl?.querySelector<HTMLElement>(":scope > .mp-topbar") ?? null; }
+	/** 10.0.1: dipasang Beranda. Memperbarui isi kartunya di tempat; false berarti halamannya perlu digambar ulang. */
+	segarDiam: (() => boolean) | null = null;
 	private lastRendered = "";
 	private drawerOpen = false;
+	/** isi laci menu belum dirakit; dirakit saat laci dibuka */
+	private navBasi = false;
 	/** 5.9.1: saat terakhir pengguna mengetik/menyentuh/menggulir di MedPro. */
 	private lastUserAt = 0;
 	private actHooked = false;
@@ -481,6 +487,7 @@ export class MedHubView extends ItemView {
 			if (typing || this.contentEl.querySelector(".mp-ip-jalan") || Date.now() - this.lastUserAt < 1500 || Date.now() - this.softAt < 2000) { this.softT = window.setTimeout(tick, 1200); return; }
 			this.softAt = Date.now();
 			this.tabs?.markDirty();
+			if (this.page === "med" && this.segarDiam?.()) { this.refreshBadges(); return; }
 			this.renderPage();
 		};
 		this.softT = window.setTimeout(tick, 250);
@@ -510,6 +517,8 @@ export class MedHubView extends ItemView {
 		root.setAttr("data-mp-theme", themeAttr(this.plugin.data.settings.theme).attr);
 		this.plugin.applyTheme();
 		if (!this.plugin.lic.ok) { this.tabs = undefined as unknown as TabSet; renderLogin(this.plugin, root); return; }
+		void bacaSaatBuka(this.plugin, (f) => nanti(f, 1500));
+		this.fitObNavbar(); // sebelum ada isinya: memasang variabel pada akar sesudah halaman tergambar memaksa gaya semuanya dihitung dua kali
 		const shell = root.createDiv("mp-shell");
 		root.onkeydown = (e) => this.onKey(e);
 		// 4.3: frasa cepat — ketik ";;" di kolom teks mana pun
@@ -795,18 +804,29 @@ export class MedHubView extends ItemView {
 	private renderL = new Set<() => void>();
 	onRender(f: () => void) { this.renderL.add(f); return () => { this.renderL.delete(f); }; }
 
-	toggleDrawer(open = !this.drawerOpen) { this.drawerOpen = open; this.contentEl.toggleClass("mp-drawer-open", open); if (open) this.navEl.querySelector<HTMLElement>(".mp-nav-item.is-active")?.scrollIntoView({ block: "nearest" }); }
+	toggleDrawer(open = !this.drawerOpen) { this.drawerOpen = open; if (open && this.navBasi) this.renderNav(); this.contentEl.toggleClass("mp-drawer-open", open); if (open) this.navEl.querySelector<HTMLElement>(".mp-nav-item.is-active")?.scrollIntoView({ block: "nearest" }); }
 
 	navQ = "";
 	refreshNav() { this.renderNav(); this.bnavRedraw?.(); }
 	/** Mode Belajar/Klinis berubah → beranda & menu ikut menyesuaikan. */
 	modeChanged() { this.refreshNav(); if (this.page === "med") this.renderPage(); }
 	get mode() { return homeMode(this); }
+	/**
+	 * 10.0.1: angka progres di kaki menu. Menghitungnya memerlukan seluruh basis data penyakit, jadi hasil terakhir disimpan di perangkat
+	 * dan hanya dihitung ulang, sesudah halaman tampil, bila jumlah penyakit yang dipelajari berubah atau MedPro diperbarui.
+	 */
+	private progres(isi: (L: number, N: number) => void) {
+		const K = "medpro-progres", ver = this.plugin.manifest.version, n = ((this.plugin.data.med as { dzLearned?: string[] } | undefined)?.dzLearned ?? []).length, k = this.app.loadLocalStorage(K) as [string, number, number, number] | null;
+		if (k && k[3]) isi(Math.min(k[2], k[3]), k[3]); if (k && k[0] === ver && k[1] === n && k[3]) return;
+		nanti(() => { if (!this.contentEl.isConnected) return; const L = learnedCount(this), N = DISEASES.length; this.app.saveLocalStorage(K, [ver, n, L, N]); isi(L, N); }, k?.[3] ? 5000 : 2500);
+	}
 	private renderNav() {
 		const n = this.navEl; if (!this.tabs) return;
 		const keepY = n.querySelector<HTMLElement>(".mp-nav-list")?.scrollTop ?? 0;
 		n.empty();
 		const narrowNow = this.contentEl.hasClass("mp-narrow");
+		// 10.0.1: di HP laci menu yang tertutup tidak dirakit. Isinya ratusan unsur, dan dulu dibuat ulang pada setiap pindah halaman
+		this.navBasi = narrowNow && !this.drawerOpen; if (this.navBasi) return;
 		const rail = this.railMode && !narrowNow;
 		n.toggleClass("is-rail", rail);
 		n.setAttr("aria-label", "Navigasi MedPro");
@@ -906,14 +926,14 @@ export class MedHubView extends ItemView {
 		// 5.2 (gaya Ceria): kartu progres belajar + alat cepat di kaki sidebar
 		{
 			try {
-				const L = learnedCount(this), N = DISEASES.length;
-				const pc = n.createEl("button", { cls: "mp-nav-prog", attr: { type: "button", "aria-label": `Progres materi: ${L} dari ${N} penyakit dipelajari` } });
-				if (rail) pc.setAttr("data-tooltip-position", "right");
-				dsRing(pc, L / N, `${Math.round((L / N) * 100)}%`, "", { size: rail ? 44 : 42, width: 5 });
-				const pt = pc.createSpan("mp-nav-prog-t"); pt.createSpan({ cls: "mp-nav-prog-h", text: "Progres belajar" });
-				pt.createSpan({ cls: "mp-nav-prog-s", text: `${L}/${N} penyakit dipelajari` });
-				// 5.3: kalimat penyemangat harian (berganti tiap hari)
-				pt.createSpan({ cls: "mp-nav-prog-q", text: `“${ofDay(SHORT, 0)}”` });
+				const pc = n.createEl("button", { cls: "mp-nav-prog", attr: { type: "button" } }); if (rail) pc.setAttr("data-tooltip-position", "right"); pc.createSpan("mp-nav-prog-t").createSpan({ cls: "mp-nav-prog-h", text: "Progres belajar" });
+				this.progres((L, N) => {
+					pc.empty(); pc.setAttr("aria-label", `Progres materi: ${L} dari ${N} penyakit dipelajari`); dsRing(pc, L / N, `${Math.round((L / N) * 100)}%`, "", { size: rail ? 44 : 42, width: 5 });
+					const pt = pc.createSpan("mp-nav-prog-t"); pt.createSpan({ cls: "mp-nav-prog-h", text: "Progres belajar" });
+					pt.createSpan({ cls: "mp-nav-prog-s", text: `${L}/${N} penyakit dipelajari` });
+					// 5.3: kalimat penyemangat harian (berganti tiap hari)
+					pt.createSpan({ cls: "mp-nav-prog-q", text: `“${ofDay(SHORT, 0)}”` });
+				});
 				pc.onclick = () => { this.navigate("medpenyakit"); this.toggleDrawer(false); };
 			} catch (e) { console.error(e); }
 		}
@@ -1128,19 +1148,19 @@ export class MedHubView extends ItemView {
 		const now = Date.now(); this.rpTimes = this.rpTimes.filter((t) => now - t < 4000); if (this.lastRendered === this.page) this.rpTimes.push(now);
 		if (this.rpTimes.length > 16 && !this.rpWarned) { this.rpWarned = true; console.warn(`[MedPro] halaman "${this.page}" digambar ulang ${this.rpTimes.length}× dalam 4 detik`, new Error("asal panggilan").stack); }
 		const m = this.mainEl, T = this.tabs.cur;
-		const keep = this.scrollToNext !== null || this.scrollTopNext ? 0 : m.scrollTop; // dibaca hanya bila perlu (membacanya memaksa tata letak halaman lama)
+		const baru = !m.childElementCount, keep = baru || this.scrollToNext !== null || this.scrollTopNext ? 0 : m.scrollTop; // dibaca hanya bila perlu (membacanya memaksa tata letak halaman lama)
 		hideHover(); sweepMaps(); sapuLepas(); m.empty(); sweepMaps(); sapuLepas();
 		T.alive = true; T.dirty = false; T.touched = false;
-		this.contentEl.setAttr("data-page", this.page); this.contentEl.style.setProperty("--mp-mod", PAGES[this.page]?.color ?? "#1f5fd6");
+		this.contentEl.setAttr("data-page", this.page); // warna modul tidak lagi dipasang di sini: tidak ada gaya yang memakainya, dan mengubahnya memaksa gaya seluruh menu dihitung ulang
 		this.syncTop();
 		this.pageSave = null;
 		const page = m.createDiv("mp-page mp-page-" + this.page);
 		if (this.lastRendered !== this.page) { page.addClass("mp-enter"); this.lastRendered = this.page; }
 		try {
-			this.route(page);
+			this.route(page); if (pasangTunda(this.page)) { page.empty(); this.route(page); }
 		} catch (e) {
-			console.error(e);
-			pageError(page, e as Error, () => this.renderPage());
+			if (e instanceof BelumSiap) { page.empty(); kartuTunggu(page, this.plugin, e.aset, () => this.renderPage()); }
+			else { console.error(e); pageError(page, e as Error, () => this.renderPage()); }
 		}
 		afterRender(this, page);
 		try { iconize(page); } catch (e) { console.error(e); } // sebelum enhancePage: elemen yang ditambahkan sesudahnya diikonkan oleh watchGlyphs
@@ -1151,7 +1171,7 @@ export class MedHubView extends ItemView {
 		const toTop = this.scrollTopNext; this.scrollTopNext = false;
 		const to = this.scrollToNext ?? (toTop ? 0 : keep); this.scrollToNext = null;
 		// 4.5: langsung (tanpa animasi gulir halus) agar halaman baru tidak "meluncur" dari posisi lama
-		m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior });
+		if (to || !baru) m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior }); // wadah yang baru dibuat memang sudah di atas; menggulirnya hanya memaksa tata letak sekali lagi
 		window.requestAnimationFrame(() => { if (m === this.mainEl) m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior }); });
 		this.refreshBadges();
 		for (const f of [...this.renderL]) { try { f(); } catch { /* */ } }

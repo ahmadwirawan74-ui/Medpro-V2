@@ -213,7 +213,7 @@
 .mp .mp-kal-prv { margin: 12px 0; .l { background: #fff; border: 1px solid var(--ds-border); border-radius: 10px; overflow: hidden; svg { width: 100%; height: auto; display: block; } } .n { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; padding-top: 6px; } }
 .mp .mp-kal-tut { width: 100%; th { text-align: left; font-weight: 700; padding: 7px 12px 7px 0; white-space: nowrap; } td { color: var(--ds-text-2); } }
 
-@media (prefers-reduced-motion: reduce) { .mp :is([class*="mp-kal"]), .mp :is([class*="mp-kal"]) * { animation: none !important; transition: none !important; } } .mp.mp-no-motion :is([class*="mp-kal"]), .mp.mp-no-motion :is([class*="mp-kal"]) * { animation: none !important; transition: none !important; }
+/* Animasi dimatikan: aturannya dibuat oleh scripts/build-css.mjs dari semua animasi dan transisi kalender di atas. Pemilih "[class*=mp-kal] *" jangan dipakai lagi: tiap perubahan kelas di mana pun, termasuk di luar MedPro, membuat gaya seluruh isinya dihitung ulang. */
 
 /* ================= HP */
 .mp.mp-narrow .mp-kal-kps.is-gulir { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; > * { flex: none; } }

@@ -5,11 +5,10 @@
  *   • Exercise Markup Language & 3D Human Exercise Model — © 2026 Agrim, lisensi MIT
  *     https://github.com/agrim/exercise-markup-language · https://github.com/agrim/3d-human-exercise-model
  *   • Permukaan tubuh turunan MakeHuman / MPFB (MakeHuman Community) — CC0 1.0
- * Teks lisensi lengkap: assets/LICENSE-gerak3d.md. Paket ditanam di plugin, jadi selalu tersedia tanpa internet.
+ * Teks lisensi lengkap: assets/LICENSE-gerak3d.md. Isinya ada di medpro-dasar.bin (paket-dasar.ts), jadi tersedia tanpa internet.
  */
 import { gunzipSync, strFromU8 } from "fflate";
-import DATA from "../../../assets/gerak3d.bin?gzb64";
-import { b64ToU8 } from "../../geo/lib";
+import { aset } from "../../paket-dasar";
 
 export const ATTR_GERAK = "Model & animasi 3D: Exercise Markup Language / 3D Human Exercise Model © 2026 Agrim (MIT); tubuh dari MakeHuman Community (CC0)";
 export type V3 = [number, number, number];
@@ -104,7 +103,7 @@ export function uraiGerak(b: Uint8Array): PaketGerak {
 
 let PAKET: PaketGerak | null = null;
 /** Paket dibuka saat pertama kali dipakai (±60 ms), bukan ketika plugin dimuat. */
-export function paketGerak(): PaketGerak { return PAKET ??= uraiGerak(gunzipSync(b64ToU8(DATA))); }
+export function paketGerak(): PaketGerak { return PAKET ??= uraiGerak(gunzipSync(aset("gerak3d"))); }
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 /** Nama berbeda tetapi gerak dan alatnya sama. Dipasangkan satu per satu setelah gambar RepDB dan animasinya dilihat berdampingan, bukan ditebak dari kemiripan nama. */
 export const SAMA: Record<string, string> = {

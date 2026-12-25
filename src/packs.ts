@@ -3,6 +3,7 @@
  * - anat3d-hd.bin     : model anatomi HD (±22 MB)
  * - anat3d-female2.bin / anat3d-female2-hd.bin : 5.7 — model perempuan lengkap (ringan ±9 MB / HD ±24 MB)
  * - medpro-ocr.bin    : mesin OCR luring (±4,4 MB)
+ * - anat3d.bin, medpro-dasar.bin : model anatomi ringan dan gambar bawaan (paket-dasar.ts)
  * Diunduh otomatis SEKALI dari GitHub Release versi yang sama, disimpan di folder plugin, lalu dipakai offline.
  */
 import { Notice, normalizePath, requestUrl } from "obsidian";
@@ -28,6 +29,7 @@ export function downloadPack(p: MedProPlugin, f: string, label: string, check: (
 	const job = (async () => {
 		const urls: string[] = [];
 		for (const r of REPOS) urls.push(`https://github.com/${r}/releases/download/${p.manifest.version}/${f}`, `https://github.com/${r}/releases/latest/download/${f}`);
+		/* rilis yang lupa menyertakan paketnya: berkas yang sama ada di folder assets repo */ urls.push(`https://raw.githubusercontent.com/${REPOS[0]}/${p.manifest.version}/assets/${f}`, `https://raw.githubusercontent.com/${REPOS[0]}/main/assets/${f}`);
 		let lastErr = "";
 		for (const url of urls) {
 			try {

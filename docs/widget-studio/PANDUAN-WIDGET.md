@@ -77,19 +77,21 @@ Ikon mata di kanan atas menyamarkan atau menampilkan nama pasien. Dua mode lainn
 | Mode | Artinya |
 |---|---|
 | Otomatis | Mengikuti setelan gerak perangkat, baterai, memori, dan jenis perangkat |
-| Kualitas tinggi | Gambar paling tajam |
-| Seimbang | Pilihan otomatis di komputer |
-| Hemat baterai | Animasi pelan, data disegarkan lebih jarang. Dipilih otomatis pada baterai 20% ke bawah |
-| Gerak minimal | Tanpa animasi berulang. Dipilih otomatis bila perangkat meminta gerak dikurangi |
-| Perangkat ringan | Model 3D dan peta baru dimuat setelah diketuk |
+| Kualitas tinggi | Animasi berjalan terus dan model 3D langsung dimuat. Untuk komputer yang kencang |
+| Seimbang | Diam bila tidak disentuh. Pilihan otomatis di komputer |
+| Hemat baterai | Seperti Seimbang, geraknya lebih pelan dan data disegarkan lebih jarang. Dipilih otomatis pada baterai 20% ke bawah |
+| Gerak minimal | Tanpa animasi sama sekali. Dipilih otomatis bila perangkat meminta gerak dikurangi |
+| Perangkat ringan | Gambar paling sederhana, untuk HP atau komputer lama |
 
-Animasi berhenti saat widget tidak terlihat, saat tab tersembunyi, dan setelah satu menit tanpa sentuhan.
+Sejak 10.0.1 Beranda **diam bila tidak disentuh**. Kartu bergerak selama kursor ada di atasnya, atau beberapa detik sesudah disentuh jari. Model organ dan peta interaktif baru dimuat setelah ditekan. Putaran yang Anda minta sendiri, seperti EKG sebagai monitor dan tahun pada Health Globe, tetap berjalan sampai Anda hentikan. Hanya **Kualitas tinggi** yang bergerak terus-menerus.
+
+Bila data berubah dari perangkat lain, isi kartunya diperbarui di tempat. Halamannya tidak digambar ulang.
 
 ## Sepuluh widget utama
 
 **1. MedPro Atmosphere.** Cuaca kota Anda dengan pemandangan pantai yang mengikuti posisi matahari, bulan, awan, dan hujan. Geser pita jam untuk melihat jam mendatang; pemandangannya ikut berubah. Ketuk suhu, UV, udara, hujan, atau angin untuk grafiknya. Peringatan dini BMKG untuk provinsi Anda muncul di sini.
 
-**2. MedPro Living Anatomy.** Tiga belas organ dan bagian tubuh 3D yang bisa diputar, dengan label. Jantung berdenyut, paru bernapas, lutut menekuk, dan aliran darah atau urine bisa ditampilkan pada organ yang sesuai. **Tebak struktur** hanya menanyakan bagian yang sedang terlihat.
+**2. MedPro Living Anatomy.** Tiga belas organ dan bagian tubuh 3D, dengan label. Kartu menampilkan gambarnya dulu; tekan **Putar 3D** untuk memuat model yang bisa diputar. Jantung berdenyut, paru bernapas, lutut menekuk, dan aliran darah atau urine bisa ditampilkan pada organ yang sesuai. **Tebak struktur** hanya menanyakan bagian yang sedang terlihat.
 
 **3. MedPro GeoPulse.** Peta 38 provinsi dengan data Profil Kesehatan Indonesia dan SKI, gempa dan peringatan BMKG, cuaca, serta fasilitas yang Anda impor. Di layar sentuh, geser peta dengan dua jari supaya halaman tetap bisa digulir.
 

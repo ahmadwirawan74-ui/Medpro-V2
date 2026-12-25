@@ -1,5 +1,34 @@
 # Riwayat perubahan
 
+## 10.0.1 — Lebih ringan dan aman dipasang di HP
+
+### Diperbaiki
+- **Obsidian tertutup paksa di HP saat memasang lewat BRAT.** `main.js` turun dari 35,4 MB menjadi 10,6 MB dan hanya berisi huruf ASCII, karena Obsidian di HP memuatnya sebagai satu teks utuh. Gambar dan model bawaan pindah ke `medpro-dasar.bin` (4,8 MB) dan `anat3d.bin` (6,5 MB), yang diunduh satu kali sesudah plugin terpasang.
+- **MedPro berat walau hanya dibiarkan terbuka.** Kartu Beranda, maskot, dan gambar kepala halaman bergerak sekitar lima detik saat halaman dibuka, lalu diam. Kartu bergerak lagi saat disorot kursor atau disentuh.
+- **Menggulir tersendat.** Area gulir kini digerakkan GPU sebagai satu lapisan, dan kaca buram pada bilah atas serta bilah lengket diganti warna polos yang sama. Animasi masuk tidak lagi meninggalkan puluhan lapisan GPU.
+- **Beranda digambar ulang seluruhnya** ketika data berubah di perangkat lain. Sekarang hanya kartu yang berubah.
+- Aturan gaya yang membuat seluruh jendela Obsidian dihitung ulang pada tiap perubahan kecil, termasuk di luar MedPro.
+- Memori yang tertinggal setiap kali plugin dimatikan, dinyalakan, atau diperbarui.
+- Pusat Komando gagal tampil.
+- Nama samaran bisa bertukar terus bila ada pasien yang memang bernama "Pasien A" atau "Pasien B".
+- Label organ di Living Anatomy menunjuk ke bagian yang berada di depannya.
+- Kartu di HP yang teksnya terpotong: Terakhir dibuka, Mutiara klinis, Pencapaian, dan keterangan warna GeoPulse.
+- Bilah gulir mendatar di menu samping pada Windows dan Linux.
+
+### Berubah
+- **Living Anatomy** menampilkan gambar organ berlabel lebih dulu. Model 3D disusun setelah Anda menekan **Putar 3D**.
+- **GeoPulse** menampilkan peta datar. Peta interaktif dimuat setelah ditekan.
+- Saat Obsidian dibuka, hanya dua bagian kecil MedPro yang dimuat. Bagian lain menyusul saat halamannya dibuka.
+- Mode **Kualitas tinggi** di Pengaturan Beranda tetap bergerak terus seperti sebelumnya.
+- Rilis GitHub kini memuat dua berkas tambahan yang wajib ada: `anat3d.bin` dan `medpro-dasar.bin`.
+
+### Tidak berubah
+- Data, database medis, game, akun, dan paket. Tidak ada migrasi data.
+
+### Batas
+- Belum diuji di HP asli maupun Windows. Kedipan layar tidak berhasil ditimbulkan di komputer uji, jadi yang diperbaiki adalah semua penyebab yang mungkin ditemukan, bukan satu penyebab yang terbukti.
+- Angka sebelum dan sesudah ada di `docs/widget-studio/LAPORAN-PERFORMA.md`.
+
 ## 10.0.0 — Beranda widget dan satu alur kasus
 
 ### Baru

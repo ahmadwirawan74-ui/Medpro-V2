@@ -1,7 +1,7 @@
 <!-- widget-studio -->
-# Uji 10.0.0, 25 Desember 2026
+# Uji 10.0.1, 25 Desember 2026
 
-- [Laporan uji Beranda 10 dan alur kasus](docs/widget-studio/LAPORAN-UJI.md)
+- [Laporan uji 10.0.1, Beranda 10, dan alur kasus](docs/widget-studio/LAPORAN-UJI.md)
 - [Matriks kompatibilitas](docs/widget-studio/MATRIKS-KOMPATIBILITAS.md)
 <!-- /widget-studio -->
 

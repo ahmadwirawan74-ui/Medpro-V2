@@ -21,6 +21,7 @@ import { ks } from "../klinik";
 import { cppt, cpptNewNote, cpptNewPatient, cpptOpenPatient } from "../med-cppt";
 import type { Disease } from "../med-dis";
 import { DISEASES } from "../med-dis";
+import { nanti } from "../shell/nanti";
 import type { Drug } from "../med-data";
 import { jaga } from "../med-jaga";
 import { SKDI_SYS } from "../med-skdi";
@@ -135,8 +136,16 @@ export function wPinned(h: HTMLElement, { hub }: Ctx) {
 }
 
 // ================================================================ materi harian
-const POOL4 = DISEASES.filter((d) => /^(4|3)/.test(d.lvl) && DEEP[d.id]);
-export const diseaseOfDay = (off = 0): Disease => { const P = POOL4.length ? POOL4 : DISEASES; return P[(dayNumber() * 37 + off * 101) % P.length]; };
+let POOL = null as Disease[] | null; /** dihitung saat dipakai, supaya basis data penyakit tidak ikut dimuat bersama Beranda */ const pool4 = () => (POOL ??= DISEASES.filter((d) => /^(4|3)/.test(d.lvl) && DEEP[d.id]));
+export const diseaseOfDay = (off = 0): Disease => { const Q = pool4(), P = Q.length ? Q : DISEASES; return P[(dayNumber() * 37 + off * 101) % P.length]; };
+/**
+ * Nama penyakit hari ini tanpa memuat basis datanya. Hasilnya disimpan di perangkat untuk hari itu; bila belum ada, dihitung beberapa detik kemudian dan null dikembalikan dulu.
+ */
+export function namaHariIni(hub: HubView): { id: string; name: string } | null {
+	const K = "medpro-dz-hari", kunci = `${hub.plugin.manifest.version}|${dayNumber()}`, s = hub.app.loadLocalStorage(K) as [string, string, string] | null; if (s && s[0] === kunci) return { id: s[1], name: s[2] };
+	if (cariHari !== kunci) { cariHari = kunci; nanti(() => { const d = diseaseOfDay(); hub.app.saveLocalStorage(K, [kunci, d.id, d.name]); }, 5000); } return null;
+}
+let cariHari = "";
 export function wDisease(h: HTMLElement, { hub }: Ctx) {
 	let off = 0; const b = pane(h, { title: "Penyakit hari ini", icon: "virus", right: (r) => ib(r, "shuffle", "Penyakit lain", () => { off++; draw(); }, { cls: "is-sm" }) }), w = b.createDiv();
 	const draw = () => {

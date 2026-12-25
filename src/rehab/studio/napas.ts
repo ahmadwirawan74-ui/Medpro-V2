@@ -4,6 +4,7 @@ import { uid } from "../../kit";
 import { arenaAddXp } from "../../arena";
 import { angkaI, angkaK, baris, chip, dsEmpty, ik, isian, kabar, kartu, ket, peringatan, pilihI, skala, tb } from "./bagian";
 import { Anatomi9, DADA9, PANGGUL9, WAJAH9 } from "./anatomi9";
+import { BelumSiap } from "../../paket-dasar";
 import { DIAGRAM_FOTO } from "./potret";
 import { hariIni, pergi9, S9, simpan9 } from "./inti";
 import { namaPasien } from "./klinik";
@@ -45,7 +46,7 @@ const GW: [string, string, string][] = [["alis", "Angkat alis", "M. frontalis"],
 export function wajahOtot(h: HTMLElement, tinggi = "320px") { const A = new Anatomi9(h, { bagian: WAJAH9, pusat: [0, 1.578, .02], tinggi: .30, yaw: 22, pitch: 2, h: tinggi }), c = h.createDiv("mp-r9-cp"), n = ket(h, ""); const p = (i: number) => { A.sorot = new Set([GW[i][0]]); n.setText(`${GW[i][1]}: ${GW[i][2]}`); c.querySelectorAll(".mp-k-chip").forEach((x, j) => x.toggleClass("is-on", i === j)); A.gambar(); }; GW.forEach((g, i) => chip(c, g[1], !i, () => p(i))); p(0); return A; }
 /** Potret otot wajah untuk kartu latihan: digambar sekali dari model anatomi MedPro lalu disimpan di memori. */
 let FW: string | null | undefined;
-export function fotoWajah(): string | null { if (FW !== undefined) return FW; const w = document.body.createDiv({ cls: "mp" }); w.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:320px"; try { const A = new Anatomi9(w, { bagian: WAJAH9, pusat: [0, 1.578, .02], tinggi: .30, yaw: 22, pitch: 2, h: "320px" }); A.sorot = new Set(["senyum"]); A.gambar(); const s = A.el.querySelector("canvas"), c = document.createElement("canvas"); c.width = c.height = 320; const g = c.getContext("2d"); if (s && g && s.width > 4 && A.jumlah) { const q = g.createLinearGradient(0, 0, 0, 320); q.addColorStop(0, "#f2f8fe"); q.addColorStop(1, "#dcecfa"); g.fillStyle = q; g.fillRect(0, 0, 320, 320); g.drawImage(s, 0, 0, 320, 320); FW = c.toDataURL("image/jpeg", .88); } else FW = null; A.buang(); } catch { FW = null; } w.remove(); return FW; }
+export function fotoWajah(): string | null { if (FW !== undefined) return FW; const w = document.body.createDiv({ cls: "mp" }); w.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:320px"; try { const A = new Anatomi9(w, { bagian: WAJAH9, pusat: [0, 1.578, .02], tinggi: .30, yaw: 22, pitch: 2, h: "320px" }); A.sorot = new Set(["senyum"]); A.gambar(); const s = A.el.querySelector("canvas"), c = document.createElement("canvas"); c.width = c.height = 320; const g = c.getContext("2d"); if (s && g && s.width > 4 && A.jumlah) { const q = g.createLinearGradient(0, 0, 0, 320); q.addColorStop(0, "#f2f8fe"); q.addColorStop(1, "#dcecfa"); g.fillStyle = q; g.fillRect(0, 0, 320, 320); g.drawImage(s, 0, 0, 320, 320); FW = c.toDataURL("image/jpeg", .88); } else FW = null; A.buang(); } catch (e) { w.remove(); /* model anatomi belum terbaca: coba lagi nanti, jangan dianggap gagal */ if (e instanceof BelumSiap) throw e; FW = null; } w.remove(); return FW ?? null; }
 DIAGRAM_FOTO.set("wajah", fotoWajah);
 /** Model anatomi bergerak yang menemani latihan napas, dasar panggul, dan wajah di halaman rincian. */
 export const ANATOMI_LAT: Record<string, { t: string; sub: string; f: (h: HTMLElement) => unknown }> = {

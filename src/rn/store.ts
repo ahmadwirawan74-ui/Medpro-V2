@@ -18,13 +18,10 @@ import { decGz, decMd, encGz, ensureDir, fcInit, getCard, putCard, snapshot } fr
 import { replay, type Rating } from "../fc/fsrs";
 import { fcSet } from "../fc/store";
 import { applyOverrides } from "./links";
+import { PACK_MD, PACK_OLD, RN_DIR } from "./kenali";
 
-export const RN_DIR = "MedPro/RemNote";
-const PACK_MD = `${RN_DIR}/catatan-remnote.md`;
-const PACK_OLD = `${RN_DIR}/catatan.json`;
-const PROG_OLD = `${RN_DIR}/progres.json`;
 const IMG_DIR = `${RN_DIR}/gambar`;
-export { RN_GAP };
+export { RN_DIR, RN_GAP };
 
 interface RnState { idx: RnIndex | null; ioAll: boolean; ioMode?: "all" | "one" | "seq"; diff?: { t: number; add: number; chg: number; del: number; addT: string[] } }
 export const rnState = (hub: HubView) => store<RnState>(hub, "rn", () => ({ idx: null, ioAll: true }));
@@ -159,11 +156,6 @@ export async function rnRemove(hub: HubView) {
 	await snapshot("sebelum-hapus-remnote");
 	for (const f of [PACK_MD, PACK_OLD]) { try { if (await a.exists(normalizePath(f))) await a.remove(normalizePath(f)); } catch (e) { console.error(e); } }
 	rnState(hub).idx = null; hub.plugin.requestSave(); PK = null; PK_MADE = 0;
-}
-/** Jadwal kotak lama (5.12) untuk dipindahkan ke FSRS. */
-export async function legacyRnProgress(p: MedProPlugin): Promise<Record<string, [number, string]> | undefined> {
-	try { const a = p.app.vault.adapter; if (await a.exists(normalizePath(PROG_OLD))) return (JSON.parse(await a.read(normalizePath(PROG_OLD))) as { s?: Record<string, [number, string]> }).s; } catch { /* */ }
-	return undefined;
 }
 
 // ------------------------------------------------------------------ gambar (online atau salinan offline di vault)

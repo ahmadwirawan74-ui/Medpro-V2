@@ -99,7 +99,7 @@
 .mp .mp-theme-sw.is-modern-light { background: radial-gradient(circle at 50% 120%, #9cc7ff, #eef4ff 70%); }
 .mp .mp-theme-check { margin-left: auto; }
 /* warna teks dihitung ulang di root tema (bukan diwarisi dari tema Obsidian) */
-.mp[data-mp-theme^="modern"], body[class*="mp-theme-modern"] .mp-modal { color: var(--text-normal); }
+.mp[data-mp-theme^="modern"], body:is(.mp-theme-modern-dark, .mp-theme-modern-light) .mp-modal { color: var(--text-normal); }
 .mp[data-mp-theme^="modern"] :is(h1, h2, h3, h4, h5, h6, strong, b, label, th, td, li, p, summary) { color: inherit; }
 .mp[data-mp-theme^="modern"] :is(input, select, textarea) { color: var(--text-normal); background-color: var(--k-sunk); border-color: var(--mp-line); }
 .mp[data-mp-theme="modern-dark"] select option { color: #061a4f; background: #fff; }

@@ -72,8 +72,8 @@ export function applyPrefs(p: MedProPlugin, roots: HTMLElement[]) {
 	applyBodyTheme(th); b.addClass("mp-ui"); b.toggleClass("mp-hc", u.hc);
 	for (const r of roots) {
 		const narrow = r.hasClass("mp-narrow"), V = prefVars(u, narrow);
-		for (const k in V) { if (V[k]) r.style.setProperty(k, V[k]); else if (r.style.getPropertyValue(k)) r.style.removeProperty(k); }
-		r.setAttr("data-mp-theme", themeAttr(th).attr); r.removeClass("mp-glass");
+		for (const k in V) { const l = r.style.getPropertyValue(k); if (V[k]) { if (l !== V[k]) r.style.setProperty(k, V[k]); } else if (l) r.style.removeProperty(k); }
+		if (r.dataset.mpTheme !== themeAttr(th).attr) r.dataset.mpTheme = themeAttr(th).attr; r.removeClass("mp-glass");
 		r.toggleClass("mp-amoled", th === "pro-amoled"); r.toggleClass("is-dark", isDarkNow(th));
 		r.toggleClass("mp-fzoom", zoomOf(u, narrow) !== 1);
 		r.toggleClass("mp-dens-compact", (narrow ? u.densHp : u.dens) === "compact"); r.toggleClass("mp-dens-comfy", (narrow ? u.densHp : u.dens) === "comfy");

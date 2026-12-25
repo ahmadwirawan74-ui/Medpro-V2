@@ -113,8 +113,8 @@
 .mp[data-mp-theme^="pro"] .mp-nav.is-rail .mp-nav-prog { padding: 6px; justify-content: center; margin: 8px 0; }
 .mp[data-mp-theme^="pro"] .mp-nav.is-rail :is(.mp-nav-prog-t, .mp-nav-tools) { display: none; }
 
-/* ---------- Bilah atas transparan + kolom cari pil ---------- */
-.mp[data-mp-theme^="pro"] .mp-topbar { background: color-mix(in srgb, var(--ds-bg) 78%, transparent); border-bottom: 0; min-height: var(--ds-top-h); padding: 0 28px; gap: 14px; }
+/* ---------- Bilah atas + kolom cari pil ---------- (10.0.1: warna polos seperti di HP; kaca buram di atas halaman yang digulir harus dihitung ulang tiap bingkai) */
+.mp[data-mp-theme^="pro"] .mp-topbar { background: var(--ds-bg); border-bottom: 0; min-height: var(--ds-top-h); padding: 0 28px; gap: 14px; }
 .mp[data-mp-theme^="pro"] .mp-top-search { width: clamp(240px, 34vw, 520px); height: 48px; border-radius: 99px; border: 1px solid var(--ds-border); background: var(--ds-surface); box-shadow: var(--ds-shadow-sm); padding: 0 10px 0 18px; }
 .mp[data-mp-theme^="pro"] .mp-top-search-ic svg { width: 20px; height: 20px; color: var(--ds-text-2); }
 .mp[data-mp-theme^="pro"] .mp-top-search-t { font-size: 14px; }

@@ -26,7 +26,7 @@
 
 ## Ukuran
 
-`main.js` 33,9 MB dan `styles.css` 2,8 MB. Sejak 9.1.0 `main.js` memang sudah lebih dari 25 MB. BRAT di Android pada perangkat dengan memori kecil mungkin lambat memuatnya; belum diuji.
+Pada 9.3.0 `main.js` 33,9 MB, dan pada 10.0.0 35,4 MB. Ukuran itu menutup paksa Obsidian di HP saat dipasang lewat BRAT. Sejak 10.0.1 `main.js` 10,6 MB; animasi latihan 3D ada di `medpro-dasar.bin` yang diunduh satu kali.
 
 ## Versi lama
 

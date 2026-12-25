@@ -1,7 +1,7 @@
 {
   "id": "medpro-all-in-one",
   "name": "MedPro All In One",
-  "version": "10.0.0",
+  "version": "10.0.1",
   "minAppVersion": "1.4.0",
   "description": "Beranda widget yang bisa disusun sendiri dengan ruang Belajar dan Klinis. Materi SKDI, atlas 3D, 14 alat klinis (cairan, pengenceran obat, elektrolit, timer, laporan, dan lainnya), kuis, flashcard, Pomodoro, obat, resep, CPPT, kalkulator, Rehab & Olahraga, GeoHealth dan Pixel Clinic. Perlu akun dari admin.",
   "author": "Ahmad Wirawan",

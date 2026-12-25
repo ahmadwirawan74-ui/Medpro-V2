@@ -1,61 +1,87 @@
-# Laporan performa 10.0.0, 25 Desember 2026
+# Laporan performa 10.0.1, 25 Desember 2026
 
-Diukur di Chromium pada server dua inti **tanpa GPU**, jadi semua gambar 3D dan kanvas dikerjakan prosesor. Angka di perangkat dengan GPU seharusnya lebih ringan, tetapi **belum diukur**. Baterai HP juga belum diukur.
+Diukur di **Obsidian 1.14.4 asli** untuk Linux, pada komputer dua inti **tanpa kartu grafis**, dengan data contoh yang sama. Tiga versi diukur bergantian dalam satu sesi, dua atau tiga kali. "4 kali" dan "6 kali lebih pelan" berarti prosesor utas utama diperlambat untuk meniru laptop lama dan HP. Belum diukur di HP asli maupun Windows.
 
-## Membuka Beranda
+## Koreksi untuk laporan 10.0.0
 
-| | Beranda klasik 9.x | Beranda 10, preset Utama |
-|---|---:|---:|
-| Desktop 1440×900: kerja sebelum layar bisa dipakai | 130 ms | 55 ms |
-| Desktop: semua widget yang terlihat selesai | tidak dipisah | 338 ms |
-| Desktop: tugas terpanjang | tidak dicatat | 171 ms |
-| Ponsel 412×915 (emulasi): kerja sebelum layar bisa dipakai | 121 ms | 34 ms |
-| Ponsel: semua widget yang terlihat selesai | tidak dipisah | 122 ms |
+Laporan 10.0.0 mencatat Beranda memakai 61% utas utama saat didiamkan, lalu menganggapnya wajar untuk komputer tanpa GPU. Penilaian itu keliru. Beban sebesar itu terasa di perangkat pengguna, dan angkanya belum menghitung kerja penggambaran di luar utas utama. Mulai 10.0.1 Beranda tidak menggambar apa pun bila tidak disentuh.
 
-Beranda 10 menampilkan rangka dulu, lalu mengisi widget yang terlihat. Widget di bawah layar baru dibuat saat digulir. Angka antar-pengukuran bisa berbeda sekitar 40%.
+## Memasang dan memuat
+
+| | 9.3.0 | 10.0.0 | 10.0.1 |
+|---|---:|---:|---:|
+| `main.js` | 33,9 MB | 35,4 MB | **10,6 MB** |
+| Memuat plugin saat Obsidian dibuka | 1,2 detik | 1,3 detik | **0,27 detik** |
+| Sama, prosesor 6 kali lebih pelan | 8,1 detik | 9,7 detik | **1,7 detik** |
+| Memori JavaScript setelah dimuat | 186 MB | 190 MB | **47 MB** |
+| Sama, setelah plugin dimatikan lalu dinyalakan | 186 MB | 343 MB | **47 MB** |
+
+`main.js` 10.0.0 juga memuat huruf di luar Latin-1, sehingga teksnya memakan dua bita per huruf di memori, sekitar 71 MB, dan disalin beberapa kali saat BRAT memasangnya. `main.js` 10.0.1 hanya berisi ASCII.
+
+## Membuka Beranda, prosesor 4 kali lebih pelan
+
+| | 9.3.0 | 10.0.0, preset Utama | 10.0.1, preset Utama |
+|---|---:|---:|---:|
+| Kartu pertama tampil | 3,9 detik | 2,3 detik | **1,0 detik** |
+| Semua kartu yang terlihat selesai | 3,9 detik | 7,1 detik | **1,5 detik** |
+| Macet paling lama | 3,9 detik | 2,3 detik | **1,0 detik** |
+
+## Pindah halaman, prosesor 4 kali lebih pelan
+
+Rata-rata sembilan halaman: Penyakit, Obat, Lab, Jadwal, CPPT, Resep, EKG, Latihan, dan Beranda.
+
+| 9.3.0 | 10.0.0 | 10.0.1 |
+|---:|---:|---:|
+| 0,82 detik | 0,82 detik | **0,43 detik** |
+
+Pembukaan pertama sebuah halaman bisa lebih lama, karena bagian kodenya baru dikembangkan saat itu.
+
+## Menggulir tanpa kartu grafis
+
+Bingkai per detik saat halaman digulir dengan roda tetikus. Ini keadaan terberat, karena prosesor mengerjakan tugas GPU. Dengan kartu grafis angkanya akan lebih tinggi pada semua versi.
+
+| | 9.3.0 | 10.0.0 | 10.0.1 |
+|---|---:|---:|---:|
+| Beranda | 8 | 5 | **11** |
+| Daftar penyakit | 4 | 4 | **9–10** |
+| Obat | 18–20 | 19–20 | **27–28** |
+| Sinkron PC dan HP | 14–17 | 9–12 | **34–36** |
 
 ## Saat didiamkan
 
-Preset Utama, desktop, animasi menyala. "Skrip" adalah kode MedPro sendiri; sisanya penggambaran oleh peramban tanpa GPU.
+Beban semua proses Obsidian, dalam persen satu inti prosesor, sepuluh detik setelah halaman dibuka.
 
-| Mode | Utas utama | Skrip | Bingkai per detik | Memori |
-|---|---:|---:|---:|---:|
-| Kualitas tinggi | 61% | 1,9% | 40 | 53 MB |
-| Seimbang (bawaan komputer) | 61% | 1,9% | 41 | 55 MB |
-| Hemat baterai | 46% | 1,2% | 12 | 51 MB |
-| Perangkat ringan | 22% | 1,2% | 10 | 51 MB |
-| Gerak minimal | 3% | 0,1% | 0 | 50 MB |
+| | 9.3.0 | 10.0.0 | 10.0.1 |
+|---|---:|---:|---:|
+| Beranda | 178% | 190% | **4–9%** |
+| Beranda klasik 9.x | 178% | 182% | **0%** |
+| Sinkron PC dan HP | 87% | 91% | **0%** |
 
-Pada ukuran ponsel, mode Seimbang memakai 16% utas utama dan 1,1% skrip.
+Dari 199 halaman, tujuh masih bergerak saat didiamkan karena memang itu fungsinya: simulator ventilator, Code Blue, auskultasi, vertigo, gawat darurat, dan dua layar monitor.
 
-**Istirahat sendiri.** Setelah 60 detik tanpa sentuhan, bingkai turun dari 84 menjadi 0 per dua detik, lalu kembali begitu disentuh. Saat tab tersembunyi: 0 bingkai.
+## Lapisan GPU
+
+Makin banyak lapisan, makin banyak memori grafis yang terpakai. Bila memorinya habis, bagian layar bisa kosong sekejap.
+
+| | 9.3.0 | 10.0.0 | 10.0.1 |
+|---|---:|---:|---:|
+| Beranda | 113 | 72 | **43** |
+| Daftar penyakit | 75 | 75 | **45** |
+| Obat | 108 | 108 | **39** |
 
 ## Kebocoran
 
-15 kali membuka dan meninggalkan Beranda:
+Plugin dimatikan dan dinyalakan tiga kali, sambil membuka Beranda, Penyakit, dan Obat: memori kembali ke 12 MB setiap kali, dan salinan plugin yang lama hilang dari memori.
 
-| | Desktop | Ponsel |
-|---|---:|---:|
-| Elemen halaman | 3.865 → 1.403 | 3.070 → 1.266 |
-| Pendengar kejadian | 324 → 33 | 214 → 32 |
-| Memori | 37,1 → 36,8 MB | 35,6 → 35,4 MB |
-| Penjadwal yang tertinggal | 0 | 0 |
+## Penyebab yang ditemukan
 
-## Jaringan
+1. **Gaya dihitung ulang terus.** Pemilih `[class*="mp-kal"] *`, `.mp *::before`, dan `::highlight()` tanpa kelas membuat seluruh jendela, termasuk Obsidian sendiri, dihitung ulang pada tiap perubahan kelas.
+2. **Tidak ada yang pernah berhenti.** Kanvas, maskot, blur, dan WebGL Living Anatomy bergerak selama Beranda terbuka.
+3. **Area gulir dilukis ulang tiap bingkai.** Latar bergradien membuat Chromium tidak bisa menggulirnya sebagai satu lapisan pada layar 100–125%.
+4. **Kaca buram pada bilah yang lengket** harus dikaburkan ulang pada tiap bingkai.
+5. **Animasi masuk menahan lapisan GPU** selamanya, sehingga yang menumpuk di atasnya ikut dipisah.
+6. **Satu berkas besar.** Semua kode dan gambar diuraikan saat Obsidian dibuka, walau MedPro tidak dibuka.
 
-Tiga permintaan saat pertama dibuka (cuaca, udara, peringatan BMKG). Tidak ada permintaan tambahan setelah tiga kali dibuka ulang, karena widget berbagi simpanan yang sama.
+## Supaya tidak terulang
 
-## Ukuran
-
-| Berkas | 9.3.0 | 10.0.0 |
-|---|---:|---:|
-| `main.js` | 33,89 MB | 35,41 MB |
-| `styles.css` | 2,76 MB | 3,05 MB |
-
-Tambahan aset: gambar ruang kerja 594 KB dan data dunia 269 KB, keduanya di dalam `main.js`.
-
-## Yang diperbaiki setelah diukur
-
-- GeoPulse melukis ulang peta terus-menerus untuk denyut penandanya: 101% menjadi 0,1% utas utama.
-- Label anatomi menghitung ulang tata letak tiap bingkai.
-- Penjadwal bersama sempat memeriksa 60 kali per detik walaupun tidak ada yang perlu digambar.
+`npm run test:ringan` gagal bila penyebab nomor 1, 3, 4, 5, atau 6 kembali. GitHub Actions menjalankannya pada setiap perubahan, dan menolak `main.js` di atas 15 MB. Ketika dijalankan pada berkas gaya 10.0.0, uji ini memang gagal.

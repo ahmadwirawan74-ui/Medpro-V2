@@ -13,6 +13,17 @@
 <img src="docs/screenshots/klasik-beranda.webp" width="900" alt="Beranda MedPro dengan tampilan 5.13.0 dan ikon medis baru">
 </div>
 
+## 10.0.1 — Lebih ringan dan aman dipasang di HP
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil pengukuran](docs/widget-studio/LAPORAN-PERFORMA.md) · [Hasil uji](docs/widget-studio/LAPORAN-UJI.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
+
+- **Pemasangan lewat BRAT di HP.** `main.js` turun dari 35 MB menjadi 11 MB. Gambar dan model anatomi diunduh satu kali sesudah plugin terpasang.
+- **Diam bila tidak dipakai.** Kartu Beranda bergerak saat disorot atau disentuh. Beban Beranda yang didiamkan turun dari 190% menjadi di bawah 10% satu inti prosesor.
+- **Lebih cepat.** Di komputer uji tanpa kartu grafis, Beranda terbuka hampir lima kali lebih cepat daripada 10.0.0, dan pindah halaman sekitar dua kali lebih cepat.
+- **Tidak ada data yang berubah.** Catatan, pasien, progres, game, akun, dan paket tetap sama.
+
+Belum diuji di HP asli dan Windows.
+
 ## 10.0.0 — Beranda widget dan satu alur kasus
 
 [Pemasangan](INSTALLATION-GUIDE.md) · [Panduan widget](docs/widget-studio/PANDUAN-WIDGET.md) · [Alur kasus](docs/widget-studio/ALUR-KASUS.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil uji](docs/widget-studio/LAPORAN-UJI.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
@@ -349,12 +360,21 @@ Navigasi yang sederhana: **pencarian di atas beranda**, menu samping per kategor
 2. Buka *Settings → BRAT → Add Beta plugin*.
 3. Masukkan `ahmadwirawan74-ui/Medpro-V2`, lalu aktifkan **MedPro All In One**.
 
-### Model anatomi HD & mesin OCR (diunduh otomatis)
-Sejak 3.2 `main.js` dibuat ramping (±17 MB; ±19 MB sejak 5.0 karena game Pixel Clinic; ±21 MB sejak 5.1 karena materi lengkap penyakit & PF) agar bisa dipasang BRAT di Android. Model HD (±22 MB), model perempuan tubuh lengkap (HD ±23 MB atau ringan ±7,4 MB, sejak 5.7), dan mesin OCR (±4,4 MB) **diunduh otomatis sekali** dari Release GitHub saat pertama dibutuhkan, lalu tersimpan di folder plugin dan bisa dipakai offline (di HP, model HD menunggu Anda menekan **Unduh HD** agar kuota tidak terpakai diam-diam). Tanpa internet? Unduh `anat3d-hd.bin`/`anat3d-female2.bin`/`anat3d-female2-hd.bin`/`medpro-ocr.bin` dari halaman Release lalu pakai tombol **Impor file**. Ganti ke **Ringan** dari tombol di halaman Anatomi 3D atau dari pengaturan bila HP terasa berat. Gambar medis asli (rontgen, CT, funduskopi) diambil dari Wikimedia Commons berlisensi bebas saat pertama kali dibuka lalu disimpan offline; tiap gambar mencantumkan sumber, penulis, lisensi, serta tombol **Buka di Radiopaedia**.
+### Yang diunduh sesudah dipasang
+BRAT hanya memasang `main.js` (±11 MB), `manifest.json`, dan `styles.css`. Berkasnya sengaja kecil, karena BRAT di Android memuat `main.js` sebagai satu teks dan berkas puluhan MB menutup paksa Obsidian. Gambar dan model bawaan ada di dua paket yang **diunduh satu kali** beberapa detik sesudah MedPro aktif, lalu dipakai tanpa internet:
+
+| Paket | Ukuran | Isi |
+|---|---:|---|
+| `anat3d.bin` | 6,5 MB | model anatomi ringan |
+| `medpro-dasar.bin` | 4,8 MB | atlas 2D, animasi latihan 3D, batas kabupaten, ruang kerja, dan potret organ |
+
+Selama paketnya belum selesai diunduh, halaman yang memerlukannya menampilkan keterangan dan tombol **Coba unduh lagi** atau **Pilih berkas**. Bagian lain MedPro tetap bisa dipakai.
+
+Model HD (±22 MB), model perempuan tubuh lengkap (HD ±23 MB atau ringan ±7,4 MB, sejak 5.7), dan mesin OCR (±4,4 MB) **diunduh otomatis sekali** dari Release GitHub saat pertama dibutuhkan, lalu tersimpan di folder plugin dan bisa dipakai offline (di HP, model HD menunggu Anda menekan **Unduh HD** agar kuota tidak terpakai diam-diam). Tanpa internet? Unduh `anat3d-hd.bin`/`anat3d-female2.bin`/`anat3d-female2-hd.bin`/`medpro-ocr.bin` dari halaman Release lalu pakai tombol **Impor file**. Ganti ke **Ringan** dari tombol di halaman Anatomi 3D atau dari pengaturan bila HP terasa berat. Gambar medis asli (rontgen, CT, funduskopi) diambil dari Wikimedia Commons berlisensi bebas saat pertama kali dibuka lalu disimpan offline; tiap gambar mencantumkan sumber, penulis, lisensi, serta tombol **Buka di Radiopaedia**.
 
 ### Manual
-1. Unduh `main.js`, `manifest.json`, dan `styles.css` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest).
-2. Salin ketiganya ke `<vault>/.obsidian/plugins/medpro-all-in-one/`.
+1. Unduh `main.js`, `manifest.json`, `styles.css`, `anat3d.bin`, dan `medpro-dasar.bin` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest). Dua berkas `.bin` itu boleh dilewati bila perangkatnya tersambung internet.
+2. Salin semuanya ke `<vault>/.obsidian/plugins/medpro-all-in-one/`.
 3. Muat ulang Obsidian, lalu aktifkan plugin di *Settings → Community plugins*.
 
 Buka MedPro lewat ikon 🩺 di ribbon atau perintah **"MedPro All In One: Buka MedPro"**. Setiap bagian juga punya perintah sendiri (mis. *MedPro All In One: Buka Anatomi 3D*).
@@ -369,7 +389,7 @@ Data lama **tidak hilang**. Saat MedPro pertama dibuka, muncul tombol **Impor se
 
 ## 🔒 Privasi
 
-- Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**), **widget Beranda** (Open-Meteo, BMKG, RainViewer, Europe PMC, dan Bank Dunia; yang dikirim hanya koordinat yang dibulatkan sekitar 1 km, nama kota yang Anda cari, atau topik jurnal — **tanpa akun dan tanpa data pasien**), pengambilan gambar medis dari Wikimedia Commons (hanya saat atlas menampilkannya; tanpa data pasien), server **CPPT tim** Google Sheets **milik Anda sendiri** (opsional; bila diaktifkan, data pasien CPPT disinkronkan otomatis ke spreadsheet itu dan ke rekan yang memegang kunci ruangan yang sama), unduhan sekali paket model HD & mesin OCR dari Release GitHub MedPro (tanpa data apa pun), dan — **hanya bila Anda mengisi kredensial dan menekan tombol kirim** di halaman Ekspor RME — pengiriman data kunjungan ke **SATUSEHAT Kemenkes** (api-satusehat.kemkes.go.id) atau **PCare BPJS Kesehatan** (apijkn.bpjs-kesehatan.go.id). Selain itu data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR, memotret foto klinis/hasil lab (OCR berjalan di perangkat), atau menyalakan mode AR atlas (video kamera tidak disimpan); foto disimpan di vault Anda (`MedPro/Foto klinis/`). Sinkron kalender antar perangkat memakai Obsidian Sync Anda sendiri lewat file kecil di `MedPro/Sinkron/` (agenda, to-do umum, kebiasaan, jadwal jaga, riwayat fokus — **tanpa data pasien**).
+- Semua data (pasien CPPT, catatan, tugas jaga, progres) tersimpan **lokal** di `.obsidian/plugins/medpro-all-in-one/data.json`. Tidak ada telemetri. Akses jaringan hanya untuk **cek lisensi** (mengirim username, ID perangkat acak, nama/platform perangkat, dan versi MedPro ke server lisensi admin — **tanpa data pasien**), **widget Beranda** (Open-Meteo, BMKG, RainViewer, Europe PMC, dan Bank Dunia; yang dikirim hanya koordinat yang dibulatkan sekitar 1 km, nama kota yang Anda cari, atau topik jurnal — **tanpa akun dan tanpa data pasien**), pengambilan gambar medis dari Wikimedia Commons (hanya saat atlas menampilkannya; tanpa data pasien), server **CPPT tim** Google Sheets **milik Anda sendiri** (opsional; bila diaktifkan, data pasien CPPT disinkronkan otomatis ke spreadsheet itu dan ke rekan yang memegang kunci ruangan yang sama), unduhan sekali paket gambar dan model bawaan, model HD, serta mesin OCR dari Release GitHub MedPro (tanpa data apa pun), dan — **hanya bila Anda mengisi kredensial dan menekan tombol kirim** di halaman Ekspor RME — pengiriman data kunjungan ke **SATUSEHAT Kemenkes** (api-satusehat.kemkes.go.id) atau **PCare BPJS Kesehatan** (apijkn.bpjs-kesehatan.go.id). Selain itu data pasien tidak pernah dikirim ke mana pun; saat lisensi terkunci, tombol *Ekspor cadangan data* tetap tersedia. Kamera hanya dipakai bila Anda memindai QR, memotret foto klinis/hasil lab (OCR berjalan di perangkat), atau menyalakan mode AR atlas (video kamera tidak disimpan); foto disimpan di vault Anda (`MedPro/Foto klinis/`). Sinkron kalender antar perangkat memakai Obsidian Sync Anda sendiri lewat file kecil di `MedPro/Sinkron/` (agenda, to-do umum, kebiasaan, jadwal jaga, riwayat fokus — **tanpa data pasien**).
 - **GeoHealth** hanya memetakan data **agregat per wilayah** (tidak ada identitas, alamat, atau titik lokasi pasien); jumlah kasus/kematian di bawah 5 disamarkan; data impor tersimpan lokal di `data.json`.
 - **Jangan pernah mengunggah `data.json`** ke GitHub atau tempat publik lain, karena berisi data pasien. `.gitignore` di repo ini sudah mengabaikannya.
 - Cadangan JSON (*Settings → MedPro All In One → Cadangkan data*, disimpan di folder `MedPro/`) dan PDF CPPT/resep/serah terima disimpan di vault kamu sendiri — perlakukan sebagai dokumen medis rahasia.
@@ -410,8 +430,8 @@ python3 tools/anat3d_content.py -w   # materi Indonesia ↔ struktur 3D → src/
 
 **Pixel Clinic (5.0):** kode game ada di `src/game/` — `engine/*.js` (mesin game; digabung urut nama berkas menjadi modul virtual `pcl-engine` oleh `pclEnginePlugin` di `esbuild.config.mjs`; kota 5.9: `05d_city.js` gedung & properti, `06c_city.js` peta & interior, `09c_city.js` lalu lintas/warga/toko/kegiatan, `98_city_hooks.js` kaitan ke mesin, `10e_emr2.js` layar anamnesis & PF baru), `klinis/` (5.9: `hx-bank.ts` bank pertanyaan, `hx-gen.ts` generator jawaban, `pf.ts` item & temuan PF, `overlay.ts` obstetri/jiwa/trauma/konsistensi, `enrich.ts` penggabung per kasus), `casegen.ts` (kasus otomatis dari database penyakit SKDI), `bridge.ts` (data obat/PF/prosedur & navigasi ke MedPro), `view.ts` (tab game), `launcher.ts` (halaman bagian, menu samping & kartu beranda), dan `daily.ts` (pasien harian). Gayanya di `css/99zz99-pcl4.css`, `css/99zzz3-pcl5.css`, `css/99zzz4-pcl51.css`, dan `css/enhanced/9x-permainan-*.css`.
 
-**Merilis versi baru:** `npm version patch` (atau `minor`/`major`), lalu `git push && git push --tags`. GitHub Actions membangun plugin dan membuat Release berisi `main.js`, `manifest.json`, dan `styles.css`.
+**Merilis versi baru:** `npm version patch` (atau `minor`/`major`), lalu `git push && git push --tags`. GitHub Actions membangun plugin dan membuat Release berisi `main.js`, `manifest.json`, `styles.css`, dan semua paket `.bin`.
 
 ## 📄 Lisensi
 
-Kode plugin berlisensi [MIT](LICENSE). Aset model 3D (`assets/anat3d.bin`, termasuk salinannya yang tertanam di `main.js`) dan daftar nama strukturnya berlisensi [CC BY-SA 4.0](licenses/CC-BY-SA-4.0-legalcode.txt).
+Kode plugin berlisensi [MIT](LICENSE). Aset model 3D (`assets/anat3d.bin`), gambar yang dibuat darinya (atlas 2D dan potret organ di `assets/medpro-dasar.bin`), dan daftar nama strukturnya berlisensi [CC BY-SA 4.0](licenses/CC-BY-SA-4.0-legalcode.txt).

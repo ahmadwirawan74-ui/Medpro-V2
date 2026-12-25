@@ -13,9 +13,10 @@ import { disposeAnat3D } from "./med-anat";
 import { MedHubView, Page, PAGES, VIEW_TYPE_MEDPRO } from "./hub-view";
 import { med, MedState } from "./medis";
 import { configureSound, stopMusic } from "./sound";
-import { fcInit, migrateLegacy } from "./fc/store";
+import { fcInit, migrateLegacy, perluPindah } from "./fc/store";
 import { fcReminderTick, fcStartup, fcStatusBar } from "./fc/remind";
-import { legacyRnProgress, rnDetect, RN_DIR } from "./rn/store";
+import { rnDetect } from "./rn/store";
+import { legacyRnProgress, rnPerlu, RN_DIR } from "./rn/kenali";
 import { RN_GAP } from "./rn/convert";
 import type { HubView } from "./hub-view";
 import { mmss, onPomo, PHASE, pomo, pomoTick, remaining, setPhaseEndHandler } from "./pomo";
@@ -31,6 +32,7 @@ import { ClinicGameView, VIEW_TYPE_PCL, openPixelClinic, remountGames } from "./
 import { DEFAULT_THEME, normTheme, THEME_OPTIONS, type MedProTheme } from "./theme";
 import { applyPrefs, clearPrefs, type UiPrefs } from "./shell/prefs";
 import { ingatTick } from "./kal/ingat";
+import { jagaAset, siapkanDasar } from "./paket-dasar";
 import { periksaDraf } from "./alur/draf";
 import { kenali, lupakan, naikkanVersi, pulihkanJurnal } from "./alur/perangkat";
 import { terapkanLuar } from "./alur/luar";
@@ -70,6 +72,8 @@ export default class MedProPlugin extends Plugin {
 		this.lic = new LicenseManager(this);
 		await this.lic.init();
 		this.lic.onChange(() => this.rebuildViews());
+		// gambar dan model bawaan dibaca dari folder plugin; pemasangan lewat BRAT mengunduhnya satu kali
+		this.register(jagaAset(this, () => this.refreshViews())); void siapkanDasar(this, () => this.lic.ok);
 		this.register(() => clearPrefs());
 		// 5.2: design system Klinis jadi tampilan bawaan (sekali)
 		if (!(this.data as { ui52?: boolean }).ui52) { (this.data as { ui52?: boolean }).ui52 = true; const t = this.data.settings.theme as string | undefined; if (!t || t === "glass") this.data.settings.theme = DEFAULT_THEME; }
@@ -125,9 +129,10 @@ export default class MedProPlugin extends Plugin {
 			await fcInit(this);
 			const fake = { plugin: this } as unknown as HubView;
 			const m = med(this) as unknown as { srs?: Record<string, { b: number; due: number }> };
-			await migrateLegacy(this, { rnProg: await legacyRnProgress(this), dzSrs: m.srs, gapsRn: RN_GAP, gapsDz: [1, 1, 3, 7, 14, 30, 60] });
-			window.setTimeout(() => void rnDetect(fake), 4000);
-			this.registerEvent(this.app.vault.on("create", (f) => { if (f.path === `${RN_DIR}/catatan-remnote.md`) window.setTimeout(() => void rnDetect(fake), 1500); }));
+			// 10.0.1: pengolah RemNote besar, jadi hanya dimuat bila jadwal lama belum dipindah atau paketnya memang ada di vault
+			if (perluPindah()) await migrateLegacy(this, { rnProg: await legacyRnProgress(this), dzSrs: m.srs, gapsRn: RN_GAP, gapsDz: [1, 1, 3, 7, 14, 30, 60] });
+			const kenali = () => void rnPerlu(this).then((y) => { if (y) void rnDetect(fake); }); window.setTimeout(kenali, 4000);
+			this.registerEvent(this.app.vault.on("create", (f) => { if (f.path === `${RN_DIR}/catatan-remnote.md`) window.setTimeout(kenali, 1500); }));
 			await fcStartup(this);
 		} catch (e) { console.error("MedPro flashcard: gagal memulai", e); }
 	}

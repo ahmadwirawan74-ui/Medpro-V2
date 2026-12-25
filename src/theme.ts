@@ -36,8 +36,8 @@ export function isDarkNow(th: unknown): boolean {
 }
 /** Kelas body: dipakai modal & lapisan di luar tab MedPro. Tidak mengubah tampilan Obsidian. */
 export function applyBodyTheme(th: unknown) {
-	const b = document.body; b.removeClass(...BODY_CLASSES);
-	b.addClass(...themeAttr(th).body);
-	b.toggleClass("mp-dark", isDarkNow(th)); b.toggleClass("mp-amoled", normTheme(th) === "pro-amoled");
+	// 10.0.1: hanya yang berbeda yang diubah. Melepas lalu memasang kelas yang sama pada body membuat gaya seluruh jendela Obsidian dihitung ulang.
+	const mau = new Set(themeAttr(th).body); if (isDarkNow(th)) mau.add("mp-dark"); if (normTheme(th) === "pro-amoled") mau.add("mp-amoled");
+	for (const k of new Set([...BODY_CLASSES, ...mau])) if (document.body.classList.contains(k) !== mau.has(k)) document.body.classList.toggle(k, mau.has(k));
 }
 export function clearBodyTheme() { document.body.removeClass(...BODY_CLASSES); }

@@ -13,7 +13,8 @@
  */
 import type MedProPlugin from "../main";
 import LO from "../../assets/geo/idn-lo.json?gzb64";
-import HI from "../../assets/geo/idn-hi.json?gzb64";
+import { gunzipSync, strFromU8 } from "fflate";
+import { aset } from "../paket-dasar";
 import REFZ from "../../assets/geo/idn-ref.json?gzb64";
 import { gunzipText } from "./lib";
 import { kmkDatasets, kmkOrder } from "./kemenkes";
@@ -86,7 +87,7 @@ let HIFC: { prov: FC; kab: FC } | null = null;
 /** Provinsi resolusi rendah (±57 ribu titik) — tampilan seluruh Indonesia. */
 export function provLo(): FC { if (!LOFC) { const t = JSON.parse(gunzipText(LO)) as Topo; LOFC = toFC(t, "prov", arcsOf(t)); } return LOFC; }
 /** Kab/kota & provinsi resolusi tinggi (±400 ribu titik) — dimuat hanya saat perlu (drill-down / zoom dekat). */
-export function hiData(): { prov: FC; kab: FC } { if (!HIFC) { const t = JSON.parse(gunzipText(HI)) as Topo; const A = arcsOf(t); HIFC = { prov: toFC(t, "prov", A), kab: toFC(t, "kab", A) }; } return HIFC; }
+export function hiData(): { prov: FC; kab: FC } { if (!HIFC) { const t = JSON.parse(strFromU8(gunzipSync(aset("kabupaten")))) as Topo; const A = arcsOf(t); HIFC = { prov: toFC(t, "prov", A), kab: toFC(t, "kab", A) }; } return HIFC; }
 export const hiLoaded = () => !!HIFC;
 
 function inRing(x: number, y: number, r: number[][]): boolean {

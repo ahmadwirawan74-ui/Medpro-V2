@@ -1,6 +1,6 @@
 # Data peta Indonesia (GeoHealth) — sumber & pengolahan
 
-Berkas di folder ini dibundel ke `main.js` (gzip + base64) dan dipakai fitur **Indonesia Health Map / GeoHealth**.
+Berkas di folder ini dibundel ke `main.js`, kecuali `idn-hi.json` yang sejak 10.0.1 ada di `medpro-dasar.bin` (keduanya terkompresi), dan dipakai fitur **Indonesia Health Map / GeoHealth**.
 
 | Berkas | Isi | Ukuran |
 |---|---|---|

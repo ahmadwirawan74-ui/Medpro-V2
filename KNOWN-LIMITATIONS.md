@@ -1,5 +1,12 @@
 <!-- widget-studio -->
-# Batasan Beranda 10 dan alur kasus 10.0.0
+# Batasan 10.0.1
+
+1. **Tertutup paksa di HP dan layar berkedip** yang dilaporkan pada 10.0.0 belum bisa dipastikan hilang. Keduanya tidak bisa ditiru di komputer uji; yang dibuang adalah penyebab yang ditemukan.
+2. Sesudah dipasang lewat BRAT, `medpro-dasar.bin` dan `anat3d.bin` (11 MB) diunduh satu kali. Tanpa internet, dua belas halaman dan lima widget menunggu berkas itu. Keduanya bisa dipilih sendiri dari halaman yang memerlukannya.
+3. Kartu Beranda diam bila tidak disentuh. Pilih mode **Kualitas tinggi** bila ingin bergerak terus.
+4. Pembukaan pertama sebuah halaman setelah Obsidian dinyalakan lebih lambat daripada pembukaan berikutnya.
+
+# Batasan Beranda 10 dan alur kasus
 
 1. **Belum diuji di HP asli**, Windows, dan macOS. Sensor langkah, kompas, dan getaran belum pernah dicoba. Sudah dijalankan di Obsidian 1.14.4 untuk Linux.
 2. Bangku uji tidak punya akses ke Open-Meteo, BMKG, RainViewer, Europe PMC, dan Bank Dunia. Bentuk jawabannya mengikuti dokumentasi resmi, tetapi belum dicocokkan dengan jawaban asli.

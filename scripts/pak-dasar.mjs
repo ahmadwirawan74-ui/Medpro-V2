@@ -1,0 +1,7 @@
+/** Susun assets/medpro-dasar.bin: gambar bawaan yang disimpan di luar main.js. Jalankan ulang bila salah satu isinya berubah. */
+import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url";
+const A = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets"), baca = (f) => fs.readFileSync(path.join(A, f)), gz = (f) => { const b = zlib.gzipSync(baca(f), { level: 9 }); b[9] = 255; return b; };
+/** Potret organ (tools/potret-organ): panjang daftar, daftar {id: [letak, panjang, label]}, lalu gambarnya. */
+const organ = () => { const L = JSON.parse(baca("widgets/organ/label.json")), D = {}, B = []; let o = 0; for (const id of Object.keys(L)) { const b = baca(`widgets/organ/${id}.webp`); D[id] = [o, b.length, L[id]]; o += b.length; B.push(b); } const j = Buffer.from(JSON.stringify(D)), h = Buffer.alloc(4); h.writeUInt32LE(j.length, 0); return Buffer.concat([h, j, ...B]); };
+const ISI = { atlas2d: baca("atlas2d.bin"), gerak3d: gz("gerak3d.bin"), kabupaten: gz("geo/idn-hi.json"), ruang: baca("widgets/ruang.bin"), organ: organ() }; let o = 0; const D = {}; for (const [k, b] of Object.entries(ISI)) { D[k] = [o, b.length]; o += b.length; }
+const j = Buffer.from(JSON.stringify(D)), h = Buffer.alloc(8); h.write("MPD1", 0, "latin1"); h.writeUInt32LE(j.length, 4); fs.writeFileSync(path.join(A, "medpro-dasar.bin"), Buffer.concat([h, j, ...Object.values(ISI)])); console.log("medpro-dasar.bin", ((8 + j.length + o) / 1e6).toFixed(2), "MB", JSON.stringify(D));

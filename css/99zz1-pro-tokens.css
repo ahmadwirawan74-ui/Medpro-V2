@@ -70,7 +70,7 @@
 	--mp-brand: var(--ds-primary); --mp-brand2: var(--ds-primary-active); --mp-ink: var(--ds-text); --mp-mute: var(--ds-text-2); --mp-faint: var(--ds-text-3);
 	--mp-r-lg: var(--ds-r-lg); --mp-r: var(--ds-r-md); --mp-r-sm: var(--ds-r-sm);
 	--mp-g0: var(--ds-danger); --mp-g1: var(--ds-warning); --mp-g2: var(--ds-success); --mp-g3: var(--ds-primary); --mp-new: var(--ds-primary); --mp-due: var(--ds-success);
-	--mp-bad: var(--ds-danger); --mp-ok: var(--ds-success); --mp-sticky: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+	--mp-bad: var(--ds-danger); --mp-ok: var(--ds-success); --mp-sticky: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-bg));
 	--k-card: var(--ds-surface); --k-sunk: var(--ds-sunken); --k-shadow: var(--ds-shadow-sm); --k-shadow-h: var(--ds-shadow-md);
 	--k-blue: var(--ds-primary); --k-teal: var(--ds-accent); --k-red: var(--ds-danger); --k-green: var(--ds-success); --k-amber: var(--ds-warning);
 	--bg-line: var(--ds-border); --bg-card: var(--ds-surface); --bg-sunk: var(--ds-sunken); --bg-solid: var(--ds-surface);

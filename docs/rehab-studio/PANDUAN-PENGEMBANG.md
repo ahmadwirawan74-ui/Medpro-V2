@@ -45,7 +45,7 @@ Build gagal bila ada gambar rusak, animasi hilang, atau latihan program tanpa ga
 
 | Paket | Ukuran | Dimuat |
 |---|---:|---|
-| `gerak3d.bin` | 3,4 MB | tertanam di `main.js`, dibuka saat animasi pertama dibutuhkan |
+| `gerak3d.bin` | 3,4 MB | di dalam `medpro-dasar.bin` sejak 10.0.1 (susun ulang dengan `node scripts/pak-dasar.mjs`), dibuka saat animasi pertama dibutuhkan |
 | `medpro-rehab.bin` | 8,4 MB | diunduh sekali dari rilis atau diimpor |
 | `medpro-pose.bin` | 12,9 MB | diunduh hanya bila membaca kerangka dari video |
 

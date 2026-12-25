@@ -1,3 +1,30 @@
+# Laporan uji 10.0.1, 25 Desember 2026
+
+Dijalankan di Obsidian 1.14.4 asli untuk Linux, tanpa kartu grafis. **Belum diuji di HP asli, Windows, dan macOS.** Hasil pengukuran ada di `LAPORAN-PERFORMA.md`.
+
+| Uji | Cara | Hasil |
+|---|---|---|
+| Semua halaman | 199 halaman, masing-masing dibuka sebagai halaman pertama sesudah plugin dimuat ulang, lalu tulisannya dibandingkan dengan 10.0.0 | Sama, selain waktu, nomor versi, dan Pusat Komando yang tadinya gagal |
+| Semua tab | 442 tab dan pilihan pada 199 halaman ditekan satu per satu | 0 galat |
+| Pemasangan seperti BRAT | Tanpa dua berkas gambar dan tanpa internet: 199 halaman, 401 tab, dan 56 widget | 0 galat. Dua belas halaman dan lima widget menampilkan kartu tunggu; yang lain tetap berjalan |
+| Gambar datang belakangan | Dua berkas disalin ke folder plugin, atau diunduh | Halaman dan kartunya tampil sendiri |
+| Unduhan bermasalah | Jawaban 404, halaman HTML, berkas terpotong, berkas rusak, tanpa internet, tiga permintaan sekaligus | Yang rusak ditolak, tidak ada berkas setengah jadi, dan hanya satu unduhan (`npm run test:ringan`) |
+| Tampilan tidak berubah oleh peringkasan gaya | Gaya terhitung setiap unsur dibandingkan pada 199 halaman, terang dan gelap, 390 dan 1440 px | Sama, selain teks jam yang berganti |
+| Animasi masuk dilepas sesudah selesai | 7.681 animasi pada 1.295 keadaan, 390 dan 1440 px: letak, urutan tumpukan, dan kepekatan | Sama. Dua jenis kartu yang akan berubah dibiarkan seperti semula |
+| 56 widget dalam keadaan diam | Terang dan gelap, komputer dan ponsel | Semua tampil lengkap |
+| Tujuh preset, 56 widget, 84 ubin lama | Obsidian asli | 0 galat, 0 nama pasien pada kartu |
+| Matikan dan nyalakan plugin tiga kali | Memori sesudah dibersihkan | Kembali ke 12 MB |
+| Data 9.3.0 dan 10.0.1 | 26 kasus sintetis di tiga zona waktu (`npm run uji:pembaruan`) | Sama |
+| Perangkat uji lama | klinis, resep, kalender, studio, fk, penyakit, alat, f9, rs, rehab, widget, alur, anatomi, pixel, muat, validate | Lulus |
+
+**Kedipan layar** yang dilaporkan pada 10.0.0 tidak berhasil ditimbulkan di komputer uji. Semua penyebab yang mungkin sudah dibuang, tetapi hilangnya kedipan harus dipastikan di perangkat yang mengalaminya.
+
+**Tertutup paksa di HP** juga tidak bisa ditiru di sini. Kesimpulannya berasal dari ukuran `main.js`: versi 53 MB dan 35 MB gagal, sedangkan versi 17 MB berhasil.
+
+Sisa laporan ini adalah hasil uji 10.0.0.
+
+---
+
 # Laporan uji 10.0.0, 25 Desember 2026
 
 Uji dijalankan di komputer Linux dua inti tanpa GPU. "Emulasi ponsel" berarti Chromium dengan ukuran layar ponsel dan peristiwa sentuh sungguhan, **bukan HP asli**. Data pasien, cuaca, gempa, dan jurnal pada uji semuanya contoh.

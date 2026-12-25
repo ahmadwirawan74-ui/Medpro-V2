@@ -1,7 +1,7 @@
 <!-- widget-studio -->
-# Performa 10.0.0, 24 Desember 2026
+# Performa 10.0.1, 25 Desember 2026
 
-Beranda 10: [docs/widget-studio/LAPORAN-PERFORMA.md](docs/widget-studio/LAPORAN-PERFORMA.md)
+Perbandingan 9.3.0, 10.0.0, dan 10.0.1: [docs/widget-studio/LAPORAN-PERFORMA.md](docs/widget-studio/LAPORAN-PERFORMA.md)
 <!-- /widget-studio -->
 
 <!-- pixel-hospital -->

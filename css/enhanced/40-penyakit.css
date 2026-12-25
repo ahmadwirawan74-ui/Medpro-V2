@@ -121,8 +121,9 @@ body > .mp-selbar button.c { min-width: 28px; min-height: 28px; padding: 0; marg
 		.mp-ml-mini[hidden] { display: none; } :disabled { opacity: .4; } }
 }
 @container mp (max-width: 700px) { .mp[data-mp-theme] .mp-cm { top: 181px; padding-left: 10px; flex-wrap: wrap; input[type=search] { font-size: 16px; } .mp-ml-mini { order: 9; } } }
-::highlight(mp-cari) { background-color: #ffe58a; color: #1f2430; }
-::highlight(mp-cari-kini) { background-color: #ff9f1c; color: #1f2430; }
+/* hanya di materi yang sedang dicari: "::highlight()" tanpa kelas berlaku untuk setiap unsur di jendela Obsidian dan menggandakan hitungan gayanya */
+.mp-cari-on::highlight(mp-cari), .mp-cari-on ::highlight(mp-cari) { background-color: #ffe58a; color: #1f2430; }
+.mp-cari-on::highlight(mp-cari-kini), .mp-cari-on ::highlight(mp-cari-kini) { background-color: #ff9f1c; color: #1f2430; }
 
 /* Kuis per penyakit: tandai soal, tingkat keyakinan, tinjau jawaban, performa per topik */
 .mp[data-mp-theme] {

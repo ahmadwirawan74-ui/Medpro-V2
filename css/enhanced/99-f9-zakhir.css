@@ -8,5 +8,5 @@
 .mp.is-dark[data-mp-theme] { .mp-9-isr * { color: var(--ds-text-2); } .mp-9-isr > :first-child { color: var(--ds-text); } }
 .mp[data-mp-theme] .mp-9-gw .th { color: var(--ds-text-2); }
 .mp[data-mp-theme] .mp-9-gw .tg .s > span, .mp[data-mp-theme] .mp-9-gw .tg .s > b, .mp[data-mp-theme] .mp-9-gw .tg .s > i { color: color-mix(in srgb, var(--c, #475569) 62%, var(--ds-text)); }
-.mp.is-dark[data-mp-theme] .mp-9-nk .is-on, .mp.is-dark[data-mp-theme] .mp-9 [class*="kal"] .is-kini .n { background: #1d4ed8; }
+.mp.is-dark[data-mp-theme] .mp-9-nk .is-on, .mp.is-dark[data-mp-theme] .mp-9 .mp-9-kal .is-kini .n { background: #1d4ed8; }
 .mp[data-mp-theme] .mp-9-gw .ax .th, .mp[data-mp-theme] .mp-9-gw .ax * { color: var(--ds-text-2); }

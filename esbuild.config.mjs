@@ -15,16 +15,19 @@ export const gzb64Plugin = { name: "gzb64", setup(b) {
   b.onLoad({ filter: /.*/, namespace: "gzb64" }, (a) => ({ contents: "export default " + JSON.stringify(zlib.gzipSync(fs.readFileSync(a.path), { level: 9 }).toString("base64")) + ";", loader: "js", watchFiles: [a.path] }));
 } };
 /** 5.0: mesin game Pixel Clinic (src/game/engine/*.js, urut nama berkas) digabung menjadi satu modul virtual "pcl-engine". */
+const AKAR = path.dirname(fileURLToPath(import.meta.url)), DIR_GAME = path.join(AKAR, "src", "game", "engine"), berkasGame = () => fs.readdirSync(DIR_GAME).filter((f) => f.endsWith(".js")).sort().map((f) => path.join(DIR_GAME, f));
+export const mesinGame = () => berkasGame().map((f) => fs.readFileSync(f, "utf8")).join("\n");
 export const pclEnginePlugin = { name: "pcl-engine", setup(b) {
-  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "src", "game", "engine");
   b.onResolve({ filter: /^pcl-engine$/ }, () => ({ path: "pcl-engine", namespace: "pcl" }));
-  b.onLoad({ filter: /.*/, namespace: "pcl" }, () => {
-    const files = fs.readdirSync(dir).filter((f) => f.endsWith(".js")).sort();
-    return { contents: files.map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n"), loader: "js", resolveDir: dir, watchFiles: files.map((f) => path.join(dir, f)) };
-  });
+  b.onLoad({ filter: /.*/, namespace: "pcl" }, () => ({ contents: mesinGame(), loader: "js", resolveDir: DIR_GAME, watchFiles: berkasGame() }));
 } };
-const prod = process.argv[2] === "production";
-if (process.argv[1]?.endsWith("esbuild.config.mjs")) {
+const prod = process.argv[2] === "production", satu = process.argv.includes("--satu");
+/** Produksi: main.js dirakit per kelompok (scripts/rakit), supaya kecil dan ringan. `--satu` membuat bundel biasa untuk pembanding. */
+if (process.argv[1]?.endsWith("esbuild.config.mjs") && prod && !satu) {
+  const { rakit } = await import("./scripts/rakit/rakit.mjs"), t0 = Date.now(), r = await rakit({ esbuild, akar: AKAR, plugins: [b64Plugin, gzb64Plugin, pclEnginePlugin], mesinGame }); fs.writeFileSync(path.join(AKAR, "main.js"), r.js);
+  const mb = (n) => (n / 1e6).toFixed(2).replace(".", ","); for (const [g, n, a, b] of r.lapor.sort((x, y) => y[3] - x[3])) console.log(`  ${g.padEnd(11)} ${String(n).padStart(3)} modul  ${mb(a).padStart(6)} MB -> ${mb(b).padStart(5)} MB`); console.log(`  main.js ${mb(r.js.length)} MB (${((Date.now() - t0) / 1000).toFixed(1)} dtk)`);
+  const peta = process.argv.find((x) => x.startsWith("--peta=")); if (peta) fs.writeFileSync(peta.slice(7), JSON.stringify({ nama: [...r.id], ukuran: r.ukuran }));
+} else if (process.argv[1]?.endsWith("esbuild.config.mjs")) {
 const ctx = await esbuild.context({
   entryPoints: ["src/main.ts"],
   bundle: true,

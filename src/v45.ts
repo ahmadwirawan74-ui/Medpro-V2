@@ -281,7 +281,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 }
 
 /** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
-const NEWS = "10.0.0";
+const NEWS = "10.0.1";
 /** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
@@ -291,16 +291,20 @@ export function whatsNewSeen(hub: HubView, set = false): boolean {
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
-	const c = el.createDiv("mp-v3-new");
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 10: Beranda widget dan alur satu kasus" });
+	const c = el.createDiv("mp-v3-new"), kenal10 = vs(hub).seen === "10.0.0"; // sudah membaca pengumuman 10.0.0: cukup yang berubah di 10.0.1
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 10.0.1: lebih ringan dan cepat" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
+	it("feather", "Beranda diam bila tidak disentuh", "Kartu bergerak saat kursor atau jari ada di atasnya. Model organ dan peta interaktif dimuat setelah ditekan. Gerak terus-menerus bisa dinyalakan lagi di Pengaturan Beranda, Mode performa.");
+	it("smartphone-charging", "Pemasangan yang ringan", "Berkas utamanya sekitar sepertiga dari 10.0.0, supaya BRAT di HP tidak kehabisan memori. Gambar dan model anatomi diunduh satu kali sesudah plugin terpasang.");
+	if (!kenal10) {
 	it("layout-dashboard", "Beranda yang Anda susun sendiri", "56 widget: cuaca di atas Losari, anatomi 3D yang bergerak, peta kesehatan, jaga, agenda, kebun belajar, dan ruang kerja. Seret, ubah ukuran, tumpuk, dan simpan sebagai preset.");
 	it("git-compare-arrows", "Satu kasus, satu alur", "Lihat apa yang berubah sejak terakhir dibuka, telusuri asal setiap angka, dan periksa dampak bila berat badan dikoreksi.");
 	it("files", "Satu temuan, empat dokumen", "CPPT, SBAR, surat rujukan, dan edukasi pasien disusun dari angka yang sama. Semuanya tetap draf sampai Anda meninjau.");
 	it("test-tube", "Hasil susulan sampai tuntas", "Kultur, radiologi, dan konsul dipantau dari diminta sampai ditindaklanjuti. Tugas jaga berpindah hanya sesudah penerima menyetujui.");
 	it("smartphone", "HP dan PC tidak saling menimpa", "Catatan yang diubah di dua perangkat disimpan dua versi sampai Anda memilih.");
 	it("info", "Status isi", "Prakiraan cuaca dan kualitas udara adalah model, bukan pengukuran stasiun. Penghitung langkah masih percobaan. Isi susunan MedPro belum ditinjau klinisi.");
+	}
 	const row = c.createDiv("mp-v3-nrow");
 	const ph = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka galeri widget" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
