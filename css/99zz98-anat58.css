@@ -240,7 +240,7 @@
 /* ---------- berdampingan ♂/♀ */
 .mp .mp-58-split-pane { position: absolute; top: 0; right: 0; width: 50%; height: 100%; z-index: 2; pointer-events: none; border-left: 1px solid rgba(148,163,184,.28); }
 .mp .mp-58-minicv { display: block; }
-.mp .mp-58-split-t, .mp .mp-58-split-l { position: absolute; top: 60px; z-index: 3; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #f8fafc; background: rgba(2,6,23,.6); border: 1px solid rgba(148,163,184,.3); pointer-events: none; }
+.mp .mp-58-split-t, .mp .mp-58-split-l { position: absolute; top: 14px; z-index: 3; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #f8fafc; background: rgba(2,6,23,.6); border: 1px solid rgba(148,163,184,.3); pointer-events: none; }
 .mp .mp-58-split-t { left: 50%; transform: translateX(-50%); }
 .mp .mp-58-split-l { left: 25%; transform: translateX(-50%); }
 
@@ -274,7 +274,7 @@
 	.mp .mp-58-tb { min-width: 30px; height: 30px; font-size: 14px; }
 	.mp .mp-58-cutl, .mp .mp-58-myo { grid-template-columns: 1fr 1fr; }
 	.mp .mp-58-chips.is-grid { grid-template-columns: 1fr 1fr; }
-	.mp .mp-58-split-t, .mp .mp-58-split-l { font-size: 11px; top: 52px; }
+	.mp .mp-58-split-t, .mp .mp-58-split-l { font-size: 12px; }
 	.mp .mp-x3.mp-58-teach .mp-x3-stage, .mp .mp-x3-page .mp-x3.mp-58-teach:not(.is-full) .mp-x3-stage, .mp .mp-x3-page .mp-x3.mp-58-teach:not(.is-full) .mp-x3-stage.has-bar { height: 76vh; position: relative; top: auto; }
 }
 

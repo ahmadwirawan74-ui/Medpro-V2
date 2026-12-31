@@ -11,7 +11,7 @@ import { SKDI_SYS } from "../med-skdi";
 import { sysColor } from "../med-ui";
 import { allDrugs, catOf, med, openDrug } from "../medis";
 import { openDisease } from "../medis3";
-import { pusatOf } from "../pusat";
+import { lokasiDari } from "../padu/peta";
 import { dsBadge, dsEmpty, dsIconBtn, dsSection, dsTabs, dsToast } from "../ui/ds";
 import { setIcon } from "obsidian";
 
@@ -19,7 +19,7 @@ type Tab = "semua" | "penyakit" | "obat" | "alat" | "darurat" | "riwayat";
 let TAB: Tab = "semua";
 let Q = "";
 
-const isEmerg = (pg: Page) => pusatOf(pg)?.id === "igd" || pg === "medtox";
+const isEmerg = (pg: Page) => lokasiDari(pg)?.s.id === "gawat" || ["mgadar", "mresus", "migd", "mtriase", "medemerg"].includes(pg);
 
 export function renderFavorit(hub: HubView, el: HTMLElement) {
 	const m = med(hub.plugin); m.disFav ??= []; m.disRecent ??= [];

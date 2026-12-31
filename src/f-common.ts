@@ -7,6 +7,9 @@ import { cppt, CpptNote, CpptPatient } from "./med-cppt";
 import { jaga } from "./med-jaga";
 import { med } from "./medis";
 import { select } from "./kit";
+import { segarkanBilah, tawarPindah } from "./padu/bilah";
+import { lepasPasien, pakaiPasien, pidAktif } from "./padu/pasien";
+import { tanganiSisip } from "./padu/sisip";
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export const docName = (hub: HubView) => { const d = med(hub.plugin).doc!; return d?.name ? (d.name.toLowerCase().startsWith("dr") ? d.name : `dr. ${d.name}`) : "Dokter"; };
@@ -14,16 +17,19 @@ export const activePatients = (hub: HubView) => cppt(hub).patients.filter((p) =>
 export const patientById = (hub: HubView, id: string) => cppt(hub).patients.find((p) => p.id === id);
 
 /** Pilih pasien CPPT (aktif lebih dulu). value "" = tanpa pasien. */
-export function patientSelect(el: HTMLElement, hub: HubView, cur: string, on: (pid: string) => void, label = "Pasien CPPT", allowNone = true): HTMLSelectElement {
+/** `konteks`: memilih pasien di sini berarti bekerja dengan pasien itu, dan pasien yang sudah aktif langsung terpilih (10.1). Matikan untuk isian yang hanya menautkan. */
+export function patientSelect(el: HTMLElement, hub: HubView, cur: string, on: (pid: string) => void, label = "Pasien CPPT", allowNone = true, konteks = true): HTMLSelectElement {
+	if (konteks && !cur) { const a = pidAktif(hub); if (a) { cur = a; queueMicrotask(() => { if (el.isConnected) on(a); }); } }
 	const c = cppt(hub);
 	const pts = [...c.patients].sort((a, b) => Number(!!a.done) - Number(!!b.done) || b.created - a.created);
 	const opts: [string, string][] = allowNone ? [["", pts.length ? "— Tanpa pasien —" : "— Belum ada pasien CPPT —"]] : [];
 	for (const p of pts) opts.push([p.id, `${p.name}${p.rm ? " · RM " + p.rm : ""}${p.room ? " · " + p.room : ""}${p.done ? " (selesai)" : ""}`]);
-	return select(el, label, opts, cur, on);
+	return select(el, label, opts, cur, konteks ? (v) => { const dari = pidAktif(hub); if (v) pakaiPasien(hub, v, { diam: true }); else lepasPasien(hub, true); let sudah = false; const lepas = hub.onRender(() => { sudah = true; }); on(v); lepas(); hub.syncTop(); segarkanBilah(hub); /* isian di halaman ini sekarang milik pasien yang dipilih, jadi halamannya digambar ulang */ if (dari !== v) { if (!sudah) hub.renderPage(); tawarPindah(hub, dari, v); } } : on);
 }
 
 /** Tambah catatan CPPT baru untuk pasien. */
 export function addCpptNote(hub: HubView, pid: string, n: Partial<CpptNote>): CpptNote | null {
+	if (tanganiSisip(hub, [n.s, n.o, n.a, n.p].filter(Boolean).join("\n"), n.o ? "o" : n.s ? "s" : n.a ? "a" : "p")) return null;
 	const c = cppt(hub);
 	if (!c.patients.some((p) => p.id === pid)) { new Notice("Pilih pasien CPPT terlebih dahulu."); return null; }
 	const note: CpptNote = { id: uid(), pid, t: Date.now(), s: "", o: "", a: "", p: "", instr: "", vit: {}, dx: [], by: docName(hub), ...n };

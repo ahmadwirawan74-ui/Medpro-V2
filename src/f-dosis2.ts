@@ -11,12 +11,12 @@ import { Notice } from "obsidian";
 import { etiketCard, packetArt, puyerStage } from "./dosevis";
 import type { HubView } from "./hub-view";
 import type { Drug, Prep, Reg } from "./med-data";
-import { ageMonths, ageText, apls, calc, checkIx, num as fnum, pick, regText } from "./med-engine";
+import { usiaPt, ageMonths, ageText, apls, calc, checkIx, num as fnum, pick, regText } from "./med-engine";
 import type { Patient } from "./med-engine";
-import { alertBox, btn, fmtN, num, store, text, uid } from "./kit";
+import { isiN, alertBox, btn, fmtN, num, store, text, uid } from "./kit";
 import { cpptPrefill } from "./med-cppt";
 import { allDrugs, copyText, drugPicker, med, renderMedCalc, renderMedEmerg } from "./medis";
-import { hitungManual, patientCard } from "./f-dosis";
+import { hitungManual} from "./f-dosis";
 import { tdm } from "./f-g5";
 import { renderGerus } from "./f-obat2";
 import { renderRacik } from "./racik";
@@ -40,7 +40,7 @@ export function renderDosisHub(hub: HubView, el: HTMLElement) {
 		patient: (bar) => {
 			const b = bar.createEl("button", { cls: "mp-th-ptchip" });
 			b.createSpan({ text: pt.type === "anak" ? "🧒" : "🧑" });
-			b.createSpan({ text: `${pt.type === "anak" ? "Anak" : "Dewasa"} · ${pt.type === "anak" ? ageText(ageMonths(pt)) : `${pt.ageY} th`} · ${fmtN(pt.w, 1)} kg` });
+			b.createSpan({ text: `${pt.type === "anak" ? "Anak" : "Dewasa"} · ${pt.type === "anak" ? usiaPt(pt) : pt.ageY > 0 ? `${pt.ageY} th` : "usia belum diisi"} · ${pt.w > 0 ? `${fmtN(pt.w, 1)} kg` : "berat belum diisi"}` });
 			b.title = "Data pasien dipakai bersama di tab Satu obat, Puyer & Darurat anak";
 			b.onclick = () => { const t = el.querySelector<HTMLElement>(".mp-dz3-pt, .mp-md-pt, .mp-k-card"); t?.scrollIntoView({ behavior: "smooth", block: "center" }); };
 		},
@@ -178,7 +178,7 @@ function patientBar(hub: HubView, el: HTMLElement, onChange: () => void) {
 	const wIn = st.createEl("input", { cls: "mp-pu-big", attr: { inputmode: "decimal" } });
 	st.createSpan({ cls: "mp-pu-u", text: "kg" });
 	const plus = st.createEl("button", { text: "+", attr: { "aria-label": "Tambah berat" } });
-	const showW = () => { wIn.value = fmtN(pt.w, 1); };
+	const showW = () => { wIn.value = isiN(pt.w, 1); };
 	showW();
 	const stepW = (d: number) => { const inc = pt.w < 10 ? 0.1 : pt.w < 30 ? 0.5 : 1; pt.w = Math.max(0.5, Math.round((pt.w + d * inc) * 10) / 10); pt.wAuto = false; showW(); sv(); hint(); onChange(); };
 	minus.onclick = () => stepW(-1); plus.onclick = () => stepW(1);
@@ -417,7 +417,7 @@ function renderPuyer(hub: HubView, el: HTMLElement) {
 		btn(ra, "Salin etiket", "tag", () => copyText(et), "soft");
 		btn(ra, "Kirim ke CPPT", "clipboard-plus", () => cpptPrefill(hub, { p: `${mode === "dtd" ? dtd : tot}\n\n${et}` }), "soft");
 		btn(ra, s.big ? "Tutup tampilan pasien" : "Tampilkan ke pasien", "maximize", () => { s.big = !s.big; sv(); upd(); }, "soft");
-		void patientCard;
+		
 		// dock
 		const dk = (v: string, l: string) => { const d = dock.createDiv("mp-pu-dk"); d.createSpan({ cls: "mp-pu-dkv", text: v }); d.createSpan({ cls: "mp-pu-dkl", text: l }); };
 		dk(String(n), "bungkus"); dk(`${fmtN(sl / n, 0)}`, "mg SL/bks"); dk(`${ok.length}`, "obat");

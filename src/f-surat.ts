@@ -3,6 +3,8 @@
  * dan resume medis. Isi otomatis dari CPPT & identitas dokter, lalu ekspor PDF.
  */
 import type { HubView } from "./hub-view";
+import { pakaiPasien, pidAktif } from "./padu/pasien";
+import { isianPasien, penunjukPasien } from "./shell/state";
 import { cppt, CpptNote } from "./med-cppt";
 import { PROCS } from "./f-proc-data";
 import { labSummary } from "./f-labtren";
@@ -26,9 +28,15 @@ interface F { [k: string]: string }
 interface SS { counter: Record<string, number>; last: Record<string, F> }
 const ss = (hub: HubView) => store<SS>(hub, "surat", () => ({ counter: {}, last: {} }));
 const ui = { studio: false, kind: "" as Kind | "", pid: "", f: {} as F };
+/** Surat yang sedang diisi milik satu pasien; ikut tersimpan dan terpasang lagi saat pasien berganti. */
+isianPasien("surat", { get: () => (ui.kind ? { kind: ui.kind, f: ui.f } : undefined), set: (v) => { const x = v as { kind: Kind; f: F } | undefined; ui.kind = x?.kind ?? ""; ui.f = x?.f ?? {}; } });
+penunjukPasien("surat", (_h, pid) => { ui.pid = pid; });
+/** Dari surat terakhir hanya yang bukan identitas atau isi klinis yang dipakai lagi. Dulu nama dan diagnosis pasien sebelumnya ikut terisi. */
+const UMUM_S = ["tujuan", "keperluan"];
 const today = () => new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-export function openSurat(hub: HubView, kind: Kind, pid = "") { ui.studio = false; ui.kind = kind; ui.pid = pid; ui.f = {}; if (pid) prefill(hub, kind, pid); hub.navigate("msurat"); }
+/** `isi`: kolom yang sudah disusun di dokumen pasien; yang kosong tidak menimpa isian otomatis. */
+export function openSurat(hub: HubView, kind: Kind, pid = "", isi: Record<string, string> = {}) { if (pid) pakaiPasien(hub, pid, { diam: true }); ui.studio = false; ui.kind = kind; ui.pid = pid; ui.f = {}; if (pid) prefill(hub, kind, pid); for (const k in isi) if (isi[k]?.trim()) ui.f[k] = isi[k]; hub.navigate("msurat"); }
 
 function lastNote(hub: HubView, pid: string): CpptNote | undefined { return cppt(hub).notes.filter((n) => n.pid === pid).sort((a, b) => b.t - a.t)[0]; }
 function prefill(hub: HubView, kind: Kind, pid: string) {
@@ -54,7 +62,7 @@ export function renderSurat(hub: HubView, el: HTMLElement) {
 		pageHead(el, { icon: "mail", title: "Surat medis", sub: "Surat keterangan sakit, rujukan BPJS, keterangan sehat, informed consent, dan resume medis — terisi otomatis dari CPPT & identitas dokter, ekspor PDF", color: "#7c3aed" });
 		const g = grid(el, 260);
 		tile(g, { icon: "file-pen", title: "Studio surat", sub: "Delapan jenis surat dengan pratinjau lembar langsung, templat pribadi, dan label DRAF", color: "#7c3aed", on: () => { ui.studio = true; hub.renderPage(); } });
-		for (const [k, t, ic, c, sub] of KINDS) tile(g, { icon: ic, title: t, sub, color: c, on: () => { ui.kind = k; ui.f = { ...(ss(hub).last[k] ?? {}) }; hub.renderPage(); } });
+		for (const [k, t, ic, c, sub] of KINDS) tile(g, { icon: ic, title: t, sub, color: c, on: () => { const l = ss(hub).last[k] ?? {}; ui.kind = k; ui.f = Object.fromEntries(UMUM_S.filter((q) => l[q]).map((q) => [q, l[q]])); ui.pid = pidAktif(hub); if (ui.pid) prefill(hub, k, ui.pid); hub.renderPage(); } });
 		const d = med(hub.plugin).doc;
 		if (!d?.name) note(el, "Lengkapi identitas dokter (nama, SIP, alamat praktik) di Pengaturan MedPro agar kop dan tanda tangan surat terisi.", "amber");
 		const kc = card(el, { title: "Kop surat, logo & tanda tangan", icon: "stamp", sub: "Atur logo klinik/RS, tanda tangan, stempel, dan format nomor surat" });

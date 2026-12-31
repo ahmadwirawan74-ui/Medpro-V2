@@ -3,6 +3,7 @@
  * Tidak menyimpan nama pasien: cukup inisial, usia, jenis kelamin (privasi).
  */
 import { Notice } from "obsidian";
+import { nsBaris } from "./internship/pintu";
 import type { HubView } from "./hub-view";
 import { PROCS } from "./f-proc-data";
 import { docName } from "./f-common";
@@ -37,6 +38,7 @@ export function renderLogbook(hub: HubView, el: HTMLElement) {
 	const s = logbook(hub);
 	const act = pageHead(el, { icon: "notebook-pen", title: "Logbook " + (s.mode === "intern" ? "internsip" : "koas"), sub: "Catat kasus & tindakan dengan tingkat kompetensi; rekap per stase dan ekspor PDF untuk portofolio internsip atau STR", color: "#7c3aed" });
 	btn(act, "Ekspor PDF", "file-down", () => void exportPdf(hub, s), "primary");
+	nsBaris(hub, el, [["Draf otomatis", "sparkles", "log", ""], ["Verifikasi", "badge-check", "log", "verif"], ["Target kinerja", "target", "log", "target"], ["Kompetensi", "radar", "log", "kompetensi"], ["Ekspor", "download", "log", "ekspor"]]);
 	tabs(el, [{ id: "catat", label: "Catat", icon: "plus" }, { id: "daftar", label: "Daftar", icon: "list", n: s.entries.length }, { id: "kalender", label: "Kalender", icon: "calendar-days" }, { id: "linimasa", label: "Garis waktu", icon: "history" }, { id: "tabel", label: "Tabel", icon: "table" }, { id: "analisis", label: "Analisis", icon: "chart-line" }, { id: "rekap", label: "Rekap", icon: "chart-column" }, { id: "atur", label: "Pengaturan", icon: "settings" }], ui.tab, (id) => { ui.tab = id; ui.edit = ""; hub.renderPage(); });
 	if (ui.tab === "catat") form(hub, el, s);
 	else if (["kalender", "linimasa", "tabel", "analisis"].includes(ui.tab)) logbook9(hub, el.createDiv(), ui.tab, (id) => { ui.edit = id; ui.tab = "daftar"; hub.renderPage(); });

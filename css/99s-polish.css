@@ -13,7 +13,7 @@
 .mp-k-card-r + .mp-k-card-chev { margin-left: 4px; }
 /* input angka: tombol − / + (tahan untuk cepat) */
 .mp-k-inbox.has-step { padding: 0 3px; }
-.mp .mp-k-inbox button.mp-k-step { all: unset; flex: none; cursor: pointer; width: 28px; height: 28px; margin: 3px 0; border-radius: 9px; display: grid; place-items: center; font-size: 17px; font-weight: 800; color: var(--c, #2563eb); background: color-mix(in srgb, var(--c, #2563eb) 9%, transparent); user-select: none; touch-action: manipulation; transition: background .12s, transform .08s; }
+.mp .mp-k-inbox button.mp-k-step { all: unset; flex: none; cursor: pointer; width: 28px; height: 28px; margin: 3px 0; border-radius: 9px; display: grid; place-items: center; font-size: 17px; font-weight: 800; color: color-mix(in srgb, var(--c, #2563eb) 72%, var(--ds-text, #0f172a)); background: color-mix(in srgb, var(--c, #2563eb) 9%, transparent); user-select: none; touch-action: manipulation; transition: background .12s, transform .08s; }
 .mp .mp-k-inbox button.mp-k-step:hover { background: color-mix(in srgb, var(--c, #2563eb) 18%, transparent); }
 .mp .mp-k-inbox button.mp-k-step:active { transform: scale(.88); }
 .mp-k-inbox.has-step .mp-k-in { text-align: center; min-width: 40px; }

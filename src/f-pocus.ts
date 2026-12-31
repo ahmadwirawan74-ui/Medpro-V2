@@ -4,6 +4,7 @@
  * Posisi probe juga ditampilkan di model 3D (mode klinis "USG").
  */
 import type { HubView } from "./hub-view";
+import { ingatPasien, penunjukPasien } from "./shell/state";
 import type { Atlas3D } from "./anat3d-viewer";
 import { objects, sysGeo } from "./anat3d-store";
 import { addCpptNote, patientSelect } from "./f-common";
@@ -93,7 +94,12 @@ export function sketch(id: string, abn: boolean): string {
 
 // ------------------------------------------------------------------ interpretasi
 interface PS { proto: string; view: string; abn: Record<string, boolean>; blue: { slide: "" | "y" | "n"; pat: "" | "A" | "B" | "C"; bil: boolean; point: boolean; dvt: boolean; plaps: boolean }; rush: { eff: boolean; lv: "" | "hyper" | "normal" | "poor"; rv: boolean; ivc: "" | "small" | "normal" | "big"; fluid: boolean; bl: boolean; ptx: boolean; aaa: boolean; dvt: boolean }; pid: string }
-export const PUI: PS = { proto: "fast", view: "", abn: {}, blue: { slide: "", pat: "", bil: true, point: false, dvt: false, plaps: false }, rush: { eff: false, lv: "", rv: false, ivc: "", fluid: false, bl: false, ptx: false, aaa: false, dvt: false }, pid: "" };
+const pusBaru = (): PS => ({ proto: "fast", view: "", abn: {}, blue: { slide: "", pat: "", bil: true, point: false, dvt: false, plaps: false }, rush: { eff: false, lv: "", rv: false, ivc: "", fluid: false, bl: false, ptx: false, aaa: false, dvt: false }, pid: "" });
+export const PUI: PS = pusBaru();
+/** Temuan USG milik satu pasien; pasien lain mulai dari kosong, dan kembali ke pasien tadi memulihkan temuannya. Yang diisi sebelum pasien dipilih ikut ke pasien itu. */
+const isiUsg = (p: PS) => JSON.stringify([p.abn, p.blue, p.rush]), USG0 = isiUsg(pusBaru());
+ingatPasien("pocus", { get: () => (isiUsg(PUI) === USG0 ? undefined : (JSON.parse(JSON.stringify(PUI)) as PS)), set: (v) => { const p = PUI.proto, w = PUI.view; Object.assign(PUI, (v as PS | undefined) ?? pusBaru(), { proto: p, view: w }); } });
+penunjukPasien("pocus", (_h, pid) => { PUI.pid = pid; });
 
 export function blueProfile(b: PS["blue"]): { p: string; dx: string; tone: Tone } | null {
 	if (!b.slide || !b.pat) return null;

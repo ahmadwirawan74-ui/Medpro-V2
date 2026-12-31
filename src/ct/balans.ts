@@ -4,6 +4,7 @@
  * Hanya volume yang benar-benar diberikan/diukur yang dijumlahkan; perkiraan (IWL) selalu ditampilkan terpisah.
  */
 import type { HubView } from "../hub-view";
+import { pakaiPasien } from "../padu/pasien";
 import { patientAge } from "../f-common";
 import { tgl, uid } from "../kit";
 import { cppt } from "../med-cppt";
@@ -17,8 +18,8 @@ import { angka, bacaAngka, segar } from "./angka";
 import { cermin, garis, jamPendek, teksSvg, waktuPendek } from "./grafik";
 import { akhirEnt, akumulasiPct, ganda, jumlah, katB, KATB, perJam, rentang, tahapUrin, urinRata, type Ent } from "./inti-balans";
 import { iwlAnak, iwlDewasa } from "./rumus";
-import { ct, namaP, pasien, pasienAktif, pasienDirawat } from "./simpan";
-import { ctBar, blokRumus, ctHead, hasil, isian, keluar, pilih, pilihPasien, teks, type KMeta } from "./ui";
+import { ct, namaP, pasien, pasienDirawat, pidKini } from "./simpan";
+import { ctBar, blokRumus, ctHead, hasil, isian, keluar, pilih, pilihPasien, teks, type KMeta, pilihDulu } from "./ui";
 import type { PdfBlock } from "../kit";
 import { analisisBalans } from "../f9/balans9";
 
@@ -43,9 +44,9 @@ function iwl(hub: HubView, pid: string, b: Bal, jam: number): number | undefined
 export function ringkasBalans(hub: HubView, pid: string, jam = 24): { t: string; pada: number } | null { const b = balansOf(hub, pid); if (!b?.ent.length) return null; const kini = Date.now(), r = rentang(b.mulai, kini, jam), j = jumlah(b.ent, r.a, r.b), u = urinRata(b.ent, r.a, r.b, bbKini(b)), k = jumlah(b.ent, b.mulai, kini).bal; return { pada: Math.max(...b.ent.map(akhirEnt)), t: `Cairan ${angka(r.jam, 0)} jam terakhir: masuk ${angka(j.m, 0)} mL, keluar ${angka(j.k, 0)} mL, balans ${tanda(j.bal)} mL${u !== undefined ? `, urine ${angka(u, 2)} mL/kg/jam` : ""}; kumulatif sejak ${waktuPendek(b.mulai)} ${tanda(k)} mL` }; }
 
 export function renderBalans(hub: HubView, el: HTMLElement) {
-	const L = pasienDirawat(hub), narrow = hub.contentEl.hasClass("mp-narrow"); if (!L.some((p) => p.id === J.pid)) J.pid = pasienAktif(hub)?.id ?? L.find((p) => balansOf(hub, p.id)?.ent.length)?.id ?? L[0]?.id ?? "";
+	const L = pasienDirawat(hub), narrow = hub.contentEl.hasClass("mp-narrow"); J.pid = pidKini(hub);
 	const sp = split(hub, el, { key: "balans", left: "Pasien", right: "Catat cairan", detail: true, cls: "is-balans" }); daftar(hub, sp.left, L); const m = sp.main.createDiv("mct"), p = pasien(hub, J.pid); ctHead(hub, m, "mbalans", { sub: "Masuk, keluar, dan urine per jam" });
-	if (!p) { empty(m, "pasien", "Belum ada pasien dirawat", "Monitoring cairan dicatat per pasien. Tambahkan pasien dulu, lalu kembali ke sini.", { label: "Buka Pasien", icon: "pasien", on: () => hub.navigate("mpasien") }); return; }
+	if (!p) { pilihDulu(hub, m, "pasien", "Pilih pasien dulu", "Balans cairan dicatat per pasien."); return; }
 	const go = (pid: string) => { hub.pushHist(); J.pid = pid; hub.renderPage(); }, b = balansOf(hub, p.id), bar = ctBar(m); pilihPasien(hub, bar, p.id, go);
 	if (!b) { mulai(hub, m, p.id); catat(hub, sp.right, p.id, null); return; }
 	const kini = Date.now(), r = J.per === "atur" && J.a && J.b > J.a ? { a: Math.max(J.a, b.mulai), b: Math.min(J.b, kini), jam: (Math.min(J.b, kini) - Math.max(J.a, b.mulai)) / 36e5, penuh: true } : rentang(b.mulai, kini, J.per === "semua" ? "semua" : +J.per || 24);
@@ -56,7 +57,7 @@ function atur(hub: HubView, b: Bal) { const L = (t: number) => new Date(t - new 
 // ---------------------------------------------------------------- daftar pasien
 function daftar(hub: HubView, h: HTMLElement, L: ReturnType<typeof pasienDirawat>) {
 	const hd = h.createDiv("mp-ls-h"); hd.createEl("h2", { text: "Pasien dirawat" }); hd.createSpan({ cls: "mp-k-hint", text: String(L.length) }); const box = h.createDiv("mp-ak-pl"), kini = Date.now();
-	for (const p of L) { const b = balansOf(hub, p.id), r = b && rentang(b.mulai, kini, 24), j = b && r && jumlah(b.ent, r.a, r.b), u = b && r ? urinRata(b.ent, r.a, r.b, bbKini(b)) : undefined, x = box.createEl("button", { cls: "mp-ak-pi" + (p.id === J.pid ? " is-on" : ""), attr: { type: "button" } }); const t = x.createSpan("t"); t.createSpan({ cls: "n mp-id", text: namaP(hub, p) }); t.createSpan({ cls: "s", text: p.room || "ruang belum diisi" }); const e = x.createSpan("e"); if (j?.n) { e.createSpan({ cls: "v", text: `${tanda(j.bal)} mL` }); e.createSpan({ cls: "s" + (u !== undefined && u < .5 ? " is-red" : ""), text: u === undefined ? "24 jam" : `urine ${angka(u, 2)}` }); } else e.createSpan({ cls: "s", text: b ? "belum ada catatan" : "belum dimulai" }); x.onclick = () => { if (p.id === J.pid) return; hub.pushHist(); J.pid = p.id; hub.renderPage(); }; }
+	for (const p of L) { const b = balansOf(hub, p.id), r = b && rentang(b.mulai, kini, 24), j = b && r && jumlah(b.ent, r.a, r.b), u = b && r ? urinRata(b.ent, r.a, r.b, bbKini(b)) : undefined, x = box.createEl("button", { cls: "mp-ak-pi" + (p.id === J.pid ? " is-on" : ""), attr: { type: "button" } }); const t = x.createSpan("t"); t.createSpan({ cls: "n mp-id", text: namaP(hub, p) }); t.createSpan({ cls: "s", text: p.room || "ruang belum diisi" }); const e = x.createSpan("e"); if (j?.n) { e.createSpan({ cls: "v", text: `${tanda(j.bal)} mL` }); e.createSpan({ cls: "s" + (u !== undefined && u < .5 ? " is-red" : ""), text: u === undefined ? "24 jam" : `urine ${angka(u, 2)}` }); } else e.createSpan({ cls: "s", text: b ? "belum ada catatan" : "belum dimulai" }); x.onclick = () => { if (p.id === J.pid) return; hub.pushHist(); pakaiPasien(hub, p.id, { diam: true }); hub.renderPage(); }; }
 }
 function mulai(hub: HubView, m: HTMLElement, pid: string) {
 	const d = baru(hub, pid), w = bbTerakhir(hub, pid), b = pane(m, { title: "Mulai monitoring", cls: "mp-ak-mulai" }), f = b.createDiv("mp-ak-form"); const L = new Date(d.mulai - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
@@ -121,4 +122,4 @@ function catat(hub: HubView, h: HTMLElement, pid: string, b: Bal | null) {
 function dock(hub: HubView, h: HTMLElement, pid: string) { const d = h.createDiv("mp-ak-dock mp-dock"); for (const [k, l] of [["urin", "Urine"], ["iv", "Infus"], ["oral", "Oral"]] as const) btn(d, l, katB(k).ic, () => tambah(hub, pid, { k }), k === "urin" ? "primary" : ""); btn(d, "Lain", "plus", () => tambah(hub, pid, {})); }
 /** Daftar ringkas untuk widget Beranda & ronde. */
 export function balansRingkas(hub: HubView): { pid: string; n: string; s: string; tone: Tone }[] { return pasienDirawat(hub).filter((p) => balansOf(hub, p.id)?.ent.length).map((p) => { const b = balansOf(hub, p.id)!, r = rentang(b.mulai, Date.now(), 24), j = jumlah(b.ent, r.a, r.b), th = tahapUrin(b.ent, b.mulai, Date.now(), bbKini(b)), sg = segar(Math.max(...b.ent.map(akhirEnt)), Date.now(), 4); return { pid: p.id, n: namaP(hub, p), s: `${tanda(j.bal)} mL, catatan ${sg.t}`, tone: (th.st >= 2 ? "red" : th.st ? "amber" : "") as Tone }; }); }
-export function bukaBalans(hub: HubView, pid: string) { J.pid = pid; hub.navigate("mbalans"); }
+export function bukaBalans(hub: HubView, pid: string) { pakaiPasien(hub, pid, { diam: true }); hub.navigate("mbalans"); }

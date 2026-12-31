@@ -4,7 +4,7 @@
  * dengan pelacak "sudah dikuasai", serta ringkasan perubahan dari SKDI 2012.
  */
 import type { HubView } from "./hub-view";
-import { alertBox, btn, card, empty, fmtN, note, pageHead, seg, select, table, tabs, text, toggle } from "./kit";
+import { alertBox, card, empty, note, pageHead, seg, select, table, tabs, text, toggle } from "./kit";
 import { med } from "./medis";
 import { openDisease } from "./medis3";
 import { SKD26_DZ, SKD26_PROC, SKD26_REF, SKD26_SKILL, SKD26_SKILL_SYS, SKD26_SYS } from "./skd2026";
@@ -124,4 +124,4 @@ function info(el: HTMLElement) {
 	table(t, ["Aspek", "SKDI 2012 (KKI)", "SKD 2026 (KKI)"], [["Penilaian penyakit", "Tingkat kemampuan 1, 2, 3A, 3B, 4A", "2 kategori: Tuntas · Awal & rujuk"], ["Padanan kasar", "4A (mampu tuntas)", "Tuntas"], ["", "3A/3B (awal lalu rujuk), 2, 1", "Awal & rujuk (atau tidak tercantum)"], ["Jumlah penyakit", "± 736", `${SKD26_DZ.length} (per 16 sistem)`], ["Keterampilan klinis", "Tingkat 1–4A per keterampilan", `${SKD26_SKILL.length} keterampilan per sistem`], ["Prosedur klinis", "Tercakup dalam keterampilan", `${SKD26_PROC.length} prosedur dengan kode ICD`], ["Area kompetensi", "7 area", "Area kompetensi baru (KKNI level 7, selaras AQRF & ISCED)"]]);
 	note(el, "Label SKD 2026 di MedPro dipetakan ke materi penyakit yang paling sesuai; satu materi dapat mencakup beberapa butir (mis. kejang demam sederhana = tuntas, kompleks = awal & rujuk). Tingkat SKDI lama tetap ditampilkan sebagai rujukan.", "blue");
 }
-void btn; void fmtN;
+

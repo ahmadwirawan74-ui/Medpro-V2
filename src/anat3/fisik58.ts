@@ -8,7 +8,7 @@ import { nameOf, objects, sysGeo, type AObj } from "../anat3d-store";
 import { CUTS, DERMS, dermColor, skinMap } from "../f-skinmap";
 import { Ctx, Mode, regMode } from "./ctx";
 import { boundR, extreme, meanWhere, O, outlineOnSkin, skinPoint, tube, vnorm, voxAt, voxelize, type V3, type Vox } from "./geo58";
-import { btn, chips, kv, legend, note, percSound, ph, row, sec, tabs } from "./ui58";
+import { btn, chips, legend, note, percSound, ph, row, sec, tabs } from "./ui58";
 
 const OS = (re: RegExp, side?: "l" | "r") => objects().filter((o) => re.test(o.base) && (!side || !o.side || o.side === side));
 const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"];
@@ -370,7 +370,7 @@ const OTONOM: Mode = {
 		for (const [k, a, b] of [["Asal", o.simSeg, o.para], ["Ganglion/nukleus", o.simGang, o.paraNuk], ["Efek", o.efS, o.efP]]) { const r = t.createDiv("mp-58-otor"); r.createDiv({ cls: "mp-58-otok", text: k }); r.createDiv({ text: a }); r.createDiv({ text: b }); }
 		note(el, o.klinis, "warn");
 		if (o.id === "mata") btn(row(el), OT.horner ? "✓ Jalur sindrom Horner" : "Tampilkan jalur sindrom Horner (3 neuron)", () => { OT.horner = !OT.horner; showOto(c); }, OT.horner);
-		void kv;
+		
 	},
 };
 

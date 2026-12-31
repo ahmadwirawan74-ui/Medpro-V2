@@ -16,7 +16,7 @@ import { angka, jamText, periksa, segar, type Isian } from "./angka";
 import { catatCairan } from "./balans";
 import { garis, teksSvg, waktuPendek } from "./grafik";
 import { cocokAbo, FAKTOR_VD, htDariHb, kebutuhanKantong, kehilanganGross, kenaikanHb, volumeDarah, volumeNadler, volumePRC, type Cocok } from "./rumus";
-import { ct, identitas, namaP, pasien, pasienAktif, pasienDirawat } from "./simpan";
+import { ct, identitas, namaP, pasien, pasienDirawat, pidKini } from "./simpan";
 import { PENYEDIA } from "./sumber";
 import { tambahTimer, timerPasien } from "./timer";
 import { ctBar, blokRumus, ctHead, dataPasien, hasil, isian, keluar, pilih, pilihPasien, teks, type KMeta } from "./ui";
@@ -35,14 +35,16 @@ const GOL: Gol[] = ["O", "A", "B", "AB"];
 export interface Kantong { id: string; komp: Komp; no: string; vol: number; gol?: Gol; rh?: "+" | "-"; mulai?: number; selesai?: number; cek: string[]; tv: { t: number; td?: string; n?: number; rr?: number; s?: number; spo2?: number; ket?: string }[]; reaksi?: string; src?: string }
 interface TS { p: Record<string, { gol?: Gol; rh?: "+" | "-"; K: Kantong[] }> }
 const S = (hub: HubView) => ct<TS>(hub, "ctTf", () => ({ p: {} }));
+/** Kantong darah satu pasien, untuk ruang pasien dan linimasa. */
+export const kantongPasien = (hub: HubView, pid: string): Kantong[] => S(hub).p[pid]?.K ?? [];
 const J = { pid: "", tab: "hitung" as "hitung" | "cocok" | "beri" | "reaksi" | "lanjut", k: "merah" as Komp, id: "", lanjut: "antikoag" as "antikoag" | "masif" };
 pageState("mtransfusi", { get: () => ({ tab: J.tab, pid: J.pid, alat: true }), set: (s) => { const { alat, ...x } = (s as { alat?: boolean }) ?? {}; setAlat("mtransfusi", alat !== false); Object.assign(J, x); }, title: () => ({ hitung: "Kebutuhan", cocok: "Kecocokan", beri: "Pelaksanaan", reaksi: "Reaksi", lanjut: "Lanjutan" })[J.tab] });
 const META: KMeta = { pop: "Dewasa dan anak; neonatus mengikuti protokol tersendiri", ind: "Memperkirakan volume komponen darah, memeriksa kecocokan golongan, dan mendokumentasikan pelaksanaan transfusi", ver: "1.0", ref: ["rchdarah", "schn", "lothian", "davies", "nadler", "gross", "pmk91"], bat: ["Volume dan kandungan tiap kantong berbeda: isi angka dari label kantong, jangan memakai nilai bawaan", "Kenaikan Hb yang diperkirakan tidak berlaku bila masih ada perdarahan, hemolisis, atau hipersplenisme", "Kecocokan di MedPro tidak menggantikan uji silang serasi dan verifikasi bank darah", "Keputusan transfusi berdasarkan kondisi klinis, bukan angka Hb semata"] };
 const RUMUS = ["Volume darah (mL) = berat badan × faktor menurut usia (neonatus prematur 90–100; aterm 80–90; bayi 75–80; anak 70–75; dewasa 65–75 mL/kg)", "Nadler (dewasa): pria 0,3669 × tinggi(m)³ + 0,03219 × BB + 0,6041 (L); wanita 0,3561 × tinggi(m)³ + 0,03308 × BB + 0,1833 (L)", "Volume PRC anak (mL) = BB × kenaikan Hb (g/dL) × 4 (setara BB × ΔHb g/L × 0,4)", "Kenaikan Hb (g/dL) = total Hb dalam kantong (g) ÷ (volume darah pasien ÷ 100)", "Kehilangan darah (Gross) = volume darah × (Ht awal − Ht akhir) ÷ rerata Ht", "Ht (%) ≈ 3 × Hb (g/dL)"];
 
 export function renderTransfusi8(hub: HubView, el: HTMLElement) {
-	const L = pasienDirawat(hub); if (!pasien(hub, J.pid)) J.pid = pasienAktif(hub)?.id ?? L[0]?.id ?? ""; const sp = split(hub, el, { key: "tf", left: "Komponen darah", right: "Pasien & kantong", detail: true, cls: "is-tf" }); kiri(hub, sp.left); const m = sp.main.createDiv("mct is-tf"); ctHead(hub, m, "mtransfusi", { t: "Alat transfusi darah", sub: "Kebutuhan komponen, kecocokan, pelaksanaan, dan reaksi", extra: (a) => tombolAsli(hub, a, "mtransfusi", "Panduan transfusi") });
-	const bar = ctBar(m); seg(bar, [["hitung", "Kebutuhan", "kalkulator"], ["cocok", "Kecocokan", "interaksi"], ["beri", "Pelaksanaan", "kantong"], ["reaksi", "Reaksi", "sirene"], ["lanjut", "Lanjutan", "buku"]], J.tab, (v) => { hub.pushHist(); J.tab = v as typeof J.tab; hub.renderPage(); }, "Bagian"); const p = pasien(hub, J.pid); if (J.tab !== "reaksi" && J.tab !== "lanjut" && p) pilihPasien(hub, bar, p.id, (v) => { J.pid = v; J.id = ""; hub.renderPage(); }, { kosong: "Tanpa pasien" });
+	const L = pasienDirawat(hub); J.pid = pidKini(hub); const sp = split(hub, el, { key: "tf", left: "Komponen darah", right: "Pasien & kantong", detail: true, cls: "is-tf" }); kiri(hub, sp.left); const m = sp.main.createDiv("mct is-tf"); ctHead(hub, m, "mtransfusi", { t: "Alat transfusi darah", sub: "Kebutuhan komponen, kecocokan, pelaksanaan, dan reaksi", extra: (a) => tombolAsli(hub, a, "mtransfusi", "Panduan transfusi") });
+	const bar = ctBar(m); seg(bar, [["hitung", "Kebutuhan", "kalkulator"], ["cocok", "Kecocokan", "interaksi"], ["beri", "Pelaksanaan", "kantong"], ["reaksi", "Reaksi", "sirene"], ["lanjut", "Lanjutan", "buku"]], J.tab, (v) => { hub.pushHist(); J.tab = v as typeof J.tab; hub.renderPage(); }, "Bagian"); const p = pasien(hub, J.pid); if (J.tab !== "reaksi" && J.tab !== "lanjut" && (p || L.length)) pilihPasien(hub, bar, p?.id ?? "", (v) => { J.pid = v; J.id = ""; hub.renderPage(); }, { kosong: "Tanpa pasien" });
 	if (J.tab === "hitung") hitung(hub, m, p?.id); else if (J.tab === "cocok") cocok(hub, m, p?.id); else if (J.tab === "beri") beri(hub, m, p?.id); else if (J.tab === "reaksi") reaksi(m); else lanjut(hub, m); kanan(hub, sp.right, p?.id);
 }
 function kiri(hub: HubView, h: HTMLElement) {

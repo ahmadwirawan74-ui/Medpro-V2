@@ -7,6 +7,7 @@ import { Menu, setIcon } from "obsidian";
 import type { HubView, Page } from "../hub-view";
 import { PAGES } from "../hub-view";
 import { modColor, modIcon, modName } from "./modul";
+import { HAL_PASIEN } from "../padu/peta";
 import { ui } from "./prefs";
 import { readState, titleOf, writeState } from "./state";
 
@@ -46,6 +47,9 @@ export class TabSet {
 	stash() { const c = this.cur; c.st = readState(c.page); c.y = c.pane.scrollTop; }
 	/** Tab tak aktif ditandai perlu disegarkan saat data berubah (kecuali sedang diisi pengguna). */
 	markDirty() { for (const t of this.list) if (t !== this.cur) t.dirty = true; }
+
+	/** 10.1: pasien aktif berganti. Halaman klinis di tab lain dilepas supaya tidak ada formulir pasien sebelumnya yang masih terbuka di latar. */
+	gantiPasien(pid: string) { for (const t of this.list) { if (!HAL_PASIEN.has(t.page)) continue; const s = t.st as { pid?: string } | undefined; if (s && typeof s === "object" && "pid" in s) s.pid = pid; if (t === this.cur) continue; t.pane.empty(); t.alive = false; t.touched = false; t.dirty = true; } }
 
 	open(page: Page, o: { st?: unknown; focus?: boolean; after?: HTab } = {}): HTab {
 		const t = this.make(page, { st: o.st }); const at = this.list.indexOf(o.after ?? this.cur); this.list.splice(at + 1, 0, t);

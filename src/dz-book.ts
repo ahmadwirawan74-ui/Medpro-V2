@@ -9,7 +9,8 @@
  */
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
-import { alatBab, babBerjalan, daftarIsi } from "./ui/bab";
+import { alatBab, babBerjalan, daftarIsi, tepatKe, tujuBab } from "./ui/bab";
+import { catatBaca, selesaiBaca } from "./padu/bacaan";
 import { Disease, LEVELS } from "./med-dis";
 import { PLUS } from "./dz-plus-all";
 import { patoMap } from "./dz-pato";
@@ -351,10 +352,11 @@ export function dzBookTab(hub: HubView, body: HTMLElement, d: Disease, nav: Book
 		const before = done.size;
 		if (on) done.add(c.id); else done.delete(c.id);
 		s.done[d.id] = [...done]; save(hub); paint();
-		if (on && done.size === chs.length && before < chs.length) { play("victory"); nav.onAllDone?.(); celebrate(); }
+		if (on && done.size === chs.length && before < chs.length) { selesaiBaca(hub, "dz", d.id); play("victory"); nav.onAllDone?.(); celebrate(); }
 	};
 
-	const area = wrap.createDiv("mp-ml-area"); babBerjalan(area, () => (s.mode === "utuh" ? chEls : []), (i) => { chs.forEach((c, j) => tocBtns[c.id].toggleClass("is-cur", i === j)); isi.paint(i); });
+	const baca = (i: number) => { const c = chs[i]; if (c && done.size < chs.length) { if (i > 0) s.at[d.id] = i; catatBaca(hub, { j: "dz", id: d.id, n: d.name, bab: c.id, bt: c.t, i, dari: chs.length }); } };
+	const area = wrap.createDiv("mp-ml-area"); babBerjalan(area, () => (s.mode === "utuh" ? chEls : []), (i) => { chs.forEach((c, j) => tocBtns[c.id].toggleClass("is-cur", i === j)); isi.paint(i); baca(i); });
 	const chEls: HTMLElement[] = [];
 	const renderCh = (host: HTMLElement, c: Ch, i: number) => {
 		const sec = host.createDiv("mp-ml-ch" + (done.has(c.id) ? " is-done" : ""));
@@ -390,7 +392,7 @@ export function dzBookTab(hub: HubView, body: HTMLElement, d: Disease, nav: Book
 	};
 	const goCh = (i: number, scroll: boolean) => {
 		if (s.mode === "utuh") { chEls[i]?.scrollIntoView({ behavior: scroll ? "smooth" : "auto", block: "start" }); chEls[i]?.addClass("is-flash"); window.setTimeout(() => chEls[i]?.removeClass("is-flash"), 900); return; }
-		s.at[d.id] = Math.max(0, Math.min(chs.length - 1, i)); save(hub); drawArea(); paint();
+		s.at[d.id] = Math.max(0, Math.min(chs.length - 1, i)); baca(s.at[d.id]); save(hub); drawArea(); paint();
 		if (scroll) area.scrollIntoView({ behavior: "smooth", block: "start" });
 	};
 	const drawArea = () => {
@@ -411,11 +413,11 @@ export function dzBookTab(hub: HubView, body: HTMLElement, d: Disease, nav: Book
 	const cari = pasangCariMateri(hub, seg, area, { satuBab: () => s.mode === "bab", semuaBab: () => mU.click() });
 	mU.onclick = () => { s.mode = "utuh"; save(hub); mU.addClass("is-on"); mB.removeClass("is-on"); drawArea(); paint(); cari.segarkan(); };
 	mB.onclick = () => { s.mode = "bab"; save(hub); mB.addClass("is-on"); mU.removeClass("is-on"); drawArea(); paint(); cari.segarkan(); };
-	if (JUMP) { const j = chs.findIndex((c) => c.id === JUMP); JUMP = ""; if (j >= 0) { if (s.mode === "bab") s.at[d.id] = j; drawArea(); paint(); window.setTimeout(() => goCh(j, true), 120); } else { drawArea(); paint(); } }
-	else { drawArea(); paint(); }
+	/* tujuan dari luar: sesudah gulir ke bagian "Materi lengkap" (90 md) supaya keduanya tidak berebut */ const keBab = (ch: string, tunda: number) => { const j = chs.findIndex((c) => c.id === ch); if (j < 0) return; tujuBab(wrap); if (s.mode === "bab") { s.at[d.id] = j; drawArea(); paint(); } window.setTimeout(() => { const e = s.mode === "bab" ? area : chEls[j]; if (!e?.isConnected) return; tepatKe(e); e.addClass("is-flash"); window.setTimeout(() => e.removeClass("is-flash"), 900); }, tunda); };
+	KINI = { id: d.id, el: wrap, go: keBab }; const ke = Date.now() - JT < 1e4 ? JUMP : ""; JUMP = ""; drawArea(); paint(); if (ke) keBab(ke, 160);
 	body.createDiv({ cls: "mp-small mp-muted mp-ml-foot", text: `Materi ditulis ulang dengan bahasa sendiri merujuk PPK FKTP, PNPK, pedoman organisasi profesi, WHO, CMDT 2026 & Macleod 15th ed. — rincian sumber di tab Sumber. Selalu verifikasi dengan pedoman terbaru.` });
 }
 
-let JUMP = "";
-/** Minta halaman materi lengkap membuka/menggulir ke bab tertentu saat dirender berikutnya. */
-export function bookJump(ch: string) { JUMP = ch; }
+let JUMP = "", JT = 0, KINI: { id: string; el: HTMLElement; go: (ch: string, tunda: number) => void } | null = null;
+/** Minta halaman materi lengkap membuka bab tertentu. Bila materi yang sama sudah tergambar, langsung digulir. Permintaan yang tidak terpakai hangus dalam 10 detik, jadi tidak pernah terbawa ke penyakit lain. */
+export function bookJump(ch: string, id = "") { JUMP = ch; JT = Date.now(); const k = KINI?.el; if (k?.isConnected && (!id || KINI?.id === id)) tujuBab(k); window.setTimeout(() => { if (JUMP === ch && k?.isConnected && KINI?.el === k && (!id || KINI.id === id)) { JUMP = ""; KINI.go(ch, 60); } }, 140); }

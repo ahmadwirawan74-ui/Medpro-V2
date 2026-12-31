@@ -1,5 +1,6 @@
 /** MedPro 9 — Studio surat (26 surat rujukan, 56 surat keterangan): isian di kiri, lembar nyata di kanan, impor SOAP dengan persetujuan, templat pribadi, label DRAF. */
 import { docName, patientAge, patientById, patientSelect } from "../f-common";
+import { isianPasien } from "../shell/state";
 import { labSummary } from "../f-labtren";
 import { cppt } from "../med-cppt";
 import { copyText, med } from "../medis";
@@ -38,6 +39,7 @@ export const JENIS: Jns[] = [
 ];
 interface Tpl { id: string; n: string; j: string; f: I } interface Simp { id: string; j: string; t: number; n: string; f: I }
 const U = { j: "rujukan", f: {} as Record<string, I>, sisi: "isi" as "isi" | "lembar", selesai: null as null | { oleh: string; t: string }, ada: false };
+isianPasien("surat9", { get: () => (U.ada ? { j: U.j, f: U.f } : undefined), set: (v) => { const x = v as { j: string; f: Record<string, I> } | undefined; if (x) U.j = x.j; U.f = x?.f ?? {}; U.ada = !!x; U.selesai = null; } });
 const pref = (hub: HubView) => gudang<{ kertas: Kertas; kop: boolean }>(hub, "pref", "surat", () => ({ kertas: "a4", kop: true }));
 const tpl = (hub: HubView) => gudang<{ L: Tpl[] }>(hub, "konten", "surat", () => ({ L: [] }));
 const drf = (hub: HubView) => gudang<{ L: Simp[] }>(hub, "klinis", "surat", () => ({ L: [] }));

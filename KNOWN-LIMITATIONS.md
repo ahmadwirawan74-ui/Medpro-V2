@@ -1,11 +1,29 @@
+# Batasan 11.0.0
+
+## Yang belum diuji
+
+1. **HP asli, Windows, macOS, dan iPhone.** Semua pengujian dijalankan di Obsidian 1.14.4 untuk Linux, tanpa kartu grafis. Ukuran HP diuji dengan jendela yang dikecilkan dan sentuhan tiruan.
+2. **Tertutup paksa di HP dan layar berkedip** yang dilaporkan pada 10.0.0 belum bisa dipastikan hilang. Yang dibuang adalah penyebab yang ditemukan.
+3. Alur kerja diuji oleh skrip dengan pasien sintetis. Dokter belum mencobanya pada pekerjaan sehari-hari.
+4. Layanan cuaca, BMKG, radar, jurnal, dan Wikimedia tidak bisa dihubungi dari komputer uji.
+
+## Isi
+
+5. Isi medis susunan MedPro belum ditinjau klinisi. Isi anatomi dicocokkan otomatis dengan sumber kedua, bukan oleh ahli anatomi (`docs/anatomy-lab/PEMERIKSAAN-SILANG.md`).
+6. Beberapa struktur tidak ada di model anatomi (`docs/anatomy-lab/STRUKTUR-BELUM-ADA.md`).
+7. Angka target internsip 2026 belum ditemukan di dokumen resmi, dan teks lengkap KMK 594/2026 belum terbaca langsung (`docs/internsip/REGULASI-DAN-SUMBER.md`).
+8. Internsip adalah alat bantu pribadi. Tidak tersambung ke sistem Kemenkes.
+
+## Cara kerja
+
+9. Pemeriksaan data yang terdampak hanya mengenali hitungan, draf, dan dokumen yang dibuat di MedPro. Salinan di aplikasi lain tidak ikut diperiksa.
+10. Pemeriksaan identitas pasien sebelum ekspor memakai pola nama dan nomor. Tetap baca sebelum membagikan.
+11. Kerja kelompok dan sinkron memakai sinkron vault. Tidak ada pembaruan langsung antarperangkat.
+12. `styles.css` masih sekitar 3,2 MB karena tampilan lama tetap dipertahankan.
+13. Pembukaan pertama sebuah halaman setelah Obsidian dinyalakan lebih lambat daripada berikutnya.
+14. Cadangan sebelum pembaruan berisi data pasien dan tersimpan di folder plugin tanpa enkripsi, sama seperti `data.json`.
+
 <!-- widget-studio -->
-# Batasan 10.0.1
-
-1. **Tertutup paksa di HP dan layar berkedip** yang dilaporkan pada 10.0.0 belum bisa dipastikan hilang. Keduanya tidak bisa ditiru di komputer uji; yang dibuang adalah penyebab yang ditemukan.
-2. Sesudah dipasang lewat BRAT, `medpro-dasar.bin` dan `anat3d.bin` (11 MB) diunduh satu kali. Tanpa internet, dua belas halaman dan lima widget menunggu berkas itu. Keduanya bisa dipilih sendiri dari halaman yang memerlukannya.
-3. Kartu Beranda diam bila tidak disentuh. Pilih mode **Kualitas tinggi** bila ingin bergerak terus.
-4. Pembukaan pertama sebuah halaman setelah Obsidian dinyalakan lebih lambat daripada pembukaan berikutnya.
-
 # Batasan Beranda 10 dan alur kasus
 
 1. **Belum diuji di HP asli**, Windows, dan macOS. Sensor langkah, kompas, dan getaran belum pernah dicoba. Sudah dijalankan di Obsidian 1.14.4 untuk Linux.

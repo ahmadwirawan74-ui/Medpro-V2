@@ -3,7 +3,7 @@ import { aturanEv, uid, type Ev } from "../agenda";
 import { KIND_KAT, tebakUnit } from "./data";
 import { lamaEv } from "./mesin";
 import { kembang, type Aturan } from "./ulang";
-import { dariEp, geser, hariKe, jamS, keEp, mnt, namaZona, p2, sah, selisih, tambah, ZONA_ID, zonaSah, type Tgl } from "./waktu";
+import { dariEp, geser, jamS, keEp, mnt, namaZona, p2, sah, selisih, tambah, ZONA_ID, zonaSah, type Tgl } from "./waktu";
 
 const HR = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"], es = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"), un = (s: string) => s.replace(/\\([nN,;\\])/g, (_, c) => (/n/i.test(c) ? "\n" : c));
 const oktet = (s: string) => new TextEncoder().encode(s).length;
@@ -49,7 +49,7 @@ function jadi(e: Record<string, { p: string; v: string }[]>, A: number[], zona: 
 	if (a.m !== null) { let d = 60; if (z && z.m !== null) d = Math.max(1, selisih(a.d, z.d) * 1440 + z.m - a.m); else if (e.DURATION) { const r = /P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(e.DURATION[0].v); if (r) d = (+(r[1] ?? 0)) * 1440 + (+(r[2] ?? 0)) * 60 + +(r[3] ?? 0) || 60; } x.start = jamS(a.m); x.dur = d; x.stop = jamS(a.m + d); x.tz = zona; } else if (z && selisih(a.d, z.d) > 1) x.end = tambah(z.d, -1);
 	if (e.LOCATION) x.place = un(e.LOCATION[0].v); if (e.DESCRIPTION) x.note = un(e.DESCRIPTION[0].v).slice(0, 4000); if (A.length) x.remind = [...new Set(A)].sort((p, q) => p - q); if (/CANCELLED/i.test(e.STATUS?.[0]?.v ?? "")) x.st = { "": "batal" };
 	if (e.RRULE) { const R = Object.fromEntries(e.RRULE[0].v.split(";").map((s) => s.split("="))) as Record<string, string>, f = ({ DAILY: "d", WEEKLY: "w", MONTHLY: "m", YEARLY: "y" } as Record<string, Aturan["f"]>)[R.FREQ]; if (!f) return `${t}: pengulangan ${R.FREQ ?? ""} tidak didukung`; const r: Aturan = { f, n: +(R.INTERVAL ?? 1) || 1 }, BD = (R.BYDAY ?? "").split(",").filter(Boolean); if (f === "w" && BD.length) r.wd = BD.map((b) => HR.indexOf(b.slice(-2))).filter((w) => w >= 0); else if (f === "d" && BD.length) { r.f = "w"; r.wd = BD.map((b) => HR.indexOf(b.slice(-2))); } else if (f === "m" && BD.length) { const k = +(BD[0].slice(0, -2) || R.BYSETPOS || 1); if (BD.length > 1 || k < -1 || k > 5) return `${t}: pola bulanan ini belum didukung`; r.pos = [k, HR.indexOf(BD[0].slice(-2))]; } else if (f === "m" && R.BYMONTHDAY && !R.BYSETPOS) { if (R.BYMONTHDAY.includes(",")) return `${t}: beberapa tanggal per bulan belum didukung`; r.pdk = "lewati"; } if (R.COUNT) r.c = +R.COUNT; if (R.UNTIL) r.sd = saat({ p: "", v: R.UNTIL }, zona)?.d; x.rule = r; delete x.end; const X = (e.EXDATE ?? []).flatMap((q) => q.v.split(",").map((v) => saat({ p: q.p, v }, zona)?.d)).filter((d): d is string => !!d); if (X.length) x.ex = X; }
-	void hariKe; return x;
+	return x;
 }
 /** acara yang tampaknya sama: judul, tanggal, dan jam mulai sama */
 export const kembar = (a: Ev, L: Ev[]) => L.find((b) => b.title.trim().toLowerCase() === a.title.trim().toLowerCase() && b.date === a.date && (b.start ?? "") === (a.start ?? ""));

@@ -112,4 +112,4 @@
 .mp .mp-ob-food { margin-bottom: 12px; padding: 11px 13px; border-radius: 14px; background: color-mix(in srgb, #f59e0b 9%, var(--ds-surface, #fff)); border: 1px solid color-mix(in srgb, #f59e0b 28%, transparent); }
 
 /* ---------- gelap ---------- */
-.theme-dark .mp .mp-ob-flow, .mp[data-mp-theme="pro-dark"] .mp-ob-flow { background: linear-gradient(135deg, color-mix(in srgb, var(--ds-primary, #2f66f0) 14%, var(--ds-surface, #111c36)), var(--ds-surface, #111c36) 60%); }
+.mp.is-dark .mp-ob-flow, .mp[data-mp-theme="pro-dark"] .mp-ob-flow { background: linear-gradient(135deg, color-mix(in srgb, var(--ds-primary, #2f66f0) 14%, var(--ds-surface, #111c36)), var(--ds-surface, #111c36) 60%); }

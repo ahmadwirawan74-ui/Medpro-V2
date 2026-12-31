@@ -175,7 +175,7 @@
 .mp .mp-k-card .mp-kh-v { font-size: 1.02em; line-height: 1.55; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #ea580c 7%, transparent); margin-bottom: 10px; }
 .mp .mp-kh-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 360px; margin-bottom: 12px; }
 .mp .mp-kh-day { aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; font-size: 11px; background: var(--k-sunk, var(--background-secondary)); color: var(--text-muted); }
-.mp .mp-kh-day.is-full { background: #16a34a; color: #fff; } .mp .mp-kh-day.is-part { background: #f59e0b; color: #fff; }
+.mp .mp-kh-day.is-full { background: #16a34a; color: #fff; } .mp .mp-kh-day.is-part { background: #f59e0b; color: #3b2300; }
 @container mp (max-width: 640px) { .mp .mp-ps-grid { grid-template-columns: 1fr; } .mp .mp-kh-head { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* tombol dengan teks panjang dibungkus, tidak melebar keluar layar */
 .mp .mp-k-btn { max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; padding-top: 6px; padding-bottom: 6px; }

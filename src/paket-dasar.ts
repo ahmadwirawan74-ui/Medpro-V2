@@ -1,19 +1,21 @@
 /**
  * Gambar dan model bawaan yang disimpan di luar main.js. main.js harus tetap kecil: BRAT di HP melewatkan seluruh isinya sebagai satu teks,
  * dan berkas puluhan MB membuat Obsidian tertutup paksa.
- *   anat3d.bin        model anatomi ringan (6,5 MB)
  *   medpro-dasar.bin  atlas 2D, gerak latihan 3D, batas kabupaten, ruang kerja Beranda, dan potret organ (4,8 MB), dibuat oleh scripts/pak-dasar.mjs
- * Keduanya dibaca dari folder plugin. Pada pemasangan lewat BRAT, keduanya diunduh satu kali dari rilis MedPro, lalu dipakai tanpa internet.
+ *   anatomi.bin       model anatomi ringan, penanda tulang, dan perlekatan otot (5,2 MB), dibuat oleh tools/anat-lab
+ * Keduanya dibaca dari folder plugin. Pada pemasangan lewat BRAT, gambar dasar diunduh satu kali dari rilis MedPro karena Beranda memakainya.
+ * Model anatomi tidak pernah diunduh sendiri: ukurannya ditampilkan dulu dan pengguna yang memutuskan. Ia juga baru dibaca saat bagian yang memakainya dibuka.
  */
 import { Notice, setIcon } from "obsidian";
 import { strFromU8, unzlibSync } from "fflate";
 import type MedProPlugin from "./main";
 import { downloadPack, importPack, packExists, readPack } from "./packs";
 
-export const ANATOMI_FILE = "anat3d.bin", DASAR_FILE = "medpro-dasar.bin";
+export const ANATOMI_FILE = "anatomi.bin", DASAR_FILE = "medpro-dasar.bin";
 export type NamaAset = "anat3d" | "atlas2d" | "gerak3d" | "kabupaten" | "ruang" | "organ";
 type Berkas = typeof ANATOMI_FILE | typeof DASAR_FILE;
-const LABEL: Record<Berkas, string> = { "anat3d.bin": "model anatomi (6,5 MB)", "medpro-dasar.bin": "gambar MedPro (4,8 MB)" }, DASAR: NamaAset[] = ["atlas2d", "gerak3d", "kabupaten", "ruang", "organ"];
+export const UKURAN: Record<Berkas, string> = { "anatomi.bin": "5,2 MB", "medpro-dasar.bin": "4,8 MB" };
+const LABEL: Record<Berkas, string> = { "anatomi.bin": `model anatomi (${UKURAN["anatomi.bin"]})`, "medpro-dasar.bin": `gambar MedPro (${UKURAN["medpro-dasar.bin"]})` }, DASAR: NamaAset[] = ["atlas2d", "gerak3d", "kabupaten", "ruang", "organ"];
 const ISI = new Map<NamaAset, Uint8Array>(), diminta = new Set<Berkas>(), kerja = new Map<string, Promise<boolean>>(), pesan = new Map<Berkas, string>(), pendengar = new Set<() => void>();
 const berkas = (k: NamaAset): Berkas => (k === "anat3d" ? ANATOMI_FILE : DASAR_FILE), u32 = (b: Uint8Array, o: number) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0, tanda = (b: Uint8Array) => String.fromCharCode(b[0], b[1], b[2], b[3]);
 
@@ -48,22 +50,32 @@ export function siapkan(p: MedProPlugin, f: Berkas, unduh = true): Promise<boole
 	})();
 	kerja.set(kunci, j); void j.finally(() => { kerja.delete(kunci); kabari(); }); return j;
 }
-export const siapkanAset = (p: MedProPlugin, k: NamaAset) => siapkan(p, berkas(k));
-
-/**
- * Dipanggil sekali saat plugin dimuat. Hanya memeriksa apakah berkasnya ada; isinya (11 MB) baru dibaca saat MedPro dibuka, supaya Obsidian yang dibuka tanpa MedPro tidak ikut menanggungnya.
- * Yang belum ada diunduh satu per satu supaya memori HP tidak penuh.
- */
-export async function siapkanDasar(p: MedProPlugin, boleh: () => boolean) {
-	const kurang: Berkas[] = []; for (const f of [DASAR_FILE, ANATOMI_FILE] as Berkas[]) if (!terpasang(f) && !(await packExists(p, f))) kurang.push(f); if (!kurang.length) return;
-	await new Promise((r) => window.setTimeout(r, 4000)); if (!boleh() || navigator.onLine === false) return;
-	/* mode hemat data di HP: jangan mengunduh sendiri, tunggu sampai bagian yang memerlukannya dibuka */ if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-	new Notice(`MedPro mengunduh ${kurang.map((f) => LABEL[f]).join(" dan ")} satu kali. Setelah itu bisa dipakai tanpa internet.`, 8000);
-	let n = 0; for (const f of kurang) if (boleh() && (await siapkan(p, f))) { n++; if (diminta.has(f)) p.refreshViews(true); } if (n) new Notice(n === kurang.length ? "Gambar dan model MedPro sudah terpasang." : "Sebagian gambar MedPro belum terunduh. Bukalah halamannya untuk mencoba lagi.", 6000);
+/** Baca aset; gambar dasar diunduh bila belum ada, model anatomi hanya dibaca dari folder plugin karena unduhannya perlu persetujuan. */
+export const siapkanAset = (p: MedProPlugin, k: NamaAset) => siapkan(p, berkas(k), berkas(k) !== ANATOMI_FILE);
+/** Pasang isi model dasar yang baru saja diunduh atau dipilih, menggantikan yang sedang dipakai. */
+export function pakaiAnatomi(b: Uint8Array) { pasang(ANATOMI_FILE, b); kabari(); }
+let PLUGIN: MedProPlugin | null = null;
+/** Baca model anatomi dari folder plugin tanpa mengunduh apa pun. Dipakai pencarian, yang boleh berjalan tanpa hasil struktur. */
+export const bacaAnatomi = (): Promise<boolean> => (PLUGIN ? siapkan(PLUGIN, ANATOMI_FILE, false) : Promise.resolve(false));
+/** Pastikan model anatomi ada: dibaca bila sudah terpasang, dan bila belum pengguna ditanya dulu dengan ukurannya. */
+export async function mintaAnatomi(p: MedProPlugin, akar: HTMLElement, untuk = "Bagian ini"): Promise<boolean> {
+	if (await siapkan(p, ANATOMI_FILE, false)) return true; /* dimuat saat diperlukan supaya Obsidian yang baru dibuka tidak ikut memuat antarmukanya */ const { dsConfirm } = await import("./ui/ds"); if (!(await dsConfirm(akar, { title: "Unduh model anatomi?", message: `${untuk} memerlukan model tubuh berukuran ${UKURAN[ANATOMI_FILE]}. Diunduh satu kali dari rilis MedPro, lalu dipakai tanpa internet.`, confirm: `Unduh ${UKURAN[ANATOMI_FILE]}`, icon: "download" }))) return false;
+	const n = new Notice(`Mengunduh ${LABEL[ANATOMI_FILE]}`, 0), ok = await siapkan(p, ANATOMI_FILE); n.hide(); if (!ok) new Notice(`${pesan.get(ANATOMI_FILE) ?? "Unduhan gagal."} Bagian lain MedPro tetap bisa dipakai.`, 8000); return ok;
 }
 
-/** Dipanggil saat tampilan MedPro dibuka: gambar dasar dulu karena Beranda memakainya, lalu model anatomi ketika perangkat sedang senggang. */
-export async function bacaSaatBuka(p: MedProPlugin, senggang: (f: () => void) => void) { await siapkan(p, DASAR_FILE, false); if (!terpasang(ANATOMI_FILE)) senggang(() => void siapkan(p, ANATOMI_FILE, false)); }
+/**
+ * Dipanggil sekali saat plugin dimuat. Hanya memeriksa apakah gambar dasarnya ada; isinya baru dibaca saat MedPro dibuka, supaya Obsidian yang dibuka tanpa MedPro tidak ikut menanggungnya.
+ */
+const AWAL = { jalan: false };
+export async function siapkanDasar(p: MedProPlugin, boleh: () => boolean) {
+	PLUGIN = p; const f: Berkas = DASAR_FILE; if (terpasang(f) || (await packExists(p, f))) return; await new Promise((r) => window.setTimeout(r, 4000)); if (!boleh() || navigator.onLine === false) return;
+	/* mode hemat data di HP: jangan mengunduh sendiri, tunggu sampai bagian yang memerlukannya dibuka */ if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+	if (AWAL.jalan || terpasang(f)) return; AWAL.jalan = true;
+	new Notice(`MedPro mengunduh ${LABEL[f]} satu kali. Setelah itu bisa dipakai tanpa internet.`, 8000); const ok = await siapkan(p, f); AWAL.jalan = false; if (ok && diminta.has(f)) p.refreshViews(true); new Notice(ok ? "Gambar MedPro sudah terpasang." : "Gambar MedPro belum terunduh. Bukalah halamannya untuk mencoba lagi.", 6000);
+}
+
+/** Dipanggil saat tampilan MedPro dibuka, jadi juga tepat sesudah masuk ke akun: hanya gambar dasar, karena Beranda memakainya. Bila berkasnya belum ada, diunduh sekarang tanpa menunggu Obsidian dibuka ulang. */
+export async function bacaSaatBuka(p: MedProPlugin) { if (!(await siapkan(p, DASAR_FILE, false))) await siapkanDasar(p, () => p.lic.ok); }
 
 /** Panggil f sekali begitu aset ini terbaca, dari mana pun datangnya: unduhan, tombol coba lagi di kartu lain, atau berkas yang dipilih. Mengembalikan pembatalnya. */
 export function saatSiap(k: NamaAset, f: () => void): () => void { const g = () => { if (!ISI.has(k)) return; pendengar.delete(g); f(); }; pendengar.add(g); return () => { pendengar.delete(g); }; }
@@ -74,21 +86,21 @@ export function saatSiap(k: NamaAset, f: () => void): () => void { const g = () 
  */
 export function jagaAset(p: MedProPlugin, siap: () => void): () => void {
 	const urus = (e: unknown, tahan: () => void) => {
-		if (!(e instanceof BelumSiap)) return; tahan(); const f = berkas(e.aset), n = new Notice(`Menyiapkan ${LABEL[f]}…`, 0);
+		if (!(e instanceof BelumSiap)) return; tahan(); const f = berkas(e.aset); if (f === ANATOMI_FILE) { const akar = document.querySelector<HTMLElement>(".workspace-leaf.mod-active .mp") ?? document.querySelector<HTMLElement>(".mp") ?? document.body; void mintaAnatomi(p, akar).then((ok) => { if (ok) siap(); }); return; } const n = new Notice(`Menyiapkan ${LABEL[f]}`, 0);
 		void siapkan(p, f).then((ok) => { n.hide(); if (ok) siap(); else new Notice(`${pesan.get(f) ?? "Unduhan gagal."} Bagian lain MedPro tetap bisa dipakai.`, 8000); });
 	}, a = (e: ErrorEvent) => urus(e.error, () => e.preventDefault()), b = (e: PromiseRejectionEvent) => urus(e.reason, () => e.preventDefault());
 	window.addEventListener("error", a); window.addEventListener("unhandledrejection", b); return () => { window.removeEventListener("error", a); window.removeEventListener("unhandledrejection", b); };
 }
 
-/** Kartu di halaman yang gambarnya belum siap. Halaman digambar ulang sendiri begitu berkasnya terbaca. */
+/** Kartu di halaman yang gambarnya belum siap. Halaman digambar ulang sendiri begitu berkasnya terbaca. Model anatomi tidak diunduh sebelum tombolnya ditekan. */
 export function kartuTunggu(el: HTMLElement, p: MedProPlugin, k: NamaAset, ulang: () => void) {
-	const f = berkas(k), c = el.createDiv("mp-err mp-tunggu"), ik = c.createDiv("mp-tunggu-i"), t = c.createDiv({ cls: "mp-err-t" }), s = c.createDiv("mp-err-s"), r = c.createDiv("mp-tunggu-b"); let lepas: (() => void) | null = null;
-	const gambar = (gagal: boolean) => {
-		if (!c.isConnected) { lepas?.(); return; } r.empty(); ik.empty(); setIcon(ik, gagal ? "wifi-off" : "download"); t.setText(gagal ? "Gambar bagian ini belum terpasang" : `Menyiapkan ${LABEL[f]}`);
-		s.setText(gagal ? `${pesan.get(f) ?? "Unduhan gagal."} Bagian lain MedPro tetap bisa dipakai.` : pesan.get(f) ?? "Sekali saja. Setelah itu bisa dipakai tanpa internet."); if (!gagal) return;
-		const a = r.createEl("button", { cls: "mp-ds-btn is-primary", text: "Coba unduh lagi", attr: { type: "button" } }), b = r.createEl("button", { cls: "mp-ds-btn", text: `Pilih berkas ${f}`, attr: { type: "button" } });
-		a.onclick = () => mulai(); b.onclick = () => importPack(p, f, (x) => periksa(f, x), (x) => { pasang(f, x); kabari(); selesai(); });
-	}, selesai = () => { lepas?.(); lepas = null; if (c.isConnected) ulang(); }, mulai = () => { gambar(false); void siapkan(p, f).then((ok) => (ok ? selesai() : gambar(true))); };
+	const f = berkas(k), an = f === ANATOMI_FILE, c = el.createDiv("mp-err mp-tunggu"), ik = c.createDiv("mp-tunggu-i"), t = c.createDiv({ cls: "mp-err-t" }), s = c.createDiv("mp-err-s"), r = c.createDiv("mp-tunggu-b"); let lepas: (() => void) | null = null;
+	const gambar = (k2: "jalan" | "tanya" | "gagal") => {
+		if (!c.isConnected) { lepas?.(); return; } r.empty(); ik.empty(); c.toggleClass("is-tanya", k2 === "tanya"); if (k2 === "tanya") void import("./ui/gbr").then((m) => { if (!ik.childElementCount) m.gbr(ik, "anatomi", 56); }); else setIcon(ik, k2 === "gagal" ? "wifi-off" : "download"); t.setText(k2 === "gagal" ? (an ? "Model anatomi belum terunduh" : "Gambar bagian ini belum terpasang") : k2 === "tanya" ? "Model anatomi belum terpasang" : `Menyiapkan ${LABEL[f]}`);
+		s.setText(k2 === "gagal" ? `${pesan.get(f) ?? "Unduhan gagal."} Bagian lain MedPro tetap bisa dipakai.` : k2 === "tanya" ? `Halaman ini memerlukan model tubuh berukuran ${UKURAN[f]}. Diunduh satu kali dari rilis MedPro, lalu dipakai tanpa internet. Versi HD bisa ditambahkan nanti dari dalam Anatomy Lab.` : pesan.get(f) ?? "Sekali saja. Setelah itu bisa dipakai tanpa internet."); if (k2 === "jalan") return;
+		const a = r.createEl("button", { cls: "mp-ds-btn is-primary", text: k2 === "tanya" ? `Unduh ${UKURAN[f]}` : "Coba unduh lagi", attr: { type: "button" } }), b = r.createEl("button", { cls: "mp-ds-btn", text: `Pilih berkas ${f}`, attr: { type: "button" } });
+		a.onclick = () => mulai(true); b.onclick = () => importPack(p, f, (x) => periksa(f, x), (x) => { pasang(f, x); kabari(); selesai(); });
+	}, selesai = () => { lepas?.(); lepas = null; if (c.isConnected) ulang(); }, mulai = (unduh: boolean) => { gambar("jalan"); void siapkan(p, f, unduh).then((ok) => (ok ? selesai() : gambar(unduh ? "gagal" : "tanya"))); };
 	/* membaca dari folder plugin hanya sekejap; keterangannya baru tampil bila menunggu lebih lama */ c.style.visibility = "hidden"; window.setTimeout(() => { c.style.visibility = ""; }, 350);
-	const g = () => { if (!c.isConnected) { lepas?.(); return; } if (terpasang(f)) selesai(); else if (pesan.has(f) && !kerja.has(f + "+")) return; else s.setText(pesan.get(f) ?? s.getText()); }; pendengar.add(g); lepas = () => pendengar.delete(g); mulai();
+	const g = () => { if (!c.isConnected) { lepas?.(); return; } if (terpasang(f)) selesai(); else if (pesan.has(f) && !kerja.has(f + "+")) return; else if (kerja.has(f + "+")) s.setText(pesan.get(f) ?? s.getText()); }; pendengar.add(g); lepas = () => pendengar.delete(g); mulai(!an);
 }

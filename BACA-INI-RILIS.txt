@@ -1,31 +1,36 @@
-MedPro All In One 10.0.1 — bacaan sebelum mengunggah
+MedPro All In One 11.0.0 - bacaan sebelum mengunggah
 
-Tag rilis: 10.0.1 (sama persis dengan manifest.json, tanpa huruf v)
+Tag rilis: 11.0.0 (sama persis dengan manifest.json, tanpa huruf v)
 
-YANG BERBEDA DARI 10.0.0
-- main.js sekarang 11 MB. Pada 10.0.0 ukurannya 35 MB dan membuat Obsidian di HP tertutup
-  paksa saat dipasang lewat BRAT.
-- Gambar dan model bawaan dipindah ke dua berkas: anat3d.bin dan medpro-dasar.bin.
-  KEDUANYA WAJIB ikut diunggah ke rilis. Plugin mengunduhnya sekali sesudah dipasang.
+YANG BERBEDA DARI VERSI SEBELUMNYA
+- 11.0.0 sudah memuat semua perubahan 10.0.1. Rilis 10.0.1 tidak perlu diterbitkan.
+- main.js 10 MB. Pada 10.0.0 ukurannya 35 MB dan membuat Obsidian di HP tertutup paksa
+  saat dipasang lewat BRAT.
+- Dua berkas WAJIB ikut diunggah ke rilis: medpro-dasar.bin dan anatomi.bin.
+  Plugin mengunduhnya sesudah dipasang.
+- Berkas model anatomi berganti nama: anatomi.bin, anatomi-hd.bin,
+  anatomi-perempuan.bin, dan anatomi-perempuan-hd.bin. Yang lama tidak dipakai lagi.
 - Bila rilis 10.0.0 sudah terlanjur terbit, hapus rilis itu atau tandai sebagai pra-rilis.
 
 LANGKAH
 1. Buka salinan lokal repositori Medpro-V2. Simpan cadangan pekerjaan Anda.
 2. Salin semua isi folder medpro-all-in-one-github ke akar repositori dan timpa
    berkas yang sama, termasuk .github, .gitignore, dan .npmrc. Jangan menyentuh folder .git.
-   Dari 9.1.0 sampai 10.0.0 tidak ada berkas yang perlu dihapus.
-3. Commit lalu push ke cabang main. Tunggu pemeriksaan build selesai.
-4. Buat rilis dengan SATU cara:
+3. Hapus berkas yang tercantum di BERKAS-YANG-DIHAPUS.txt.
+4. Commit lalu push ke cabang main. Tunggu pemeriksaan build selesai.
+5. Buat rilis dengan SATU cara:
    a. Tab Actions > "Rilis plugin" > Run workflow, kosongkan isian tag; atau
-   b. Releases > Draft a new release > tag 10.0.1 > unggah dua belas berkas di folder
-      medpro-rilis-10.0.1. Isi catatannya ada di CATATAN-RILIS.md.
+   b. Releases > Draft a new release > tag 11.0.0 > unggah dua belas berkas di folder
+      medpro-rilis-11.0.0. Isi catatannya ada di CATATAN-RILIS.md.
 
 BILA OBSIDIAN DI HP TERUS TERTUTUP KARENA 10.0.0
 - Jangan hapus folder plugin MedPro. data.json di dalamnya memuat semua data Anda.
-- Hapus hanya berkas main.js di folder itu, buka Obsidian, lalu pasang 10.0.1.
+- Hapus hanya berkas main.js di folder itu, buka Obsidian, lalu pasang 11.0.0.
 
 PENTING
-- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 10.0.1.
+- Perbarui MedPro di semua perangkat yang memakai vault yang sama.
+- Nama berkas .bin jangan diubah. Plugin mengunduhnya dari rilis 11.0.0.
 - Jangan mengunggah data.json, kunci lisensi, atau node_modules.
-- Semua paket MedPro gratis. Jaga tetap begitu selama memakai Open-Meteo gratis dan RainViewer.
+- Semua paket MedPro gratis. Jaga tetap begitu selama memakai Open-Meteo gratis, RainViewer,
+  dan model anatomi yang sebagian berlisensi nonkomersial (ANATOMY-ASSET-LICENSES.md).
 - Izin memasang data BMKG belum dipastikan. Lihat docs/widget-studio/SUMBER-DATA-DAN-API.md.

@@ -5,20 +5,26 @@
  */
 import type { HubView } from "./hub-view";
 import { docName } from "./f-common";
+import { pasienKini, umurP } from "./padu/pasien";
+import { penunjukPasien } from "./shell/state";
 import { icdSearch } from "./f-icd";
 import { alertBox, btn, card, checklist, docInfo, isoDay, note, pageHead, pdfBuild, pdfSave, seg, select, store, tabs, text, tgl, uid } from "./kit";
 
 interface Line { txt: string; icd: string; int: string }
-interface DCase { id: string; name: string; nik: string; sex: "L" | "P" | ""; dob: string; age: string; addr: string; date: string; time: string; place: string; placeTxt: string; basis: string; lines: Line[]; part2: Line[]; manner: string; preg: string; infant: { bw: string; ga: string }; created: number }
+interface DCase { id: string; name: string; nik: string; sex: "L" | "P" | ""; dob: string; age: string; addr: string; date: string; time: string; place: string; placeTxt: string; basis: string; lines: Line[]; part2: Line[]; manner: string; preg: string; infant: { bw: string; ga: string }; created: number; /** 11.0: pasien yang sedang dikerjakan saat kasus dibuat */ pid?: string }
 interface KS { cases: DCase[]; cur: string; va: Record<string, boolean> }
 const ks = (hub: HubView) => store<KS>(hub, "kematian", () => ({ cases: [], cur: "", va: {} }));
 const ui = { tab: "form", q: { i: -1, part: 1, text: "" } };
 const BAD = [/henti jantung|cardiac arrest|henti napas|respiratory arrest|gagal napas|respiratory failure/i, /^syok$|^shock$/i, /gagal (multi ?organ|organ multipel)|mods/i, /usia lanjut|tua|senilitas|senility/i, /^sepsis$/i, /^gagal jantung$|^heart failure$/i, /^koma$/i, /^anemia$/i];
 const MAN: [string, string][] = [["wajar", "Wajar (penyakit)"], ["kecelakaan", "Kecelakaan"], ["bunuh diri", "Bunuh diri"], ["pembunuhan", "Pembunuhan/kekerasan"], ["menunggu", "Menunggu penyelidikan"], ["tidak diketahui", "Tidak dapat ditentukan"]];
 
+/** Pasien berganti: yang terbuka adalah sertifikat milik pasien itu. Yang lama tetap tersimpan di daftar. */
+penunjukPasien("kematian", (h, pid) => { const s = ks(h), c = s.cases.find((x) => x.id === s.cur); if ((c?.pid ?? "") === pid) return; s.cur = pid ? s.cases.find((x) => x.pid === pid)?.id ?? "" : s.cases.find((x) => !x.pid)?.id ?? ""; s.va = {}; ui.q = { i: -1, part: 1, text: "" }; });
+/** Belum ada yang ditulis selain identitas yang terisi sendiri. */
+const hampa = (c: DCase) => !c.nik && !c.time && !c.placeTxt && !c.preg && !c.infant.bw && !c.infant.ga && [...c.lines, ...c.part2].every((l) => !l.txt && !l.icd && !l.int);
 function cur(hub: HubView): DCase {
 	const s = ks(hub); let c = s.cases.find((x) => x.id === s.cur);
-	if (!c) { c = { id: uid(), name: "", nik: "", sex: "", dob: "", age: "", addr: "", date: isoDay(), time: "", place: "rs", placeTxt: "", basis: "pemeriksaan", lines: [0, 1, 2, 3].map(() => ({ txt: "", icd: "", int: "" })), part2: [{ txt: "", icd: "", int: "" }, { txt: "", icd: "", int: "" }], manner: "wajar", preg: "", infant: { bw: "", ga: "" }, created: Date.now() }; s.cases.unshift(c); s.cur = c.id; hub.plugin.requestSave(); }
+	if (!c) { const p = pasienKini(hub); s.cases = s.cases.filter((x) => !hampa(x)); c = { id: uid(), ...(p ? { pid: p.id } : {}), name: p?.name ?? "", nik: "", sex: p?.sex ?? "", dob: p?.dob ?? "", age: p ? umurP(p).replace("umur belum diisi", "") : "", addr: p?.addr ?? "", date: isoDay(), time: "", place: "rs", placeTxt: "", basis: "pemeriksaan", lines: [0, 1, 2, 3].map(() => ({ txt: "", icd: "", int: "" })), part2: [{ txt: "", icd: "", int: "" }, { txt: "", icd: "", int: "" }], manner: "wajar", preg: "", infant: { bw: "", ga: "" }, created: Date.now() }; s.cases.unshift(c); s.cur = c.id; hub.plugin.requestSave(); }
 	return c;
 }
 export function underlying(c: { lines: Line[] }): Line | null { for (let i = c.lines.length - 1; i >= 0; i--) if (c.lines[i].txt.trim()) return c.lines[i]; return null; }
@@ -41,7 +47,7 @@ export function qualityCheck(c: DCase): { tone: "red" | "amber"; t: string }[] {
 export function renderKematian(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
 	const s = ks(hub); const c = cur(hub); const sv = () => hub.plugin.requestSave();
-	pageHead(el, { icon: "file-x-2", title: "Sertifikat kematian", sub: "Rantai penyebab kematian (format WHO) dengan kode ICD-10, cek kualitas otomatis, penyebab dasar, PDF, dan panduan autopsi verbal untuk kematian di rumah", color: "#475569" });
+	pageHead(el, { icon: "file-x", title: "Sertifikat kematian", sub: "Rantai penyebab kematian (format WHO) dengan kode ICD-10, cek kualitas otomatis, penyebab dasar, PDF, dan panduan autopsi verbal untuk kematian di rumah", color: "#475569" });
 	const bar = el.createDiv("mp-k-row");
 	select(bar, "Kasus", s.cases.map((x) => [x.id, `${x.name || "Tanpa nama"} · ${tgl(new Date(x.date))}`] as [string, string]), c.id, (v) => { s.cur = v; sv(); hub.renderPage(); }, { w: "260px" });
 	btn(bar, "Kasus baru", "plus", () => { s.cur = ""; cur(hub); hub.renderPage(); }, "soft");

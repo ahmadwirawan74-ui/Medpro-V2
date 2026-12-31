@@ -64,12 +64,12 @@ export function renderSync(hub: HubView, el: HTMLElement) {
 	g.createDiv({ cls: "mp-sy-h", text: "📱 Panduan Obsidian Sync (paket Standard)" });
 	const steps: [string, string][] = [
 		["PC: hubungkan vault", "Pengaturan Obsidian → Sync → masuk akun → buat/hubungkan remote vault (vault yang berisi MedPro)."],
-		["PC: atur yang disinkron", "Sync → Vault configuration sync: MATIKAN “Installed community plugin list”. Berkas MedPro 17 MB & 22 MB melebihi batas 5 MB paket Standard sehingga akan terkirim sepotong-sepotong. Plugin dipasang lewat BRAT di tiap perangkat."],
+		["PC: atur yang disinkron", "Sync → Vault configuration sync: MATIKAN “Installed community plugin list”. main.js MedPro (10 MB) dan paket modelnya melebihi batas 5 MB paket Standard sehingga akan terkirim sepotong-sepotong. Plugin dipasang lewat BRAT di tiap perangkat."],
 		["PC: aktifkan di MedPro", "Halaman ini → nyalakan “Sinkron SEMUA data”. Tunggu “Terakhir: baru saja”."],
 		["HP: hubungkan vault yang sama", "Pasang Obsidian → Pengaturan → Sync → masuk → hubungkan ke remote vault yang sama. Tunggu sampai catatan selesai turun."],
 		["HP: pasang MedPro lewat BRAT", "Community plugins → pasang BRAT → Add beta plugin → ahmadwirawan74-ui/Medpro-V2 → aktifkan MedPro → login lisensi (1 kali per perangkat)."],
 		["HP: aktifkan sinkron", "Buka MedPro → Sinkron PC & HP → nyalakan “Sinkron SEMUA data”. Data PC langsung muncul."],
-		["Pembaruan plugin", "Perbarui MedPro lewat BRAT di MASING-MASING perangkat (BRAT → Check for updates). Model 3D HD & OCR diunduh sendiri oleh tiap perangkat."],
+		["Pembaruan plugin", "Perbarui MedPro lewat BRAT di MASING-MASING perangkat (BRAT → Check for updates). Paket model anatomi dan pembaca foto dipasang di tiap perangkat."],
 	];
 	const ol = g.createDiv("mp-sy-steps");
 	steps.forEach(([t, d], i) => { const s = ol.createDiv("mp-sy-step"); s.createDiv({ cls: "mp-sy-n", text: String(i + 1) }); const b = s.createDiv(); b.createDiv({ cls: "mp-sy-stt", text: t }); b.createDiv({ cls: "mp-sy-std", text: d }); });

@@ -13,6 +13,7 @@ import { ageMonths } from "../med-engine";
 import { copyText } from "../medis";
 import { modColor, modIcon } from "../shell/modul";
 import { pageState } from "../shell/state";
+import { tanganiSisip } from "../padu/sisip";
 import { ctxPop, PT, ptShort } from "../smart";
 import { dsConfirm, dsToast } from "../ui/ds";
 import { lineName } from "../ui/ikon";
@@ -70,9 +71,9 @@ function foot(m: HTMLElement, k: KDef) {
 	if (!k.f && !k.ref && !k.note) return; const d = card(m, { title: "Rumus dan rujukan", icon: "sigma" }); if (k.f) for (const x of k.f) d.createDiv({ cls: "mp-klk-f", text: x }); if (k.note) note(d, k.note, "blue"); if (k.ref) d.createDiv({ cls: "mp-k-muted", text: `Rujukan: ${k.ref}` });
 }
 const actions = (hub: HubView, a: HTMLElement, k: KDef, txt: () => string) => {
-	const catat = (t: string) => riwayat(hub, { alat: "medtools", judul: k.t, teks: t, kalk: k.id, ...(PT(hub).pid ? { pid: PT(hub).pid } : {}) }); // hanya saat pengguna menyalin/menyimpan, tidak pernah otomatis
+	const catat = (t: string) => riwayat(hub, { alat: "medtools", judul: k.t, teks: t, kalk: k.id, d: { ...VAL.get(k.id) }, ...(PT(hub).pid ? { pid: PT(hub).pid } : {}) }); // hanya saat pengguna menyalin/menyimpan, tidak pernah otomatis
 	const need = (f: (t: string) => void) => () => { const t = txt(); if (!t) { dsToast(hub.contentEl, "Hasil belum ada; lengkapi isiannya dulu", { kind: "warning" }); return; } f(t); };
-	ib(a, "copy", "Salin hasil", need((t) => { catat(t); void copyText(t, "Hasil disalin"); })); ib(a, "clipboard-plus", "Simpan ke CPPT pasien", need(async (t) => { const p = PT(hub), c = p.pid ? cppt(hub).patients.find((x) => x.id === p.pid) : undefined; if (!(await dsConfirm(hub.contentEl, { title: c ? `Simpan ke CPPT ${c.name}?` : "Simpan ke CPPT?", message: `${t}\n\n${c ? `${[c.room && `Ruang ${c.room}`, c.age].filter(Boolean).join(", ")}. Hasil masuk ke bagian Objektif catatan baru dan masih bisa diperiksa sebelum disimpan.` : "Belum ada pasien aktif; pilih pasiennya di langkah berikutnya."}`, confirm: c ? "Masukkan ke catatan" : "Pilih pasien" }))) return; catat(t); if (c) cpptPrefillFor(hub, c.id, { o: t }); else cpptPrefill(hub, { o: t }); }));
+	ib(a, "copy", "Salin hasil", need((t) => { catat(t); void copyText(t, "Hasil disalin"); })); ib(a, "clipboard-plus", "Simpan ke CPPT pasien", need(async (t) => { if (tanganiSisip(hub, t, "o")) return; const p = PT(hub), c = p.pid ? cppt(hub).patients.find((x) => x.id === p.pid) : undefined; if (!(await dsConfirm(hub.contentEl, { title: c ? `Simpan ke CPPT ${c.name}?` : "Simpan ke CPPT?", message: `${t}\n\n${c ? `${[c.room && `Ruang ${c.room}`, c.age].filter(Boolean).join(", ")}. Hasil masuk ke bagian Objektif catatan baru dan masih bisa diperiksa sebelum disimpan.` : "Belum ada pasien aktif; pilih pasiennya di langkah berikutnya."}`, confirm: c ? "Masukkan ke catatan" : "Pilih pasien" }))) return; catat(t); if (c) cpptPrefillFor(hub, c.id, { o: t }); else cpptPrefill(hub, { o: t }); }));
 	ib(a, "eraser", "Kosongkan isian", () => { VAL.delete(k.id); const p = VAL.get("@"); if (p) VAL.set("@", {}); NOPT.add(k.id); hub.renderPage(); });
 };
 const NOPT = new Set<string>();
@@ -89,7 +90,7 @@ const dock = (m: HTMLElement) => { const d = m.createDiv("mp-klk-dock"); d.oncli
 
 // ---------------------------------------------------------------- kalkulator angka
 const nOf = (s: string) => { const n = parseFloat(String(s ?? "").trim().replace(/\s/g, "").replace(",", ".")); return isFinite(n) ? n : NaN; }, fmt = (n: number) => String(Math.round(n * 1e4) / 1e4).replace(".", ",");
-function fromPt(hub: HubView, k: KDef, V: Record<string, string>, unit: (i: KIn) => string): boolean { const p = PT(hub); if (!p.setAt || NOPT.has(k.id)) return false; const M: Record<string, number | string> = { w: p.w, h: p.h, sex: p.sex, scr: p.scr, c: p.scr, age: ageMonths(p) / 12 }; let any = false; for (const i of k.ins ?? []) { const x = M[i.k]; if (V[i.k] || !x || (i.k === "c" && k.id !== "meld")) continue; const f = i.alt?.find((a) => a[0] === unit(i))?.[1] ?? 1; V[i.k] = typeof x === "number" ? fmt(x / f) : x; any = true; } return any; }
+function fromPt(hub: HubView, k: KDef, V: Record<string, string>, unit: (i: KIn) => string): boolean { const p = PT(hub); if (!p.setAt || NOPT.has(k.id)) return false; const M: Record<string, number | string> = { w: p.wAuto ? 0 : p.w, h: p.h, sex: p.sex, scr: p.scr, c: p.scr, age: p.usiaKosong ? 0 : ageMonths(p) / 12 }; let any = false; for (const i of k.ins ?? []) { const x = M[i.k]; if (V[i.k] || !x || (i.k === "c" && k.id !== "meld")) continue; const f = i.alt?.find((a) => a[0] === unit(i))?.[1] ?? 1; V[i.k] = typeof x === "number" ? fmt(x / f) : x; any = true; } return any; }
 function calc(hub: HubView, m: HTMLElement, k: KDef, a: HTMLElement, narrow: boolean) {
 	const s = ks(hub), V = VAL.get(k.id) ?? {}, ins = k.ins!; VAL.set(k.id, V); const uk = (i: KIn) => `${k.id}.${i.k}`, unit = (i: KIn) => { const u = s.unit[uk(i)]; return u && i.alt?.some((x) => x[0] === u) ? u : i.u ?? ""; }, fac = (i: KIn) => i.alt?.find((x) => x[0] === unit(i))?.[1] ?? 1; for (const i of ins) if (i.d !== undefined) V[i.k] ??= i.d; const ptOn = fromPt(hub, k, V, unit);
 	const g = m.createDiv("mp-klk-2"), f = card(g, { title: "Isian", icon: "pencil-line" }).createEl("form", { cls: "mp-klk-fm", attr: { autocomplete: "off" } }), o = card(g, { title: "Hasil", icon: "gauge", cls: "mp-klk-rc" }).createDiv({ cls: "mp-klk-out", attr: { "aria-live": "polite" } }); f.onsubmit = (e) => e.preventDefault(); if (ptOn) { const p = f.createDiv("mp-klk-pt"); status(p, "blue", `Diisi dari pasien aktif: ${ptShort(PT(hub))}`); btn(p, "Ganti", "", () => ctxPop(hub), "ghost", { sm: true }); } const put = narrow ? dock(m) : null; let out = "";

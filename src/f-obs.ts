@@ -3,6 +3,7 @@
  * skor Bishop, taksiran berat janin, dan keamanan obat pada kehamilan & menyusui (dari database obat MedPro).
  * Sumber: Buku Saku Pelayanan Kesehatan Ibu (Kemenkes/WHO 2013), Pedoman ANC Terpadu Kemenkes 2020, ACOG CO 700 (2017), Williams Obstetrics 26th ed.
  */
+import { isianObjek } from "./shell/state";
 import { ambilTab } from "./f9/galeri";
 import { perjalananHamil } from "./f9/hamil";
 import { studioPartograf } from "./f9/partograf";
@@ -22,7 +23,7 @@ import type { Drug } from "./med-data";
 import { tanya } from "./ui/ds";
 
 const DAY = 864e5;
-const ui = { tab: "hpl", hpht: "", usgDate: "", usgW: NaN, usgD: 0, part: "", tfu: 30, pap: false, bishop: [0, 0, 0, 0, 0], drug: "" };
+const ui = { tab: "hpl", hpht: "", usgDate: "", usgW: NaN, usgD: 0, part: "", tfu: NaN, pap: false, bishop: [-1, -1, -1, -1, -1], drug: "", baru: { name: "", gr: "" } }; isianObjek("obs", ui, "hpht usgDate usgW usgD part tfu pap bishop drug baru");
 interface PRow { id: string; t: number; dil: number; desc: number; djj: number; his: number; hisDur: number; ket: string; mol: string; n: number; td: string; s: number; urin: string; obat: string }
 interface Parto { id: string; pid: string; name: string; start: number; g: string; rows: PRow[]; done?: boolean }
 interface OS { partos: Parto[]; anc: Record<string, boolean> }
@@ -88,12 +89,12 @@ function parto(hub: HubView, el: HTMLElement, s: OS) {
 	const p = s.partos.find((x) => x.id === ui.part);
 	if (!p) {
 		const b = card(el, { title: "Partograf baru", icon: "plus", sub: "Mulai saat fase aktif (pembukaan ≥ 4 cm) sesuai APN" });
-		let pid = "", name = "", gr = "";
+		let pid = ""; const B = ui.baru;
 		const r = b.createDiv("mp-k-row");
-		patientSelect(r, hub, "", (v) => { pid = v; const pt = patientById(hub, v); if (pt && !name) { name = pt.name; nm.value = pt.name; } }, "Pasien CPPT (opsional)");
-		const nm = text(r, "Nama ibu / inisial", "", (v) => (name = v));
-		text(r, "G P A", "", (v) => (gr = v), { ph: "G2P1A0", w: "110px" });
-		btn(b, "Mulai partograf", "play", () => { if (!name.trim()) { new Notice("Isi nama/inisial ibu."); return; } const x: Parto = { id: uid(), pid, name, g: gr, start: Date.now(), rows: [] }; s.partos.unshift(x); ui.part = x.id; save(hub); hub.renderPage(); }, "primary");
+		patientSelect(r, hub, "", (v) => { pid = v; const pt = patientById(hub, v); if (pt && !B.name) { B.name = pt.name; nm.value = pt.name; } }, "Pasien CPPT (opsional)");
+		const nm = text(r, "Nama ibu / inisial", B.name, (v) => (B.name = v));
+		text(r, "G P A", B.gr, (v) => (B.gr = v), { ph: "G2P1A0", w: "110px" });
+		btn(b, "Mulai partograf", "play", () => { if (!B.name.trim()) { new Notice("Isi nama/inisial ibu."); return; } const x: Parto = { id: uid(), pid, name: B.name, g: B.gr, start: Date.now(), rows: [] }; s.partos.unshift(x); ui.baru = { name: "", gr: "" }; ui.part = x.id; save(hub); hub.renderPage(); }, "primary");
 		if (!s.partos.length) { empty(el, "chart-line", "Belum ada partograf", "Partograf membantu mendeteksi persalinan lama (melewati garis waspada/bertindak)."); return; }
 		for (const x of s.partos) { const last = x.rows[x.rows.length - 1]; listItem(el, { icon: "baby", title: `${x.name} ${x.g ? "· " + x.g : ""}`, sub: `Mulai ${tgl(x.start, true)} · ${x.rows.length} pemeriksaan${last ? " · pembukaan " + last.dil + " cm" : ""}`, right: x.done ? "Selesai" : "Aktif", tone: x.done ? undefined : "green", on: () => { ui.part = x.id; hub.renderPage(); } }); }
 		return;
@@ -188,20 +189,20 @@ const BISHOP: [string, string[]][] = [["Pembukaan serviks", ["Tertutup (0)", "1�
 function bishop(hub: HubView, el: HTMLElement) {
 	const b = card(el, { title: "Skor Bishop (kematangan serviks)", icon: "gauge" });
 	const out = el.createDiv();
-	BISHOP.forEach(([l, opts], i) => seg(b, opts.map((o, k) => [String(k), o] as [string, string]), String(ui.bishop[i]), (v) => { ui.bishop[i] = +v; upd(); }, l));
+	BISHOP.forEach(([l, opts], i) => seg(b, opts.map((o, k) => [String(k), o] as [string, string]), ui.bishop[i] < 0 ? "" : String(ui.bishop[i]), (v) => { ui.bishop[i] = +v; upd(); }, l));
 	const upd = () => {
 		out.empty();
-		const sc = ui.bishop.reduce((a, x) => a + x, 0);
+		const isi = ui.bishop.filter((x) => x >= 0), sc = isi.reduce((a, x) => a + x, 0); if (isi.length < BISHOP.length) { result(out, { label: "Skor Bishop", value: "-", big: true, sub: `${isi.length} dari ${BISHOP.length} komponen dinilai` }); return; }
 		result(out, { label: "Skor Bishop", value: String(sc), tone: sc >= 8 ? "green" : sc >= 6 ? "amber" : "red", big: true, sub: sc >= 8 ? "Serviks matang — induksi dengan oksitosin/amniotomi kemungkinan berhasil" : sc >= 6 ? "Sedang — pertimbangkan pematangan serviks" : "Serviks belum matang — pematangan dulu (misoprostol 25 mcg pervaginam tiap 6 jam atau kateter Foley transservikal)" });
 		note(out, "Misoprostol dikontraindikasikan pada riwayat SC/bekas operasi uterus. Pantau DJJ & kontraksi (takisistol) setelah pemberian.", "amber");
 	};
 	upd();
 	const t = card(el, { title: "Taksiran berat janin (Johnson–Toshach)", icon: "scale" });
 	const r = t.createDiv("mp-k-row");
-	num(r, "TFU", ui.tfu, (v) => { ui.tfu = v; upd2(); }, { unit: "cm", w: "110px" });
+	num(r, "TFU", isFinite(ui.tfu) ? ui.tfu : "", (v) => { ui.tfu = v; upd2(); }, { unit: "cm", w: "110px" });
 	toggle(r, "Kepala sudah masuk PAP", ui.pap, (v) => { ui.pap = v; upd2(); });
 	const o2 = t.createDiv();
-	const upd2 = () => { o2.empty(); const g = (ui.tfu - (ui.pap ? 11 : 12)) * 155; result(o2, { label: "TBJ", value: fmtN(g, 0), unit: "gram", sub: `(TFU − ${ui.pap ? 11 : 12}) × 155 · galat ±10–15%`, tone: g < 2500 ? "amber" : g > 4000 ? "amber" : "green", icon: "baby" }); };
+	const upd2 = () => { o2.empty(); if (!(ui.tfu > 0)) { note(o2, "Isi tinggi fundus uteri untuk menghitung taksiran berat janin.", "blue"); return; } const g = (ui.tfu - (ui.pap ? 11 : 12)) * 155; result(o2, { label: "TBJ", value: fmtN(g, 0), unit: "gram", sub: `(TFU − ${ui.pap ? 11 : 12}) × 155 · galat ±10–15%`, tone: g < 2500 ? "amber" : g > 4000 ? "amber" : "green", icon: "baby" }); };
 	upd2();
 }
 

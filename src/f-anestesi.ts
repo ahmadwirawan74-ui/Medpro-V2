@@ -7,8 +7,9 @@
  * Airway (2022); DAS guidelines (2015); Miller's Anesthesia 9th ed.; Morgan & Mikhail's Clinical Anesthesiology 7th ed.;
  * ASRA Checklist for LAST (2020); MHAUS Malignant Hyperthermia protocol; AAGBI Quick Reference Handbook.
  */
+import { ALAT } from "./ct/ped-data";
 import type { HubView } from "./hub-view";
-import { alertBox, bullets, card, fmtN, grid, note, num, pageHead, result, seg, steps, store, table, tabs } from "./kit";
+import { lengkap, belumHasil, alertBox, bullets, card, fmtN, grid, note, num, pageHead, result, seg, steps, store, table, tabs } from "./kit";
 
 interface AS { tab: string; w: number; ageY: number; sex: "L" | "P"; hb0: number; hbT: number; fastH: number; la: string; conc: number; epi: boolean }
 const ast = (hub: HubView) => store<AS>(hub, "anestesi", () => ({ tab: "pra", w: 60, ageY: 35, sex: "L", hb0: 13, hbT: 8, fastH: 8, la: "lido", conc: 2, epi: false }));
@@ -20,8 +21,8 @@ export function renderAnestesi(hub: HubView, el: HTMLElement) {
 	tabs(el, [{ id: "pra", label: "Pra-anestesi", icon: "clipboard-check" }, { id: "napas", label: "Jalan napas", icon: "wind" }, { id: "obat", label: "Obat anestesi", icon: "syringe" }, { id: "regional", label: "Regional", icon: "spline" }, { id: "lokal", label: "Anestesi lokal", icon: "droplet" }, { id: "cairan", label: "Cairan & darah", icon: "droplets" }, { id: "nyeri", label: "Nyeri & pemantauan", icon: "activity" }, { id: "krisis", label: "Krisis", icon: "siren" }], s.tab, (id) => { s.tab = id; hub.plugin.requestSave(); hub.renderPage(); });
 	if (s.tab !== "pra" && s.tab !== "regional" && s.tab !== "nyeri") {
 		const r = card(el, { title: "Pasien", icon: "user" }).createDiv("mp-k-row mp-k-wrap");
-		num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; hub.plugin.requestSave(); draw(); } }, { unit: "kg", w: "120px" });
-		num(r, "Usia", s.ageY, (v) => { if (v >= 0) { s.ageY = v; hub.plugin.requestSave(); draw(); } }, { unit: "tahun", w: "110px" });
+		num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; hub.plugin.requestSave(); draw(); } }, { tetap: () => s.w, unit: "kg", w: "120px" });
+		num(r, "Usia", s.ageY, (v) => { if (v >= 0) { s.ageY = v; hub.plugin.requestSave(); draw(); } }, { tetap: () => s.ageY, unit: "tahun", w: "110px" });
 		seg(r, [["L", "Laki-laki"], ["P", "Perempuan"]], s.sex, (v) => { s.sex = v; hub.plugin.requestSave(); draw(); }, "Jenis kelamin");
 	}
 	const body = el.createDiv();
@@ -47,10 +48,10 @@ function napas(hub: HubView, el: HTMLElement, s: AS) {
 	const anak = s.ageY < 12;
 	const g = grid(el, 200);
 	if (anak) {
-		const cuff = s.ageY / 4 + 3.5, unc = s.ageY / 4 + 4;
-		result(g, { label: "ETT berkaf", value: n1(Math.round(cuff * 2) / 2), unit: "mm ID", sub: `usia/4 + 3,5 · siapkan ½ ukuran di atas & bawah` , tone: "blue" });
-		result(g, { label: "ETT tanpa kaf", value: n1(Math.round(unc * 2) / 2), unit: "mm ID", sub: "usia/4 + 4" });
-		result(g, { label: "Kedalaman oral", value: n1(12 + s.ageY / 2), unit: "cm di bibir", sub: "12 + usia/2 (atau 3 × ID)" });
+		/* satu sumber ukuran untuk semua kartu anak: neonatus dan bayi memakai tabel, bukan rumus usia */ const uk = (id: string) => ALAT.find((x) => x.id === id)!.f(s.ageY * 12, s.w);
+		result(g, { label: "ETT berkaf", value: uk("ettc") ?? "–", unit: "mm ID", sub: s.ageY < 2 ? "Menurut tabel usia. Siapkan ½ ukuran di atas dan di bawah" : "usia/4 + 3,5. Siapkan ½ ukuran di atas dan di bawah", tone: "blue" });
+		result(g, { label: "ETT tanpa kaf", value: uk("ettu") ?? "–", unit: "mm ID", sub: s.ageY < 2 ? "Menurut tabel usia dan berat" : "usia/4 + 4" });
+		result(g, { label: "Kedalaman oral", value: uk("ettd") ?? "–", unit: "cm di bibir", sub: uk("ettd") ? (s.ageY < 1 / 12 ? "Berat + 6" : "12 + usia/2 (atau 3 × ID)") : "Belum ada rumus untuk 1–23 bulan. Pakai 3 × ID, lalu pastikan dengan auskultasi dan foto toraks" });
 	} else {
 		result(g, { label: "ETT", value: s.sex === "L" ? "7,5–8,0" : "7,0–7,5", unit: "mm ID", tone: "blue" });
 		result(g, { label: "Kedalaman oral", value: s.sex === "L" ? "23" : "21", unit: "cm di gigi seri" });
@@ -120,7 +121,7 @@ function lokal(hub: HubView, el: HTMLElement, s: AS) {
 		const mg = Math.min(perKg * s.w, cap); const mgMl = s.conc * 10;
 		const g = grid(out, 200);
 		result(g, { label: `Dosis maksimal ${L.t}${s.epi ? " + epinefrin" : ""}`, value: n0(mg), unit: "mg", sub: `${fmtN(perKg, 1)} mg/kg × ${n0(s.w)} kg (batas absolut ${cap} mg)`, tone: "amber", big: true });
-		result(g, { label: `Volume maksimal (${fmtN(s.conc, 2)}%)`, value: n1(mgMl > 0 ? mg / mgMl : NaN), unit: "mL", sub: `${n0(mgMl)} mg/mL`, tone: "red" });
+		result(g, { label: s.conc > 0 ? `Volume maksimal (${fmtN(s.conc, 2)}%)` : "Volume maksimal", value: n1(mgMl > 0 ? mg / mgMl : NaN), unit: "mL", sub: `${n0(mgMl)} mg/mL`, tone: "red" });
 		out.createDiv({ cls: "mp-k-muted", text: L.dur });
 	};
 	upd();
@@ -142,8 +143,8 @@ function cairan(hub: HubView, el: HTMLElement, s: AS) {
 	result(g, { label: "Rumatan (4-2-1)", value: n0(maint), unit: "mL/jam", tone: "blue" });
 	result(g, { label: "Defisit puasa", value: n0(maint * s.fastH), unit: "mL", sub: "½ jam pertama, ¼ jam ke-2, ¼ jam ke-3 (pendekatan klasik)" });
 	result(g, { label: "Perkiraan volume darah (EBV)", value: n0(ebv), unit: "mL", sub: `${ebvK} mL/kg` });
-	const abl = s.hb0 > s.hbT ? (ebv * (s.hb0 - s.hbT)) / ((s.hb0 + s.hbT) / 2) : 0;
-	result(g, { label: "Batas perdarahan yang diizinkan (ABL)", value: n0(abl), unit: "mL", sub: "EBV × (Hb awal − Hb target) / Hb rata-rata", tone: "amber", big: true });
+	if (!lengkap(s.hb0, s.hbT)) belumHasil(g, "Batas perdarahan yang diizinkan (ABL)", "Isi Hb awal dan Hb terendah yang diterima", true); const abl = s.hb0 > s.hbT ? (ebv * (s.hb0 - s.hbT)) / ((s.hb0 + s.hbT) / 2) : 0;
+	if (lengkap(s.hb0, s.hbT)) result(g, { label: "Batas perdarahan yang diizinkan (ABL)", value: n0(abl), unit: "mL", sub: "EBV × (Hb awal − Hb target) / Hb rata-rata", tone: "amber", big: true });
 	const c = card(el, { title: "Kehilangan cairan intraoperatif (insensible/third space)", icon: "droplets" });
 	table(c, ["Jenis operasi", "Tambahan kristaloid"], [["Trauma jaringan minimal (hernia, ortopedi tertutup)", `2–4 mL/kg/jam (${n0(2 * w)}–${n0(4 * w)} mL/jam)`], ["Sedang (kolesistektomi terbuka, histerektomi)", `4–6 mL/kg/jam (${n0(4 * w)}–${n0(6 * w)} mL/jam)`], ["Berat (laparotomi usus)", `6–8 mL/kg/jam (${n0(6 * w)}–${n0(8 * w)} mL/jam)`]]);
 	note(c, "Praktik modern cenderung goal-directed / restriktif-seimbang. Ganti darah 1:1 dengan koloid/darah atau 3:1 dengan kristaloid. Transfusi PRC umumnya bila Hb < 7 g/dL (< 8 pada penyakit jantung).", "slate");

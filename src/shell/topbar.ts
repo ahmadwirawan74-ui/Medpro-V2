@@ -44,9 +44,10 @@ export function drawTopbar(hub: HubView, el: HTMLElement) {
 	} else if (!hub.bottomHas("@cari")) ib(R, "search", "Cari", () => hub.palette());
 	ctxChip(hub, R, narrow);
 	pomoMini(hub, R, narrow);
+	if (!narrow) ib(R, "panel-right", `Panel cepat (${keyText(keyOf(hub.plugin, "panel")).join(" ")})`, () => hub.panel(), "mpu-top-panel");
 	if (!narrow) { const q = ib(R, "plus", "Aksi cepat", () => quickMenu(hub, q), "mpu-top-add"); q.setAttr("aria-haspopup", "dialog"); }
 	bellButton(hub, R); avatarButton(hub, R, narrow);
-	void readState;
+	
 }
 /** Timer fokus mini: tampil selama sesi berjalan; ketuk = jeda/lanjut, tahan/klik kanan = buka halaman Fokus. */
 function pomoMini(hub: HubView, host: HTMLElement, narrow: boolean) {

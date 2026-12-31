@@ -37,7 +37,7 @@ export function renderPocket(hub: HubView, el: HTMLElement) {
 	const opt = card(el, { title: "Pengaturan", icon: "settings" });
 	const r = opt.createDiv("mp-k-row");
 	seg(r, [["d", "Dewasa"], ["a", "Anak (dosis per BB)"]], s.ped ? "a" : "d", (v) => { s.ped = v === "a"; save(hub); hub.renderPage(); }, "Kartu obat darurat");
-	num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); hub.renderPage(); } }, { unit: "kg", w: "120px" });
+	num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); hub.renderPage(); } }, { tetap: () => s.w, unit: "kg", w: "120px" });
 	seg(r, [["a4", "A4 · 4 kartu saku A7 + garis potong"], ["a4a6", "A4 mendatar · 2 kartu A6 (besar)"], ["a7", "A7 · 1 kartu/halaman"], ["a6", "A6 · 1 kartu/halaman"]], s.layout, (v) => { s.layout = v; save(hub); hub.renderPage(); }, "Ukuran & tata letak");
 	s.pin ??= {};
 	const sr = el.createDiv("mp-k-row");

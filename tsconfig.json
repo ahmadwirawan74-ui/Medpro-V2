@@ -20,6 +20,7 @@
   ],
   "exclude": [
     "node_modules",
+    "src/anat3/info.ts",
     "src/dz-plus.ts",
     "src/dz/klasik.ts",
     "src/dz/ruang.ts",

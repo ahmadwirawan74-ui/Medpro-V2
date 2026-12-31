@@ -3,7 +3,7 @@
  * Status peninjauan medis: BELUM ditinjau klinisi.
  */
 import { arahTangan, type AlatS, type Kontak, type ResepGerak, type Sudut, type Tahap } from "./susun";
-import { DUDUK, E, kakiRata, kepal, KURSI, MEJA, PAHA, RD, telapakMeja } from "./pose";
+import { DUDUK, kakiRata, KURSI, MEJA, PAHA, RD} from "./pose";
 import type { V3 } from "./paket";
 
 const kk = (x: number, z: number): Kontak => kakiRata(x, z), J4 = ["Index", "Middle", "Ring", "Little"];
@@ -64,4 +64,4 @@ function miringDuduk(): ResepGerak {
 	return { sekali: true, id: "rx-miring-duduk", judul: "Miring lalu duduk di tepi tempat tidur", awal: B.lurus.s, akar: B.lurus.akar, alat: [KASUR], kam: [44, 20], otot: [["obliques"], ["triceps", "abdominals"]], tahap: [t("tekuk-lutut", 1.1, "tekuk"), t("jeda", .4, "tekuk"), t("miring", 1.3, "miring"), t("jeda", .5, "miring"), t("dorong", 1.4, "dorong"), t("duduk", 1.3, "duduk"), t("tahan", 1.6, "duduk")] };
 }
 export const RESEP_2: Record<string, () => ResepGerak> = { "sit-stand": dudukBerdiri, "wrist-flex-iso": fleksorIso, "thumb-iso": ibuJariIso, "tendon-glide": luncurTendon, gaze: tatap, "kursi-dorong": dorongKursi, tengkurap, "march-duduk": jalanDuduk, "lutut-duduk": lutLurus, "miring-duduk": miringDuduk };
-void telapakMeja; void kepal; void E;
+

@@ -6,7 +6,7 @@
  */
 import * as THREE from "three";
 import { objects, type AObj } from "../anat3d-store";
-import { extents, vadd, vcross, vdot, vlen, vnorm, vsub, type V3 } from "./geo58";
+import { extents, vadd, vcross, vlen, vnorm, vsub, type V3 } from "./geo58";
 
 export interface PBone { id: string; objs: AObj[]; a: V3; b: V3; parent: string | null; fixed?: boolean; blend: number }
 export interface Rig { key: string; side: "l" | "r"; bones: PBone[]; lo: V3; hi: V3; /** tulang diam (jangkar): verteks yang lebih dekat ke sini tidak ikut bergerak */ fix: AObj[]; /** regio kulit milik anggota gerak ini */ skin: RegExp }
@@ -241,5 +241,3 @@ export function abdToward(rig: Rig) {
 	const lat: V3 = [rig.side === "l" ? 1 : -1, 0, 0];
 	return (b: PBone): V3 => (/^t[12]$/.test(b.id) || b.id === "p1" ? [-lat[0], 0, 0] : lat);
 }
-/** Sudut antar tulang (derajat) — untuk catatan. */
-export const angleDeg = (a: V3, b: V3) => (Math.acos(Math.max(-1, Math.min(1, vdot(vnorm(a), vnorm(b))))) * 180) / Math.PI;

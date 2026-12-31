@@ -5,7 +5,7 @@
  * garis pleura & A-line) lalu derau (speckle/kuantum). Arahkan kursor ke gambar untuk nama struktur.
  */
 import * as THREE from "three";
-import { modelBounds, nameOf, objects, sysGeo, type AObj } from "../anat3d-store";
+import { modelBounds, nameOf, objects, regioDari, sysGeo, type AObj } from "../anat3d-store";
 import { aid } from "../aid/index";
 import { Ctx, Mode, regMode } from "./ctx";
 import { blur3, echoOf, edgeDist, gauss, huOf, mriOf, objColor, planeAt, rasterize, rayHits, rng, skinPoint, slicePlane, sliceRaster, T, tissueOf, vadd, vcross, vdot, vmul, vnorm, vsub, type SliceRaster, type V3 } from "./geo58";
@@ -65,6 +65,8 @@ function showCanvas(el: HTMLElement, img: ImageData, r: SliceRaster, cls: string
 }
 
 // ================================================================ bidang standar (konvensi radiologi)
+/** Lengan menutupi pinggang bila tubuh dilihat dari samping. */
+const lengan = () => objects().filter((o) => { const r = regioDari(o.base); return /la|tg/.test(r) && !/td|ab|pg/.test(r); });
 type Ax = "aksial" | "sagital" | "koronal";
 interface PlaneSpec { n: V3; up: V3; c: V3; W: number; H: number; clip: "x" | "y" | "z"; flip: boolean; coord: number }
 function planeSpec(ax: Ax, t: number): PlaneSpec {
@@ -288,7 +290,7 @@ const USG: Mode = {
 	id: "i:usg", cat: "citra", icon: "📡", label: "USG tiruan dari model", models: ["m", "f"],
 	desc: "Taruh probe USG (konveks, linear, sektor) di kulit model: citra USG dibuat langsung dari irisan model — organ padat, cairan anekoik dengan penguatan posterior, bayangan akustik tulang/gas, garis pleura & A-line. Preset FAST (Morison, splenorenal, pelvis), aorta, kandung empedu, jantung subxifoid, tiroid, paru; bisa simulasi cairan bebas.",
 	layers: ["1", "4", "5", "8", "9"],
-	enter: (c) => { c.setLayers(["1", "4", "5", "8", "9"]); c.v.showAll(); c.v.setOpacity("9", 0.55); computeUS(c); const G = usGeom(); if (G) c.v.view(US.pre === "ruq" ? "kanan" : US.pre === "luq" ? "kiri" : "depan", true, { c: vadd(G.P, vmul(G.D, G.pre.depth / 2)), r: 0.2 }); },
+	enter: (c) => { c.setLayers(["1", "4", "5", "8", "9"]); c.v.showAll(); c.v.hide(lengan()); c.v.setOpacity("9", 0.55); computeUS(c); const G = usGeom(); if (G) c.v.view(US.pre === "ruq" ? "kanan" : US.pre === "luq" ? "kiri" : "depan", true, { c: vadd(G.P, vmul(G.D, G.pre.depth / 2)), r: 0.2 }); },
 	exit: (c) => { c.v.removeProp(US.prop); US.prop = null; c.v.setOpacity("9", 1); },
 	pick: (c, _o, ev) => { const h = c.v.surfaceAt(ev.x, ev.y); if (!h || h.o.sys !== "9") return; const t8 = O1("Vertebra T8"); const zc = t8 ? t8.c[2] + 0.07 : 0; const D = vnorm([-h.p[0], 0, zc - h.p[2]]); US.custom = { P: h.p, D, L: Math.abs(D[2]) > 0.7 ? [-1, 0, 0] : [0, 1, 0] }; US.tilt = 0; US.slide = 0; computeUS(c); },
 	panel(c, el) {
@@ -310,5 +312,3 @@ const USG: Mode = {
 };
 
 export function registerCitra58() { for (const m of [CTGAYA, KUISIRISAN, USG]) regMode(m); }
-/** (uji) statistik raster USG preset aktif. */
-export function _usDebug(id: string, beam = false) { US.pre = id; US.custom = null; const G = usGeom(); const I = renderUS(); if (!G || !I) return "null"; if (beam) return USDBG.join(" "); const cnt: Record<number, number> = {}; let body = 0; for (let p = 0; p < I.r.cls.length; p++) { cnt[I.r.cls[p]] = (cnt[I.r.cls[p]] ?? 0) + 1; if (I.r.body[p]) body++; } return `P=${G.P.map((v) => v.toFixed(3))} D=${G.D.map((v) => v.toFixed(2))} raster=${I.r.w}x${I.r.h} body=${body} objs=${I.r.objs.length} cls=${JSON.stringify(cnt)}`; }

@@ -1,7 +1,7 @@
 /** Fitur 55 — bandingkan sampai empat skor klinis. Poin dan interpretasi dibaca langsung dari kalkulator utama supaya tidak ada rumus ganda. */
 import { kalkById, type KDef } from "../kalk/def";
 import { openKalk } from "../kalk/ruang";
-import { btn, butirMenu, chip, copy, csv, dsPopover, dsToast, empty, gudang, ib, icon, keFlashcard, kepala, note, simpan, simpanTeks, type HubView } from "./dasar";
+import { btn, butirMenu, chip, copy, csv, dsPopover, empty, gudang, ib, icon, keFlashcard, kepala, note, simpan, simpanTeks, type HubView } from "./dasar";
 import { KATS, SKOR, VAR, type Skor } from "./data/skor";
 interface BS { p: string[]; kat: string; beda: boolean }
 const PASANG: [string, string[]][] = [["GCS dan FOUR", ["gcs", "s-four"]], ["CURB-65 dan PSI", ["s-curb65", "s-psi"]], ["SOFA dan qSOFA", ["s-sofa", "s-qsofa"]], ["Wells dan Geneva", ["s-wellspe", "s-geneva"]], ["Child-Pugh dan MELD", ["s-cp", "meld"]], ["CHA₂DS₂-VASc dan HAS-BLED", ["s-chads", "s-hasbled"]]];
@@ -25,7 +25,7 @@ export function renderBandSkor(hub: HubView, el: HTMLElement) {
 	lab("list-checks", "Variabel"); for (const x of D) { const c = g.createDiv({ cls: "c", attr: { "data-s": x.k.t } }), L = variabel(x.k); c.createDiv({ cls: "n", text: `${L.length} butir` }); const q = c.createDiv("v"); for (const v of L.slice(0, 22)) { const bk = VAR.filter(([, re]) => re.test(v)).map((y) => y[0]), e = q.createSpan({ text: v }); if (bk.some((y) => sama.includes(y))) { e.addClass("is-sama"); e.setAttr("title", "Ada pada semua skor yang dibandingkan"); } } }
 	lab("ruler", "Rentang dan interpretasi"); for (const x of D) { const c = g.createDiv({ cls: "c", attr: { "data-s": x.k.t } }), p = pita(x.k); if (p) { c.createDiv({ cls: "n", text: `${String(p.min).replace(".", ",")} sampai ${String(p.max).replace(".", ",")} ${x.s.sat}` }); const t = c.createDiv("p"); for (const [r1, z] of p.L.slice(0, 9)) { const q = t.createDiv(); q.createEl("b", { text: r1 }); q.createSpan({ text: z }); } } else { for (const f of x.k.f ?? []) c.createDiv({ cls: "rf", text: f }); if (!x.k.f?.length) c.setText("Hasil numerik kontinu; buka kalkulator untuk menghitung."); } }
 	lab("triangle-alert", "Keterbatasan"); for (const x of D) { const c = g.createDiv({ cls: "c", attr: { "data-s": x.k.t } }); for (const t of x.s.bts) c.createDiv({ cls: "mp-9-bl", text: t }); } teksB("book-marked", "Rujukan", (x) => x.s.ref);
-	if (D.length > 1) { const n = el.createDiv("mp-9-bs-s"); n.createEl("b", { text: "Variabel yang sama: " }); n.createSpan({ text: sama.length ? sama.join(", ") : "tidak ada yang dipakai semua skor" }); } if (new Set(D.map((x) => x.s.kat)).size > 1) note(el, "Skor dari kelompok yang berbeda menjawab pertanyaan klinis yang berbeda.", "amber"); void dsToast;
+	if (D.length > 1) { const n = el.createDiv("mp-9-bs-s"); n.createEl("b", { text: "Variabel yang sama: " }); n.createSpan({ text: sama.length ? sama.join(", ") : "tidak ada yang dipakai semua skor" }); } if (new Set(D.map((x) => x.s.kat)).size > 1) note(el, "Skor dari kelompok yang berbeda menjawab pertanyaan klinis yang berbeda.", "amber"); 
 }
 type DK = { s: Skor; k: KDef }[];
 const baris = (D: DK): [string, string[]][] => [["Tujuan", D.map((x) => x.s.tj)], ["Populasi", D.map((x) => x.s.pop)], ["Kapan dipakai", D.map((x) => x.s.wk)], ["Variabel", D.map((x) => variabel(x.k).join("; "))], ["Interpretasi", D.map((x) => pita(x.k)?.L.map((p) => `${p[0]}: ${p[1]}`).join("; ") ?? (x.k.f ?? []).join("; "))], ["Keterbatasan", D.map((x) => x.s.bts.join("; "))], ["Rujukan", D.map((x) => x.s.ref)]];

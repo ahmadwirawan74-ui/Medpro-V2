@@ -56,7 +56,7 @@ export class Tubuh {
 }
 /** Arah tangan dari dua vektor dunia: ke mana jari menunjuk dan ke mana telapak menghadap. */
 export function arahTangan(sisi: "left" | "right", jari: V3, telapak: V3): Q4 {
-	const f = satuan(jari), n = satuan(kurang(telapak, kali(f, titik(f, telapak)))), y = kali(f, -1), x = silang(y, n); void sisi; // tangan istirahat: jari -Y, telapak +Z
+	const f = satuan(jari), n = satuan(kurang(telapak, kali(f, titik(f, telapak)))), y = kali(f, -1), x = silang(y, n); // tangan istirahat: jari -Y, telapak +Z
 	const m = [x, y, n], t = m[0][0] + m[1][1] + m[2][2]; let q: Q4; if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(m[1][2] - m[2][1]) / s, (m[2][0] - m[0][2]) / s, (m[0][1] - m[1][0]) / s, s / 4]; } else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { const s = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2; q = [s / 4, (m[1][0] + m[0][1]) / s, (m[2][0] + m[0][2]) / s, (m[1][2] - m[2][1]) / s]; } else if (m[1][1] > m[2][2]) { const s = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2; q = [(m[1][0] + m[0][1]) / s, s / 4, (m[2][1] + m[1][2]) / s, (m[2][0] - m[0][2]) / s]; } else { const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[2][0] + m[0][2]) / s, (m[2][1] + m[1][2]) / s, s / 4, (m[0][1] - m[1][0]) / s]; } return qSatuan(q);
 }
 const FPS = 24, halus = (u: number) => u * u * (3 - 2 * u);

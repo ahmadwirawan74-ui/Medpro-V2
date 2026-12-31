@@ -3,6 +3,7 @@
  * prosedural di atas kertas grid, kuis tebak irama, kalkulator (frekuensi, QTc, aksis), dan foto toraks skematis
  * interaktif dengan kalkulator CTR. Rujukan: Dubin, ECG Made Easy, AHA/ACC, Felson's Principles of Chest Roentgenology.
  */
+import { isianObjek } from "./shell/state";
 import { catatJawab } from "./f9/dasar";
 import type { HubView } from "./hub-view";
 import { renderEkgLead } from "./f-ekglead";
@@ -200,7 +201,7 @@ function quiz(hub: HubView, el: HTMLElement) {
 	next();
 }
 
-const K: Record<string, number | string> = { mode: "kotak", n: 0, rr: 0, qt: 0, hr: 0, sex: "L", I: 0, avf: 0 };
+const K: Record<string, number | string> = { mode: "kotak", n: 0, rr: 0, qt: 0, hr: 0, sex: "L", I: 0, avf: 0 }; isianObjek("ekg.hitung", K, "n rr qt hr sex I avf");
 function calc(el: HTMLElement) {
 	// frekuensi
 	const c1 = el.createDiv("mp-md-card");
@@ -274,7 +275,7 @@ const CXR: { id: string; name: string; find: string[]; ddx: string[] }[] = [
 	{ id: "konsolidasi", name: "Konsolidasi lobus kanan bawah", find: ["Perselubungan inhomogen-homogen dengan air bronchogram", "Batas diafragma kanan menghilang (silhouette sign) — lobus bawah; batas jantung kanan hilang — lobus medius"], ddx: ["Pneumonia, aspirasi, TB, kanker paru dengan pneumonia obstruktif"] },
 	{ id: "edema", name: "Edema paru kardiogenik", find: ["Kardiomegali, sefalisasi (redistribusi vaskular ke apeks)", "Garis Kerley B, edema interstisial, pola bat-wing perihiler", "Efusi pleura bilateral"], ddx: ["Gagal jantung kiri akut, overload cairan, gagal ginjal"] },
 ];
-const CX = { th: 0, ht: 0 };
+const CX = { th: 0, ht: 0 }; isianObjek("ekg.ctr", CX);
 function cxr(el: HTMLElement) {
 	chipRow(el, CXR.map((c) => ({ id: c.id, label: c.name })), T.cxr, (v) => { T.cxr = v; draw(); }, "mp-cxr-chips");
 	const wrap = el.createDiv("mp-cxr-wrap");

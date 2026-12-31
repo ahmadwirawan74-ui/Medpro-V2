@@ -10,6 +10,8 @@
  */
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
+import { ikutPasien } from "./padu/pasien";
+import { penunjukPasien } from "./shell/state";
 import { btn, copy, isoDay, note, pdfBuild, pdfSave, store, uid } from "./kit";
 import { CpptNote, CpptPatient, CpptVit, cppt, cpptOpenPatient } from "./med-cppt";
 import { jaga } from "./med-jaga";
@@ -68,6 +70,7 @@ function sync(hub: HubView): CpptPatient[] {
 	return s.order.map((id) => c.patients.find((p) => p.id === id)!).filter(Boolean);
 }
 
+penunjukPasien("ronde", (hub, pid) => { const s = rs(hub), i = s.order.indexOf(pid); if (i >= 0) s.idx = i; });
 export function startRonde(hub: HubView, pid = "") { const s = rs(hub); const list = sync(hub); s.view = "kartu"; if (pid) { const i = list.findIndex((p) => p.id === pid); if (i >= 0) s.idx = i; } hub.scrollTopNext = true; if (hub.page === "mronde") hub.renderPage(); else hub.navigate("mronde"); }
 
 export function renderRonde(hub: HubView, el: HTMLElement) {
@@ -108,7 +111,7 @@ export function renderRonde(hub: HubView, el: HTMLElement) {
 		return;
 	}
 	if (s.view === "ringkas") { summary(hub, wrap, list); return; }
-	const pt = list[s.idx];
+	const pt = list[s.idx]; if (pt) ikutPasien(hub, pt.id);
 	patientCard(hub, wrap, pt, list);
 }
 

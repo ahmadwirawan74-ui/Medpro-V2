@@ -1,4 +1,5 @@
 /** Kategori, jenis dinas, lapisan, dan penyimpanan kalender. Acara tetap di med.x.agenda.events supaya data lama, sinkron, dan widget lama tetap berjalan. */
+import { isoDay } from "../kit";
 import type MedProPlugin from "../main";
 import { agenda, type Ev, type Habit, type Kind } from "../agenda";
 import { jaga, type JagaTask } from "../med-jaga";
@@ -62,6 +63,6 @@ export function kats(p: MedProPlugin): Kat[] {
 export const katOf = (p: MedProPlugin, id?: string): Kat => { kats(p); return KC!.M.get(id ?? "") ?? KC!.M.get("pribadi")!; };
 /** kategori yang bisa dipilih saat menulis acara */
 export const katPilih = (p: MedProPlugin) => kats(p).filter((k) => !["kontrol", "tugas", "konsulen"].includes(k.id) && !k.sem);
-export const shifts = (p: MedProPlugin): Shift[] => { const x = (med(p) as unknown as { x?: Record<string, unknown> }).x ?? {}, k = (x.kontak ??= { contacts: [], shifts: [], remind: 60, month: new Date().toISOString().slice(0, 7) }) as { shifts?: Shift[] }; return (k.shifts ??= []); };
+export const shifts = (p: MedProPlugin): Shift[] => { const x = (med(p) as unknown as { x?: Record<string, unknown> }).x ?? {}, k = (x.kontak ??= { contacts: [], shifts: [], remind: 60, month: isoDay().slice(0, 7) }) as { shifts?: Shift[] }; return (k.shifts ??= []); };
 export const acara = (p: MedProPlugin) => agenda(p).events;
 export const tugas = (p: MedProPlugin): JagaTask[] => jaga(p).tasks;

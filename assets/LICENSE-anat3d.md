@@ -1,4 +1,26 @@
-# Lisensi `anat3d.bin` — CC BY-SA 4.0
+# Lisensi `anatomi.bin` dan `anatomi-hd.bin` — CC BY-SA 4.0 (sejak 11.0)
+
+Kedua berkas ini adalah karya turunan dari **Z-Anatomy — The libre 3D atlas of anatomy** (Gauthier Kervyn, Marcin Zielinski; CC BY-SA 4.0; https://github.com/Z-Anatomy/Models-of-human-anatomy), yang merupakan turunan dari **BodyParts3D** © The Database Center for Life Science (CC BY-SA 2.1 Japan).
+
+Yang diambil dari Z-Anatomy: bentuk 3D, nama Latin (Terminologia Anatomica 2), 780 penanda pada tulang dan organ, 370 daerah perlekatan otot, dan definisi dari Wikipedia (CC BY-SA).
+
+Nomor padanan struktur (UBERON dan FMA) diambil dari **Uberon**, https://obophenotype.github.io/uberon/, CC BY 3.0. Hanya nomor dan hubungan "persarafan" yang dipakai untuk mencocokkan isi.
+
+Sebagian model yang diadaptasi Z-Anatomy berlisensi NonCommercial ("Anatomy of the Inner Ear", University of Dundee — CC BY-NC-SA 4.0; "Kidney", Lissie Cowley — CC BY-NC 4.0). Jangan menggunakan aset ini untuk tujuan komersial.
+
+Perubahan oleh MedPro All In One: konversi koordinat, kurva menjadi permukaan, penyederhanaan poligon per struktur (tidak ada struktur yang digabung), kuantisasi, warna jaringan, normal dan bayangan celah yang dihitung dari model penuh, kadar tendo dan arah serat otot yang dihitung dari daerah perlekatannya, gambar kecil per sistem dan regio, serta kompresi. Skrip: `tools/anat3d-pipeline/` lalu `tools/anat-lab/`.
+
+Aset turunan ini dibagikan dengan lisensi **Creative Commons Attribution-ShareAlike 4.0 International** — https://creativecommons.org/licenses/by-sa/4.0/ (teks lengkap: `licenses/CC-BY-SA-4.0-legalcode.txt`).
+
+---
+
+# Lisensi `anatomi-perempuan.bin` dan `anatomi-perempuan-hd.bin` — CC BY-SA 4.0 (sejak 11.0)
+
+Dibuat dari `anat3d-female2-hd.bin` (lihat di bawah) dengan langkah yang sama. Sumber, atribusi, dan ketentuan NonCommercial-nya sama dengan berkas asalnya.
+
+---
+
+# Lisensi `anat3d.bin` dan `anat3d-hd.bin` — CC BY-SA 4.0 (dipakai sampai 10.0.1; sekarang hanya bahan pembuatan)
 
 Aset ini adalah karya turunan dari **Z-Anatomy — The libre 3D atlas of anatomy** (Gauthier Kervyn, Marcin Zielinski; CC BY-SA 4.0; https://github.com/Z-Anatomy/Models-of-human-anatomy), yang merupakan turunan dari **BodyParts3D** © The Database Center for Life Science (CC BY-SA 2.1 Japan).
 
@@ -13,7 +35,7 @@ Aset turunan ini dibagikan dengan lisensi **Creative Commons Attribution-ShareAl
 
 ---
 
-# Lisensi `anat3d-female2.bin` & `anat3d-female2-hd.bin` — CC BY-SA 4.0 (sejak 5.7)
+# Lisensi `anat3d-female2.bin` & `anat3d-female2-hd.bin` — CC BY-SA 4.0 (5.7 sampai 10.0.1; sekarang hanya bahan pembuatan)
 
 Model perempuan tubuh lengkap 5.7 adalah **karya turunan gabungan**:
 

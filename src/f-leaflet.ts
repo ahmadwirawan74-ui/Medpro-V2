@@ -3,6 +3,7 @@
  * (matahari/bulan, jumlah tablet digambar) untuk pasien yang tidak bisa membaca. Semua gambar vektor buatan sendiri.
  */
 import { Notice } from "obsidian";
+import { dsBuang } from "./ui/ds";
 import type { HubView } from "./hub-view";
 import { cppt } from "./med-cppt";
 import { newPdf, savePdf } from "./med-pdf";
@@ -286,7 +287,7 @@ export function renderLeaflet(hub: HubView, el: HTMLElement) {
 		const draw = () => {
 			list.empty();
 			s.meds.forEach((m) => {
-				const b = card(list, { title: m.name || "Obat", icon: "pill", right: (h) => iconBtn(h, "trash-2", "Hapus", () => { s.meds = s.meds.filter((x) => x.id !== m.id); sv(); draw(); upd(); }) });
+				const b = card(list, { title: m.name || "Obat", icon: "pill", right: (h) => iconBtn(h, "trash-2", "Hapus", () => dsBuang(hub.contentEl, () => s.meds, (L) => { s.meds = L; sv(); }, m, m.name || "Obat", () => { draw(); upd(); })) });
 				const rr = b.createDiv("mp-k-row");
 				text(rr, "Nama obat", m.name, (v) => { m.name = v; sv(); upd(); }, { w: "180px" });
 				select(rr, "Jumlah tiap minum", [["0.5", "½ tablet"], ["1", "1 tablet"], ["1.5", "1½ tablet"], ["2", "2 tablet"], ["3", "3 tablet"]], String(m.dose), (v) => { m.dose = +v; sv(); upd(); });

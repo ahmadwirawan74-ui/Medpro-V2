@@ -1,9 +1,6 @@
 /**
  * MedPro 5.8 — komponen UI kecil bersama untuk mode-mode atlas 5.8 (tab, chip, tabel lapisan, legenda, suara, ucapan).
  */
-import type { AObj } from "../anat3d-store";
-import { nameOf } from "../anat3d-store";
-import type { Ctx } from "./ctx";
 
 export function ph(el: HTMLElement, text: string, sub?: string) {
 	el.createDiv({ cls: "mp-x3-ph", text });
@@ -49,13 +46,6 @@ export function slider(el: HTMLElement, label: string, min: number, max: number,
 	const inp = w.createEl("input", { attr: { type: "range", min: String(min), max: String(max), step: String(step) } }); inp.value = String(val);
 	inp.oninput = () => { const v = Number(inp.value); out.setText(fmt(v)); on(v); };
 	return { inp, out, set: (v: number) => { inp.value = String(v); out.setText(fmt(v)); } };
-}
-/** Daftar objek yang bisa diklik (pilih di 3D). */
-export function objList(c: Ctx, el: HTMLElement, os: AObj[], color?: string) {
-	const l = el.createDiv("mp-58-olist");
-	const seen = new Set<string>();
-	for (const o of os) { const k = o.base + o.side; if (seen.has(k)) continue; seen.add(k); const b = l.createEl("button", { cls: "mp-58-oi", text: nameOf(o) }); if (color) b.style.setProperty("--cc", color); b.onclick = () => { c.v.select(o); c.v.focus([o]); }; }
-	return l;
 }
 
 // ================================================================ suara (WebAudio, tanpa berkas)

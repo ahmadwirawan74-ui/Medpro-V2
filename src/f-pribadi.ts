@@ -9,9 +9,10 @@
  * pemenuhan kecukupan SKP (ketentuan teknis mengikuti peraturan pelaksana terbaru).
  */
 import { normalizePath, Notice } from "obsidian";
+import { dsBuang } from "./ui/ds";
 import type { HubView } from "./hub-view";
 import type MedProPlugin from "./main";
-import { alertBox, btn, card, copy, empty, fmtN, note, num, pageHead, result, select, store, table, tabs, text, toggle } from "./kit";
+import { isoDay, alertBox, btn, card, copy, empty, fmtN, note, num, pageHead, result, select, store, table, tabs, text, toggle } from "./kit";
 import { med, openDrug, allDrugs } from "./medis";
 import { DISEASES } from "./med-dis";
 import { buildQuiz } from "./dz-learn";
@@ -56,23 +57,23 @@ export function renderSkp(hub: HubView, el: HTMLElement) {
 			text(r, d.jenis === "STR" ? "Berlaku sampai (kosong = seumur hidup)" : "Berlaku sampai", d.until, (v) => { d.until = v; save(); hub.renderPage(); }, { type: "date", w: "200px" });
 			const left = d.until ? daysTo(d.until) : NaN;
 			box.createDiv({ cls: "mp-skp-left " + (isNaN(left) ? "" : left < 0 ? "is-red" : left <= 90 ? "is-amber" : "is-green"), text: isNaN(left) ? (d.jenis === "STR" ? "Seumur hidup (UU 17/2023)" : "Tanpa tanggal") : left < 0 ? `Habis ${-left} hari lalu` : `${left} hari lagi` });
-			btn(box, "Hapus", "trash", () => { s.docs = s.docs.filter((x) => x.id !== d.id); save(); hub.renderPage(); }, "ghost");
+			btn(box, "Hapus", "trash", () => dsBuang(hub.contentEl, () => s.docs, (L) => { s.docs = L; save(); }, d, "Dokumen", () => hub.renderPage()), "ghost");
 		}
 		const a = k.createDiv("mp-k-row");
-		btn(a, "Tambah SIP", "plus", () => { const u = new Date(); u.setFullYear(u.getFullYear() + 5); s.docs.push({ id: Date.now().toString(36), jenis: "SIP", no: "", tempat: "", until: u.toISOString().slice(0, 10) }); save(); hub.renderPage(); }, "primary");
+		btn(a, "Tambah SIP", "plus", () => { const u = new Date(); u.setFullYear(u.getFullYear() + 5); s.docs.push({ id: Date.now().toString(36), jenis: "SIP", no: "", tempat: "", until: isoDay(u) }); save(); hub.renderPage(); }, "primary");
 		btn(a, "Tambah dokumen lain", "plus", () => { s.docs.push({ id: Date.now().toString(36), jenis: "Sertifikat ACLS/BLS", no: "", tempat: "", until: "" }); save(); hub.renderPage(); }, "soft");
 		note(el, "Pengingat muncul saat Obsidian dibuka bila ada dokumen yang habis dalam ≤ 60 hari. Sesuai UU 17/2023 STR berlaku seumur hidup, sedangkan SIP berlaku 5 tahun selama STR masih berlaku dan tempat praktik sesuai.", "blue");
 		return;
 	}
 	const k = card(el, { title: "Target & periode", icon: "target" });
 	const r = k.createDiv("mp-k-row");
-	num(r, "Target SKP per periode", s.target, (v) => { s.target = Math.max(0, v); save(); hub.renderPage(); }, { w: "190px", min: 0 });
+	num(r, "Target SKP per periode", s.target, (v) => { s.target = isFinite(v) ? Math.max(0, v) : 0; save(); hub.renderPage(); }, { w: "190px", min: 0 });
 	text(r, "Awal periode (mis. tanggal SIP terbit)", s.mulai, (v) => { s.mulai = v; save(); hub.renderPage(); }, { type: "date", w: "220px" });
 	const start = s.mulai ? new Date(s.mulai) : new Date(Date.now() - 5 * 365 * 864e5); const end = new Date(+start + 5 * 365.25 * 864e5);
 	const inP = s.skp.filter((x) => new Date(x.tgl) >= start && new Date(x.tgl) <= end);
 	const tot = inP.reduce((a, x) => a + (x.skp || 0), 0);
 	const pct = s.target ? Math.min(100, (tot / s.target) * 100) : 0;
-	result(k, { label: `SKP periode ${start.toLocaleDateString("id-ID")} – ${end.toLocaleDateString("id-ID")}`, value: `${fmtN(tot, 1)} / ${s.target}`, sub: `${fmtN(pct, 0)}% · kurang ${fmtN(Math.max(0, s.target - tot), 1)} SKP`, tone: pct >= 100 ? "green" : pct >= 60 ? "amber" : "red", big: true });
+	result(k, { label: `SKP periode ${start.toLocaleDateString("id-ID")} – ${end.toLocaleDateString("id-ID")}`, value: s.target ? `${fmtN(tot, 1)} / ${s.target}` : fmtN(tot, 1), sub: s.target ? `${fmtN(pct, 0)}% · kurang ${fmtN(Math.max(0, s.target - tot), 1)} SKP` : "Isi target SKP untuk melihat kekurangannya", tone: !s.target ? "slate" : pct >= 100 ? "green" : pct >= 60 ? "amber" : "red", big: true });
 	const bar = k.createDiv("mp-skp-bar"); bar.createDiv({ cls: "mp-skp-fill" }).style.width = pct + "%";
 	table(k, ["Ranah", "SKP"], RANAH.map((rn) => [rn, fmtN(inP.filter((x) => x.ranah === rn).reduce((a, x) => a + x.skp, 0), 1)]));
 	const f = card(el, { title: "Catat kegiatan", icon: "plus-circle" });
@@ -106,7 +107,7 @@ function stats(hub: HubView): Stats {
 	const k = (hub.plugin.data as unknown as { med?: Record<string, unknown> }) as unknown as Record<string, unknown>;
 	const ks = store<{ hist: Record<string, { at: number }>; xp: number; best: number }>(hub, "kasus", () => ({ hist: {}, xp: 0, best: 0 }));
 	const lb = store<{ entries: unknown[] }>(hub, "logbook", () => ({ entries: [] }));
-	const days = Object.keys(ks.hist).sort(); let streak = 0; const d = new Date(); for (;;) { const key = d.toISOString().slice(0, 10); if (days.includes(key)) { streak++; d.setDate(d.getDate() - 1); } else break; }
+	const days = Object.keys(ks.hist).sort(); let streak = 0; const d = new Date(); for (;;) { const key = isoDay(d); if (days.includes(key)) { streak++; d.setDate(d.getDate() - 1); } else break; }
 	void k;
 	return { kasus: Object.keys(ks.hist).length, xpKasus: ks.xp, streak, best: ks.best, learned: m.dzLearned?.length ?? 0, quiz: m.quiz?.correct ?? 0, logbook: lb.entries?.length ?? 0, cppt: cppt(hub).notes.length, skp: (m.skpTrack?.skp ?? []).reduce((a, x) => a + x.skp, 0), obat: m.recent?.length ?? 0, dzq: Object.keys(m.dzQuiz ?? {}).length, game: gameMastered(hub) };
 }
@@ -282,7 +283,7 @@ export function renderTidur(hub: HubView, el: HTMLElement) {
 	const items: { t: string; d: string; open?: () => void }[] = [];
 	const kc = ks.hist[day]; const cs = kc ? CASES.find((c) => c.id === kc.id) : undefined;
 	if (cs) { const pt = (cs.bahas.split("\n").find((l) => l.trim().startsWith("- ")) ?? "").replace(/^\s*-\s*/, ""); items.push({ t: `Kasus hari ini: ${cs.sp}`, d: `${cs.qs[0].why}${pt ? " · " + pt : ""}`, open: () => hub.navigate("mkasus" as never) }); }
-	const quizToday = Object.entries(m.dzQuiz ?? {}).filter(([, v]) => new Date(v.at).toISOString().slice(0, 10) === day).map(([id]) => id);
+	const quizToday = Object.entries(m.dzQuiz ?? {}).filter(([, v]) => isoDay(new Date(v.at)) === day).map(([id]) => id);
 	const dzIds = [...new Set([...quizToday, ...(m.disRecent ?? [])])];
 	for (const id of dzIds) { if (items.length >= 3) break; const d = DISEASES.find((x) => x.id === id); if (d) items.push({ t: d.name, d: d.def.slice(0, 220), open: () => openDisease(hub, d.id) }); }
 	for (const id of m.recent ?? []) { if (items.length >= 3) break; const d = allDrugs(hub.plugin).find((x) => x.id === id); if (d) items.push({ t: `Obat: ${d.name}`, d: (d.tips?.[0] ?? d.how ?? d.ind.join(", ")).slice(0, 220), open: () => openDrug(hub, d.id) }); }
@@ -301,7 +302,7 @@ export function renderTidur(hub: HubView, el: HTMLElement) {
 	}
 	const n = card(el, { title: "Satu kalimat refleksi", icon: "pencil" });
 	text(n, "", rec.note ?? "", (v) => { rec.note = v; hub.plugin.requestSave(); }, { area: true, rows: 2, ph: "Hal yang paling saya ingat hari ini…" });
-	const streak = (() => { let c = 0; const d = new Date(); for (;;) { const kd = d.toISOString().slice(0, 10); if (s.days[kd]?.ans !== undefined) { c++; d.setDate(d.getDate() - 1); } else break; } return c; })();
+	const streak = (() => { let c = 0; const d = new Date(); for (;;) { const kd = isoDay(d); if (s.days[kd]?.ans !== undefined) { c++; d.setDate(d.getDate() - 1); } else break; } return c; })();
 	const f = card(el, { title: "Malam belajar", icon: "moon-star" });
 	result(f, { label: "Malam beruntun", value: String(streak), unit: "malam", tone: "blue" });
 	const past = Object.entries(s.days).filter(([d, v]) => d !== day && v.note).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);

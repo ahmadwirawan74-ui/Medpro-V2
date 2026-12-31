@@ -85,7 +85,7 @@ import { renderProsim, renderPpi } from "./f-g6a";
 import { renderKeluarga, renderEtik } from "./f-g6b";
 import { renderKasus } from "./f-g6c";
 import { renderBagian } from "./bagian";
-import { gameNav, renderGameLauncher } from "./game/launcher";
+import { renderGameLauncher } from "./game/launcher";
 import { bumpUsage, corePages, isHidden, profileOf, topUsed } from "./nav-profile";
 import { renderMenuSettings } from "./nav-profile";
 import { renderTanda } from "./f-pato";
@@ -94,7 +94,7 @@ import { renderSkd26 } from "./f-skd26";
 import { renderTidur } from "./f-pribadi";
 import { renderPomo } from "./f-pomo";
 import { mountFloat } from "./float";
-import { mmss, onPomo, PHASE, pomo, remaining } from "./pomo";
+import { mmss, onPomo, pomo, remaining } from "./pomo";
 // alat klinis (7.x)
 import { renderAusk8 } from "./ct/auskultasi";
 import { renderBalans } from "./ct/balans";
@@ -149,8 +149,11 @@ import { renderAnestesi } from "./f-anestesi";
 import { renderNeuroDx } from "./f-neurodx";
 import { openQuickSearch } from "./nav-search";
 import { afterRender, ctxChip, ctxPop } from "./smart";
-import { openPusat, pusatOf, renderPusat } from "./pusat";
-import { renderIntern } from "./internsip";
+import { currentPusat, openPusat, renderPusat } from "./pusat";
+import { bukaLainnya } from "./padu/lainnya";
+import { KEL, kelDari, lokasiDari } from "./padu/peta";
+import { bukaRuang, ruangDari } from "./padu/gabung";
+import { renderInternsip, renderKonsul, renderRujuk } from "./internship/layar";
 import { renderBahasa } from "./bahasa";
 import { renderBencana } from "./bencana";
 import { renderRonde } from "./ronde";
@@ -166,8 +169,9 @@ import { dsRing, tutupPanel } from "./ui/ds";
 import { learnedCount } from "./dz-learn";
 import { nanti } from "./shell/nanti";
 import { DISEASES } from "./med-dis";
+import { pasangSalah } from "./ui/salah";
 import { avatarButton, bellButton, navLabel, notifications, openActions, pomoMini, quickMenu, topSearch } from "./ui/shell";
-import { NAV_SECTIONS, navBlock, navGeoCard, navPusatGrid, navRecent } from "./ui/sidenav";
+import { navBlock, navKelompok, navRecent } from "./ui/sidenav";
 import { sapuLepas } from "./ui/lepas";
 import { KEYS9, PAGES9, type Page9 } from "./f9/daftar";
 import { renderF9 } from "./f9";
@@ -187,8 +191,8 @@ const ANAT_MODE: Partial<Record<Page, "bakar" | "dermatom" | "neuro" | "lead">> 
 
 export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: string; color: string }>> = {
 	med: { label: "Beranda", icon: "home", desc: "Cari apa saja: penyakit, obat, anatomi, pemeriksaan fisik, pasien & alat klinis", color: "#0d9488" },
-	medpenyakit: { label: "Penyakit", icon: "stethoscope", desc: "960 penyakit + label SKD 2026 (tuntas / awal & rujuk): definisi hingga tata laksana & resep", color: "#16a34a" },
-	medanat: { label: "Anatomi 3D", icon: "person-standing", desc: "Atlas anatomi 3D Z-Anatomy: ±1.800 struktur, terhubung ke penyakit & pemeriksaan", color: "#e11d48" },
+	medpenyakit: { label: "Penyakit", icon: "stethoscope", desc: "Definisi sampai tata laksana dan resep, dengan label SKD 2026 (tuntas atau awal dan rujuk)", color: "#16a34a" },
+	medanat: { label: "Anatomy Lab", icon: "person-standing", desc: "Atlas tubuh 3D: jelajah, belajar, latihan, dan anatomi klinis", color: "#e11d48" },
 	medpf: { label: "Pemeriksaan fisik", icon: "scan-eye", desc: "Materi pemeriksaan fisik lengkap sesuai SKDI 2019: langkah, OSCE & temuan abnormal", color: "#db2777" },
 	medobat: { label: "Obat", icon: "pill", desc: "Database obat: dosis, cara pakai, kontraindikasi, kehamilan, interaksi", color: "#7c3aed" },
 	medclass: { label: "Farmakologi", icon: "book-open", desc: "Golongan obat: mekanisme, prototipe, efek samping, mutiara klinis", color: "#8b5cf6" },
@@ -221,7 +225,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mlabtren: { label: "Tren lab", icon: "chart-line", desc: "Grafik lab serial per pasien; nilai abnormal ditandai; masuk ke SBAR & PDF", color: "#d97706" },
 	mkronis: { label: "Penyakit kronis", icon: "heart-handshake", desc: "Kartu Prolanis DM, hipertensi, PGK: grafik, status target, pengingat kontrol", color: "#be123c" },
 	msurat: { label: "Surat medis", icon: "mail", desc: "Keterangan sakit, rujukan BPJS, keterangan sehat, informed consent, resume medis → PDF", color: "#7c3aed" },
-	mddx: { label: "Diagnosis banding", icon: "list-tree", desc: "Masukkan gejala & temuan → kemungkinan penyakit dari 960 penyakit SKDI", color: "#15803d" },
+	mddx: { label: "Diagnosis banding", icon: "list-tree", desc: "Dari gejala dan temuan ke kemungkinan penyakitnya", color: "#15803d" },
 	mprosedur: { label: "Prosedur klinis", icon: "hand", desc: "22 tindakan: RJP & AED, resusitasi neonatus, infus, injeksi, EKG, kateter, jahit, sirkumsisi, abses, tampon — langkah, latihan & checklist", color: "#0d9488" },
 	mauskultasi: { label: "Auskultasi", icon: "audio-lines", desc: "Simulasi bunyi jantung & paru sintetis, fonokardiogram, titik auskultasi 3D, kuis", color: "#e11d48" },
 	mobstetri: { label: "Obstetri", icon: "heart", desc: "HPL & usia kehamilan, partograf digital, ANC, skor Bishop, obat saat hamil & menyusui", color: "#db2777" },
@@ -324,7 +328,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mfrasa: { label: "Frasa cepat", icon: "zap", desc: "Ketik ;; di kolom teks mana pun untuk menyisipkan template PF, edukasi, instruksi, informed consent — terisi data pasien", color: "#ca8a04" },
 	mkarier: { label: "Karier & PPDS", icon: "briefcase", desc: "CV dokter otomatis, target PPDS & checklist berkas, skor TOEFL/TPA, latihan wawancara, surat lamaran kerja", color: "#7c3aed" },
 	mbencana: { label: "Mode bencana & KLB", icon: "siren", desc: "Insiden, logistik pengungsian (standar Sphere), laporan situasi harian, daftar kasus KLB & kurva epidemi", color: "#b91c1c" },
-	mpusat: { label: "Pusat kerja", icon: "layout-grid", desc: "Semua alat MedPro dikelompokkan ke 12 pusat kerja — pilih yang sedang Anda kerjakan", color: "#0ea5e9" },
+	mpusat: { label: "Semua fitur", icon: "layout-grid", desc: "Semua halaman, fitur, kalkulator, dan alat dalam satu daftar yang bisa dicari, disaring, dan difavoritkan", color: "#0ea5e9" },
 	malgo: { label: "Algoritme kegawatan bergambar", icon: "git-fork", desc: "Bradikardia, takikardia, anafilaksis, status epileptikus, KAD, syok anak — diagram + mode langkah demi langkah", color: "#6366f1" },
 	mantrean: { label: "Antrean poli (layar TV)", icon: "monitor", desc: "Ambil nomor, panggil dengan suara, layar ruang tunggu layar penuh, estimasi waktu tunggu", color: "#0d9488" },
 	mresus: { label: "Resusitasi interaktif", icon: "heart-pulse", desc: "Algoritme bergambar + mode langkah demi langkah: neonatus (IDAI 2022), anak (PALS 2025), dewasa (ACLS 2025) — timer, metronom, dosis per BB", color: "#e11d48" },
@@ -342,7 +346,7 @@ export const PAGES: Partial<Record<Page, { label: string; icon: string; desc: st
 	mpocus: { label: "USG POCUS", icon: "scan-line", desc: "FAST/eFAST, BLUE, RUSH dengan posisi probe di model 3D", color: "#0f766e" },
 	mvpasien: { label: "Pasien virtual", icon: "monitor-dot", desc: "Kasus bercabang dengan monitor hidup; tindakan mengubah tanda vital", color: "#be123c" },
 	mvisum: { label: "Visum et repertum", icon: "scale", desc: "Peta luka 3D, deskripsi luka otomatis, kesimpulan, PDF Pro Justitia", color: "#334155" },
-	mkematian: { label: "Sertifikat kematian", icon: "file-x-2", desc: "Rantai penyebab kematian + ICD-10, cek kualitas, autopsi verbal, PDF", color: "#475569" },
+	mkematian: { label: "Sertifikat kematian", icon: "file-x", desc: "Rantai penyebab kematian + ICD-10, cek kualitas, autopsi verbal, PDF", color: "#475569" },
 	mjiwa: { label: "Kesehatan jiwa", icon: "brain-circuit", desc: "SRQ-20, PHQ-9, GAD-7, risiko bunuh diri, psikofarmaka dasar", color: "#7c3aed" },
 	mgeriatri: { label: "Geriatri", icon: "accessibility", desc: "Barthel, tes mental singkat, risiko jatuh + TUG, obat pada lansia", color: "#a16207" },
 	mkulit: { label: "Atlas kulit", icon: "hand", desc: "Efloresensi bergambar & diagnosis banding lesi kulit", color: "#c2410c" },
@@ -418,7 +422,7 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mfrasa: "frasa cepat template teks pf normal status lokalis edukasi instruksi informed consent aps smart phrase dot phrase snippet",
 	mkarier: "karier ppds cv curriculum vitae lamaran kerja wawancara interview toefl tpa berkas beasiswa lpdp spesialis residen",
 	mbencana: "bencana klb wabah outbreak pengungsi logistik sitrep laporan situasi triase massal korban sphere kurva epidemi",
-	mpusat: "pusat semua alat menu daftar kategori kelompok ruang kerja",
+	mpusat: "pusat semua alat menu daftar kategori kelompok ruang kerja semua fitur letak baru pindah",
 	malgo: "algoritme algoritma bradikardia takikardia svt anafilaksis adrenalin status epileptikus kejang kad ketoasidosis diabetik syok anak sepsis bergambar",
 	mantrean: "antrean antrian nomor panggil poli ruang tunggu layar tv display pasien loket",
 	mresus: "megacode simulasi skenario latihan resusitasi neonatus bayi baru lahir idai vtp kompresi adrenalin pals acls henti jantung rjp cpr algoritme gambar metronom asfiksia",
@@ -444,11 +448,13 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
 	mneurodx: "neurologi topis etiologi stroke lesi", medekg: "jantung irama qtc sadapan lead koroner ekg", melektroda: "elektroda ekg lead v1 v6 defibrilator pad suntik im injeksi wsd dekompresi pungsi lumbal 3d",
 	mtropis: "malaria tb kusta dbd rabies tifoid tipes tropis", medtools: "kalkulator hitung rumus infus cairan tetesan tpm rumatan dehidrasi syok dbd luka bakar parkland skor gcs egfr imt elektrolit insulin heparin kalium", medcalc: "kalkulator skor rumus hitung", medobat: "obat dosis farmakologi", medpenyakit: "penyakit skdi materi diagnosis terapi",
 	medlab: "laboratorium nilai normal lab darah", medresep: "resep obat tulis", mcekresep: "cek resep alergi interaksi dosis", micd: "icd 10 kode bpjs fornas klaim diagnosis",
-	medanat: "anatomi 3d tulang otot organ saraf", medpf: "pemeriksaan fisik skdi langkah", medinter: "interaksi obat", medtox: "keracunan toksikologi antidotum overdosis",
+	medanat: "anatomi 3d anatomy lab atlas tubuh tulang otot organ saraf sendi pembuluh kuis anatomi origo insersio", medpf: "pemeriksaan fisik skdi langkah", medinter: "interaksi obat", medtox: "keracunan toksikologi antidotum overdosis",
 	minfus: "infus cairan tetesan maintenance", mventilator: "ventilator icu", mtransfusi: "transfusi darah prc komponen golongan abo rhesus kantong reaksi", mantibiotik: "antibiotik infeksi", mkartusaku: "kartu saku ringkas",
 };
 
 
+/** Letak gulir terakhir tiap wadah halaman, dari peristiwa gulirnya, supaya tidak perlu dibaca (membacanya memaksa tata letak). */
+const GULIR = new WeakMap<HTMLElement, number>();
 export class MedHubView extends ItemView {
 	navEl!: HTMLElement;
 	/** Tab internal (7.x): tiap tab punya wadah gulir .mp-main sendiri; satu tab = tampilan 5.13 apa adanya. */
@@ -517,7 +523,7 @@ export class MedHubView extends ItemView {
 		root.setAttr("data-mp-theme", themeAttr(this.plugin.data.settings.theme).attr);
 		this.plugin.applyTheme();
 		if (!this.plugin.lic.ok) { this.tabs = undefined as unknown as TabSet; renderLogin(this.plugin, root); return; }
-		void bacaSaatBuka(this.plugin, (f) => nanti(f, 1500));
+		void bacaSaatBuka(this.plugin);
 		this.fitObNavbar(); // sebelum ada isinya: memasang variabel pada akar sesudah halaman tergambar memaksa gaya semuanya dihitung dua kali
 		const shell = root.createDiv("mp-shell");
 		root.onkeydown = (e) => this.onKey(e);
@@ -540,7 +546,8 @@ export class MedHubView extends ItemView {
 		this.floatOff = mountFloat(this);
 		this.mountBottomNav(root);
 		this.mountScreenModes(root);
-		this.remounts.push(this.plugin.onSaveRequest(() => this.tabs?.markDirty()), watchGlyphs(root));
+		this.remounts.push(this.plugin.onSaveRequest(() => this.tabs?.markDirty()), watchGlyphs(root), pasangSalah(root));
+		nanti(() => { if (this.contentEl.isConnected) void import("./padu/pasien").then((m) => this.remounts.push(m.jagaKonteks(this))); }, 1800);
 	}
 	// ---------------------------------------------------------------- pintasan keyboard (bisa diubah di Pusat tampilan)
 	private onKey(e: KeyboardEvent) {
@@ -566,9 +573,12 @@ export class MedHubView extends ItemView {
 		if (is("fokus")) return run(() => togglePomo(this));
 		if (is("sidebar")) return run(() => { if (this.contentEl.hasClass("mp-narrow")) this.toggleDrawer(); else this.toggleRail(); });
 		if (is("privasi")) return run(() => this.togglePrivacy());
+		if (is("panel")) return run(() => this.panel());
 		if (/^Alt\+[1-9]$/.test(k) && this.tabs.list.length > 1) return run(() => this.tabs.nth(+k.slice(4)));
 	}
 	palette(q = "") { openQuickSearch(this, q); }
+	/** Panel cepat: halaman kedua di samping (laptop) atau dari bawah (HP). */
+	panel(ke?: Page | "catatan" | "riwayat") { void import("./padu/panel").then((m) => (ke ? m.bukaPanel(this, ke) : m.alihPanel(this))); }
 	togglePrivacy() { const u = ui(this.plugin); u.privacy = !u.privacy; this.plugin.requestSave(); this.plugin.applyTheme(); }
 	// ---------------------------------------------------------------- layar penuh & sembunyikan sidebar (per perangkat)
 	private ls<T>(k: string, d: T): T { try { const v = this.app.loadLocalStorage(k) as T | null; return v ?? d; } catch { return d; } }
@@ -586,7 +596,9 @@ export class MedHubView extends ItemView {
 	get autoRail() { const w = this.lebar; return w >= 760 && w < 1080; }
 	/** Lebar panel, disimpan dari ResizeObserver: membacanya saat pindah halaman tidak lagi memaksa tata letak dihitung ulang. */
 	private lebarC = 0;
-	get lebar() { return this.lebarC || (this.lebarC = this.contentEl.clientWidth); }
+	/** Lebar yang sedang dipakai panel cepat saat berdampingan; layar utama menata diri memakai sisanya. */
+	panelW = 0;
+	get lebar() { return this.lebarC || (this.lebarC = this.contentEl.clientWidth - this.panelW); }
 	railOverride = false;
 	/** Tombol ciutkan/bentangkan: di layar sedang hanya menimpa rail otomatis untuk sesi ini. */
 	toggleRail() { if (this.sideOff) { this.setSideOff(false); return; } if (this.autoRail && !this.navHidden) { this.railOverride = !this.railOverride; this.applyScreenModes(); this.renderNav(); this.syncTop(); } else this.setNavHidden(!this.navHidden); }
@@ -706,9 +718,9 @@ export class MedHubView extends ItemView {
 	private hookPane(pane: HTMLElement) {
 		let last = 0; const root = this.contentEl;
 		pane.addEventListener("scroll", () => {
-			if (pane !== this.mainEl) return;
+			if (pane !== this.mainEl) { GULIR.set(pane, pane.scrollTop); return; }
 			this.lastUserAt = Date.now();
-			const y = pane.scrollTop, end = y + pane.clientHeight >= pane.scrollHeight - 40;
+			const y = pane.scrollTop, end = y + pane.clientHeight >= pane.scrollHeight - 40; GULIR.set(pane, y);
 			let top = root.hasClass("mp-top-hide"), bn = root.hasClass("mp-bnav-hide");
 			if (!this.fullMode || y < 60) top = false; else if (y > last + 8) top = true; else if (y < last - 8) top = false;
 			if (y < 60 || end) bn = false; else if (y > last + 8) bn = true; else if (y < last - 8) bn = false;
@@ -718,22 +730,21 @@ export class MedHubView extends ItemView {
 			if (Math.abs(y - last) > 8 || y < 60) last = y;
 		}, { passive: true });
 	}
-	private bnav: HTMLElement | null = null;
 	/** Pelepas pengamat/pendengar yang dipasang onOpen (dipanggil saat onOpen diulang). */
 	private remounts: (() => void)[] = [];
 	private mountBottomNav(root: HTMLElement) {
-		const bn = (this.bnav = root.createDiv({ cls: "mp-bnav", attr: { role: "navigation", "aria-label": "Navigasi utama" } }));
+		const bn = root.createDiv({ cls: "mp-bnav", attr: { role: "navigation", "aria-label": "Navigasi utama" } });
 		let mid = this.autoRail;
 		let roT = 0; let flips: number[] = [];
 		const relayout = () => {
-			roT = 0; this.lebarC = root.clientWidth; if (!root.clientWidth) return;
-			const n = root.clientWidth < 760; const m = this.autoRail;
+			roT = 0; this.lebarC = root.clientWidth - this.panelW; if (!root.clientWidth) return;
+			const n = this.lebarC < 760; const m = this.autoRail;
 			if (n === root.hasClass("mp-narrow") && m === mid) return;
 			const was = root.hasClass("mp-narrow"); flips.push(Date.now()); mid = m; root.toggleClass("mp-narrow", n); if (!n) this.toggleDrawer(false); this.plugin.applyTheme(); this.applyScreenModes(); this.renderNav(); if (was !== n) { this.tabs?.markDirty(); /* memutar ponsel atau mengubah lebar jendela tidak boleh membuang pemeriksaan yang sedang berjalan */ if (this.contentEl.querySelector(".mp-ip-jalan")) this.syncTop(); else this.renderPage(); } else this.syncTop();
 		};
 		const ro = new ResizeObserver(() => {
-			this.lebarC = root.clientWidth; if (!root.clientWidth) return;
-			const n = root.clientWidth < 760; const m = this.autoRail;
+			this.lebarC = root.clientWidth - this.panelW; if (!root.clientWidth) return;
+			const n = this.lebarC < 760; const m = this.autoRail;
 			if (n === root.hasClass("mp-narrow") && m === mid) return;
 			// 5.9.1: lebar yang bolak-balik di sekitar batas HP/tablet → tunggu stabil (tidak menggambar ulang berulang)
 			const now = Date.now(); flips = flips.filter((t) => now - t < 3000);
@@ -741,54 +752,32 @@ export class MedHubView extends ItemView {
 		});
 		ro.observe(root); this.register(() => ro.disconnect());
 		this.remounts.push(() => { ro.disconnect(); window.clearTimeout(roT); });
-		if (root.clientWidth) root.toggleClass("mp-narrow", root.clientWidth < 760);
-		const draw = () => {
+		const draw = () => { // kelas mp-narrow sudah dipasang di onOpen; mengukur lagi di sini memaksa tata letak seluruh Beranda
 			if (!this.tabs) return;
 			bn.empty();
-			const tab = (pg: Page | "menu", icon: string, label: string) => {
-				const on = pg !== "menu" && this.page === pg;
-				const b = bn.createEl("button", { cls: "mp-bnav-it" + (on ? " is-on" : ""), attr: { "aria-label": label, ...(on ? { "aria-current": "page" } : {}) } });
-				setIcon(b.createSpan("mp-bnav-ic"), icon); b.createSpan({ cls: "mp-bnav-l", text: label });
-				const bd = pg !== "menu" ? this.badge(pg) : ""; if (bd && pg !== "mpomodoro") b.createSpan({ cls: "mp-bnav-badge", text: bd });
-				b.onclick = () => { if (pg === "menu") this.toggleDrawer(true); else this.navigate(pg); };
+			const G = this.page === "med" ? "beranda" : currentPusat(this), butir = (o: { icon: string; label: string; on: boolean; bd?: string; go: () => void; pop?: boolean }) => {
+				const b = bn.createEl("button", { cls: "mp-bnav-it" + (o.on ? " is-on" : ""), attr: { type: "button", "aria-label": o.label, ...(o.pop ? { "aria-haspopup": "dialog" } : {}), ...(o.on ? { "aria-current": "page" } : {}) } });
+				setIcon(b.createSpan("mp-bnav-ic"), o.icon); b.createSpan({ cls: "mp-bnav-l", text: o.label }); if (o.bd) b.createSpan({ cls: "mp-bnav-badge", text: o.bd }); b.onclick = o.go;
 			};
-			const own = ui(this.plugin).bottom;
-			if (own.length) {
-				for (const id of own.slice(0, 5)) {
-					if (id === "@menu") tab("menu", "layout-grid", "Menu");
-					else if (id === "@cari" || id === "@aksi") { const c = bn.createEl("button", { cls: "mp-bnav-focus mp-bnav-search", attr: { "aria-label": id === "@cari" ? "Cari & perintah cepat" : "Aksi cepat" } }); setIcon(c.createSpan("mp-bnav-fin"), id === "@cari" ? "search" : "plus"); c.onclick = () => (id === "@cari" ? openQuickSearch(this) : openActions(this)); }
-					else if (PAGES[id as Page]) tab(id as Page, PAGES[id as Page]!.icon, navLabel(id as Page).split(" ")[0]);
-				}
-				return;
+			const cari = () => { const c = bn.createEl("button", { cls: "mp-bnav-focus mp-bnav-search", attr: { type: "button", "aria-label": "Cari dan perintah cepat" } }); setIcon(c.createSpan("mp-bnav-fin"), "search"); c.createSpan({ cls: "mp-bnav-l", text: "Cari" }); c.onclick = () => openQuickSearch(this); };
+			// 10.1: susunan bawaan Beranda, Klinis, Cari, Referensi, Lainnya. Susunan pilihan pengguna tetap dipakai
+			const own = ui(this.plugin).bottom, L: string[] = own.length ? own.slice(0, 5) : ["med", "@klinis", "@cari", "@referensi", "@menu"], ada = new Set(L);
+			for (const id of L) {
+				const k = id[0] === "@" ? KEL.get(id.slice(1)) : undefined;
+				if (id === "@cari") cari();
+				else if (id === "@aksi") { const c = bn.createEl("button", { cls: "mp-bnav-focus mp-bnav-search", attr: { type: "button", "aria-label": "Aksi cepat" } }); setIcon(c.createSpan("mp-bnav-fin"), "plus"); c.onclick = () => openActions(this); }
+				else if (id === "@menu") butir({ icon: "layout-grid", label: "Lainnya", on: !!G && G !== "beranda" && !ada.has("@" + G) && !ada.has(this.page), pop: true, go: () => bukaLainnya(this) });
+				else if (k) { const n = [...new Set(k.inti.map((x) => x.p))].filter((p) => p !== "medcppt").reduce((a, p) => a + (parseInt(this.badge(p) || "0", 10) || 0), 0); butir({ icon: k.ic, label: k.t.split(" ")[0], on: G === k.id && !ada.has(this.page), bd: n ? (n > 99 ? "99+" : String(n)) : undefined, go: () => openPusat(this, k.id) }); }
+				else if (PAGES[id as Page]) { const pg = id as Page, bd = this.badge(pg); butir({ icon: PAGES[pg]!.icon, label: navLabel(pg).split(" ")[0], on: this.page === pg, bd: pg !== "mpomodoro" && bd ? bd : undefined, go: () => this.navigate(pg) }); }
 			}
-			tab("med", "home", "Beranda");
-			// 5.2: profil belajar (mahasiswa/koas) → Penyakit; profil klinis → Pasien
-			if (profileOf(this)?.id === "koas") tab("medpenyakit", "stethoscope", "Penyakit"); else tab("mpasien", "users", "Pasien");
-			const s = pomo(this.plugin); const r = s.run;
-			if (!r || r.waiting) {
-				const c = bn.createEl("button", { cls: "mp-bnav-focus mp-bnav-search", attr: { "aria-label": "Cari & perintah cepat" } });
-				setIcon(c.createSpan("mp-bnav-fin"), "search"); c.onclick = () => openQuickSearch(this);
-				tab("medresep", "pill", "Obat"); tab("menu", "layout-grid", "Menu");
-				return;
-			}
-			const f = bn.createEl("button", { cls: "mp-bnav-focus" + (this.page === "mpomodoro" ? " is-on" : "") + (r && !r.waiting && r.left === undefined ? " is-run" : ""), attr: { "aria-label": "Fokus" } });
-			const frac = r ? Math.max(0, Math.min(1, 1 - (r.waiting ? r.total : remaining(r)) / r.total)) : 0;
-			f.style.setProperty("--f", String(frac)); if (r) f.style.setProperty("--pc", PHASE[r.phase].color);
-			const fi = f.createSpan("mp-bnav-fin"); if (r && !r.waiting) fi.createSpan({ cls: "mp-bnav-ft", text: mmss(remaining(r)) }); else setIcon(fi, "timer");
-			f.onclick = () => this.navigate("mpomodoro");
-			tab("medresep", "pill", "Obat"); tab("menu", "layout-grid", "Menu");
 		};
 		// 5.9.1: navigasi bawah hanya dibangun ulang bila keadaan Pomodoro/halaman berubah — sebelumnya dibangun
 		// ulang SETIAP DETIK selama sesi menunggu "Lanjut" (bilah bawah HP tampak berkedip terus)
-		const sigOf = () => { const r = pomo(this.plugin).run; return `${this.page}|${!!r}|${r?.waiting}|${r?.left !== undefined}|${r?.phase}|${ui(this.plugin).bottom.join()}|${profileOf(this)?.id}`; };
+		const sigOf = () => `${this.page}|${currentPusat(this)}|${ui(this.plugin).bottom.join()}|${ui(this.plugin).raih}`;
 		let bsig = "";
-		const redraw = () => { bsig = sigOf(); draw(); };
+		const redraw = () => { bsig = sigOf(); draw(); if (ui(this.plugin).raih || root.hasClass("mp-ada-raih")) void import("./shell/raih").then((m) => m.pasangRaih(this, root)); };
 		redraw();
-		const offPomo = onPomo(() => {
-			if (sigOf() !== bsig) { redraw(); return; }
-			const r = pomo(this.plugin).run; const t = this.bnav?.querySelector(".mp-bnav-ft");
-			if (t && r && !r.waiting) { const txt = mmss(remaining(r)); if (t.textContent !== txt) t.textContent = txt; this.bnav!.querySelector<HTMLElement>(".mp-bnav-focus")?.style.setProperty("--f", String(Math.max(0, Math.min(1, 1 - remaining(r) / r.total)))); }
-		});
+		const offPomo = onPomo(() => { if (sigOf() !== bsig) redraw(); if (root.hasClass("mp-narrow") && !!pomo(this.plugin).run !== !!this.topEl?.querySelector(".mp-top-pm")) this.syncTop(); });
 		this.register(offPomo);
 		const offNav = this.onNav(redraw);
 		this.bnavRedraw = redraw;
@@ -808,6 +797,8 @@ export class MedHubView extends ItemView {
 
 	navQ = "";
 	refreshNav() { this.renderNav(); this.bnavRedraw?.(); }
+	/** 10.1: pasien aktif berganti dari mana pun; tampilkan pasien mana yang sekarang dikerjakan, dengan jalan kembali ke pasien sebelumnya. */
+	kabarPasien(pid: string, dari: string) { void import("./padu/bilah").then((m) => m.kabarGanti(this, pid, dari)); }
 	/** Mode Belajar/Klinis berubah → beranda & menu ikut menyesuaikan. */
 	modeChanged() { this.refreshNav(); if (this.page === "med") this.renderPage(); }
 	get mode() { return homeMode(this); }
@@ -820,14 +811,20 @@ export class MedHubView extends ItemView {
 		if (k && k[3]) isi(Math.min(k[2], k[3]), k[3]); if (k && k[0] === ver && k[1] === n && k[3]) return;
 		nanti(() => { if (!this.contentEl.isConnected) return; const L = learnedCount(this), N = DISEASES.length; this.app.saveLocalStorage(K, [ver, n, L, N]); isi(L, N); }, k?.[3] ? 5000 : 2500);
 	}
+	/** Bagian menu samping yang tetap saat berpindah halaman, beserta cara menyegarkan isinya. */
+	private navRangka: { tanda: string; segar: () => void } | null = null;
+	/** Letak gulir daftar menu, dicatat dari peristiwa gulirnya: membacanya saat menggambar memaksa tata letak seluruh halaman. */
+	private navY = 0;
 	private renderNav() {
 		const n = this.navEl; if (!this.tabs) return;
-		const keepY = n.querySelector<HTMLElement>(".mp-nav-list")?.scrollTop ?? 0;
-		n.empty();
 		const narrowNow = this.contentEl.hasClass("mp-narrow");
 		// 10.0.1: di HP laci menu yang tertutup tidak dirakit. Isinya ratusan unsur, dan dulu dibuat ulang pada setiap pindah halaman
-		this.navBasi = narrowNow && !this.drawerOpen; if (this.navBasi) return;
+		this.navBasi = narrowNow && !this.drawerOpen; if (this.navBasi) { this.navRangka = null; if (n.childElementCount) n.empty(); return; }
 		const rail = this.railMode && !narrowNow;
+		// 11.0: berpindah halaman hanya mengubah daftarnya, jadi kepala, kotak cari, progres, dan kaki menu tidak dibuat ulang
+		let lonceng = false; try { lonceng = notifications(this).length > 0; } catch { /* */ }
+		const tanda = [narrowNow, rail, isDarkNow(this.plugin.data.settings.theme), lonceng, (this.plugin.data.med as { doc?: { name?: string } } | undefined)?.doc?.name ?? ""].join("|"); if (this.navRangka?.tanda === tanda && n.childElementCount) { this.navRangka.segar(); return; }
+		n.empty();
 		n.toggleClass("is-rail", rail);
 		n.setAttr("aria-label", "Navigasi MedPro");
 		const brand = n.createDiv("mp-brand");
@@ -847,7 +844,7 @@ export class MedHubView extends ItemView {
 		if (rail) { sb.setAttr("data-tooltip-position", "right"); sb.setAttr("role", "button"); sb.setAttr("tabindex", "0"); sb.setAttr("aria-label", "Cari semua materi"); sb.onclick = () => openQuickSearch(this); sb.onkeydown = (e) => { if (e.key === "Enter") openQuickSearch(this); }; }
 		const si = sb.createEl("input", { type: "search", cls: "mp-nav-search-in", attr: { placeholder: "Cari menu…", "aria-label": "Cari menu" } });
 		si.value = this.navQ;
-		const list = n.createDiv("mp-nav-list");
+		const list = n.createDiv("mp-nav-list"); list.addEventListener("scroll", () => { this.navY = list.scrollTop; }, { passive: true });
 		const item = (host: HTMLElement, pg: Page, sub = false, label?: string) => {
 			const meta = PAGES[pg]; if (!meta) return;
 			const lab = label ?? meta.label;
@@ -881,40 +878,17 @@ export class MedHubView extends ItemView {
 				for (const pg of hits) item(list, pg, true);
 				return;
 			}
-			// 5.10: menu dikelompokkan per tujuan (bisa diciutkan) + ikon berwarna; rail = ikon saja per kelompok
+			// 10.1: tujuh kelompok dari peta navigasi; rail = ikon kelompok dan favorit
 			const close = () => { this.navQ = ""; this.toggleDrawer(false); };
 			if (!rail) { try { navRecent(this, list, close); } catch (e) { console.error(e); } }
-			for (const S of NAV_SECTIONS) {
-				const its = S.items.filter(([pg]) => PAGES[pg] && (!isHidden(this, pg) || pg === "med"));
-				if (!its.length) continue;
-				const host = rail ? list : navBlock(this, list, S.id, S.t, its.length, its.some(([pg]) => pg === this.page));
-				const grp = host.createDiv({ cls: "mp-nav-grp", attr: { role: "list" } });
-				for (const [pg, l] of its) item(grp, pg, false, l);
-				if (S.id === "klinik") {
-					if (rail) { const gg = list.createDiv({ cls: "mp-nav-grp", attr: { role: "list" } }); item(gg, "mgeo", false, "Peta kesehatan Indonesia"); }
-					else { try { navGeoCard(this, list, close); } catch (e) { console.error(e); } }
-				}
-			}
-			if (rail) {
-				list.createDiv("mp-nav-sep");
-				item(list, "mpusat", false, "Semua alat (Pusat kerja)");
-				return;
-			}
-			if (!this.fullNav) {
-				navPusatGrid(this, list, close);
-				try { gameNav(this, list, close); } catch (e) { console.error(e); }
-				const fv = this.navData.favPages.filter((x) => PAGES[x]);
-				if (fv.length) { const fb = navBlock(this, list, "fav", "Favorit cepat", fv.length, fv.includes(this.page)); const g = fb.createDiv("mp-nav-grp"); for (const pg of fv) item(g, pg); this.sortFav(g); }
-				const tg = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" }); setIcon(tg.createSpan("mp-nav-ic"), "list"); tg.createSpan({ cls: "mp-nav-label", text: "Mode menu lengkap" });
-				tg.setAttr("title", "Tampilkan semua menu per ruang kerja");
-				tg.onclick = () => this.setFullNav(true);
-			} else {
-				this.drawSpaces(list, item);
-				const tg = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" }); setIcon(tg.createSpan("mp-nav-ic"), "layout-grid"); tg.createSpan({ cls: "mp-nav-label", text: "Kembali ke mode sederhana (Pusat)" });
-				tg.onclick = () => this.setFullNav(false);
-			}
+			const fv = this.navData.favPages.filter((x) => PAGES[x]);
+			if (rail) { navKelompok(this, list, true, close); if (fv.length) { list.createDiv("mp-nav-sep"); const g = list.createDiv({ cls: "mp-nav-grp", attr: { role: "list" } }); for (const pg of fv.slice(0, 6)) item(g, pg); } return; }
+			if (this.fullNav) this.drawSpaces(list, item); else navKelompok(this, list, false, close);
+			if (fv.length && !this.fullNav) { const fb = navBlock(this, list, "fav", "Favorit", fv.length, fv.includes(this.page)), g = fb.createDiv("mp-nav-grp"); for (const pg of fv) item(g, pg); this.sortFav(g); }
+			const sf = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu mp-nav-sf", attr: { title: "Daftar semua fitur MedPro: cari, saring, dan lihat letak barunya" } }); setIcon(sf.createSpan("mp-nav-ic"), "layout-grid"); sf.createSpan({ cls: "mp-nav-label", text: "Semua fitur" }); sf.onclick = () => { openPusat(this, ""); this.toggleDrawer(false); };
+			if (this.fullNav) { const tg = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" }); setIcon(tg.createSpan("mp-nav-ic"), "list"); tg.createSpan({ cls: "mp-nav-label", text: "Kembali ke menu ringkas" }); tg.onclick = () => this.setFullNav(false); }
 			const am = list.createEl("button", { cls: "mp-nav-item mp-nav-setmenu" });
-			setIcon(am.createSpan("mp-nav-ic"), "sliders-horizontal"); am.createSpan({ cls: "mp-nav-label", text: "Atur menu & profil" });
+			setIcon(am.createSpan("mp-nav-ic"), "sliders-horizontal"); am.createSpan({ cls: "mp-nav-label", text: "Atur menu" });
 			am.onclick = () => { this.navigate("msetmenu"); this.toggleDrawer(false); };
 		};
 		si.oninput = () => { this.navQ = si.value; drawList(); };
@@ -922,18 +896,18 @@ export class MedHubView extends ItemView {
 			if (e.key === "Escape") { this.navQ = ""; si.value = ""; drawList(); }
 			else if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector<HTMLElement>(".mp-nav-item"); if (first && this.navQ.trim()) first.click(); else if (this.navQ.trim()) { const q = this.navQ; this.navQ = ""; openQuickSearch(this, q); } }
 		};
-		drawList(); if (keepY) list.scrollTop = keepY;
+		drawList(); if (this.navY) list.scrollTop = this.navY; let hitungan: (() => void) | null = null; this.navRangka = { tanda, segar: () => { if (si.value !== this.navQ) si.value = this.navQ; drawList(); hitungan?.(); } };
 		// 5.2 (gaya Ceria): kartu progres belajar + alat cepat di kaki sidebar
 		{
 			try {
-				const pc = n.createEl("button", { cls: "mp-nav-prog", attr: { type: "button" } }); if (rail) pc.setAttr("data-tooltip-position", "right"); pc.createSpan("mp-nav-prog-t").createSpan({ cls: "mp-nav-prog-h", text: "Progres belajar" });
-				this.progres((L, N) => {
+				const banyak = () => ((this.plugin.data.med as { dzLearned?: string[] } | undefined)?.dzLearned ?? []).length, pc = n.createEl("button", { cls: "mp-nav-prog", attr: { type: "button" } }); if (rail) pc.setAttr("data-tooltip-position", "right"); pc.createSpan("mp-nav-prog-t").createSpan({ cls: "mp-nav-prog-h", text: "Progres belajar" });
+				let dulu = -1; const isi = (L: number, N: number) => {
 					pc.empty(); pc.setAttr("aria-label", `Progres materi: ${L} dari ${N} penyakit dipelajari`); dsRing(pc, L / N, `${Math.round((L / N) * 100)}%`, "", { size: rail ? 44 : 42, width: 5 });
 					const pt = pc.createSpan("mp-nav-prog-t"); pt.createSpan({ cls: "mp-nav-prog-h", text: "Progres belajar" });
 					pt.createSpan({ cls: "mp-nav-prog-s", text: `${L}/${N} penyakit dipelajari` });
 					// 5.3: kalimat penyemangat harian (berganti tiap hari)
 					pt.createSpan({ cls: "mp-nav-prog-q", text: `“${ofDay(SHORT, 0)}”` });
-				});
+				}; hitungan = () => { const c = banyak(); if (c === dulu) return; dulu = c; this.progres(isi); }; hitungan();
 				pc.onclick = () => { this.navigate("medpenyakit"); this.toggleDrawer(false); };
 			} catch (e) { console.error(e); }
 		}
@@ -1041,12 +1015,12 @@ export class MedHubView extends ItemView {
 	pushHist() { const t = this.tabs?.cur; if (!t) return; t.back.push({ page: t.page, st: readState(t.page), y: t.pane.scrollTop }); if (t.back.length > 40) t.back.shift(); t.fwd = []; }
 	newTab(pg: Page = "med") { this.tabs.open("med"); if (pg !== "med") this.navigate(pg); }
 	/** Buka halaman di panel samping Obsidian (layar terbagi), tanpa mengubah halaman yang sedang dibaca. */
-	async bukaSamping(pg: Page) { const leaf = this.app.workspace.getLeaf("split", "vertical"); await leaf.setViewState({ type: VIEW_TYPE_MEDPRO, active: true }); (leaf.view as MedHubView).navigate?.(pg); }
-	navigate(pg: Page) {
-		if (!this.plugin.lic.ok || !this.tabs) { void this.onOpen(); return; }
-		if (this.nextInNewTab) { this.nextInNewTab = false; this.tabs.open("med"); this.tabs.cur.back = []; }
-		dwiMasuk(pg);
-		// halaman lama yang sudah digabung
+	async bukaSamping(pg: Page) {
+		const ws = this.app.workspace, ada = ws.getLeavesOfType(VIEW_TYPE_MEDPRO).find((l) => l.view !== this && !!(l.view as MedHubView).contentEl?.offsetParent), leaf = ada ?? ws.getLeaf("split", "vertical"); if (!ada) await leaf.setViewState({ type: VIEW_TYPE_MEDPRO, active: true }); ws.setActiveLeaf(leaf, { focus: true });
+		/* tampilan baru membuka dirinya bertahap; halamannya dibuka setelah siap */ const v = leaf.view as MedHubView; for (let i = 0; i < 50 && !v.tabs; i++) await new Promise((r) => window.setTimeout(r, 80)); if (v.tabs) v.navigate(pg);
+	}
+	/** Halaman lama yang sudah digabung ke halaman lain: pasang bagiannya, lalu kembalikan halaman tujuannya. Dipakai navigasi dan panel cepat. */
+	alihHal(pg: Page): Page {
 		if (pg === "medcalc") { setDosisTab(this, "satu"); pg = "mdosis"; }
 		else if (pg === "mracik") { setDosisTab(this, "racik"); pg = "mdosis"; }
 		else if (pg === "medemerg") { setDosisTab(this, "darurat"); pg = "mdosis"; }
@@ -1057,6 +1031,13 @@ export class MedHubView extends ItemView {
 		else if (pg === "medjaga") { setHubTab(this, "rawat", "serah"); pg = "medcppt"; }
 		else if (pg === "mskor") { setKalkTab(this, "skor"); pg = "medtools"; }
 		else if (pg === "minfus") { setHubTab(this, "cairan37", "drip"); pg = "mcairan37"; }
+		return pg;
+	}
+	navigate(pg: Page) {
+		if (!this.plugin.lic.ok || !this.tabs) { void this.onOpen(); return; }
+		if (this.nextInNewTab) { this.nextInNewTab = false; this.tabs.open("med"); this.tabs.cur.back = []; }
+		dwiMasuk(pg);
+		pg = this.alihHal(pg);
 		if (this.page === "mauskultasi" && pg !== "mauskultasi") stopAusk();
 		const am = ANAT_MODE[pg]; if (am) setAnatMode(am); else if (pg === "medanat" && ANAT_MODE[this.page]) setAnatMode("jelajah");
 		if (pg !== this.page) this.pushHist();
@@ -1067,7 +1048,7 @@ export class MedHubView extends ItemView {
 	private go(pg: Page, y: number) {
 		tutupPanel();
 		this.page = pg; this.tabs.cur.touched = false;
-		{ const sp = spaceOf(pg); const ND = this.navData as { navSpace?: string }; if (sp) ND.navSpace = sp.sp.id; }
+		{ const ND = this.navData as { navSpace?: string; navKel?: string }, k = pg === "mpusat" ? currentPusat(this) : kelDari(pg)?.id; if (k) { ND.navSpace = k; ND.navKel = k; } }
 		for (const f of [...this.navL]) { try { f(); } catch { /* */ } }
 		this.plugin.data.lastPage = pg; this.plugin.requestSave();
 		this.renderNav();
@@ -1112,11 +1093,16 @@ export class MedHubView extends ItemView {
 		const meta = PAGES[this.page];
 		const t = tl.createEl("nav", { cls: "mp-topbar-t", attr: { "aria-label": "Lokasi halaman" } });
 		if (meta) {
-			const pz = this.page !== "mpusat" && this.page !== "med" ? pusatOf(this.page) : null;
-			if (pz) { const gb = t.createEl("button", { cls: "mp-topbar-grp", attr: { title: `Pusat ${pz.t} — lihat semua alat di pusat ini` } }); setIcon(gb.createSpan({ cls: "mp-topbar-gic", attr: { "aria-hidden": "true" } }), pz.icon ?? "layout-grid"); gb.createSpan({ text: pz.short }); gb.onclick = () => openPusat(this, pz.id); setIcon(t.createSpan({ cls: "mp-topbar-sep", attr: { "aria-hidden": "true" } }), "chevron-right"); }
-			else if (this.page !== "mpusat" && this.page !== "med") { const where = spaceOf(this.page); if (where) { const gb = t.createEl("button", { cls: "mp-topbar-grp", attr: { title: `${where.sp.t} › ${where.sub}` } }); setIcon(gb.createSpan({ cls: "mp-topbar-gic", attr: { "aria-hidden": "true" } }), where.sp.icon ?? "layout-grid"); gb.createSpan({ text: where.sp.short }); gb.onclick = () => { (this.navData as { navSpace?: string }).navSpace = where.sp.id; this.toggleDrawer(true); this.renderNav(); }; setIcon(t.createSpan({ cls: "mp-topbar-sep", attr: { "aria-hidden": "true" } }), "chevron-right"); } }
-			setIcon(t.createSpan({ cls: "mp-topbar-ic", attr: { "aria-hidden": "true" } }), meta.icon); if (sub) { const b = t.createEl("button", { cls: "mp-topbar-grp mp-topbar-root", attr: { type: "button", title: `Kembali ke daftar ${navLabel(this.page)}` } }); b.createSpan({ text: navLabel(this.page) }); b.onclick = () => this.pageRoot(); setIcon(t.createSpan({ cls: "mp-topbar-sep", attr: { "aria-hidden": "true" } }), "chevron-right"); }
-			t.createSpan({ cls: "mp-topbar-name", text: sub ?? navLabel(this.page), attr: { "aria-current": "page", ...(sub ? { title: sub } : {}) } });
+			// 10.1: kelompok › bagian › halaman, dari peta navigasi. 11.0: jejaknya satu wadah, jadi di laptop ia menjadi baris kecil di atas nama halaman
+			const l = this.page !== "mpusat" && this.page !== "med" ? lokasiDari(this.page) : undefined, cr = t.createSpan("mp-topbar-cr"), panah = (cls = "") => setIcon(cr.createSpan({ cls: "mp-topbar-sep" + cls, attr: { "aria-hidden": "true" } }), "chevron-right"), J: (() => void)[] = [];
+			if (l && l.k.id !== "beranda") {
+				J.push(() => { const gb = cr.createEl("button", { cls: "mp-topbar-grp", attr: { title: `Buka ${l.k.t}`, type: "button" } }); setIcon(gb.createSpan({ cls: "mp-topbar-gic", attr: { "aria-hidden": "true" } }), l.k.ic); gb.createSpan({ text: l.k.t }); gb.onclick = () => openPusat(this, l.k.id); });
+				J.push(() => { const sb = cr.createEl("button", { cls: "mp-topbar-grp mp-topbar-sub", attr: { title: `Buka ${l.k.t}, bagian ${l.s.t}`, type: "button" }, text: l.s.t }); sb.onclick = () => openPusat(this, l.k.id, l.s.id); });
+			}
+			if (sub) J.push(() => { const r = cr.createEl("button", { cls: "mp-topbar-grp mp-topbar-root", attr: { type: "button", title: `Kembali ke daftar ${navLabel(this.page)}` } }); r.createSpan({ text: navLabel(this.page) }); r.onclick = () => this.pageRoot(); });
+			J.forEach((f, i) => { f(); panah(i === J.length - 1 ? " is-akhir" : ""); });
+			setIcon(t.createSpan({ cls: "mp-topbar-ic", attr: { "aria-hidden": "true" } }), meta.icon);
+			const rg = sub ? undefined : ruangDari(this.page); if (sub || this.page === "med") t.createSpan({ cls: "mp-topbar-name", text: sub ?? navLabel(this.page), attr: { "aria-current": "page", ...(sub ? { title: sub } : {}) } }); else { /* 11.0: nama halaman membuka isi ruang yang sama dan penjelasan halamannya */ const nb = t.createEl("button", { cls: "mp-topbar-name is-ruang", attr: { type: "button", "aria-current": "page", "aria-haspopup": "dialog", title: rg ? `Isi ruang ${rg.n} dan tentang halaman ini` : "Tentang halaman ini" } }); nb.createSpan({ cls: "t", text: navLabel(this.page) }); setIcon(nb.createSpan({ cls: "v", attr: { "aria-hidden": "true" } }), "chevron-down"); nb.onclick = () => bukaRuang(this, nb, rg); }
 		}
 		const tr = top.createDiv("mp-top-r");
 		topSearch(this, tr, narrow, () => openQuickSearch(this));
@@ -1171,7 +1157,7 @@ export class MedHubView extends ItemView {
 		const toTop = this.scrollTopNext; this.scrollTopNext = false;
 		const to = this.scrollToNext ?? (toTop ? 0 : keep); this.scrollToNext = null;
 		// 4.5: langsung (tanpa animasi gulir halus) agar halaman baru tidak "meluncur" dari posisi lama
-		if (to || !baru) m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior }); // wadah yang baru dibuat memang sudah di atas; menggulirnya hanya memaksa tata letak sekali lagi
+		if (to || (!baru && (GULIR.get(m) ?? 0) > 0)) m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior }); // wadah yang baru atau yang belum digulir memang sudah di atas; menggulirnya hanya memaksa tata letak sekali lagi
 		window.requestAnimationFrame(() => { if (m === this.mainEl) m.scrollTo({ top: to, behavior: "instant" as ScrollBehavior }); });
 		this.refreshBadges();
 		for (const f of [...this.renderL]) { try { f(); } catch { /* */ } }
@@ -1186,7 +1172,8 @@ export class MedHubView extends ItemView {
 			c.textContent = b;
 		});
 	}
-	private route(page: HTMLElement) {
+	/** Gambar isi `this.page` ke dalam `page`. Dipakai halaman utama dan panel cepat. */
+	route(page: HTMLElement) {
 		if (this.page in PAGES9) return renderF9(this, this.page as Page9, page);
 		switch (this.page) {
 			case "med": return renderDashboard(this, page);
@@ -1253,9 +1240,9 @@ export class MedHubView extends ItemView {
 			case "mresus": return renderResus(this, page);
 			case "malgo": return renderAlgo(this, page);
 			case "mpusat": return renderPusat(this, page);
-			case "minternsip": return renderIntern(this, page);
-			case "mkonsul": setHubTab(this, "intern", "konsul"); return renderIntern(this, page);
-			case "mrujuk": setHubTab(this, "intern", "rujuk"); return renderIntern(this, page);
+			case "minternsip": return renderInternsip(this, page);
+			case "mkonsul": return renderKonsul(this, page);
+			case "mrujuk": return renderRujuk(this, page);
 			case "mbahasa": return renderBahasa(this, page);
 			case "mbencana": return renderBencana(this, page);
 			case "mronde": return renderRonde(this, page);

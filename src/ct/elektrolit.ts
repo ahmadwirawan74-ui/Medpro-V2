@@ -4,6 +4,7 @@
  * pemeriksaan ulang. Mode pendidikan memakai contoh tetap dan tidak pernah menyentuh data pasien.
  */
 import type { HubView } from "../hub-view";
+import { pakaiPasien } from "../padu/pasien";
 import { flag, LABP, labsOf, type LabEntry } from "../f-labtren";
 import { cppt } from "../med-cppt";
 import { pageState } from "../shell/state";
@@ -12,7 +13,7 @@ import { btn, empty, icon, search, seg, split, status, tag, type Tone } from "..
 import { angka, periksa, segar, type Isian, type Temuan } from "./angka";
 import { garis, waktuPendek } from "./grafik";
 import { DEF, defById, GRUP, type Def, type Grup } from "./inti-elektrolit";
-import { ct, identitas, namaP, pasien, pasienAktif, pasienDirawat } from "./simpan";
+import { ct, identitas, namaP, pasien, pasienDirawat, pidKini } from "./simpan";
 import { PENYEDIA } from "./sumber";
 import { ctBar, blokRumus, ctHead, dataPasien, hasil, isian, keluar, pilih, pilihPasien, type KMeta } from "./ui";
 
@@ -27,10 +28,10 @@ const ION: [string, string, string, number][] = [["na", "Na", "mmol/L", 0], ["k"
 const lab = (hub: HubView, pid: string): { e: LabEntry[]; akhir?: LabEntry } => { const e = labsOf(hub, pid); return { e, akhir: e[e.length - 1] }; };
 /** Pemetaan isian kalkulator ← parameter lab & data pasien. */
 const DARI: Record<string, string> = { na: "na", k: "k", cl: "cl", hco3: "hco3", ca: "ca", mg: "mg", alb: "alb", glu: "gds", p: "", bun: "ur" };
-export function bukaElektrolit(hub: HubView, id: string, pid = "") { if (hub.page === "melektrolit") hub.pushHist(); J.id = id; if (pid) J.pid = pid; hub.scrollTopNext = true; if (hub.page === "melektrolit") hub.renderPage(); else hub.navigate("melektrolit"); }
+export function bukaElektrolit(hub: HubView, id: string, pid = "") { if (hub.page === "melektrolit") hub.pushHist(); J.id = id; if (pid) pakaiPasien(hub, pid, { diam: true }); hub.scrollTopNext = true; if (hub.page === "melektrolit") hub.renderPage(); else hub.navigate("melektrolit"); }
 
 export function renderElektrolit(hub: HubView, el: HTMLElement) {
-	const s = S(hub), narrow = hub.contentEl.hasClass("mp-narrow"); if (!defById(J.id) && !narrow) J.id = s.fav[0] ?? "hipona"; if (J.mode === "klinis" && !pasien(hub, J.pid)) { const a = pasienAktif(hub); J.pid = (a && labsOf(hub, a.id).some((e) => ION.some(([k]) => e.v[k] !== undefined)) ? a.id : undefined) ?? pasienDirawat(hub).find((x) => labsOf(hub, x.id).some((e) => ION.some(([k]) => e.v[k] !== undefined)))?.id ?? a?.id ?? pasienDirawat(hub)[0]?.id ?? ""; }
+	const s = S(hub), narrow = hub.contentEl.hasClass("mp-narrow"); if (!defById(J.id) && !narrow) J.id = s.fav[0] ?? "hipona"; if (J.mode === "klinis") J.pid = pidKini(hub);
 	const sp = split(hub, el, { key: "elek", left: "Kalkulator elektrolit", right: "Nilai pasien", detail: !!defById(J.id), cls: "is-elek" }); daftar(hub, sp.left); const d = defById(J.id); const m = sp.main.createDiv("mct is-elek"); ctHead(hub, m, "melektrolit", { sub: d ? d.s : "20 kalkulator elektrolit, osmolalitas, dan celah", edu: J.mode === "belajar" });
 	const bar = ctBar(m); seg(bar, [["klinis", "Mode klinis", "stetoskop"], ["belajar", "Mode pendidikan", "toga"]], J.mode, (v) => { J.mode = v as typeof J.mode; hub.renderPage(); }, "Mode"); if (J.mode === "klinis") { const L = pasienDirawat(hub); if (L.length) pilihPasien(hub, bar, J.pid, (v) => { J.pid = v; hub.renderPage(); }, { kosong: "Tanpa pasien" }); } else status(bar, "violet", "Contoh tetap, bukan data pasien");
 	if (J.mode === "klinis" && J.pid) ubin(hub, m, J.pid); if (!d) { empty(m, "ion", "Pilih kalkulator", "Natrium dan air, kalium, mineral, atau osmolalitas dan celah."); return; } hitung(hub, m, d, sp.right);

@@ -49,7 +49,7 @@ export function quickBar(host: HTMLElement, hub: HubView, dr: Draft, c: Ctx, add
 	};
 	i.oninput = () => { window.clearTimeout(tmr); tmr = window.setTimeout(() => { pickD = undefined; pickP = undefined; P = i.value.trim() ? parseQuick(i.value, c.D) : null; draw(); }, 160); };
 	i.onkeydown = (e) => { if (e.key === "Escape") { i.value = ""; P = null; draw(); } else if (e.key === "Enter") { e.preventDefault(); out.querySelector<HTMLButtonElement>(".mp-rxq-a .is-primary, .mp-rxq-a button")?.click(); } };
-	void hub; void dr;
+	
 }
 
 // ================================================================ matriks interaksi

@@ -4,6 +4,7 @@
  * pembanding, bukan diagnosis otomatis: MedPro tidak pernah menyimpulkan jenis syok dari angka saja.
  */
 import type { HubView } from "../hub-view";
+import { pakaiPasien } from "../padu/pasien";
 import { uid } from "../kit";
 import { pageState } from "../shell/state";
 import { dsConfirm, dsToast } from "../ui/ds";
@@ -11,9 +12,9 @@ import { btn, empty, ib, seg, split, status, svg, type Tone } from "../ui/kit8";
 import { angka, periksa, segar, type Isian } from "./angka";
 import { garis, teksSvg, waktuPendek } from "./grafik";
 import { bersihanLaktat, bsa, curahJantung, ekstraksiO2, hantaranO2, indeks, isiSekuncup, kandunganO2, konsumsiO2, map as mapF, syokIndeks, syokIndeksMod, syokIndeksUsia, tahanan, tekananNadi, tekananPerfusi, rpp } from "./rumus";
-import { ct, namaP, pasien, pasienAktif, pasienDirawat } from "./simpan";
+import { ct, namaP, pasien, pasienDirawat, pidKini } from "./simpan";
 import { PENYEDIA } from "./sumber";
-import { ctBar, blokRumus, ctHead, dataPasien, hasil, isian, keluar, pilihPasien, type KMeta } from "./ui";
+import { ctBar, blokRumus, ctHead, dataPasien, hasil, isian, keluar, pilihPasien, type KMeta, pilihDulu } from "./ui";
 
 export interface Ukur { id: string; t: number; hr?: number; sbp?: number; dbp?: number; mapU?: number; cvp?: number; spo2?: number; sao2?: number; svo2?: number; hb?: number; lak?: number; co?: number; sv?: number; crt?: number; urin?: number; suhu?: number; cat?: string }
 interface HS { p: Record<string, { bb?: number; tb?: number; usia?: number; L: Ukur[] }> }
@@ -35,9 +36,9 @@ export function turun(u: Ukur, o: { bb?: number; tb?: number; usia?: number }, a
 	return { m, si: hr !== undefined && sbp !== undefined ? syokIndeks(hr, sbp) : undefined, msi: hr !== undefined && m !== undefined ? syokIndeksMod(hr, m) : undefined, asi: hr !== undefined && sbp !== undefined && o.usia ? syokIndeksUsia(o.usia, hr, sbp) : undefined, pp: sbp !== undefined && dbp !== undefined ? tekananNadi(sbp, dbp) : undefined, co, sv, ci, svr, svri, ca, cv, do2, vo2, o2er, lak, lpt, rpp: hr !== undefined && sbp !== undefined ? rpp(hr, sbp) : undefined, perf: m !== undefined && cvp !== undefined ? tekananPerfusi(m, cvp) : undefined, urin: num(u, "urin") !== undefined && o.bb ? num(u, "urin")! / o.bb : undefined, bersih: lak !== undefined && awal && num(awal, "lak") !== undefined && num(awal, "lak")! > 0 ? bersihanLaktat(num(awal, "lak")!, lak) : undefined };
 }
 export function renderHemo(hub: HubView, el: HTMLElement) {
-	const L = pasienDirawat(hub); if (!pasien(hub, J.pid)) J.pid = pasienAktif(hub)?.id ?? L[0]?.id ?? ""; const sp = split(hub, el, { key: "hemo", left: "Pasien", right: "Pengukuran", detail: true, cls: "is-hemo" }); const m = sp.main.createDiv("mct is-hemo"); ctHead(hub, m, "mhemo", { sub: "MAP, indeks syok, curah jantung, dan hantaran oksigen" });
-	const hd = sp.left.createDiv("mp-ls-h"); hd.createEl("h2", { text: "Pasien dirawat" }); const box = sp.left.createDiv("mp-ak-pl"); const s = S(hub); for (const p of L) { const d = s.p[p.id], u = d?.L[d.L.length - 1], t = u ? turun(u, d) : null, x = box.createEl("button", { cls: "mp-ak-pi" + (p.id === J.pid ? " is-on" : ""), attr: { type: "button" } }); const q = x.createSpan("t"); q.createSpan({ cls: "n mp-id", text: namaP(hub, p) }); q.createSpan({ cls: "s", text: p.room || "ruang belum diisi" }); const e = x.createSpan("e"); if (t?.m !== undefined) { e.createSpan({ cls: "v", text: `MAP ${angka(t.m, 0)}` }); e.createSpan({ cls: "s" + (t.m < 65 ? " is-red" : ""), text: t.si !== undefined ? `SI ${angka(t.si, 2)}` : waktuPendek(u!.t) }); } else e.createSpan({ cls: "s", text: d?.L.length ? "data belum lengkap" : "belum ada pengukuran" }); x.onclick = () => { if (p.id === J.pid) return; hub.pushHist(); J.pid = p.id; J.id = ""; hub.renderPage(); }; }
-	const p = pasien(hub, J.pid); if (!p) { empty(m, "sirkulasi", "Belum ada pasien dirawat", "Pengukuran hemodinamik dicatat per pasien.", { label: "Buka Pasien", icon: "pasien", on: () => hub.navigate("mpasien") }); return; }
+	const L = pasienDirawat(hub); J.pid = pidKini(hub); const sp = split(hub, el, { key: "hemo", left: "Pasien", right: "Pengukuran", detail: true, cls: "is-hemo" }); const m = sp.main.createDiv("mct is-hemo"); ctHead(hub, m, "mhemo", { sub: "MAP, indeks syok, curah jantung, dan hantaran oksigen" });
+	const hd = sp.left.createDiv("mp-ls-h"); hd.createEl("h2", { text: "Pasien dirawat" }); const box = sp.left.createDiv("mp-ak-pl"); const s = S(hub); for (const p of L) { const d = s.p[p.id], u = d?.L[d.L.length - 1], t = u ? turun(u, d) : null, x = box.createEl("button", { cls: "mp-ak-pi" + (p.id === J.pid ? " is-on" : ""), attr: { type: "button" } }); const q = x.createSpan("t"); q.createSpan({ cls: "n mp-id", text: namaP(hub, p) }); q.createSpan({ cls: "s", text: p.room || "ruang belum diisi" }); const e = x.createSpan("e"); if (t?.m !== undefined) { e.createSpan({ cls: "v", text: `MAP ${angka(t.m, 0)}` }); e.createSpan({ cls: "s" + (t.m < 65 ? " is-red" : ""), text: t.si !== undefined ? `SI ${angka(t.si, 2)}` : waktuPendek(u!.t) }); } else e.createSpan({ cls: "s", text: d?.L.length ? "data belum lengkap" : "belum ada pengukuran" }); x.onclick = () => { if (p.id === J.pid) return; hub.pushHist(); pakaiPasien(hub, p.id, { diam: true }); J.id = ""; hub.renderPage(); }; }
+	const p = pasien(hub, J.pid); if (!p) { pilihDulu(hub, m, "sirkulasi", "Pilih pasien dulu", "Pengukuran hemodinamik dicatat per pasien. Untuk hitungan tanpa pasien, buka Kalkulator klinis."); return; }
 	const d = (s.p[p.id] ??= { L: [] }), pt = dataPasien(hub, p); d.bb ??= pt.bb; d.tb ??= pt.tb; d.usia ??= pt.usia !== undefined ? Math.round(pt.usia * 10) / 10 : undefined;
 	const bar = ctBar(m); pilihPasien(hub, bar, p.id, (v) => { hub.pushHist(); J.pid = v; J.id = ""; hub.renderPage(); }); seg(bar, [["sekarang", "Sekarang", "sirkulasi"], ["tren", "Tren", "statistik"], ["pola", "Pola syok", "kuis"]], J.tab, (v) => { J.tab = v as typeof J.tab; hub.renderPage(); }, "Tampilan");
 	if (J.tab === "pola") { pola(m); return; } if (!d.L.length) { empty(m, "sirkulasi", "Belum ada pengukuran", "Isi tanda vital dan hasil yang ada di panel Pengukuran. Semua turunan dihitung hanya dari isian yang terisi."); isiPanel(hub, sp.right, d); return; }

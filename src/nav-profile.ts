@@ -7,13 +7,14 @@ import type { HubView, Page } from "./hub-view";
 import { NAV, PAGES } from "./hub-view";
 import { spaceOf } from "./nav-spaces";
 import { card, note, pageHead } from "./kit";
+import { gbr } from "./ui/gbr";
 
 export interface Profile { id: string; emoji: string; label: string; desc: string; core: Page[] }
 export const PROFILES: Profile[] = [
-	{ id: "fktp", emoji: "🏥", label: "Dokter puskesmas/klinik", desc: "Pasien rawat jalan, resep, surat, BPJS/RME, kesmas", core: ["medcppt", "medresep", "medpenyakit", "medobat", "micd", "msurat", "mkeluhan", "mdosis", "medtools", "mrme", "mmtbs", "mposyandu"] },
-	{ id: "igd", emoji: "🚑", label: "Dokter jaga IGD/bangsal", desc: "Kegawatdaruratan, skor, infus, antidot, catatan jaga", core: ["mdarurat", "mtriase", "medemerg", "medtox", "medcppt", "medjaga", "medtools", "mdosis", "medekg", "medlab", "mqr", "mtransfusi"] },
-	{ id: "koas", emoji: "🎓", label: "Mahasiswa/koas/internsip", desc: "Belajar penyakit, PF/OSCE, patofisiologi, kasus, kuis", core: ["medpenyakit", "mbagian", "mpato", "mtanda", "medpf", "mkasus", "mskd", "medanat", "mprosedur", "mauskultasi", "medquiz", "mlogbook", "medobat"] },
-	{ id: "spesialis", emoji: "🩺", label: "Semua fitur (tanpa penyaringan)", desc: "Tampilkan seluruh menu seperti sebelumnya", core: ["medpenyakit", "medobat", "medcppt", "medresep", "mdarurat", "mdosis", "medlab", "micd"] },
+	{ id: "fktp", emoji: "poli", label: "Dokter puskesmas/klinik", desc: "Pasien rawat jalan, resep, surat, BPJS/RME, kesmas", core: ["medcppt", "medresep", "medpenyakit", "medobat", "micd", "msurat", "mkeluhan", "mdosis", "medtools", "mrme", "mmtbs", "mposyandu"] },
+	{ id: "igd", emoji: "ambulans", label: "Dokter jaga IGD/bangsal", desc: "Kegawatdaruratan, skor, infus, antidot, catatan jaga", core: ["mdarurat", "mtriase", "medemerg", "medtox", "medcppt", "medjaga", "medtools", "mdosis", "medekg", "medlab", "mqr", "mtransfusi"] },
+	{ id: "koas", emoji: "toga", label: "Mahasiswa/koas/internsip", desc: "Belajar penyakit, PF/OSCE, patofisiologi, kasus, kuis", core: ["medpenyakit", "mbagian", "mpato", "mtanda", "medpf", "mkasus", "mskd", "medanat", "mprosedur", "mauskultasi", "medquiz", "mlogbook", "medobat"] },
+	{ id: "spesialis", emoji: "stetoskop", label: "Semua fitur (tanpa penyaringan)", desc: "Tampilkan seluruh menu seperti sebelumnya", core: ["medpenyakit", "medobat", "medcppt", "medresep", "mdarurat", "mdosis", "medlab", "micd"] },
 ];
 interface NavPrefs { profile?: string; hidden?: Page[]; usage?: Partial<Record<Page, number>>; compact?: boolean }
 export function prefs(hub: HubView): Required<NavPrefs> {
@@ -41,7 +42,7 @@ export function profilePicker(hub: HubView, el: HTMLElement, onDone: () => void)
 	const g = k.createDiv("mp-np-grid");
 	for (const p of PROFILES) {
 		const b = g.createEl("button", { cls: "mp-np-opt" });
-		b.createDiv({ cls: "mp-np-emo", text: p.emoji });
+		gbr(b.createDiv("mp-np-emo"), p.emoji, 40);
 		b.createDiv({ cls: "mp-np-lab", text: p.label });
 		b.createDiv({ cls: "mp-np-desc", text: p.desc });
 		b.onclick = () => { setProfile(hub, p.id); onDone(); };
@@ -52,15 +53,15 @@ export function profilePicker(hub: HubView, el: HTMLElement, onDone: () => void)
 export function renderMenuSettings(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
 	const P = prefs(hub);
-	pageHead(el, { icon: "sliders-horizontal", title: "Atur menu", sub: "Pilih profil kerja dan sembunyikan menu yang tidak Anda pakai agar MedPro ringkas", color: "#475569" });
-	const c1 = card(el, { title: "Profil kerja", icon: "user-round", sub: "Menentukan 12 menu inti di beranda & menu samping" });
+	pageHead(el, { icon: "sliders-horizontal", title: "Atur menu", sub: "Pilih profil kerja, dan sembunyikan menu yang tidak Anda pakai dari menu samping", color: "#475569" });
+	const c1 = card(el, { title: "Profil kerja", icon: "user-round", sub: "Menentukan sebutan Anda di bilah atas dan bagian Beranda yang tampil. Semua fitur tetap bisa dibuka." });
 	const g = c1.createDiv("mp-np-grid");
 	for (const p of PROFILES) {
 		const b = g.createEl("button", { cls: "mp-np-opt" + (P.profile === p.id ? " is-on" : "") });
-		b.createDiv({ cls: "mp-np-emo", text: p.emoji }); b.createDiv({ cls: "mp-np-lab", text: p.label }); b.createDiv({ cls: "mp-np-desc", text: p.desc });
+		gbr(b.createDiv("mp-np-emo"), p.emoji, 40); b.createDiv({ cls: "mp-np-lab", text: p.label }); b.createDiv({ cls: "mp-np-desc", text: p.desc });
 		b.onclick = () => { setProfile(hub, p.id); hub.refreshNav(); hub.renderPage(); };
 	}
-	const c3 = card(el, { title: `Sembunyikan menu (${P.hidden.length} disembunyikan)`, icon: "eye-off", sub: "Menu tersembunyi tidak muncul di beranda/menu, tetapi tetap bisa dicari" });
+	const c3 = card(el, { title: `Sembunyikan menu (${P.hidden.length} disembunyikan)`, icon: "eye-off", sub: "Tidak tampil di menu samping dan bilah bawah, tetapi tetap ada di Semua Fitur dan pencarian" });
 	for (const [grp, pages] of NAV) {
 		if (!grp) continue;
 		const sp = spaceOf(pages[0]); if (sp && sp.sub === grp.replace(/^\S+\s/, "") && sp.sp.subs[0][1] === sp.sub) c3.createDiv({ cls: "mp-np-gh is-space", text: `${sp.sp.e} ${sp.sp.t}` });
@@ -76,6 +77,6 @@ export function renderMenuSettings(hub: HubView, el: HTMLElement) {
 	}
 	const r = el.createDiv("mp-k-row");
 	const rs = r.createEl("button", { text: "Tampilkan semua menu lagi" }); rs.onclick = () => { P.hidden = []; hub.plugin.requestSave(); hub.refreshNav(); hub.renderPage(); };
-	const ru = r.createEl("button", { text: "Reset 'sering dipakai'" }); ru.onclick = () => { P.usage = {}; hub.plugin.requestSave(); hub.renderPage(); };
+	const ru = r.createEl("button", { text: "Kosongkan daftar yang sering dipakai" }); ru.onclick = () => { P.usage = {}; hub.plugin.requestSave(); hub.renderPage(); };
 	note(el, "Tips: ketik apa saja di kotak pencarian beranda (penyakit, obat, nama menu, keluhan) — cara tercepat menemukan fitur tanpa menghafal letaknya. Tekan Ctrl K di mana saja.", "blue");
 }

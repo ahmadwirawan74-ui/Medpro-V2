@@ -10,12 +10,13 @@ export type St4 = "ya" | "tidak" | "belum" | "tdk";
 export interface Jalar { a: string; b: string; pa: { x: number; y: number }; pb: { x: number; y: number }; pv: Pandang }
 export interface Kasus {
 	id: string; t: number; cc: string; usia: "" | "bayi" | "anak" | "dewasa" | "lansia"; jk: "" | "L" | "P"; hamil: boolean; onset: string; durasi: string; faktor: string; rpd: string; pf: string; pj: string; ttv: Ttv; pid?: string;
-	temu: Record<string, St>; khusus: { id: string; l: string }[]; cmp: string[]; buang: string[]; kerja: string;
+	temu: Record<string, St>; khusus: { id: string; l: string }[]; cmp: string[]; buang: string[]; kerja: string; /** 10.1: semua diagnosis kerja, yang pertama utama; `kerja` selalu sama dengan yang pertama */ dx?: { name: string; icd: string; id?: string }[];
 	lok: string[]; jalar: Jalar[]; dalam: string; nyeri: Record<string, string>;
 	kel: string; j: Record<string, Record<string, string>>; mode: "p" | "d"; lewat: Record<string, string[]>;
 	bh: Record<string, St4>; bhk: string; langkah: number; alg: string; jejak: string[]; tdk: string[];
+	/** 10.1: pemeriksaan fisik per bagian (src/padu/fisik.ts). Yang tidak ada di sini berarti belum diperiksa, bukan normal. */ fis: Record<string, { s: "n" | "a" | "x"; v?: string; t: number; o?: string }>; /** terakhir diubah */ ub?: number;
 }
-const baru = (): Kasus => ({ id: uid(), t: Date.now(), cc: "", usia: "dewasa", jk: "", hamil: false, onset: "", durasi: "", faktor: "", rpd: "", pf: "", pj: "", ttv: {}, temu: {}, khusus: [], cmp: [], buang: [], kerja: "", lok: [], jalar: [], dalam: "", nyeri: {}, kel: "", j: {}, mode: "p", lewat: {}, bh: {}, bhk: "A", langkah: 0, alg: "", jejak: [], tdk: [] });
+const baru = (): Kasus => ({ id: uid(), t: Date.now(), cc: "", usia: "dewasa", jk: "", hamil: false, onset: "", durasi: "", faktor: "", rpd: "", pf: "", pj: "", ttv: {}, temu: {}, khusus: [], cmp: [], buang: [], kerja: "", lok: [], jalar: [], dalam: "", nyeri: {}, kel: "", j: {}, mode: "p", lewat: {}, bh: {}, bhk: "A", langkah: 0, alg: "", jejak: [], tdk: [], fis: {} });
 export const kasus = (hub: HubView) => gudang<Kasus>(hub, "klinis", "nalar", baru);
 export function mulaiBaru(hub: HubView) { const k = kasus(hub) as unknown as Record<string, unknown>, n = baru() as unknown as Record<string, unknown>; for (const x of Object.keys(k)) if (!(x in n)) delete k[x]; Object.assign(k, n); delete k.pid; simpan(hub); }
 export const usiaAngka: Record<string, number> = { bayi: .5, anak: 7, dewasa: 40, lansia: 70 };

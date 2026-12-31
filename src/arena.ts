@@ -4,7 +4,7 @@
  * Mode: ⚡ Kuis kilat 60 detik · 👆 Benar/salah (geser kartu) · 🧩 Urutkan langkah · 🕵️ Kasus misteri · 🃏 Kartu flash (pengulangan berjarak).
  * Semua soal dibuat otomatis dari database MedPro (obat, penyakit, materi PF, prosedur) — tiap soal bisa langsung membuka materinya.
  */
-import { Notice, setIcon } from "obsidian";
+import { Notice} from "obsidian";
 import type { HubView } from "./hub-view";
 import { isoDay, store } from "./kit";
 import { play } from "./sound";
@@ -264,7 +264,7 @@ function results(hub: HubView, sh: Shell, dom: Dom, mode: Mode, o: { big: string
 	const done = act.createEl("button", { cls: "mp-ar-btn", text: "Selesai" }); done.onclick = sh.close;
 	play(stars >= 2 ? "victory" : "chime");
 	sh.score.setText("");
-	void mode; void dom;
+	
 }
 function confetti(host: HTMLElement) {
 	const c = host.createDiv("mp-ar-confetti");
@@ -511,7 +511,7 @@ function ordFor(hub: HubView, dom: Dom, it: Item): Ord | null {
 }
 const qFix = (hub: HubView, dom: Dom, it: Item) => (dom === "obat" ? qObat(hub, it as Drug) : dom === "penyakit" ? qPenyakit(hub, it as Disease) : dom === "pf" ? qPf(hub, it as PfMat) : qProc(hub, it as Proc));
 const tfFix = (hub: HubView, dom: Dom, it: Item) => (dom === "obat" ? tfObat(hub, it as Drug) : dom === "penyakit" ? tfPenyakit(hub, it as Disease) : dom === "pf" ? tfPf(hub, it as PfMat) : tfProc(hub, it as Proc));
-function latih(hub: HubView, dom: Dom, id: string) { POOL = null;
+export function latih(hub: HubView, dom: Dom, id: string) { POOL = null;
 	const it = itemOf(dom, id); if (!it) return;
 	const sh = shell(hub, dom, "latih");
 	const deck: Q[] = []; const seen = new Set<string>();
@@ -644,5 +644,5 @@ export function arenaPanel(hub: HubView, el: HTMLElement, dom: Dom) {
 	const gl = p.createDiv("mp-ar-goal"); gl.createSpan({ text: "Target harian" });
 	for (const v of [30, 60, 100, 150]) { const b = gl.createEl("button", { cls: "mp-ar-gb" + (a.goal === v ? " is-on" : ""), text: `${v}` }); b.onclick = () => { a.goal = v; hub.plugin.requestSave(); hub.renderPage(); }; }
 	gl.createSpan({ cls: "mp-ar-gx", text: "XP" });
-	void setIcon;
+	
 }

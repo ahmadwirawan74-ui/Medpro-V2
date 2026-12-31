@@ -7,6 +7,9 @@
 import { setActiveFromCppt } from "./smart";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
+import { ikutPasien, pakaiPasien } from "./padu/pasien";
+import { siar } from "./padu/peristiwa";
+import { penunjukPasien } from "./shell/state";
 import { CpptPatient, cppt, cpptNewNote } from "./med-cppt";
 import { autoSev } from "./rawat";
 import { losDays } from "./cppt-plus";
@@ -16,22 +19,28 @@ import { LABP, flag, labsOf } from "./f-labtren";
 import { askText, docInfo, pdfBuild, pdfSave, store, tgl } from "./kit";
 import { play } from "./sound";
 
-interface Room { id: string; name: string; beds: number; kind: string }
-interface BS { rooms: Room[]; plan: Record<string, string>; iso: Record<string, string>; chk: Record<string, Record<string, boolean>>; sel: string; view: "denah" | "pulang"; edu: Record<string, string> }
-const bs = (hub: HubView) => store<BS>(hub, "bed", () => ({ rooms: [], plan: {}, iso: {}, chk: {}, sel: "", view: "denah", edu: {} }));
+export interface Room { id: string; name: string; beds: number; kind: string }
+export interface BS { rooms: Room[]; plan: Record<string, string>; iso: Record<string, string>; chk: Record<string, Record<string, boolean>>; sel: string; view: "denah" | "pulang"; edu: Record<string, string> }
+export const bs = (hub: HubView) => store<BS>(hub, "bed", () => ({ rooms: [], plan: {}, iso: {}, chk: {}, sel: "", view: "denah", edu: {} }));
 const sv = (hub: HubView) => hub.plugin.requestSave();
-const uid = () => Math.random().toString(36).slice(2, 9);
+const uid = () => Math.random().toString(36).slice(2, 9), hariTgl = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const SEVC: Record<string, string> = { kritis: "#dc2626", waspada: "#d97706", stabil: "#16a34a", "": "#64748b" };
 const CHK: [string, string][] = [["resume", "Resume medis ditulis"], ["obat", "Obat pulang diresepkan & dijelaskan"], ["edu", "Edukasi tanda bahaya & kapan kembali"], ["kontrol", "Jadwal kontrol ditentukan"], ["alat", "Infus/kateter/drain dilepas"], ["lab", "Hasil lab/penunjang terakhir ditinjau"], ["surat", "Surat keterangan sakit/rujuk balik bila perlu"], ["adm", "Administrasi (BPJS/asuransi) selesai"]];
 const EDU_DEF = "Segera kembali ke IGD bila: demam tinggi tidak turun, sesak napas, nyeri dada, muntah terus/tidak bisa minum, perdarahan, kejang, penurunan kesadaran, atau keluhan memburuk.";
 
-export function openBed(hub: HubView, view: "denah" | "pulang" = "denah", pid = "") { const s = bs(hub); s.view = view; if (pid) s.sel = pid; hub.navigate("mbed"); }
+penunjukPasien("bed", (hub, pid) => { const s = bs(hub); if (pid && cppt(hub).patients.some((p) => p.id === pid && !p.done)) s.sel = pid; });
+/** Ruangan pada papan bed; ruangan yang sudah dipakai pasien ditambahkan sendiri. */
+export function ruangBed(hub: HubView): Room[] { const s = bs(hub), act = cppt(hub).patients.filter((p) => !p.done); for (const p of act) if (p.room && !s.rooms.some((r) => r.name.toLowerCase() === p.room.toLowerCase())) s.rooms.push({ id: uid(), name: p.room, beds: Math.max(4, ...act.filter((x) => x.room === p.room).map((x) => parseInt(x.bed || "0") || 0)), kind: "" }); return s.rooms; }
+export const isiBed = (hub: HubView, room: string, bed: string): CpptPatient | undefined => cppt(hub).patients.find((p) => !p.done && p.room.toLowerCase() === room.toLowerCase() && String(p.bed ?? "") === bed);
+/** Pindah bed. Bed yang sudah terisi ditolak, supaya dua pasien tidak tercatat di tempat yang sama. */
+export function pindahBed(hub: HubView, pid: string, room: string, bed: string): string { const p = cppt(hub).patients.find((x) => x.id === pid); if (!p) return "Pasien tidak ditemukan."; const o = bed ? isiBed(hub, room, bed) : undefined; if (o && o.id !== pid) return `Bed ${bed} di ${room} sudah terisi. Pilih bed lain.`; p.room = room; p.bed = bed; if (!p.admit) p.admit = hariTgl(new Date()); sv(hub); siar("encounter:changed", { pid, vid: "" }); return ""; }
+export function openBed(hub: HubView, view: "denah" | "pulang" = "denah", pid = "") { const s = bs(hub); if (pid) pakaiPasien(hub, pid, { diam: true }); s.view = view; if (pid) s.sel = pid; hub.navigate("mbed"); }
 
 export function renderBed(hub: HubView, el: HTMLElement) {
 	const s = bs(hub); el.addClass("mp-bd");
 	const act = cppt(hub).patients.filter((p) => !p.done);
 	// ruang otomatis dari pasien bila belum diatur
-	for (const p of act) if (p.room && !s.rooms.some((r) => r.name.toLowerCase() === p.room.toLowerCase())) s.rooms.push({ id: uid(), name: p.room, beds: Math.max(4, ...act.filter((x) => x.room === p.room).map((x) => parseInt(x.bed || "0") || 0)), kind: "" });
+	ruangBed(hub);
 	const total = s.rooms.reduce((a, r) => a + r.beds, 0);
 	const occ = act.filter((p) => p.room).length;
 	const plan = act.filter((p) => s.plan[p.id]).length;
@@ -56,7 +65,7 @@ export function renderBed(hub: HubView, el: HTMLElement) {
 		const inRoom = act.filter((p) => p.room.toLowerCase() === r.name.toLowerCase());
 		h.createDiv({ cls: "mp-bd-rn", text: r.name });
 		h.createDiv({ cls: "mp-bd-rc", text: `${inRoom.length}/${r.beds} bed${r.kind ? " · " + r.kind : ""}` });
-		const ed = h.createEl("button", { cls: "mp-bd-mini" }); setIcon(ed, "settings-2");
+		const ed = h.createEl("button", { cls: "mp-bd-mini", attr: { type: "button", "aria-label": `Ubah jumlah bed ${r.name}`, title: "Ubah jumlah bed" } }); setIcon(ed, "settings-2");
 		ed.onclick = async () => { const n = await askText(`Jumlah bed di ${r.name}`, String(r.beds)); if (n === null) return; const v = parseInt(n); if (v > 0 && v <= 60) { r.beds = v; sv(hub); hub.renderPage(); } };
 		const grid = box.createDiv("mp-bd-grid");
 		const n = Math.max(r.beds, inRoom.length);
@@ -106,7 +115,7 @@ function assign(hub: HubView, r: Room, bed: string) {
 	const cand = cppt(hub).patients.filter((p) => !p.done && !p.bed);
 	const { body, close } = overlay(`${r.name} · bed ${bed}`);
 	if (!cand.length) body.createDiv({ cls: "mp-bd-mut", text: "Tidak ada pasien aktif tanpa bed. Tambahkan pasien baru di CPPT." });
-	for (const p of cand) { const b = body.createEl("button", { cls: "mp-bd-opt", text: `${p.name}${p.room ? " (" + p.room + ")" : ""}` }); b.onclick = () => { p.room = r.name; p.bed = bed; if (!p.admit) p.admit = new Date().toISOString().slice(0, 10); sv(hub); close(); hub.renderPage(); new Notice(`${p.name} → ${r.name} bed ${bed}`); }; }
+	for (const p of cand) { const b = body.createEl("button", { cls: "mp-bd-opt", text: `${p.name}${p.room ? " (" + p.room + ")" : ""}` }); b.onclick = () => { p.room = r.name; p.bed = bed; if (!p.admit) p.admit = hariTgl(new Date()); sv(hub); close(); hub.renderPage(); new Notice(`${p.name} → ${r.name} bed ${bed}`); }; }
 }
 function sheet(hub: HubView, r: Room, p: CpptPatient) {
 	const s = bs(hub);
@@ -119,7 +128,7 @@ function sheet(hub: HubView, r: Room, p: CpptPatient) {
 	a("✍️", "Tulis SOAP", () => cpptNewNote(hub, p.id, true));
 	a("🏠", s.plan[p.id] ? "Batal rencana pulang" : "Rencana pulang", async () => { if (s.plan[p.id]) delete s.plan[p.id]; else { const d = await askText("Rencana pulang (mis. besok, 12/12)", "besok"); if (!d) return; s.plan[p.id] = d; } sv(hub); hub.renderPage(); });
 	a("🦠", s.iso[p.id] ? "Lepas isolasi" : "Isolasi", async () => { if (s.iso[p.id]) delete s.iso[p.id]; else { const d = await askText("Jenis isolasi", "kontak", "kontak / droplet / udara"); if (!d) return; s.iso[p.id] = d; } sv(hub); hub.renderPage(); });
-	a("↔️", "Pindah bed", async () => { const to = await askText("Pindah ke (ruang/bed), mis. Anggrek/3", `${p.room}/${p.bed}`); if (!to) return; const [rm, bd] = to.split("/").map((x) => x.trim()); if (rm) p.room = rm; if (bd) p.bed = bd; sv(hub); hub.renderPage(); });
+	a("↔️", "Pindah bed", async () => { const to = await askText("Pindah ke (ruang/bed), mis. Anggrek/3", `${p.room}/${p.bed}`); if (!to) return; const [rm, bd] = to.split("/").map((x) => x.trim()), g = pindahBed(hub, p.id, rm || p.room, bd || String(p.bed ?? "")); if (g) { new Notice(g); return; } hub.renderPage(); });
 	a("✅", "Checklist pulang", () => { s.view = "pulang"; s.sel = p.id; sv(hub); hub.renderPage(); });
 }
 
@@ -135,7 +144,7 @@ function pulang(hub: HubView, el: HTMLElement) {
 	for (const p of act) { const o = sel.createEl("option", { text: `${s.plan[p.id] ? "🏠 " : ""}${p.name}${p.room ? " · " + p.room : ""}`, value: p.id }); if (p.id === s.sel) o.selected = true; }
 	sel.onchange = () => { s.sel = sel.value; sv(hub); hub.renderPage(); };
 	if (!s.sel && list.length) s.sel = list[0].id;
-	const p = act.find((x) => x.id === s.sel);
+	const p = act.find((x) => x.id === s.sel); if (p) ikutPasien(hub, p.id);
 	if (!p) { el.createDiv({ cls: "mp-kl-empty", text: "Pilih pasien yang akan dipulangkan, atau tandai \"Rencana pulang\" di denah bed." }); return; }
 	const chk = (s.chk[p.id] ??= {});
 	const done = CHK.filter(([k]) => chk[k]).length;

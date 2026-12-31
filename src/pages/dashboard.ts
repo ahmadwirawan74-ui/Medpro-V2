@@ -39,6 +39,7 @@ import { toko } from "../widgets/core/toko";
 import { Beranda } from "../widgets/halaman";
 import { pitaNaik } from "../alur/perangkat-ui";
 import { naik10 } from "../alur/salinan";
+import { naikKini } from "../alur/naik";
 import { aman } from "../widgets/core/rahasia";
 import { Q0, quickEdit, quickOf } from "../home/widgets";
 import { homeMode } from "../shell/mode";
@@ -94,7 +95,7 @@ export function renderDashboard(hub: HubView, el: HTMLElement) {
 
 /** 10.0: Beranda berbasis kisi widget. Pengumuman dan peringatan tetap di atasnya. */
 function beranda10(hub: HubView, el: HTMLElement) {
-	el.addClass("mp-dash10"); const strips = el.createDiv("mp-dash-strips"); safe(() => pitaNaik(hub, strips, () => hub.renderPage())); if (naik10(hub.plugin)?.st !== "menunggu") safe(() => whatsNewStrip(hub, strips)); safe(() => importBanner(hub, strips)); try { const B = new Beranda(hub, el); if (!B.punya("today")) safe(() => attentionCard(hub, strips, (t) => aman(hub, t))); } catch (e) { console.error("MedPro beranda", e); const g = el.createDiv("mp-err"); g.createDiv({ cls: "mp-err-t", text: "Beranda widget gagal dibuka" }); g.createDiv({ cls: "mp-err-s", text: String((e as Error)?.message ?? e).slice(0, 200) }); dsBtn(g, "Pakai Beranda klasik", { variant: "primary", on: () => { toko(hub).klasik = true; hub.plugin.requestSave(); hub.renderPage(); } }); } disclaimer(el);
+	el.addClass("mp-dash10"); const strips = el.createDiv("mp-dash-strips"); safe(() => pitaNaik(hub, strips, () => hub.renderPage())); if (naik10(hub.plugin)?.st !== "menunggu" && !naikKini(hub.plugin)) safe(() => whatsNewStrip(hub, strips)); safe(() => importBanner(hub, strips)); try { const B = new Beranda(hub, el); if (!B.punya("today")) safe(() => attentionCard(hub, strips, (t) => aman(hub, t))); } catch (e) { console.error("MedPro beranda", e); const g = el.createDiv("mp-err"); g.createDiv({ cls: "mp-err-t", text: "Beranda widget gagal dibuka" }); g.createDiv({ cls: "mp-err-s", text: String((e as Error)?.message ?? e).slice(0, 200) }); dsBtn(g, "Pakai Beranda klasik", { variant: "primary", on: () => { toko(hub).klasik = true; hub.plugin.requestSave(); hub.renderPage(); } }); } disclaimer(el);
 }
 /** Bagian beranda 5.13 yang boleh disembunyikan. */
 const BAGIAN: [string, string, string][] = [["akses", "Akses cepat", "sepuluh ikon modul"], ["peta", "Indonesia Health Map", "peta data Kemenkes"], ["penyakit", "Terakhir dipelajari", "atau penyakit sering ditemui"], ["insight", "Insight belajar", "progres, fokus, XP"], ["rencana", "Daftar belajar hari ini", "langkah dari data Anda"], ["obat", "Obat", "favorit & terakhir"], ["kalkulator", "Kalkulator cepat", "enam hitungan"], ["tips", "Tips hari ini", "mutiara klinis"], ["agenda", "Agenda & pasien aktif", ""], ["game", "Pixel Clinic", "progres gim"]];
@@ -134,7 +135,7 @@ function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
 	t.createSpan({ cls: "mp-strip-b", text: "Yang baru" });
-	t.createSpan({ text: "MedPro 10.0.1 jauh lebih ringan. Kartu Beranda diam bila tidak disentuh, dan model 3D serta peta dimuat setelah ditekan." });
+	t.createSpan({ text: "MedPro 11: menu tujuh kelompok, satu pasien di semua halaman, Internsip, dan Anatomy Lab. Data lama tetap utuh." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");
@@ -183,7 +184,7 @@ function card(parent: HTMLElement, o: { title: string; icon: string; cls?: strin
 // ---------------------------------------------------------------- banner sapaan
 function heroBanner(hub: HubView, host: HTMLElement) {
 	const h = new Date().getHours();
-	const greet = h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam";
+	const greet = h < 4 ? "Selamat malam" : h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam";
 	const nm = med(hub.plugin).doc?.name?.trim();
 	const dn = homeStore(hub).st.nick?.trim() || (nm ? (nm.toLowerCase().startsWith("dr") ? nm : `dr. ${nm.split(/\s+/)[0]}`) : "Dokter");
 	const b = host.createEl("section", { cls: "mp-hero2", attr: { "aria-label": "Sapaan & pencarian" } });

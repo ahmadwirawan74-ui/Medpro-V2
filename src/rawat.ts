@@ -7,6 +7,7 @@
  * patient hand-overs; KARS SNARS/STARKES — komunikasi efektif SBAR & read-back.
  */
 import { Notice, setIcon } from "obsidian";
+import { nsBaris } from "./internship/pintu";
 import type { HubView } from "./hub-view";
 import { tabHub, setHubTab } from "./tab-hub";
 import { CpptNote, CpptPatient, CpptVit, cppt, cpptNewNote, cpptOpenPatient, renderMedCppt } from "./med-cppt";
@@ -156,6 +157,7 @@ let papan = false;
 function serah(hub: HubView, el: HTMLElement) {
 	if (ambilTab(hub, "medjaga") === "papan") papan = true;
 	seg(el, [["", "SBAR per pasien", "repeat"], ["papan", "Papan operan", "columns-3"]], papan ? "papan" : "", (v) => { papan = v === "papan"; hub.renderPage(); }, "Tampilan serah terima");
+	nsBaris(hub, el, [["Papan tindak lanjut", "columns-3", "rs", "papan"], ["Jaga malam", "moon-star", "rs", "malam"], ["Operan per pasien", "repeat", "rs", "operan"], ["Catat kegiatan", "plus", "+", ""]]);
 	if (papan) { papanOperan(hub, el.createDiv()); return; }
 	const c = cppt(hub); const j = jaga(hub.plugin); const H = ho(hub);
 	const act = c.patients.filter((x) => !x.done).sort((a, b) => sevRank(sevOf(hub, a.id)) - sevRank(sevOf(hub, b.id)) || (autoSev(hub, b.id).score ?? -1) - (autoSev(hub, a.id).score ?? -1));

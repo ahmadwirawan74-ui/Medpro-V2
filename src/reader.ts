@@ -185,5 +185,5 @@ export function enhanceReading(hub: HubView, page: HTMLElement) {
 			if (more && more.parentElement === bar) bar.insertBefore(b, more); else bar.appendChild(b);
 		}
 	}
-	void setIcon;
+	
 }

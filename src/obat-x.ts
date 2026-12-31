@@ -10,10 +10,11 @@ import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { IVDIL } from "./cairan-data";
 import { renderTropis } from "./f-tropis";
-import { fmtN, store } from "./kit";
+import { isiN, isoDay, fmtN, store } from "./kit";
 import { setHubTab } from "./tab-hub";
 import { DRUGS, type Drug } from "./med-data";
 import { ixOf, regText } from "./med-engine";
+import { lactCat, PCAT, tingkatK } from "./f-preg";
 import { OPIOIDS, STEROIDS } from "./med-ref";
 import { allDrugs, copyText, med, openDrug } from "./medis";
 import { MEREK } from "./obat-merek";
@@ -32,13 +33,6 @@ export function fornasOf(hub: HubView, id: string): "fktp" | "fkrtl" | "non" | "
 	return FKTP_SEED.has(id) ? "fktp" : FKRTL_SEED.has(id) ? "fkrtl" : "";
 }
 export const inStock = (hub: HubView, id: string) => { const s = fst(hub); return !s.stokOn || !!s.stok[id]; };
-export function lactCat(d: Drug): "aman" | "hati" | "hindari" {
-	if (LACT_ALT[d.id]) return "hindari";
-	const t = (d.lact ?? "").toLowerCase();
-	if (/hindari|kontraindikasi|jangan|tidak dianjurkan|hentikan menyusui/.test(t)) return "hindari";
-	if (/hati|pantau|singkat|dosis rendah|terbatas|sebaiknya|pertimbangkan|mengantuk/.test(t)) return "hati";
-	return "aman";
-}
 export function regStatus(id: string): { t: string; cls: string; rule: string } | null {
 	if (NARKO.has(id)) return { t: "Narkotika", cls: "is-narko", rule: "Resep asli bertanda tangan & alamat lengkap dokter, jumlah ditulis angka + huruf, tidak boleh diulang (iter) atau copy resep untuk sisa, dilaporkan apotek." };
 	if (PSIKO.has(id)) return { t: "Psikotropika", cls: "is-psiko", rule: "Resep asli, jumlah angka + huruf, tidak boleh iter, apotek wajib mencatat & melaporkan; hindari peresepan jangka panjang tanpa evaluasi." };
@@ -58,7 +52,7 @@ export function drugBadges(hub: HubView, chips: HTMLElement, d: Drug) {
 	if (HIGH_ALERT[d.id]) add("⚠️ High-alert", "is-ha", HIGH_ALERT[d.id]);
 	if (lasaOf(d.id).length) add("👀 LASA", "is-lasa", lasaOf(d.id).join(" · "));
 	if (QT_KNOWN.has(d.id)) add("💓 QT ↑", "is-qt", "Risiko QT memanjang (dikenal)"); else if (QT_POSS.has(d.id)) add("💓 QT?", "is-qt2", "Mungkin memperpanjang QT (kondisional)");
-	const lc = lactCat(d); add(lc === "aman" ? "🤱 Menyusui aman" : lc === "hati" ? "🤱 Menyusui hati-hati" : "🤱 Hindari saat menyusui", "is-lact-" + lc);
+	const lc = lactCat(d); if (lc !== "na") add(`🤱 Menyusui: ${PCAT[lc].l.toLowerCase()}`, "is-lact-" + tingkatK(lc), PCAT[lc].d);
 	const s = fst(hub); if (s.stokOn) add(s.stok[d.id] ? "📦 Ada di klinik" : "📦 Kosong di klinik", s.stok[d.id] ? "is-stok" : "is-nostok");
 }
 
@@ -117,8 +111,8 @@ export function drugExtraAman(hub: HubView, el: HTMLElement, d: Drug) {
 		const b = g.createDiv(); b.createDiv({ cls: "mp-ox-k", text: "Yang perlu dipantau" }); ul(b, mn.mon);
 	}
 	const lc = lactCat(d);
-	const sl = sec(el, "🤱", "Menyusui", "is-lact-" + lc);
-	sl.createDiv({ cls: "mp-ox-lc", text: lc === "aman" ? "✅ Umumnya aman saat menyusui" : lc === "hati" ? "⚠️ Boleh dengan hati-hati / pemantauan bayi" : "⛔ Hindari — pilih alternatif" });
+	const sl = sec(el, "🤱", "Menyusui", "is-lact-" + tingkatK(lc));
+	sl.createDiv({ cls: "mp-ox-lc", text: `${PCAT[lc].l}: ${PCAT[lc].d.toLowerCase()}` });
 	sl.createDiv({ cls: "mp-ox-gn", text: d.lact });
 	const la = LACT_ALT[d.id]; if (la) { const w = sl.createDiv("mp-ox-tags"); w.createSpan({ cls: "mp-ox-k", text: "Alternatif:" }); for (const id of la.alt) { const x = byId(id); const b = w.createEl("button", { cls: "mp-ox-tag is-link", text: x?.name ?? id }); if (x) b.onclick = () => openDrug(hub, id); } }
 	if (QT_KNOWN.has(d.id) || QT_POSS.has(d.id)) {
@@ -152,7 +146,7 @@ export function renalHepTab(hub: HubView, el: HTMLElement) {
 	kc.createDiv({ cls: "mp-ox-h", text: "🫘 Fungsi ginjal" });
 	const cg = pt.scr > 0 && pt.w > 0 && pt.ageY > 0 ? ((140 - pt.ageY) * pt.w) / (72 * pt.scr) * (pt.sex === "P" ? 0.85 : 1) : NaN;
 	const r1 = kc.createDiv("mp-ox-row");
-	const fld = (lab: string, val: number, on: (n: number) => void, unit = "", w = "86px") => { const f = r1.createDiv("mp-ox-f"); f.createDiv({ cls: "mp-ox-k", text: lab }); const b = f.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { inputmode: "decimal" } }); i.style.width = w; i.value = val ? fmtN(val, 2) : ""; if (unit) b.createSpan({ cls: "mp-ox-u", text: unit }); i.onchange = () => { const n = parseFloat(i.value.replace(",", ".")); on(isFinite(n) ? n : 0); re(); }; };
+	const fld = (lab: string, val: number, on: (n: number) => void, unit = "", w = "86px") => { const f = r1.createDiv("mp-ox-f"); f.createDiv({ cls: "mp-ox-k", text: lab }); const b = f.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { inputmode: "decimal" } }); i.style.width = w; i.value = val ? isiN(val, 2) : ""; if (unit) b.createSpan({ cls: "mp-ox-u", text: unit }); i.onchange = () => { const n = parseFloat(i.value.replace(",", ".")); on(isFinite(n) ? n : 0); re(); }; };
 	fld("Usia", pt.ageY, (n) => (pt.ageY = n), "th"); fld("BB", pt.w, (n) => { pt.w = n; pt.wAuto = false; }, "kg"); fld("Kreatinin", pt.scr, (n) => (pt.scr = n), "mg/dL");
 	const sx = r1.createDiv("mp-ox-f"); sx.createDiv({ cls: "mp-ox-k", text: "Jenis kelamin" }); const sg = sx.createDiv("mp-ox-seg"); for (const [v, l] of [["L", "Laki-laki"], ["P", "Perempuan"]] as const) { const b = sg.createEl("button", { cls: "mp-ox-segb" + (pt.sex === v ? " is-on" : ""), text: l }); b.onclick = () => { pt.sex = v; re(); }; }
 	if (isFinite(cg) && s.useCG) s.g = Math.round(Math.max(5, Math.min(120, cg)));
@@ -169,7 +163,7 @@ export function renalHepTab(hub: HubView, el: HTMLElement) {
 	const hc = el.createDiv("mp-ox-card");
 	hc.createDiv({ cls: "mp-ox-h", text: "🫀 Child-Pugh" });
 	const r2 = hc.createDiv("mp-ox-row");
-	const f2 = (lab: string, val: number, unit: string, on: (n: number) => void) => { const f = r2.createDiv("mp-ox-f"); f.createDiv({ cls: "mp-ox-k", text: lab }); const b = f.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { inputmode: "decimal" } }); i.value = fmtN(val, 1); b.createSpan({ cls: "mp-ox-u", text: unit }); i.oninput = () => { const n = parseFloat(i.value.replace(",", ".")); if (isFinite(n)) { on(n); cpOut(); drawList(); } }; i.onchange = () => hub.plugin.requestSave(); };
+	const f2 = (lab: string, val: number, unit: string, on: (n: number) => void) => { const f = r2.createDiv("mp-ox-f"); f.createDiv({ cls: "mp-ox-k", text: lab }); const b = f.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { inputmode: "decimal" } }); i.value = isiN(val, 1); b.createSpan({ cls: "mp-ox-u", text: unit }); i.oninput = () => { const n = parseFloat(i.value.replace(",", ".")); if (isFinite(n)) { on(n); cpOut(); drawList(); } }; i.onchange = () => hub.plugin.requestSave(); };
 	f2("Bilirubin", s.bil, "mg/dL", (n) => (s.bil = n)); f2("Albumin", s.alb, "g/dL", (n) => (s.alb = n)); f2("INR", s.inr, "", (n) => (s.inr = n));
 	const seg3 = (lab: string, cur: 1 | 2 | 3, opts: [string, string, string], on: (v: 1 | 2 | 3) => void) => { const f = hc.createDiv("mp-ox-f is-row"); f.createDiv({ cls: "mp-ox-k", text: lab }); const g = f.createDiv("mp-ox-seg"); opts.forEach((o, i) => { const b = g.createEl("button", { cls: "mp-ox-segb" + (cur === i + 1 ? " is-on" : ""), text: o }); b.onclick = () => { on((i + 1) as 1 | 2 | 3); re(); }; }); };
 	seg3("Asites", s.asc, ["Tidak ada", "Ringan", "Sedang–berat"], (v) => (s.asc = v)); seg3("Ensefalopati", s.enc, ["Tidak ada", "Derajat 1–2", "Derajat 3–4"], (v) => (s.enc = v));
@@ -229,11 +223,11 @@ export function konversiTab(hub: HubView, el: HTMLElement) {
 	const sel = c.createDiv("mp-ox-chips");
 	for (const it of set.items) { const b = sel.createEl("button", { cls: "mp-ox-chip is-sm" + (it.id === from.id ? " is-on" : ""), text: it.name }); b.onclick = () => { s.from = it.id; re(); }; }
 	const dw = c.createDiv("mp-ox-dose");
-	const di = dw.createEl("input", { cls: "mp-ox-in is-big", attr: { inputmode: "decimal", "aria-label": "Dosis" } }); di.value = fmtN(s.dose, 2);
+	const di = dw.createEl("input", { cls: "mp-ox-in is-big", attr: { inputmode: "decimal", "aria-label": "Dosis" } }); di.value = isiN(s.dose, 2);
 	dw.createSpan({ cls: "mp-ox-u", text: set.mme ? (OPIOIDS.find((x) => x.id === from.id)?.unit ?? "") : `${set.unit} ${from.name}` });
 	const quick = c.createDiv("mp-ox-chips");
 	const mult = set.mme ? [10, 30, 60, 120] : [1, 2, 4, 8].map((k) => from.eq * k);
-	for (const q of mult) { const b = quick.createEl("button", { cls: "mp-ox-chip is-sm", text: fmtN(q, 2) }); b.onclick = () => { s.dose = q; di.value = fmtN(q, 2); out(); hub.plugin.requestSave(); }; }
+	for (const q of mult) { const b = quick.createEl("button", { cls: "mp-ox-chip is-sm", text: fmtN(q, 2) }); b.onclick = () => { s.dose = q; di.value = isiN(q, 2); out(); hub.plugin.requestSave(); }; }
 	const res = el.createDiv("mp-ox-convs");
 	const out = () => {
 		res.empty();
@@ -263,7 +257,7 @@ function insulinCalc(hub: HubView, el: HTMLElement) {
 	for (const [v, l] of [["baru", "Mulai basal-bolus"], ["nph", "NPH 2× → glargin"], ["iv", "Drip IV → SC"]] as const) { const b = seg.createEl("button", { cls: "mp-ox-segb" + (s.mode === v ? " is-on" : ""), text: l }); b.onclick = () => { s.mode = v; hub.plugin.requestSave(); hub.renderPage(); }; }
 	const r = box.createDiv("mp-ox-row");
 	const f = r.createDiv("mp-ox-f"); f.createDiv({ cls: "mp-ox-k", text: s.mode === "baru" ? "BB (kg)" : s.mode === "nph" ? "Total NPH/hari (unit)" : "Insulin IV 24 jam terakhir (unit)" });
-	const b = f.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { inputmode: "decimal" } }); i.value = fmtN(s.mode === "baru" ? pt.w : s.tdd, 1);
+	const b = f.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { inputmode: "decimal" } }); i.value = isiN(s.mode === "baru" ? pt.w : s.tdd, 1);
 	if (s.mode === "baru") { const g = r.createDiv("mp-ox-f"); g.createDiv({ cls: "mp-ox-k", text: "Unit/kg/hari" }); const sg = g.createDiv("mp-ox-seg"); for (const v of [0.3, 0.4, 0.5]) { const bb = sg.createEl("button", { cls: "mp-ox-segb" + (s.f === v ? " is-on" : ""), text: String(v).replace(".", ",") }); bb.onclick = () => { s.f = v; hub.plugin.requestSave(); hub.renderPage(); }; } }
 	const o = box.createDiv("mp-ox-insout");
 	const out = () => {
@@ -281,7 +275,7 @@ function insulinCalc(hub: HubView, el: HTMLElement) {
 // ================================================================== Tapering
 interface TP { type: string; start: number; floor: number; step: number; pct: number; days: number; date: string; name: string }
 export function taperTab(hub: HubView, el: HTMLElement) {
-	const s = store<TP>(hub, "oxTaper", () => ({ type: "steroid", start: 40, floor: 0, step: 5, pct: 25, days: 7, date: new Date().toISOString().slice(0, 10), name: "Prednison" }));
+	const s = store<TP>(hub, "oxTaper", () => ({ type: "steroid", start: 40, floor: 0, step: 5, pct: 25, days: 7, date: isoDay(), name: "Prednison" }));
 	const re = () => { hub.plugin.requestSave(); hub.renderPage(); };
 	el.addClass("mp-ox");
 	const presets: Record<string, { n: string; emoji: string; name: string; start: number; step: number; pct: number; days: number; note: string }> = {
@@ -295,12 +289,12 @@ export function taperTab(hub: HubView, el: HTMLElement) {
 	const P = presets[s.type] ?? presets.custom;
 	const c = el.createDiv("mp-ox-card");
 	const r = c.createDiv("mp-ox-row");
-	const f = (lab: string, val: string | number, on: (v: string) => void, unit = "", w = "90px", type = "text") => { const x = r.createDiv("mp-ox-f"); x.createDiv({ cls: "mp-ox-k", text: lab }); const b = x.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { type, inputmode: type === "text" && typeof val === "number" ? "decimal" : "" } }); i.style.width = w; i.value = typeof val === "number" ? fmtN(val, 2) : val; if (unit) b.createSpan({ cls: "mp-ox-u", text: unit }); i.onchange = () => { on(i.value); re(); }; };
+	const f = (lab: string, val: string | number, on: (v: string) => void, unit = "", w = "90px", type = "text") => { const x = r.createDiv("mp-ox-f"); x.createDiv({ cls: "mp-ox-k", text: lab }); const b = x.createDiv("mp-ox-inb"); const i = b.createEl("input", { cls: "mp-ox-in", attr: { type, inputmode: type === "text" && typeof val === "number" ? "decimal" : "" } }); i.style.width = w; i.value = typeof val === "number" ? isiN(val, 2) : val; if (unit) b.createSpan({ cls: "mp-ox-u", text: unit }); i.onchange = () => { on(i.value); re(); }; };
 	const n = (v: string) => { const x = parseFloat(v.replace(",", ".")); return isFinite(x) ? x : 0; };
 	f("Nama obat", s.name, (v) => (s.name = v), "", "130px");
 	f("Dosis awal/hari", s.start, (v) => (s.start = n(v)), "mg");
 	if (s.type === "steroid" || s.type === "custom") f("Turun tiap langkah", s.step, (v) => (s.step = n(v)), "mg"); else f("Turun tiap langkah", s.pct, (v) => (s.pct = n(v)), "%");
-	f("Tiap", s.days, (v) => (s.days = Math.max(1, Math.round(n(v)))), "hari", "70px");
+	f("Tiap", s.days, (v) => { /* dikosongkan: lama tiap langkah tetap, bukan menjadi satu hari */ const q = Math.round(n(v)); if (q >= 1) s.days = q; }, "hari", "70px");
 	f("Mulai", s.date, (v) => (s.date = v), "", "140px", "date");
 	c.createDiv({ cls: "mp-ox-gn", text: `ℹ️ ${P.note}` });
 	// jadwal
@@ -319,7 +313,8 @@ export function taperTab(hub: HubView, el: HTMLElement) {
 		if (nx >= dose) nx = Math.max(0, dose - (s.type === "steroid" ? (dose > 7.5 ? 2.5 : 1) : 0.25));
 		dose = nx; t = new Date(to.getTime() + 864e5);
 	}
-	const end = rows.length ? rows[rows.length - 1].to : new Date();
+	if (!rows.length) { el.createDiv({ cls: "mp-ox-gn", text: "Isi dosis awal untuk menyusun jadwal penurunannya." }); return; }
+	const end = rows[rows.length - 1].to;
 	const sum = el.createDiv("mp-ox-tsum");
 	sum.createDiv({ cls: "mp-ox-cpbig", text: `${rows.length} langkah · selesai ${end.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}` });
 	const tl = el.createDiv("mp-ox-tl");
@@ -432,7 +427,7 @@ export function renderCompare(hub: HubView, el: HTMLElement) {
 	row("Kontraindikasi", (d) => d.ci.slice(0, 3).join(" · "));
 	row("Efek samping", (d) => d.se.slice(0, 4).join(" · "));
 	row("Kehamilan", (d) => d.preg);
-	row("Menyusui", (d) => ({ aman: "✅ Aman", hati: "⚠️ Hati-hati", hindari: "⛔ Hindari" })[lactCat(d)]);
+	row("Menyusui", (d) => `${PCAT[lactCat(d)].l}${d.lact ? `: ${d.lact}` : ""}`);
 	row("Ginjal", (d) => (RENAL[d.id] ? [...RENAL[d.id]].sort((a, b) => b.lt - a.lt).map((r) => r.t).join(" · ") : d.renal ?? "Belum tersedia"));
 	row("Hati", (d) => (HEP[d.id] ? `B: ${HEP[d.id].b} · C: ${HEP[d.id].c}` : d.hepar ?? "Belum tersedia"));
 	row("QT", (d) => (QT_KNOWN.has(d.id) ? "Dikenal ↑" : QT_POSS.has(d.id) ? "Kondisional" : "–"));

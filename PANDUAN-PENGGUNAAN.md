@@ -1,74 +1,95 @@
-# Panduan penggunaan MedPro — tampilan 5.13.0 dengan fitur terbaru
+# Panduan MedPro 11
 
-Bila Anda pernah memakai 5.13.0, tidak ada yang perlu dipelajari ulang: menu, tab, dan tombol berada di tempat yang sama. Panduan ini hanya menjelaskan cara memasang dan letak kemampuan yang datang sesudahnya.
+[Pemasangan](INSTALLATION-GUIDE.md) · [Letak lama ke baru](docs/11.0.0-FEATURE-MAP.md) · [Panduan widget](docs/widget-studio/PANDUAN-WIDGET.md) · [Panduan rehab](docs/rehab-studio/PANDUAN-PENGGUNA.md) · [Panduan alat pemeriksaan](docs/alat-pemeriksaan/PANDUAN-25-ALAT.md)
 
-## Memasang dan memperbarui
+## Lima menit pertama
 
-**Pertama kali**
-1. Ekstrak ZIP plugin. Isinya satu folder `medpro-all-in-one`.
-2. Salin folder itu ke `<vault>/.obsidian/plugins/`.
-3. Buka Obsidian → Pengaturan → Plugin komunitas → aktifkan **MedPro All In One**.
+1. **Menu** sekarang berisi tujuh kelompok: Beranda, Klinis, Referensi, Alat Medis, Belajar, Kesehatan, dan Workspace.
+2. **Cari** dengan `Ctrl K` (di Mac `Cmd K`) untuk membuka apa saja. Kata sehari-hari seperti "kencing manis" juga dikenali.
+3. **Semua fitur** ada di bagian bawah menu. Tekan ikon keterangan pada satu fitur untuk melihat letaknya di versi lama.
 
-**Memperbarui dari versi lama**
-1. Cadangkan `<vault>/.obsidian/plugins/medpro-all-in-one/data.json`. Semua progres, catatan, resep, flashcard, dan pasien ada di berkas ini.
-2. Timpa `main.js`, `manifest.json`, `styles.css`, `anat3d.bin`, dan `medpro-dasar.bin`. **Jangan hapus `data.json`.**
-3. Tutup lalu buka lagi Obsidian.
+Di HP, navigasi bawahnya Beranda, Klinis, Cari, Referensi, dan Lainnya.
 
-Saat pertama dibuka, setelan tampilan 7.x dipindahkan ke nilai 5.13. Nilai lamanya tetap disimpan. Untuk kembali ke versi sebelumnya, pasang lagi berkas versi lama dan pulihkan `data.json` cadangan.
+## Bekerja dengan satu pasien
 
-## Letak fitur baru
+1. Pilih pasien di bilah atas, di **Klinis**, atau lewat pencarian.
+2. Kalkulator, resep, lab, SBAR, dan CPPT memakai pasien itu. Setiap angka menampilkan asal dan waktunya.
+3. Buka **Ruang pasien** untuk melihat enam tab: Ringkasan, Asesmen, Penunjang, Terapi, Perkembangan, dan Dokumen.
+4. Isian yang belum disimpan tetap melekat pada pasiennya. Bila Anda pindah ke pasien lain lalu kembali, isiannya masih ada.
 
-| Yang dicari | Letaknya |
+Menulis tanpa pasien juga bisa. Setelah pasiennya dipilih, isian itu ikut dibawa.
+
+## Alat di samping catatan
+
+Tekan **Panel cepat** saat menulis CPPT. Kalkulator, obat, atau materi terbuka di samping, dan hasilnya bisa disisipkan ke draf.
+
+## Bila berat badan atau hasil lab dikoreksi
+
+MedPro menampilkan hitungan, draf, dan resep yang masih memakai angka lama. Buka satu per satu, lalu putuskan. Dokumen yang sudah final tidak diubah.
+
+## Melanjutkan pekerjaan
+
+- Beranda menampilkan **Lanjutkan**: draf, tugas, hasil yang ditunggu, dan bab terakhir yang dibaca.
+- Tombol kembali membawa Anda ke posisi gulir dan saringan yang sama.
+- **Lanjutkan pekerjaan** di pencarian memuat semuanya dalam satu daftar.
+
+## Belajar
+
+- **Anatomy Lab** ada di **Referensi**. Pilih **Latihan** untuk dua belas mode, atau **Kemajuan** untuk peta penguasaan. Panduan modelnya di [docs/anatomy-lab/PAKET-MODEL.md](docs/anatomy-lab/PAKET-MODEL.md).
+- Materi penyakit mengingat bab terakhir.
+- **Belajar** mengumpulkan kartu, kuis, simulasi, dan Pixel Clinic.
+
+## Internsip
+
+Ada di **Workspace**. Panduannya di [docs/internsip/PANDUAN.md](docs/internsip/PANDUAN.md).
+
+## Menyesuaikan
+
+| Yang ingin diubah | Tempat |
 |---|---|
-| Semua 70 fitur 9.0 dengan cara pakai dan batasannya | Menu → **Studio & simulator**, atau ketik namanya di pencarian (Ctrl+K) |
-| Mematikan modul, paket aset, penyimpanan | **Data & pengaturan** → **Pusat modul** |
-| Latihan untuk satu penyakit | Detail penyakit → tab **Kuis** → **Latih penyakit ini** |
-| Karier dokter | Pixel Clinic → **Ponsel** → **Karier** |
-| Membuat kasus sendiri | **Rakit simulasi** |
-| Menyusun Beranda, preset, dan 140 widget | Tombol **Ubah** di Beranda. Panduannya di `docs/widget-studio/PANDUAN-WIDGET.md` |
-| Beranda 9.x | Pengaturan Beranda → **Pakai Beranda klasik 9.x** |
-| Alur kasus, hasil susulan, papan keputusan | Halaman pasien → **Buka alur kasus** |
-| Beda versi HP dan PC, uji pembaruan | Cari **Sinkron PC & HP** |
-| Terang, gelap, ukuran huruf, pintasan | Menu profil → **Pusat tampilan** |
-| Alat klinis (pengenceran, balans cairan, timer, dan lainnya) | Menu samping, akhir kelompok **Klinik & obat** |
-| Rehab & olahraga | Menu samping, akhir kelompok **Belajar** |
-| Ruang klinis, alur klinis, peta pengetahuan, poin & kasus | Detail penyakit, tab setelah **Sumber** |
-| Koleksi, daftar ringkas, kisi bergambar, tabel | Halaman Penyakit, di bawah kepala dan di kanan atas daftar |
-| Bandingkan, koleksi, mode fokus, baca sebagai buku | Detail penyakit → **… Lainnya** |
-| Simulasi kadar obat | Halaman Obat → **Simulasi kadar obat** |
-| Semua kalkulator | Kalkulator klinis → tab terakhir |
-| Auskultasi, luka, dan transfusi versi lanjutan | Tombol di halaman aslinya |
+| Urutan dan isi menu | **Atur menu** di bagian bawah menu |
+| Widget dan preset Beranda | **Ubah** di Beranda |
+| Pintasan papan ketik | **Workspace**, **Pusat tampilan** |
+| Ukuran huruf, kerapatan, mode satu tangan | **Workspace**, **Pusat tampilan** |
+| Cadangan dan sinkron | **Workspace**, **Sinkron & cadangan** |
+
+## Memeriksa perangkat Anda
+
+Buka **Sinkron & cadangan**, lalu **Periksa MedPro**. MedPro membuka semua halamannya di perangkat Anda dan mencatat yang bermasalah. Laporannya tidak memuat data pasien.
+
+## Membagikan
+
+Tekan **Aksi cepat** di bilah atas, lalu **Bagikan atau simpan halaman ini**. Identitas pasien disamarkan kecuali Anda mematikannya.
 
 ## Penyakit
 
-- **Pilih teks** di Materi lengkap untuk menyorot (5 warna), memberi catatan, menyalin, atau mendengarkan. Singkatan bergaris titik menampilkan kepanjangannya saat disentuh.
-- **Kepala bab**: salin, tandai, dan ciutkan. Tombol bulat di kanan bawah membuka daftar isi dan menunjukkan posisi, misalnya 3/14.
-- **Cari di materi**: ikon kaca pembesar di samping “Belajar bab per bab”, atau Ctrl+F. Enter ke hasil berikutnya, Shift+Enter ke sebelumnya, Esc menutup.
-- **Patofisiologi**: tombol putar mengikuti mekanisme langkah demi langkah. Di **Peta pikiran**, ketuk simpul untuk menyorot jalurnya dan membuka bab terkait, ketuk nama cabang untuk menciutkan, seret untuk menggeser, cubit atau Ctrl+roda untuk memperbesar. Ada layar penuh dan simpan sebagai SVG.
-- **Kuis**: tombol 1–4 memilih jawaban, Enter ke soal berikutnya. Soal bisa ditandai. Di akhir kuis ada tinjauan jawaban salah dan performa per topik.
+- **Pilih teks** di Materi lengkap untuk menyorot, memberi catatan, menyalin, atau mendengarkan.
+- **Cari di materi** dengan ikon kaca pembesar atau `Ctrl F`.
+- **Patofisiologi** bisa diputar langkah demi langkah atau dibuka sebagai peta pikiran.
+- **Kuis**: tombol 1 sampai 4 memilih jawaban, Enter ke soal berikutnya.
 
 ## Resep
 
 - **Input cepat**: ketik satu baris, misalnya `amoksisilin 500 mg kap 3x1 5 hari no XV`.
-- Beberapa draf, matriks interaksi, jadwal minum 24 jam, dan latihan resep ada di dalam penulis resep yang sama.
-- Tulisan “tidak ditemukan pada data tersedia” bukan berarti aman. Kategori yang datanya belum diisi ditulis **belum dievaluasi**.
+- Tulisan "tidak ditemukan pada data tersedia" bukan berarti aman. Kategori yang datanya belum diisi ditulis **belum dievaluasi**.
 
 ## Pintasan papan ketik
 
 | Tombol | Fungsi |
 |---|---|
-| Ctrl/Cmd + K | Cari dan perintah |
-| / | Cari cepat |
-| Alt + ← / → | Kembali / maju |
-| Alt + H, Alt + P, Alt + F, Alt + B | Beranda, pasien aktif, fokus, menu samping |
-| Alt + T, Alt + W | Tab baru, tutup tab |
-| Ctrl/Cmd + F | Cari di materi (tab Materi lengkap) |
-| ? di halaman Resep | Daftar pintasan Resep |
+| `Ctrl K` | Cari dan perintah |
+| `/` | Cari cepat |
+| `Alt ←`, `Alt →` | Kembali, maju |
+| `Alt H`, `Alt P`, `Alt F`, `Alt B` | Beranda, pasien aktif, fokus, menu samping |
+| `Alt T`, `Alt W` | Tab baru, tutup tab |
+| `Ctrl F` | Cari di materi |
+| `?` di halaman Resep | Daftar pintasan Resep |
 
-Semua pintasan umum bisa diubah di Pusat tampilan.
+Di Mac, `Ctrl` menjadi `Cmd`. Pintasan umum bisa diubah di Pusat tampilan.
 
 ## Bila ada masalah
 
-- **Tampilan tidak berubah**: `styles.css` belum tertimpa. Salin ulang lalu mulai ulang Obsidian.
-- **Terasa berat di HP lama**: Pusat tampilan → Gerak: Mati, dan pakai model anatomi Ringan.
-- **Paket HD, OCR, atau rehab gagal diunduh**: nomor versi pada manifest harus sama dengan tag rilis di GitHub.
+- **Tampilan tidak berubah setelah diperbarui.** `styles.css` belum tertimpa. Salin ulang, lalu mulai ulang Obsidian.
+- **Terasa berat di HP lama.** Buka Pusat tampilan, matikan gerak, dan pakai model anatomi Ringan.
+- **Paket gagal diunduh.** Nomor versi pada manifest harus sama dengan tag rilis di GitHub. Paketnya juga bisa dipasang dari berkas.
+- **Data terasa berbeda setelah diperbarui.** Buka Sinkron & cadangan, lalu Data sebelum pembaruan.

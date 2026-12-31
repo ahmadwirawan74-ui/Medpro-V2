@@ -35,20 +35,20 @@ export const ROUGH: Record<number, [number, number]> = {
 
 /** Warna medis realistis (sRGB 0–1). */
 const C = {
-	bone: [0.88, 0.83, 0.72], suture: [0.72, 0.66, 0.55], cartilage: [0.80, 0.86, 0.89], tooth: [0.95, 0.93, 0.87], root: [0.86, 0.79, 0.63],
-	ligament: [0.90, 0.86, 0.72], capsule: [0.84, 0.82, 0.77], fat: [0.90, 0.80, 0.56], muscle: [0.60, 0.16, 0.15], tendon: [0.92, 0.90, 0.84],
-	fascia: [0.86, 0.85, 0.80], bursa: [0.76, 0.83, 0.86], artery: [0.70, 0.13, 0.12], vein: [0.27, 0.34, 0.58], pulmArt: [0.32, 0.40, 0.66],
-	pulmVein: [0.74, 0.20, 0.19], myocard: [0.62, 0.19, 0.17], atrium: [0.68, 0.24, 0.22], valve: [0.90, 0.85, 0.74], lymphNode: [0.55, 0.65, 0.40],
-	lymph: [0.50, 0.62, 0.44], gland: [0.80, 0.56, 0.42], nerve: [0.89, 0.76, 0.40], brain: [0.83, 0.67, 0.63], white: [0.92, 0.89, 0.82],
-	nucleus: [0.62, 0.40, 0.36], cerebellum: [0.78, 0.57, 0.53], csf: [0.62, 0.80, 0.88], sclera: [0.94, 0.93, 0.90], cornea: [0.76, 0.86, 0.92],
-	iris: [0.36, 0.25, 0.16], mucosa: [0.80, 0.46, 0.45], organ: [0.56, 0.25, 0.20], liver: [0.50, 0.20, 0.15], gall: [0.33, 0.50, 0.22],
-	duct: [0.52, 0.62, 0.30], spleen: [0.42, 0.12, 0.17], kidney: [0.55, 0.23, 0.18], pelvisRenal: [0.86, 0.75, 0.58], stomach: [0.86, 0.65, 0.57],
-	stomachMuc: [0.82, 0.48, 0.46], oeso: [0.80, 0.55, 0.50], small: [0.91, 0.66, 0.58], colon: [0.87, 0.67, 0.53], taenia: [0.86, 0.79, 0.64],
-	pancreas: [0.90, 0.74, 0.58], bladder: [0.86, 0.67, 0.60], lung: [0.88, 0.63, 0.63], bronchi: [0.88, 0.83, 0.74], thyroid: [0.66, 0.28, 0.24],
-	parathyroid: [0.78, 0.56, 0.36], adrenal: [0.86, 0.63, 0.30], pituitary: [0.78, 0.52, 0.46], salivary: [0.83, 0.63, 0.49], tongue: [0.76, 0.38, 0.38],
-	testis: [0.87, 0.79, 0.71], prostate: [0.78, 0.56, 0.48], penis: [0.80, 0.56, 0.50], uterus: [0.80, 0.52, 0.48], ovary: [0.90, 0.80, 0.72],
-	breast: [0.88, 0.76, 0.62], placenta: [0.55, 0.20, 0.22], peritoneum: [0.93, 0.84, 0.61], skin: [0.87, 0.69, 0.57], skinIn: [0.80, 0.50, 0.44],
-	hair: [0.11, 0.09, 0.08], nail: [0.93, 0.83, 0.79], thymus: [0.86, 0.72, 0.60], tonsil: [0.80, 0.50, 0.48], other: [0.80, 0.78, 0.74],
+	bone: [0.815, 0.745, 0.605], suture: [0.60, 0.53, 0.42], cartilage: [0.70, 0.79, 0.83], tooth: [0.93, 0.905, 0.835], root: [0.83, 0.755, 0.59],
+	ligament: [0.845, 0.795, 0.655], capsule: [0.80, 0.77, 0.70], fat: [0.88, 0.76, 0.48], muscle: [0.545, 0.175, 0.145], tendon: [0.885, 0.845, 0.745],
+	fascia: [0.82, 0.79, 0.71], bursa: [0.66, 0.76, 0.81], artery: [0.66, 0.105, 0.09], vein: [0.20, 0.275, 0.50], pulmArt: [0.25, 0.33, 0.57],
+	pulmVein: [0.70, 0.17, 0.15], myocard: [0.55, 0.155, 0.135], atrium: [0.61, 0.20, 0.175], valve: [0.87, 0.81, 0.68], lymphNode: [0.55, 0.65, 0.40],
+	lymph: [0.50, 0.62, 0.44], gland: [0.80, 0.56, 0.42], nerve: [0.875, 0.725, 0.33], brain: [0.79, 0.615, 0.575], white: [0.89, 0.85, 0.765],
+	nucleus: [0.62, 0.40, 0.36], cerebellum: [0.74, 0.525, 0.48], csf: [0.62, 0.80, 0.88], sclera: [0.93, 0.915, 0.88], cornea: [0.76, 0.86, 0.92],
+	iris: [0.30, 0.20, 0.125], mucosa: [0.74, 0.395, 0.38], organ: [0.52, 0.225, 0.18], liver: [0.455, 0.165, 0.12], gall: [0.28, 0.44, 0.19],
+	duct: [0.52, 0.62, 0.30], spleen: [0.385, 0.105, 0.145], kidney: [0.505, 0.195, 0.15], pelvisRenal: [0.86, 0.75, 0.58], stomach: [0.815, 0.575, 0.485],
+	stomachMuc: [0.77, 0.42, 0.395], oeso: [0.75, 0.485, 0.43], small: [0.86, 0.58, 0.49], colon: [0.82, 0.60, 0.455], taenia: [0.83, 0.75, 0.59],
+	pancreas: [0.86, 0.68, 0.50], bladder: [0.81, 0.60, 0.52], lung: [0.80, 0.545, 0.53], bronchi: [0.85, 0.79, 0.68], thyroid: [0.60, 0.235, 0.195],
+	parathyroid: [0.78, 0.56, 0.36], adrenal: [0.82, 0.575, 0.25], pituitary: [0.78, 0.52, 0.46], salivary: [0.83, 0.63, 0.49], tongue: [0.71, 0.325, 0.315],
+	testis: [0.87, 0.79, 0.71], prostate: [0.78, 0.56, 0.48], penis: [0.80, 0.56, 0.50], uterus: [0.755, 0.46, 0.415], ovary: [0.90, 0.80, 0.72],
+	breast: [0.855, 0.71, 0.555], placenta: [0.55, 0.20, 0.22], peritoneum: [0.90, 0.79, 0.54], skin: [0.815, 0.615, 0.49], skinIn: [0.75, 0.44, 0.375],
+	hair: [0.11, 0.09, 0.08], nail: [0.93, 0.83, 0.79], thymus: [0.86, 0.72, 0.60], tonsil: [0.80, 0.50, 0.48], other: [0.76, 0.73, 0.68],
 } satisfies Record<string, RGB>;
 
 /** Kelas + warna dasar untuk satu entri palet pada satu struktur. */
@@ -188,16 +188,16 @@ export interface LightCfg {
 	keyCol: number; fillCol: number; sky: number; ground: number; bg: string; tone: "neutral" | "none";
 }
 export const LIGHTS: Record<LightPreset, LightCfg & { t: string; d: string }> = {
-	studio: { t: "Studio medis", d: "Cahaya kunci lembut dari kiri atas, pengisi sejuk, cahaya tepi — bentuk terbaca jelas.", key: 1.9, fill: 0.4, rim: 0.75, hemi: 0.2, env: 0.12, exposure: 0.84, ao: 1, keyCol: 0xfff4e8, fillCol: 0xdce8ff, sky: 0xffffff, ground: 0x6b625c, bg: "", tone: "neutral" },
-	klinis: { t: "Klinis terang", d: "Terang dan merata seperti ruang praktik; bayangan tipis.", key: 1.5, fill: 0.7, rim: 0.4, hemi: 0.45, env: 0.22, exposure: 0.92, ao: 0.7, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0x9a948e, bg: "#f4f6f8", tone: "neutral" },
-	gelap: { t: "Atlas gelap", d: "Latar biru tua dengan cahaya tepi kuat; struktur menonjol.", key: 2.0, fill: 0.3, rim: 1.3, hemi: 0.15, env: 0.12, exposure: 0.86, ao: 1, keyCol: 0xfff1e0, fillCol: 0xc7d7ff, sky: 0xdfe8ff, ground: 0x3a3430, bg: "#0f1724", tone: "neutral" },
-	netral: { t: "Netral lembut", d: "Kontras rendah, cahaya menyebar — nyaman untuk belajar lama.", key: 1.3, fill: 0.6, rim: 0.4, hemi: 0.4, env: 0.25, exposure: 0.88, ao: 0.8, keyCol: 0xfffaf2, fillCol: 0xf2f5ff, sky: 0xffffff, ground: 0x8a837d, bg: "#e9ebee", tone: "neutral" },
-	ilustrasi: { t: "Ilustrasi", d: "Warna rata bergaya buku atlas dengan oklusi kuat di celah.", key: 1.1, fill: 0.7, rim: 0.3, hemi: 0.6, env: 0.1, exposure: 0.9, ao: 1.25, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0xb4aca4, bg: "#fbfaf7", tone: "neutral" },
-	kontras: { t: "Kontras tinggi", d: "Cahaya keras dan bayangan pekat untuk layar luar ruang.", key: 2.4, fill: 0.2, rim: 1.0, hemi: 0.1, env: 0.08, exposure: 0.88, ao: 1.2, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0x2e2a28, bg: "#000000", tone: "neutral" },
-	hemat: { t: "Hemat daya", d: "Tanpa oklusi dan pantulan lingkungan — paling ringan untuk HP lama.", key: 1.8, fill: 0.5, rim: 0.5, hemi: 0.55, env: 0, exposure: 0.86, ao: 0, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0x8a7f78, bg: "", tone: "neutral" },
+	studio: { t: "Studio medis", d: "Cahaya kunci lembut dari kiri atas, pengisi sejuk, cahaya tepi — bentuk terbaca jelas.", key: 2.35, fill: 0.5, rim: 1.6, hemi: 0.12, env: 0.4, exposure: 0.8, ao: 1, keyCol: 0xfff4e8, fillCol: 0xdce8ff, sky: 0xffffff, ground: 0x6b625c, bg: "", tone: "neutral" },
+	klinis: { t: "Klinis terang", d: "Terang dan merata seperti ruang praktik; bayangan tipis.", key: 1.9, fill: 0.8, rim: 0.8, hemi: 0.35, env: 0.5, exposure: 0.82, ao: 0.75, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0x9a948e, bg: "#f4f6f8", tone: "neutral" },
+	gelap: { t: "Atlas gelap", d: "Latar biru tua dengan cahaya tepi kuat; struktur menonjol.", key: 2.5, fill: 0.3, rim: 2.4, hemi: 0.08, env: 0.3, exposure: 0.82, ao: 1, keyCol: 0xfff1e0, fillCol: 0xc7d7ff, sky: 0xdfe8ff, ground: 0x3a3430, bg: "#0f1724", tone: "neutral" },
+	netral: { t: "Netral lembut", d: "Kontras rendah, cahaya menyebar — nyaman untuk belajar lama.", key: 1.6, fill: 0.7, rim: 0.8, hemi: 0.35, env: 0.5, exposure: 0.8, ao: 0.85, keyCol: 0xfffaf2, fillCol: 0xf2f5ff, sky: 0xffffff, ground: 0x8a837d, bg: "#e9ebee", tone: "neutral" },
+	ilustrasi: { t: "Ilustrasi", d: "Warna rata bergaya buku atlas dengan oklusi kuat di celah.", key: 1.3, fill: 0.8, rim: 0.5, hemi: 0.8, env: 0.3, exposure: 0.85, ao: 1, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0xb4aca4, bg: "#fbfaf7", tone: "neutral" },
+	kontras: { t: "Kontras tinggi", d: "Cahaya keras dan bayangan pekat untuk layar luar ruang.", key: 3.0, fill: 0.2, rim: 1.6, hemi: 0.05, env: 0.2, exposure: 0.85, ao: 1, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0x2e2a28, bg: "#000000", tone: "neutral" },
+	hemat: { t: "Hemat daya", d: "Tanpa oklusi dan pantulan lingkungan — paling ringan untuk HP lama.", key: 2.2, fill: 0.6, rim: 0.6, hemi: 0.7, env: 0, exposure: 0.85, ao: 1, keyCol: 0xffffff, fillCol: 0xffffff, sky: 0xffffff, ground: 0x8a7f78, bg: "", tone: "neutral" },
 };
 
 /** Struktur yang disembunyikan bawaan karena tampak seperti karakter permainan (rambut pahatan kasar). */
 export const HAIR_RE = /^(Hairs of head|Pubic hairs|Hairs of eyebrow|Eyelashes)$/;
 /** Benda bola mata yang dipinjam dari sistem saraf & indra untuk mengisi celah kelopak saat hanya kulit tampil. */
-export const EYE_RE = /^(Sclera|Iris|Posterior segment of eyeball)$/;
+export const EYE_RE = /^(Sclera|Iris|Retina)$/;

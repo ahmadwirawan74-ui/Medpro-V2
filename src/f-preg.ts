@@ -39,14 +39,14 @@ const PREG: Record<string, PCat> = {
 };
 /** Penetapan eksplisit (menyusui) — hanya yang teksnya tidak tegas. */
 const LACT: Record<string, PCat> = {
-	metilergometrin: "hati", misoprostol: "hati", kok: "hindari", atosiban: "na", tamsulosin: "na", sildenafil: "na", donepezil: "na",
+	misoprostol: "hati", kok: "hindari", atosiban: "na", tamsulosin: "na", sildenafil: "na", donepezil: "na",
 };
 
 function guess(t: string): PCat {
 	if (!t || !t.trim()) return "nodata";
 	if (/tidak relevan/i.test(t)) return "na";
 	if (/^kontraindikasi|\bkontraindikasi\b(?! kecuali)/i.test(t) && !/tidak (ada )?kontraindikasi/i.test(t)) return "kontra";
-	if (/hindari|jangan|teratogen|fetotoksik|tunda|hentikan/i.test(t)) return "hindari";
+	if (/hindari|jangan|teratogen|fetotoksik|tunda|hentikan|tidak (dianjurkan|disarankan|boleh)/i.test(t)) return "hindari";
 	if (/hati-hati|pertimbang|bila manfaat|risiko|terbatas|bila (jelas )?perlu|jangka pendek|trimester|aterm|neonat|pantau|sebaiknya|kurangi|dosis (rendah|terendah)|hanya/i.test(t)) return "hati";
 	if (/pilihan|dianjurkan|terapi pilihan|obat pilihan/i.test(t)) return "pilih";
 	if (/dapat dipakai|aman|boleh|data keamanan baik|kompatibel/i.test(t)) return "aman";
@@ -54,4 +54,6 @@ function guess(t: string): PCat {
 }
 export const pregCat = (d: Drug): PCat => (d.custom ? (d.preg ? guess(d.preg) : "nodata") : PREG[d.id] ?? guess(d.preg));
 export const lactCat = (d: Drug): PCat => (d.custom ? (d.lact ? guess(d.lact) : "nodata") : LACT[d.id] ?? guess(d.lact));
+/** Tiga tingkat untuk warna lencana; "tidak ada data" tidak pernah dianggap aman. */
+export const tingkatK = (c: PCat): "aman" | "hati" | "hindari" => (c === "pilih" || c === "aman" ? "aman" : c === "hindari" || c === "kontra" ? "hindari" : "hati");
 export const _preg = { guess, PREG, LACT };

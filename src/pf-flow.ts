@@ -8,7 +8,7 @@ import type { HubView } from "./hub-view";
 import type { PfMat } from "./med-pf-skdi";
 import { PREP } from "./med-pf";
 import { copyText, med } from "./medis";
-import { cpptPrefill } from "./med-cppt";
+import { dokumentasiKeCppt } from "./pf/jelajah";
 import { openAnatMode } from "./med-anat";
 import { play } from "./sound";
 
@@ -77,6 +77,6 @@ export function pfFlowTab(hub: HubView, body: HTMLElement, x: PfMat) {
 	const sd = sec("doc", "📝", `${n++}. Dokumentasi`);
 	sd.createEl("pre", { cls: "mp-pff-doc", text: x.doc });
 	const r = sd.createDiv("mp-pff-row");
-	const c1 = r.createEl("button", { cls: "mp-pff-link", text: "📋 Salin" }); c1.onclick = () => copyText(x.doc, "Dokumentasi disalin");
-	const c2 = r.createEl("button", { cls: "mp-pff-link", text: "➕ Kirim ke CPPT (O)" }); c2.onclick = () => cpptPrefill(hub, { o: x.doc });
+	const c1 = r.createEl("button", { cls: "mp-pff-link", text: "Salin contoh" }); c1.onclick = () => copyText(x.doc, "Dokumentasi disalin");
+	const c2 = r.createEl("button", { cls: "mp-pff-link", text: "Catat ke CPPT" }); c2.onclick = () => dokumentasiKeCppt(hub, x.name, x.doc, true);
 }

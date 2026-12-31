@@ -259,5 +259,4 @@ function panel(c: Ctx, el: HTMLElement) {
 		nx.onclick = () => { q.k++; makeOpts(); c.redraw(); };
 	}
 }
-export const _forTest = { CNS, LESI, objects: () => objects().length } as const;
 export type { AObj };

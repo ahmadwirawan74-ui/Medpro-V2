@@ -1,5 +1,56 @@
 # Riwayat perubahan
 
+## 11.0.0 — Satu alur klinis, Internsip, dan Anatomy Lab
+
+Versi ini berisi semua yang direncanakan untuk 10.1.0, ditambah modul Internsip dan Anatomy Lab.
+
+### Baru
+- **Menu tujuh kelompok**: Beranda, Klinis, Referensi, Alat Medis, Belajar, Kesehatan, dan Workspace. Di HP ada lima tombol navigasi bawah. **Semua fitur** memuat setiap halaman, alat, dan kalkulator beserta letak lamanya.
+- **Satu pasien di semua halaman.** Resep, kalkulator, lab, SBAR, dan CPPT memakai pasien yang sama, dan setiap angka menampilkan asal serta waktunya.
+- **Ruang pasien** dengan enam tab: Ringkasan, Asesmen, Penunjang, Terapi, Perkembangan, dan Dokumen.
+- **Studio dokumen**: satu pemeriksaan menjadi sepuluh dokumen. Semuanya draf sampai Anda meninjau.
+- **Dampak koreksi data.** Bila berat badan atau hasil lab diubah, hitungan, draf, dan resep yang memakai angka lama ditunjukkan satu per satu.
+- **Panel cepat.** Kalkulator, obat, atau materi terbuka di samping CPPT, dan hasilnya bisa disisipkan.
+- **Pencarian** untuk penyakit, keluhan, obat, merek, pemeriksaan, alat, anatomi, ICD, pasien, dan perintah, termasuk sebutan sehari-hari.
+- **Lanjutkan pekerjaan** di Beranda: draf, tugas, hasil yang ditunggu, sesi, dan bab terakhir yang dibaca.
+- **Internsip**, 75 fitur: stase rumah sakit dan puskesmas, logbook otomatis tanpa identitas pasien, target, kompetensi, jadwal jaga kelompok, mini project, penyuluhan, epidemiologi, keuangan, portofolio, dan dua belas widget. Ini alat bantu pribadi, bukan aplikasi resmi Kemenkes.
+- **Anatomy Lab**: model 3D baru yang lebih halus dan lebih kecil, 15 sistem dan 14 regio, dua belas mode latihan, peta penguasaan, dan pilihan HD.
+- **Periksa MedPro** di halaman Sinkron & cadangan: membuka semua halaman di perangkat Anda dan mencatat yang bermasalah.
+- **Dua puluh perbaikan pemakaian**, antara lain favorit dan koleksi, tab kerja, tampilan berdampingan, urungkan dan ulangi, mode fokus, mode satu tangan, pintasan yang bisa diubah, serta bagikan atau simpan halaman.
+
+### Diperbaiki
+- **26 tombol yang tidak berfungsi sejak 10.0.1**, kebanyakan di Kalender.
+- **Isian satu pasien yang terbawa ke pasien lain** di sekitar 20 modul.
+- **Kesimpulan atau dosis yang muncul walau isiannya kosong** di sekitar 30 kalkulator.
+- Angka dengan titik ribuan yang salah dibaca.
+- "Alergi: tidak ada" yang tertulis padahal belum pernah ditanyakan.
+- Kode QR yang tidak bisa dibuat sejak 10.0.1.
+- Ikon organ dan bentuk obat yang hilang di Penyakit, Obat, Resep, dan Pemeriksaan fisik.
+- Hampir sepertiga struktur anatomi yang tidak muncul di pencarian, termasuk nervus medianus.
+- Pada pemasangan baru lewat BRAT, gambar bawaan baru terunduh setelah Obsidian dibuka ulang. Sekarang langsung sesudah masuk ke akun.
+- Daftar lengkapnya di `docs/11.0.0-BUG-FIXES.md`.
+
+### Lebih ringan
+- `main.js` 10,0 MB. Pada 10.0.1 ukurannya 10,6 MB, padahal isinya bertambah.
+- Memori sesudah plugin menyala turun dari 62 MB menjadi 42 MB.
+- Beranda dan pindah halaman lebih cepat. Angkanya di `docs/11.0.0-PERFORMANCE.md`.
+- Model anatomi ringan 5,2 MB dan HD 12,9 MB. Sebelumnya 6,5 MB dan 22,5 MB.
+
+### Berubah
+- Beberapa halaman yang berhubungan dibuka sebagai satu ruang kerja. Alamat dan perintah lamanya tetap berfungsi.
+- Data lama disalin otomatis sebelum pembaruan, dan bisa dikembalikan dari halaman Sinkron & cadangan.
+- Berkas model anatomi berganti nama menjadi `anatomi.bin`, `anatomi-hd.bin`, `anatomi-perempuan.bin`, dan `anatomi-perempuan-hd.bin`. Berkas lama tetap terbaca sampai yang baru terpasang.
+- Model anatomi tidak lagi diunduh sendiri. Ukurannya ditampilkan lebih dulu.
+
+### Tidak berubah
+- Tema, akun, paket, dan game pixel.
+- Jumlah materi penyakit, obat, dan latihan tidak berkurang.
+
+### Batas
+- Belum diuji di HP asli, Windows, macOS, dan iPhone.
+- Isi susunan MedPro belum ditinjau klinisi. Angka target internsip 2026 belum ditemukan di dokumen resmi.
+- Rinciannya di `KNOWN-LIMITATIONS.md`.
+
 ## 10.0.1 — Lebih ringan dan aman dipasang di HP
 
 ### Diperbaiki

@@ -11,6 +11,8 @@ import { aid } from "../aid/index";
 import { REFERRED } from "../f-skinmap";
 import { clinEnter, clinExit, dermRef } from "../f-clin3d";
 import { romMuscles, romPose, innerv } from "./rom58";
+import type { HubView } from "../hub-view";
+import { nilaiP, pidAktif } from "../padu/pasien";
 import { Ctx, findAll, findObj, Mode, regMode } from "./ctx";
 import { imgThumbs } from "./img3";
 
@@ -43,7 +45,6 @@ export function ext(o: AObj | undefined, axis: 0 | 1 | 2, max: boolean): V3 | nu
 	} catch { return null; }
 }
 const lerp = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 // ================================================================ peta berbasis titik
 export interface Site {
@@ -187,7 +188,9 @@ const INJ: SiteMapDef = {
 };
 
 // ================================================================ 2. BLOK SARAF
-const LA = { bb: 60, obat: "lido", epi: false, konsen: 1 };
+const LA = { bb: 0, pid: "-", obat: "lido", epi: false, konsen: 1 };
+/** Berat dan tinggi hanya diisi dari pasien aktif; tanpa pasien kotaknya kosong. */
+const angkaP = (h: HubView, k: "bb" | "tb"): number => { const id = pidAktif(h), f = id ? nilaiP(h, id, k)?.f : undefined, n = f ? Number(String(f.v).replace(",", ".")) : 0; return Number.isFinite(n) && n > 0 ? n : 0; };
 const BLOK: SiteMapDef = {
 	id: "c:blok", icon: "🧊", label: "Blok saraf & anestesi lokal", desc: "Titik blok saraf perifer yang sering dipakai di IGD/puskesmas: zona aman, zona bahaya, volume, dan kalkulator dosis maksimal anestesi lokal berdasarkan berat badan.",
 	layers: ["9", "1", "7", "5"], skinOpacity: 0.45,
@@ -230,7 +233,7 @@ const BLOK: SiteMapDef = {
 	extra: (c, el) => {
 		const box = el.createDiv("mp-x3-card"); box.createEl("h3", { cls: "mp-x3-name", text: "🧮 Dosis maksimal anestesi lokal" });
 		const row = box.createDiv("mp-x3-row"); row.createSpan({ text: "BB (kg)" });
-		const bb = row.createEl("input", { type: "number", cls: "mp-x3-num" }); bb.value = String(LA.bb);
+		const bb = row.createEl("input", { type: "number", cls: "mp-x3-num" }); bb.min = "1"; bb.max = "250"; bb.placeholder = "Isi"; const pk = pidAktif(c.hub); if (pk !== LA.pid) { LA.pid = pk; LA.bb = angkaP(c.hub, "bb"); } if (LA.bb) bb.value = String(LA.bb);
 		const sel = row.createEl("select", { cls: "dropdown" });
 		for (const [v, t] of [["lido", "Lidokain"], ["bupi", "Bupivakain"]]) sel.createEl("option", { value: v, text: t });
 		sel.value = LA.obat;
@@ -239,16 +242,16 @@ const BLOK: SiteMapDef = {
 		const kc = r2.createEl("select", { cls: "dropdown" }); for (const k of [0.25, 0.5, 1, 2]) kc.createEl("option", { value: String(k), text: `${k}%` }); kc.value = String(LA.konsen);
 		const out = box.createDiv("mp-x3-big");
 		const draw = () => {
-			LA.bb = Math.max(1, Number(bb.value) || 60); LA.obat = sel.value; LA.epi = cb.checked; LA.konsen = Number(kc.value);
+			LA.bb = Math.max(0, Math.min(250, Number(bb.value) || 0)); LA.obat = sel.value; LA.epi = cb.checked; LA.konsen = Number(kc.value);
 			const mgkg = LA.obat === "lido" ? (LA.epi ? 7 : 4.5) : (LA.epi ? 3 : 2.5); const cap = LA.obat === "lido" ? (LA.epi ? 500 : 300) : (LA.epi ? 225 : 175);
-			const mg = Math.min(mgkg * LA.bb, cap); const ml = mg / (LA.konsen * 10);
+			if (!LA.bb) { out.setText("Isi berat badan untuk menghitung dosisnya"); return; } const mg = Math.min(mgkg * LA.bb, cap); const ml = mg / (LA.konsen * 10);
 			out.setText(`Maks ${Math.round(mg)} mg ≈ ${ml.toLocaleString("id-ID", { maximumFractionDigits: 1 })} mL ${LA.obat === "lido" ? "lidokain" : "bupivakain"} ${LA.konsen}%`);
 		};
 		[bb, sel, cb, kc].forEach((x) => (x.onchange = draw)); bb.oninput = draw; draw();
 		box.createDiv({ cls: "mp-small mp-muted", text: "Lidokain 4,5 mg/kg (maks 300 mg) tanpa epinefrin; 7 mg/kg (maks 500 mg) dengan epinefrin. Bupivakain 2,5 mg/kg (maks 175 mg); dengan epinefrin maks 225 mg. 1% = 10 mg/mL. Kurangi dosis pada lansia, gagal hati/jantung, dan area vaskular." });
 		const k = box.createDiv("mp-x3-klinis is-red"); k.createDiv({ cls: "mp-x3-kh", text: "⚠️ Toksisitas sistemik (LAST)" });
 		k.createDiv({ text: "Gejala awal: kesemutan sekitar mulut, rasa logam, telinga berdenging, bingung → kejang → aritmia/henti jantung. Hentikan injeksi, amankan jalan napas, atasi kejang (benzodiazepin), emulsi lipid 20% 1,5 mL/kg bolus lalu 0,25 mL/kg/menit." });
-		void c;
+		
 	},
 };
 
@@ -323,7 +326,7 @@ const NADI: SiteMapDef = {
 };
 
 // ================================================================ 5. PEMASANGAN ALAT
-const ALAT_ST = { H: 165 };
+const ALAT_ST = { H: 165, pid: "-" };
 function nexLength(): number {
 	const nose = skinAt(C("Nasal septal cartilage", undefined, [0, 1.585, 0.09]), FRONT);
 	const ear = C("Lobule of auricle", R, [-0.07, 1.565, 0]);
@@ -359,9 +362,9 @@ const ALAT: SiteMapDef = {
 		const g = SM["c:alat"]; if (g.grp !== 0) return;
 		const box = el.createDiv("mp-x3-card"); box.createEl("h3", { cls: "mp-x3-name", text: "📏 Panjang NEX dari model" });
 		const r = box.createDiv("mp-x3-row"); r.createSpan({ text: "Tinggi badan (cm)" });
-		const h = r.createEl("input", { type: "number", cls: "mp-x3-num" }); h.value = String(ALAT_ST.H);
+		const h = r.createEl("input", { type: "number", cls: "mp-x3-num" }); h.min = "45"; h.max = "210"; h.placeholder = "165"; const pk = pidAktif(c.hub); if (pk !== ALAT_ST.pid) { ALAT_ST.pid = pk; ALAT_ST.H = angkaP(c.hub, "tb") || 165; if (angkaP(c.hub, "tb")) h.value = String(ALAT_ST.H); } else if (ALAT_ST.H !== 165) h.value = String(ALAT_ST.H);
 		const out = box.createDiv("mp-x3-big");
-		const draw = () => { ALAT_ST.H = Math.max(45, Math.min(210, Number(h.value) || 165)); const L = nexLength(); out.setText(`≈ ${Math.round(L)} cm (masukkan sampai tanda ini)`); c.v.lines = [{ a: skinAt(C("Nasal septal cartilage", undefined, [0, 1.585, 0.09]), FRONT), b: C("Lobule of auricle", R, [-0.07, 1.565, 0]), color: "#0891b2", dash: true }, { a: C("Lobule of auricle", R, [-0.07, 1.565, 0]), b: skinAt(C("Xiphoid process", undefined, [0, 1.232, 0.104]), FRONT), color: "#0891b2", dash: true }]; c.v.requestRender(); };
+		const draw = () => { ALAT_ST.H = Math.max(45, Math.min(210, Number(h.value) || 165)); const L = nexLength(); out.setText(`≈ ${Math.round(L)} cm${h.value ? " (masukkan sampai tanda ini)" : " untuk contoh tinggi 165 cm"}`); c.v.lines = [{ a: skinAt(C("Nasal septal cartilage", undefined, [0, 1.585, 0.09]), FRONT), b: C("Lobule of auricle", R, [-0.07, 1.565, 0]), color: "#0891b2", dash: true }, { a: C("Lobule of auricle", R, [-0.07, 1.565, 0]), b: skinAt(C("Xiphoid process", undefined, [0, 1.232, 0.104]), FRONT), color: "#0891b2", dash: true }]; c.v.requestRender(); };
 		h.oninput = draw; draw();
 		box.createDiv({ cls: "mp-small mp-muted", text: "Perkiraan dari proporsi model dewasa; selalu ukur langsung pada pasien. Anak: NEX atau rumus berbasis tinggi badan." });
 	},
@@ -709,4 +712,3 @@ export function registerClin3() {
 	for (const d of [INJ, BLOK, PALP, NADI, ALAT]) regMode(siteMode(d));
 	for (const m of [NYERI, LIMFE, TRAUMA, FRAKTUR, ROM, JALUR]) regMode(m);
 }
-export { add as v3add };

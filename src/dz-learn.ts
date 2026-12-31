@@ -14,6 +14,7 @@ import { sysColor } from "./med-ui";
 import { play } from "./sound";
 import { dsIconBtn } from "./ui/ds";
 import { saatLepas } from "./ui/lepas";
+import { siar } from "./padu/peristiwa";
 
 /** Soal yang ditandai pengguna: disalin utuh karena soal dibuat acak setiap percobaan. */
 interface SoalSimpan { d: string; q: string; s?: string; a: string; w: string; k: QKind }
@@ -25,7 +26,7 @@ export const learnedCount = (hub: HubView) => st(hub).dzLearned.filter((id) => D
 export function toggleLearned(hub: HubView, id: string, on?: boolean) {
 	const s = st(hub); const has = s.dzLearned.includes(id); const want = on ?? !has;
 	if (want && !has) s.dzLearned.push(id); if (!want && has) s.dzLearned = s.dzLearned.filter((x) => x !== id);
-	hub.plugin.requestSave();
+	hub.plugin.requestSave(); if (want && !has) siar("learning:updated", { modul: `dz:${id}` });
 }
 export function quizBest(hub: HubView, id: string) { return st(hub).dzQuiz[id]; }
 

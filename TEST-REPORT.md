@@ -1,3 +1,13 @@
+<!-- v11 -->
+# Uji 11.0.0, 31 Desember 2026
+
+- [Alur kerja nyata: sepuluh skenario klinis dan lima skenario Internsip](docs/11.0.0-WORKFLOW-TEST.md)
+- [Mutu: halaman, ukuran layar, tombol, kebocoran, dan data](docs/11.0.0-QUALITY-REPORT.md)
+- [Anatomy Lab: 22 pengujian](docs/anatomy-lab/LAPORAN-UJI.md)
+- [Internsip](docs/internsip/LAPORAN-UJI.md)
+- [Kompatibilitas](docs/11.0.0-COMPATIBILITY.md)
+<!-- /v11 -->
+
 <!-- widget-studio -->
 # Uji 10.0.1, 25 Desember 2026
 

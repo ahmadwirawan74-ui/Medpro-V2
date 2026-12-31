@@ -38,4 +38,5 @@ export const sidik = (hub: HubView, h: Hasil) => hashCode(rxPlain(hub, h.c, h.bl
 /** Resep berstatus "ditinjau" hanya selama isinya persis sama dengan saat pengguna menandainya. */
 export const ditinjau = (hub: HubView, h: Hasil) => !!h.c.dr.sah && h.los.length > 0 && h.c.dr.sah.h === sidik(hub, h);
 export const pakai = (hub: HubView, id: string) => { const s = ks(hub); s.pakaiObat[id] = (s.pakaiObat[id] ?? 0) + 1; s.akhir = [id, ...s.akhir.filter((x) => x !== id)].slice(0, 12); };
-export const sempit = (hub: HubView) => hub.contentEl.hasClass("mp-narrow") || hub.contentEl.clientWidth < 760;
+/** Kelasnya dipasang layar utama dari ukuran yang sudah diketahui; mengukur sendiri di sini memaksa tata letak seluruh halaman. */
+export const sempit = (hub: HubView) => hub.contentEl.hasClass("mp-narrow");

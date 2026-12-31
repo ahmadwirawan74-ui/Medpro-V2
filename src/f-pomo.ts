@@ -293,5 +293,5 @@ export function onPomoPhaseEnd(hub: HubView | null, ended: Phase, s: PomoState, 
 	if (task?.startsWith("t:")) { const t = jaga(plugin).tasks.find((x) => x.id === task.slice(2)); if (t && !t.done) tanyaSelesai(plugin, t.text, () => { t.done = true; t.doneAt = Date.now(); }); s.task = undefined; }
 	if (task?.startsWith("e:")) { const [id, d] = task.slice(2).split("|"); void import("./kal/ingat").then(({ sumber, selesaikan }) => { const b = sumber(plugin, `ev:${id}:${d}:0`); if (b?.kej && b.kej.st !== "selesai") tanyaSelesai(plugin, b.t, () => selesaikan(plugin, b)); }); }
 	if (task?.startsWith("h:")) { const h = agenda(plugin).habits.find((x) => x.id === task.slice(2)); if (h) { h.log[isoD()] = (h.log[isoD()] ?? 0) + 1; new Notice(`🔁 ${h.name} tercatat hari ini`); } }
-	void hub;
+	
 }

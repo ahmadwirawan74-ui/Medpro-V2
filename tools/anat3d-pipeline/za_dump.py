@@ -9,7 +9,7 @@ import bpy, numpy as np, json, re, os, sys
 OUT = os.environ.get("ZA_RAW", WORK + "/raw"); os.makedirs(OUT, exist_ok=True)
 # Resolusi kurva (pembuluh & saraf). Asli Z-Anatomy: 12 / 4. Versi 1.1 memakai 3 / 1 (terlalu kasar).
 CURVE_RES = int(os.environ.get("ZA_CURVE_RES", "8")); BEVEL_RES = int(os.environ.get("ZA_BEVEL_RES", "3"))
-bpy.ops.wm.open_mainfile(filepath=WORK + "/Z-Anatomy/Startup.blend", load_ui=False)
+bpy.ops.wm.open_mainfile(filepath=WORK + "/Z-Anatomy/Startup.blend", load_ui=False, use_scripts=False)
 sc = bpy.context.scene.collection
 SYS = {}
 for c in sc.children:

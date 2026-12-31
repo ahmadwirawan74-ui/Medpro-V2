@@ -11,6 +11,8 @@ import type { HubView } from "./hub-view";
 import { cppt, CpptDx, CpptNote, CpptPatient, CpptVit } from "./med-cppt";
 import { patientAge, lastWeight } from "./f-common";
 import { copy, isoDay, store, uid } from "./kit";
+import { apls } from "./med-engine";
+import { parseAgeMonths } from "./med-rx";
 
 export type Unit = "igd" | "poli";
 export interface KVit { t: number; td?: string; n?: number; rr?: number; s?: number; spo2?: number; o2?: boolean; avpu?: "A" | "C" | "V" | "P" | "U"; gcs?: number; gds?: number; nyeri?: number; bb?: number }
@@ -24,7 +26,7 @@ export interface Visit {
 	abcde?: Record<string, boolean>; vit: KVit[]; timers: KTimer[]; procs: KProc[]; log: KLog[]; bun?: Record<string, number>;
 	dispo?: { k: Dispo; t: number; note: string; to?: string };
 	q?: number; poli?: string; called?: number; doneAt?: number;
-	s?: string; o?: string; a?: string; p?: string; edu?: string; dx: CpptDx[]; ctrl?: string; ctrlWhy?: string; cpptId?: string;
+	s?: string; o?: string; a?: string; p?: string; edu?: string; dx: CpptDx[]; ctrl?: string; ctrlWhy?: string; cpptId?: string; /** saat terakhir ditulis dari kunjungan ini */ cpptT?: number;
 	sChips?: string[]; oChips?: string[]; kel?: string;
 }
 export interface KS {
@@ -69,6 +71,12 @@ export function findPatients(hub: HubView, q: string): CpptPatient[] {
 	return cppt(hub).patients.filter((p) => p.name.toLowerCase().includes(n) || p.rm.includes(n)).slice(0, 6);
 }
 export const weightOf = (hub: HubView, v: Visit) => { const w = [...v.vit].reverse().find((x) => x.bb)?.bb; return w ?? lastWeight(hub, v.pid) ?? 0; };
+/** Berat untuk dosis di IGD beserta asalnya. Anak tanpa berat memakai perkiraan dari umur, tidak pernah berat dewasa; dewasa tanpa berat memakai berat anggapan. Keduanya selalu ditandai. */
+export function beratDosis(hub: HubView, v?: Visit): { w: number; kira: boolean; ket: string } {
+	const n1 = (x: number) => x.toLocaleString("id-ID", { maximumFractionDigits: 1 }), w = v ? weightOf(hub, v) : 0; if (w > 0) return { w, kira: false, ket: `${n1(w)} kg` };
+	const pt = v ? ptOf(hub, v.pid) : undefined, m = pt ? patientAge(pt)?.m ?? parseAgeMonths(pt.age, "dewasa") : null, e = m !== null && m < 144 ? apls(m) : NaN; if (e > 0) return { w: Math.round(e * 10) / 10, kira: true, ket: `${n1(e)} kg, perkiraan dari umur` };
+	const b = ks(hub).bw; return { w: b, kira: true, ket: `${n1(b)} kg, anggapan karena berat belum dicatat` };
+}
 
 // ------------------------------------------------------------------ kunjungan
 export function newVisit(hub: HubView, pid: string, unit: Unit, o: Partial<Visit> = {}): Visit {
@@ -157,12 +165,13 @@ export function toCppt(hub: HubView, v: Visit, extra = ""): CpptNote {
 	const last = v.vit[v.vit.length - 1];
 	const procTxt = v.procs.map((p) => `• ${p.name}${p.icd9 ? ` (ICD-9-CM ${p.icd9})` : ""}: ${p.text}`).join("\n");
 	const ews = ewsOf(hub, v);
-	const o = [v.o, last && vitLine(last), ews && `${ews.kind} ${ews.score}`].filter(Boolean).join("\n");
+	const o = [v.o, last && !(v.o ?? "").includes(vitLine(last)) && vitLine(last), ews && `${ews.kind} ${ews.score}`].filter(Boolean).join("\n");
 	const p = [v.p, procTxt && `Tindakan:\n${procTxt}`, v.dispo && `Disposisi: ${DISPO_NAME[v.dispo.k]}${v.dispo.to ? " → " + v.dispo.to : ""}${v.dispo.note ? ". " + v.dispo.note : ""}`, v.ctrl && `Kontrol: ${new Date(v.ctrl).toLocaleDateString("id-ID", { day: "numeric", month: "long" })}${v.ctrlWhy ? " (" + v.ctrlWhy + ")" : ""}`, extra].filter(Boolean).join("\n");
 	const note: CpptNote = { id: v.cpptId ?? uid(), pid: v.pid, t: Date.now(), s: v.s || v.cc || "", o, a: v.a || v.dx.map((d) => d.name).join(", "), p, instr: v.edu ?? "", vit: toCpptVit(last), dx: v.dx, by: v.unit === "igd" ? "IGD" : POLI_NAME[v.poli ?? "umum"] ?? "Poli" };
-	const i = c.notes.findIndex((n) => n.id === note.id);
-	if (i >= 0) c.notes[i] = { ...c.notes[i], ...note, edited: Date.now() }; else c.notes.push(note);
-	v.cpptId = note.id;
+	const i = c.notes.findIndex((n) => n.id === note.id), lama = c.notes[i];
+	/* 11.0: catatan yang sudah diubah tangan di CPPT tidak ditimpa dari kunjungan; versi baru ditulis sebagai catatan tersendiri */
+	if (lama && (lama.edited ?? 0) > (v.cpptT ?? Infinity) + 1500) { note.id = uid(); c.notes.push(note); } else if (i >= 0) c.notes[i] = { ...lama, ...note, edited: Date.now() }; else c.notes.push(note);
+	v.cpptId = note.id; v.cpptT = Date.now();
 	const pt = ptOf(hub, v.pid);
 	if (pt && v.ctrl) pt.ctrl = v.ctrl;
 	sv(hub);

@@ -3,22 +3,27 @@
  * SBAR yang disusun otomatis dari data CPPT (bisa diedit, disalin, atau diekspor PDF).
  */
 import { Notice, setIcon } from "obsidian";
+import { nsBaris } from "./internship/pintu";
 import { openSyncTab } from "./f-qr";
 import type { HubView } from "./hub-view";
+import { pakaiPasien } from "./padu/pasien";
+import { penunjukPasien } from "./shell/state";
 import { cppt, cpptOpenPatient, CpptNote, CpptPatient, CpptState, CpptVit } from "./med-cppt";
 import { copyText, disclaimer, med } from "./medis";
 import { chipRow, ibtn, nrm } from "./med-ui";
 import { labSummary } from "./f-labtren";
 import { footerPages, kop, newPdf, para, pdfSafe, savePdf } from "./med-pdf";
 import { play } from "./sound";
+import { dsToast } from "./ui/ds";
 import { btn } from "./util";
 import { setHubTab } from "./tab-hub";
 import type MedProPlugin from "./main";
 import type { Aturan } from "./kal/ulang";
+import { siar } from "./padu/peristiwa";
 
 export interface JagaTask { id: string; text: string; pid?: string; due?: number; done?: boolean; t: number; pri?: "tinggi" | "normal"; notified?: boolean; doneAt?: number;
 	/* 9.1 kalender dokter: opsional */
-	st?: "belum" | "jalan" | "tunggu" | "tinjau" | "selesai" | "batal"; est?: number; cat?: string; sub?: { t: string; d?: boolean }[]; desc?: string; arc?: boolean; ord?: number; nt?: string; mod?: string; rule?: Aturan; ct?: number; ut?: number; /** jatuh tempo tanpa jam */ hari?: boolean; /** prioritas hari ini (tanggal) */ utama?: string }
+	st?: "belum" | "jalan" | "tunggu" | "tinjau" | "selesai" | "batal"; est?: number; cat?: string; sub?: { t: string; d?: boolean }[]; desc?: string; arc?: boolean; ord?: number; nt?: string; mod?: string; rule?: Aturan; ct?: number; ut?: number; /** jatuh tempo tanpa jam */ hari?: boolean; /** prioritas hari ini (tanggal) */ utama?: string; /** 11.0: kolom papan tindak lanjut */ kol?: "hasil" | "konsul" | "eval" }
 export interface JagaState { tasks: JagaTask[]; sbar: Record<string, string>; shift: string }
 export function jaga(p: MedProPlugin): JagaState {
 	const m = med(p) as ReturnType<typeof med> & { jaga?: JagaState };
@@ -35,6 +40,7 @@ const TPL = ["Cek GDS", "Cek hasil lab", "Visite ulang", "Observasi TTV", "Evalu
 
 const S = { tab: "tugas", pid: "", text: "", time: "", pri: "normal" as "tinggi" | "normal", showDone: false, sel: null as Set<string> | null };
 
+penunjukPasien("jaga", (_h, pid) => { if (!S.pid || S.pid === pid) return; S.pid = pid; S.text = ""; S.time = ""; });
 export function renderJaga(hub: HubView, el: HTMLElement) {
 	const p = hub.plugin;
 	const j = jaga(p);
@@ -109,15 +115,26 @@ function tasks(hub: HubView, el: HTMLElement, j: JagaState, act: CpptPatient[]) 
 		d.ontoggle = () => (S.showDone = d.open);
 		d.createEl("summary", { text: `✔️ Selesai (${done.length})` });
 		for (const t of done.slice(0, 50)) row(hub, d, j, t, act, "is-done");
-		btn(d, { text: "Bersihkan tugas selesai", icon: "trash", cls: "mp-btn-sm", onClick: () => { j.tasks = j.tasks.filter((x) => !x.done); p.requestSave(); hub.renderPage(); } });
+		btn(d, { text: "Bersihkan tugas selesai", icon: "trash", cls: "mp-btn-sm", onClick: () => hapusTugas(hub, j.tasks.filter((x) => x.done).map((x) => x.id)) });
 	}
+}
+/** Hapus tugas dengan jalan kembali. Tugas pasien tidak boleh hilang tanpa bekas hanya karena salah sentuh. */
+export function hapusTugas(hub: HubView, ids: string[], ubah: () => void = () => hub.renderPage()) {
+	const j = jaga(hub.plugin), L = j.tasks.map((t, i) => ({ t, i })).filter((x) => ids.includes(x.t.id)), sv = () => { hub.plugin.requestSave(); ubah(); }; if (!L.length) return;
+	j.tasks = j.tasks.filter((t) => !ids.includes(t.id)); sv();
+	dsToast(hub.contentEl, L.length > 1 ? `${L.length} tugas dihapus` : `Tugas dihapus: ${L[0].t.text.length > 60 ? `${L[0].t.text.slice(0, 58)}…` : L[0].t.text}`, { ms: 9000, action: { label: "Urungkan", on: () => { const k = jaga(hub.plugin); for (const x of L) if (!k.tasks.some((t) => t.id === x.t.id)) k.tasks.splice(Math.min(x.i, k.tasks.length), 0, x.t); sv(); } } });
+}
+/** Tandai selesai, juga dengan jalan kembali. */
+export function selesaiTugas(hub: HubView, t: JagaTask, ubah: () => void = () => hub.renderPage()) {
+	t.done = true; t.doneAt = Date.now(); hub.plugin.requestSave(); play("correct"); siar("task:completed", { pid: t.pid ?? "", id: t.id }); window.setTimeout(ubah, 200);
+	dsToast(hub.contentEl, `Selesai: ${t.text.length > 60 ? `${t.text.slice(0, 58)}…` : t.text}`, { kind: "success", ms: 6000, action: { label: "Urungkan", on: () => { t.done = false; t.doneAt = undefined; hub.plugin.requestSave(); ubah(); } } });
 }
 function row(hub: HubView, parent: HTMLElement, j: JagaState, t: JagaTask, pts: CpptPatient[], cls: string) {
 	const p = hub.plugin;
 	const r = parent.createDiv("mp-jg-row " + cls + (t.pri === "tinggi" ? " is-pri" : ""));
-	const cb = r.createEl("input", { type: "checkbox", cls: "mp-jg-cb" });
+	const cb = r.createEl("input", { type: "checkbox", cls: "mp-jg-cb", attr: { "aria-label": `Selesai: ${t.text}` } });
 	cb.checked = !!t.done;
-	cb.onchange = () => { t.done = cb.checked; t.doneAt = cb.checked ? Date.now() : undefined; p.requestSave(); if (cb.checked) play("correct"); window.setTimeout(() => hub.renderPage(), 180); };
+	cb.onchange = () => { if (cb.checked) { selesaiTugas(hub, t); return; } t.done = false; t.doneAt = undefined; p.requestSave(); window.setTimeout(() => hub.renderPage(), 180); };
 	const b = r.createDiv("mp-grow");
 	b.createDiv({ cls: "mp-jg-t", text: (t.pri === "tinggi" ? "❗ " : "") + t.text });
 	const meta = b.createDiv("mp-jg-meta");
@@ -125,7 +142,7 @@ function row(hub: HubView, parent: HTMLElement, j: JagaState, t: JagaTask, pts: 
 	const pt = pts.find((x) => x.id === t.pid);
 	if (pt) { const c = meta.createEl("button", { cls: "mp-md-rchip is-link mp-jg-ptchip", text: `👤 ${pt.name}${pt.room ? ` · ${pt.room}` : ""}` }); c.onclick = () => cpptOpenPatient(hub, pt.id); }
 	ibtn(r, "alarm-clock-plus", "Tunda 30 menit", () => { t.due = Math.max(Date.now(), t.due ?? Date.now()) + 30 * 60e3; t.notified = false; p.requestSave(); hub.renderPage(); }, "mp-mx-only-ic mp-mx-sm");
-	ibtn(r, "trash", "Hapus", () => { j.tasks = j.tasks.filter((x) => x.id !== t.id); p.requestSave(); hub.renderPage(); }, "mp-mx-only-ic mp-mx-sm");
+	ibtn(r, "trash", "Hapus", () => hapusTugas(hub, [t.id]), "mp-mx-only-ic mp-mx-sm");
 }
 
 // ================================================================ SBAR
@@ -154,7 +171,7 @@ export function sbarText(hub: HubView, c: CpptState, pt: CpptPatient): string {
 	const dx = last?.dx.map((d) => (d.icd ? `${d.name} (${d.icd})` : d.name)).join("; ") || "—";
 	const tasks = j.tasks.filter((t) => t.pid === pt.id && !t.done).map((t) => `${t.due ? `[${hm(t.due)}] ` : ""}${t.text}`);
 	const S = `S: ${pt.name}, ${[pt.sex, ageOf(pt)].filter(Boolean).join("/")}${pt.room ? `, ${pt.room}` : ""}${pt.rm ? `, RM ${pt.rm}` : ""}. Dx: ${dx}.${last?.s.trim() ? ` Keluhan terkini: ${last.s.trim().replace(/\n/g, " ")}` : ""}`;
-	const B = `B: Dirawat sejak ${dmy(pt.created)}${first && first !== last && first.s.trim() ? `; awal: ${first.s.trim().replace(/\n/g, " ").slice(0, 160)}` : ""}. Alergi: ${pt.allergy || "tidak ada"}. DPJP: ${pt.dpjp || "—"}.`;
+	const B = `B: Dirawat sejak ${dmy(pt.created)}${first && first !== last && first.s.trim() ? `; awal: ${first.s.trim().replace(/\n/g, " ").slice(0, 160)}` : ""}. Alergi: ${pt.allergy.trim() || "belum ditanyakan"}. DPJP: ${pt.dpjp || "—"}.`;
 	const lab = labSummary(hub, pt.id, 6);
 	const lv = ns.find((n) => vit(n.vit));
 	const A = `A: ${lv ? `TTV (${hm(lv.t)} ${dmy(lv.t)}): ${vit(lv.vit)}.` : last ? "TTV belum dicatat." : "Belum ada catatan."}${last?.a.trim() ? ` ${last.a.trim().replace(/\n/g, " ")}` : ""}${trend(ns) ? ` ${trend(ns)}.` : ""}${lab.length ? ` Lab: ${lab.join("; ")}.` : ""}`;
@@ -255,6 +272,6 @@ export async function handoverPdf(hub: HubView, only?: string[]) {
 }
 
 /** Buka halaman tugas jaga dengan pasien terpilih (dipanggil dari CPPT). */
-export function jagaForPatient(hub: HubView, pid: string) { S.tab = "tugas"; S.pid = pid; setHubTab(hub, "rawat", "tugas"); hub.navigate("medcppt"); }
+export function jagaForPatient(hub: HubView, pid: string) { pakaiPasien(hub, pid, { diam: true }); S.tab = "tugas"; S.pid = pid; setHubTab(hub, "rawat", "tugas"); hub.navigate("medcppt"); }
 /** 3.11: tab "Tugas jaga" di hub Rawat & serah terima. */
-export function renderJagaTasks(hub: HubView, el: HTMLElement) { const c = cppt(hub); tasks(hub, el, jaga(hub.plugin), c.patients.filter((x) => !x.done)); }
+export function renderJagaTasks(hub: HubView, el: HTMLElement) { nsBaris(hub, el, [["Papan tindak lanjut", "columns-3", "rs", "papan"], ["Jaga malam", "moon-star", "rs", "malam"], ["Operan per pasien", "repeat", "rs", "operan"], ["Catat kegiatan", "plus", "+", ""]]); const c = cppt(hub); tasks(hub, el, jaga(hub.plugin), c.patients.filter((x) => !x.done)); }

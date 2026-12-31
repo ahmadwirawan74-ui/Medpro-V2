@@ -11,7 +11,7 @@ import { CUTS, CUT_I, DERMS, skinMap } from "../f-skinmap";
 import { Ctx, Mode, regMode } from "./ctx";
 import { boundR, extreme, meanWhere, needle, O, rayHits, skinEntry, spans, tissueOf, T, vadd, vcross, vdist, vmul, vnorm, vsub, type V3 } from "./geo58";
 import { abdToward, armRig, flexToward, legRig, poseFn, scapRig, setRestSource, type PoseSpec, type Rig } from "./pose58";
-import { animate, btn, chips, hex, kv, legend, note, ph, row, sec, slider, tapSound } from "./ui58";
+import { animate, btn, chips, kv, legend, note, ph, row, sec, slider, tapSound } from "./ui58";
 
 setRestSource((o) => { try { return sysGeo(o.sys).pos; } catch { return null; } });
 const objsBy = (re: RegExp, side?: "l" | "r") => objects().filter((o) => re.test(o.base) && (!side || !o.side || o.side === side));
@@ -441,4 +441,4 @@ const LESIMODE: Mode = {
 	},
 };
 
-export function registerKlinis58() { regMode(JARUM); regMode(LESIMODE); void hex; }
+export function registerKlinis58() { regMode(JARUM); regMode(LESIMODE); }

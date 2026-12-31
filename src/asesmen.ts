@@ -10,10 +10,11 @@
  * sesuaikan dengan SPO rumah sakit.
  */
 import type { HubView } from "./hub-view";
+import { tawarPindah } from "./padu/bilah";
+import { bulanP, lepasPasien, pakaiPasien, pidAktif } from "./padu/pasien";
 import { tabHub, setHubTab } from "./tab-hub";
 import { btn, card, copy, note, store, uid } from "./kit";
 import { cppt, cpptPrefillFor } from "./med-cppt";
-import { PT } from "./smart";
 import { play } from "./sound";
 
 type Tone = "green" | "amber" | "red";
@@ -144,7 +145,7 @@ const maxOf = (s: Scale) => (s.nrs ? 10 : s.items.reduce((a, it) => a + Math.max
 const minOf = (s: Scale) => (s.nrs ? 0 : s.items.reduce((a, it) => a + Math.min(...it.o.map((o) => o[1])), 0));
 
 /** Buka asesmen untuk pasien tertentu (dari mode ronde, CPPT, dll.). */
-export function openAsesmen(hub: HubView, pid = "", grp: Scale["grp"] | "ringkas" = "jatuh") { const s = as(hub); if (pid) s.pid = pid; setHubTab(hub, "asesmen", grp); hub.scrollTopNext = true; if (hub.page === "masesmen") hub.renderPage(); else hub.navigate("masesmen"); }
+export function openAsesmen(hub: HubView, pid = "", grp: Scale["grp"] | "ringkas" = "jatuh") { if (pid) pakaiPasien(hub, pid, { diam: true }); const s = as(hub); if (pid) s.pid = pid; setHubTab(hub, "asesmen", grp); hub.scrollTopNext = true; if (hub.page === "masesmen") hub.renderPage(); else hub.navigate("masesmen"); }
 /** Hasil terakhir per kelompok untuk satu pasien (dipakai ronde & ringkasan). */
 export function lastAssess(hub: HubView, pid: string): Hist[] {
 	const out: Hist[] = []; const seen = new Set<string>();
@@ -154,7 +155,7 @@ export function lastAssess(hub: HubView, pid: string): Hist[] {
 
 export function renderAsesmen(hub: HubView, el: HTMLElement) {
 	const s = as(hub);
-	if (!s.pid && PT(hub).pid) s.pid = PT(hub).pid!;
+	s.pid = pidAktif(hub);
 	autoPick(hub, s);
 	tabHub(hub, el, {
 		key: "asesmen", title: "Asesmen standar", icon: "clipboard-check", color: "#0891b2",
@@ -172,10 +173,9 @@ function badgeOf(hub: HubView, g: string): string | undefined {
 }
 function autoPick(hub: HubView, s: AS) {
 	if (!s.pid || s.autoFor === s.pid) return;
-	s.autoFor = s.pid;
+	/* skala sudah diisi, baru pasiennya dipilih: jawabannya dipakai, tidak dikosongkan */ const terisi = !s.autoFor && (s.nrs >= 0 || Object.values(s.ans).some((a) => Object.keys(a).length)); s.autoFor = s.pid; if (terisi) { sv(hub); return; }
 	const pt = cppt(hub).patients.find((p) => p.id === s.pid); if (!pt) return;
-	const m = /(\d+[.,]?\d*)\s*(hr|hari|bln|bulan)?/i.exec(pt.age || ""); let y = m ? parseFloat(m[1].replace(",", ".")) : 30;
-	if (m?.[2] && /bl/i.test(m[2])) y /= 12; if (m?.[2] && /h/i.test(m[2])) y /= 365;
+	/* umur dari tanggal lahir atau dari yang tertulis; bila tidak diketahui, skala dewasa yang tampil dan pengguna memilih sendiri */ const bl = bulanP(pt), y = bl === null ? 30 : bl / 12;
 	s.pick.jatuh = y < 16 ? "humpty" : "morse"; s.pick.gizi = y < 18 ? "strong" : "mst";
 	s.pick.nyeri = y < 0.1 ? "nips" : y < 7 ? "flacc" : "nrs";
 	s.ans = {}; s.nrs = -1; s.loc = "";
@@ -188,7 +188,7 @@ function pickBar(hub: HubView, el: HTMLElement) {
 	const s = as(hub); const c = cppt(hub);
 	const act = c.patients.filter((p) => !p.done);
 	const row = el.createDiv("mp-as-pts");
-	const chip = (pid: string, lbl: string) => { const b = row.createEl("button", { cls: "mp-as-pt" + (s.pid === pid ? " is-on" : ""), text: lbl }); b.onclick = () => { s.pid = pid; autoPick(hub, s); play("click"); sv(hub); hub.renderPage(); }; };
+	const chip = (pid: string, lbl: string) => { const b = row.createEl("button", { cls: "mp-as-pt" + (s.pid === pid ? " is-on" : ""), text: lbl }); b.onclick = () => { const dari = pidAktif(hub); if (pid) pakaiPasien(hub, pid, { diam: true }); else lepasPasien(hub, true); const q = as(hub); q.pid = pid; autoPick(hub, q); play("click"); sv(hub); hub.renderPage(); tawarPindah(hub, dari, pid); }; };
 	chip("", "Tanpa pasien");
 	for (const p of act.slice(0, 20)) chip(p.id, `${p.name}${p.room ? " · " + p.room : ""}`);
 }

@@ -2,7 +2,7 @@
  * MedPro 9 — mesin mikroskop virtual (fitur 18, 20, 66). Preparat digambar komputer dari resep, bukan foto; koordinat dunia dalam µm.
  * Gambar dilukis ke penyangga yang lebih lebar dari lapang pandang, sehingga menggeser hanya menyalin piksel.
  */
-import { angka, btn, dsToast, ib, icon, kurangGerak, simpanBiner, dariDataUrl, svg, type HubView } from "./dasar";
+import { dsToast, ib, icon, kurangGerak, simpanBiner, dariDataUrl, svg, type HubView } from "./dasar";
 import { saatLepas } from "../ui/lepas";
 
 export type Ctx = CanvasRenderingContext2D;
@@ -85,4 +85,4 @@ export function badan(h: HTMLElement, o: BadanO): { segar: () => void } {
 export function kendali(h: HTMLElement, o: BadanO & { kontras?: (v: number) => void }): { segar: () => void } {
 	const w = h.createDiv("mp-9-mc"), t = w.createDiv("tl"), L = o.ob.map((q) => { const b = t.createEl("button", { attr: { type: "button", "aria-label": `Lensa ${q}×` } }); b.createSpan({ cls: "c" }).style.background = CINCIN[q] ?? "#94a3b8"; b.createSpan({ text: `${q}×` }); b.onclick = () => o.lensa(q); return [q, b] as const; }), g = (ic: string, l: string, k: "fk" | "ch" | "kt", a: number, b: number, f: (v: number) => void) => { const r = w.createDiv("gs1"); icon(r, ic, 17); const i = r.createEl("input", { type: "range", attr: { min: a, max: b, step: 1, "aria-label": l } }); r.title = l; i.oninput = () => { o.st[k] = +i.value; i.style.setProperty("--p", `${((+i.value - a) / (b - a)) * 100}%`); f(+i.value); }; return () => { i.value = String(o.st[k]); i.style.setProperty("--p", `${((o.st[k] - a) / (b - a)) * 100}%`); }; }, S = [g("focus", "Fokus halus", "fk", 0, 100, (v) => o.fokus(v)), g("sun", "Cahaya", "ch", 55, 150, (v) => o.cahaya(v)), ...(o.kontras ? [g("contrast", "Kontras", "kt", 60, 170, (v) => o.kontras!(v))] : [])]; ib(w, "scan", "Fokus otomatis dan cahaya bawaan", () => { Object.assign(o.st, { fk: 50, ch: 100, kt: 100 }); o.fokus(50); segar(); }); const segar = () => { for (const [q, b] of L) b.classList.toggle("is-on", q === o.st.ob); for (const f of S) f(); }; segar(); return { segar };
 }
-void angka; void btn;
+

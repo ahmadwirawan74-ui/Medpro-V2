@@ -4,13 +4,10 @@
  */
 import { normalizePath, Notice } from "obsidian";
 import { nameOf, objects, sysGeo, type AObj } from "../anat3d-store";
-import { aid } from "../aid/index";
 import { Ctx, Mode, regMode } from "./ctx";
-import { extents, extreme, O, vadd, vdist, vmul, type V3 } from "./geo58";
-import { allMastery, dueList, level, record, resetMastery, stats } from "./mastery58";
+import { extreme, O, vdist, type V3 } from "./geo58";
 import { FDI_TYPE, toothObj } from "./organ3";
-import { btn, chips, kv, legend, note, ph, row, say, sec, store } from "./ui58";
-import { play } from "../sound";
+import { btn, chips, legend, note, ph, row, say, store } from "./ui58";
 
 const OS = (re: RegExp, side?: "l" | "r") => objects().filter((o) => re.test(o.base) && (!side || !o.side || o.side === side));
 const lin = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [Math.pow(((n >> 16) & 255) / 255, 2.2), Math.pow(((n >> 8) & 255) / 255, 2.2), Math.pow((n & 255) / 255, 2.2)]; };
@@ -27,7 +24,7 @@ const TST: Record<Exclude<TS, "">, { n: string; col: string; dmf: "D" | "M" | "F
 	R: { n: "Sisa akar", col: "#7f1d1d", dmf: "D" }, C: { n: "Mahkota/crown", col: "#eab308", dmf: "F" }, X: { n: "Indikasi cabut", col: "#f97316", dmf: "D" },
 };
 const CYCLE: TS[] = ["", "D", "F", "M", "R", "C", "X"];
-const OD = { pasien: "", tgl: new Date().toISOString().slice(0, 10), status: {} as Record<string, TS>, catatan: "", susu: false };
+const OD = { pasien: "", tgl: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), status: {} as Record<string, TS>, catatan: "", susu: false };
 const PERM = [[18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28], [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]];
 const PRIM = [[55, 54, 53, 52, 51, 61, 62, 63, 64, 65], [85, 84, 83, 82, 81, 71, 72, 73, 74, 75]];
 function dmf() { let D = 0, M = 0, F = 0; for (const [k, v] of Object.entries(OD.status)) { if (!v) continue; if (OD.susu !== Number(k) > 50) continue; const t = TST[v as Exclude<TS, "">].dmf; if (t === "D") D++; else if (t === "M") M++; else if (t === "F") F++; } return { D, M, F, T: D + M + F }; }
@@ -233,40 +230,6 @@ const SEGMEN: Mode = {
 	},
 };
 
-// ================================================================ 13. PETA PENGUASAAN
-const KU = { q: "" as string, fb: "", streak: 0 };
-function masteryPaint(c: Ctx) {
-	const lvColor = (l: number) => (l < 0 ? null : l < 0.4 ? "#ef4444" : l < 0.75 ? "#f59e0b" : "#22c55e");
-	const map = new Map<number, string>(); for (const o of objects()) { const col = lvColor(level(o.base)); if (col) map.set(o.i, col); }
-	paintObjs(c, map, true);
-}
-function nextDue(c: Ctx) { const d = dueList(40).filter((b) => objects().some((o) => o.base === b)); KU.q = d[0] ?? ""; KU.fb = ""; c.v.quiz = !!KU.q; c.v.select(null); c.redraw(); }
-const KUASAI: Mode = {
-	id: "b:kuasai", cat: "belajar", icon: "📈", label: "Peta penguasaan & ulangan", models: ["m", "f"],
-	desc: "Struktur yang sudah dikuasai menyala hijau, sedang kuning, lemah merah (dari semua kuis atlas). Pengulangan berjarak (SM-2): struktur yang jatuh tempo ditanyakan lagi — ketuk strukturnya di model.",
-	layers: ["1", "4", "5", "7", "8"],
-	enter: (c) => { c.setLayers(["1", "4", "5", "7", "8"]); c.v.showAll(); masteryPaint(c); },
-	exit: (c) => { c.v.overlay = null; c.v.recolor(); c.v.quiz = false; },
-	pick: (c, o) => {
-		if (!KU.q) { if (o) { const it = allMastery()[o.base]; c.toast(it ? `${nameOf(o)} — ${it.ok}/${it.n} benar` : `${nameOf(o)} — belum pernah diuji`); } return; }
-		const ok = !!o && o.base === KU.q; record(KU.q, ok); play(ok ? "correct" : "wrong");
-		const tgt = objects().filter((x) => x.base === KU.q);
-		KU.fb = ok ? "✓ Tepat!" : `✗ ${o ? "Itu " + nameOf(o) + ". " : ""}Yang benar menyala.`; c.v.setGlow(tgt, ok ? 0x22c55e : 0xef4444); if (!ok) c.v.focus(tgt);
-		masteryPaint(c); window.setTimeout(() => { c.v.setGlow([]); nextDue(c); }, ok ? 900 : 2200); c.redraw();
-	},
-	panel(c, el) {
-		ph(el, "📈 Peta penguasaan & ulangan");
-		const s = stats();
-		kv(el, [["Struktur pernah diuji", String(s.tested)], ["Dikuasai (≥ 80%)", String(s.mastered)], ["Jatuh tempo diulang", String(s.due)], ["Akurasi total", s.total ? Math.round(s.acc * 100) + "% dari " + s.total + " jawaban" : "—"]]);
-		legend(el, [["#22c55e", "dikuasai"], ["#f59e0b", "sedang"], ["#ef4444", "lemah"], ["#64748b", "belum diuji"]]);
-		if (KU.q) { el.createDiv({ cls: "mp-x3-qlabel", text: `🎯 Ketuk: ${nameOf(KU.q)}` }); if (KU.fb) note(el, KU.fb, KU.fb.startsWith("✓") ? "ok" : "bad"); btn(row(el), "Berhenti", () => { KU.q = ""; c.v.quiz = false; c.redraw(); }); }
-		else { const r = row(el); btn(r, s.due ? `▶ Ulangi ${s.due} struktur jatuh tempo` : "Tidak ada yang jatuh tempo 🎉", () => { if (s.due) nextDue(c); }, !!s.due); btn(r, "Atur ulang data", () => { resetMastery(); masteryPaint(c); c.redraw(); }); }
-		const lemah = Object.entries(allMastery()).filter(([b]) => level(b) >= 0 && level(b) < 0.5).slice(0, 12);
-		if (lemah.length) { sec(el, "Perlu diulang"); const l = el.createDiv("mp-58-olist"); for (const [b] of lemah) { const btn2 = l.createEl("button", { cls: "mp-58-oi is-red", text: nameOf(b) }); btn2.onclick = () => { const os = objects().filter((o) => o.base === b); c.v.select(os[0] ?? null); c.v.focus(os); }; } }
-		note(el, "Data penguasaan tersimpan di perangkat ini. Kuis yang tercatat: Tunjuk, Sebut nama, OIIA otot, Kuis irisan, dan ulangan di sini.");
-	},
-};
-
 // ================================================================ 34. JEMBATAN KELEDAI
 export interface Mnem { id: string; t: string; m: string; items: string[]; re: RegExp[]; side?: "l" | "r"; layers: string[]; note?: string }
 export const MNEM: Mnem[] = [
@@ -316,4 +279,4 @@ const JEMBATAN: Mode = {
 /** Jembatan keledai yang memuat struktur ini (untuk kartu info). */
 export function mnemFor(o: AObj): Mnem[] { return MNEM.filter((m) => m.re.some((re) => re.test(o.base))); }
 
-export function registerBelajar58() { for (const m of [ODONTO, DISEKSI, SEGMEN, KUASAI, JEMBATAN]) regMode(m); void extents; void vadd; void vmul; void aid; }
+export function registerBelajar58() { for (const m of [ODONTO, DISEKSI, SEGMEN, JEMBATAN]) regMode(m); }

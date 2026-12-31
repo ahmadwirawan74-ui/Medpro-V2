@@ -7,7 +7,7 @@
  * (2004/2014); Baile WF et al. SPIKES (Oncologist 2000); prinsip open disclosure (Canadian Patient Safety Institute 2011).
  */
 import type { HubView } from "./hub-view";
-import { alertBox, btn, card, copy, fmtN, note, pdfBuild, pdfSave, result, seg, select, store, table, text, toggle } from "./kit";
+import { lengkap, belumHasil, isoDay, alertBox, btn, card, copy, fmtN, note, pdfBuild, pdfSave, result, seg, select, store, table, text, toggle } from "./kit";
 import { md, numIn, refPage, scoreCalc } from "./f-ref";
 import { docName } from "./f-common";
 import { med } from "./medis";
@@ -24,6 +24,7 @@ function o2Calc(hub: HubView, el: HTMLElement) {
 	const out = el.createDiv();
 	const draw = () => {
 		out.empty();
+		if (!lengkap(s.now, s.res, s.flow, s.trip, ...(s.mode === "us" ? [] : [s.full])) || s.flow <= 0 || (s.mode !== "us" && s.full <= 0)) { belumHasil(card(out, { title: "Hasil", icon: "gauge" }), "Perkiraan lama pemakaian", "Isi tekanan tabung, sisa aman, aliran, dan lama perjalanan", true); return; }
 		let L = 0; // liter tersedia (dikurangi sisa aman)
 		if (s.mode === "us") { const psiNow = s.now, psiRes = Math.max(200, s.res); L = Math.max(0, psiNow - psiRes) * USF[s.uscyl]; }
 		else { const full = s.full, now = s.now, res = s.res; L = full > 0 ? Math.max(0, now - res) / full * s.cap : 0; }
@@ -68,6 +69,7 @@ function tds(hub: HubView, el: HTMLElement) {
 	const out = el.createDiv();
 	const draw = () => {
 		out.empty();
+		if (!lengkap(s.a, s.b) || !s.c.length || !s.d.length) { belumHasil(card(out, { title: "TDS", icon: "gauge" }), "Total Dermoscopy Score", !lengkap(s.a, s.b) ? "Isi jumlah segmen tepi (0 sampai 8)" : "Pilih warna dan struktur yang tampak. Setiap lesi punya paling sedikit satu", true); return; }
 		const C = Math.max(1, s.c.length), D = Math.max(1, s.d.length);
 		const v = s.a * 1.3 + s.b * 0.1 + C * 0.5 + D * 0.5;
 		const tone = v > 5.45 ? "red" : v >= 4.75 ? "amber" : "green";
@@ -111,6 +113,7 @@ function fitt(hub: HubView, el: HTMLElement) {
 	const out = el.createDiv();
 	const draw = () => {
 		out.empty();
+		if (!lengkap(s.age, s.rest, s.lo, s.hi)) { belumHasil(card(out, { title: "Target denyut", icon: "activity" }), "Zona latihan", "Isi usia, denyut istirahat, dan batas intensitas", true); return; }
 		const mx = Math.round(208 - 0.7 * s.age), hrr = mx - s.rest;
 		const z = (p: number) => Math.round(s.rest + hrr * p / 100);
 		const k = card(out, { title: "Target denyut", icon: "activity" });
@@ -167,7 +170,7 @@ export function renderOlahraga(hub: HubView, el: HTMLElement) {
 
 // ================================================================== USIA KOREKSI
 function koreksi(hub: HubView, el: HTMLElement) {
-	const iso = (d: Date) => d.toISOString().slice(0, 10);
+	const iso = (d: Date) => isoDay(d);
 	const s = store(hub, "koreksi", () => ({ dob: iso(new Date(Date.now() - 120 * 864e5)), gaw: 32, gad: 0, today: "" }));
 	const c = card(el, { title: "Data bayi", icon: "baby" });
 	const r = c.createDiv("mp-k-row");
@@ -176,6 +179,7 @@ function koreksi(hub: HubView, el: HTMLElement) {
 		out.empty();
 		const dob = new Date(s.dob); const now = s.today ? new Date(s.today) : new Date();
 		if (isNaN(+dob) || now < dob) { note(out, "Tanggal lahir tidak valid.", "amber"); return; }
+		if (!lengkap(s.gaw)) { belumHasil(card(out, { title: "Hasil", icon: "calendar-clock" }), "Usia koreksi", "Isi usia gestasi saat lahir", true); return; } if (!lengkap(s.gad)) s.gad = 0;
 		const days = Math.floor((+now - +dob) / 864e5); const ga = s.gaw * 7 + s.gad; const pre = Math.max(0, 280 - ga);
 		const corr = days - pre; const pma = ga + days;
 		const wk = (d: number) => `${Math.floor(d / 7)} mgg ${d % 7} hr`;
@@ -232,7 +236,7 @@ function sscTab(hub: HubView, el: HTMLElement) {
 	}, "primary");
 	btn(a, "Kosongkan untuk pasien baru", "rotate-ccw", async () => { if (await tanya("Hapus semua isian checklist?")) { s.ok = {}; s.at = {}; s.pt = s.rm = s.proc = s.allergy = ""; hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
 	note(el, "Checklist WHO 2009 boleh disesuaikan dengan kebutuhan lokal (mis. penandaan implan, DVT profilaksis). Time out dilakukan dengan berhenti sejenak dan dibacakan keras oleh seluruh tim.", "blue");
-	void docName;
+	
 }
 export function renderBedahWho(hub: HubView, el: HTMLElement) {
 	refPage(hub, el, { key: "ssc", icon: "shield-check", title: "Checklist keselamatan bedah WHO", sub: "Sign in, time out & sign out interaktif dengan jam pelaksanaan — ekspor PDF dengan kop & tanda tangan tim", color: "#0f766e", tabs: [["cek", "Checklist", "list-checks", sscTab]] });

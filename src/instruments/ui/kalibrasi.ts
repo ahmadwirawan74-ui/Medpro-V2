@@ -1,11 +1,11 @@
 /** Alat Pemeriksaan — pusat kalibrasi. Ukuran, sensor, dan derau dipisahkan jelas dari warna, luminans, dan tekanan suara yang tidak bisa dikalibrasi di sini. */
 import { dsToast, note, type HubView } from "../../f9/dasar";
-import { bukaGerak, bukaMik, izinGerak, sebabGagal, waktu } from "../core/media";
+import { bukaGerak, bukaMik, izinGerak, sebabGagal} from "../core/media";
 import { hapusPpm, KARTU, perluUlang, ppm, ppmSah, profil, semuaKal, simpanPpm, terkalibrasi } from "../core/kalibrasi";
-import { labelDev, kunciDev, S, simpanS } from "../core/simpan";
+import { labelDev, kunciDev, simpanS } from "../core/simpan";
 import { miringLayar } from "../engines/klinis";
 import { dbfs, lantai, selubung } from "../engines/suara";
-import { angka, btn, ket, N, pane, pergi, segO, status, tgl } from "./umum";
+import { angka, btn, ket, pane, pergi, segO, status, tgl } from "./umum";
 export function kalLayar(h: HTMLElement, hub: HubView, selesai?: () => void) {
 	const U = { v: ppm(hub), cara: "kartu" }, w = h.createDiv("mp-ip-kal"), ul = perluUlang(hub); if (terkalibrasi(hub)) status(w, "green", `Terkalibrasi, ${angka(ppm(hub), 2)} px/mm${profil(hub).t ? `, ${tgl(profil(hub).t!, true)}` : ""}`); else status(w, "amber", ul ?? "Belum dikalibrasi");
 	segO(w, "Pembanding", [["kartu", "Kartu KTP, SIM, atau ATM"], ["mistar", "Penggaris"]], "kartu", (v) => { U.cara = v; gambar(); }); const ins = ket(w, ""), b = w.createDiv("mp-ip-kb"), ls = w.createDiv("mp-9-baris"), rg = ls.createEl("input", { type: "range", cls: "mp-ip-rg", attr: { min: "2.4", max: "11", step: "0.01", "aria-label": "Ukuran pembanding" } }), lb = w.createDiv("mp-9-ket"); rg.value = String(U.v);
@@ -29,5 +29,5 @@ export function halKalibrasi(hub: HubView, el: HTMLElement) {
 	const q = pane(kr, { title: "Gambar dan kertas EKG", icon: "ruler" }); ket(q, "Skala gambar selalu dibuat pada tiap gambar, karena jarak foto berubah-ubah: tarik garis pada penanda yang ukurannya diketahui, atau pakai empat sudut kartu untuk meluruskan perspektif."); const b = q.createDiv("mp-9-baris"); btn(b, "Ukur luka dari foto", "scan", () => pergi(hub, { v: "alat", id: "luka" }), "", { sm: true }); btn(b, "Kaliper EKG", "activity", () => hub.navigate("mkaliper" as never), "", { sm: true });
 	const r = pane(kn, { title: "Yang tidak dikalibrasi di sini", icon: "info" }); for (const t of ["Luminans dan kontras layar: perlu fotometer. Hasil kontras selalu ditandai relatif.", "Warna layar: perlu kolorimeter. Matikan mode malam, penyaring cahaya biru, dan penyesuaian warna otomatis.", "Tekanan suara (dB SPL): perlu kalibrator akustik. MedPro hanya menampilkan dB relatif.", "Waktu tunda layar dan sentuhan: berbeda antarperangkat dan ikut masuk ke waktu reaksi."]) ket(r, t);
 	const K = semuaKal(hub), L = pane(kr, { title: "Profil tersimpan", icon: "monitor-smartphone", sub: "Berlaku untuk satu kombinasi resolusi, orientasi, dan skala tampilan" }); if (!K.length) ket(L, "Belum ada profil"); for (const [k, v] of K) { const x = L.createDiv("mp-9-baris is-ujung"); x.createSpan({ text: `${k.replace("@", ", skala ")}${k === kunciDev() ? " (perangkat ini)" : ""}` }); x.createSpan({ cls: "mp-9-angka", text: `${angka(v, 2)} px/mm` }); }
-	note(el, "Profil tersimpan di data plugin. Bila vault Anda disinkronkan, profil ini ikut tersalin, tetapi hanya dipakai pada layar yang cocok.", "slate"); void S; void N; void waktu;
+	note(el, "Profil tersimpan di data plugin. Bila vault Anda disinkronkan, profil ini ikut tersalin, tetapi hanya dipakai pada layar yang cocok.", "slate"); 
 }

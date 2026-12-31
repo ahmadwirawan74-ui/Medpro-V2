@@ -10,6 +10,8 @@ import { med } from "../medis";
 import { safeName } from "../med-pdf";
 import { PT } from "../smart";
 import { dsConfirm } from "../ui/ds";
+import { nilaiP, teksNilai } from "../padu/pasien";
+import { tanganiSisip } from "../padu/sisip";
 import { alatById } from "./alat";
 
 // ---------------------------------------------------------------- versi & cadangan
@@ -30,19 +32,23 @@ export const cadangan = (hub: Hp) => (akar(hub).ctCadangan ??= []) as Cad[];
 export function cadangkan(hub: Hp, key: CtKey) { const d = akar(hub)[key]; if (!d) return; const C = cadangan(hub); C.unshift({ t: Date.now(), key, v: (d as { v?: number }).v ?? 1, d: JSON.parse(JSON.stringify(d)) }); for (const k of new Set(C.map((c) => c.key))) { const S = C.filter((c) => c.key === k); for (const z of S.slice(3)) C.splice(C.indexOf(z), 1); } }
 export function pulihkan(hub: Hp, c: Cad) { cadangkan(hub, c.key as CtKey); akar(hub)[c.key] = JSON.parse(JSON.stringify(c.d)); hub.plugin.requestSave(); }
 /** Hapus seluruh data alat klinis milik satu pasien (dipanggil saat pasien dihapus dari CPPT). */
-export function ctHapusPasien(hub: HubView, pid: string) { const x = akar(hub); for (const k of ["ctBalans", "ctHemo", "ctLuka", "ctNeuro", "ctPed", "ctLapor"]) { const d = x[k] as { p?: Any } | undefined; if (d?.p) delete d.p[pid]; } for (const k of ["ctTimer", "ctTf", "ctEkg", "ctLapor"]) { const d = x[k] as { L?: { pid?: string }[] } | undefined; if (d?.L) d.L = d.L.filter((y) => y.pid !== pid); } const u = x.ctUmum as Umum | undefined; if (u?.riw) u.riw = u.riw.filter((r) => r.pid !== pid); const c = x.ctCadangan as Cad[] | undefined; if (c) x.ctCadangan = c.filter((y) => !JSON.stringify(y.d).includes(`"${pid}"`)); hub.plugin.requestSave(); }
+export function ctHapusPasien(hub: HubView, pid: string) { const x = akar(hub); for (const k of ["ctBalans", "ctHemo", "ctLuka", "ctNeuro", "ctPed", "ctLapor", "ctTf"]) { const d = x[k] as { p?: Any } | undefined; if (d?.p) delete d.p[pid]; } for (const k of ["ctTimer", "ctTf", "ctEkg", "ctLapor"]) { const d = x[k] as { L?: { pid?: string }[] } | undefined; if (d?.L) d.L = d.L.filter((y) => y.pid !== pid); } const u = x.ctUmum as Umum | undefined; if (u?.riw) u.riw = u.riw.filter((r) => r.pid !== pid); const c = x.ctCadangan as Cad[] | undefined; if (c) x.ctCadangan = c.filter((y) => !JSON.stringify(y.d).includes(`"${pid}"`)); hub.plugin.requestSave(); }
 
 // ---------------------------------------------------------------- umum: favorit, pemakaian, riwayat
-export interface Riw { id: string; t: number; alat: Page; judul: string; teks: string; pid?: string; d?: unknown; /** id kalkulator bila berasal dari Kalkulator klinis */ kalk?: string }
+export interface Riw { id: string; t: number; alat: Page; judul: string; teks: string; pid?: string; d?: unknown; /** id kalkulator bila berasal dari Kalkulator klinis */ kalk?: string; /** 10.1: angka pasien yang dipakai hitungan ini, supaya koreksinya bisa ditelusuri */ f?: Record<string, string> }
 interface Umum { riw: Riw[]; n: Record<string, number>; akhir: string[]; fav: string[]; pin: string[] }
 export const umum = (hub: HubView) => ct<Umum>(hub, "ctUmum", () => ({ riw: [], n: {}, akhir: [], fav: [], pin: [] }));
 export function pakai(hub: HubView, id: Page) { const u = umum(hub); if (u.akhir[0] === id) return; u.n[id] = (u.n[id] ?? 0) + 1; u.akhir = [id, ...u.akhir.filter((x) => x !== id)].slice(0, 14); hub.plugin.requestSave(); }
 export const favAlat = (hub: HubView, id: string) => { const u = umum(hub), on = !u.fav.includes(id); u.fav = on ? [...u.fav, id] : u.fav.filter((x) => x !== id); hub.plugin.requestSave(); return on; };
+/** Angka pasien mana yang benar-benar muncul pada isian atau teks hasilnya. Tidak menebak: hanya yang nilainya sama persis dengan yang tercatat. */
+function pakaiFakta(hub: HubView, pid: string, teks: string, d: unknown): Record<string, string> | undefined { const o: Record<string, string> = {}, A = d && typeof d === "object" ? Object.entries(d as Record<string, unknown>) : [], N: Record<string, string[]> = { bb: ["w", "bb", "berat"], tb: ["h", "tb", "tinggi"], "lab:cr": ["scr", "cr", "kreatinin"], "lab:na": ["na"], "lab:k": ["k"], "lab:alb": ["alb"], "lab:hb": ["hb"] }; for (const k in N) { const v = nilaiP(hub, pid, k); if (!v || v.f.a === undefined) continue; if (teks.includes(teksNilai(v.f)) || A.some(([q, x]) => N[k].includes(q.toLowerCase()) && parseFloat(String(x).replace(",", ".")) === v.f.a)) o[k] = v.f.id; } return Object.keys(o).length ? o : undefined; }
 /** Simpan satu hasil ke riwayat (maks. 200, terbaru dulu). Hasil identik berturut-turut tidak digandakan. */
-export function riwayat(hub: HubView, r: Omit<Riw, "id" | "t">) { const u = umum(hub), a = u.riw[0]; if (a && a.judul === r.judul && a.teks === r.teks && a.pid === r.pid && Date.now() - a.t < 6e5) { a.t = Date.now(); hub.plugin.requestSave(); return a; } const x = { id: uid(), t: Date.now(), ...r }; u.riw.unshift(x); u.riw.length = Math.min(u.riw.length, 200); hub.plugin.requestSave(); return x; }
+export function riwayat(hub: HubView, r: Omit<Riw, "id" | "t">) { const u = umum(hub), a = u.riw[0]; if (a && a.judul === r.judul && a.teks === r.teks && a.pid === r.pid && Date.now() - a.t < 6e5) { a.t = Date.now(); hub.plugin.requestSave(); return a; } const x: Riw = { id: uid(), t: Date.now(), ...r }; if (x.pid) x.f = pakaiFakta(hub, x.pid, x.teks, x.d); u.riw.unshift(x); u.riw.length = Math.min(u.riw.length, 200); hub.plugin.requestSave(); return x; }
 
 // ---------------------------------------------------------------- pasien
 export const pasienAktif = (hub: HubView): CpptPatient | undefined => { const id = PT(hub).pid; return id ? cppt(hub).patients.find((x) => x.id === id) : undefined; };
+/** 10.1: pasien untuk halaman alat selalu pasien yang sedang dikerjakan. Dulu, tanpa pasien aktif, alat memilihkan pasien pertama di bangsal. */
+export const pidKini = (hub: HubView): string => pasienAktif(hub)?.id ?? "";
 export const pasien = (hub: HubView, pid: string | undefined) => (pid ? cppt(hub).patients.find((x) => x.id === pid) : undefined);
 export const pasienDirawat = (hub: HubView) => cppt(hub).patients.filter((x) => !x.done).sort((a, b) => (a.room || "~").localeCompare(b.room || "~") || a.name.localeCompare(b.name));
 /** Inisial untuk mode privasi & anonimisasi: "Ny. Sitti Aminah" → "Ny. S. A.". */
@@ -53,6 +59,7 @@ export const identitas = (p: CpptPatient) => [p.age, p.sex === "L" ? "laki-laki"
 // ---------------------------------------------------------------- keluar: CPPT, catatan, PDF
 /** Kirim ke CPPT setelah pengguna melihat pasien tujuan & isi teksnya. Pasien tujuan wajib sama dengan pemilik data. */
 export async function keCppt(hub: HubView, teks: string, o: { pid?: string; bagian?: "o" | "p" | "a"; judul?: string } = {}): Promise<boolean> {
+	if (tanganiSisip(hub, teks, o.bagian)) return true;
 	const a = pasienAktif(hub), c = pasien(hub, o.pid) ?? (o.pid ? undefined : a), beda = !!(o.pid && a && a.id !== o.pid); if (o.pid && !c) { new Notice("Pasien pemilik data ini sudah tidak ada di CPPT"); return false; }
 	const ok = await dsConfirm(hub.contentEl, { title: c ? `Simpan ke CPPT ${namaP(hub, c)}?` : "Simpan ke CPPT?", message: `${beda ? `Perhatian: pasien aktif saat ini ${namaP(hub, a!)}, sedangkan data ini milik ${namaP(hub, c!)}.\n\n` : ""}${teks}\n\n${c ? `${identitas(c)}. Masuk ke bagian ${o.bagian === "p" ? "Planning" : o.bagian === "a" ? "Assessment" : "Objektif"} catatan baru; masih bisa diubah sebelum disimpan.` : "Belum ada pasien aktif; pilih pasiennya di langkah berikutnya."}`, confirm: c ? "Masukkan ke catatan" : "Pilih pasien", danger: beda }); if (!ok) return false;
 	const pre = { [o.bagian ?? "o"]: teks } as { o?: string }; if (c) cpptPrefillFor(hub, c.id, pre); else cpptPrefill(hub, pre); return true;

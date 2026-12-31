@@ -468,4 +468,4 @@ const akne: Tool = (hub, el) => {
 };
 
 export const T3: Record<string, Tool> = { demam, dengue, hitjenis, alvarado, hernia, jahit, tetanus, tinea, skabies, kusta, akne };
-void tiles;
+

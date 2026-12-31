@@ -8,7 +8,7 @@
  */
 import { normalizePath, Notice } from "obsidian";
 import type { HubView } from "./hub-view";
-import { alertBox, btn, card, copy, empty, fmtN, note, pdfBuild, pdfSave, result, seg, select, store, table, tabs, text, toggle } from "./kit";
+import { isoDay, alertBox, btn, card, copy, empty, fmtN, note, pdfBuild, pdfSave, select, store, table, tabs, text, toggle } from "./kit";
 import { md } from "./f-ref";
 import { agenda } from "./agenda";
 import { bestChart, gInterp, gTab } from "./f-growth";
@@ -18,7 +18,7 @@ import { tanya } from "./ui/ds";
 interface Rec { bb?: number; tb?: number; cara?: "B" | "T"; lila?: number; lk?: number; vitA?: boolean; asi?: boolean; edema?: boolean; note?: string }
 interface Balita { id: string; nama: string; nik?: string; sex: "L" | "P"; dob: string; ortu: string; alamat?: string; bbl?: number; kms: boolean; imun?: Record<string, string>; rec: Record<string, Rec>; w?: Record<string, number> }
 interface PosState { nama: string; desa: string; kader: string; bulan: string; list: Balita[]; sasaran: number; tab: string; sel: string; q: string }
-const ym0 = () => new Date().toISOString().slice(0, 7);
+const ym0 = () => isoDay().slice(0, 7);
 function ps(hub: HubView): PosState {
 	const s = store<PosState>(hub, "posyandu", () => ({ nama: "", desa: "", kader: "", bulan: ym0(), list: [], sasaran: 0, tab: "timbang", sel: "", q: "" }));
 	s.tab ??= "timbang"; s.sel ??= ""; s.q ??= ""; s.kader ??= "";
@@ -327,7 +327,7 @@ function laporan(hub: HubView, el: HTMLElement, s: PosState) {
 	}, "soft");
 	btn(a, "Salin ringkasan", "copy", () => void copy(`Rekap Posyandu ${s.nama} ${s.desa ? "– " + s.desa : ""} ${ymTxt(ym)}\nS=${R.S} K=${R.K} D=${R.D} N=${R.N} T=${R.T} 2T=${R.T2} BB/U<−3SD=${R.bgm}\nK/S ${pct(R.K, R.S)} · D/S ${pct(R.D, R.S)} · N/D ${pct(R.N, R.D)} · N/S ${pct(R.N, R.S)}\nStunting ${R.tbu[0] + R.tbu[1]} · Wasting ${R.bbtb[0] + R.bbtb[1]} · Rujuk ${R.rujuk.length}`), "soft");
 	text(el, "Nama kader pelapor (untuk PDF)", s.kader, (v) => { s.kader = v; hub.plugin.requestSave(); });
-	void result; void seg;
+	
 }
 
 const PANDUAN = `## Arti SKDN

@@ -159,8 +159,8 @@ export function rxLine(it: RxItem, pt: Patient): RxLine {
 	const aw = ageWarn(d, pt);
 	const base: RxLine = { r: it.r, s: it.s, d, warn: aw };
 	if (!it.kg || !d) return base;
-	if (!(pt.w > 0)) return { ...base, warn: [aw, "Isi BB (atau usia) pasien agar dosis dihitung."].filter(Boolean).join(" ") };
 	const picked = it.kg.reg !== undefined && d.regs[it.kg.reg] ? { reg: d.regs[it.kg.reg], idx: it.kg.reg } : autoReg(d, pt);
+	/* 11.0: hanya regimen per kg yang memerlukan berat; regimen tetap untuk dewasa tetap ditulis */ if (!(pt.w > 0) && (!picked || picked.reg.kind === "kg" || picked.reg.kind === "kgday")) return { ...base, warn: [aw, "Dosis per kg belum dihitung karena berat badan belum dicatat."].filter(Boolean).join(" ") };
 	if (!picked) return { ...base, warn: [aw, "Tidak ada regimen terhitung untuk pasien ini — dosis statis ditampilkan."].filter(Boolean).join(" ") };
 	const reg = picked.reg;
 	const c = calc(reg, pt);
@@ -214,7 +214,7 @@ export function parseAgeMonths(s: string, who: "anak" | "dewasa"): number | null
 	if (wk && !hit) { m += /hari|hr/.test(wk[2]) ? parseFloat(wk[1]) / 30 : parseFloat(wk[1]) / 4.345; hit = true; }
 	if (!hit) { const n = parseFloat(t); if (isFinite(n)) { m = n * 12; hit = true; } }
 	if (!hit) return null;
-	void who;
+	
 	return m;
 }
 

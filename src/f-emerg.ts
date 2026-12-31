@@ -3,6 +3,7 @@
  * Algoritma mengikuti AHA 2020 (pembaruan fokus 2023/2025), WAO 2020 (anafilaksis), AES 2016/ESETT (status epileptikus),
  * dan konsensus ADA/EASD 2024 (krisis hiperglikemia). Ditulis ulang ringkas; selalu ikuti protokol RS setempat.
  */
+import { ingatPasien, isianObjek } from "./shell/state";
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { play } from "./sound";
@@ -112,7 +113,9 @@ export const flowById = (id: string) => FLOWS.find((f) => f.id === id);
 interface CBEvent { t: number; k: string; l: string; d?: string }
 interface CBSession { id: string; start: number; end?: number; pid: string; peds: boolean; w: number; events: CBEvent[]; cycle: number; lastEpi: number; shocks: number; rhythm: string; outcome?: string; ht: Record<string, boolean> }
 interface ES { tab: string; flow: string; path: string[]; cur: CBSession | null; logs: CBSession[] }
-const ui = { tab: "code", flow: "", path: [] as string[], view: "" };
+const ui = { tab: "code", flow: "", path: [] as string[], view: "", awal: { peds: false, w: 0 } }; isianObjek("codeblue", ui, "awal");
+/** Langkah algoritma yang sedang ditelusuri milik satu pasien; pasien berikutnya mulai dari langkah pertama. */
+ingatPasien("algoritma", { get: () => (ui.flow && ui.path.length > 1 ? { flow: ui.flow, path: [...ui.path] } : undefined), set: (v) => { const m = v as { flow: string; path: string[] } | undefined; if (m) { ui.flow = m.flow; ui.path = m.path; } else ui.path = []; } });
 
 function es(hub: HubView): ES { return store<ES>(hub, "emerg", () => ({ tab: "code", flow: "", path: [], cur: null, logs: [] })); }
 
@@ -193,12 +196,12 @@ function renderCode(hub: HubView, el: HTMLElement, s: ES) {
 		big.createSpan({ cls: "mp-cb-bigbtn-t", text: "MULAI CODE BLUE" });
 		big.createSpan({ cls: "mp-cb-bigbtn-s", text: "Waktu mulai dicatat sekarang" });
 		const opt = hero.createDiv("mp-cb-startopt");
-		let pid = ""; let peds = false; let w = 0;
+		let pid = ""; const awal = ui.awal;
 		patientSelect(opt, hub, "", (v) => (pid = v), "Pasien (opsional)");
-		seg(opt, [["d", "Dewasa"], ["a", "Anak"]], "d", (v) => (peds = v === "a"), "Pasien");
-		num(opt, "Berat badan (anak)", "", (v) => (w = v), { unit: "kg", w: "120px" });
+		seg(opt, [["d", "Dewasa"], ["a", "Anak"]], awal.peds ? "a" : "d", (v) => (awal.peds = v === "a"), "Pasien");
+		num(opt, "Berat badan (anak)", awal.w || "", (v) => (awal.w = isFinite(v) ? v : 0), { unit: "kg", w: "120px" });
 		big.onclick = () => {
-			s.cur = { id: uid(), start: Date.now(), pid, peds, w: isFinite(w) ? w : 0, events: [{ t: Date.now(), k: "start", l: "Code blue dimulai — RJP dimulai" }], cycle: Date.now(), lastEpi: 0, shocks: 0, rhythm: "", ht: {} };
+			s.cur = { id: uid(), start: Date.now(), pid, peds: awal.peds, w: awal.w, events: [{ t: Date.now(), k: "start", l: "Code blue dimulai — RJP dimulai" }], cycle: Date.now(), lastEpi: 0, shocks: 0, rhythm: "", ht: {} };
 			save(hub); play("hit"); hub.renderPage();
 		};
 		note(el, "Satu ketukan mencatat jam. Timer RJP berbunyi tiap 2 menit untuk cek irama & ganti kompresor; pengingat epinefrin menyala setelah 3 menit. Catatan bisa diekspor ke PDF atau dimasukkan ke CPPT.", "blue");
@@ -351,7 +354,7 @@ function renderLogs(hub: HubView, el: HTMLElement, s: ES) {
 		btn(a, "Salin teks", "copy", () => void copy(sessionText(hub, c)));
 		const pw = el.createDiv("mp-k-row");
 		let pid = c.pid;
-		patientSelect(pw, hub, pid, (v) => (pid = v), "Masukkan ke CPPT pasien");
+		patientSelect(pw, hub, pid, (v) => (pid = v), "Masukkan ke CPPT pasien", true, false);
 		btn(pw, "Tambah ke CPPT", "clipboard-plus", () => { if (addCpptNote(hub, pid, { s: "", o: sessionText(hub, c), a: "Henti jantung — " + (c.outcome ?? ""), p: c.outcome === "ROSC" ? "Perawatan pasca-ROSC: target SpO₂ 92–98%, MAP ≥65, EKG 12 sadapan, cari penyebab" : "" })) { c.pid = pid; save(hub); } });
 		btn(el.createDiv("mp-k-row"), "Hapus catatan ini", "trash-2", async () => { if (await tanya("Hapus catatan resusitasi ini?")) { s.logs = s.logs.filter((x) => x.id !== c.id); ui.view = ""; save(hub); hub.renderPage(); } }, "ghost");
 		return;

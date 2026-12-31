@@ -37,6 +37,8 @@ import { periksaDraf } from "./alur/draf";
 import { kenali, lupakan, naikkanVersi, pulihkanJurnal } from "./alur/perangkat";
 import { terapkanLuar } from "./alur/luar";
 import { catatNaik } from "./alur/salinan";
+import { naikkanSkema, siapSimpan } from "./alur/naik";
+import { diamkanSemua } from "./padu/peristiwa";
 export type { MedProTheme };
 export interface MedProSettings { sound: boolean; confetti: boolean; noteFolder: string; anatHD?: boolean; /** 5.6: model anatomi 3D — "m" laki-laki, "f" perempuan */ anatModel?: "m" | "f"; /** 7.3: tampilan atlas 3D */ anatLook?: string; anatLight?: string; anatAO?: boolean; anatHair?: boolean; anatBg?: string; anatLefty?: boolean; anatPanelOff?: boolean; /** 7.3: penanda kamera cepat per model */ anatCams?: Record<string, { n: string; p: number[]; t: number[] }[]>; theme?: MedProTheme; gameRibbon?: boolean; /** 8.0: preferensi Pusat tampilan */ ui?: UiPrefs }
 /** 5.0: `game` = progres Pixel Clinic (terpisah dari data klinis); `pclImportChecked` = impor plugin lama sudah dicek. */
@@ -65,7 +67,7 @@ export default class MedProPlugin extends Plugin {
 		med(this);
 		// 10.0: catatan perangkat ini yang belum sampai ke berkas dikembalikan; dua versi yang bertabrakan disimpan keduanya
 		this.dasar = raw ? JSON.stringify(raw) : null; kenali(this); { const a = pulihkanJurnal(this), b = periksaDraf(this); this.kabar = { pulih: a.pulih + b.pulih, bentrok: a.bentrok + b.bentrok }; kenali(this); }
-		catatNaik(this, raw);
+		catatNaik(this, raw); naikkanSkema(this, raw as { version?: string; med?: Record<string, unknown> } | null, this.dasar);
 		syncLetterhead(this);
 		this.data.version = this.manifest.version;
 		setOcrPlugin(this);
@@ -87,6 +89,7 @@ export default class MedProPlugin extends Plugin {
 		this.addCommand({ id: "open", name: "Buka MedPro", callback: () => void this.open() });
 		// 8.0: tema "ikut Obsidian" langsung menyesuaikan saat Obsidian berganti terang/gelap
 		this.registerEvent(this.app.workspace.on("css-change", () => this.applyTheme()));
+		this.addCommand({ id: "panel-cepat", name: "Panel cepat (alat di samping halaman)", callback: async () => { const v = await this.open(); v.panel(); } });
 		this.addCommand({ id: "palette", name: "Cari di MedPro / palet perintah", callback: async () => { const v = await this.open(); v.palette(); } });
 		// 5.0: Pixel Clinic — game simulasi klinik di tab tersendiri
 		this.registerView(VIEW_TYPE_PCL, (leaf) => new ClinicGameView(leaf, this));
@@ -136,25 +139,29 @@ export default class MedProPlugin extends Plugin {
 			await fcStartup(this);
 		} catch (e) { console.error("MedPro flashcard: gagal memulai", e); }
 	}
-	onunload() { void import("./fc/store").then(({ fcFlush }) => fcFlush()); unloadGeo();
+	onunload() { void import("./fc/store").then(({ fcFlush }) => fcFlush()); unloadGeo(); diamkanSemua();
 		disposeAnat3D(); stopMusic(); void disposeOcr();
 		if (this.saveTimer) { window.clearTimeout(this.saveTimer); naikkanVersi(this); void this.saveData(this.data); }
 	}
 
+	/** 10.1: naik setiap ada yang disimpan atau diganti dari luar. Ingatan singkat (fakta pasien, indeks pencarian) memakainya untuk tahu kapan menyusun ulang. */
+	rev = 0;
 	private saveReqL = new Set<() => void>();
 	private savedL = new Set<() => void>();
 	onSaveRequest(f: () => void) { this.saveReqL.add(f); return () => { this.saveReqL.delete(f); }; }
 	onSaved(f: () => void) { this.savedL.add(f); return () => { this.savedL.delete(f); }; }
-	private async persist() { naikkanVersi(this); const s = JSON.stringify(this.data); await this.saveData(this.data); this.dasar = s; for (const f of [...this.savedL]) { try { f(); } catch { /* */ } } }
+	/** Lebih dari nol selama pemeriksaan mandiri berjalan: halaman yang dibuka otomatis tidak boleh menulis data. */
+	tahanSimpan = 0; perluSimpan = false;
+	private async persist() { if (this.tahanSimpan > 0) { this.perluSimpan = true; return; } /* 11.0: data versi lama disalin dulu sebelum penyimpanan pertama */ const t = siapSimpan(); if (t) await t; naikkanVersi(this); const s = JSON.stringify(this.data); await this.saveData(this.data); this.dasar = s; for (const f of [...this.savedL]) { try { f(); } catch { /* */ } } }
 	requestSave() {
-		if (this.saveTimer) window.clearTimeout(this.saveTimer);
+		this.rev++; if (this.saveTimer) window.clearTimeout(this.saveTimer);
 		this.saveTimer = window.setTimeout(() => { this.saveTimer = null; void this.persist(); }, 400);
 		for (const f of [...this.saveReqL]) { try { f(); } catch { /* */ } }
 	}
 	/** 10.0: Obsidian memanggil ini saat data.json diganti layanan sinkronisasi selagi MedPro terbuka. */
 	async onExternalSettingsChange() {
 		const raw = (await this.loadData()) as Record<string, unknown> | null; if (!raw || typeof raw !== "object" || !raw.med) return;
-		naikkanVersi(this); const h = terapkanLuar(this, raw, this.dasar, this.app.workspace.getLeavesOfType(VIEW_TYPE_PCL).length > 0); this.dasar = JSON.stringify(raw);
+		naikkanVersi(this); const h = terapkanLuar(this, raw, this.dasar, this.app.workspace.getLeavesOfType(VIEW_TYPE_PCL).length > 0); this.dasar = JSON.stringify(raw); this.rev++;
 		if (h.simpan) this.requestSave(); if (h.bentrok + h.draf) this.kabariBentrok(h.bentrok + h.draf); if (h.ambil + h.umum + h.bentrok + h.draf) { this.applyTheme(); this.refreshViews(true); }
 	}
 	/** 10.0: beri tahu tanpa menyebut nama pasien. */
@@ -298,8 +305,8 @@ class MedProSettingTab extends PluginSettingTab {
 		new Setting(el).setName("Efek suara").addToggle((t) => t.setValue(p.data.settings.sound).onChange((v) => { p.data.settings.sound = v; configureSound({ enabled: v, sfxVol: 0.6, musicVol: 0.4 }); p.requestSave(); }));
 		new Setting(el).setName("Konfeti saat skor sempurna").addToggle((t) => t.setValue(p.data.settings.confetti).onChange((v) => { p.data.settings.confetti = v; p.requestSave(); }));
 		new Setting(el).setName("Folder catatan MedPro").setDesc("Untuk catatan penyakit/resep yang disimpan dan file cadangan.").addText((t) => t.setValue(p.data.settings.noteFolder).onChange((v) => { p.data.settings.noteFolder = v.trim() || "MedPro"; p.requestSave(); }));
-		new Setting(el).setName("Model anatomi 3D HD").setDesc("Model HD (±7 juta segitiga; laki-laki ±22 MB, perempuan ±23 MB) diunduh sekali dari GitHub Release lalu dipakai offline. Matikan untuk mode ringan (lebih hemat memori & kuota di HP; perempuan ringan ±7,4 MB). Bisa juga diganti dari tombol HD/Ringan di halaman Anatomi 3D.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Buka ulang halaman Anatomi 3D untuk menerapkan."); }));
-		{ const box = el.createDiv(); void packManager(box, p); } // 5.8: kelola paket model 3D
+		new Setting(el).setName("Anatomy Lab: utamakan model HD").setDesc("Berlaku bila paket HD sudah dipasang (laki-laki 12,9 MB, perempuan 13,9 MB) dari tombol Model dan mutu di Anatomy Lab. Matikan untuk memakai model ringan, yang lebih hemat memori di HP.").addToggle((t) => t.setValue(p.data.settings.anatHD !== false).onChange((v) => { p.data.settings.anatHD = v; p.requestSave(); new Notice("Berlaku saat Anatomy Lab dibuka lagi."); }));
+		{ const box = el.createDiv(); void packManager(box, p); } 
 		new Setting(el).setHeading().setName("Pixel Clinic (game simulasi klinik)");
 		new Setting(el).setName("Ikon Pixel Clinic di ribbon").setDesc("Game berjalan di tab tersendiri dan memakai database penyakit, obat, pemeriksaan fisik & prosedur MedPro. Tetap bisa dibuka dari bagian 🎮 Pixel Clinic di menu samping, kartu paling akhir di Beranda, tombol Latih di halaman penyakit, atau perintah \"Buka Pixel Clinic\". Perubahan ikon berlaku setelah Obsidian dimuat ulang.")
 			.addToggle((t) => t.setValue(p.data.settings.gameRibbon !== false).onChange((v) => { p.data.settings.gameRibbon = v; p.requestSave(); }))

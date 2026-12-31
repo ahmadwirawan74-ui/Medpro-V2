@@ -13,7 +13,7 @@
 	--v3-elev-h: 0 2px 4px rgba(15, 23, 42, .07), 0 22px 44px -24px rgba(15, 23, 42, .45);
 	--v3-in: color-mix(in srgb, var(--background-secondary) 55%, var(--background-primary));
 }
-.theme-dark .mp { --v3-elev: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 34px -20px rgba(0, 0, 0, .75); --v3-elev-h: 0 2px 6px rgba(0, 0, 0, .4), 0 24px 48px -24px rgba(0, 0, 0, .85); }
+.mp.is-dark { --v3-elev: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 34px -20px rgba(0, 0, 0, .75); --v3-elev-h: 0 2px 6px rgba(0, 0, 0, .4), 0 24px 48px -24px rgba(0, 0, 0, .85); }
 
 @keyframes mp-v3-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes mp-v3-pop { 0% { transform: scale(.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
@@ -93,7 +93,6 @@
 .mp .mp-k-res-l { font-size: 12.5px; font-weight: 750; color: var(--text-muted); text-transform: none; letter-spacing: 0; }
 .mp .mp-k-res-v { font-size: 1.75em; font-weight: 900; letter-spacing: -.03em; background: linear-gradient(120deg, color-mix(in srgb, var(--t, var(--c, #2563eb)) 85%, var(--text-normal)), color-mix(in srgb, var(--t, var(--c, #2563eb)) 55%, var(--text-normal))); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
 .mp .mp-k-res.is-big .mp-k-res-v { font-size: 2.3em; }
-.mp .mp-k-res-v.is-counting { filter: blur(.3px); }
 .mp .mp-k-res::after { content: "ketuk untuk salin"; position: absolute; right: 12px; top: 10px; font-size: 10.5px; font-weight: 800; color: var(--text-muted); opacity: 0; transition: opacity .2s; }
 @media (hover: hover) { .mp .mp-k-res:hover::after { opacity: .8; } .mp .mp-k-res:hover { box-shadow: 0 16px 30px -20px var(--t, var(--c, #2563eb)); } }
 .mp .mp-k-res.is-copied::after { content: "✓ disalin"; opacity: 1; color: #16a34a; }

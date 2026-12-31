@@ -4,6 +4,7 @@
  * Rujukan: IDSA/ATS CAP 2019, IDSA cUTI 2025 & ISK 2010, IDSA SSTI 2014, IDSA meningitis 2004/ESCMID 2016, Surviving Sepsis 2021,
  * Sanford Guide 2025, PPK Kemenkes & PPRA. Selalu sesuaikan pola kuman & kebijakan PPRA RS.
  */
+import { isianObjek } from "./shell/state";
 import type { HubView } from "./hub-view";
 import { alertBox, badge, btn, card, fmtN, note, num, pageHead, result, save, searchBox, seg, store, table, tabs, text, toggle, Tone } from "./kit";
 import { nrm } from "./med-ui";
@@ -59,12 +60,13 @@ const ORG = ["E. coli", "K. pneumoniae", "P. aeruginosa", "A. baumannii", "S. au
 const ABX = ["Ampisilin", "Amoksisilin-klavulanat", "Seftriakson", "Sefepim", "Piperasilin-tazobaktam", "Meropenem", "Siprofloksasin", "Levofloksasin", "Gentamisin", "Amikasin", "Kotrimoksazol", "Nitrofurantoin", "Vankomisin", "Oksasilin", "Klindamisin"];
 interface AS { abg: Record<string, Record<string, number>>; abgName: string; abgYear: string; crcl: number }
 const ui = { tab: "infeksi", q: "", grp: "", allergy: false, open: "" };
+isianObjek("abx", ui, "allergy");
 const as = (hub: HubView) => store<AS>(hub, "abx", () => ({ abg: {}, abgName: "", abgYear: "", crcl: NaN }));
 
 export function renderAbx(hub: HubView, el: HTMLElement) {
 	const s = as(hub);
 	pageHead(el, { icon: "shield-plus", title: "Antibiotik empiris", sub: "Pilihan per jenis infeksi dengan alternatif alergi penisilin, penyesuaian dosis ginjal, dan antibiogram lokal yang bisa Anda isi sendiri", color: "#0f766e" });
-	tabs(el, [{ id: "infeksi", label: "Per infeksi", icon: "list" }, { id: "ginjal", label: "Dosis ginjal", icon: "filter" }, { id: "abg", label: "Antibiogram lokal", icon: "grid-3x3" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
+	tabs(el, [{ id: "infeksi", label: "Per infeksi", icon: "list" }, { id: "ginjal", label: "Dosis ginjal", icon: "filter" }, { id: "abg", label: "Antibiogram lokal", icon: "layout-grid" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
 	if (ui.tab === "infeksi") infeksi(hub, el, s);
 	else if (ui.tab === "ginjal") ginjal(hub, el, s);
 	else abg(hub, el, s);
@@ -126,7 +128,7 @@ function ginjal(hub: HubView, el: HTMLElement, s: AS) {
 	upd();
 }
 function abg(hub: HubView, el: HTMLElement, s: AS) {
-	const b = card(el, { title: "Antibiogram lokal (% sensitif)", icon: "grid-3x3", sub: "Isi dari laporan mikrobiologi/PPRA RS Anda. Nilai < 80% ditandai merah dan memunculkan peringatan pada panduan infeksi." });
+	const b = card(el, { title: "Antibiogram lokal (% sensitif)", icon: "layout-grid", sub: "Isi dari laporan mikrobiologi/PPRA RS Anda. Nilai < 80% ditandai merah dan memunculkan peringatan pada panduan infeksi." });
 	const r = b.createDiv("mp-k-row");
 	text(r, "Nama RS / unit", s.abgName, (v) => { s.abgName = v; save(hub); });
 	text(r, "Periode", s.abgYear, (v) => { s.abgYear = v; save(hub); }, { ph: "2025", w: "120px" });

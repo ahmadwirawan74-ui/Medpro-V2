@@ -2,7 +2,7 @@
  * MedPro 4.7 — Komponen kecil untuk alat interaktif Bagian klinis: SVG, chip, ubin skor, cincin hasil, pita nilai, vonis.
  */
 import type { HubView } from "./hub-view";
-import { store } from "./kit";
+import { store, toN } from "./kit";
 import { diseaseById } from "./med-dis";
 import { openDisease } from "./medis3";
 
@@ -20,17 +20,22 @@ export function svg(parent: Element, w: number, h: number, cls = ""): SVGSVGElem
 }
 export function txt(parent: Element, x: number, y: number, t: string, a: Record<string, string | number> = {}) { const e = S("text", { x, y, ...a }, parent); e.textContent = t; return e; }
 export const fmt = (n: number, d = 1) => (Number.isFinite(n) ? n.toLocaleString("id-ID", { maximumFractionDigits: d }) : "–");
-export const num = (v: string | number) => { if (typeof v === "number") return v; const n = parseFloat(String(v).replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
+export const num = (v: string | number) => toN(v);
 
 /** Nilai alat yang disimpan per pengguna (tetap ada saat halaman dibuka lagi). */
+/** Isian awal alat yang berupa angka contoh. Selama belum diubah, alatnya memberi tahu bahwa hasilnya bukan milik pasien. */
+const AWAL = new Map<string, string>(), CONTOH = new Set("visus spiro tensi dipstik kdigo aki janin tfu dm metsin hitjenis jahit tetanus kusta akne".split(" ")); let KEEP: (() => void) | null = null;
+export const masihContoh = (hub: HubView, key: string): boolean => CONTOH.has(key) && AWAL.has(key) && JSON.stringify(store<Record<string, unknown>>(hub, "bgtv", () => ({}))[key]) === AWAL.get(key);
+export const saatKeep = (f: (() => void) | null) => { KEEP = f; };
 export function tv<T extends object>(hub: HubView, key: string, def: () => T): T {
+	if (CONTOH.has(key)) AWAL.set(key, JSON.stringify(def()));
 	const s = store<Record<string, unknown>>(hub, "bgtv", () => ({}));
 	if (!s[key] || typeof s[key] !== "object") s[key] = def();
 	const v = s[key] as T; const d = def() as Record<string, unknown>;
-	for (const k of Object.keys(d)) if ((v as Record<string, unknown>)[k] === undefined) (v as Record<string, unknown>)[k] = d[k];
+	for (const k of Object.keys(d)) { const q = (v as Record<string, unknown>)[k]; if (q === undefined) (v as Record<string, unknown>)[k] = d[k]; else if (q === null && typeof d[k] === "number") (v as Record<string, unknown>)[k] = NaN; }
 	return v;
 }
-export const keep = (hub: HubView) => hub.plugin.requestSave();
+export const keep = (hub: HubView) => { hub.plugin.requestSave(); KEEP?.(); };
 
 export function sec(el: HTMLElement, title: string, sub = "", cls = ""): HTMLElement {
 	const w = el.createDiv("mp-bt-sec " + cls);

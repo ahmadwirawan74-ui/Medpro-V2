@@ -1,20 +1,24 @@
 /**
  * MedPro 1.2 — mode klinis di atlas 3D: luka bakar (%TBSA + Parkland), dermatom & nyeri alih, lokalisasi lesi neurologis, titik auskultasi.
  */
-import { Notice, setIcon } from "obsidian";
+import { Notice} from "obsidian";
 import type { HubView } from "./hub-view";
+import { ingatPasien, penunjukPasien } from "./shell/state";
 import type { Atlas3D } from "./anat3d-viewer";
 import { AObj, objects, sysGeo } from "./anat3d-store";
 import { DERMS, dermColor, REFERRED, SEGS, segNines, segPct, skinMap } from "./f-skinmap";
 import { DEFICITS, LOCS, Loc } from "./f-neuro-data";
 import { addCpptNote, patientSelect } from "./f-common";
-import { alertBox, btn, bullets, clamp, fmtN, grid, kv, note, num, result, seg, select, table, toggle, Tone } from "./kit";
-import { DISEASES } from "./med-dis";
+import { alertBox, btn, bullets, fmtN, grid, kv, note, num, result, seg, select, table, Tone } from "./kit";
+import { diseaseById } from "./med-dis";
 import { openDisease } from "./medis3";
 import { play } from "./sound";
 import { pocusPanel, pocusPins, PUI } from "./f-pocus";
 import { LV, leadPanel, leadPins } from "./f-lead3d";
 import { visumPanel, visumPick, visumPins } from "./f-visum";
+/** Materi untuk penyebab lesi. Ditulis satu per satu, karena kata pertama saja pernah mengarahkan PRES ke depresi dan adenoma hipofisis ke usus besar. Penyebab tanpa materi tidak diberi tautan. */
+const MATERI_NEURO: [RegExp, string][] = [[/^perdarahan (intraserebral|putamen|talamus)/i, "perdarahan-intraserebral"], [/^stroke/i, "stroke-iskemik"], [/^(tumor otak|tumor$|tumor fosa posterior|meningioma|medulloblastoma|kraniofaringioma|adenoma hipofisis)/i, "tumor-otak"], [/^multiple sclerosis/i, "sklerosis-multipel"], [/^bell/i, "bells-palsy"], [/^mielitis/i, "mielitis"], [/^siringomielia/i, "siringomielia"], [/^(kompresi medula|tumor ekstramedular|abses epidural)/i, "kompresi-medula-akut"], [/^trauma( tusuk)?$|^hiperekstensi leher/i, "trauma-medula-spinalis"], [/^hnp/i, "hnp"], [/diseksi aorta/i, "aneurisma-aorta"], [/^herpes zoster/i, "herpes-zoster"], [/^otitis media/i, "oma"], [/^mononeuropati dm/i, "neuropati-diabetik"], [/^carpal tunnel/i, "cts"], [/^(kompresi di|kanal guyon)/i, "neuropati-jeratan"]];
+const materiNeuro = (t: string) => { const x = MATERI_NEURO.find(([re]) => re.test(t)); return x ? diseaseById(x[1]) : undefined; };
 
 export type ClinMode = "bakar" | "dermatom" | "neuro" | "ausk" | "pocus" | "visum" | "lead";
 export const CLIN_MODES: [ClinMode, string, string][] = [["lead", "⚡", "Elektroda & prosedur"], ["bakar", "🔥", "Luka bakar"], ["dermatom", "🗺️", "Dermatom"], ["neuro", "🧠", "Lesi neuro"], ["ausk", "🩺", "Auskultasi"], ["pocus", "🔊", "USG"], ["visum", "⚖️", "Visum"]];
@@ -59,6 +63,9 @@ export function clinPanel(mode: ClinMode, hub: HubView, el: HTMLElement, v: Atla
 
 // ================================================================ LUKA BAKAR
 const B = { depth: 2 as 1 | 2 | 3, brush: 0.06, fill: false, age: 99, w: 60, hrs: 0, method: "lb" as "lb" | "r9", paint: null as Uint8Array | null, key: "", area: null as Float32Array | null, segArea: null as Float64Array | null, pid: "" };
+/** Gambar luka bakar milik satu pasien. Saat pasien berganti disimpan di memori dan dipasang lagi bila kembali; yang digambar sebelum pasien dipilih ikut ke pasien itu. */
+ingatPasien("bakar", { get: () => (B.paint?.some((x) => x) ? { paint: B.paint, w: B.w, age: B.age, hrs: B.hrs } : undefined), sidik: () => { let n = 0; for (const x of B.paint ?? []) n = (n * 5 + x) % 1000003; return `${n}|${B.w}|${B.age}|${B.hrs}`; }, set: (v) => { const m = v as { paint: Uint8Array; w: number; age: number; hrs: number } | undefined; B.paint = m?.paint ?? null; B.w = m?.w ?? 60; B.age = m?.age ?? 99; B.hrs = m?.hrs ?? 0; } });
+penunjukPasien("bakar", (_h, pid) => { B.pid = pid; });
 const BC: Record<number, [number, number, number]> = { 1: [0.98, 0.62, 0.62], 2: [0.93, 0.22, 0.2], 3: [0.36, 0.16, 0.08] };
 function burnInit(): boolean {
 	const sm = skinMap(); if (!sm) return false;
@@ -277,6 +284,7 @@ function dermQuiz(el: HTMLElement, v: Atlas3D, ctx: ClinCtx) {
 
 // ================================================================ LESI NEUROLOGIS
 const N = { side: "r" as "l" | "r", sel: new Set<string>(), pick: "" };
+ingatPasien("lokalisasi", { get: () => (N.sel.size ? { side: N.side, sel: [...N.sel], pick: N.pick } : undefined), set: (v) => { const m = v as { side: "l" | "r"; sel: string[]; pick: string } | undefined; N.side = m?.side ?? "r"; N.sel = new Set(m?.sel ?? []); N.pick = m?.pick ?? ""; } });
 function score(l: Loc): number {
 	if (!N.sel.size) return 0;
 	let s = 0;
@@ -350,8 +358,7 @@ function neuroPanel(hub: HubView, el: HTMLElement, v: Atlas3D, ctx: ClinCtx) {
 		c.createDiv({ cls: "mp-neuro-note", text: l.note });
 		const links = c.createDiv("mp-k-chips");
 		for (const dz of l.dz) {
-			const key = dz.toLowerCase().split(/[ (]/)[0];
-			const hit = DISEASES.find((d) => d.name.toLowerCase().includes(key) || (key === "stroke" && /stroke/i.test(d.name)));
+			const hit = materiNeuro(dz);
 			if (hit) { const b = links.createEl("button", { cls: "mp-k-chip", text: "📖 " + hit.name }); b.onclick = (e) => { e.stopPropagation(); openDisease(hub, hit.id); }; }
 		}
 	}
@@ -414,4 +421,3 @@ function auskPanel(hub: HubView, el: HTMLElement, v: Atlas3D, ctx: ClinCtx) {
 	}
 	btn(el, "Buka simulator bunyi jantung & paru", "audio-lines", () => hub.navigate("mauskultasi"), "primary");
 }
-export const _clin = { burnCalc, B, D, N, score, setIcon, clamp, toggle };

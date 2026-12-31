@@ -13,9 +13,11 @@ const db = (): DB => (DBC ??= store.get<DB>(KEY, {}));
 const save = () => store.set(KEY, db());
 const DAY = 86400000;
 
+/** Penyimpan penguasaan yang baru (Anatomy Lab). Selama terpasang, jawaban kuis lama masuk ke sana dan catatan lama dibiarkan apa adanya. */
+export const PENERIMA: { f: ((base: string, benar: boolean) => void) | null } = { f: null };
 /** Catat jawaban untuk struktur (nama dasar Inggris model). */
 export function record(base: string, correct: boolean) {
-	if (!base) return;
+	if (!base) return; if (PENERIMA.f) { PENERIMA.f(base, correct); return; }
 	const d = db(); const it = d[base] ?? { n: 0, ok: 0, ease: 2.5, iv: 0, due: 0, last: 0 };
 	it.n++; if (correct) it.ok++;
 	const q = correct ? 4 : 1;
@@ -24,20 +26,4 @@ export function record(base: string, correct: boolean) {
 	it.last = Date.now(); it.due = Date.now() + (it.iv === 0 ? 10 * 60000 : it.iv * DAY);
 	d[base] = it; save();
 }
-/** Tingkat penguasaan 0..1 (−1 = belum pernah diuji). */
-export function level(base: string): number {
-	const it = db()[base]; if (!it || !it.n) return -1;
-	const acc = it.ok / it.n; const rec = Math.min(1, it.iv / 21);
-	return Math.max(0, Math.min(1, acc * 0.7 + rec * 0.3));
-}
-export function item(base: string): MItem | undefined { return db()[base]; }
-/** Struktur yang jatuh tempo (urut paling lama lewat). */
-export function dueList(limit = 30): string[] {
-	const now = Date.now(); return Object.entries(db()).filter(([, v]) => v.due <= now).sort((a, b) => a[1].due - b[1].due).slice(0, limit).map(([k]) => k);
-}
-export function stats(): { tested: number; mastered: number; due: number; total: number; acc: number } {
-	const v = Object.values(db()); const now = Date.now(); const tot = v.reduce((a, x) => a + x.n, 0), ok = v.reduce((a, x) => a + x.ok, 0);
-	return { tested: v.length, mastered: Object.keys(db()).filter((k) => level(k) >= 0.8).length, due: v.filter((x) => x.due <= now).length, total: tot, acc: tot ? ok / tot : 0 };
-}
-export function resetMastery() { DBC = {}; save(); }
 export const allMastery = (): DB => db();

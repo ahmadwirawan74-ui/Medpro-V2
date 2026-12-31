@@ -5,6 +5,7 @@
  */
 import type { HubView } from "../hub-view";
 import { newDraft, rxs, type Draft } from "../rx-pro";
+import { sudahDisimpan } from "./sidik";
 
 export interface Parked { id: string; at: number; d: Draft }
 type RSx = ReturnType<typeof rxs> & { parked?: Parked[]; draftAt?: number };
@@ -21,16 +22,18 @@ export function completeness(d: Draft): { miss: string[]; ok: boolean } {
 export const touch = (hub: HubView) => { (rxs(hub) as RSx).draftAt = Date.now(); };
 /** Parkir draf aktif (bila berisi) lalu mulai draf baru. Mengembalikan true bila ada yang diparkir. */
 export function parkAndNew(hub: HubView): boolean {
-	const s = rxs(hub) as RSx, had = !isEmptyDraft(s.draft);
-	if (had) { parked(hub).unshift({ id: Math.random().toString(36).slice(2, 9), at: s.draftAt ?? Date.now(), d: clone(s.draft) }); parked(hub).splice(30); }
+	const s = rxs(hub) as RSx, had = !isEmptyDraft(s.draft) && !sudahDisimpan(s.draft); /* yang sudah masuk riwayat tidak diparkir lagi sebagai draf */
+	if (had) { parked(hub).unshift({ id: Math.random().toString(36).slice(2, 9), at: s.draftAt ?? Date.now(), d: clone(s.draft) }); rapikan(hub); }
 	s.draft = newDraft(); s.draftAt = Date.now(); return had;
 }
 /** Lanjutkan draf terparkir: draf aktif yang berisi ikut diparkir (tidak dihapus). */
 export function resume(hub: HubView, id: string): boolean {
 	const s = rxs(hub) as RSx, P = parked(hub), i = P.findIndex((x) => x.id === id); if (i < 0) return false;
-	const [x] = P.splice(i, 1); if (!isEmptyDraft(s.draft)) P.unshift({ id: Math.random().toString(36).slice(2, 9), at: s.draftAt ?? Date.now(), d: clone(s.draft) });
+	const [x] = P.splice(i, 1); if (!isEmptyDraft(s.draft) && !sudahDisimpan(s.draft)) P.unshift({ id: Math.random().toString(36).slice(2, 9), at: s.draftAt ?? Date.now(), d: clone(s.draft) });
 	s.draft = x.d; s.draftAt = x.at; return true;
 }
 export function duplicate(hub: HubView, id: string): boolean { const P = parked(hub), x = P.find((y) => y.id === id); if (!x) return false; P.unshift({ id: Math.random().toString(36).slice(2, 9), at: Date.now(), d: clone(x.d) }); return true; }
+/** 10.1: draf yang diparkir tidak dibuang karena jumlahnya; hanya yang tidak disentuh lebih dari 60 hari, dan hanya bila sudah lebih dari 60 draf. */
+function rapikan(hub: HubView) { const P = parked(hub); for (let i = P.length - 1; i >= 60; i--) if (Date.now() - P[i].at > 60 * 864e5) P.splice(i, 1); }
 export function remove(hub: HubView, id: string): boolean { const P = parked(hub), i = P.findIndex((y) => y.id === id); if (i < 0) return false; P.splice(i, 1); return true; }
 export function ago(t: number): string { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return "baru saja"; if (m < 60) return `${m} menit lalu`; const h = Math.round(m / 60); if (h < 24) return `${h} jam lalu`; const d = Math.round(h / 24); return `${d} hari lalu`; }

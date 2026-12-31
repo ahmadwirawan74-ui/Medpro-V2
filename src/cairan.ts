@@ -10,7 +10,7 @@ import { BLOOD, FGROUPS, FLUIDS, IVDIL, NEB_DANGER, NEB_DEV, NEB_DRUGS, NEB_STEP
 import { renderCairan26 } from "./f-cairan";
 import { renderInfus, renderTransfusi } from "./f-icu";
 import { DEV_ART, NEB_ART } from "./illus";
-import { fmtN, store } from "./kit";
+import { isiN, fmtN, store } from "./kit";
 import { copyText, med, openDrug } from "./medis";
 import { DRUGS } from "./med-data";
 import { tabHub } from "./tab-hub";
@@ -171,7 +171,7 @@ function txTab(hub: HubView, el: HTMLElement) {
 	if (b.id === "prc" || b.id === "wb" || b.id === "we") {
 		const st = store<{ hb: number; tg: number }>(hub, "cx37hb", () => ({ hb: 6, tg: 10 }));
 		const row = calc.createDiv("mp-cx-crow");
-		const inp = (lab: string, v: number, on: (n: number) => void) => { const f = row.createDiv("mp-cx-cf"); f.createDiv({ cls: "mp-cx-k", text: lab }); const i = f.createEl("input", { cls: "mp-cx-cin", attr: { inputmode: "decimal" } }); i.value = fmtN(v, 1); i.oninput = () => { const n2 = parseFloat(i.value.replace(",", ".")); if (isFinite(n2)) { on(n2); out(); } }; };
+		const inp = (lab: string, v: number, on: (n: number) => void) => { const f = row.createDiv("mp-cx-cf"); f.createDiv({ cls: "mp-cx-k", text: lab }); const i = f.createEl("input", { cls: "mp-cx-cin", attr: { inputmode: "decimal" } }); i.value = isiN(v, 1); i.oninput = () => { const n2 = parseFloat(i.value.replace(",", ".")); if (isFinite(n2)) { on(n2); out(); } }; };
 		inp("BB (kg)", w, (n2) => { pt.w = n2; pt.wAuto = false; hub.plugin.requestSave(); }); inp("Hb sekarang", st.hb, (n2) => (st.hb = n2)); inp("Hb target", st.tg, (n2) => (st.tg = n2));
 		const o = calc.createDiv("mp-cx-cout");
 		const out = () => { o.empty(); const d = Math.max(0, st.tg - st.hb); const ml = d * pt.w * 4; const big = o.createDiv("mp-cx-cbig"); big.setText(`${fmtN(ml, 0)} mL`); o.createDiv({ cls: "mp-cx-csub", text: `ΔHb ${fmtN(d, 1)} × ${fmtN(pt.w, 1)} kg × 4${pt.w >= 40 ? ` ≈ ${Math.max(1, Math.round(d))} unit PRC (dewasa: 1 unit ↑ Hb ± 1 g/dL)` : " (anak: 10–15 mL/kg per kali, maks ± 20 mL/kg)"}` }); };
@@ -221,7 +221,7 @@ function nebTab(hub: HubView, el: HTMLElement) {
 		const k = dc.createDiv("mp-cx-nc");
 		const ped = pt.type === "anak";
 		const tg = k.createDiv("mp-cx-seg"); for (const [v, l] of [["anak", "🧒 Anak"], ["dewasa", "🧑 Dewasa"]] as const) { const b = tg.createEl("button", { cls: "mp-cx-segb" + (pt.type === v ? " is-on" : ""), text: l }); b.onclick = () => { pt.type = v; if (v === "dewasa" && pt.w < 30) pt.w = 60; hub.plugin.requestSave(); re(); }; }
-		const f = k.createDiv("mp-cx-cf"); f.createDiv({ cls: "mp-cx-k", text: "BB pasien (kg)" }); const i = f.createEl("input", { cls: "mp-cx-cin", attr: { inputmode: "decimal" } }); i.value = fmtN(pt.w, 1);
+		const f = k.createDiv("mp-cx-cf"); f.createDiv({ cls: "mp-cx-k", text: "BB pasien (kg)" }); const i = f.createEl("input", { cls: "mp-cx-cin", attr: { inputmode: "decimal" } }); i.value = isiN(pt.w, 1);
 		const o = k.createDiv("mp-cx-cout");
 		const out = () => {
 			o.empty(); const c = d.calc!;

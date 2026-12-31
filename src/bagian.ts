@@ -9,9 +9,10 @@ import { epiCard } from "./geo/epi-card";
 import { rnBagianCard } from "./rn/ui";
 import type { HubView, Page } from "./hub-view";
 import { PAGES } from "./hub-view";
-import { isoDay, store } from "./kit";
+import { isoDay, note, store } from "./kit";
+import { pageState } from "./shell/state";
 import { BAGIAN, Bagian, BTool, bagianById, dzOf, dzKey, allTools } from "./bagian-data";
-import { S } from "./bagian-ui";
+import { masihContoh, S, saatKeep } from "./bagian-ui";
 import { T1 } from "./bagian-t1";
 import { T2 } from "./bagian-t2";
 import { T3 } from "./bagian-t3";
@@ -37,7 +38,11 @@ interface BS { id: string; tool: string; tab: Tab; dq: string; sub: string; lvl:
 const bs = (hub: HubView) => { const s = store<BS>(hub, "bagian", () => ({ id: "", tool: "", tab: "alat", dq: "", sub: "", lvl: "", stat: "", skill: {}, last: null, q: "" })); s.skill ??= {}; s.tab ||= "alat"; return s; };
 
 /** Buka halaman Bagian (beranda, satu bagian, atau langsung satu alat). */
+/** Bagian dan alat yang terbuka ikut riwayat dan tab, jadi tombol kembali mengembalikan alat yang tepat. */
+let HB: HubView | null = null;
+pageState("mbagian", { get: () => (HB ? { id: bs(HB).id, tool: bs(HB).tool } : undefined), set: (v) => { if (HB) Object.assign(bs(HB), { id: "", tool: "" }, (v as object) ?? {}); }, title: (h) => { const s = bs(h), b = s.id ? bagianById(s.id) : undefined; return b ? b.tools.find((t) => t.id === s.tool)?.t ?? b.name : undefined; } });
 export function openBagian(hub: HubView, id = "", tool = "") {
+	if (hub.page === "mbagian") hub.pushHist();
 	const s = bs(hub); s.id = id; s.tool = tool; if (id && !tool) s.tab = s.tab || "alat";
 	if (id) s.last = { id, tool };
 	hub.scrollTopNext = true; hub.plugin.requestSave();
@@ -80,7 +85,7 @@ const ringEl = (parent: HTMLElement, pct: number, big: string, small: string, cl
 
 // ------------------------------------------------------------------ halaman
 export function renderBagian(hub: HubView, el: HTMLElement) {
-	const s = bs(hub);
+	HB = hub; const s = bs(hub);
 	const b = s.id ? bagianById(s.id) : undefined;
 	el.addClass("mp-bgn-page");
 	if (b && s.tool && RUN[s.tool] && b.tools.some((t) => t.id === s.tool)) return toolView(hub, el, b, b.tools.find((t) => t.id === s.tool)!);
@@ -340,7 +345,8 @@ function toolView(hub: HubView, el: HTMLElement, b: Bagian, t: BTool) {
 	hero.createDiv({ cls: "mp-bt-heroi", text: t.ic });
 	const ht = hero.createDiv("mp-grow"); ht.createDiv({ cls: "mp-bgn-eye", text: `Bagian ${b.name}` }); ht.createEl("h2", { cls: "mp-bt-heroh", text: t.t }); ht.createDiv({ cls: "mp-bgn-sub", text: t.d });
 	const body = root.createDiv("mp-bt-body"); body.setAttr("data-no-save", "");
-	try { RUN[t.id](hub, body); } catch (e) { console.error(e); body.createDiv({ cls: "mp-bgn-none", text: "Alat gagal dimuat." }); }
+	const ct = createDiv(); try { RUN[t.id](hub, body); } catch (e) { console.error(e); body.createDiv({ cls: "mp-bgn-none", text: "Alat gagal dimuat." }); }
+	/* angka yang terisi saat pertama dibuka hanya contoh; tandanya hilang begitu satu isian diubah */ const tanda = () => { ct.style.display = masihContoh(hub, t.id) ? "" : "none"; }; note(ct, "Angka di bawah masih contoh. Ganti dengan data pasien sebelum hasilnya dipakai.", "amber", "flask-conical-off"); body.before(ct); tanda(); saatKeep(() => { if (ct.isConnected) tanda(); });
 	const others = b.tools.filter((x) => x.id !== t.id);
 	if (others.length) { const sh = root.createDiv("mp-bgn-sec"); sh.createSpan({ text: `Alat lain di bagian ${b.name}` }); const r = root.createDiv("mp-bgn-alltools is-row"); others.forEach((x, i) => toolPill(hub, r, b, x, i)); }
 }

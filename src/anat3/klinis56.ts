@@ -314,7 +314,7 @@ function keluhanPanel(c: Ctx, el: HTMLElement) {
 		b.onclick = () => { KS.k = k.id; KS.r = k.regions[0].id; KS.dx = -1; showDx(c, null, k.regions[0]); c.redraw(); };
 	}
 	const k = KELUHAN.find((x) => x.id === KS.k)!;
-	if (k.sex === "f" && !f) el.createDiv({ cls: "mp-os-note", text: "♀ Organ untuk keluhan ini ada di model perempuan — ganti model lewat tombol ♀ di kepala halaman agar organ menyala." });
+	if (k.sex === "f" && !f) el.createDiv({ cls: "mp-os-note", text: "♀ Organ untuk keluhan ini ada di model perempuan — ganti lewat tombol Model dan mutu di kepala Anatomy Lab agar organnya menyala." });
 	const reg = k.regions.find((x) => x.id === KS.r) ?? k.regions[0];
 	if (k.grid) {
 		el.createDiv({ cls: "mp-kl-cap", text: "Ketuk regio · sisi kiri gambar = kanan pasien" });

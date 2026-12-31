@@ -1,4 +1,5 @@
 /** MedPro 9 — Studio edukasi pasien (27): lembar bergambar dari leaflet MedPro atau database penyakit, mode lansia dan orang tua, penyederhana istilah, pratinjau WhatsApp. */
+import { ingatPasien } from "../shell/state";
 import { IC, LEAFS, leafPages, leafPdf, type Leaf } from "../f-leaflet";
 import { cppt } from "../med-cppt";
 import { DISEASES } from "../med-dis";
@@ -19,6 +20,9 @@ const pj = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const dariLeaf = (L: Leaf): Dok => ({ id: uid(), asal: `Leaflet MedPro: ${L.t}`, t: L.t, color: L.color, hero: [...L.hero], foot: L.foot, sec: L.sec.map((s) => ({ ...s, p: [...s.p] })), mode: "umum", kontrol: "", bawa: "", obat: [], obatOk: false });
 function dariDz(id: string): Dok { const d = DISEASES.find((x) => x.id === id)!, a = (L: string[] | undefined, n = 4) => (L ?? []).slice(0, n); const S = [["doctor", "Apa penyakit ini?", [d.def]], ["person", "Mengapa bisa terjadi?", a(d.etio, 3)], ["alert", "Gejala yang dirasakan", a(d.klinis, 5)], ["hospital", "Perawatan di rumah", a(d.edu, 5)], ["walk", "Pola hidup sehat", a(d.non, 3)], ["alert", "Tanda bahaya: segera berobat", a(d.rujuk?.length ? d.rujuk : d.komp, 4)]] as [string, string, string[]][]; return { id: uid(), asal: `Database penyakit: ${d.name}`, t: d.name, color: "#0e7490", hero: ["doctor", "heart", "pill"], foot: "Tanyakan kepada petugas bila ada yang belum jelas.", sec: S.filter((s) => s[2].length).map(([ic, t, p]) => ({ ic, t, p })), mode: "umum", kontrol: "", bawa: "", obat: [], obatOk: false }; }
 const U = { d: null as Dok | null, lihat: "lembar" as "lembar" | "wa", sisi: "isi", q: "" };
+const khusus = (d: Dok | null): d is Dok => !!d && !!(d.obat.length || d.kontrol || d.bawa);
+/** Jadwal kontrol dan obat pada lembar milik satu pasien. Lembarnya tetap terbuka saat pasien berganti, tetapi bagian itu dikosongkan. */
+ingatPasien("leaflet", { get: () => (khusus(U.d) ? (JSON.parse(JSON.stringify(U.d)) as Dok) : undefined), set: (v) => { if (v) U.d = v as Dok; else if (khusus(U.d)) U.d = { ...U.d, id: uid(), obat: [], obatOk: false, kontrol: "", bawa: "" }; } });
 const penuh = (d: Dok): Leaf => { const S = d.sec.filter((s) => s.p.some((x) => x.trim())).map((s) => ({ ...s, p: s.p.filter((x) => x.trim()) })); if (d.obat.length && d.obatOk) S.push({ ic: "pill", t: "Jadwal obat", p: d.obat.filter((o) => o.n.trim()).map((o) => [o.n, o.j, o.w].filter(Boolean).join(", ")) }); if (d.kontrol || d.bawa) S.push({ ic: "cal", t: "Jadwal kontrol", p: [d.kontrol && `Datang kembali: ${d.kontrol}`, d.bawa && `Bawa: ${d.bawa}`].filter(Boolean) as string[] }); return { id: d.id, t: d.mode === "anak" ? `${d.t} — untuk Ayah dan Ibu` : d.t, color: d.color, hero: d.hero, sec: S, foot: d.foot }; };
 const wa = (d: Dok, f: string) => { const L = penuh(d); return [`*${L.t}*`, ...L.sec.map((s) => `*${s.t}*\n${s.p.map((x) => `• ${x}`).join("\n")}`), `_${L.foot}_`, f].filter(Boolean).join("\n\n"); };
 

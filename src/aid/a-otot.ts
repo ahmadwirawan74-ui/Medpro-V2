@@ -425,14 +425,40 @@ id Fascia thoracolumbalis
 aw fasia punggung bawah
 d Lembar fasia berlapis tiga di punggung bawah yang membungkus otot erektor spina dan m. quadratus lumborum serta menjadi aponeurosis m. latissimus dorsi dan otot perut transversal.
 k Berperan pada stabilitas lumbal; sumber nyeri pinggang miofasial.
-@Obliquus inferior capitis muscle || Obliquus superior capitis muscle || Rectus posterior major capitis muscle || Rectus posterior minor capitis muscle
-id Otot suboksipital
+@Rectus posterior major capitis muscle
+id M. rectus capitis posterior major
 aw otot tengkuk dalam
-o Prosesus spinosus aksis / arkus posterior dan prosesus transversus atlas
-i Os occipitale dan prosesus transversus atlas
+o Prosesus spinosus aksis (C2)
+i Bagian lateral linea nuchalis inferior os occipitale
 v N. suboccipitalis (ramus posterior C1)
-a Ekstensi dan rotasi kepala; mengatur posisi kepala secara halus
-k Membentuk segitiga suboksipital (dilewati a. vertebralis); sumber nyeri kepala servikogenik.
+a Ekstensi kepala dan rotasi wajah ke sisi yang sama
+k Batas medial segitiga suboksipital. Ketegangannya sering ikut berperan pada nyeri kepala servikogenik.
+
+@Rectus posterior minor capitis muscle
+id M. rectus capitis posterior minor
+aw otot tengkuk dalam
+o Tuberkulum posterior arkus atlas (C1)
+i Bagian medial linea nuchalis inferior os occipitale
+v N. suboccipitalis (ramus posterior C1)
+a Ekstensi kepala
+
+@Obliquus inferior capitis muscle
+id M. obliquus capitis inferior
+aw otot tengkuk dalam
+o Prosesus spinosus aksis (C2)
+i Prosesus transversus atlas (C1)
+v N. suboccipitalis (ramus posterior C1)
+a Rotasi atlas dan wajah ke sisi yang sama
+k Batas bawah segitiga suboksipital. N. occipitalis major berjalan melingkari tepi bawahnya.
+
+@Obliquus superior capitis muscle
+id M. obliquus capitis superior
+aw otot tengkuk dalam
+o Prosesus transversus atlas (C1)
+i Os occipitale, di antara linea nuchalis superior dan inferior
+v N. suboccipitalis (ramus posterior C1)
+a Ekstensi kepala dan fleksi lateral ke sisi yang sama
+k Batas lateral atas segitiga suboksipital, yang dilewati a. vertebralis dan n. suboccipitalis.
 @Iliocostalis lumborum muscle || Iliocostalis thoracis muscle || Iliocostalis colli muscle
 id M. iliocostalis (m. erector spinae lateral)
 aw otot punggung panjang samping

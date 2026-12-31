@@ -11,9 +11,9 @@ import { pageState } from "../shell/state";
 
 export type ObTab = "ring" | "farm" | "klinis" | "edu" | "dosis" | "aman" | "ix" | "note";
 export type ObMode = "" | "banding" | "formularium" | "panduan" | "fk";
-export const OB = { q: "", cat: "all", fav: false, flt: "", fopen: false, open: "", tab: "ring" as ObTab, big: false, mode: "" as ObMode };
+export const OB = { q: "", cat: "all", fav: false, flt: "", fopen: false, open: "", tab: "ring" as string, big: false, mode: "" as ObMode, buka: undefined as string[] | undefined, ke: false };
 const TITLE: Record<string, string> = { fk: "Simulasi kadar obat", banding: "Bandingkan obat", formularium: "Formularium & stok", panduan: "Cara pakai obat" };
-pageState("medobat", { get: () => ({ open: OB.open, tab: OB.tab, cat: OB.cat, mode: OB.mode }), set: (s) => Object.assign(OB, { open: "", mode: "" }, (s as object) ?? {}), title: (h) => (OB.open ? drugById(h.plugin, OB.open)?.name : TITLE[OB.mode]) });
+pageState("medobat", { get: () => ({ open: OB.open, tab: OB.tab, cat: OB.cat, mode: OB.mode, buka: OB.open ? OB.buka : undefined }), set: (s) => Object.assign(OB, { open: "", mode: "", buka: undefined, ke: false }, (s as object) ?? {}), title: (h) => (OB.open ? drugById(h.plugin, OB.open)?.name : TITLE[OB.mode]) });
 
 /** Saringan daftar obat 5.13 (urutan & label asli). */
 export const FTAB: [string, string, (d: Drug, h: HubView) => boolean][] = [
@@ -35,8 +35,9 @@ export const FTAB: [string, string, (d: Drug, h: HubView) => boolean][] = [
 /** Obat yang pernah dibuka (progres jelajah database). */
 export const drugSeen = (hub: HubView) => new Set(store<{ ids: string[] }>(hub, "drugSeen", () => ({ ids: [] })).ids);
 /** Buka monografi obat (dipakai juga oleh pencarian & modul lain). */
-export function openDrug(hub: HubView, id: string, tab: ObTab = "ring") {
-	if (hub.page === "medobat") hub.pushHist(); Object.assign(OB, { open: id, tab, mode: "" });
+/** Tanpa `tab`: monografi dibuka dari atas dengan bagian Dosis terbuka. */
+export function openDrug(hub: HubView, id: string, tab?: ObTab) {
+	if (hub.page === "medobat") hub.pushHist(); Object.assign(OB, { open: id, tab: tab ?? "dosis", mode: "", buka: undefined, ke: !!tab });
 	const m = med(hub.plugin); m.recent = [id, ...m.recent.filter((x) => x !== id)].slice(0, 12); const s = store<{ ids: string[] }>(hub, "drugSeen", () => ({ ids: [] })); if (!s.ids.includes(id)) s.ids.push(id);
 	hub.plugin.requestSave(); hub.scrollTopNext = true; if (hub.page === "medobat") hub.renderPage(); else hub.navigate("medobat");
 }

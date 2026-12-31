@@ -1,0 +1,302 @@
+{
+ "lingkungan": "Obsidian 1.14.4 untuk Linux, komputer dua inti tanpa kartu grafis, 31 Desember 2026. Ukuran HP dan tablet adalah jendela yang dikecilkan, bukan perangkat asli. Beranda dan Anatomy Lab diperiksa lagi di semua ukuran sesudah perubahan terakhir.",
+ "putaran": [
+  {
+   "nama": "HP 360x800, terang",
+   "versi": "11.0.0",
+   "t": 1798668736848,
+   "lebar": 316,
+   "tinggi": 722,
+   "gelap": false,
+   "hp": true,
+   "halaman": 199,
+   "tab": 279,
+   "elemen": 261843,
+   "ms": 148100,
+   "dom": [
+    781,
+    704
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    141,
+    382
+   ]
+  },
+  {
+   "nama": "HP 390x844, terang",
+   "versi": "11.0.0",
+   "t": 1798675129180,
+   "lebar": 346,
+   "tinggi": 766,
+   "gelap": false,
+   "hp": true,
+   "halaman": 199,
+   "tab": 279,
+   "elemen": 261980,
+   "ms": 148677,
+   "dom": [
+    781,
+    777
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    133,
+    393
+   ]
+  },
+  {
+   "nama": "HP 412x915, gelap",
+   "versi": "11.0.0",
+   "t": 1798668574250,
+   "lebar": 368,
+   "tinggi": 837,
+   "gelap": true,
+   "hp": true,
+   "halaman": 199,
+   "tab": 278,
+   "elemen": 261406,
+   "ms": 150648,
+   "dom": [
+    817,
+    777
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    153,
+    390
+   ]
+  },
+  {
+   "nama": "HP 430x932, gelap",
+   "versi": "11.0.0",
+   "t": 1798668896828,
+   "lebar": 386,
+   "tinggi": 854,
+   "gelap": true,
+   "hp": true,
+   "halaman": 199,
+   "tab": 279,
+   "elemen": 262031,
+   "ms": 151143,
+   "dom": [
+    781,
+    777
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    145,
+    378
+   ]
+  },
+  {
+   "nama": "Tablet tegak 768x1024, terang",
+   "versi": "11.0.0",
+   "t": 1798669060705,
+   "lebar": 724,
+   "tinggi": 946,
+   "gelap": false,
+   "hp": true,
+   "halaman": 199,
+   "tab": 280,
+   "elemen": 263588,
+   "ms": 155706,
+   "dom": [
+    1004,
+    494
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    142,
+    382
+   ]
+  },
+  {
+   "nama": "HP mendatar 844x390, terang",
+   "versi": "11.0.0",
+   "t": 1798669851044,
+   "lebar": 800,
+   "tinggi": 314,
+   "gelap": false,
+   "hp": false,
+   "halaman": 199,
+   "tab": 283,
+   "elemen": 272352,
+   "ms": 144718,
+   "dom": [
+    862,
+    629
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    146,
+    381
+   ]
+  },
+  {
+   "nama": "Tablet mendatar 1024x768, gelap",
+   "versi": "11.0.0",
+   "t": 1798674696892,
+   "lebar": 980,
+   "tinggi": 690,
+   "gelap": true,
+   "hp": false,
+   "halaman": 199,
+   "tab": 283,
+   "elemen": 272027,
+   "ms": 177180,
+   "dom": [
+    802,
+    658
+   ],
+   "dengar": [
+    0,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    266,
+    370
+   ]
+  },
+  {
+   "nama": "Laptop 1366x768, terang",
+   "versi": "11.0.0",
+   "t": 1798669402661,
+   "lebar": 1322,
+   "tinggi": 690,
+   "gelap": false,
+   "hp": false,
+   "halaman": 199,
+   "tab": 283,
+   "elemen": 273313,
+   "ms": 202606,
+   "dom": [
+    1215,
+    745
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    146,
+    373
+   ]
+  },
+  {
+   "nama": "Komputer 1440x900, terang",
+   "versi": "11.0.0",
+   "t": 1798670008324,
+   "lebar": 1396,
+   "tinggi": 822,
+   "gelap": false,
+   "hp": false,
+   "halaman": 199,
+   "tab": 283,
+   "elemen": 274665,
+   "ms": 193197,
+   "dom": [
+    1454,
+    745
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    152,
+    377
+   ]
+  },
+  {
+   "nama": "Komputer 1440x900, gelap",
+   "versi": "11.0.0",
+   "t": 1798675288834,
+   "lebar": 1396,
+   "tinggi": 822,
+   "gelap": true,
+   "hp": false,
+   "halaman": 199,
+   "tab": 283,
+   "elemen": 275187,
+   "ms": 190364,
+   "dom": [
+    1454,
+    774
+   ],
+   "dengar": [
+    8,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    138,
+    377
+   ]
+  },
+  {
+   "nama": "Komputer 1920x1080, terang",
+   "versi": "11.0.0",
+   "t": 1798674886949,
+   "lebar": 1876,
+   "tinggi": 1001,
+   "gelap": false,
+   "hp": false,
+   "halaman": 199,
+   "tab": 283,
+   "elemen": 272630,
+   "ms": 231478,
+   "dom": [
+    886,
+    774
+   ],
+   "dengar": [
+    3,
+    3
+   ],
+   "lewat": [],
+   "temuan": [],
+   "heap": [
+    118,
+    365
+   ]
+  }
+ ]
+}

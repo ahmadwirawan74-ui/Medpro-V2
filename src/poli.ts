@@ -4,26 +4,29 @@
  * kunjungan (CPPT, resep, surat sakit, edukasi WA), pengingat kontrol, Prolanis, poli khusus (KIA/ANC, anak, lansia,
  * KB), skrining otomatis menurut usia & risiko, dan rekap.
  */
-import { PT, setActiveFromCppt } from "./smart";
+import { alergiTeks } from "./padu/bilah";
+import { barthelCat } from "./f-geriatri";
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
+import { penunjukPasien, isianObjek } from "./shell/state";
+import { ikutPasien, pakaiPasien } from "./padu/pasien";
 import { tabHub, setHubTab } from "./tab-hub";
 import { btn, copy, isoDay, lineChart, ticker } from "./kit";
 import { play } from "./sound";
 import { cppt } from "./med-cppt";
 import { openSurat } from "./f-surat";
 import { renderKronis } from "./f-kronis";
-import { DISEASES } from "./med-dis";
-import { nrm } from "./med-ui";
+import { diseaseById } from "./med-dis";
 import { rxFromVisit, rxs, rxTodayFor } from "./rx-pro";
 import { eduFor } from "./igd-data";
 import { ddxFromVisit } from "./f-ddx";
-import { KELUHAN, KONTROL, kontrolFor, SKRINING, FLAGS, ANC_K, ANC_DANGER, IMUN, KPSP_AGES, BARTHEL, KB_COND, KB_M } from "./poli-data";
+import { DDX_KODE, keluhanDari, KELUHAN, KONTROL, kontrolFor, SKRINING, FLAGS, ANC_K, ANC_DANGER, IMUN, KPSP_AGES, BARTHEL, KB_COND, KB_M } from "./poli-data";
 import { KVit, POLI_NAME, Visit, ageText, ageYears, dur, ewsOf, hm, isToday, ks, logEv, newPatient, newVisit, poliToday, ptOf, shareWa, sv, toCppt, visitSummary, vitLine, weightOf } from "./klinik";
 import { NewPt, chips, dxPicker, ewsChip, flash, inp, patientField, renderRekap, ring, sect, vitForm } from "./klinik-ui";
 
-const U = { adding: false, f: { name: "", sex: "" as "L" | "P" | "", age: "", allergy: "", pid: "" } as NewPt, poli: "umum", kel: "", filt: "", voice: true, done: "", ctrlQ: "", barthel: {} as Record<string, number>, mc: [0, 0] as number[], tug: "", kpsAge: "", kbc: [] as string[], imunAge: "" };
+const U = { adding: false, f: { name: "", sex: "" as "L" | "P" | "", age: "", allergy: "", pid: "" } as NewPt, poli: "umum", kel: "", filt: "", voice: true, done: "", ctrlQ: "", barthel: {} as Record<string, number>, mc: [-1, -1] as number[], tug: "", kpsAge: "", kbc: [] as string[], imunAge: "" }; isianObjek("poli", U, "kel barthel mc tug kpsAge kbc imunAge");
 
+penunjukPasien("poli", (hub, pid) => { const s = ks(hub), v = s.visits.find((x) => x.id === s.selPoli); if (v?.pid === pid) return; s.selPoli = s.visits.find((x) => x.pid === pid && x.unit === "poli" && x.status === "periksa")?.id ?? ""; });
 export function renderPoli(hub: HubView, el: HTMLElement) {
 	const list = poliToday(hub);
 	const wait = list.filter((v) => v.status === "tunggu").length;
@@ -125,7 +128,7 @@ function qcard(hub: HubView, el: HTMLElement, v: Visit): HTMLElement {
 // ================================================================== PERIKSA
 function periksa(hub: HubView, el: HTMLElement) {
 	const s = ks(hub);
-	const v = s.visits.find((x) => x.id === s.selPoli && x.unit === "poli");
+	const v = s.visits.find((x) => x.id === s.selPoli && x.unit === "poli"); if (v && v.status !== "selesai") ikutPasien(hub, v.pid, "v:" + v.id);
 	if (!v) {
 		const all = poliToday(hub).filter((x) => x.status !== "selesai");
 		if (!all.length) { const e = el.createDiv("mp-kl-empty"); e.createDiv({ cls: "mp-kl-empty-e", text: "🩺" }); e.createDiv({ text: "Belum ada pasien di antrean." }); btn(e, "Daftarkan pasien", "plus", () => { U.adding = true; go(hub, "antrean"); }, "primary"); return; }
@@ -148,7 +151,7 @@ function periksa(hub: HubView, el: HTMLElement) {
 	const cci = inp(kc, "", v.cc, "Keluhan utama & lama keluhan, mis. batuk 5 hari", (x) => { v.cc = x; sv(hub); }, "mp-kl-grow");
 	void cci;
 	const kg = kc.createDiv("mp-poli-kel");
-	if (!v.kel) { const sug = KELUHAN.find((k) => nrm(v.cc).includes(nrm(k.t).split(" ")[0])); if (sug) v.kel = sug.k; }
+	if (!v.kel) { const sug = keluhanDari(v.cc); if (sug) v.kel = sug.k; }
 	for (const k of KELUHAN) { const b = kg.createEl("button", { cls: "mp-poli-kel-b" + (v.kel === k.k ? " is-on" : "") }); b.createSpan({ text: k.e }); b.createSpan({ text: k.t }); b.onclick = () => { v.kel = v.kel === k.k ? "" : k.k; sv(hub); hub.renderPage(); }; }
 	const K = KELUHAN.find((k) => k.k === v.kel);
 	v.sChips ??= []; v.oChips ??= [];
@@ -160,10 +163,10 @@ function periksa(hub: HubView, el: HTMLElement) {
 		const dd = sect(el, "🧭", "Diagnosis banding", "Ketuk untuk jadikan diagnosis (ICD-10 otomatis)");
 		const dg = dd.createDiv("mp-poli-ddx");
 		for (const [n, h] of K.ddx) {
-			const dz = DISEASES.find((d) => nrm(d.name).includes(nrm(n).split(" (")[0].split(" / ")[0]));
-			const b = dg.createEl("button", { cls: "mp-poli-dd" + (v.dx.some((x) => x.name === (dz?.name ?? n)) ? " is-on" : "") });
-			b.createDiv({ cls: "mp-strong", text: n }); b.createDiv({ cls: "mp-kl-muted", text: h + (dz?.icd ? ` · ${dz.icd}` : "") });
-			b.onclick = () => { const nm = dz?.name ?? n; if (!v.dx.some((x) => x.name === nm)) v.dx.push({ name: nm, icd: dz?.icd ?? "", id: dz?.id }); else v.dx = v.dx.filter((x) => x.name !== nm); sv(hub); hub.renderPage(); };
+			const [idz, kd] = (DDX_KODE[n] ?? "").split("|"), dz = idz ? diseaseById(idz) : undefined, icd = kd ?? dz?.icd ?? "";
+			const b = dg.createEl("button", { cls: "mp-poli-dd" + (v.dx.some((x) => x.name === n) ? " is-on" : "") });
+			b.createDiv({ cls: "mp-strong", text: n }); b.createDiv({ cls: "mp-kl-muted", text: h + (icd ? ` · ${icd}` : "") });
+			b.onclick = () => { if (!v.dx.some((x) => x.name === n)) v.dx.push({ name: n, icd, id: dz?.id }); else v.dx = v.dx.filter((x) => x.name !== n); sv(hub); hub.renderPage(); };
 		}
 		const rf = dd.createDiv("mp-poli-red"); rf.createSpan({ cls: "mp-strong", text: "🚩 Tanda bahaya: " }); rf.createSpan({ text: K.red.join(" · ") });
 	}
@@ -187,8 +190,8 @@ function periksa(hub: HubView, el: HTMLElement) {
 	const rxT = rxTodayFor(hub, v.pid);
 	if (rxT) { pc.createDiv({ cls: "mp-kl-sub", text: "Resep hari ini (dari Tulis Resep)" }); pc.createEl("pre", { cls: "mp-poli-rx", text: rxT }); }
 	const pr = pc.createDiv("mp-kl-actions");
-	btn(pr, rxT ? "Ubah resep" : "Tulis resep (template dari diagnosis)", "pill", () => rxFromVisit(hub, { pid: v.pid, name: pt?.name ?? "", age: ageText(pt), sex: (pt?.sex || "L") as "L" | "P", w: weightOf(hub, v) ? String(weightOf(hub, v)) : "", allergy: pt?.allergy ?? "", dx: v.dx }), "primary");
-	btn(pr, "Jadikan pasien aktif", "user-check", () => { setActiveFromCppt(hub, v.pid, true); const ww = weightOf(hub, v); if (ww) { PT(hub).w = ww; PT(hub).wAuto = false; } hub.plugin.requestSave(); new Notice(`👤 Pasien aktif: ${pt?.name ?? ""}`); hub.renderPage(); }, "soft");
+	btn(pr, rxT ? "Ubah resep" : "Tulis resep", "pill", () => rxFromVisit(hub, { pid: v.pid, name: pt?.name ?? "", age: ageText(pt), sex: (pt?.sex || "L") as "L" | "P", w: weightOf(hub, v) ? String(weightOf(hub, v)) : "", allergy: pt?.allergy ?? "", dx: v.dx }), "primary");
+	btn(pr, "Jadikan pasien aktif", "user-check", () => { pakaiPasien(hub, v.pid, { vid: "v:" + v.id, diam: true }); new Notice(`👤 Pasien aktif: ${pt?.name ?? ""}`); hub.renderPage(); }, "soft");
 	// edukasi & kontrol
 	const ec = sect(el, "📣", "Edukasi & kontrol");
 	const ed = ec.createEl("textarea", { cls: "mp-igd-edu", attr: { rows: "4", placeholder: "Edukasi pasien" } });
@@ -250,7 +253,7 @@ function history(hub: HubView, el: HTMLElement, v: Visit) {
 	const dxc = new Map<string, number>();
 	for (const n of notes) for (const d of n.dx ?? []) dxc.set(d.name, (dxc.get(d.name) ?? 0) + 1);
 	const tile = (e: string, l: string, val: string, warn = false) => { const t = g.createDiv("mp-poli-ht" + (warn ? " is-warn" : "")); t.createDiv({ cls: "mp-poli-ht-l", text: `${e} ${l}` }); t.createDiv({ cls: "mp-poli-ht-v", text: val }); };
-	tile("⚠", "Alergi", pt?.allergy || "tidak ada / belum dicatat", !!pt?.allergy);
+	tile("⚠", "Alergi", pt ? alergiTeks(pt).t.replace(/^Alergi:? ?/, "").replace(/^./, (c) => c.toUpperCase()) : "Belum ditanyakan", !!pt?.allergy);
 	tile("🏷️", "Diagnosis tersering", [...dxc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, k]) => `${n}${k > 1 ? ` ×${k}` : ""}`).join(", ") || "-");
 	const hist = rxs(hub).hist.filter((h) => h.pid === v.pid).slice(0, 4);
 	const drugs = new Map<string, number>(); for (const h of hist) for (const l of h.lines) drugs.set(l.name, (drugs.get(l.name) ?? 0) + 1);
@@ -386,7 +389,7 @@ function lansia(hub: HubView, el: HTMLElement) {
 	const s1 = r1.createDiv("mp-kl-seg"); for (const n of [0, 1, 2, 3]) { const b = s1.createEl("button", { cls: "mp-kl-seg-b" + (U.mc[0] === n ? " is-on" : ""), text: String(n) }); b.onclick = () => { U.mc[0] = n; hub.renderPage(); }; }
 	r1.createSpan({ text: "Jam:" });
 	const s2 = r1.createDiv("mp-kl-seg"); for (const [n, l] of [[0, "Salah"], [2, "Benar"]] as const) { const b = s2.createEl("button", { cls: "mp-kl-seg-b" + (U.mc[1] === n ? " is-on" : ""), text: l }); b.onclick = () => { U.mc[1] = n; hub.renderPage(); }; }
-	const mt = U.mc[0] + U.mc[1];
+	const mt = U.mc[0] + U.mc[1]; if (U.mc.some((x) => x < 0)) mc.createDiv({ cls: "mp-poli-res", text: "Pilih jumlah kata dan hasil gambar jam dulu." }); else
 	mc.createDiv({ cls: "mp-poli-res is-" + (mt < 3 ? "red" : "green"), text: `Skor ${mt}/5 — ${mt < 3 ? "kemungkinan gangguan kognitif → evaluasi lanjut (MMSE/MoCA), rujuk" : "kemungkinan normal"}` });
 	const tg = sect(el, "🚶", "Timed Up & Go (risiko jatuh)", "Bangun dari kursi, jalan 3 m, kembali duduk");
 	const r2 = tg.createDiv("mp-kl-ptf-r");
@@ -403,7 +406,7 @@ function lansia(hub: HubView, el: HTMLElement) {
 		tot += U.barthel[l] ?? 0;
 	}
 	const nAns = Object.keys(U.barthel).length;
-	ba.createDiv({ cls: "mp-poli-res is-" + (tot >= 91 ? "green" : tot >= 61 ? "amber" : "red"), text: `Total ${tot}/100${nAns < 10 ? ` (${nAns}/10 terisi)` : ""} — ${tot >= 100 ? "mandiri" : tot >= 91 ? "ketergantungan ringan" : tot >= 61 ? "ketergantungan sedang" : tot >= 21 ? "ketergantungan berat" : "ketergantungan total"}` });
+	const [kt, tn] = barthelCat(tot); if (nAns < BARTHEL.length) ba.createDiv({ cls: "mp-poli-res", text: nAns ? `${nAns} dari ${BARTHEL.length} kegiatan dinilai, skor sementara ${tot}.` : "Nilai sepuluh kegiatan untuk mendapatkan skor." }); else ba.createDiv({ cls: "mp-poli-res is-" + tn, text: `Total ${tot}/100 — ${kt.toLowerCase()}` });
 	btn(ba.createDiv("mp-kl-actions"), "Buka geriatri lengkap", "arrow-right", () => hub.navigate("mgeriatri"), "soft");
 }
 function kb(hub: HubView, el: HTMLElement) {

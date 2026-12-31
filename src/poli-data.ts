@@ -8,6 +8,22 @@
  * Indeks Barthel (Mahoney 1965); PHQ-2 (Kroenke 2003).
  */
 export interface Kel { k: string; t: string; e: string; s: string[]; o: string[]; ddx: [string, string][]; red: string[] }
+/**
+ * Kode dan materi tiap diagnosis banding di KELUHAN, ditulis satu per satu: `id materi | kode ICD-10`. Tanpa kode berarti kode materinya dipakai;
+ * "id|" berarti materinya ada tetapi kodenya harus dipilih dokter; kosong berarti keduanya tidak ditebak. Sebelum 11.0 pasangan ini dicari dari potongan nama,
+ * sehingga "Bronkitis akut" mendapat kode croup dan "Mialgia" mendapat kode polimialgia reumatik.
+ */
+export const DDX_KODE: Record<string, string> = {
+	"Dengue (DBD/DD)": "dengue", "Demam tifoid": "tifoid", "ISPA / faringitis": "faringitis", "Infeksi saluran kemih": "isk|N39.0", "Malaria": "malaria|B54", "Leptospirosis": "leptospirosis", "ISPA (common cold)": "rinitis-akut",
+	"Bronkitis akut": "bronkitis-akut", "Pneumonia": "pneumonia", "Tuberkulosis paru": "tbparu", "Asma": "asma", "PPOK": "ppok-stabil", "Tension-type headache": "tth", "Migren": "migren", "Nyeri kepala klaster": "cluster-headache", "Sinusitis": "rinosinusitis-akut",
+	"Hipertensi": "hipertensi", "Vertigo / BPPV": "bppv", "Dispepsia / gastritis": "dispepsia", "GERD": "gerd", "Apendisitis akut": "apendisitis", "Kolelitiasis / kolesistitis": "kolelitiasis", "Gastroenteritis": "diare-akut", "Kehamilan ektopik": "kehamilan-ektopik",
+	"Gastroenteritis akut": "diare-akut", "Disentri": "disentri", "Kolera": "|A00.9", "Intoleransi laktosa": "intoleransi-makanan|E73", "Diare persisten": "diare-akut|", "Hipertensi esensial": "hipertensi", "Hipertensi dengan PJK": "hipertensi|", "Hipertensi dengan gagal jantung": "hipertensi-penyulit|I11.0", "Hipertensi dengan PGK": "hipertensi-penyulit|",
+	"DM tipe 2 terkontrol": "dm2", "DM tipe 2 tidak terkontrol": "dm2", "Neuropati diabetik": "neuropati-diabetik", "Kaki diabetik": "kaki-diabetik", "Osteoartritis": "osteoartritis", "Artritis gout": "gout", "Artritis reumatoid": "artritis-reumatoid", "Nyeri punggung bawah (LBP mekanik)": "lbp", "HNP lumbal": "hnp|M51.1", "Mialgia": "|M79.1",
+	"Skabies": "skabies", "Tinea korporis/kruris": "tinea", "Dermatitis atopik/kontak": "", "Urtikaria": "urtikaria", "Varisela": "varisela", "Pioderma/impetigo": "impetigo", "Sistitis / ISK bawah": "isk", "Pielonefritis": "pielonefritis", "Urolitiasis": "batu-saluran-kemih", "Uretritis GO / non-GO": "duh-tubuh-genital|", "Vaginitis": "vaginitis|N76.0",
+	"BPPV": "bppv", "Neuritis vestibular": "neuritis-vestibularis", "Penyakit Meniere": "|H81.0", "Hipotensi ortostatik": "hipotensi-ortostatik", "Stroke serebelum": "stroke-iskemik|", "Faringitis viral": "faringitis|J02.9", "Tonsilofaringitis bakteri": "faringitis|", "Abses peritonsil": "abses-peritonsil", "Difteri": "difteri",
+	"Konjungtivitis bakteri": "konjungtivitis|H10.0", "Konjungtivitis viral": "konjungtivitis|B30.9", "Konjungtivitis alergi": "konjungtivitis|H10.1", "Keratitis": "keratitis", "Glaukoma akut": "glaukoma-akut", "Hordeolum": "hordeolum", "Vulnus laceratum": "vulnus", "Vulnus excoriatum": "|T14.0", "Infeksi luka operasi/luka": "", "Gigitan hewan penular rabies": "rabies|Z20.3", "Selulitis": "selulitis",
+	"Kehamilan normal": "kehamilan-normal", "Hiperemesis gravidarum": "hiperemesis", "Preeklamsia": "preeklamsia", "Anemia dalam kehamilan": "anemia-kehamilan", "KEK": "|O25", "Anemia": "|D64.9", "Gangguan cemas": "|F41.9", "Depresi": "depresi|F32.9", "Insomnia": "insomnia",
+};
 export const KELUHAN: Kel[] = [
 	{ k: "demam", t: "Demam", e: "🌡️", s: ["Demam tinggi mendadak", "Demam naik-turun", "Menggigil", "Nyeri kepala", "Nyeri otot/sendi", "Batuk/pilek", "Nyeri menelan", "Mual/muntah", "Diare", "Nyeri BAK", "Mimisan/gusi berdarah", "Ruam", "Riwayat ke daerah endemis malaria", "Tetangga sakit DBD"],
 		o: ["Faring hiperemis", "Tonsil membesar", "Ronki", "Nyeri tekan epigastrium", "Hepatomegali", "Rumple leede (+)", "Petekie", "Nyeri ketok CVA", "Lidah kotor", "Akral dingin"],
@@ -64,6 +80,9 @@ export const KELUHAN: Kel[] = [
 	{ k: "lain", t: "Lainnya / umum", e: "📝", s: ["Lemas", "Nafsu makan turun", "BB turun", "Sulit tidur", "Cemas", "Sedih berkepanjangan", "Minta surat sehat", "Konsultasi"], o: ["Keadaan umum baik", "Konjungtiva anemis", "Sklera ikterik", "Pembesaran KGB", "Tiroid membesar"],
 		ddx: [["Anemia", "lemas, konjungtiva anemis"], ["Gangguan cemas", "cemas berlebihan"], ["Depresi", "PHQ-2 ≥ 3"], ["Insomnia", "sulit tidur"]], red: ["Ide bunuh diri", "BB turun > 10% tanpa sebab"] },
 ];
+/** Kata sehari-hari yang menunjuk ke satu templat. Kata umum seperti "nyeri" atau "kontrol" sendirian tidak memilih templat apa pun. */
+const ALIAS_KEL: [RegExp, string][] = [[/\b(panas|demam|meriang)\b/, "Demam"], [/\bbatuk\b/, "Batuk"], [/\b(sakit|nyeri) kepala\b|\bmigrai?n\b|\bsefalgia\b/, "Nyeri kepala"], [/\b(diare|mencret|bab cair)\b/, "Diare"], [/\bulu hati\b|\bmaag\b|\b(sakit|nyeri) perut\b|\bkembung\b/, "Nyeri perut / ulu hati"], [/\b(hipertensi|darah tinggi|ht)\b/, "Kontrol hipertensi"], [/\b(diabetes|dm|kencing manis|gula)\b/, "Kontrol diabetes"], [/\b(sendi|pinggang|punggung|lutut)\b/, "Nyeri sendi / punggung"], [/\b(gatal|ruam|bentol|kudis|panu)\b/, "Gatal / ruam kulit"], [/\b(bak|kencing|anyang)\b/, "Nyeri BAK"], [/\b(pusing|vertigo|berputar|oleng)\b/, "Pusing / vertigo"], [/\b(tenggorokan|menelan)\b/, "Sakit tenggorokan"], [/\bmata\b/, "Mata merah"], [/\b(luka|tertusuk|robek)\b/, "Luka / kontrol luka"], [/\b(hamil|anc|kehamilan)\b/, "Periksa hamil (ANC)"]];
+export function keluhanDari(cc: string): Kel | undefined { const t = ` ${cc.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `; let r: [number, string] | null = null; for (const [re, k] of ALIAS_KEL) { const m = re.exec(t); if (m && (!r || m.index < r[0])) r = [m.index, k]; } return r ? KELUHAN.find((k) => k.t === r![1]) : undefined; }
 
 // ------------------------------------------------------------------ kontrol
 export const KONTROL: [RegExp, number, string][] = [

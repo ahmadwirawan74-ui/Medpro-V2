@@ -8,8 +8,8 @@
  * Sanford Guide / IDSA; Pedoman Tata Laksana Malaria, Kusta, Rabies, Filariasis, Schistosomiasis (Kemenkes).
  */
 import type { HubView } from "./hub-view";
-import { alertBox, btn, card, copy, fmtN, note, result, seg, select, store, table, text, toggle } from "./kit";
-import { md, numIn, refPage } from "./f-ref";
+import { isoDay, alertBox, btn, card, copy, fmtN, note, result, seg, select, store, table, text, toggle } from "./kit";
+import { numIn, refPage } from "./f-ref";
 import { bestChart, gInterp, gTab } from "./f-growth";
 import { normalizePath, Notice } from "obsidian";
 import { tanya } from "./ui/ds";
@@ -54,7 +54,7 @@ function penjaringan(hub: HubView, el: HTMLElement) {
 		if (temu.length || (z != null && z < -2)) alertBox(k, "amber", "Tindak lanjut / rujukan", [...temu, ...(z != null && z < -2 ? ["Status gizi kurang/buruk → rujuk puskesmas"] : [])]);
 		const b = k.createDiv("mp-k-row");
 		btn(b, "Simpan ke daftar", "plus", () => { s.rows.push([s.nama, s.sex, s.kelas, s.dob, String(s.bb), String(s.tb), imt ? fmtN(imt, 1) : "", z != null ? fmtN(z, 1) : "", giz, s.td, s.visus, String(s.gigi), temu.join("; ")]); s.nama = ""; s.bb = 0; s.tb = 0; s.td = ""; s.visus = ""; s.gigi = 0; s.ok = {}; hub.plugin.requestSave(); hub.renderPage(); }, "primary");
-		if (s.rows.length) btn(b, `Ekspor CSV (${s.rows.length} murid)`, "file-down", () => void saveFile(hub, "Penjaringan", `Penjaringan ${s.sekolah || "sekolah"} ${new Date().toISOString().slice(0, 10)}.csv`, csv([["Nama", "JK", "Kelas", "Tgl lahir", "BB", "TB", "IMT", "IMT/U (SD)", "Status gizi", "TD", "Visus", "Karies", "Temuan"], ...s.rows])), "soft");
+		if (s.rows.length) btn(b, `Ekspor CSV (${s.rows.length} murid)`, "file-down", () => void saveFile(hub, "Penjaringan", `Penjaringan ${s.sekolah || "sekolah"} ${isoDay()}.csv`, csv([["Nama", "JK", "Kelas", "Tgl lahir", "BB", "TB", "IMT", "IMT/U (SD)", "Status gizi", "TD", "Visus", "Karies", "Temuan"], ...s.rows])), "soft");
 		if (s.rows.length) btn(b, "Kosongkan daftar", "trash", async () => { if (await tanya("Hapus semua data murid tersimpan?")) { s.rows = []; hub.plugin.requestSave(); hub.renderPage(); } }, "ghost");
 	};
 	text(c, "Nama sekolah", s.sekolah, (v) => (s.sekolah = v));
@@ -307,4 +307,4 @@ function peta(hub: HubView, el: HTMLElement) {
 export function renderEndemis(hub: HubView, el: HTMLElement) {
 	refPage(hub, el, { key: "endemis", icon: "map", title: "Peta penyakit endemis Indonesia", sub: "Malaria, DBD, filariasis, kusta, rabies & schistosomiasis per provinsi — bekal internsip dan penugasan ke daerah", color: "#b45309", tabs: [["peta", "Peta", "map", peta]] });
 }
-void md;
+

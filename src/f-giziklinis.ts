@@ -136,9 +136,9 @@ export function renderGiziKlinis(hub: HubView, el: HTMLElement) {
 	const sv = () => hub.plugin.requestSave();
 	if (s.tab === "imt" || s.tab === "energi") {
 		const r = card(el, { title: "Data pasien", icon: "user" }).createDiv("mp-k-row mp-k-wrap");
-		num(r, "Berat", s.w, (v) => { if (v > 0) { s.w = v; sv(); draw(); } }, { unit: "kg", w: "110px" });
-		num(r, "Tinggi", s.h, (v) => { if (v > 0) { s.h = v; sv(); draw(); } }, { unit: "cm", w: "110px" });
-		num(r, "Usia", s.age, (v) => { if (v > 0) { s.age = v; sv(); draw(); } }, { unit: "th", w: "100px" });
+		num(r, "Berat", s.w, (v) => { if (v > 0) { s.w = v; sv(); draw(); } }, { tetap: () => s.w, unit: "kg", w: "110px" });
+		num(r, "Tinggi", s.h, (v) => { if (v > 0) { s.h = v; sv(); draw(); } }, { tetap: () => s.h, unit: "cm", w: "110px" });
+		num(r, "Usia", s.age, (v) => { if (v > 0) { s.age = v; sv(); draw(); } }, { tetap: () => s.age, unit: "th", w: "100px" });
 		seg(r, [["L", "Laki-laki"], ["P", "Perempuan"]], s.sex, (v) => { s.sex = v; sv(); draw(); }, "Jenis kelamin");
 	}
 	const body = el.createDiv();

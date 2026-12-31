@@ -1,69 +1,33 @@
-// MedPro 7.3 — uji otomatis aset atlas 3D (format ZA3D). Pakai: node scripts/test-anatomi.mjs
-// Memeriksa integritas berkas, geometri (NaN, indeks di luar rentang, nama ganda), aturan perbaikan sisi kiri–kanan
-// (cermin dari fixSides di src/anat3d-store.ts) dan proporsi tubuh terhadap rentang antropometri dewasa yang lebar.
-// Rentang ini hanya penjaga regresi aset, BUKAN klaim akurasi anatomis.
-import fs from "node:fs"; import zlib from "node:zlib"; import path from "node:path";
-const DIR = path.join(path.dirname(new URL(import.meta.url).pathname), "..", "assets");
-let ok = 0, bad = 0; const fail = (m) => { bad++; console.log("  GAGAL", m); }; const pass = () => ok++;
-const check = (c, m) => (c ? pass() : fail(m));
-// struktur yang memang menyeberang garis tengah (bukan tertukar)
-const CROSS_OK = /^(Vagus nerve \(X\))$/;
-const FILES = [["anat3d.bin", "m"], ["anat3d-hd.bin", "m"], ["anat3d-female2.bin", "f"], ["anat3d-female2-hd.bin", "f"]];
-
-for (const [file, sex] of FILES) {
-	const f = path.join(DIR, file); if (!fs.existsSync(f)) { console.log("lewati (tidak ada):", file); continue; }
-	console.log(file);
-	const B = fs.readFileSync(f);
-	check(B.subarray(0, 4).toString() === "ZA3D", "magic ZA3D");
-	const n = B.readUInt32LE(4); const h = JSON.parse(zlib.inflateSync(B.subarray(8, 8 + n)).toString()); const G0 = 8 + n;
-	const need = sex === "f" ? ["1", "3", "4", "5", "6", "7", "8", "9", "10", "11"] : ["1", "3", "4", "5", "6", "7", "8", "9"];
-	check(need.every((id) => h.systems.some((s) => s.id === id)), "semua lapisan ada: " + need.join(","));
-	const all = []; let nan = 0, oor = 0, palBad = 0;
-	for (const s of h.systems) {
-		const [off, len, rawLen] = s.off; const raw = zlib.inflateSync(B.subarray(G0 + off, G0 + off + len));
-		check(raw.length === rawLen, `sistem ${s.id}: panjang data ${raw.length} = ${rawLen}`);
-		const nv = s.nv, nt = s.nt; const pos = new Float32Array(nv * 3); let p = 0;
-		for (let c = 0; c < 3; c++) { const lo = raw.subarray(p, p + nv), hi = raw.subarray(p + nv, p + 2 * nv); p += 2 * nv; for (const o of s.objs) { let q = 0; for (let k = o[2]; k < o[2] + o[3]; k++) { const z = lo[k] | (hi[k] << 8); q = (q + ((z >>> 1) ^ -(z & 1))) & 0xffff; pos[k * 3 + c] = h.bmin[c] + q * h.scale[c]; } } }
-		const pal = raw.subarray(p, p + nv); for (const x of pal) if (x >= h.palette.length) palBad++;
-		p += nv; const ni = nt * 3; const lo = raw.subarray(p, p + ni), hi = raw.subarray(p + ni, p + 2 * ni);
-		const b2 = s.i32 ? raw.subarray(p + 2 * ni, p + 3 * ni) : null, b3 = s.i32 ? raw.subarray(p + 3 * ni, p + 4 * ni) : null;
-		const names = new Set(); let dup = 0;
-		for (const o of s.objs) {
-			if (names.has(o[0])) dup++; names.add(o[0]);
-			let hw = 0; for (let k = o[4] * 3; k < (o[4] + o[5]) * 3; k++) { const code = b2 ? (lo[k] | (hi[k] << 8) | (b2[k] << 16) | (b3[k] << 24)) >>> 0 : lo[k] | (hi[k] << 8); const v = hw - code; if (code === 0) hw++; if (v < 0 || v >= o[3]) oor++; }
-			const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-			for (let v = o[2]; v < o[2] + o[3]; v++) for (let c = 0; c < 3; c++) { const x = pos[v * 3 + c]; if (!Number.isFinite(x)) nan++; if (x < mn[c]) mn[c] = x; if (x > mx[c]) mx[c] = x; }
-			const m = /^(.*)\.(l|r)$/.exec(o[0]);
-			all.push({ sys: s.id, n: o[0], base: m ? m[1] : o[0], side: m ? m[2] : "", cx: h.bmin[0] + o[6] * h.scale[0], mn, mx }); // = AObj.c[0] di anat3d-store
-		}
-		check(dup === 0, `sistem ${s.id}: tidak ada nama ganda (${dup})`);
+// Uji aset Anatomy Lab (format ZA3D v4). Pakai: node scripts/test-anatomi.mjs
+// Keempat paket rilis dibaca dengan pembaca milik plugin sendiri (src/anat3d-store.ts), lalu diperiksa: keutuhan bentuk, sisi kiri dan kanan,
+// proporsi tubuh terhadap rentang antropometri dewasa yang lebar, penanda, daerah perlekatan, dan data tetangga.
+// Rentang proporsi hanya penjaga supaya aset tidak rusak saat dibangun ulang, BUKAN klaim akurasi anatomis.
+import fs from "node:fs"; import path from "node:path"; import { muatWidget, root } from "./uji/bundel-widget.mjs";
+const DIR = path.join(root, "assets"); let ok = 0, bad = 0; const cek = (c, m) => { if (c) ok++; else { bad++; console.log("  GAGAL", m); } };
+const S = await muatWidget('export * from "./anat3d-store";');
+/** Struktur yang memang menyeberang garis tengah, jadi pusatnya boleh berada di sisi lain. */
+const SEBERANG = /^(Vagus nerve \(X\))$/, PAKET = [["anatomi.bin", "m", 1.5e6], ["anatomi-hd.bin", "m", 5e6], ["anatomi-perempuan.bin", "f", 1.6e6], ["anatomi-perempuan-hd.bin", "f", 5e6]], NAMA = {};
+for (const [f, jk, batas] of PAKET) {
+	const p = path.join(DIR, f); if (!fs.existsSync(p)) { cek(false, `${f} tidak ada`); continue; } const b = new Uint8Array(fs.readFileSync(p)), c = S.checkSource(b); cek(c.ok && c.gen === 4, `${f}: header v4 terbaca`); S.setSource(b); const O = S.objects(), h = S.head(), L = S.systems(); console.log(`${f}  ${(b.length / 1e6).toFixed(2)} MB, ${O.length} bentuk, ${c.tris.toLocaleString("id-ID")} segitiga`);
+	const perlu = jk === "f" ? ["1", "3", "4", "5", "6", "7", "8", "9", "10", "11"] : ["1", "3", "4", "5", "6", "7", "8", "9"]; cek(perlu.every((i) => L.some((s) => s.id === i)), "semua lapisan ada"); cek(c.tris < batas, "jumlah segitiga di bawah batas paketnya"); cek((c.profile === "female") === (jk === "f"), "profil sesuai jenis tubuhnya");
+	const A = []; let nan = 0, luar = 0, pal = 0, norm = 0, ganda = 0, kosong = 0;
+	for (const s of L) {
+		const g = S.sysGeo(s.id), n = new Set(); for (const x of g.pal) if (x >= h.palette.length) pal++; for (let v = 0; v < s.nv; v += 7) { const q = Math.hypot(g.nor[v * 4], g.nor[v * 4 + 1], g.nor[v * 4 + 2]); if (q < 118 || q > 132) norm++; } cek(g.ao.length === s.nv && g.ao1.length === s.nv && !g.ao.some((x) => x > 63), `sistem ${s.id}: bayangan celah lengkap`); if (s.id === "4") cek(g.tendo?.length === s.nv && g.serat?.[0].length === s.nv, "otot: kadar tendo dan arah serat lengkap");
+		for (const o of s.objs) { if (n.has(o.n)) ganda++; n.add(o.n); if (!o.tn) kosong++; for (let k = o.t0 * 3; k < (o.t0 + o.tn) * 3; k++) if (g.idx[k] < o.v0 || g.idx[k] >= o.v0 + o.vn) luar++; const mn = [9, 9, 9], mx = [-9, -9, -9]; for (let v = o.v0; v < o.v0 + o.vn; v++) for (let i = 0; i < 3; i++) { const x = g.pos[v * 3 + i]; if (!Number.isFinite(x)) nan++; if (x < mn[i]) mn[i] = x; if (x > mx[i]) mx[i] = x; } A.push({ sys: s.id, n: o.n, base: o.base, side: o.side, cx: o.c[0], mn, mx, o }); }
 	}
-	check(nan === 0, `tidak ada koordinat NaN (${nan})`);
-	check(oor === 0, `tidak ada indeks di luar objek (${oor})`);
-	check(palBad === 0, `indeks palet valid (${palBad})`);
-	// cermin fixSides: tukar pasangan yang keduanya di sisi salah, lalu sisa ketidakcocokan harus hanya struktur penyeberang
-	const by = new Map(); for (const o of all) if (o.side) { const k = o.sys + "|" + o.base; const e = by.get(k) ?? {}; e[o.side] = o; by.set(k, e); }
-	let swapped = 0; for (const { l, r } of by.values()) if (l && r && l.cx < -0.01 && r.cx > 0.01) { l.side = "r"; r.side = "l"; swapped++; }
-	const wrong = all.filter((o) => (o.side === "l" && o.cx < -0.01) || (o.side === "r" && o.cx > 0.01)).filter((o) => !CROSS_OK.test(o.base));
-	check(wrong.length === 0, `sisi kiri–kanan konsisten setelah perbaikan (${swapped} pasangan ditukar; sisa: ${wrong.map((o) => o.n).slice(0, 5).join(", ")})`);
-	// proporsi (penjaga regresi, rentang dewasa yang lebar)
-	const ext = (L, c, k) => (k === "min" ? Math.min(...L.map((o) => o.mn[c])) : Math.max(...L.map((o) => o.mx[c])));
-	const skin = all.filter((o) => o.sys === "9" && !/hair|eyelash/i.test(o.n)); const bones = all.filter((o) => o.sys === "1");
-	const H = ext(skin, 1, "max") - ext(skin, 1, "min");
-	const one = (re) => bones.find((o) => re.test(o.n)); const L3 = (o) => o ? Math.hypot(o.mx[0] - o.mn[0], o.mx[1] - o.mn[1], o.mx[2] - o.mn[2]) : NaN;
-	const fem = L3(one(/^Femur\.r$/)), hum = L3(one(/^Humerus\.r$/)), chin = ext(bones.filter((o) => /^Mandible/.test(o.n)), 1, "min");
-	const heads = H / (ext(skin, 1, "max") - chin);
-	const pel = bones.filter((o) => /^(Hip bone|Coxal bone)/.test(o.n)); const pw = pel.length ? ext(pel, 0, "max") - ext(pel, 0, "min") : NaN;
-	console.log(`  tinggi ${H.toFixed(3)} m · ${heads.toFixed(1)} kepala · femur/tinggi ${(fem / H).toFixed(3)} · humerus/tinggi ${(hum / H).toFixed(3)} · panggul ${pw.toFixed(3)} m`);
-	check(H > 1.5 && H < 1.95, "tinggi tubuh 1,50–1,95 m");
-	check(heads > 7 && heads < 8.6, "tinggi tubuh 7–8,6 kali tinggi kepala");
-	check(fem / H > 0.24 && fem / H < 0.30, "rasio femur/tinggi 0,24–0,30");
-	check(hum / H > 0.17 && hum / H < 0.22, "rasio humerus/tinggi 0,17–0,22");
-	// semua objek non-kehamilan berada di dalam amplop kulit (toleransi 2 cm); lapisan kehamilan (11) dicatat sebagai model konseptual
-	const smn = [0, 1, 2].map((c) => ext(skin, c, "min")), smx = [0, 1, 2].map((c) => ext(skin, c, "max"));
-	const outside = all.filter((o) => o.sys !== "9" && o.sys !== "11" && [0, 1, 2].some((c) => o.mn[c] < smn[c] - 0.02 || o.mx[c] > smx[c] + 0.02));
-	check(outside.length === 0, `struktur berada di dalam amplop kulit (${outside.map((o) => o.sys + ":" + o.n).slice(0, 5).join(", ")})`);
-	if (sex === "f") { const preg = all.filter((o) => o.sys === "11"); const z = ext(preg, 2, "max") - smx[2]; console.log(`  catatan: lapisan kehamilan menonjol ${(z * 100).toFixed(1)} cm di depan kulit — ditampilkan dengan catatan model konseptual`); }
-	if (sex === "f") { const pm = all.filter((o) => o.sys === "1"); check(pw / H > 0.16, "panggul perempuan relatif lebar (> 0,16 × tinggi)"); void pm; }
+	cek(!nan, `koordinat tidak rusak (${nan})`); cek(!luar, `indeks tidak keluar dari strukturnya (${luar})`); cek(!pal, `palet sah (${pal})`); cek(!norm, `normal bersatuan (${norm})`); cek(!ganda, `tidak ada nama ganda (${ganda})`); cek(!kosong, `tidak ada struktur tanpa bentuk (${kosong})`);
+	const salah = A.filter((o) => (o.side === "l" && o.cx < -.01) || (o.side === "r" && o.cx > .01)).filter((o) => !SEBERANG.test(o.base)); cek(!salah.length, `sisi kiri dan kanan konsisten (${salah.slice(0, 5).map((o) => o.n).join(", ")})`);
+	// proporsi
+	const uj = (X, i, k) => X.reduce((a, o) => (k ? Math.max(a, o.mx[i]) : Math.min(a, o.mn[i])), k ? -9 : 9), kulit = A.filter((o) => o.sys === "9" && !/hair|eyelash/i.test(o.n)), tulang = A.filter((o) => o.sys === "1"), H = uj(kulit, 1, 1) - uj(kulit, 1, 0), satu = (r) => tulang.find((o) => r.test(o.n)), pj = (o) => (o ? Math.hypot(...[0, 1, 2].map((i) => o.mx[i] - o.mn[i])) : NaN), dagu = uj(tulang.filter((o) => /^Mandible/.test(o.n)), 1, 0), kep = H / (uj(kulit, 1, 1) - dagu), fem = pj(satu(/^Femur\.r$/)), hum = pj(satu(/^Humerus\.r$/)), pel = tulang.filter((o) => /^(Hip bone|Coxal bone)/.test(o.n)), pw = uj(pel, 0, 1) - uj(pel, 0, 0);
+	console.log(`  tinggi ${H.toFixed(3)} m, ${kep.toFixed(1)} kepala, femur ${(fem / H).toFixed(3)}, humerus ${(hum / H).toFixed(3)}, panggul ${pw.toFixed(3)} m`); cek(H > 1.5 && H < 1.95, "tinggi tubuh 1,50 sampai 1,95 m"); cek(kep > 7 && kep < 8.6, "tinggi 7 sampai 8,6 kali kepala"); cek(fem / H > .24 && fem / H < .3, "rasio femur 0,24 sampai 0,30"); cek(hum / H > .17 && hum / H < .22, "rasio humerus 0,17 sampai 0,22"); if (jk === "f") cek(pw / H > .16, "panggul perempuan relatif lebar");
+	const a0 = [0, 1, 2].map((i) => uj(kulit, i, 0)), a1 = [0, 1, 2].map((i) => uj(kulit, i, 1)), keluar = A.filter((o) => o.sys !== "9" && o.sys !== "11" && [0, 1, 2].some((i) => o.mn[i] < a0[i] - .02 || o.mx[i] > a1[i] + .02)); cek(!keluar.length, `struktur berada di dalam kulit (${keluar.slice(0, 5).map((o) => o.n).join(", ")})`); const bt = S.modelBounds(); cek(Math.abs(bt.max[1] - bt.min[1] - H) < .05 && bt.max[0] - bt.min[0] < 1.1, "batas tubuh pada header sesuai bentuknya");
+	// lembar tambahan
+	cek(S.adaLab(), "lembar pengetahuan ada"); const pn = S.penanda(), lk = S.perlekatan(), ml = S.meshLekat(), nama = new Set(O.map((o) => o.n)), dasar = new Set(O.map((o) => o.base)); cek(pn.length > 700, `penanda (${pn.length})`); cek(lk.length > 340, `daerah perlekatan (${lk.length})`);
+	let jauh = 0, tanpa = 0; for (const t of pn) { const o = A.find((x) => x.n === t.induk); if (!o) { tanpa++; continue; } const d = Math.hypot(...[0, 1, 2].map((i) => Math.max(o.mn[i] - t.p[i], t.p[i] - o.mx[i], 0))); if (d > .012) jauh++; } cek(!tanpa, `setiap penanda punya induk di model (${tanpa})`); cek(!jauh, `penanda berada pada induknya (${jauh})`);
+	let lj = 0, lt = 0; for (const l of lk) { if (!dasar.has(l.otot) && !nama.has(l.otot)) lt++; const mn = [9, 9, 9], mx = [-9, -9, -9]; for (let v = l.v0; v < l.v0 + l.vn; v++) for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], ml.pos[v * 3 + i]); mx[i] = Math.max(mx[i], ml.pos[v * 3 + i]); } if (!l.tulang.some((n) => A.some((o) => o.base === n && o.side !== "l" && [0, 1, 2].every((i) => mn[i] < o.mx[i] + .01 && mx[i] > o.mn[i] - .01)))) lj++; } cek(!lj, `daerah perlekatan menempel pada tulangnya (${lj})`);
+	const il = [...dasar].map((x) => S.ilmu(x)).filter(Boolean); cek(il.length === dasar.size, "lembar pengetahuan mencakup semua nama"); cek(il.filter((x) => x.ta2).length > 1500, `nomor TA2 (${il.filter((x) => x.ta2).length})`); cek(il.every((x) => x.tetangga.every((t) => dasar.has(t.base))), "tetangga menunjuk struktur yang ada"); for (const id of ["s:otot", "r:lh", "t:organ"]) cek(h.lab.ixg?.[id]?.[1] > 500, `gambar kecil ${id}`);
+	NAMA[f] = dasar; void lt;
 }
+// tautan antarhalaman memakai nama struktur, jadi versi ringan dan HD harus memuat nama yang sama
+for (const [a, b] of [["anatomi.bin", "anatomi-hd.bin"], ["anatomi-perempuan.bin", "anatomi-perempuan-hd.bin"]]) if (NAMA[a] && NAMA[b]) { const x = [...NAMA[a]].filter((n) => !NAMA[b].has(n)), y = [...NAMA[b]].filter((n) => !NAMA[a].has(n)); cek(!x.length && !y.length, `nama struktur ${a} dan ${b} sama (${[...x, ...y].slice(0, 4).join(", ")})`); }
 console.log(`\n${ok} lulus, ${bad} gagal`); process.exit(bad ? 1 : 0);

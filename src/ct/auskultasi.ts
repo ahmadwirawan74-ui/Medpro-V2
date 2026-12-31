@@ -70,7 +70,7 @@ function fono(hub: HubView, m: HTMLElement) {
 	const pts: string[] = []; for (let i = 0; i < N; i++) { const noise = ((i * 2654435761) % 1000) / 1000 - .5; pts.push(`${i},${(60 - A[i] * 46 * (1 + noise * .55)).toFixed(1)}`); } svg("polyline", { points: pts.join(" "), class: "wv" }, s); svg("line", { x1: 0, y1: 60, x2: 600, y2: 60, class: "ax" }, s);
 	for (const e of cy.ev) { const x = (e.t / cy.len) * N; if (e.amp > .5) svg("line", { x1: x, y1: 8, x2: x, y2: 112, class: "mk" }, s); } teksSvg(s, 4, 16, `${angka(60 / cy.len * 60, 0)} x/menit`, "lb");
 	const kur = svg("line", { x1: 0, y1: 0, x2: 0, y2: 120, class: "kur" }, s); const id = window.setInterval(() => { if (!w.isConnected) { window.clearInterval(id); return; } const f = auskFase(); if (f < 0) { kur.setAttribute("x1", "-5"); kur.setAttribute("x2", "-5"); return; } const x = f * N; kur.setAttribute("x1", String(x)); kur.setAttribute("x2", String(x)); }, 50);
-	sc.createDiv({ cls: "mp-k-hint", text: "Gambar dibuat dari definisi bunyi sintetis MedPro, bukan dari rekaman mikrofon. Garis tegak menandai bunyi utama." }); void hub;
+	sc.createDiv({ cls: "mp-k-hint", text: "Gambar dibuat dari definisi bunyi sintetis MedPro, bukan dari rekaman mikrofon. Garis tegak menandai bunyi utama." }); 
 }
 function jelas(hub: HubView, h: HTMLElement) {
 	const sc = h.createDiv("mp-ls-sec"), s2 = snd(J.bunyi); sc.createEl("h3", { cls: "mp-ak-h3", text: "Penjelasan" }); if (!s2) { sc.createDiv({ cls: "mp-k-hint", text: "Pilih bunyi atau ketuk titik di dada." }); return; }

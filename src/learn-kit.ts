@@ -4,7 +4,7 @@
  */
 import { organ } from "./ui/art";
 import type { HubView } from "./hub-view";
-import { store, save } from "./kit";
+import { isoDay, store, save } from "./kit";
 
 // ------------------------------------------------------------------ hero
 export interface HeroStat { ic: string; v: string; l: string; on?: () => void; pr?: number }
@@ -103,7 +103,7 @@ export function stepPlayer(hub: HubView, el: HTMLElement, o: { key: string; titl
 		const pct = Math.round((okN / tot) * 100);
 		const miss = o.steps.map((_, k) => k).filter((k) => res[k] === false);
 		const prev = st.runs[o.key];
-		st.runs[o.key] = { best: Math.max(prev?.best ?? 0, pct), last: pct, at: new Date().toISOString().slice(0, 10), miss };
+		st.runs[o.key] = { best: Math.max(prev?.best ?? 0, pct), last: pct, at: isoDay(), miss };
 		save(hub);
 		o.onFinish?.(pct);
 		const card = wrap.createDiv("mp-sp-sum is-" + (pct >= 85 ? "good" : pct >= 60 ? "mid" : "bad"));

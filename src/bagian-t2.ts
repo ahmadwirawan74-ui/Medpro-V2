@@ -88,7 +88,7 @@ const bristol: Tool = (hub, el) => {
 	const s = tv(hub, "bristol", () => ({ t: 4, red: {} as Record<string, boolean> }));
 	const g = el.createDiv("mp-bt-bris"); const out = el.createDiv();
 	const paint = () => g.querySelectorAll(".mp-bt-brb").forEach((b, i) => b.toggleClass("is-on", i + 1 === s.t));
-	BRISTOL.forEach(([d, sub, tone, lab], i) => { const b = g.createEl("button", { cls: "mp-bt-brb is-" + tone }); b.style.setProperty("--i", String(i)); b.createDiv({ cls: "mp-bt-brn", text: `Tipe ${i + 1}` }); stoolArt(b, i + 1); b.createDiv({ cls: "mp-bt-brd", text: d }); b.createDiv({ cls: "mp-bt-brl", text: lab }); void sub; b.onclick = () => { s.t = i + 1; keep(hub); paint(); res(); }; });
+	BRISTOL.forEach(([d, sub, tone, lab], i) => { const b = g.createEl("button", { cls: "mp-bt-brb is-" + tone }); b.style.setProperty("--i", String(i)); b.createDiv({ cls: "mp-bt-brn", text: `Tipe ${i + 1}` }); stoolArt(b, i + 1); b.createDiv({ cls: "mp-bt-brd", text: d }); b.createDiv({ cls: "mp-bt-brl", text: lab }); b.onclick = () => { s.t = i + 1; keep(hub); paint(); res(); }; });
 	const res = () => {
 		out.empty(); const [d, sub, tone, lab] = BRISTOL[s.t - 1];
 		const adv = s.t <= 2 ? ["Serat 25–30 g/hari (sayur, buah, gandum), air 1,5–2 L/hari, aktivitas fisik.", "Biasakan BAB setelah makan pagi; jangan menahan.", "Bila perlu: laksatif pembentuk massa/osmotik (laktulosa) jangka pendek."] : s.t >= 6 ? ["Cegah dehidrasi: oralit sedikit-sedikit tapi sering; anak + zinc 10–14 hari.", "Nilai derajat dehidrasi (Kalkulator klinis › Dehidrasi).", "Diare berdarah/demam tinggi → curigai disentri."] : s.t === 5 ? ["Tambah asupan serat; perhatikan bila frekuensi BAB meningkat."] : ["Pertahankan pola makan & cairan."];
@@ -541,4 +541,4 @@ const metsin: Tool = (hub, el) => {
 };
 
 export const T2: Record<string, Tool> = { perut, bristol, child, dipstik, kdigo, aki, janin, tfu, abortus, dm, tiroid, metsin };
-void tiles; void svg;
+

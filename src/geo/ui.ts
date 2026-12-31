@@ -2,6 +2,7 @@
  * MedPro 5.5 — GeoHealth: komponen UI bersama (pilihan indikator, statistik, grafik, peringkat, detail wilayah,
  * dan laci "Kelola data" untuk impor CSV / contoh DEMO / privasi / peta dasar).
  */
+import { isoDay } from "../kit";
 import { setIcon } from "obsidian";
 import { DISEASES } from "../med-dis";
 import { openDisease } from "../medis3";
@@ -367,7 +368,7 @@ export function openDataManager(hub: HubView, onChange: () => void, focus?: "ind
 			const res = importValues(text, lvl);
 			const yearsN = res.years.size; const ok = Object.keys(res.values).length + [...res.years.values()].reduce((a, m) => a + Object.keys(m).length, 0);
 			if (!ok) { rep.createDiv({ cls: "mp-geo-warn", text: `Tidak ada baris yang bisa dipakai. ${res.skipped.slice(0, 3).join(" · ")}` }); throw new Error("empty"); }
-			const base = { kind: kindS.value as GeoKind, topic, measure: measS.value as GeoMeasure, unit: unitI.value.trim(), level: lvl, period: perI.value.trim() || undefined, source, url: urlI.value.trim() || undefined, updated: updI.value || new Date().toISOString().slice(0, 10), added: Date.now(), pop: Object.keys(res.pop).length ? res.pop : undefined };
+			const base = { kind: kindS.value as GeoKind, topic, measure: measS.value as GeoMeasure, unit: unitI.value.trim(), level: lvl, period: perI.value.trim() || undefined, source, url: urlI.value.trim() || undefined, updated: updI.value || isoDay(), added: Date.now(), pop: Object.keys(res.pop).length ? res.pop : undefined };
 			const add = (year: number, values: Record<string, number>) => { g.datasets = g.datasets.filter((d) => !(d.topic === topic && d.measure === base.measure && d.year === year && d.level === lvl && !d.demo)); g.datasets.push({ id: uid(), ...base, year, values }); };
 			if (Object.keys(res.values).length) add(Number(yearI.value) || new Date().getFullYear(), res.values);
 			for (const [y, m] of res.years) add(y, m);
@@ -397,7 +398,7 @@ export function openDataManager(hub: HubView, onChange: () => void, focus?: "ind
 			if (!fName.value.trim() || !fSrc.value.trim() || !text.trim()) { fRep.createDiv({ cls: "mp-geo-warn", text: "Nama, sumber, dan isi CSV wajib diisi." }); throw new Error("form"); }
 			const r = importFacilities(text);
 			if (!r.items.length) { fRep.createDiv({ cls: "mp-geo-warn", text: `Tidak ada titik valid. ${r.skipped.slice(0, 3).join(" · ")}` }); throw new Error("empty"); }
-			g.facsets.push({ id: uid(), name: fName.value.trim(), source: fSrc.value.trim(), updated: fUpd.value || new Date().toISOString().slice(0, 10), added: Date.now(), items: r.items });
+			g.facsets.push({ id: uid(), name: fName.value.trim(), source: fSrc.value.trim(), updated: fUpd.value || isoDay(), added: Date.now(), items: r.items });
 			g.prefs.layers.fac = true; save();
 			fRep.createDiv({ cls: "mp-geo-ok", text: `Tersimpan ${r.items.length} fasilitas dari ${r.rows} baris.${r.skipped.length ? ` ${r.skipped.length} dilewati.` : ""}` });
 			if (r.skipped.length) { const ul = fRep.createEl("ul", "mp-geo-skip"); for (const s of r.skipped.slice(0, 6)) ul.createEl("li", { text: s }); }

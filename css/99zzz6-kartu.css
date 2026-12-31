@@ -31,7 +31,7 @@
 .mp .mp-fc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding-right: 34px; }
 .mp .mp-fc-src { font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c, #7c3aed) 14%, transparent); color: color-mix(in srgb, var(--c, #7c3aed) 85%, var(--text-normal)); }
 .mp .mp-fc-src.is-dz { background: rgba(22, 163, 74, .13); color: #15803d; } .mp .mp-fc-src.is-obat { background: rgba(5, 150, 105, .13); color: #047857; } .mp .mp-fc-src.is-pf { background: rgba(217, 119, 6, .14); color: #b45309; } .mp .mp-fc-src.is-md { background: rgba(8, 145, 178, .14); color: #0e7490; } .mp .mp-fc-src.is-io { background: rgba(219, 39, 119, .13); color: #be185d; }
-.theme-dark .mp .mp-fc-src.is-dz { color: #4ade80; } .theme-dark .mp .mp-fc-src.is-obat { color: #34d399; } .theme-dark .mp .mp-fc-src.is-pf { color: #fbbf24; } .theme-dark .mp .mp-fc-src.is-md { color: #22d3ee; } .theme-dark .mp .mp-fc-src.is-io { color: #f472b6; }
+.mp.is-dark .mp-fc-src.is-dz { color: #4ade80; } .mp.is-dark .mp-fc-src.is-obat { color: #34d399; } .mp.is-dark .mp-fc-src.is-pf { color: #fbbf24; } .mp.is-dark .mp-fc-src.is-md { color: #22d3ee; } .mp.is-dark .mp-fc-src.is-io { color: #f472b6; }
 .mp .mp-fc-grp { font-size: 12px; color: var(--text-muted); font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
 .mp .mp-fc-st { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--background-secondary); color: var(--text-muted); }
 .mp .mp-fc-st.is-new { color: var(--fc-new); } .mp .mp-fc-st.is-learn { color: var(--fc-learn); } .mp .mp-fc-st.is-review { color: var(--fc-rev); } .mp .mp-fc-st.is-leech { color: #dc2626; background: rgba(220, 38, 38, .1); }
@@ -65,7 +65,7 @@
 .mp .mp-fc-stamp.is-l { color: var(--fc-1); border-color: var(--fc-1); } .mp .mp-fc-stamp.is-r { color: var(--fc-3); border-color: var(--fc-3); }
 .mp .mp-fc-typed { margin-top: 12px; padding: 8px 12px; border-radius: 12px; font-weight: 750; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
 .mp .mp-fc-typed.is-ok { background: rgba(22, 163, 74, .12); color: #15803d; } .mp .mp-fc-typed.is-bad { background: rgba(220, 38, 38, .1); color: #b91c1c; }
-.theme-dark .mp .mp-fc-typed.is-ok { color: #4ade80; } .theme-dark .mp .mp-fc-typed.is-bad { color: #f87171; }
+.mp.is-dark .mp-fc-typed.is-ok { color: #4ade80; } .mp.is-dark .mp-fc-typed.is-bad { color: #f87171; }
 .mp .mp-fc-typed-a { font-weight: 650; color: var(--text-normal); }
 .mp .mp-io-ans { text-align: center; font-weight: 800; }
 /* tindakan */
@@ -181,7 +181,7 @@
 .mp .mp-fc-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
 .mp button.mp-fc-segb { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; height: auto; min-height: 52px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid var(--background-modifier-border); background: var(--background-primary); box-shadow: none; text-align: left; white-space: normal; cursor: pointer; font-weight: 800; font-size: 13.5px; }
 .mp button.mp-fc-segb.is-on { border-color: #7c3aed; background: rgba(124, 58, 237, .1); color: #6d28d9; }
-.theme-dark .mp button.mp-fc-segb.is-on { color: #c4b5fd; }
+.mp.is-dark button.mp-fc-segb.is-on { color: #c4b5fd; }
 .mp .mp-fc-segs { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .mp .mp-fc-bsave { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 24px; position: sticky; bottom: 8px; z-index: 2; padding: 10px; border-radius: 18px; background: color-mix(in srgb, var(--background-primary) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--background-modifier-border); }
 /* statistik */
@@ -192,7 +192,7 @@
 .mp .mp-fc-heat-g { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px; padding: 2px; }
 .mp .mp-fc-hc { width: 12px; height: 12px; border-radius: 3px; background: var(--background-secondary); }
 .mp .mp-fc-hc.is-1 { background: #ddd6fe; } .mp .mp-fc-hc.is-2 { background: #a78bfa; } .mp .mp-fc-hc.is-3 { background: #7c3aed; } .mp .mp-fc-hc.is-4 { background: #4c1d95; }
-.theme-dark .mp .mp-fc-hc.is-1 { background: #3b2a6b; }
+.mp.is-dark .mp-fc-hc.is-1 { background: #3b2a6b; }
 .mp .mp-fc-heat-l { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--text-muted); font-weight: 650; }
 .mp .mp-fc-heat-sc { display: flex; align-items: center; gap: 3px; }
 .mp .mp-fc-fc-b { display: flex; align-items: flex-end; gap: 3px; height: 110px; }
@@ -250,11 +250,11 @@
 /* ---------- catatan RemNote: tautan obat/pemfis, SKDI, tautan manual, bab, target */
 .mp .mp-rn-term { border-bottom: 2px dotted currentColor; cursor: pointer; font-weight: 650; }
 .mp .mp-rn-term.is-obat { color: #047857; } .mp .mp-rn-term.is-pf { color: #b45309; }
-.theme-dark .mp .mp-rn-term.is-obat { color: #34d399; } .theme-dark .mp .mp-rn-term.is-pf { color: #fbbf24; }
+.mp.is-dark .mp-rn-term.is-obat { color: #34d399; } .mp.is-dark .mp-rn-term.is-pf { color: #fbbf24; }
 .mp .mp-rn-term:hover, .mp .mp-rn-term:focus-visible { background: rgba(124, 58, 237, .08); border-radius: 4px; outline: none; }
 .mp .mp-rn-chip.is-dz:is(span) { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 2px; border-radius: 99px; border: 1px solid rgba(22, 163, 74, .45); background: var(--ds-surface, var(--background-primary)); min-height: 30px; }
 .mp button.mp-rn-chipb { height: 28px; padding: 0 8px; border: 0; background: none; box-shadow: none; font-size: 12.5px; font-weight: 700; color: #15803d; cursor: pointer; }
-.theme-dark .mp button.mp-rn-chipb { color: #4ade80; }
+.mp.is-dark button.mp-rn-chipb { color: #4ade80; }
 .mp .mp-rn-lvl { font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 99px; background: var(--background-secondary); color: var(--text-muted); }
 .mp .mp-rn-lvl.is-4, .mp .mp-rn-lvl.is-4a { background: #16a34a; color: #fff; } .mp .mp-rn-lvl.is-3b { background: #f59e0b; color: #fff; } .mp .mp-rn-lvl.is-3a { background: #fde68a; color: #92400e; }
 .mp button.mp-rn-unl { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 99px; border: 0; background: var(--background-secondary); color: var(--text-muted); font-weight: 900; box-shadow: none; cursor: pointer; }

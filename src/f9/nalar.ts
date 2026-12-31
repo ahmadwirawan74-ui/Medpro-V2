@@ -6,6 +6,7 @@ import { sysColor } from "../med-ui";
 import { openDisease } from "../medis3";
 import { ageYears } from "../klinik";
 import { btn, butirMenu, chip, copy, dsPopover, dsToast, empty, gudang, ib, icon, isian, judul, kepala, pane, search, simpan, tabs, tanyaYa, teks, type HubView } from "./dasar";
+import { selaraskanKasus } from "../padu/bahan";
 import { setTab, tabOf } from "./galeri";
 import { LAJUR, gejalaDz, kalimat, kasus, labelTemu, mulaiBaru, polaTemu, setTemu, soap, temuan, usiaAngka, type Kasus, type St } from "./kasus";
 import { renderAnam, ringkasAnam } from "./anam";
@@ -15,7 +16,7 @@ import { renderLangkah } from "./langkah";
 
 const TAB: { id: string; label: string; icon: string }[] = [{ id: "papan", label: "Diagnosis banding", icon: "columns-3" }, { id: "gejala", label: "Peta gejala", icon: "person-standing" }, { id: "anamnesis", label: "Anamnesis", icon: "messages-square" }, { id: "bahaya", label: "Tanda bahaya", icon: "siren" }, { id: "langkah", label: "Langkah berikutnya", icon: "waypoints" }];
 export function renderNalar(hub: HubView, el: HTMLElement) {
-	const t0 = tabOf(hub, "mnalar", "papan"), t = TAB.some((x) => x.id === t0) ? t0 : "papan", k = kasus(hub); if (k.usia && k.ttv.usia === undefined) k.ttv.usia = usiaAngka[k.usia];
+	const t0 = tabOf(hub, "mnalar", "papan"), t = TAB.some((x) => x.id === t0) ? t0 : "papan", k = kasus(hub); selaraskanKasus(hub, k); if (k.usia && k.ttv.usia === undefined) k.ttv.usia = usiaAngka[k.usia];
 	kepala(hub, el, "mnalar", { tab: t, sub: "Membantu menyusun penalaran. Keputusan tetap pada pemeriksaan Anda." }); konteks(hub, el, k);
 	tabs(el, TAB, t, (x) => { setTab(hub, "mnalar", x); hub.renderPage(); }); const b = el.createDiv("mp-9-nal");
 	({ papan, gejala: renderGejala, anamnesis: renderAnam, bahaya: renderBahaya, langkah: renderLangkah } as Record<string, (h: HubView, e: HTMLElement, k: Kasus) => void>)[t](hub, b, k);
@@ -47,6 +48,9 @@ function menu(hub: HubView, p: HTMLElement, k: Kasus, tutup: () => void) {
 	butirMenu(p, "rotate-ccw", "Kosongkan kasus", async () => { tutup(); if (await tanyaYa(hub, "Kosongkan kasus ini?", "Temuan, jawaban anamnesis, peta gejala, dan tanda bahaya pada kasus kerja ini dihapus. Kasus belajar yang tersimpan tidak ikut terhapus.", "Kosongkan", true)) { mulaiBaru(hub); hub.renderPage(); } }, { danger: true });
 }
 
+/** Urutan penyakit yang materinya memuat temuan kasus ini. Dipakai papan diagnosis dan ruang pasien. */
+export const peringkatKasus = (k: Kasus): Rank[] => { const ada = temuan(k, "ada"), free = [k.faktor, k.rpd, k.pf, k.pj, ...k.khusus.filter((x) => k.temu[x.id] === "ada").map((x) => x.l)].join(" "); if (!ada.length && !free.trim()) return []; return ddxRank(ada.filter((x) => !x.startsWith("x") || SYMS.some((y) => y.id === x)), { free, age: k.usia, sex: k.jk, preg: k.hamil, neg: temuan(k, "tidak") }).filter((r) => !k.buang.includes(r.d.id)); };
+
 // ================================================================ FITUR 01 — papan diagnosis banding
 function papan(hub: HubView, el: HTMLElement, k: Kasus) {
 	const dua = el.createDiv("mp-9-pp"), kiri = dua.createDiv("kiri"), kanan = dua.createDiv("kanan"), bawah = el.createDiv(); const u = { q: "", buka: "" };
@@ -74,7 +78,7 @@ function papan(hub: HubView, el: HTMLElement, k: Kasus) {
 		seret(b, g, (st) => { if (st && st !== s) { setTemu(hub, k, id, st as St); semua(); } });
 	};
 	// ---- hasil
-	const peringkat = (): Rank[] => { const ada = temuan(k, "ada"), free = [k.faktor, k.rpd, k.pf, k.pj, ...k.khusus.filter((x) => k.temu[x.id] === "ada").map((x) => x.l)].join(" "); if (!ada.length && !free.trim()) return []; return ddxRank(ada.filter((x) => !x.startsWith("x") || SYMS.some((y) => y.id === x)), { free, age: k.usia, sex: k.jk, preg: k.hamil, neg: temuan(k, "tidak") }).filter((r) => !k.buang.includes(r.d.id)); };
+	const peringkat = () => peringkatKasus(k);
 	const hasilnya = () => {
 		kanan.empty(); tq.empty(); const R = peringkat(), ada = temuan(k, "ada").length; if (!R.length) { empty(kanan, "columns-3", "Papan masih kosong", ada ? "Tidak ada materi penyakit yang memuat temuan ini. Coba istilah lain." : "Tambahkan minimal satu temuan yang ada. Penyakit terkait dan alasannya muncul di sini."); return; }
 		const tanya = nextQuestions(R, new Set(Object.keys(k.temu)), 4); if (tanya.length) { const q = tq.createDiv("tq"); q.createDiv({ cls: "h", text: "Tanyakan atau periksa berikutnya" }); for (const id of tanya) { const r = q.createDiv("r"); r.createSpan({ text: symL(id) }); for (const [s, , ic, c] of LAJUR.slice(0, 3)) { const b = ib(r, ic, `${symL(id)}: ${LAJUR.find((x) => x[0] === s)![1].toLowerCase()}`, () => { setTemu(hub, k, id, s); semua(); }); b.style.setProperty("--c", c); } } }

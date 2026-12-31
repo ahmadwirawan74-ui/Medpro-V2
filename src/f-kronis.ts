@@ -119,7 +119,7 @@ function detail(hub: HubView, el: HTMLElement, s: KS, p: KP) {
 	if (ui.tab === "data") {
 		const b = card(el, { title: "Identitas & diagnosis", icon: "user" });
 		const r = b.createDiv("mp-k-row");
-		patientSelect(r, hub, p.pid, (v) => { p.pid = v; const pt = patientById(hub, v); if (pt) { p.name ||= pt.name; if (pt.sex) p.sex = pt.sex; if (pt.dob) p.dob = pt.dob; } save(hub); hub.renderPage(); }, "Tautkan ke pasien CPPT");
+		patientSelect(r, hub, p.pid, (v) => { p.pid = v; const pt = patientById(hub, v); if (pt) { p.name ||= pt.name; if (pt.sex) p.sex = pt.sex; if (pt.dob) p.dob = pt.dob; } save(hub); hub.renderPage(); }, "Tautkan ke pasien CPPT", true, false);
 		text(r, "Nama", p.name, (v) => { p.name = v; save(hub); });
 		const r2 = b.createDiv("mp-k-row");
 		seg(r2, [["L", "Laki-laki"], ["P", "Perempuan"]], p.sex, (v) => { p.sex = v; save(hub); }, "JK");

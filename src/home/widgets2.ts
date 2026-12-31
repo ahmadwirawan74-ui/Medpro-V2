@@ -46,7 +46,7 @@ export function wGreet(h: HTMLElement, { hub }: Ctx) {
 	const p = hub.plugin, S = homeStore(hub), now = new Date(), hr = now.getHours();
 	const raw = (S.st.nick || med(p).doc?.name || "").trim().replace(/^dr\.?\s+/i, "").split(/[\s,]+/)[0];
 	const box = h.createDiv("mp-hw-sapa"); timeArt(box, hr);
-	const tx = box.createDiv("mp-hw-sapa-t"); tx.createDiv({ cls: "mp-hw-sapa-h", text: `${hr < 11 ? "Selamat pagi" : hr < 15 ? "Selamat siang" : hr < 18 ? "Selamat sore" : "Selamat malam"}${raw ? ", " + (S.st.nick ? raw : "dr. " + raw) : ""}` });
+	const tx = box.createDiv("mp-hw-sapa-t"); tx.createDiv({ cls: "mp-hw-sapa-h", text: `${hr < 4 ? "Selamat malam" : hr < 11 ? "Selamat pagi" : hr < 15 ? "Selamat siang" : hr < 18 ? "Selamat sore" : "Selamat malam"}${raw ? ", " + (S.st.nick ? raw : "dr. " + raw) : ""}` });
 	tx.createDiv({ cls: "mp-hw-sapa-d", text: now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) });
 	const facts = box.createDiv({ cls: "mp-hw-sapa-f", attr: { role: "list" } });
 	const fact = (ic: string, v: string, l: string, go?: () => void) => { const b = facts.createEl("button", { cls: "mp-hw-sapa-i", attr: { type: "button", role: "listitem" } }); icon(b, ic, 16); b.createSpan({ cls: "v", text: v }); b.createSpan({ cls: "l", text: l }); if (go) b.onclick = go; else b.disabled = true; return b; };

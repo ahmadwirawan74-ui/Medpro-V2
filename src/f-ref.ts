@@ -6,7 +6,7 @@
  *  • refPage(): halaman bertab dengan pageHead standar.
  */
 import type { HubView } from "./hub-view";
-import { alertBox, btn, bullets, card, note, pageHead, result, steps, store, table, tabs, Tone } from "./kit";
+import { tandaBawaan, alertBox, btn, bullets, card, note, pageHead, result, steps, store, table, tabs, toN, Tone } from "./kit";
 import { play } from "./sound";
 
 /**
@@ -98,9 +98,9 @@ export function refPage(hub: HubView, el: HTMLElement, C: RefCfg) {
 }
 /** Angka dari input kecil. */
 export function numIn(host: HTMLElement, label: string, val: number, on: (v: number) => void, unit = "", w = "120px") {
-	const f = host.createDiv("mp-k-field"); f.style.setProperty("--w", w); f.createEl("label", { cls: "mp-k-label", text: label });
-	const b = f.createDiv("mp-k-inbox"); const i = b.createEl("input", { cls: "mp-k-in", attr: { inputmode: "decimal" } }); i.value = isFinite(val) ? String(val).replace(".", ",") : "";
+	const f = host.createDiv("mp-k-field"); f.style.setProperty("--w", w); const lb = f.createEl("label", { cls: "mp-k-label", text: label }), sentuh = tandaBawaan(lb, label, val, unit);
+	const b = f.createDiv("mp-k-inbox"); const i = b.createEl("input", { cls: "mp-k-in", attr: { inputmode: "decimal" } }); i.value = typeof val === "number" && isFinite(val) ? String(val).replace(".", ",") : "";
 	if (unit) b.createSpan({ cls: "mp-k-unit", text: unit });
-	i.oninput = () => { const v = parseFloat(i.value.replace(",", ".")); on(isFinite(v) ? v : NaN); };
+	i.oninput = () => { sentuh(); on(toN(i.value)); };
 	return i;
 }

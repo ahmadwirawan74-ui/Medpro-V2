@@ -121,7 +121,7 @@
 	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-dcard:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow-md); }
 	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-dtile, .mp-ctile):hover :is(.mp-dtile-ic, .mp-ctile-ic) { animation: mp-bounce .55s var(--ds-ease) both; }
 	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) :is(.mp-hero2-go, .mp-pomo2-main, .mp-plan-go, .mp-tip-go, .mp-ds-btn):active { transform: scale(.97); }
-	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-top-bell:has(.mp-top-bell-n) svg { transform-origin: 50% 8%; animation: mp-bell 1.1s ease-in-out 1.2s 2; }
+	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-top-bell.ada-n svg { transform-origin: 50% 8%; animation: mp-bell 1.1s ease-in-out 1.2s 2; }
 	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-nav-item.is-active .mp-nav-ic { animation: mp-pop .45s var(--ds-ease) both; }
 	/* Pomodoro berjalan: bilah progres berkilau, tombol utama berdenyut lembut */
 	.mp[data-mp-theme^="pro"]:not(.mp-no-motion) .mp-pomo2.is-running .mp-pomo2-bar > div { background: linear-gradient(90deg, #fff 0%, rgba(255, 255, 255, .55) 50%, #fff 100%); background-size: 200% 100%; animation: mp-shimmer 2.4s linear infinite; }

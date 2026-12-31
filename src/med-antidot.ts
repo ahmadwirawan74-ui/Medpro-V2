@@ -3,6 +3,7 @@
  * Rujukan ditulis ulang: Goldfrank's Toxicologic Emergencies, Toxbase/BNF, WHO, ASRA (LAST), pedoman Kemenkes.
  * Hasil adalah alat bantu hitung — selalu cocokkan dengan sediaan lokal dan konsultasikan ke SIKerNas.
  */
+import { isianObjek } from "./shell/state";
 import { num } from "./med-engine";
 import { copyText, field, seg, toNum } from "./medis";
 import { chipRow } from "./med-ui";
@@ -140,7 +141,7 @@ export const CALCS: Calc[] = [
 	{ id: "nac", name: "N-asetilsistein (lihat kalkulator di bawah)", icon: "💊", tox: "Overdosis paracetamol", inputs: [], run: () => ({ lines: [["Rejimen 3 kantong 21 jam", "150 → 50 → 100 mg/kg", "gunakan kalkulator lengkap NAC di bawah (dengan nomogram)"]] }) },
 ];
 
-const S: { id: string; v: V } = { id: "nalokson", v: {} };
+const S: { id: string; v: V } = { id: "nalokson", v: {} }; isianObjek("antidot", S, "v");
 /** Panel kalkulator antidot (pilih antidot lewat chip). */
 export function antidoteCalcs(el: HTMLElement, defW: number) {
 	const box = el.createDiv("mp-md-card mp-mt mp-ad");

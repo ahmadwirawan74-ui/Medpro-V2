@@ -6,7 +6,7 @@ import { zona } from "../data";
 import { akhirPekan, hariIni, jatuh, kejadian, kini, liburOf, malam, potong, tampil, unik, warnaKej, type Kej } from "../mesin";
 import { hariKe, HARI, HR, jamT, keEp, tambah, tglP, type Tgl } from "../waktu";
 import { buatDi, menuKej, pindah, rinci, sunting } from "./acara";
-import { diam, geli, isiKej, jamK, kabar, setC, type Ctx } from "./dasar";
+import { diam, geli, isiKej, jamK, setC, type Ctx } from "./dasar";
 import { pratinjau } from "./sorotan";
 
 interface Kotak { k: Kej; a: number; z: number; l: number; n: number; awal: boolean; akhir: boolean }
@@ -56,7 +56,7 @@ export function kisi(c: Ctx, h: HTMLElement, D: Tgl[], o: { ringkas?: boolean; h
 	ks.addEventListener("drop", (e) => { const t2 = e.dataTransfer?.getData("text/mp-tugas"), x = aksi; bersih(); if (!t2 || !x) return; e.preventDefault(); void import("./tugas").then((q) => q.jadiBlok(c, t2, D[x.i], x.a)); });
 	// perbesar garis waktu: Ctrl + roda atau cubit
 	const zoom = (f: number, y: number) => { const m = (w.scrollTop + y) / jt; c.k.set.zoom = Math.max(.5, Math.min(3, c.k.set.zoom * f)); jt = J(); w.style.setProperty("--jt", jt + "px"); w.scrollTop = m * jt - y; c.p.requestSave(); }; w.addEventListener("wheel", (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : .91, e.clientY - w.getBoundingClientRect().top); }, { passive: false }); let cb = 0; w.addEventListener("touchmove", (e) => { if (e.touches.length !== 2) return; e.preventDefault(); const j = Math.abs(e.touches[0].clientY - e.touches[1].clientY); if (cb) zoom(j / cb, 200); cb = j; }, { passive: false }); w.addEventListener("touchend", () => (cb = 0), { passive: true });
-	if (o.geserHari) usap(bd, c, o.geserHari, () => !!aksi); if (!L.length && !diam(c)) void kabar; return w;
+	if (o.geserHari) usap(bd, c, o.geserHari, () => !!aksi); if (!L.length && !diam(c)) return w;
 }
 /** usap mendatar untuk pindah hari/minggu/bulan, dengan umpan balik geser */
 export function usap(h: HTMLElement, c: Ctx, on: (n: number) => void, sibuk?: () => boolean) { let x0 = 0, y0 = 0, dx = 0, on1 = false, tahu = false; h.addEventListener("touchstart", (e) => { on1 = e.touches.length === 1; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; tahu = false; }, { passive: true }); h.addEventListener("touchmove", (e) => { if (!on1 || sibuk?.()) return; const x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0; if (!tahu) { if (Math.abs(y) > 10 && Math.abs(y) > Math.abs(x)) { on1 = false; return; } if (Math.abs(x) < 12) return; tahu = true; } dx = x; h.style.transform = `translateX(${x * .4}px)`; h.style.opacity = String(1 - Math.min(.35, Math.abs(x) / 600)); }, { passive: true }); const z = () => { h.style.transform = ""; h.style.opacity = ""; if (on1 && tahu && Math.abs(dx) > 60 && !sibuk?.()) { geli(); on(dx < 0 ? 1 : -1); } on1 = false; }; h.addEventListener("touchend", z, { passive: true }); h.addEventListener("touchcancel", z, { passive: true }); }

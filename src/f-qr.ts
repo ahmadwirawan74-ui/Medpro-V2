@@ -15,6 +15,8 @@ import qrcode from "qrcode-generator";
 import jsQR from "jsqr";
 import { strFromU8, strToU8, unzlibSync, zlibSync } from "fflate";
 import type { HubView } from "./hub-view";
+import { gabungKonteks, gabungRekam, pakaiPasien } from "./padu/pasien";
+import { penunjukPasien } from "./shell/state";
 import { cppt, cpptOpenPatient, CpptNote, CpptPatient, noteText } from "./med-cppt";
 import { sbarText } from "./med-jaga";
 import { setOpenTeam, syncPanel } from "./f-sync";
@@ -159,7 +161,7 @@ export function mergePatients(hub: HubView, keep: CpptPatient, drop: CpptPatient
 	const keys = new Set(c.notes.filter((n) => n.pid === keep.id).map(noteKey));
 	c.notes = c.notes.filter((n) => { if (n.pid !== drop.id) return true; if (keys.has(noteKey(n))) return false; n.pid = keep.id; return true; });
 	const L = labStore(hub); if (L.labs[drop.id]) { L.labs[keep.id] = [...(L.labs[keep.id] ?? []), ...L.labs[drop.id]].sort((a, b) => a.t - b.t); delete L.labs[drop.id]; }
-	gabungPasienIP(hub, drop.id, keep.id); gabungPasienA10(hub, drop.id, keep.id); c.patients = c.patients.filter((x) => x.id !== drop.id);
+	gabungPasienIP(hub, drop.id, keep.id); gabungPasienA10(hub, drop.id, keep.id); gabungRekam(hub, drop.id, keep.id); c.patients = c.patients.filter((x) => x.id !== drop.id); gabungKonteks(hub, drop.id, keep.id);
 	hub.plugin.requestSave();
 }
 
@@ -169,8 +171,9 @@ const qlog = (hub: HubView) => store<{ log: LogItem[] }>(hub, "qrlog", () => ({ 
 function addLog(hub: HubView, it: LogItem) { const L = qlog(hub); L.log.unshift(it); L.log = L.log.slice(0, 40); hub.plugin.requestSave(); }
 
 // ------------------------------------------------------------------ UI
+penunjukPasien("qr", (_h, pid) => { ui.pid = pid; ui.codes = []; ui.tc = ""; ui.refTo = ""; ui.refWhy = ""; ui.paste = ""; });
 const ui = { tab: "kirim", pid: "", notes: "3" as "last" | "3" | "all" | "none", sbar: true, labs: true, refTo: "", refWhy: "", page: 0, auto: true, codes: [] as string[], tc: "", got: {} as Record<string, { n: number; crc?: string; parts: Record<number, string> }>, pending: null as Payload | null, target: "__auto", upd: false, paste: "", done: null as null | { rep: MergeRep; pid: string } };
-export function openQrFor(hub: HubView, pid: string) { ui.pid = pid; ui.tab = "kirim"; ui.codes = []; ui.tc = ""; hub.navigate("mqr" as never); }
+export function openQrFor(hub: HubView, pid: string) { pakaiPasien(hub, pid, { diam: true }); ui.pid = pid; ui.tab = "kirim"; ui.codes = []; ui.tc = ""; hub.navigate("mqr" as never); }
 
 export function renderQr(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");

@@ -8,15 +8,20 @@
  */
 import { Notice, TFile, normalizePath } from "obsidian";
 import type { HubView } from "./hub-view";
-import { btn, card, iconBtn, note, select, store, svgToPng, text } from "./kit";
+import { isoDay, btn, card, iconBtn, note, select, store, svgToPng, text } from "./kit";
 import { md, refPage } from "./f-ref";
+import { barisLain } from "./padu/isianlain";
+import { bulanP, pasienKini } from "./padu/pasien";
 import { copyText } from "./medis";
-import { tanya } from "./ui/ds";
+import { tanya, dsToast } from "./ui/ds";
 
 // ------------------------------------------------------------------ genogram
-interface Person { id: string; name: string; sex: "L" | "P" | "?"; age: string; dead: boolean; cond: string[]; father?: string; mother?: string; spouse?: string; div?: boolean; index?: boolean; gen: number }
-interface Fam { kk: string; addr: string; people: Person[]; apgar: number[]; visit: Record<string, boolean>; holistik: string[]; plan: string; bentuk: string; siklus: string; tgl: string }
-const fam = (hub: HubView) => store<Fam>(hub, "keluarga", () => ({ kk: "", addr: "", people: [{ id: "p1", name: "Pasien", sex: "L", age: "45", dead: false, cond: [], index: true, gen: 0 }], apgar: [-1, -1, -1, -1, -1], visit: {}, holistik: ["", "", "", "", ""], plan: "", bentuk: "Keluarga inti (nuclear family)", siklus: "", tgl: new Date().toISOString().slice(0, 10) }));
+export interface Person { /** tahun lahir dan letak gambar, dipakai kunjungan rumah */ th?: number; x?: number; y?: number; id: string; name: string; sex: "L" | "P" | "?"; age: string; dead: boolean; cond: string[]; father?: string; mother?: string; spouse?: string; div?: boolean; index?: boolean; gen: number }
+export interface Fam { kk: string; addr: string; people: Person[]; apgar: number[]; visit: Record<string, boolean>; holistik: string[]; plan: string; bentuk: string; siklus: string; tgl: string }
+/** Umur orang pertama pada genogram mengikuti pasien yang sedang dikerjakan. Tanpa pasien dibiarkan kosong, bukan angka contoh. */
+const umurAwal = (hub: HubView): string => { const p = pasienKini(hub), m = p ? bulanP(p) : null; return m === null ? "" : m >= 24 ? String(Math.floor(m / 12)) : `${m} bln`; };
+const famHampa = (F: Fam) => F.people.length <= 1 && !F.kk && !F.addr && !F.plan && !F.siklus && !(F.people[0]?.cond.length) && F.apgar.every((x) => x < 0) && !Object.values(F.visit).some(Boolean) && F.holistik.every((x) => !x);
+export const fam = (hub: HubView) => store<Fam>(hub, "keluarga", () => ({ kk: "", addr: "", people: [{ id: "p1", name: "Pasien", sex: pasienKini(hub)?.sex || "?", age: umurAwal(hub), dead: false, cond: [], index: true, gen: 0 }], apgar: [-1, -1, -1, -1, -1], visit: {}, holistik: ["", "", "", "", ""], plan: "", bentuk: "Keluarga inti (nuclear family)", siklus: "", tgl: isoDay() }));
 export const COND: [string, string][] = [["DM", "#f59e0b"], ["Hipertensi", "#dc2626"], ["Penyakit jantung", "#be123c"], ["Stroke", "#7c3aed"], ["Kanker", "#111827"], ["TB", "#0ea5e9"], ["Gangguan jiwa", "#16a34a"], ["Asma/alergi", "#06b6d4"], ["Penyakit ginjal", "#a16207"], ["Lainnya", "#64748b"]];
 const uid = () => "p" + Math.random().toString(36).slice(2, 8);
 const condColor = (c: string) => COND.find((x) => x[0] === c)?.[1] ?? "#64748b";
@@ -85,6 +90,7 @@ const escX = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&
 
 function genoTab(hub: HubView, el: HTMLElement) {
 	const F = fam(hub); const sv = () => hub.plugin.requestSave();
+	barisLain(hub, el, "x.keluarga", { apa: "Keluarga", ada: (d) => !famHampa(d as Fam), isi: (d) => { const f = d as Fam; return `${f.kk ? `${f.kk}, ` : ""}${f.people.length} orang`; }, kosong: () => famHampa(F) });
 	const top = card(el, { title: "Identitas keluarga", icon: "home" });
 	const r = top.createDiv("mp-k-row");
 	text(r, "Nama kepala keluarga", F.kk, (v) => { F.kk = v; sv(); }, { w: "220px" });
@@ -117,7 +123,7 @@ function genoTab(hub: HubView, el: HTMLElement) {
 			for (const [k, col] of COND) { const b = chips.createEl("button", { cls: "mp-k-chip" + (p.cond.includes(k) ? " is-on" : ""), text: k }); b.style.setProperty("--c", col); b.onclick = () => { p.cond = p.cond.includes(k) ? p.cond.filter((x) => x !== k) : [...p.cond, k]; sv(); redraw(); }; }
 			const r2 = c.createDiv("mp-k-row mp-geno-add");
 			for (const rel of ["Ayah", "Ibu", "Pasangan", "Anak", "Saudara"]) { if ((rel === "Ayah" && p.father) || (rel === "Ibu" && p.mother) || (rel === "Pasangan" && p.spouse)) continue; btn(r2, `+ ${rel}`, "user-plus", () => add(rel, p), "ghost"); }
-			if (!p.index) { iconBtn(r2, "target", "Jadikan pasien indeks", () => { F.people.forEach((x) => (x.index = x.id === p.id)); sv(); redraw(); }); iconBtn(r2, "trash-2", "Hapus", () => { F.people = F.people.filter((x) => x.id !== p.id); F.people.forEach((x) => { if (x.father === p.id) delete x.father; if (x.mother === p.id) delete x.mother; if (x.spouse === p.id) { delete x.spouse; delete x.div; } }); sv(); redraw(); }); }
+			if (!p.index) { iconBtn(r2, "target", "Jadikan pasien indeks", () => { F.people.forEach((x) => (x.index = x.id === p.id)); sv(); redraw(); }); iconBtn(r2, "trash-2", "Hapus", () => { const lama = JSON.stringify(F.people); F.people = F.people.filter((x) => x.id !== p.id); F.people.forEach((x) => { if (x.father === p.id) delete x.father; if (x.mother === p.id) delete x.mother; if (x.spouse === p.id) { delete x.spouse; delete x.div; } }); sv(); redraw(); dsToast(hub.contentEl, `${p.name || "Anggota"} dihapus dari genogram`, { ms: 9000, action: { label: "Urungkan", on: () => { F.people = JSON.parse(lama) as typeof F.people; sv(); redraw(); } } }); }); }
 			else c.createDiv({ cls: "mp-small mp-muted", text: "↗ Pasien indeks" });
 		}
 	};
@@ -139,7 +145,7 @@ async function savePng(hub: HubView, F: Fam): Promise<string | null> {
 		const url = await svgToPng(g.svg, g.w, g.h, 2);
 		const bin = atob(url.split(",")[1]); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
 		const dir = normalizePath(`${hub.plugin.data.settings.noteFolder || "MedPro"}/Kedokteran keluarga`); await ensureDir(hub, dir);
-		const path = normalizePath(`${dir}/Genogram ${(F.kk || "keluarga").replace(/[\\/:*?"<>|#^[\]]/g, "")} ${new Date().toISOString().slice(0, 10)}.png`);
+		const path = normalizePath(`${dir}/Genogram ${(F.kk || "keluarga").replace(/[\\/:*?"<>|#^[\]]/g, "")} ${isoDay()}.png`);
 		const ex = hub.app.vault.getAbstractFileByPath(path);
 		if (ex instanceof TFile) await hub.app.vault.modifyBinary(ex, buf.buffer); else await hub.app.vault.createBinary(path, buf.buffer);
 		new Notice(`🧬 Genogram disimpan: ${path}`); return path;
@@ -147,8 +153,8 @@ async function savePng(hub: HubView, F: Fam): Promise<string | null> {
 }
 
 // ------------------------------------------------------------------ APGAR, kunjungan rumah, laporan
-const APGAR: [string, string][] = [["Adaptation", "Saya puas dapat meminta bantuan keluarga saat menghadapi masalah"], ["Partnership", "Saya puas dengan cara keluarga membicarakan & berbagi masalah dengan saya"], ["Growth", "Saya puas keluarga menerima & mendukung keinginan saya untuk melakukan kegiatan/arah hidup baru"], ["Affection", "Saya puas dengan cara keluarga mengungkapkan kasih sayang & menanggapi emosi saya (marah, sedih, cinta)"], ["Resolve", "Saya puas dengan cara keluarga dan saya meluangkan waktu bersama"]];
-const apgarCat = (n: number) => n >= 7 ? ["Fungsi keluarga baik (7–10)", "green"] : n >= 4 ? ["Disfungsi keluarga sedang (4–6)", "amber"] : ["Disfungsi keluarga berat (0–3)", "red"];
+export const APGAR: [string, string][] = [["Adaptation", "Saya puas dapat meminta bantuan keluarga saat menghadapi masalah"], ["Partnership", "Saya puas dengan cara keluarga membicarakan & berbagi masalah dengan saya"], ["Growth", "Saya puas keluarga menerima & mendukung keinginan saya untuk melakukan kegiatan/arah hidup baru"], ["Affection", "Saya puas dengan cara keluarga mengungkapkan kasih sayang & menanggapi emosi saya (marah, sedih, cinta)"], ["Resolve", "Saya puas dengan cara keluarga dan saya meluangkan waktu bersama"]];
+export const apgarCat = (n: number) => n >= 7 ? ["Fungsi keluarga baik (7–10)", "green"] : n >= 4 ? ["Disfungsi keluarga sedang (4–6)", "amber"] : ["Disfungsi keluarga berat (0–3)", "red"];
 function apgarTab(hub: HubView, el: HTMLElement) {
 	const F = fam(hub);
 	const c = card(el, { title: "Family APGAR (Smilkstein)", icon: "heart-handshake", sub: "Ditanyakan ke anggota keluarga (biasanya pasien indeks). 0 = hampir tidak pernah, 1 = kadang-kadang, 2 = hampir selalu" });

@@ -1,23 +1,18 @@
 /**
- * MedPro 5.10 — sidebar baru: menu dikelompokkan per tujuan (bisa diciutkan), ikon berwarna,
- * "Terakhir dibuka", kartu Peta kesehatan (data Kemenkes) dan Pusat kerja berbentuk kisi ringkas.
+ * MedPro 5.10 — menu samping: ikon berwarna, "Terakhir dibuka", dan kartu Peta kesehatan (data Kemenkes).
+ * Sejak 10.1 isinya tujuh kelompok dari peta navigasi (src/padu/peta.ts); 11 menu Belajar, 9 menu Klinik, dan 12 pusat kerja melebur ke sana.
  */
 import { setIcon } from "obsidian";
-import type { HubView, Page } from "../hub-view";
+import type { HubView } from "../hub-view";
 import { PAGES } from "../hub-view";
-import { currentPusat, openPusat, pagesOf, PUSAT } from "../pusat";
+import { bukaButir, namaButir } from "../padu/buka";
+import { ALIAS, KELOMPOK } from "../padu/peta";
+import { isHidden } from "../nav-profile";
+import { currentPusat, openPusat } from "../pusat";
 import { openGeoTopic } from "../geo/epi-card";
 import { geoStore } from "../geo/data";
 import { kmkOrder, kmkTopic } from "../geo/kemenkes";
-import { DAILY, navLabel } from "./shell";
-
-export interface NavSec { id: string; t: string; items: [Page, string][] }
-/** Kelompok menu utama (urutan = urutan di sidebar). Isi & urutan asli 5.13 dulu, modul yang datang sesudahnya di akhir kelompok. */
-export const NAV_SECTIONS: NavSec[] = [
-	{ id: "belajar", t: "Belajar", items: [["med", "Beranda"], ["medpenyakit", "Penyakit"], ["mbagian", "Bagian klinis"], ["medpf", "Pemeriksaan fisik"], ["mlatihan", "Kuis & latihan"], ["mrak", "Catatan saya"], ["mflash", "Studio Flashcard"], ["mremnote", "Catatan RemNote"], ["mfavorit", "Favorit"], ["mrehab", "Rehab & olahraga"], ["mstudio", "Studio & simulator"]] },
-	{ id: "klinik", t: "Klinik & obat", items: [["medobat", "Obat & farmakologi"], ["medresep", "Resep"], ["mdosis", "Kalkulator dosis"], ["medtools", "Kalkulator klinis"], ["medinter", "Interaksi obat"], ["mgadar", "Kartu darurat"], ["medtox", "Antidot"], ["mklinis", "Alat klinis"], ["mnalar", "Asisten klinis"]] },
-	{ id: "harian", t: "Kerja harian", items: DAILY },
-];
+import { navLabel } from "./shell";
 
 const shutList = (hub: HubView) => { const d = hub.plugin.data as { navShutS?: string[] }; return (d.navShutS ??= []); };
 /** Blok bertajuk yang bisa diciutkan; selalu terbuka bila berisi halaman aktif. */
@@ -76,21 +71,24 @@ export function navGeoCard(hub: HubView, host: HTMLElement, close: () => void) {
 	}
 }
 
-/** Pusat kerja sebagai kisi 2 kolom (ikon + nama pendek) — jauh lebih ringkas dari daftar 2 baris. */
-export function navPusatGrid(hub: HubView, host: HTMLElement, close: () => void) {
-	const cur = currentPusat(hub);
-	const body = navBlock(hub, host, "pusat", "Pusat kerja", PUSAT.length, false, "mp-nav-blk-pz");
-	const g = body.createDiv("mp-nav-pzg");
-	for (const P of PUSAT) {
-		const b = g.createEl("button", { cls: "mp-nav-pz" + (cur === P.id ? " is-active" : ""), attr: { type: "button", title: `${P.t} — ${P.d}` } });
-		b.style.setProperty("--c", P.c);
-		setIcon(b.createSpan({ cls: "mp-nav-pz-ic", attr: { "aria-hidden": "true" } }), P.icon);
-		b.createSpan({ cls: "mp-nav-pz-l", text: P.short });
-		const n = pagesOf(P).reduce((a, pg) => a + (parseInt(hub.badge(pg) || "0", 10) || 0), 0);
-		if (n) b.createSpan({ cls: "mp-nav-pz-n", text: String(n) });
-		b.onclick = () => { openPusat(hub, P.id); close(); };
+/**
+ * 10.1: tujuh kelompok utama. Nama kelompok membuka halamannya, panah membuka isinya di tempat.
+ * Hanya satu kelompok yang terbuka supaya menu tetap pendek; kelompok halaman yang sedang dibuka selalu yang terbuka lebih dulu.
+ */
+export function navKelompok(hub: HubView, host: HTMLElement, rail: boolean, close: () => void) {
+	const D = hub.navData as HubView["navData"] & { navKel?: string }, kini = hub.page === "med" ? "beranda" : currentPusat(hub), buka = D.navKel ?? kini;
+	const g = host.createDiv({ cls: "mp-nav-grp mp-nav-kls", attr: { role: "list" } });
+	for (const k of KELOMPOK) {
+		const satu = k.id === "beranda", on = !rail && !satu && buka === k.id, w = g.createDiv({ cls: "mp-nav-kl" + (on ? " is-buka" : "") + (kini === k.id ? " is-kini" : ""), attr: { role: "listitem" } }); w.style.setProperty("--c", k.c);
+		const aktif = satu ? hub.page === "med" : hub.page === "mpusat" && kini === k.id, b = w.createEl("button", { cls: "mp-nav-item mp-nav-kb" + (aktif ? " is-active" : ""), attr: { type: "button", "data-kel": k.id, ...(aktif ? { "aria-current": "page" } : {}), ...(rail ? { "aria-label": k.t, "data-tooltip-position": "right" } : { title: k.d }) } });
+		setIcon(b.createSpan({ cls: "mp-nav-ic", attr: { "aria-hidden": "true" } }), k.ic); b.createSpan({ cls: "mp-nav-label", text: k.t });
+		const n = satu || on ? 0 : [...new Set(k.inti.map((x) => x.p))].filter((p) => p !== "medcppt").reduce((a, p) => a + (parseInt(hub.badge(p) || "0", 10) || 0), 0); if (n) b.createSpan({ cls: "mp-nav-count", text: String(n) });
+		b.onclick = () => { hub.navQ = ""; if (satu) hub.navigate("med"); else { D.navKel = k.id; openPusat(hub, k.id); } close(); };
+		if (rail || satu) continue;
+		const c = w.createEl("button", { cls: "mp-nav-kc", attr: { type: "button", "aria-expanded": String(on), "aria-label": on ? `Tutup isi ${k.t}` : `Lihat isi ${k.t}`, title: on ? "Tutup isinya" : "Lihat isinya" } }); setIcon(c, "chevron-down"); c.onclick = (e) => { e.stopPropagation(); D.navKel = on ? "" : k.id; hub.plugin.requestSave(); hub.refreshNav(); };
+		if (!on) continue; const isi = w.createDiv({ cls: "mp-nav-ki", attr: { role: "list" } }); let ada: boolean = false;
+		for (const x of k.inti) { if (!PAGES[x.p] || (isHidden(hub, x.p) && hub.page !== x.p)) continue; const m = PAGES[x.p]!, ya: boolean = !ada && (hub.page === x.p || (ALIAS[x.p]?.ke === hub.page && !k.inti.some((y) => y.p === hub.page))); ada ||= ya; const i = isi.createEl("button", { cls: "mp-nav-item" + (ya ? " is-active" : ""), attr: { type: "button", role: "listitem", title: m.desc, ...(x.ke ? {} : { "data-page": x.p }), ...(ya ? { "aria-current": "page" } : {}) } }); i.style.setProperty("--c", m.color); setIcon(i.createSpan({ cls: "mp-nav-ic", attr: { "aria-hidden": "true" } }), x.ic ?? m.icon); i.createSpan({ cls: "mp-nav-label", text: namaButir(x) }); const bd = hub.badge(x.p); if (bd) i.createSpan({ cls: "mp-nav-count", text: bd }); i.onclick = (e) => { hub.navQ = ""; if ((e.ctrlKey || e.metaKey) && !x.ke) hub.newTab(x.p); else bukaButir(hub, x); close(); }; i.onauxclick = (e) => { if (e.button === 1) { e.preventDefault(); hub.newTab(x.p); } }; }
+		const all = isi.createEl("button", { cls: "mp-nav-ks", attr: { type: "button" } }); all.createSpan({ text: `Semua di ${k.t}` }); setIcon(all.createSpan({ attr: { "aria-hidden": "true" } }), "arrow-right"); all.onclick = () => { openPusat(hub, k.id); close(); };
+		if (k.id === "referensi") { try { navGeoCard(hub, isi, close); } catch (e) { console.error(e); } }
 	}
-	const all = body.createEl("button", { cls: "mp-nav-pz-all", attr: { type: "button" } });
-	all.createSpan({ text: "Semua alat" }); setIcon(all.createSpan({ attr: { "aria-hidden": "true" } }), "arrow-right");
-	all.onclick = () => { openPusat(hub, ""); close(); };
 }

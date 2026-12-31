@@ -5,6 +5,7 @@
  * Sub-halaman (menu samping "GeoHealth"): Indonesia Health Map · Disease Distribution · Healthcare Facilities ·
  * Epidemiology Analytics · Environmental Health · Regional Comparison.
  */
+import { isoDay } from "../kit";
 import { setIcon } from "obsidian";
 import type { MedHubView as HubView, Page } from "../hub-view";
 import { dsBtn, dsDrawer, dsEmpty, dsToast } from "../ui/ds";
@@ -336,9 +337,9 @@ export function renderGeoHealth(hub: HubView, el: HTMLElement) {
 			const lat = Number(laI.value), lon = Number(loI.value), name = nI.value.trim();
 			if (!name || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -11.5 || lat > 6.5 || lon < 94.5 || lon > 141.5) { dsToast(hub.contentEl, "Nama dan koordinat di wilayah Indonesia wajib diisi.", { kind: "error" }); throw new Error("x"); }
 			let set = g.facsets.find((s) => s.id === "manual");
-			if (!set) { set = { id: "manual", name: "Fasilitas yang saya tambahkan", source: "Dimasukkan manual oleh pengguna", updated: new Date().toISOString().slice(0, 10), added: Date.now(), items: [] }; g.facsets.push(set); }
+			if (!set) { set = { id: "manual", name: "Fasilitas yang saya tambahkan", source: "Dimasukkan manual oleh pengguna", updated: isoDay(), added: Date.now(), items: [] }; g.facsets.push(set); }
 			set.items.push({ id: uid(), name, type: (tS.value as FacType) || facTypeOf(name), lat, lon, kode: kabAt(lon, lat) ?? undefined });
-			set.updated = new Date().toISOString().slice(0, 10); g.prefs.layers.fac = true; save(); onData();
+			set.updated = isoDay(); g.prefs.layers.fac = true; save(); onData();
 			dsToast(hub.contentEl, `${name} ditambahkan.`, { kind: "success" });
 		} });
 	}

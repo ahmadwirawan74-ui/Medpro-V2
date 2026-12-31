@@ -1,9 +1,9 @@
 /** 02 — Persepsi warna: pelat titik buatan sendiri pada sumbu kerucut, susun rona, padankan warna, dan bedakan warna. Bukan pelat Ishihara dan bukan uji D-15. */
 import type { Alat, Hasil, Ktx } from "../core/tipe";
 import { bulat, kocok, median } from "../engines/stat";
-import { beda, css, geserKerucut, geserMaks, KEPING, keRgb, lch, linRgb, luv, skorSusun, type Sumbu, type T3 } from "../engines/warna";
+import { beda, css, geserKerucut, geserMaks, KEPING, lch, skorSusun, type Sumbu, type T3 } from "../engines/warna";
 import { Tangga } from "../engines/mata";
-import { besar, btn, grafik, kanvas, ket, nil, segO, WRN, icon } from "../ui/umum";
+import { besar, btn, grafik, kanvas, ket, nil, segO, WRN} from "../ui/umum";
 import { opsiMata, pasangan } from "./dasar";
 import { denganPapan } from "../core/media";
 interface Pel { s: Sumbu | "contoh"; k: number; jw: string; kunci: string; ok: boolean }
@@ -57,4 +57,4 @@ function bedakan(k: Ktx) {
 	const soal = () => { w.empty(); kc = Math.floor(Math.random() * 4); h = Math.floor(Math.random() * 360); const d = 40 - T.x, L0 = 62, C = 30, A = lch(L0, C, h).c, sd = (2 * Math.asin(Math.min(1, d / (2 * C))) * 180) / Math.PI, B = lch(L0, C, h + sd * (Math.random() < .5 ? 1 : -1)).c; for (let i = 0; i < 4; i++) { const b = w.createEl("button", { attr: { type: "button", "aria-label": `Kotak ${i + 1}` } }); b.style.background = css(i === kc ? B : A); b.addEventListener("pointerdown", (e) => { e.preventDefault(); if (usai) return; L.push({ x: T.x, ok: i === kc, h }); T.jawab(i === kc); if (T.selesai()) akhir(); else soal(); }); } k.status(`Soal ${L.length + 1}, ΔE ${(40 - T.x).toFixed(1).replace(".", ",")}`); };
 	const akhir = () => { if (usai) return; usai = true; const a = T.ambang(); k.selesai({ N: [nil("de", "Beda warna terkecil yang dikenali", isFinite(a) ? 40 - a : null, "ΔE", { d: 1, utama: true, ket: "CIELUV, anggapan sRGB" }), nil("n", "Jumlah soal", L.length, "", { d: 0 }), nil("ok", "Benar", (L.filter((x) => x.ok).length / Math.max(1, L.length)) * 100, "%", { d: 0 })], mutu: { m: L.length < 12 || !isFinite(a) ? "kurang" : "cukup", s: mutuLayar([L.length < 12 ? "Kurang dari 12 soal" : "Warna layar tidak dikalibrasi"]) }, d: { ban: L } as D, input: "ketuk kotak" }); }; soal(); return { akhiri: akhir };
 }
-void icon; void keRgb; void linRgb; void luv;
+

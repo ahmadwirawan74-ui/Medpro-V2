@@ -7,7 +7,7 @@
  * Kalkulator membantu menghitung — keputusan klinis, kontraindikasi, dan protokol setempat tetap dipegang dokter.
  */
 import type { HubView } from "./hub-view";
-import { alertBox, card, fmtN, grid, kv, note, num, result, seg, steps, store, table, tabs, toggle } from "./kit";
+import { lengkap, alertBox, card, fmtN, grid, kv, note, num, result, seg, steps, store, table, tabs, toggle } from "./kit";
 
 type T = "mg" | "oks" | "pph" | "toko" | "ht";
 interface DS { t: T; mgPct: number; mgReg: "iv" | "im"; mgRate: number; mgBag: number; mgG: number; ren: boolean; oksIU: number; oksMl: number; df: number; oksMu: number; w: number }
@@ -43,7 +43,7 @@ function mg(hub: HubView, el: HTMLElement, s: DS) {
 		const g = grid(out, 200);
 		result(g, { label: "Dosis awal 4 g IV", value: fmtN(load4, 1), unit: `mL MgSO₄ ${s.mgPct}%`, sub: s.mgPct === 40 ? "Encerkan dengan 10 mL aquadest → 20 mL (20%), IV pelan 15–20 menit" : "IV pelan 15–20 menit", tone: "blue" });
 		if (s.mgReg === "iv") {
-			const conc = s.mgG / s.mgBag; // g/mL
+			const conc = lengkap(s.mgRate, s.mgG, s.mgBag, s.df) && s.mgBag > 0 ? s.mgG / s.mgBag : NaN; // g/mL
 			const mlh = conc > 0 ? s.mgRate / conc : NaN;
 			const tpm = (mlh * s.df) / 60;
 			const prep = s.mgG * mlPerG;

@@ -40,7 +40,7 @@ export function renderPatoAtlas(hub: HubView, el: HTMLElement) {
 		const b1 = bar.createEl("button", { cls: "mp-pm-btn", text: "📖 Buka materi lengkap" }); b1.onclick = () => openDisease(hub, d.id, "ringkas");
 		const b2 = bar.createEl("button", { cls: "mp-pm-btn", text: "🧩 Latih alur ini" }); b2.onclick = () => { s.tab = "latih"; s.quiz = newQuiz(d); hub.renderPage(); };
 		const b3 = bar.createEl("button", { cls: "mp-pm-btn", text: "✕ Tutup" }); b3.onclick = () => { s.open = ""; view.empty(); };
-		renderPatoMap(hub, c, d, (ch) => { bookJump(ch); openDisease(hub, d.id, "buku"); });
+		renderPatoMap(hub, c, d, (ch) => { bookJump(ch, d.id); openDisease(hub, d.id, "buku"); });
 		view.scrollIntoView({ block: "start" });
 	};
 	const draw = () => {

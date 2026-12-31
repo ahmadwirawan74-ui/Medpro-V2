@@ -6,11 +6,11 @@ import { setIcon } from "obsidian";
 import type { HubView } from "../hub-view";
 import { iconBtn } from "../kit";
 import { cppt } from "../med-cppt";
-import { loadLines, rxs, sv, toNum, type Ctx, type Draft, type LO, type PLine, type W } from "../rx-pro";
+import { rxs, sv, toNum, type Ctx, type Draft, type LO, type PLine, type W } from "../rx-pro";
 import { dsBtn, dsConfirm, dsDrawer, dsMenuItem, dsPopover, dsToast } from "../ui/ds";
 import { ago, completeness, duplicate, initials, parked, remove, resume, touch } from "./drafts";
 import { openRxTraining } from "./latihan";
-void loadLines;
+
 
 // ---------------------------------------------------------------- urungkan / ulangi (per sesi)
 interface H { u: string[]; r: string[]; cur: string; t: number }
@@ -78,9 +78,12 @@ export function belumDiisi(dr: Draft, c: Ctx, los: LO[]): string[] {
 	const p = dr.pt, M: string[] = []; if (!p.name.trim()) M.push("Nama pasien"); if (!p.age.trim()) M.push("Umur"); if (c.type === "anak" && !(toNum(p.w) > 0)) M.push("Berat badan anak (masih perkiraan)"); if (!dr.dx) M.push("Diagnosis"); if (!p.allergy.trim()) M.push("Status alergi");
 	if (los.some((o) => !o.l.name.trim())) M.push("Nama obat manual"); if (los.some((o) => o.narko || o.psiko) && !p.addr.trim()) M.push("Alamat pasien (narkotika/psikotropika)"); return M;
 }
+const SUDAH = new Set<string>();
 /** Tahan ekspor/salin bila ada masalah serius atau nama obat kosong; pengguna tetap boleh melanjutkan. */
 export async function jaga(hub: HubView, W: W[], los: LO[], M: string[], f: () => void | Promise<void>) {
-	const red = W.filter((w) => w.lvl === "red"), kosong = los.some((o) => !o.l.name.trim());
+	const red = W.filter((w) => w.lvl === "red"), kosong = los.some((o) => !o.l.name.trim()), kr = M.filter((x) => /alergi|^Umur|Berat badan/.test(x)), kunci = `${kr.join()}|${los.map((o) => o.l.k).join()}`;
+	// 10.1: data yang menentukan keamanan ditanyakan sekali untuk resep yang sama, tidak dilewati diam-diam
+	if (!red.length && !kosong && kr.length && !SUDAH.has(kunci)) { if (!(await dsConfirm(hub.contentEl, { title: "Data pasien belum lengkap", message: `Belum diisi: ${kr.join(", ")}.\n\nPemeriksaan yang memerlukannya tidak dapat dinilai.`, confirm: "Tetap lanjutkan", cancel: "Lengkapi dulu" }))) return; SUDAH.add(kunci); }
 	if (red.length || kosong) { const ok = await dsConfirm(hub.contentEl, { title: red.length ? `Masih ada ${red.length} masalah serius` : "Resep belum lengkap", message: `${red.length ? red.slice(0, 3).map((w) => `${w.cat}: ${w.t}`).join("\n") : `Belum diisi: ${M.join(", ")}`}\n\nTetap lanjutkan?`, confirm: "Tetap lanjutkan", cancel: "Periksa lagi", danger: true }); if (!ok) return; }
 	await f();
 }

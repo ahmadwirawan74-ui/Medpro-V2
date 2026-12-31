@@ -8,8 +8,12 @@ import { PT, ctxPop, ptShort } from "./smart";
 import { alatResep, belumDiisi, catat, hapusBaris, jaga, resetUndo, statusKategori, sumberPasien, tandaBaris, tombolResep } from "./rx/alat";
 import { doseVisual, ixMatrix, quickBar, scheduleCard } from "./rx/studio";
 import { parkAndNew, parked, touch } from "./rx/drafts";
+import { tandaiTersimpan } from "./rx/sidik";
 import { keStudio, pintasStudio, renderStudio } from "./resep/studio";
-import { dsToast, tanya } from "./ui/ds";
+import { pitaBeda, segarkanDraf } from "./resep/alur";
+import { pakaiPasien } from "./padu/pasien";
+import { siar } from "./padu/peristiwa";
+import { dsToast, tanya, dsBuang } from "./ui/ds";
 import { Notice, normalizePath, setIcon } from "obsidian";
 import qrcode from "qrcode-generator";
 import type { HubView } from "./hub-view";
@@ -435,6 +439,7 @@ export function safety(hub: HubView, c: Ctx, los: LO[], rerender: () => void): W
 	}
 	if (dr.iter > 0 && los.some((o) => o.narko || o.psiko)) W.push({ lvl: "red", cat: "Iter", t: "Resep berisi narkotika/psikotropika tidak boleh diberi iter." });
 	if (c.wAuto && los.some((o) => o.l.auto)) W.push({ lvl: "amber", cat: "BB", t: `BB belum diisi — dosis anak memakai perkiraan dari usia (± ${nf(c.w)} kg). Timbang pasien agar dosis tepat.` });
+	const perKg = c.type === "dewasa" && !(toNum(dr.pt.w) > 0) ? los.filter((o) => { const r = o.l.auto && o.d ? (o.l.rf ?? o.l.reg) !== undefined ? o.d.regs[(o.l.rf ?? o.l.reg)!] : autoReg(o.d, c.pt)?.reg : undefined; return r?.kind === "kg" || r?.kind === "kgday"; }) : []; if (perKg.length) W.push({ lvl: "red", cat: "BB", t: `Berat pasien belum diisi. Dosis per kg untuk ${perKg.map((o) => o.l.name).join(", ")} memakai anggapan 60 kg dan belum boleh dipakai.` });
 	if (c.ageM === null && los.length) W.push({ lvl: "blue", cat: "Pasien", t: "Umur pasien belum diisi — dihitung sebagai dewasa 30 tahun." });
 	const seen = new Set<string>();
 	return W.filter((w) => (seen.has(w.t) ? false : (seen.add(w.t), true))).sort((a, b) => ({ red: 0, amber: 1, blue: 2 })[a.lvl] - ({ red: 0, amber: 1, blue: 2 })[b.lvl]);
@@ -646,7 +651,7 @@ async function savePng(hub: HubView, cv: HTMLCanvasElement, base: string) {
 	const blob = pngBlob(cv);
 	const v = hub.plugin.app.vault; const dir = normalizePath(`${hub.plugin.data.settings.noteFolder || "MedPro"}/Resep/Etiket`);
 	try { if (!v.getAbstractFileByPath(dir)) await v.createFolder(dir); } catch { /* */ }
-	const stamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-");
+	const stamp = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace(/[T:]/g, "-");
 	let path = normalizePath(`${dir}/${base.replace(/[\\/:*?"<>|#^[\]()]/g, "").slice(0, 50)} ${stamp}.png`);
 	for (let i = 2; v.getAbstractFileByPath(path); i++) path = path.replace(/( \(\d+\))?\.png$/, ` (${i}).png`);
 	await v.createBinary(path, await blob.arrayBuffer());
@@ -661,9 +666,9 @@ export function pushHist(hub: HubView, c: Ctx, los: LO[], txt: string, quiet = f
 	if (!dr.lines.length) return;
 	const last = s.hist[0];
 	const entry: Hist = { id: uid(), t: Date.now(), pid: dr.pid, pname: dr.pt.name, dx: dxLabel(dr), dxId: dr.dxId, lines: cloneLines(dr.lines.map((l) => { const o = los.find((x) => x.l === l); return o && l.auto ? { ...l, dose: o.dose, unit: o.unit, freq: o.freq } : { ...l }; })), pt: { ...dr.pt }, txt, n: los.length, abx: los.some((o) => o.abx), inj: los.some((o) => o.form === "inj") };
-	if (last && last.txt === txt && Date.now() - last.t < 30 * 60e3) { last.t = Date.now(); sv(hub); return; }
-	s.hist.unshift(entry); if (s.hist.length > 800) s.hist.length = 800;
-	sv(hub);
+	tandaiTersimpan(dr); if (last && last.txt === txt && Date.now() - last.t < 30 * 60e3) { last.t = Date.now(); sv(hub); return; }
+	s.hist.unshift(entry); if (s.hist.length > 3000) { const P = new Set(cppt(hub).patients.map((x) => x.id)); s.hist = s.hist.filter((x, i) => i < 3000 || (x.pid && P.has(x.pid))); } // 10.1: resep milik pasien yang masih terdaftar tidak pernah dipotong
+	sv(hub); if (dr.pid) siar("prescription:updated", { pid: dr.pid, vid: "", id: entry.id });
 	if (!quiet) new Notice("🕘 Resep disimpan ke riwayat");
 }
 export function loadLines(hub: HubView, ls: PLine[], keepPt = true) {
@@ -715,17 +720,17 @@ function mergeLines(dr: Draft, ls: PLine[], from: string): { added: number; skip
 export function bestTpl(d: Disease, type: "anak" | "dewasa"): number { const i = d.rx.findIndex((r) => (r.who === "anak") === (type === "anak")); return i >= 0 ? i : 0; }
 /** 3.8: buka Tulis Resep dari kunjungan IGD/Poli — pasien & semua diagnosis terisi, template dimuat. */
 export function rxFromVisit(hub: HubView, o: { pid: string; name: string; age: string; sex: "L" | "P"; w: string; allergy: string; dx: { name: string; icd: string; id?: string }[] }) {
-	const s = rxs(hub); const d = newDraft();
-	d.pid = o.pid; d.pt = { ...newPt(), name: o.name, age: o.age, sex: o.sex, w: o.w, allergy: o.allergy };
-	s.draft = d; s.tab = "tulis";
-	let n = 0;
+	// 10.1: draf yang sudah berisi tidak lagi ditimpa. Draf pasien yang sama dilanjutkan, draf lain diparkir.
+	const s = rxs(hub); if (o.pid) pakaiPasien(hub, o.pid, { diam: true }); if (!(o.pid && s.draft.pid === o.pid && s.draft.lines.length)) { parkAndNew(hub); s.draft.pid = o.pid; s.draft.pt = { ...newPt(), name: o.name, age: o.age, sex: o.sex, w: o.w, allergy: o.allergy }; }
+	const d = s.draft; s.tab = "tulis"; let n = 0;
 	for (const x of o.dx) {
 		const dz = x.id ? DISEASES.find((z) => z.id === x.id) : DISEASES.find((z) => z.name.toLowerCase() === x.name.toLowerCase());
 		addDx(d, { name: x.name, id: dz?.id ?? x.id ?? "", icd: x.icd || dz?.icd || "" });
-		if (dz?.rx?.length) { const r = loadTemplate(hub, dz, 0, true); n += r?.added ?? 0; }
+		if (dz?.rx?.length) n++;
 	}
 	hub.plugin.requestSave(); hub.navigate("medresep");
-	new Notice(n ? `💊 ${n} obat dimuat dari template diagnosis — periksa & sesuaikan.` : "💊 Resep dibuka dengan data pasien & diagnosis.");
+	// 10.1: obat tidak dimuat sendiri dari diagnosis; dokter memilihnya dari tombol Resep panduan.
+	new Notice(n ? "Resep dibuka dengan data pasien dan diagnosis. Obat panduan ada di tombol Resep panduan." : "Resep dibuka dengan data pasien dan diagnosis.");
 }
 /** Resep terakhir pasien hari ini (untuk ringkasan kunjungan). */
 export function rxTodayFor(hub: HubView, pid: string): string {
@@ -798,13 +803,13 @@ function rxPicker(parent: HTMLElement, hub: HubView, onPick: (d: Drug, prep?: nu
 			const st = s.stock[d.id]; if (st && st !== "ada") badge(h, st === "habis" ? "Habis" : "Sedikit", st === "habis" ? "red" : "amber");
 			const fn = fornasOf(hub, d.id); if (fn && fn !== "x") badge(h, FORNAS_INFO[fn].label.replace("Fornas · ", ""), "green"); else if (fn === "x") badge(h, "Non-Fornas", "slate");
 			h.createSpan({ cls: "mp-rxp-auto", text: "otomatis" });
-			h.onmousedown = (e) => { e.preventDefault(); inp.value = ""; draw(); onPick(d); };
+			h.onmousedown = (e) => e.preventDefault(); h.onclick = () => { inp.value = ""; draw(); onPick(d); };
 			const ch = g.createDiv("mp-rxp-preps");
 			d.preps.forEach((p, i) => {
 				const sdp = sedOf(p, d.name);
 				if (want0 && !okPrep(d, p)) return;
 				const b = ch.createEl("button", { cls: "mp-rxp-prep", text: `${sdp.ic} ${p.label}` });
-				b.onmousedown = (e) => { e.preventDefault(); inp.value = ""; draw(); onPick(d, i); };
+				b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { inp.value = ""; draw(); onPick(d, i); };
 				if (!first && (formQ || mgQ)) first = () => onPick(d, i);
 			});
 			if (!first) first = () => onPick(d);
@@ -848,7 +853,8 @@ export function sigPad(hub: HubView, el: HTMLElement) {
 export function renderRxPro(hub: HubView, el: HTMLElement, diseaseList: (el: HTMLElement) => void) {
 	const s = rxs(hub);
 	el.addClass("mp-k");
-	if (!s.pilihGaya) s.gaya = "klasik"; // bawaan Klasik; Studio dipakai bila pengguna sendiri memilihnya
+	if (!s.pilihGaya) s.gaya = "studio"; // 10.1: satu alur di Studio; tampilan Klasik tetap dipakai bila pengguna memilihnya
+	if (["tulis", ""].includes(s.tab)) { if (fillFromActive(hub, s.draft)) sv(hub); if (segarkanDraf(hub, s.draft)) sv(hub); }
 	if (s.gaya === "studio") { renderStudio(hub, el, diseaseList); return; }
 	const act = pageHead(el, { icon: "file-text", title: "Resep", sub: "Tulis resep bebas dengan hitung jumlah otomatis, cek keamanan, PDF ber-QR, etiket bergambar & WhatsApp", color: "#0891b2" });
 	btn(act, "Cek resep pintar", "shield-check", () => hub.navigate("mcekresep"), "soft");
@@ -856,7 +862,7 @@ export function renderRxPro(hub: HubView, el: HTMLElement, diseaseList: (el: HTM
 	if (["tulis", ""].includes(s.tab) || !["penyakit", "fav", "riwayat", "stok", "stat"].includes(s.tab)) alatResep(hub, act, () => rerender(hub));
 	const T: [string, string, string, number?][] = [["tulis", "Tulis", "pen-line", s.draft.lines.length], ["penyakit", "Per penyakit", "stethoscope"], ["fav", "Favorit", "star", s.fav.length], ["riwayat", "Riwayat", "history", s.hist.length], ["stok", "Stok", "package", Object.values(s.stock).filter((x) => x === "habis").length], ["stat", "Statistik", "bar-chart-3"]];
 	tabs(el, T.map(([id, label, icon, n]) => ({ id, label, icon, n })), s.tab, (id) => { s.tab = id; sv(hub); rerender(hub); }, "mp-rxp-tabs");
-	if (!["penyakit", "fav", "riwayat", "stok", "stat"].includes(s.tab)) pintasStudio(hub, el);
+	if (!["penyakit", "fav", "riwayat", "stok", "stat"].includes(s.tab)) { pitaBeda(hub, el, s.draft, () => rerender(hub)); pintasStudio(hub, el); }
 	if (s.tab === "penyakit") { const w = el.createDiv(); diseaseList(w); return; }
 	if (s.tab === "fav") return favTab(hub, el);
 	if (s.tab === "riwayat") return histTab(hub, el);
@@ -877,8 +883,9 @@ export function fillFromActive(hub: HubView, dr: Draft): boolean {
 		const lastDx = cppt(hub).notes.filter((n) => n.pid === pt.id && n.dx?.length).sort((a, b) => b.t - a.t)[0]?.dx[0];
 		if (lastDx && !dr.dx) { dr.dx = lastDx.name; dr.dxId = lastDx.id ?? ""; dr.icd = lastDx.icd; }
 	} else if (A.name) p.name = A.name;
-	const m = ageMonths(A); p.age = m < 24 ? `${m} bulan` : `${A.ageY} tahun`;
-	p.w = String(A.w).replace(".", ","); p.sex = A.sex; if (A.scr) p.scr = String(A.scr); p.preg = !!A.preg; p.lact = !!A.lact;
+	const m = ageMonths(A); p.age = A.usiaKosong ? "" : m < 24 ? `${m} bulan` : `${A.ageY} tahun`;
+	p.w = A.pid && A.wAuto ? "" : String(A.w).replace(".", ","); // 10.1: berat perkiraan tidak ditulis sebagai berat pasien
+	 p.sex = A.sex; if (A.scr) p.scr = String(A.scr); p.preg = !!A.preg; p.lact = !!A.lact;
 	return true;
 }
 /** 4.4: racikan salep/krim dari halaman Racik → satu baris resep. */
@@ -1023,9 +1030,9 @@ function writeTab(hub: HubView, el: HTMLElement) {
 		const rank = (d: Disease) => (nrm(d.name).startsWith(q) ? 0 : 2) + (d.rx.length ? 0 : 1);
 		const hits = [...al.map((id) => DISEASES.find((d) => d.id === id)).filter((d): d is Disease => !!d), ...DISEASES.filter((d) => nrm(`${d.name} ${d.en ?? ""} ${d.icd ?? ""}`).includes(q)).sort((a, b) => rank(a) - rank(b))].filter((d, i, arr) => arr.indexOf(d) === i && !dxs.some((x) => x.id === d.id)).slice(0, 8);
 		dSug.addClass("is-open");
-		for (const d of hits) { const r = dSug.createDiv("mp-rxp-h"); r.createDiv({ cls: "mp-grow", text: d.name }); r.createSpan({ cls: "mp-small mp-muted", text: `${d.icd ?? ""}${d.rx.length ? ` · ${d.rx.length} resep` : ""}` }); r.onmousedown = (e) => { e.preventDefault(); pickDx({ name: d.name, id: d.id, icd: d.icd ?? "" }); }; }
+		for (const d of hits) { const r = dSug.createDiv("mp-rxp-h"); r.createDiv({ cls: "mp-grow", text: d.name }); r.createSpan({ cls: "mp-small mp-muted", text: `${d.icd ?? ""}${d.rx.length ? ` · ${d.rx.length} resep` : ""}` }); r.onmousedown = (e) => e.preventDefault(); r.onclick = () => { pickDx({ name: d.name, id: d.id, icd: d.icd ?? "" }); }; }
 		const raw = dIn.value.trim();
-		const fr = dSug.createDiv("mp-rxp-h is-free"); fr.createDiv({ cls: "mp-grow", text: `＋ Tambah “${raw}” sebagai diagnosis bebas` }); fr.onmousedown = (e) => { e.preventDefault(); pickDx({ name: raw, id: "", icd: "" }); };
+		const fr = dSug.createDiv("mp-rxp-h is-free"); fr.createDiv({ cls: "mp-grow", text: `＋ Tambah “${raw}” sebagai diagnosis bebas` }); fr.onmousedown = (e) => e.preventDefault(); fr.onclick = () => { pickDx({ name: raw, id: "", icd: "" }); };
 	});
 	dIn.addEventListener("keydown", (e) => { if (e.key === "Enter" && dIn.value.trim()) { e.preventDefault(); const first = dSug.querySelector<HTMLElement>(".mp-rxp-h"); if (first) first.dispatchEvent(new MouseEvent("mousedown")); else pickDx({ name: dIn.value.trim(), id: "", icd: "" }); } });
 	dIn.addEventListener("blur", () => window.setTimeout(() => dSug.removeClass("is-open"), 150));
@@ -1383,7 +1390,7 @@ export function paperCard(hub: HubView, el: HTMLElement, c: Ctx, blocks: Block[]
 	if (dr.note) paper.createDiv({ cls: "mp-rx4-pnote", text: dr.note });
 	const pro = paper.createDiv("mp-dz-pro");
 	pro.createDiv({ text: `Pro : ${dr.pt.name || "……………………"}` });
-	pro.createDiv({ text: `Umur : ${dr.pt.age || "……"}${dr.pt.w ? `   BB: ${dr.pt.w} kg` : c.wAuto ? `   BB: ± ${nf(c.w)} kg (perkiraan)` : ""}` });
+	pro.createDiv({ text: `Umur : ${dr.pt.age || "……"}${dr.pt.w ? `   BB: ${dr.pt.w} kg` : c.wAuto && c.type === "anak" ? `   BB: ± ${nf(c.w)} kg (perkiraan dari umur)` : ""}` });
 	pro.createDiv({ text: `Alamat : ${dr.pt.addr || "……………………"}` });
 	const txt = rxPlain(hub, c, blocks);
 	const a = k.createDiv("mp-rx4-acts");
@@ -1519,7 +1526,7 @@ export function histTab(hub: HubView, el: HTMLElement) {
 			const a = c.createDiv("mp-k-row");
 			btn(a, "Ulangi resep", "repeat", async () => { const dr = s.draft; if (dr.lines.length && !await tanya("Tambahkan ke resep yang sedang ditulis?")) return; if (!dr.lines.length) { dr.pt = { ...h.pt }; dr.pid = h.pid; dr.dx = h.dx; dr.dxId = h.dxId; } loadLines(hub, h.lines.map((l) => ({ ...l, auto: false }))); rerender(hub); new Notice("🔁 Resep diulang — periksa dosis & kondisi pasien terbaru"); }, "primary");
 			btn(a, "Salin", "copy", () => void copy(h.txt), "soft");
-			btn(a, "Hapus", "trash-2", () => { s.hist = s.hist.filter((x) => x !== h); sv(hub); draw(); }, "ghost");
+			btn(a, "Hapus", "trash-2", () => dsBuang(hub.contentEl, () => s.hist, (L) => { s.hist = L; sv(hub); }, h, "Resep", draw), "ghost");
 		}
 	};
 	inp.oninput = () => { s.hq = inp.value; draw(); };

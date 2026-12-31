@@ -14,9 +14,10 @@ import { isDarkNow, normTheme, type MedProTheme } from "../theme";
 import { med } from "../medis";
 import { art } from "./art";
 import { profileOf } from "../nav-profile";
-import { actsFor, togglePomo } from "../shell/actions";
+import { actsFor, tampilActs, togglePomo } from "../shell/actions";
 import { setHomeMode } from "../shell/mode";
 import { keyOf, keyText, ui } from "../shell/prefs";
+import { lokasiDari } from "../padu/peta";
 import { saatLepas } from "./lepas";
 
 /** Modul utama (urutan sidebar & rail). Label singkat menggantikan label panjang PAGES bila diisi. */
@@ -28,7 +29,8 @@ export const PRIMARY: [Page, string][] = [
 ];
 /** Kerja harian (di bawah modul utama). */
 export const DAILY: [Page, string][] = [["magenda", "Kalender"], ["mpomodoro", "Fokus"], ["medcppt", "Rawat & CPPT"], ["mpasien", "Pasien"]];
-export const navLabel = (pg: Page) => PRIMARY.find((x) => x[0] === pg)?.[1] ?? DAILY.find((x) => x[0] === pg)?.[1] ?? PAGES[pg]?.label ?? pg;
+/** Nama di menu, bilah atas, dan pencarian: nama pendek dari peta navigasi, lalu nama lama. */
+export const navLabel = (pg: Page) => lokasiDari(pg)?.b.t && lokasiDari(pg)!.b.p === pg ? lokasiDari(pg)!.b.t! : PRIMARY.find((x) => x[0] === pg)?.[1] ?? DAILY.find((x) => x[0] === pg)?.[1] ?? PAGES[pg]?.label ?? pg;
 
 const themeOf = (hub: HubView): MedProTheme => normTheme(hub.plugin.data.settings.theme);
 
@@ -36,6 +38,7 @@ const themeOf = (hub: HubView): MedProTheme => normTheme(hub.plugin.data.setting
 /** PC: kolom cari lebar dengan petunjuk Ctrl K. HP: tombol ikon. */
 export function topSearch(hub: HubView, host: HTMLElement, narrow: boolean, open: () => void) {
 	if (narrow) {
+		const bw = ui(hub.plugin).bottom; if (!bw.length || bw.includes("@cari")) return; // 10.1: Cari sudah ada di tengah navigasi bawah
 		const b = host.createEl("button", { cls: "mp-menu-btn mp-top-sbtn", attr: { "aria-label": "Cari (Ctrl K)", title: "Cari semua materi" } });
 		setIcon(b, "search"); b.onclick = open; return;
 	}
@@ -65,7 +68,7 @@ export function notifications(hub: HubView): Notif[] {
 /** Lonceng notifikasi di bilah atas (dengan jumlah). */
 export function bellButton(hub: HubView, host: HTMLElement) {
 	const L = notifications(hub);
-	const b = host.createEl("button", { cls: "mp-menu-btn mp-top-bell", attr: { "aria-label": L.length ? `Notifikasi (${L.length})` : "Notifikasi", title: "Notifikasi", "aria-haspopup": "dialog", "aria-expanded": "false" } });
+	const b = host.createEl("button", { cls: "mp-menu-btn mp-top-bell" + (L.length ? " ada-n" : ""), attr: { "aria-label": L.length ? `Notifikasi (${L.length})` : "Notifikasi", title: "Notifikasi", "aria-haspopup": "dialog", "aria-expanded": "false" } });
 	setIcon(b, L.length ? "bell-dot" : "bell");
 	if (L.length) b.createSpan({ cls: "mp-top-bell-n" + (L.some((x) => x.lvl === 3) ? " is-crit" : ""), text: L.length > 9 ? "9+" : String(L.length) });
 	b.onclick = (e) => { e.stopPropagation(); openNotifications(hub, b); };
@@ -81,7 +84,7 @@ export function openNotifications(hub: HubView, anchor: HTMLElement) {
 		const list = pop.createDiv({ cls: "mp-notif-list", attr: { role: "list" } });
 		for (const n of L.slice(0, 12)) {
 			const it = dsMenuItem(list, { icon: n.icon, label: n.t, sub: n.s, on: () => { close(); n.go(); } });
-			it.addClass("mp-notif is-l" + n.lvl); it.setAttr("role", "listitem");
+			it.addClasses(["mp-notif", "is-l" + n.lvl]); it.setAttr("role", "listitem");
 		}
 		if (L.length > 12) pop.createDiv({ cls: "mp-ds-pop-lab", text: `+${L.length - 12} lainnya` });
 	}, "mp-notif-pop");
@@ -91,7 +94,7 @@ export function openNotifications(hub: HubView, anchor: HTMLElement) {
 const ROLE: Record<string, string> = { koas: "Calon dokter", fktp: "Dokter umum · FKTP", igd: "Dokter jaga IGD", spesialis: "Pengguna MedPro" };
 /** Avatar maskot dokter (gaya Ceria). */
 export function avatar(hub: HubView, host: HTMLElement, lg = false): HTMLElement {
-	void hub;
+	
 	const av = host.createSpan({ cls: "mp-top-av has-art" + (lg ? " is-lg" : "") });
 	av.appendChild(art("doctor"));
 	return av;
@@ -167,18 +170,25 @@ export function quickMenu(hub: HubView, anchor: HTMLElement) {
 	dsPopover(hub.contentEl, anchor, (pop, close) => {
 		pop.createDiv({ cls: "mp-ds-pop-lab", text: "Aksi cepat" });
 		for (const a of actsFor(hub, 9)) { const it = dsMenuItem(pop, { icon: a.ic, label: a.t, sub: a.s, on: () => { close(); a.go(); } }); if (a.c) it.style.setProperty("--c", a.c); it.addClass("mp-qact"); }
+		barisTampil(hub, pop, close);
 	}, "mp-qact-pop");
 }
 /** Lembar aksi cepat di HP. */
 export function openActions(hub: HubView) {
 	dsDrawer(hub.contentEl, "Aksi cepat", (b, close) => {
 		for (const a of actsFor(hub, 10)) { const it = dsMenuItem(b, { icon: a.ic, label: a.t, sub: a.s, on: () => { close(); a.go(); } }); if (a.c) it.style.setProperty("--c", a.c); it.addClass("mp-qact"); }
+		barisTampil(hub, b, close);
 	});
+}
+/** Tampilan berdampingan, tab, panel cepat, dan mode fokus: satu baris tombol kecil di bawah aksi cepat. */
+function barisTampil(hub: HubView, host: HTMLElement, close: () => void) {
+	const w = host.createDiv({ cls: "mp-qact-t", attr: { role: "group", "aria-label": "Tata layar" } });
+	for (const a of tampilActs(hub)) { const b = w.createEl("button", { attr: { type: "button", title: a.s } }); setIcon(b.createSpan({ attr: { "aria-hidden": "true" } }), a.ic); b.createSpan({ text: a.t }); b.onclick = () => { close(); a.go(); }; }
 }
 /** Timer fokus ringkas: hanya tampil selama sesi berjalan. Ketuk = jeda/lanjut, klik kanan = halaman Fokus. */
 export function pomoMini(hub: HubView, host: HTMLElement, narrow: boolean) {
-	if (narrow) return; // HP: timer sudah ada di navigasi bawah
-	const b = host.createEl("button", { cls: "mp-top-pm", attr: { type: "button" } });
+	if (narrow && !pomo(hub.plugin).run) return; // HP: hanya selama sesi fokus berjalan
+	const b = host.createEl("button", { cls: "mp-top-pm" + (narrow ? " is-hp" : ""), attr: { type: "button" } });
 	const draw = () => {
 		const r = pomo(hub.plugin).run; b.toggleClass("is-off", !r); if (!r) { b.empty(); return; }
 		const paused = r.left !== undefined || !!r.waiting, left = r.waiting ? r.total : remaining(r);
@@ -188,5 +198,5 @@ export function pomoMini(hub: HubView, host: HTMLElement, narrow: boolean) {
 		b.setAttr("aria-label", "Timer fokus — ketuk untuk jeda atau lanjut"); b.title = "Ketuk: jeda/lanjut · klik kanan: buka halaman Fokus";
 	};
 	draw(); const off = onPomo(() => { if (!b.isConnected) { off(); return; } draw(); }); saatLepas(b, off);
-	b.onclick = () => togglePomo(hub); b.oncontextmenu = (e) => { e.preventDefault(); hub.navigate("mpomodoro"); };
+	b.onclick = () => (narrow ? hub.navigate("mpomodoro") : togglePomo(hub)); b.oncontextmenu = (e) => { e.preventDefault(); hub.navigate("mpomodoro"); };
 }

@@ -19,7 +19,10 @@ export type Warna = "merah" | "amber" | "biru" | "hijau" | "abu";
 export interface Temuan { w: Warna; t: string; k?: string; alasan?: string; src?: string; act?: [string, () => void][] }
 export interface Periksa { id: string; nama: string; ikon: string; w: Warna; ringkas: string; L: Temuan[]; dasar: string; kurang?: string; isi?: string }
 const LV: Record<W["lvl"], Warna> = { red: "merah", amber: "amber", blue: "biru" }, URUT: Record<Warna, number> = { merah: 0, amber: 1, abu: 2, biru: 3, hijau: 4 };
-export const NAMA_W: Record<Warna, string> = { merah: "Masalah penting", amber: "Perlu perhatian", biru: "Informasi", hijau: "Terpenuhi", abu: "Belum dapat dinilai" };
+/** Lima tingkat yang dipakai di seluruh resep. Yang abu-abu dipecah lagi menurut sebabnya (lihat `sebabAbu`). */
+export const NAMA_W: Record<Warna, string> = { merah: "Peringatan penting", amber: "Perlu ditinjau", biru: "Informasi", hijau: "Tidak ada temuan", abu: "Data tidak memadai" };
+/** Pemeriksaan yang tidak bisa dilakukan: karena data pasien belum ada, atau karena rujukannya memang tidak tersedia di database. */
+export const sebabAbu = (x: Periksa): string => (x.kurang && /database|rujukan|rentang|tidak tercatat/i.test(x.kurang) && !x.isi ? "Referensi tidak tersedia" : "Data tidak memadai");
 export const IKON_W: Record<Warna, string> = { merah: "octagon-alert", amber: "triangle-alert", biru: "info", hijau: "circle-check", abu: "circle-help" };
 const ORAL = /oral|po\b|per ?os/i, SUNTIK = /\biv\b|\bim\b|\bsc\b|intravena|intramuskular|subkutan|infus|injeksi|intraoseus/i;
 export const kelasHati = (hub: HubView, h: Hasil): CP => { const x = h.c.dr.pt.hepar; return x === "A" || x === "B" || x === "C" ? x : cpOf(hub, h.c.dr.pid); };
@@ -75,14 +78,14 @@ export const jumlahW = (P: Periksa[]) => { const T = P.flatMap((x) => x.L); retu
 
 /** Panel pemeriksaan. `keIsi` membuka isian pasien yang kurang; `keBaris` kembali ke item resep. */
 export function panelAman(h: HTMLElement, L: Lapak, P: Periksa[], o: { keIsi: (x: string) => void; keBaris: (k: string) => void }) {
-	h.empty(); h.addClass("mp-rs-aman"); const j = jumlahW(P), R = h.createDiv("rk"); for (const [w, n, t] of [["merah", j.merah, "masalah penting"], ["amber", j.amber, "perlu perhatian"], ["abu", j.abu, "belum lengkap dinilai"]] as [Warna, number, string][]) { const x = R.createDiv("is-" + w + (n ? "" : " is-nol")); x.createDiv({ cls: "n", text: String(n) }); x.createDiv({ cls: "t", text: t }); }
+	h.empty(); h.addClass("mp-rs-aman"); const j = jumlahW(P), R = h.createDiv("rk"); for (const [w, n, t] of [["merah", j.merah, "peringatan penting"], ["amber", j.amber, "perlu ditinjau"], ["abu", j.abu, "data atau rujukan kurang"]] as [Warna, number, string][]) { const x = R.createDiv("is-" + w + (n ? "" : " is-nol")); x.createDiv({ cls: "n", text: String(n) }); x.createDiv({ cls: "t", text: t }); }
 	h.createDiv({ cls: "cv", text: `${j.bisa} dari ${j.n} pemeriksaan dapat dilakukan dengan data yang ada. Tidak ada temuan bukan berarti resep pasti aman.` });
 	const buka = new Set(P.filter((x) => x.w === "merah" || x.w === "amber").map((x) => x.id));
-	for (const w of ["merah", "amber", "abu", "biru", "hijau"] as Warna[]) { const G = P.filter((x) => x.w === w); if (!G.length) continue; const s = h.createDiv("gr is-" + w); const hd = s.createDiv("gh"); icon(hd, IKON_W[w], 15); hd.createSpan({ text: NAMA_W[w] });
+	for (const [w, nama] of [["merah", NAMA_W.merah], ["amber", NAMA_W.amber], ["abu", "Data tidak memadai"], ["abu", "Referensi tidak tersedia"], ["biru", NAMA_W.biru], ["hijau", NAMA_W.hijau]] as [Warna, string][]) { const G = P.filter((x) => x.w === w && (w !== "abu" || sebabAbu(x) === nama)); if (!G.length) continue; const s = h.createDiv("gr is-" + w); const hd = s.createDiv("gh"); icon(hd, nama === "Referensi tidak tersedia" ? "book-x" : IKON_W[w], 15); hd.createSpan({ text: nama });
 		for (const x of G) {
 			const r = s.createDiv("pk"), b = r.createEl("button", { cls: "pb", attr: { type: "button", "aria-expanded": String(buka.has(x.id)) } }); icon(b, x.ikon, 17); const t = b.createDiv("t"); t.createDiv({ cls: "n", text: x.nama }); t.createDiv({ cls: "s", text: x.ringkas }); icon(b, "chevron-down", 16).addClass("cv2"); const isi = r.createDiv("pi"); isi.toggle(buka.has(x.id)); b.onclick = () => { const on = !isi.isShown(); isi.toggle(on); b.setAttr("aria-expanded", String(on)); };
 			for (const y of x.L) { const z = isi.createDiv("tm is-" + y.w); z.createEl("p", { text: y.t }); if (y.alasan) z.createDiv({ cls: "al", text: y.alasan }); if (y.src) z.createDiv({ cls: "sr", text: `Sumber: ${y.src}` }); const a = z.createDiv("ak"); if (y.k && L.dr.lines.some((l) => l.k === y.k)) btn(a, "Buka obatnya", "corner-up-left", () => o.keBaris(y.k!), "ghost", { sm: true }); for (const [t2, f] of y.act ?? []) btn(a, t2, "replace", f, "soft", { sm: true }); }
-			if (x.kurang) { const z = isi.createDiv("tm is-abu"); z.createEl("p", { text: `Belum dapat dinilai penuh: ${x.kurang}.` }); if (x.isi) btn(z.createDiv("ak"), "Lengkapi data", "pencil-line", () => o.keIsi(x.isi!), "soft", { sm: true }); }
+			if (x.kurang) { const z = isi.createDiv("tm is-abu"); z.createEl("p", { text: `${sebabAbu(x)}: ${x.kurang}.` }); if (x.isi) btn(z.createDiv("ak"), "Lengkapi data", "pencil-line", () => o.keIsi(x.isi!), "soft", { sm: true }); }
 			isi.createDiv({ cls: "ds", text: `Dasar: ${x.dasar}.` });
 		} }
 	const f = h.createDiv("kt"), b = btn(f, "Sumber dan keterbatasan", "book-marked", () => dsPopover(L.hub.contentEl, b, (p) => { p.addClass("mp-9-bantu"); const s = p.createDiv("s"); s.createEl("h4", { text: "Sumber aturan" }); s.createEl("p", { text: SUMBER_OBAT }); const s2 = p.createDiv("s"); s2.createEl("h4", { text: "Keterbatasan" }); s2.createEl("p", { text: `${BATAS_OBAT} Pencocokan kontraindikasi hanya berdasarkan kata. Obat manual, jamu, dan suplemen yang tidak tercatat tidak ikut diperiksa.` }); }), "ghost", { sm: true });

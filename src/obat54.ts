@@ -17,19 +17,17 @@ import { SEV_INFO } from "./med-data";
 import { DISEASES, type Disease } from "./med-dis";
 import { ageMonths, ageText, ckdEpi, ixOf } from "./med-engine";
 import { classOfDrug, membersOf, openClass, openToxQuery } from "./medis2";
-import { allDrugs, calcDrug, catOf, drugPicker, list, med, openDrug, section, setObatMode } from "./medis";
+import { allDrugs, catOf, drugPicker, list, med, openDrug, section, setObatMode } from "./medis";
 import { openDisease } from "./medis3";
-import { PCAT, pregCat } from "./f-preg";
-import { addCompare, lactCat } from "./obat-x";
+import { lactCat, PCAT, pregCat } from "./f-preg";
+import { addCompare } from "./obat-x";
 import { FOOD, RENAL } from "./rx-data";
-import { PT, ctxPop, ptShort } from "./smart";
+import { PT } from "./smart";
 import { sysColor } from "./med-ui";
 import { SYS_NAME } from "./dz51/sys";
 
 type Tone = "ok" | "warn" | "bad" | "info";
 const clip = (s: string, n: number) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).replace(/[ ,;:(]+\S*$/, "") + "…" : t; };
-const TONE_RANK: Record<Tone, number> = { ok: 0, info: 1, warn: 2, bad: 3 };
-const worst = (ts: Tone[]): Tone => ts.reduce<Tone>((a, b) => (TONE_RANK[b] > TONE_RANK[a] ? b : a), "ok");
 
 // ------------------------------------------------------------------ pemakaian di penyakit
 const coreName = (d: Drug) => d.name.replace(/\s*\(.*?\)\s*/g, " ").trim();
@@ -69,7 +67,7 @@ export function patientFlags(hub: HubView, d: Drug): Flag[] {
 		const c = pregCat(d); const l = PCAT[c]?.l ?? c;
 		out.push({ tone: c === "kontra" || c === "hindari" ? "bad" : c === "pilih" || c === "aman" ? "ok" : "warn", t: `Hamil: ${l}` });
 	}
-	if (p.lact) { const c = lactCat(d); out.push({ tone: c === "aman" ? "ok" : c === "hati" ? "warn" : "bad", t: `Menyusui: ${c === "aman" ? "umumnya aman" : c === "hati" ? "hati-hati" : "hindari"}` }); }
+	if (p.lact) { const c = lactCat(d); out.push({ tone: c === "kontra" || c === "hindari" ? "bad" : c === "pilih" || c === "aman" ? "ok" : "warn", t: `Menyusui: ${PCAT[c]?.l ?? c}` }); }
 	const mine = d.regs.filter((r) => r.who === p.type);
 	if (!mine.length && d.regs.length) out.push({ tone: "warn", t: `Tidak ada regimen ${p.type} di database` });
 	else if (p.type === "anak") {
@@ -93,45 +91,6 @@ export function patientFlags(hub: HubView, d: Drug): Flag[] {
 		if (ix.length) out.push({ tone: ix.some((x) => x.rule.sev === "kontra") ? "bad" : "warn", t: `Interaksi dengan daftar cek: ${ix.slice(0, 2).map((x) => x.other.name).join(", ")}${ix.length > 2 ? "…" : ""}` });
 	}
 	return out;
-}
-
-// ------------------------------------------------------------------ alur kerja (stepper)
-export function drugFlow(hub: HubView, el: HTMLElement, d: Drug, go: (tab: string) => void) {
-	const p = PT(hub); const set = !!p.setAt;
-	const wrap = el.createDiv({ cls: "mp-ob-flow", attr: { role: "navigation", "aria-label": "Alur kerja obat" } });
-	const head = wrap.createDiv("mp-ob-flow-h");
-	const ht = head.createDiv("mp-ob-flow-ht");
-	ht.createDiv({ cls: "mp-ob-flow-t", text: "Alur kerja obat" });
-	ht.createDiv({ cls: "mp-ob-flow-s", text: set ? `Pasien aktif: ${p.name || (p.type === "anak" ? "pasien anak" : "pasien dewasa")} · ${ptShort(p)}${p.preg ? " · hamil" : ""}${p.lact ? " · menyusui" : ""}` : "Atur pasien aktif agar dosis & keamanan diperiksa otomatis" });
-	const pb = head.createEl("button", { cls: "mp-ob-pbtn", text: set ? "Ubah pasien" : "Atur pasien" }); pb.onclick = (e) => { e.stopPropagation(); ctxPop(hub); };
-	const row = wrap.createDiv("mp-ob-steps");
-	const step = (n: number, icon: string, title: string, sub: string, tone: Tone | "", on: () => void, label?: string) => {
-		const b = row.createEl("button", { cls: "mp-ob-step" + (tone ? " is-" + tone : ""), attr: { type: "button", "aria-label": label ?? `${title}: ${sub}` } });
-		const top = b.createDiv("mp-ob-step-top");
-		top.createSpan({ cls: "mp-ob-step-n", text: String(n) });
-		top.createSpan({ cls: "mp-ob-step-ic", text: icon });
-		b.createDiv({ cls: "mp-ob-step-t", text: title });
-		b.createDiv({ cls: "mp-ob-step-s", text: sub });
-		b.onclick = on;
-	};
-	const uses = usesOf(d);
-	step(1, "🎯", "Indikasi", `${d.ind.length} indikasi · ${uses.length} penyakit`, "", () => go("klinis"));
-	const mine = set ? d.regs.filter((r) => r.who === p.type && r.kind !== "text") : [];
-	step(2, "💊", "Dosis", set ? (mine.length ? `Hitung untuk ${ptShort(p)}` : "Lihat regimen di database") : `${d.regs.length} regimen ber-referensi`, "", () => { if (mine.length) calcDrug(hub, d.id, d.regs.indexOf(mine[0])); else go("dosis"); });
-	const flags = patientFlags(hub, d).filter((f) => !f.t.startsWith("Interaksi"));
-	const st = flags.length ? worst(flags.map((f) => f.tone)) : "";
-	step(3, "🛡️", "Keamanan", set ? (flags.length ? flags.map((f) => f.t).slice(0, 2).join(" · ") : "Tidak ada peringatan untuk pasien aktif") : `${d.ci.length} kontraindikasi · ${d.warn.length} peringatan`, set ? (st || "ok") : "", () => go("aman"));
-	const ixAll = ixOf(d, allDrugs(hub.plugin));
-	const nBig = ixAll.filter((x) => x.rule.sev === "kontra" || x.rule.sev === "mayor").length;
-	const ixFlag = patientFlags(hub, d).find((f) => f.t.startsWith("Interaksi"));
-	step(4, "⚡", "Interaksi", ixFlag ? ixFlag.t : nBig ? `${nBig} interaksi mayor/kontra` : ixAll.length ? `${ixAll.length} interaksi tercatat` : "Tidak ada yang tercatat", ixFlag ? ixFlag.tone : nBig ? "warn" : "", () => go("ix"));
-	step(5, "📝", "Resep", "Tambahkan ke resep yang sedang ditulis", "", () => { void import("./rx-pro").then((x) => x.addDrugToRx(hub, d.id)); });
-	step(6, "🗣️", "Edukasi", "Waktu minum & pesan untuk pasien", "", () => go("edu"));
-	if (set && flags.some((f) => f.tone === "bad")) {
-		const w = wrap.createDiv("mp-ob-alert");
-		setIcon(w.createSpan({ cls: "mp-ob-alert-ic", attr: { "aria-hidden": "true" } }), "triangle-alert");
-		w.createSpan({ text: `Perhatian untuk pasien aktif — ${flags.filter((f) => f.tone === "bad").map((f) => f.t).join(" · ")}. Periksa tab Keamanan sebelum meresepkan.` });
-	}
 }
 
 // ------------------------------------------------------------------ tab Farmakologi

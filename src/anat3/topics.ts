@@ -22,16 +22,6 @@ export const LAYERS: { id: string; label: string; icon: string; color: string }[
 	{ id: "10", label: "Reproduksi & payudara", icon: "♀️", color: "#db2777" },
 	{ id: "11", label: "Kehamilan (plasenta)", icon: "🤰", color: "#a855f7" },
 ];
-export const PRESETS: { label: string; on: string[] }[] = [
-	{ label: "Kerangka", on: ["1"] }, { label: "Otot", on: ["4", "1"] }, { label: "Organ", on: ["8", "5", "1"] },
-	{ label: "Saraf", on: ["7", "1"] }, { label: "Sirkulasi", on: ["5", "8"] }, { label: "Kulit", on: ["9"] }, { label: "Semua", on: ["1", "3", "4", "5", "6", "7", "8"] },
-];
-/** 5.6: preset lapisan model perempuan. */
-export const PRESETS_F: { label: string; on: string[] }[] = [
-	{ label: "Kerangka", on: ["1"] }, { label: "Otot", on: ["4", "1"] }, { label: "Organ", on: ["8", "5", "10", "1"] }, { label: "Reproduksi", on: ["10", "1"] },
-	{ label: "Kehamilan", on: ["10", "11", "1"] }, { label: "Saraf", on: ["7", "1"] }, { label: "Sirkulasi", on: ["5", "8"] }, { label: "Kulit", on: ["9"] },
-	{ label: "Semua", on: ["1", "3", "4", "5", "6", "7", "8", "10"] },
-];
 /** Kelompok topik materi (dari atlas versi 1.0). */
 export const TOPIC_META: Record<string, { name: string; icon: string; color: string }> = {
 	kulit: { name: "Kulit (integumen)", icon: "🧴", color: "#f97316" }, otot: { name: "Otot (muskuloskeletal)", icon: "💪", color: "#ef4444" },
@@ -40,11 +30,6 @@ export const TOPIC_META: Record<string, { name: string; icon: string; color: str
 	cerna: { name: "Saluran cerna & hepatobilier", icon: "🫃", color: "#f59e0b" }, ginjal: { name: "Ginjal & saluran kemih", icon: "🫘", color: "#b45309" },
 	"repro-w": { name: "Reproduksi wanita", icon: "♀️", color: "#db2777" }, "repro-p": { name: "Reproduksi pria", icon: "♂️", color: "#2563eb" },
 	endokrin: { name: "Sistem endokrin", icon: "🦋", color: "#7c3aed" }, mata: { name: "Mata", icon: "👁️", color: "#06b6d4" }, telinga: { name: "Telinga", icon: "👂", color: "#0891b2" },
-};
-/** Lapisan yang sebaiknya tampil untuk tiap kelompok topik. */
-export const TOPIC_LAYERS: Record<string, string[]> = {
-	kulit: ["9"], otot: ["4", "1"], tulang: ["1"], saraf: ["7"], jantung: ["5"], paru: ["8", "1"], cerna: ["8"], ginjal: ["8", "5"],
-	"repro-w": ["8", "10"], "repro-p": ["8", "1"], endokrin: ["8", "7"], mata: ["7"], telinga: ["7", "1"],
 };
 
 
@@ -104,23 +89,6 @@ export function topicBody(hub: HubView, card: HTMLElement, t: AnatTopic, titled:
 	}
 }
 
-export function renderMateri(hub: HubView, el: HTMLElement, pick: (t: AnatTopic) => void, seenBases: string[] = []) {
-	el.createDiv({ cls: "mp-small mp-muted", text: `${TOPICS.length} materi anatomi berbahasa Indonesia, lengkap dengan relevansi klinis, penyakit terkait, dan cara memeriksa. Ketuk untuk melihatnya di model 3D.` });
-	const byT = new Map<string, AnatTopic[]>();
-	for (const t of TOPICS) { const a = byT.get(t.topic) ?? []; a.push(t); byT.set(t.topic, a); }
-	const seen = new Set(seenBases);
-	for (const [k, ts] of byT) {
-		const mt = TOPIC_META[k] ?? { name: k, icon: "🫀", color: "#e11d48" };
-		const w = acc(el, mt.icon, `${mt.name} (${ts.length})`, false);
-		const row = w.createDiv("mp-an-list");
-		for (const t of ts) {
-			const b = row.createEl("button", { cls: "mp-an-li" + (!t.t.length ? " is-flat" : "") + (t.t.some((x) => seen.has(x)) ? " is-seen" : ""), text: t.name });
-			b.style.setProperty("--c", mt.color);
-			if (!t.t.length) b.title = "Tanpa model 3D";
-			b.onclick = () => pick(t);
-		}
-	}
-}
 export function renderTree(el: HTMLElement, layers: () => string[], pickObj: (o: AObj) => void, pickGroup: (g: number) => void) {
 	const G = groups(); const O = objects();
 	const lay = new Set(layers());
@@ -177,5 +145,4 @@ export async function writeCards(hub: HubView, lines: string[]) {
 	const f = await p.appendToNote(path, body);
 	if (f) { new Notice(`🃏 ${lines.length} kartu ditambahkan ke ${f.path}`); play("chime"); }
 }
-/** 2.1: buka atlas dengan lapisan sistem tertentu (dipakai Lab Anatomi di ruang 3D). */
-export const groupTopics = (name: string) => { topicIndex(); return GROUP2T!.get(name) ?? []; };
+export const topikGrup = (name: string): AnatTopic[] => { topicIndex(); return GROUP2T!.get(name) ?? []; };

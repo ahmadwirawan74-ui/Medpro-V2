@@ -1,4 +1,5 @@
 /** Fitur 36 — studio nyeri: skala sesuai kemampuan pasien, peta lokasi & penjalaran, OPQRST, dan perbandingan sebelum–sesudah intervensi. Instrumen yang berbeda tidak pernah digabung. */
+import { penunjukPasien } from "../shell/state";
 import { SCALES, scoreOf, type Scale } from "../asesmen";
 import { garis, jamPendek, tglPendek } from "../ct/grafik";
 import { identitas, keCppt, namaP, pasienAktif } from "../ct/simpan";
@@ -14,7 +15,7 @@ const ALAT: Record<Alat, { t: string; s: string; maks: number; u: string; ref: s
 interface Eval { id: string; t: number; alat: Alat; v: number; lok: Record<string, number>; jalar: Jalar[]; N: Record<string, string>; ket: string; tind: string; kapan: "awal" | "sesudah" | "rutin"; catat: string }
 interface NS { pid: string; alat: Alat; v: number; jw: Record<string, number>; lok: Record<string, number>; jalar: Jalar[]; N: Record<string, string>; tind: string; kapan: Eval["kapan"]; catat: string; pv: Pandang; L: Record<string, Eval[]>; a: string; b: string }
 const warna = (f: number) => { const h = 145 - 145 * Math.min(1, Math.max(0, f)); return `hsl(${h.toFixed(0)} 72% 42%)`; };
-const U = { mode: "lokasi" as "lokasi" | "jalar", edit: "" };
+const U = { mode: "lokasi" as "lokasi" | "jalar", edit: "" }; penunjukPasien("nyeri", () => { U.edit = ""; });
 export function renderNyeri(hub: HubView, el: HTMLElement) {
 	const s = gudang<NS>(hub, "klinis", "nyeri", () => ({ pid: "", alat: "nrs", v: -1, jw: {}, lok: {}, jalar: [], N: {}, tind: "", kapan: "awal", catat: "", pv: "depan", L: {}, a: "", b: "" })), p = pasienAktif(hub), kunci = p?.id ?? "latihan", H = (s.L[kunci] ??= []);
 	if (s.pid !== kunci) { Object.assign(s, { pid: kunci, v: -1, jw: {}, lok: {}, jalar: [], N: {}, tind: "", catat: "", a: "", b: "" }); }

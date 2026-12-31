@@ -2,7 +2,9 @@
  * Alat Pemeriksaan — kerangka pemeriksaan: siapkan → periksa → tinjau → simpan. Semua alat memakai alur yang sama; alat hanya mengisi bidang periksa,
  * hitungan, dan rincian hasil. Kamera, mikrofon, sensor, timer, dan bingkai animasi dihentikan saat selesai, dibatalkan, atau halaman ditutup.
  */
-import { pasien, pasienAktif } from "../../ct/simpan";
+import { isoDay } from "../../kit";
+import { pasienAktif } from "../../ct/simpan";
+import { penunjukPasien } from "../../shell/state";
 import { patientSelect } from "../../f-common";
 import { dsConfirm, dsDrawer, dsMenuItem, dsPopover, dsToast, layarPenuh, note, saatLepas, tag, type HubView } from "../../f9/dasar";
 import { blokRujukan } from "../../ct/ui";
@@ -21,6 +23,8 @@ import { sesiMaju, stripSesi } from "../lintas/sesi";
 
 interface Keadaan { id: string; l: "siap" | "jalan" | "hasil"; o: Opsi; pid: string; mode: "dokter" | "pasien"; h?: Omit<Rekaman, "id">; simpan?: string; ulasan: boolean; cat: string; cepat: boolean; demo: boolean }
 let K: Keadaan | null = null;
+/** 10.1: pasien berganti. Hasil yang belum disimpan tetap ada di draf bersama pasiennya; layar alatnya dimulai lagi untuk pasien baru. */
+penunjukPasien("instrumen", () => { if (K) { tutupSemua(); K = null; } });
 let J: Jalan | null = null;
 export const sedangPeriksa = () => K?.l === "jalan";
 /** Hasil dilepas begitu alatnya ditinggalkan supaya membuka alat lagi memulai pemeriksaan baru; yang belum disimpan tetap ada sebagai draf dan ditawarkan kembali. */
@@ -30,7 +34,7 @@ export const lencanaButuh = (h: HTMLElement, a: Alat) => { const g = h.createSpa
 const kalText = (hub: HubView, a: Alat): string => { if (!a.kal) return "tidak diperlukan"; const p = profil(hub); if (a.kal.j === "layar") return terkalibrasi(hub) ? `layar ${ppm(hub).toFixed(2).replace(".", ",")} px/mm` : "layar belum dikalibrasi"; if (a.kal.j === "sensor") return p.sensor ? `nol sensor ${String(p.sensor.roll).replace(".", ",")}°` : "nol sensor belum disimpan"; if (a.kal.j === "derau") return p.derau ? `derau ${p.derau.db} dB relatif` : "derau diukur saat pemeriksaan"; return "pada gambar"; };
 
 export function halAlat(hub: HubView, el: HTMLElement, a: Alat) {
-	tutupSemua(); J = null; const pakaiAwal = AWAL.pid !== undefined || AWAL.opsi; if (!K || K.id !== a.id || pakaiAwal) { const s = S(hub), pid = AWAL.pid ?? s.sesi?.pid ?? (pasien(hub, s.terakhirPid ?? "") ? s.terakhirPid! : "") ?? ""; K = { id: a.id, l: "siap", o: { ...opsiDari(hub, a.id, a.awal), ...AWAL.opsi }, pid: pid || "", mode: "dokter", ulasan: false, cat: "", cepat: false, demo: false }; AWAL.pid = undefined; AWAL.opsi = undefined; }
+	tutupSemua(); J = null; const pakaiAwal = AWAL.pid !== undefined || AWAL.opsi; if (!K || K.id !== a.id || pakaiAwal) { const s = S(hub), pid = AWAL.pid ?? s.sesi?.pid ?? pasienAktif(hub)?.id ?? ""; K = { id: a.id, l: "siap", o: { ...opsiDari(hub, a.id, a.awal), ...AWAL.opsi }, pid: pid || "", mode: "dokter", ulasan: false, cat: "", cepat: false, demo: false }; AWAL.pid = undefined; AWAL.opsi = undefined; }
 	if (K.l === "jalan") K.l = "siap"; const k = K; el.style.setProperty("--c", warnaAlat(a)); kepalaAlat(hub, el, a); stripSesi(hub, el, a.id); langkah(el, k.l); if (k.l === "hasil" && k.h) hasil(hub, el, a, k); else siap(hub, el, a, k);
 }
 function kepalaAlat(hub: HubView, el: HTMLElement, a: Alat) {
@@ -86,7 +90,7 @@ export function isiHasil(hub: HubView, h: HTMLElement, a: Alat, r: Rekaman) {
 	if (r.foto) { const f = pane(h, { title: "Gambar tersimpan", icon: "image" }); const fl = hub.app.vault.getAbstractFileByPath(r.foto); if (fl) f.createEl("img", { cls: "mp-ip-foto", attr: { src: hub.app.vault.getResourcePath(fl as never), alt: `Gambar ${a.t}` } }); else ket(f, `Berkas ${r.foto} sudah tidak ada`); }
 	const m = pane(h, { title: "Cara membaca hasil ini", icon: "info", fold: true, open: false }); const dl = m.createEl("dl", { cls: "mp-ip-dl" }); for (const [k, v] of a.param) { dl.createEl("dt", { text: k }); dl.createEl("dd", { text: v }); } const u = m.createEl("ul", { cls: "mp-ip-li" }); a.batas.forEach((x) => u.createEl("li", { text: x })); ket(m, `Kalibrasi: ${r.kal}. Masukan: ${r.input}. Perangkat: ${r.dev}. Versi alat ${r.ver}.`); if (a.ref.length) blokRujukan(m, a.ref);
 }
-export function menuEkspor(hub: HubView, h: HTMLElement, a: Alat, r: Rekaman) { ib(h, "download", "Ekspor hasil", (e) => dsPopover(hub.contentEl, e.currentTarget as HTMLElement, (p, tutup) => { const it = (i: string, l: string, s: string, f: () => unknown) => dsMenuItem(p, { icon: i, label: l, sub: s, on: () => { tutup(); void f(); } }); it("file-down", "PDF", "hasil, metode, dan batasnya", () => eksporPdf(hub, a, r)); it("table", "CSV", "angka dan jejak mentah, tanpa identitas", () => eksporCsv(hub, a, r)); it("braces", "JSON", "data lengkap, tanpa identitas", () => eksporJson(hub, a, r)); it("file-text", "Catatan Markdown", "ke vault", () => teksKe(hub, `${a.t} ${new Date(r.t).toISOString().slice(0, 10)}`, "md", `${kalimat(a, r).split("\n").join("\n\n")}\n`)); })); }
+export function menuEkspor(hub: HubView, h: HTMLElement, a: Alat, r: Rekaman) { ib(h, "download", "Ekspor hasil", (e) => dsPopover(hub.contentEl, e.currentTarget as HTMLElement, (p, tutup) => { const it = (i: string, l: string, s: string, f: () => unknown) => dsMenuItem(p, { icon: i, label: l, sub: s, on: () => { tutup(); void f(); } }); it("file-down", "PDF", "hasil, metode, dan batasnya", () => eksporPdf(hub, a, r)); it("table", "CSV", "angka dan jejak mentah, tanpa identitas", () => eksporCsv(hub, a, r)); it("braces", "JSON", "data lengkap, tanpa identitas", () => eksporJson(hub, a, r)); it("file-text", "Catatan Markdown", "ke vault", () => teksKe(hub, `${a.t} ${isoDay(new Date(r.t))}`, "md", `${kalimat(a, r).split("\n").join("\n\n")}\n`)); })); }
 function hasil(hub: HubView, el: HTMLElement, a: Alat, k: Keadaan) {
 	const r = k.h as Rekaman; const w = el.createDiv("mp-9-tumpuk"); isiHasil(hub, w, a, r); const lama = sebelum(hub, { ...r, id: k.simpan ?? "-" }); if (lama) { const c = w.createDiv(); btn(c, `Bandingkan dengan ${tgl(lama.t, true)}`, "git-compare", () => { c.empty(); tampilBanding(c, hub, a, [lama, r]); }, "soft"); }
 	const P = pane(w, { title: "Tinjau dan simpan", icon: "clipboard-check" }), t = P.createEl("label", { cls: "mp-ip-f is-lebar" }); t.createSpan({ cls: "l", text: "Catatan pemeriksa" }); const ta = t.createEl("textarea", { attr: { rows: "2", placeholder: "Kondisi pasien, bantuan yang diberikan, atau hal yang memengaruhi hasil" } }); ta.value = k.cat; ta.oninput = () => { k.cat = ta.value; r.cat = ta.value.trim() || undefined; if (k.simpan) { const x = S(hub).H.find((y) => y.id === k.simpan); if (x) x.cat = r.cat; } simpanS(hub); };

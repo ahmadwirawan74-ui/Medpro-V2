@@ -2,7 +2,8 @@
 import type { HubView } from "../hub-view";
 import type { Drug } from "../med-data";
 import { ixOf, regText, type Patient } from "../med-engine";
-import { allDrugs, calcDrug, med, openDrug } from "../medis";
+import { allDrugs, calcDrug, med } from "../medis";
+import { OB, openDrug, type ObTab } from "../obat/keadaan";
 import { addCompare } from "../obat-x";
 import { MEREK } from "../obat-merek";
 import { NOCRUSH } from "../f-dosis2";
@@ -16,10 +17,12 @@ import { bentukDari, gambarBentuk } from "./bentuk";
 export const SUMBER_OBAT = "Database obat MedPro, disusun dari WHO Model Formulary, WHO Pocket Book, BNF/BNF for Children, PNPK dan IDAI.";
 export const BATAS_OBAT = "Sitasi per dosis belum tersimpan di database. Cocokkan dengan formularium atau label produk sebelum dipakai.";
 
+/** Halaman obat lengkap di panel cepat, jadi resep yang sedang ditulis tidak ditinggalkan. */
+export function lihatObat(hub: HubView, id: string, tab: ObTab = "ring") { if (hub.page === "medobat") { openDrug(hub, id, tab); return; } Object.assign(OB, { open: id, tab, mode: "" }); hub.panel("medobat"); }
 export function kilat(hub: HubView, d: Drug, o: { pt?: Patient; tambah?: (prep?: number) => void; batalTambah?: boolean } = {}) {
 	dsDrawer(hub.contentEl, d.name, (b, close) => {
 		b.addClass("mp-rs-kilat"); const m = med(hub.plugin), h = b.createDiv("hd"); gambarBentuk(h, bentukDari(d.preps[0], d.name), 58); const t = h.createDiv(); t.createDiv({ cls: "k", text: d.cls }); if (d.alias?.length) t.createDiv({ cls: "s", text: d.alias.slice(0, 5).join(", ") }); if (MEREK[d.id]?.length) t.createDiv({ cls: "s", text: `Merek: ${MEREK[d.id].slice(0, 5).join(", ")}` });
-		const a = b.createDiv("ak"); if (!o.batalTambah) btn(a, "Tambah ke resep", "plus", () => { close(); if (o.tambah) o.tambah(); else addDrugToRx(hub, d.id, undefined, true); }, "primary", { sm: true }); btn(a, "Monografi lengkap", "book-open", () => { close(); openDrug(hub, d.id); hub.navigate("medobat"); }, "soft", { sm: true }); btn(a, "Hitung dosis", "calculator", () => { close(); calcDrug(hub, d.id); }, "ghost", { sm: true }); btn(a, "Bandingkan", "scale", () => { addCompare(hub, d.id); dsToast(hub.contentEl, `${d.name} masuk ke perbandingan`, { kind: "success" }); }, "ghost", { sm: true });
+		const a = b.createDiv("ak"); if (!o.batalTambah) btn(a, "Tambah ke resep", "plus", () => { close(); if (o.tambah) o.tambah(); else addDrugToRx(hub, d.id, undefined, true); }, "primary", { sm: true }); btn(a, "Monografi lengkap", "book-open", () => { close(); lihatObat(hub, d.id); }, "soft", { sm: true, title: "Dibuka di panel samping, resep tetap di tempatnya" }); btn(a, "Hitung dosis", "calculator", () => { close(); calcDrug(hub, d.id); }, "ghost", { sm: true }); btn(a, "Bandingkan", "scale", () => { addCompare(hub, d.id); dsToast(hub.contentEl, `${d.name} masuk ke perbandingan`, { kind: "success" }); }, "ghost", { sm: true });
 		const ada = m.fav.includes(d.id), fb = btn(a, ada ? "Favorit" : "Favoritkan", "star", () => { m.fav = m.fav.includes(d.id) ? m.fav.filter((x) => x !== d.id) : [...m.fav, d.id]; hub.plugin.requestSave(); fb.toggleClass("is-fav", m.fav.includes(d.id)); }, "ghost", { sm: true }); fb.toggleClass("is-fav", ada);
 		const sec = (ic: string, s: string, L: string[], cls = "") => { const Z = L.filter((x) => x && x.trim()); if (!Z.length) return; const x = b.createDiv("sc " + cls), hd = x.createDiv("h"); icon(hd, ic, 15); hd.createSpan({ text: s }); if (Z.length === 1) x.createEl("p", { text: Z[0] }); else { const u = x.createEl("ul"); for (const y of Z) u.createEl("li", { text: y }); } };
 		const sd = b.createDiv("sd"); for (const p of d.preps) { const x = sd.createDiv(); gambarBentuk(x, bentukDari(p, d.name), 26); x.createSpan({ text: p.label }); }

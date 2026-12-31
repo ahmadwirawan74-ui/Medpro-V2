@@ -13,6 +13,13 @@ import { saatLepas } from "./ui/lepas";
 
 export type Tone = "" | "red" | "amber" | "green" | "blue" | "violet" | "slate" | "teal";
 
+/** Penyimpanan yang baru dibaca beserta nilai bawaannya, untuk mengenali kolom yang masih berisi angka contoh. */
+const BARU: { k: string; v: Record<string, unknown>; d: Record<string, unknown> }[] = [], SENTUH = new Set<string>(), UKUR = /^(mg|g|unit|bar|psi|orang|dB(\(A\))?|kg|cm|th|tahun|bulan|bln|mgg|minggu|hr|%|fL|x\/(mnt|menit)|L\/(mnt|menit)|mL\/(mnt|menit)|mmHg|juta\/µL|×?10³\/µL|(mg|g|ng|mcg|µg)\/(d?L|mL)|m?(Eq|mol)\/L|U\/L)$/i, SETEL = /target|faktor|interval|konsentrasi|densitas|kadar larutan|kekuatan|ulang|bungkus|sediaan|larutan|rumatan/i;
+/** Menandai label bila isinya masih angka bawaan yang belum disentuh. Mengembalikan pelepas tandanya. Setelan seperti faktor tetes atau target tidak ditandai. */
+export function tandaBawaan(l: HTMLElement, label: string, val: unknown, unit = ""): () => void {
+	if (typeof val !== "number" || !val || !UKUR.test(unit) || SETEL.test(label)) return () => undefined; const x = BARU.find((b) => Object.keys(b.d).some((q) => b.d[q] === val && b.v[q] === val)); if (!x) return () => undefined; const id = `${x.k}|${label}`; if (SENTUH.has(id)) return () => undefined;
+	l.dataset.ag = "contoh"; return () => { SENTUH.add(id); if (l.dataset.ag) delete l.dataset.ag; };
+}
 /** Status persisten per fitur, disimpan di data plugin (med.x[key]). */
 export function store<T extends object>(hub: HubView, key: string, def: () => T): T {
 	const m = med(hub.plugin) as unknown as Record<string, unknown>;
@@ -21,13 +28,18 @@ export function store<T extends object>(hub: HubView, key: string, def: () => T)
 	const v = x[key] as T;
 	// isi kunci baru dari nilai bawaan (migrasi ringan)
 	const d = def() as Record<string, unknown>;
-	for (const k in d) if ((v as Record<string, unknown>)[k] === undefined) (v as Record<string, unknown>)[k] = d[k];
-	return v;
+	/* kolom angka yang dikosongkan tersimpan sebagai null; dibaca lagi sebagai "belum diisi", bukan nol */
+	for (const k in d) { const q = (v as Record<string, unknown>)[k]; if (q === undefined) (v as Record<string, unknown>)[k] = d[k]; else if (q === null && typeof d[k] === "number") (v as Record<string, unknown>)[k] = NaN; }
+	BARU.unshift({ k: key, v: v as Record<string, unknown>, d }); if (BARU.length > 3) BARU.length = 3; return v;
 }
 export const save = (hub: HubView) => hub.plugin.requestSave();
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-export const fmtN = (n: number, d = 1) => (isFinite(n) ? n.toLocaleString("id-ID", { maximumFractionDigits: d }) : "–");
-export const toN = (v: string | number | undefined) => { if (typeof v === "number") return v; const n = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(n) ? n : NaN; };
+/** Benar bila semua angka ini sudah diisi. Dipakai sebelum menarik kesimpulan atau menghitung dosis. */
+export const lengkap = (...n: unknown[]) => n.every((x) => typeof x === "number" && Number.isFinite(x));
+export const fmtN = (n: number, d = 1) => (lengkap(n) ? n.toLocaleString("id-ID", { maximumFractionDigits: d }) : "–");
+/** Angka untuk ditulis di kolom isian: koma desimal, tanpa titik ribuan. "1.250" di kolom isian akan terbaca lagi sebagai 1,25. */
+export const isiN = (n: number, d = 2) => (lengkap(n) ? String(Math.round(n * 10 ** d) / 10 ** d).replace(".", ",") : "");
+export const toN = (v: string | number | undefined) => { if (typeof v === "number") return v; const t = String(v ?? "").trim(), n = parseFloat(/^[-+]?\d{1,3}(\.\d{3})+,\d+$/.test(t) ? /* 1.234,5: titiknya jelas pemisah ribuan */ t.replace(/\./g, "").replace(",", ".") : t.replace(",", ".")); return isFinite(n) ? n : NaN; };
 export const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 export const tgl = (t: number | Date, time = false) => { const d = new Date(t); return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) + (time ? " " + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""); };
 export const jam = (t: number) => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -35,7 +47,7 @@ export const isoDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 
 // ------------------------------------------------------------------ tata letak
 /** Satu pintu untuk ikon komponen (kepala halaman, kartu, tab). */
-export const kitIcon = (h: HTMLElement, name: string, size = 18) => { void size; setIcon(h, name); };
+export const kitIcon = (h: HTMLElement, name: string, size = 18) => { setIcon(h, name); };
 /** Kepala halaman bergradasi: ikon, judul, subjudul, dan wadah tombol aksi (dikembalikan). */
 export function pageHead(el: HTMLElement, o: { icon: string; title: string; sub?: string; color: string; badge?: string }): HTMLElement {
 	el.addClass("mp-k");
@@ -200,20 +212,21 @@ export function iconBtn(el: HTMLElement, icon: string, label: string, on: () => 
 }
 
 let FID = 0;
-export interface NumOpts { unit?: string; step?: number; min?: number; max?: number; ph?: string; hint?: string; w?: string; cls?: string }
+export interface NumOpts { unit?: string; step?: number; min?: number; max?: number; ph?: string; hint?: string; w?: string; cls?: string; /** Nilai yang tetap dipakai hitungan bila kolom dikosongkan; ditulis kembali saat kolom ditinggalkan, jadi yang tampil selalu yang dihitung. */ tetap?: () => number }
 /** Kolom angka berlabel dengan satuan. `on` dipanggil tiap ketikan. */
 export function num(el: HTMLElement, label: string, value: number | string | undefined, on: (v: number, raw: string) => void, o: NumOpts = {}): HTMLInputElement {
 	const f = el.createDiv("mp-k-field " + (o.cls ?? ""));
 	if (o.w) f.style.setProperty("--w", o.w);
-	const fid = "mpk" + ++FID; f.createEl("label", { cls: "mp-k-label", text: label, attr: { for: fid } });
+	const fid = "mpk" + ++FID, lb = f.createEl("label", { cls: "mp-k-label", text: label, attr: { for: fid } }), sentuh = tandaBawaan(lb, label, value, o.unit);
 	const box = f.createDiv("mp-k-inbox");
 	const wpx = o.w ? parseFloat(o.w) : 999;
 	const stepper = !(o.w && /px$/.test(o.w) && wpx < 100);
 	const minus = stepper ? box.createEl("button", { cls: "mp-k-step", text: "−", attr: { "aria-label": `Kurangi ${label}`, tabindex: "-1", type: "button" } }) : null;
 	const i = box.createEl("input", { type: "text", cls: "mp-k-in", attr: { id: fid, inputmode: "decimal", placeholder: o.ph ?? "", autocomplete: "off" } });
-	i.value = value === undefined || (typeof value === "number" && !isFinite(value)) ? "" : String(value).replace(".", ",");
+	i.value = value == null || (typeof value === "number" && !isFinite(value)) ? "" : String(value).replace(".", ",");
 	if (o.unit) box.createSpan({ cls: "mp-k-unit", text: o.unit });
-	i.oninput = () => on(toN(i.value), i.value);
+	/* batas kolom dibaca ui/salah.ts, yang langsung memberi tahu salah ketik */ if (o.min !== undefined) i.dataset.min = String(o.min); if (o.max !== undefined) i.dataset.max = String(o.max);
+	i.oninput = () => { sentuh(); on(toN(i.value), i.value); }; if (o.tetap) i.addEventListener("blur", () => { const v = o.tetap!(); if (!i.value.trim() && isFinite(v)) i.value = String(v).replace(".", ","); });
 	if (stepper && minus) {
 		const plus = box.createEl("button", { cls: "mp-k-step", text: "+", attr: { "aria-label": `Tambah ${label}`, tabindex: "-1", type: "button" } });
 		const bump = (dir: number) => {
@@ -223,7 +236,7 @@ export function num(el: HTMLElement, label: string, value: number | string | und
 			if (o.min !== undefined) nv = Math.max(o.min, nv); else nv = Math.max(0, nv);
 			if (o.max !== undefined) nv = Math.min(o.max, nv);
 			const txt = String(+nv.toFixed(3)).replace(".", ",");
-			i.value = txt; on(nv, txt); i.dispatchEvent(new Event("change"));
+			sentuh(); i.value = txt; on(nv, txt); i.dispatchEvent(new Event("change"));
 			box.addClass("is-bump"); window.setTimeout(() => box.removeClass("is-bump"), 160);
 		};
 		const hold = (b: HTMLButtonElement, dir: number) => {
@@ -285,7 +298,13 @@ export function toggle(el: HTMLElement, label: string, val: boolean, on: (v: boo
 
 // ------------------------------------------------------------------ hasil
 /** Ubin hasil angka besar. */
+const RUSAK = /NaN|Infinity|undefined|\bnull\b/, KOSONG = /^[\s–—-]*$/, PANDU = /\b(isi|isikan|lengkapi|masukkan|pilih|tulis|belum|hanya|perlu|tidak dapat|tidak bisa)\b/i, KURANG = "Lengkapi isian di atas";
+/** Pengganti hasil selama bahannya belum lengkap: tidak ada angka dan tidak ada kesimpulan. */
+export const belumHasil = (el: HTMLElement, label: string, kurang = KURANG, big = false) => result(el, { label, value: "–", sub: kurang, tone: "slate", big });
 export function result(el: HTMLElement, o: { label: string; value: string; unit?: string; sub?: string; tone?: Tone; icon?: string; big?: boolean }): HTMLElement {
+	/* 11.0: hasil dari isian yang belum lengkap tidak boleh membawa kesimpulan. "NaN", "–", dan tafsir di bawahnya diganti ajakan melengkapi */
+	if (RUSAK.test(o.value) || KOSONG.test(o.value)) o = { ...o, value: "–", unit: undefined, sub: o.sub && PANDU.test(o.sub) && !RUSAK.test(o.sub) ? o.sub : KURANG, tone: "slate", label: RUSAK.test(o.label) ? o.label.replace(/\s*\(?[^\s(]*(NaN|Infinity|undefined|null)[^\s)]*\)?/g, "") : o.label };
+	else if (o.sub && RUSAK.test(o.sub)) o = { ...o, sub: KURANG }; if (o.unit && RUSAK.test(o.unit)) o = { ...o, unit: undefined };
 	const r = el.createDiv("mp-k-res " + (o.tone ? "is-" + o.tone : "") + (o.big ? " is-big" : ""));
 	const h = r.createDiv("mp-k-res-l");
 	if (o.icon) setIcon(h.createSpan(), o.icon);
@@ -394,9 +413,10 @@ export interface Series { name: string; color: string; pts: [number, number][]; 
 /** Grafik garis sederhana; x numerik (mis. waktu ms atau bulan). band = rentang normal. */
 export function lineChart(el: HTMLElement, series: Series[], o: { h?: number; band?: [number, number]; xFmt?: (x: number) => string; yFmt?: (y: number) => string; yMin?: number; yMax?: number; points?: { x: number; y: number; label?: string; color?: string }[]; cls?: string } = {}): HTMLElement {
 	const NS = "http://www.w3.org/2000/svg";
-	const W = 640, H = o.h ?? 220, L = 44, R = 12, T = 12, B = 26;
 	const all = series.flatMap((s) => s.pts).concat((o.points ?? []).map((p) => [p.x, p.y] as [number, number]));
 	const wrap = el.createDiv("mp-k-chart " + (o.cls ?? ""));
+	// digambar pada lebar sebenarnya, jadi tulisannya sama besar di HP dan di layar lebar
+	const W = Math.max(300, Math.min(1200, Math.round(wrap.clientWidth) || 640)), H = o.h ?? 220, L = 44, R = 12, T = 12, B = 26;
 	if (!all.length) { wrap.createDiv({ cls: "mp-k-chart-empty", text: "Belum ada data untuk grafik." }); return wrap; }
 	let x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
 	let y0 = o.yMin ?? Math.min(...all.map((p) => p[1]), o.band?.[0] ?? Infinity), y1 = o.yMax ?? Math.max(...all.map((p) => p[1]), o.band?.[1] ?? -Infinity);
@@ -416,7 +436,7 @@ export function lineChart(el: HTMLElement, series: Series[], o: { h?: number; ba
 		const t = add("text", { x: L - 6, y: sy(y) + 4, class: "mp-k-chart-ax", "text-anchor": "end" }); t.textContent = yf(y);
 	}
 	const xf = o.xFmt ?? ((x: number) => fmtN(x, 0));
-	const nx = Math.min(6, Math.max(2, new Set(all.map((p) => p[0])).size));
+	const nx = Math.min(6, Math.max(2, Math.floor((W - L - R) / 68)), Math.max(2, new Set(all.map((p) => p[0])).size));
 	for (let i = 0; i < nx; i++) {
 		const x = x0 + ((x1 - x0) * i) / (nx - 1);
 		const t = add("text", { x: sx(x), y: H - 8, class: "mp-k-chart-ax", "text-anchor": i === 0 ? "start" : i === nx - 1 ? "end" : "middle" }); t.textContent = xf(x);

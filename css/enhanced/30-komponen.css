@@ -75,7 +75,7 @@
 	.mp-selmenu { position: absolute; z-index: 64; display: flex; gap: 2px; padding: 5px; border-radius: 99px; background: #16255d; color: #fff; box-shadow: var(--ds-shadow-lg); animation: mp-e-muncul var(--e-hover) var(--e-ease); button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 2px 13px; border-radius: 99px; font-size: 13px; font-weight: 500; } button:hover { background: rgba(255, 255, 255, .16); } }
 	/* dialog isian singkat */
 	.mp-ds-dialog.is-prompt .mp-ds-input { width: 100%; margin-top: 10px; }
-	.mp-ds-input { box-sizing: border-box; min-height: 42px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--ds-border); background: var(--ds-surface); color: var(--ds-text); font-size: 14.5px; } textarea.mp-ds-input { padding: 10px 14px; line-height: 1.5; }
+	.mp-ds-input { box-sizing: border-box; min-height: 42px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--ds-border); background-color: var(--ds-surface); color: var(--ds-text); font-size: 14.5px; } select.mp-ds-input { padding-right: 34px; } textarea.mp-ds-input { padding: 10px 14px; line-height: 1.5; }
 	.mp-k-toggle.is-saja { padding: 0; }
 	.mp-lnk { all: unset; cursor: pointer; color: var(--ds-primary-text); font-weight: 600; } .mp-lnk:hover { text-decoration: underline; }
 	/* alat baca bab & daftar isi (dibuka dari tombol "Lompat ke bagian" 5.13; angka kecilnya posisi bab) */

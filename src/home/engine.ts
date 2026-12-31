@@ -87,7 +87,7 @@ export function renderHome(h: HubView, el: HTMLElement, o: { widgets: Widget[]; 
 	// ------------------------------------------------------------ sapaan satu baris (diringkas bila widget Sapaan dipasang)
 	const top = el.createDiv("mph-top" + (used("sapa") ? " is-min" : "")), hi = top.createDiv("mph-hi"), now = new Date(), hr = now.getHours();
 	const raw = (S.st.nick || med(h.plugin).doc?.name || "").trim().replace(/^dr\.?\s+/i, "").split(/[\s,]+/)[0];
-	hi.createEl("h1", { text: `${hr < 11 ? "Selamat pagi" : hr < 15 ? "Selamat siang" : hr < 18 ? "Selamat sore" : "Selamat malam"}${raw ? ", " + (S.st.nick ? raw : "dr. " + raw) : ""}` });
+	hi.createEl("h1", { text: `${hr < 4 ? "Selamat malam" : hr < 11 ? "Selamat pagi" : hr < 15 ? "Selamat siang" : hr < 18 ? "Selamat sore" : "Selamat malam"}${raw ? ", " + (S.st.nick ? raw : "dr. " + raw) : ""}` });
 	hi.createDiv({ cls: "mph-date", text: now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) });
 	// 7.4: tampilan bawaan = banner sapaan bergradien + maskot dokter (gaya 6.0.0 pilihan pengguna) dengan kutipan & tombol mulai belajar
 	const HERO = (S.st.skin ?? "b") === "b" && !used("sapa");

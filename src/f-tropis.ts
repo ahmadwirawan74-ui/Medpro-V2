@@ -5,6 +5,7 @@
  * & Petunjuk Teknis TB Anak (2023); Pedoman Nasional Pencegahan & Pengendalian Kusta (Kemenkes 2019), WHO 2018;
  * Pedoman Diagnosis & Tata Laksana DBD (Kemenkes 2017), WHO SEARO 2011; Pedoman Penanggulangan Rabies (Kemenkes 2019), WHO 2018.
  */
+import { isianObjek } from "./shell/state";
 import { tbKontak } from "./f-g5";
 import type { HubView } from "./hub-view";
 import { tifoid } from "./f-tifoid";
@@ -13,19 +14,19 @@ import { alertBox, bullets, card, fmtN, grid, kv, note, num, pageHead, result, s
 const ui = { tab: "malaria" };
 interface TS { w: number; ageY: number }
 const ts = (hub: HubView) => store<TS>(hub, "tropis", () => ({ w: 50, ageY: 25 }));
-const M = { sp: "f" as "f" | "v" | "o" | "m" | "k" | "mix", preg: "0" as "0" | "1" | "2", severe: false, g6pd: false };
-const T = { cat: "dewasa" as "dewasa" | "anak" };
+const M = { sp: "f" as "f" | "v" | "o" | "m" | "k" | "mix", preg: "0" as "0" | "1" | "2", severe: false, g6pd: false }; isianObjek("tropis.malaria", M);
+const T = { cat: "dewasa" as "dewasa" | "anak" }; isianObjek("tropis.tb", T);
 const K = { type: "PB" as "PB" | "MB" };
-const DB = { stage: "1" as "1" | "2" | "3" | "4", hctUp: true };
-const RB = { animal: "anjing", exp: "", hist: false, loc: false };
+const DB = { stage: "1" as "1" | "2" | "3" | "4", hctUp: true }; isianObjek("tropis.dbd", DB);
+const RB = { animal: "anjing", exp: "", hist: false, loc: false }; isianObjek("tropis.rabies", RB);
 
 export function renderTropis(hub: HubView, el: HTMLElement) {
 	const s = ts(hub);
 	pageHead(el, { icon: "bug", title: "Penyakit tropis Indonesia", sub: "Dosis berbasis berat badan untuk malaria, TB, dan kusta; cairan DBD sesuai fase; dan pohon keputusan profilaksis rabies — mengacu pedoman Kemenkes", color: "#65a30d" });
 	tabs(el, [{ id: "malaria", label: "Malaria", icon: "bug" }, { id: "tb", label: "TB (OAT)", icon: "wind" }, { id: "kusta", label: "Kusta", icon: "hand" }, { id: "dbd", label: "DBD", icon: "droplets" }, { id: "rabies", label: "Rabies", icon: "dog" }, { id: "tifoid", label: "Tifoid", icon: "thermometer" }, { id: "tpt", label: "TB kontak & TPT", icon: "users" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
 	const bb = el.createDiv("mp-k-card mp-tr-pt").createDiv("mp-k-card-b mp-k-row");
-	num(bb, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); draw(); } }, { unit: "kg", w: "120px" });
-	num(bb, "Usia", s.ageY, (v) => { if (v >= 0) { s.ageY = v; save(hub); draw(); } }, { unit: "tahun", w: "110px" });
+	num(bb, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); draw(); } }, { tetap: () => s.w, unit: "kg", w: "120px" });
+	num(bb, "Usia", s.ageY, (v) => { if (v >= 0) { s.ageY = v; save(hub); draw(); } }, { tetap: () => s.ageY, unit: "tahun", w: "110px" });
 	const body = el.createDiv();
 	const draw = () => { body.empty(); if (ui.tab === "tpt") return tbKontak(hub, body); ({ malaria, tb, kusta, dbd, rabies, tifoid } as Record<string, (h: HubView, e: HTMLElement, s: TS, d: () => void) => void>)[ui.tab](hub, body, s, draw); };
 	draw();

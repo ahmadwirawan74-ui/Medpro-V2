@@ -28,7 +28,7 @@ async function showSlice(c: Ctx, box: HTMLElement) {
 	img.onclick = () => new ImgModal(info, `${s.name} — irisan ${files.indexOf(file) + 1}/${files.length}`, s.name).open();
 	box.createDiv({ cls: "mp-x3-imgcap", text: `${s.name} · irisan ${files.indexOf(file) + 1}/${files.length} · gambar kiri = sisi KANAN pasien (konvensi radiologi)` });
 	box.createDiv({ cls: "mp-small mp-muted", text: `${info.artist} · ${info.lic} (Wikimedia Commons)` });
-	void c;
+	
 }
 const CTMODE: Mode = {
 	id: "i:ct", cat: "citra", icon: "🩻", label: "CT/MRI berdampingan", desc: "Geser level potongan aksial: model 3D terpotong pada ketinggian yang sama dengan irisan CT asli di sebelahnya. Cocokkan struktur di CT dengan modelnya.",

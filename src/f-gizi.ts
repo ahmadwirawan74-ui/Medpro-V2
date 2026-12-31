@@ -2,13 +2,15 @@
  * MedPro 1.3 — tata laksana gizi buruk (malnutrisi akut berat) pada balita, mengikuti pedoman WHO (10 langkah)
  * dan Pedoman Pencegahan & Tata Laksana Gizi Buruk pada Balita (Kemenkes 2019/2020). Ditulis ulang dengan bahasa sendiri.
  */
+import { samaAwal, tandaContoh } from "./ui/contoh";
 import type { HubView } from "./hub-view";
 import { addCpptNote, addTask, patientSelect } from "./f-common";
 import { alertBox, btn, bullets, card, checklist, fmtN, grid, kv, note, num, pdfBuild, pdfSave, result, seg, steps, store, table, tabs, text, toggle, Tone } from "./kit";
 
 interface GS { w: number; ageM: number; edema: "0" | "1" | "2" | "3"; muac: number; wfhZ: number; comp: Record<string, boolean>; appetite: "" | "lulus" | "gagal"; start: string; pid: string; shock: boolean; dehid: boolean }
 const ui = { tab: "nilai" };
-const gs = (hub: HubView) => store<GS>(hub, "gizi", () => ({ w: 6.5, ageM: 18, edema: "0", muac: 11, wfhZ: -3.4, comp: {}, appetite: "", start: "08:00", pid: "", shock: false, dehid: false }));
+const GIZI0: Pick<GS, "w" | "ageM" | "edema" | "muac" | "wfhZ" | "appetite"> = { w: 6.5, ageM: 18, edema: "0", muac: 11, wfhZ: -3.4, appetite: "" };
+const gs = (hub: HubView) => store<GS>(hub, "gizi", () => ({ ...GIZI0, comp: {}, start: "08:00", pid: "", shock: false, dehid: false }));
 
 const COMP = ["Anoreksia / tidak mau makan", "Muntah terus-menerus", "Demam tinggi (≥ 39 °C) atau hipotermia (< 35,5 °C)", "Dehidrasi berat", "Pneumonia berat / sesak", "Anemia berat (pucat sekali, Hb < 4 g/dL)", "Letargi / tidak sadar / kejang", "Hipoglikemia", "Lesi kulit luas / mata (bercak Bitot, ulkus kornea)", "Diare persisten berat / disentri"];
 
@@ -32,6 +34,7 @@ function classify(s: GS): { sam: boolean; inpatient: boolean; why: string[]; ton
 }
 
 function nilai(hub: HubView, el: HTMLElement, s: GS) {
+	tandaContoh(el, () => samaAwal(s, GIZI0) && !Object.values(s.comp).some(Boolean));
 	const b = card(el, { title: "Data anak", icon: "baby" });
 	const r = b.createDiv("mp-k-row");
 	num(r, "Berat badan", s.w, (v) => { s.w = v; hub.plugin.requestSave(); upd(); }, { unit: "kg", w: "110px" });
@@ -81,7 +84,7 @@ function langkah(hub: HubView, el: HTMLElement, s: GS) {
 	const tl = el.createDiv("mp-gz-phase");
 	P.forEach((p, i) => tl.createDiv({ cls: "mp-gz-ph is-" + i, text: p }));
 	for (const [t, items] of R) { const c = card(el, { title: t, icon: "check-circle-2" }); bullets(c, items); }
-	void hub; void s;
+	
 }
 
 function makan(hub: HubView, el: HTMLElement, s: GS) {

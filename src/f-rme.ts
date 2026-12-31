@@ -8,12 +8,12 @@
  * Kredensial API disimpan HANYA di perangkat ini (local storage), tidak ikut data.json/sinkronisasi.
  * Data hanya dikirim saat pengguna menekan tombol kirim.
  */
+import { isianObjek, penunjukPasien } from "./shell/state";
 import { normalizePath, Notice, requestUrl } from "obsidian";
 import LZString from "lz-string";
 import type { HubView } from "./hub-view";
 import { cppt, CpptNote, CpptPatient } from "./med-cppt";
 import { docName, patientSelect } from "./f-common";
-import { med } from "./medis";
 import { alertBox, btn, card, copy, empty, note, pageHead, select, seg, store, tabs, text, toggle } from "./kit";
 import type FlashcardPlugin from "./main";
 import { tanya } from "./ui/ds";
@@ -200,7 +200,9 @@ function csvVisits(hub: HubView, pts: CpptPatient[]) {
 }
 
 // ------------------------------------------------------------------ UI
-const ui = { json: "", jsonKind: "", daftarTxt: "", kunjTxt: "", res: "" };
+const ui = { json: "", jsonKind: "", daftarTxt: "", kunjTxt: "", res: "" }; isianObjek("rme", ui);
+/* pasien yang diekspor selalu pasien yang sedang dikerjakan; kunjungan dan data tambahan PCare milik pasien sebelumnya tidak ikut */
+penunjukPasien("rme", (h, pid) => { const s = st(h); if (!pid || s.pid === pid) return; s.pid = pid; s.nids = []; Object.assign(s.pc, { tinggi: "", lingkar: "", kdSadar: "01", kdStatusPulang: "3", kdPrognosa: "01" }); });
 export function renderRme(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-k");
 	const s = st(hub);
@@ -359,7 +361,7 @@ function settings(hub: HubView, el: HTMLElement) {
 	text(p3, "Endpoint pendaftaran", s.pc.epDaftar, (v) => { s.pc.epDaftar = v.trim() || "pendaftaran"; hub.plugin.requestSave(); });
 	btn(b, "Uji koneksi (kesadaran)", "plug", async () => { const res = await pcCall(hub, "GET", "kesadaran"); logIt(hub, "PCare uji", res.ok, res.meta); new Notice(res.ok ? "✅ Terhubung ke PCare" : res.meta, 7000); }, "soft");
 	note(el, "Kredensial disimpan hanya di perangkat ini (tidak ikut file data plugin/sinkronisasi). Isi ulang di setiap perangkat. Alamat server: SATUSEHAT api-satusehat(-stg/-dev).kemkes.go.id; PCare apijkn(-dev).bpjs-kesehatan.go.id.", "slate");
-	void med; // identitas dokter dipakai lewat docName()
+	// identitas dokter dipakai lewat docName()
 }
 
 function logView(hub: HubView, el: HTMLElement) {

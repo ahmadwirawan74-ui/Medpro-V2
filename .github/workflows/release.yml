@@ -1,8 +1,9 @@
 # 🚀 Rilis MedPro — membuat ATAU memperbarui GitHub Release dengan 11 lampiran (+ SHA256SUMS.txt):
 #   main.js, manifest.json, styles.css (dipasang BRAT/Obsidian)
-#   + anat3d.bin dan medpro-dasar.bin (sejak 10.0.1: gambar dan model bawaan, WAJIB ada; diunduh plugin satu kali sesudah dipasang lewat BRAT)
-#   + anat3d-hd.bin, anat3d-female2.bin, anat3d-female2-hd.bin, medpro-ocr.bin, medpro-rehab.bin & medpro-pose.bin
-#   (paket besar yang diunduh otomatis oleh plugin dari rilis ini — NAMA FILE JANGAN DIUBAH).
+#   + medpro-dasar.bin (gambar bawaan, WAJIB ada; diunduh plugin satu kali sesudah dipasang lewat BRAT)
+#   + anatomi.bin (model anatomi ringan) dan anatomi-hd.bin, anatomi-perempuan.bin, anatomi-perempuan-hd.bin (pilihan)
+#   + medpro-ocr.bin, medpro-rehab.bin, medpro-pose.bin
+#   (diunduh plugin dari rilis ini saat dibutuhkan — NAMA BERKAS JANGAN DIUBAH, ukuran dan sidiknya tercatat di dalam main.js).
 # Pemicu: push tag versi (mis. 5.1.0), tombol "Run workflow" di tab Actions, atau dipanggil workflow "Siapkan versi baru".
 # 5.1: tidak gagal lagi bila Release sudah dibuat manual lebih dulu — lampiran diunggah ulang (--clobber).
 name: "🚀 Rilis plugin"
@@ -93,19 +94,17 @@ jobs:
       - name: "🧳 Siapkan lampiran + checksum"
         run: |
           set -e
-          for f in anat3d.bin medpro-dasar.bin; do test -f assets/$f || { echo "::error::assets/$f tidak ada"; exit 1; }; if [ "$(stat -c%s assets/$f)" -lt 1000000 ]; then echo "::error::$f terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi; done
-          test -f assets/anat3d-hd.bin || { echo "::error::assets/anat3d-hd.bin tidak ada"; exit 1; }
-          for f in anat3d-female2.bin anat3d-female2-hd.bin; do test -f assets/$f || { echo "::error::assets/$f tidak ada"; exit 1; }; done
-          test -f assets/medpro-rehab.bin || { echo "::error::assets/medpro-rehab.bin tidak ada"; exit 1; }
-          if [ "$(stat -c%s assets/medpro-rehab.bin)" -lt 1000000 ]; then echo "::error::medpro-rehab.bin terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi
-          test -f assets/medpro-pose.bin || { echo "::error::assets/medpro-pose.bin tidak ada"; exit 1; }
-          if [ "$(stat -c%s assets/medpro-pose.bin)" -lt 1000000 ]; then echo "::error::medpro-pose.bin terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi
-          test -f assets/medpro-ocr.bin || { echo "::error::assets/medpro-ocr.bin tidak ada (gagal dibuat pack-ocr)"; exit 1; }
-          # cegah pointer Git LFS terlampir sebagai model 3D
-          if [ "$(stat -c%s assets/anat3d-hd.bin)" -lt 1000000 ]; then echo "::error::anat3d-hd.bin terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi
-          for f in anat3d-female2.bin anat3d-female2-hd.bin; do if [ "$(stat -c%s assets/$f)" -lt 1000000 ]; then echo "::error::$f terlalu kecil — kemungkinan pointer Git LFS"; exit 1; fi; done
-          mkdir -p rilis && cp main.js manifest.json styles.css assets/anat3d.bin assets/medpro-dasar.bin assets/anat3d-hd.bin assets/anat3d-female2.bin assets/anat3d-female2-hd.bin assets/medpro-ocr.bin assets/medpro-rehab.bin assets/medpro-pose.bin rilis/
-          (cd rilis && sha256sum main.js manifest.json styles.css anat3d.bin medpro-dasar.bin anat3d-hd.bin anat3d-female2.bin anat3d-female2-hd.bin medpro-ocr.bin medpro-rehab.bin medpro-pose.bin > SHA256SUMS.txt)
+          paket="medpro-dasar.bin anatomi.bin anatomi-hd.bin anatomi-perempuan.bin anatomi-perempuan-hd.bin medpro-ocr.bin medpro-rehab.bin medpro-pose.bin"
+          # semua paket harus ada dan utuh; berkas di bawah 1 MB hampir pasti penunjuk Git LFS, bukan isinya
+          for f in $paket; do
+            test -f "assets/$f" || { echo "::error::assets/$f tidak ada"; exit 1; }
+            if [ "$(stat -c%s "assets/$f")" -lt 1000000 ]; then echo "::error::$f terlalu kecil, kemungkinan penunjuk Git LFS"; exit 1; fi
+          done
+          # ukuran dan sidik model anatomi harus sama dengan yang tercatat di main.js, kalau tidak unduhannya ditolak plugin
+          node scripts/paket-anatomi.mjs --cek
+          mkdir -p rilis && cp main.js manifest.json styles.css rilis/ && for f in $paket; do cp "assets/$f" rilis/; done
+          (cd rilis && sha256sum main.js manifest.json styles.css $paket > SHA256SUMS.txt)
+          echo "PAKET=$paket" >> "$GITHUB_ENV"
           cat rilis/SHA256SUMS.txt
 
       - name: "📝 Susun catatan rilis dari CHANGELOG"
@@ -124,8 +123,9 @@ jobs:
             echo "### 📲 Cara memasang / memperbarui"
             echo "- **BRAT:** tambahkan \`${GITHUB_REPOSITORY}\` → BRAT otomatis memasang \`main.js\`, \`manifest.json\`, \`styles.css\`."
             echo "- **Manual:** unduh 3 berkas itu ke \`.obsidian/plugins/medpro-all-in-one/\` lalu muat ulang Obsidian."
-            echo "- \`anat3d.bin\` dan \`medpro-dasar.bin\` (model anatomi dan gambar bawaan) diunduh plugin satu kali sesudah dipasang. Untuk pemasangan manual tanpa internet, taruh keduanya di folder plugin."
-            echo "- \`anat3d-hd.bin\` (model laki-laki HD), \`anat3d-female2.bin\` / \`anat3d-female2-hd.bin\` (model perempuan tubuh lengkap, ringan/HD) , \`medpro-ocr.bin\` (OCR foto lab), \`medpro-rehab.bin\` (pustaka latihan Rehab & Olahraga) & \`medpro-pose.bin\` (deteksi pose kamera, opsional) **diunduh otomatis oleh plugin** saat pertama dibutuhkan — tidak perlu dipasang manual."
+            echo "- \`medpro-dasar.bin\` (gambar bawaan) diunduh plugin satu kali sesudah dipasang. Untuk pemasangan manual tanpa internet, taruh berkas ini di folder plugin."
+            echo "- \`anatomi.bin\` (model anatomi) diunduh saat Anatomy Lab pertama dibuka, setelah Anda setuju. Model HD (\`anatomi-hd.bin\`) dan model perempuan (\`anatomi-perempuan.bin\`, \`anatomi-perempuan-hd.bin\`) adalah pilihan."
+            echo "- \`medpro-ocr.bin\` (OCR foto lab), \`medpro-rehab.bin\` (pustaka latihan), dan \`medpro-pose.bin\` (kamera) diunduh saat fiturnya pertama dipakai."
             echo "- Integritas berkas: lihat \`SHA256SUMS.txt\`."
           } >> catatan.md
           echo "----- catatan.md -----"; cat catatan.md
@@ -137,7 +137,7 @@ jobs:
           PRA: ${{ inputs.prarilis && 'true' || 'false' }}
         run: |
           set -e
-          files="rilis/main.js rilis/manifest.json rilis/styles.css rilis/anat3d.bin rilis/medpro-dasar.bin rilis/anat3d-hd.bin rilis/anat3d-female2.bin rilis/anat3d-female2-hd.bin rilis/medpro-ocr.bin rilis/medpro-rehab.bin rilis/medpro-pose.bin rilis/SHA256SUMS.txt"
+          files="rilis/main.js rilis/manifest.json rilis/styles.css rilis/SHA256SUMS.txt"; for f in $PAKET; do files="$files rilis/$f"; done
           if gh release view "$VERSI" >/dev/null 2>&1; then
             echo "ℹ️ Release $VERSI sudah ada (mis. dibuat manual) → lampiran diunggah ulang."
             gh release upload "$VERSI" $files --clobber

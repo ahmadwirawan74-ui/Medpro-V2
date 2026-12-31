@@ -3,6 +3,7 @@
  * Setiap modul hanya memakai nilai yang benar-benar ada; yang kurang disebutkan namanya, bukan diisi perkiraan.
  */
 import type { HubView } from "../hub-view";
+import { pakaiPasien } from "../padu/pasien";
 import { patientAge } from "../f-common";
 import { flag, LABP, labsOf, type LabEntry } from "../f-labtren";
 import { interpretAbg } from "../med-lab";
@@ -12,7 +13,7 @@ import { btn, icon, search, seg, split, status, type Tone } from "../ui/kit8";
 import { angka, segar } from "./angka";
 import { garis, tglPendek, waktuPendek } from "./grafik";
 import { akiKdigo, apri, bunDariUreum, celahAnion, celahAnionAlb, childPugh, deltaRatio, eag, fena, feurea, fib4, homaIr, kategoriG, light, mch, mchc, mcv, meld3, mentzer, polaHati, rRatio, rpi, saag, kompensasi, dicIsth, type Serial } from "./rumus";
-import { ct, identitas, namaP, pasien, pasienAktif, pasienDirawat } from "./simpan";
+import { ct, identitas, namaP, pasien, pasienDirawat, pidKini } from "./simpan";
 import { PENYEDIA } from "./sumber";
 import { ctBar, blokRumus, ctHead, hasil, isian, keluar, pilih, pilihPasien, type KMeta } from "./ui";
 
@@ -41,7 +42,7 @@ export const MODUL: Modul[] = [
 			if (v.bil > 0 && v.alb > 0 && v.inr > 0) { const c = childPugh(v.bil, v.alb, v.inr, +x.o.asites, +x.o.ens); B.push({ l: "Child-Pugh", v: `${a(c.n, 0)} poin, kelas ${c.kelas}`, t: c.kelas === "C" ? "red" : c.kelas === "B" ? "amber" : "green" }); if (v.cr > 0 && v.na > 0) B.push({ l: "MELD 3.0", v: String(meld3(x.sex === "P" ? "P" : "L", v.bil, v.inr, v.cr, v.na, v.alb, x.o.hd === "1")), u: "poin", t: "", s: "pemeringkatan transplantasi" }); } else S.push(["slate", "Bilirubin, albumin, dan INR diperlukan untuk Child-Pugh dan MELD."]); return { baris: B, say: S }; } },
 	{ id: "agd", t: "Gas darah", s: "gangguan primer, kompensasi, celah anion, delta", ic: "paru", perlu: ["ph", "pco2", "hco3"], opsional: ["na", "cl", "alb", "lak"], opt: [{ k: "kronik", l: "Gangguan respiratorik", o: [["akut", "Akut"], ["kronik", "Kronik"]], d: "akut" }],
 		f: ["Kompensasi asidosis metabolik (Winter): pCO₂ harapan = 1,5 × HCO₃ + 8 ± 2", "Alkalosis metabolik: pCO₂ harapan = 0,7 × HCO₃ + 21 ± 2", "Asidosis respiratorik: HCO₃ naik 1 (akut) atau 3,5 (kronik) tiap kenaikan pCO₂ 10 mmHg", "Alkalosis respiratorik: HCO₃ turun 2 (akut) atau 5 (kronik) tiap penurunan pCO₂ 10 mmHg", "Celah anion = Na − (Cl + HCO₃); terkoreksi albumin + 2,5 × (4 − albumin)", "Delta ratio = (celah anion − 12) ÷ (24 − HCO₃)"], ref: ["albert", "berend", "figge"], bat: ["Kompensasi tidak pernah melampaui batas; nilai di luar harapan berarti gangguan campuran", "Rumus kompensasi dikembangkan pada orang dewasa", "Sampel vena tidak dapat ditafsirkan dengan rumus yang sama"],
-		run: (v, x) => { const B: { l: string; v: string; u?: string; t?: Tone; s?: string }[] = [], S: [Tone, string][] = []; const r = interpretAbg({ ph: v.ph, pco2: v.pco2, hco3: v.hco3, po2: 0, fio2: 21, age: x.usia || 40, na: v.na || 0, cl: v.cl || 0, alb: v.alb || 4, lac: v.lak || 0 });
+		run: (v, x) => { const B: { l: string; v: string; u?: string; t?: Tone; s?: string }[] = [], S: [Tone, string][] = []; const r = interpretAbg({ ph: v.ph, pco2: v.pco2, hco3: v.hco3, po2: 0, fio2: 21, age: x.usia || 0, na: v.na || 0, cl: v.cl || 0, alb: v.alb || 4, lac: v.lak || 0 });
 			for (const [t, val] of r.steps) B.push({ l: t, v: val }); S.push(["blue", r.summary]); for (const d of r.ddx.slice(0, 4)) S.push(["slate", d]);
 			const K = kompensasi; if (v.hco3 < 22 && v.ph < 7.35) { const [lo, hi] = K.asidosisMetabolik(v.hco3); B.push({ l: "pCO₂ harapan (Winter)", v: `${a(lo, 0)}–${a(hi, 0)}`, u: "mmHg", s: `terukur ${a(v.pco2, 0)}; ${v.pco2 < lo ? "lebih rendah: ada alkalosis respiratorik" : v.pco2 > hi ? "lebih tinggi: ada asidosis respiratorik" : "sesuai kompensasi"}` }); } else if (v.hco3 > 26 && v.ph > 7.45) { const [lo, hi] = K.alkalosisMetabolik(v.hco3); B.push({ l: "pCO₂ harapan", v: `${a(lo, 0)}–${a(hi, 0)}`, u: "mmHg", s: `terukur ${a(v.pco2, 0)}` }); } else if (v.pco2 > 45) { const e = x.o.kronik === "kronik" ? K.asidosisRespKronik(v.pco2) : K.asidosisRespAkut(v.pco2); B.push({ l: `HCO₃ harapan (${x.o.kronik})`, v: a(e, 1), u: "mmol/L", s: `terukur ${a(v.hco3, 1)}` }); } else if (v.pco2 < 35) { const e = x.o.kronik === "kronik" ? K.alkalosisRespKronik(v.pco2) : K.alkalosisRespAkut(v.pco2); B.push({ l: `HCO₃ harapan (${x.o.kronik})`, v: a(e, 1), u: "mmol/L", s: `terukur ${a(v.hco3, 1)}` }); }
 			if (v.na > 0 && v.cl > 0) { const g = celahAnion(v.na, v.cl, v.hco3), gk = v.alb > 0 ? celahAnionAlb(g, v.alb) : g; B.push({ l: v.alb > 0 ? "Celah anion terkoreksi" : "Celah anion", v: a(gk, 1), u: "mmol/L", t: gk > 12 ? "amber" : "green" }); if (gk > 12) { const d = deltaRatio(gk, v.hco3); B.push({ l: "Delta ratio", v: isFinite(d) ? a(d, 2) : "–", s: isFinite(d) ? (d < 1 ? "di bawah 1: disertai asidosis hiperkloremik" : d > 2 ? "di atas 2: disertai alkalosis metabolik" : "1–2: asidosis celah anion murni") : "tidak dapat dihitung bila HCO₃ 24" }); } } else S.push(["slate", "Natrium dan klorida belum ada: celah anion tidak dihitung."]);
@@ -67,10 +68,10 @@ const labelOf = (k: string) => EKSTRA[k]?.l ?? L(k)?.l ?? k, satuanOf = (k: stri
 const J = { pid: "", id: "anemia", q: "", peta: true };
 pageState("mpolalab", { get: () => ({ pid: J.pid, id: J.id }), set: (s) => Object.assign(J, (s as object) ?? {}), title: () => modById(J.id)?.t });
 const S = (hub: HubView) => ct<{ nilai: Record<string, Record<string, string>>; opt: Record<string, Record<string, string>> }>(hub, "ctLab", () => ({ nilai: {}, opt: {} }));
-export function bukaPolaLab(hub: HubView, id: string, pid = "") { if (hub.page === "mpolalab") hub.pushHist(); J.id = id; if (pid) J.pid = pid; hub.scrollTopNext = true; if (hub.page === "mpolalab") hub.renderPage(); else hub.navigate("mpolalab"); }
+export function bukaPolaLab(hub: HubView, id: string, pid = "") { if (hub.page === "mpolalab") hub.pushHist(); J.id = id; if (pid) pakaiPasien(hub, pid, { diam: true }); hub.scrollTopNext = true; if (hub.page === "mpolalab") hub.renderPage(); else hub.navigate("mpolalab"); }
 
 export function renderPolaLab(hub: HubView, el: HTMLElement) {
-	const L2 = pasienDirawat(hub); if (!pasien(hub, J.pid)) J.pid = pasienAktif(hub)?.id ?? L2.find((p) => labsOf(hub, p.id).length)?.id ?? L2[0]?.id ?? ""; const sp = split(hub, el, { key: "polalab", left: "Pola laboratorium", right: "Hasil lab", detail: true, cls: "is-lab" }); daftar(hub, sp.left);
+	const L2 = pasienDirawat(hub); J.pid = pidKini(hub); const sp = split(hub, el, { key: "polalab", left: "Pola laboratorium", right: "Hasil lab", detail: true, cls: "is-lab" }); daftar(hub, sp.left);
 	const m = sp.main.createDiv("mct is-lab"), p = pasien(hub, J.pid), mod = modById(J.id); ctHead(hub, m, "mpolalab", { sub: mod.s }); const bar = ctBar(m); if (L2.length) pilihPasien(hub, bar, J.pid, (v) => { J.pid = v; hub.renderPage(); }, { kosong: "Tanpa pasien" });
 	const E = p ? labsOf(hub, p.id) : []; if (p && E.length) peta(hub, m, E, p.sex); else if (p) { const x = m.createDiv("mp-ak-kur"); status(x, "slate", "Belum ada hasil lab untuk pasien ini."); btn(x, "Masukkan hasil lab", "lab", () => hub.navigate("mlabtren"), "", { sm: true }); }
 	modulUi(hub, m, mod, E, p?.sex ?? "", p ? patientAge(p)?.y ?? 0 : 0); kanan(hub, sp.right, E, p?.sex ?? "");

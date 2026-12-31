@@ -1,6 +1,6 @@
 /** Impor dan ekspor kalender serta jadwal kelompok. Semua berkas ditulis ke vault; tidak ada yang dikirim sendiri. */
 import { Notice } from "obsidian";
-import { agenda, uid, type Ev, type Habit } from "../../agenda";
+import { agenda, type Ev, type Habit } from "../../agenda";
 import { simpanBiner, simpanTeks } from "../../f9/dasar";
 import { docInfo } from "../../kit";
 import type { JagaTask } from "../../med-jaga";
@@ -8,14 +8,14 @@ import { dsDrawer } from "../../ui/ds";
 import { icon } from "../../ui/kit8";
 import { acara, katOf, shifts, tugas, zona, type Giliran, type Shift } from "../data";
 import { bacaIcs, kembar, tulisIcs } from "../ics";
-import { bacaJam, barisKeEv, MEDAN, tabelDinas, tebakKolom, tglTabel, type Medan, type TabelD } from "../impor";
+import { barisKeEv, MEDAN, tabelDinas, tebakKolom, tglTabel, type Medan, type TabelD } from "../impor";
 import { buka, kakiHal, kepala, kePdf, kePng, KERTAS, keSvg, kisiBulan, Kertas, rChat, rHarian, rKalender, rPerorangan, rRekap, rTabel, type Gaya, type Hal, type PilR } from "../kertas";
 import { bacaCsv, bacaXlsx, tulisCsv, xlsx, type Lembar, type Sel } from "../lembar";
-import { evBaru, hariIni, jatuh, kejadian, liburOf, lamaEv, malam, Ubah, type Kej } from "../mesin";
+import { evBaru, hariIni, jatuh, kejadian, liburOf, lamaEv, Ubah, type Kej } from "../mesin";
 import { hariG, kunciJad, rekap, type Grup } from "../roster";
 import { bacaAturan } from "../ulang";
 import { aturanEv } from "../../agenda";
-import { BL, BULAN, blnP, dariEp, durT, hariKe, HARI, HR, jamS, jamT, lama, mnt, namaZona, tambah, tambahBulan, tglP, type Tgl } from "../waktu";
+import { BULAN, blnP, dariEp, durT, hariKe, HARI, HR, jamS, jamT, mnt, namaZona, tambah, tambahBulan, tglP, type Tgl } from "../waktu";
 import { evGiliran } from "./acara";
 import { akar, daftarP, isian, judul, kabar, keping, kosong, pilihan, saklar, setC, tik, tombol, urung, type Ctx } from "./dasar";
 import { S } from "./keadaan";
@@ -72,7 +72,7 @@ function tabelI(c: Ctx, h: HTMLElement, R: string[][], tutup: () => void, nama: 
 function kolomI(c: Ctx, h: HTMLElement, R: string[][], tutup: () => void, nama: string) { let r0 = R.findIndex((r) => r.filter((x) => x.trim()).length >= 2 && tebakKolom(r).filter(Boolean).length >= 2); if (r0 < 0) r0 = 0; const H = R[r0] ?? [], ada = H.map((_, i) => R.slice(r0).some((r) => (r[i] ?? "").trim())), gb = (Q: Medan[]) => { h.empty(); const g = h.createDiv(), o = h.createDiv(); judul(g, "Cocokkan kolom", undefined, "Periksa tebakan di bawah ini"); const k = g.createDiv("mp-kal-gr"); H.forEach((x, i) => { if (ada[i]) daftarP(k, x || `Kolom ${i + 1}`, MEDAN, Q[i] ?? "", (v) => gb(H.map((_, j) => (j === i ? (v as Medan) : v && Q[j] === v ? "" : Q[j] ?? "")))); }); if (!Q.includes("judul") || !Q.includes("tgl")) { o.createDiv({ cls: "mp-kal-tm", text: "Tentukan dulu kolom judul dan tanggal." }); return; } const y = barisKeEv(R.slice(r0 + 1), Q, zona(c.p)); daftarI(c, o, y.L.map((e) => calE(c, e)), y.lewat, tutup, nama); }; gb(tebakKolom(H)); }
 /** Tabel dinas: pilih nama, bulan, dan arti tiap kode. Kode yang tidak dikenal dibiarkan kosong sampai pengguna memilih. */
 function dinasI(c: Ctx, h: HTMLElement, T: TabelD, tutup: () => void, nama: string, lain: () => void) { const t = hariIni(c.p), nx = tambahBulan(t, 1), nm = docInfo(c.hub).name.toLowerCase().replace(/^dr\.?\s*/, ""); let y = T.y ?? +nx.slice(0, 4), b = T.b ?? +nx.slice(5, 7), i = nm ? T.nama.findIndex((x) => x.toLowerCase().includes(nm.split(" ")[0])) : -1; const M: Record<string, string> = {}; for (const k of T.kode) { const g = c.k.gil.find((x) => x.k.toLowerCase() === k.toLowerCase() || x.n.toLowerCase() === k.toLowerCase()); M[k] = g?.id ?? (/^(off|x|-|lb)$/i.test(k) ? "libur" : ""); } let u = "igd"; const gb = () => { h.empty(); judul(h, "Tabel dinas kelompok", (r) => tombol(r, "Baca sebagai daftar", { v: "polos", kecil: true, on: lain }), `${T.nama.length} nama, ${T.kol.length} tanggal`); const g = h.createDiv("mp-kal-gr"); daftarP(g, "Nama saya di tabel", [["-1", "Pilih nama"], ...T.nama.map((x, j) => [String(j), x] as [string, string])], String(i), (v) => { i = +v; gb(); }, "is-2"); daftarP(g, "Bulan", BULAN.map((x, j) => [String(j + 1), x] as [string, string]), String(b), (v) => { b = +v; gb(); }); isian(g, "Tahun", "number", String(y), (v) => { y = +v || y; gb(); }); daftarP(g, "Unit", ["igd", "ranap", "poli", "ok", "icu", "puskesmas", "dinas"].map((x) => [x, katOf(c.p, x).n] as [string, string]), u, (v) => { u = v; gb(); }); judul(h, "Arti kode"); const k = h.createDiv("mp-kal-gr"); for (const x of T.kode.slice(0, 24)) daftarP(k, x, [["", "Belum dipilih, dilewati"], ...c.k.gil.map((q) => [q.id, `${q.n} (${jamT(q.m0)}, ${durT(q.dur)})`] as [string, string])], M[x], (v) => { M[x] = v; gb(); }); const o = h.createDiv(); if (i < 0) { o.createDiv({ cls: "mp-kal-sub", text: "Pilih nama untuk melihat gilirannya." }); return; } const L: Cal[] = [], lw: string[] = []; T.isi[i].forEach((v, j) => { const d = tglTabel(T, j, y, b); if (!d || !v) return; for (const q of v.split(/[\s,/+]+/).filter(Boolean)) { const g2 = c.k.gil.find((x) => x.id === M[q]); if (!g2) { lw.push(`${tglP(d)}: kode ${q} belum dipilih artinya`); continue; } if (g2.j === "libur") continue; const e = evGiliran(c, g2 as Giliran, d, u); e.tags = ["impor"]; L.push(calE(c, e)); } }); daftarI(c, o, L, lw, tutup, nama); }; gb(); }
-void bacaJam; void lama; void BL; void malam; void uid; void Kertas;
+
 
 // ================================================================ ringkasan lain
 export function gambarStat(c: Ctx, l: string, L: { n: string; v: number; c: string }[], tot: number) { const k = new Kertas(120, 400, 7); k.t(7, k.y + 5.5, "Ringkasan kalender", 15, { b: true }); k.y += 9; k.t(7, k.y + 2.5, l, 10, { c: "#64748b" }); k.t(113, k.y + 2.5, `${tot.toLocaleString("id-ID", { maximumFractionDigits: 0 })} jam terisi`, 10, { b: true, a: "r" }); k.y += 8; const m = Math.max(1, ...L.map((x) => x.v)); for (const x of L.slice(0, 12)) { k.t(7, k.y + 3.2, x.n, 9, { w: 36 }); k.r(44, k.y + .4, 54, 3.6, { f: "#eef2f7", r: 1 }); k.r(44, k.y + .4, Math.max(1.4, (x.v / m) * 54), 3.6, { f: x.c, r: 1 }); k.t(113, k.y + 3.2, `${x.v.toLocaleString("id-ID", { maximumFractionDigits: 1 })} jam`, 9, { a: "r" }); k.y += 6.6; } k.y += 2; k.t(7, k.y + 3, dibuat(c), 7, { c: "#64748b" }); k.h.H = k.y + 8; void png(c, `Ringkasan kalender ${l}`, k.L, 1080).catch((e) => kabar(c, (e as Error).message, "error")); }

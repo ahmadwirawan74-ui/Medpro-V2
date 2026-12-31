@@ -4,7 +4,7 @@
  */
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
-import { DISEASES } from "./med-dis";
+import { cariDz } from "./padu/cari";
 import type { CpptDx, CpptPatient } from "./med-cppt";
 import { nrm } from "./med-ui";
 import { btn, copy, fmtN, isoDay } from "./kit";
@@ -157,9 +157,8 @@ export function dxPicker(el: HTMLElement, list: CpptDx[], onChange: () => void, 
 	};
 	const search = () => {
 		sug.empty();
-		const q = nrm(i.value); if (q.length < 2) return;
-		const up = i.value.trim().toUpperCase();
-		const hits = DISEASES.filter((d) => nrm(d.name).includes(q) || (d.en && nrm(d.en).includes(q)) || (d.icd && d.icd.toUpperCase().startsWith(up))).slice(0, 7);
+		if (nrm(i.value).length < 2) return;
+		const hits = cariDz(i.value, 7);
 		for (const d of hits) {
 			const b = sug.createEl("button", { cls: "mp-kl-sugg-i" });
 			b.createSpan({ cls: "mp-kl-sugg-n", text: d.name });

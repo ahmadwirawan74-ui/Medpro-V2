@@ -11,10 +11,10 @@ import { PRESET, presetDari } from "../rupa/preset";
 export interface Milik { id: string; t: string; ik: string; asal?: string }
 export interface Toko10 {
 	v: 1; aktif: string; tata: Record<string, Tata>; semat: Partial<Record<Bentuk, Butir[]>>; milik: Milik[]; fav: string[]; baru: Record<string, number>; klasik: boolean;
-	perf: Perf | "auto"; privat: boolean; hadir: boolean; /** isi klinis kabur sampai kartunya disorot atau disentuh */ kabur?: boolean; ganti: { on: boolean; jaga: boolean; fokus: boolean; olah: boolean; waktu: boolean; tahan: number }; migrasi: number; kenal: boolean; o: Record<string, Opsi>;
+	perf: Perf | "auto"; privat: boolean; hadir: boolean; /** isi klinis kabur sampai kartunya disorot atau disentuh */ kabur?: boolean; ganti: { on: boolean; jaga: boolean; fokus: boolean; olah: boolean; waktu: boolean; tahan: number }; migrasi: number; kenal: boolean; o: Record<string, Opsi>; /** susunan bawaan yang dipakai: "lama" untuk yang sudah memakai 10.0 sebelum susunan ringkas ada */ rasa?: "lama" | "ringkas"; /** usul susunan ringkas sudah dijawab */ usul?: number;
 }
 const AWAL = (): Toko10 => ({ v: 1, aktif: "utama", tata: {}, semat: {}, milik: [], fav: [], baru: {}, klasik: false, perf: "auto", privat: true, hadir: false, ganti: { on: false, jaga: true, fokus: true, olah: true, waktu: false, tahan: 0 }, migrasi: 0, kenal: false, o: {} });
-export const toko = (h: HubView): Toko10 => { const T = store<Toko10>(h, "beranda10", AWAL); T.tata ??= {}; T.ganti = { ...AWAL().ganti, ...T.ganti }; if (!T.migrasi) migrasi(h, T); return T; };
+export const toko = (h: HubView): Toko10 => { const T = store<Toko10>(h, "beranda10", AWAL); T.tata ??= {}; T.ganti = { ...AWAL().ganti, ...T.ganti }; if (!T.migrasi) { migrasi(h, T); T.rasa = "ringkas"; } else if (!T.rasa) T.rasa = "lama"; return T; };
 export const simpan = (h: HubView) => h.plugin.requestSave();
 let nomor = 0; export const idBaru = () => Date.now().toString(36) + (nomor++).toString(36) + Math.random().toString(36).slice(2, 5);
 export const salinB = (L: Butir[]): Butir[] => JSON.parse(JSON.stringify(L)) as Butir[];
@@ -36,7 +36,7 @@ export function rapikan(L: Butir[], kol: number): Butir[] { const T = L.filter((
 /** Susunan yang berlaku untuk satu preset dan bentuk layar. Bentuk yang belum pernah diatur diturunkan dari bawaan. */
 export function tataKini(h: HubView, preset: string, bentuk: Bentuk, reg: Map<string, Widget10>): Butir[] {
 	const T = toko(h), kol = KOLOM[bentuk], S = T.tata[preset]?.[bentuk]; if (S) return bersih(S, reg, kol);
-	const bawaan = PRESET.find((p) => p.id === preset); if (bawaan) return bersih(presetDari(bawaan, bentuk), reg, kol);
+	const bawaan = PRESET.find((p) => p.id === preset); if (bawaan) return bersih(presetDari(bawaan, bentuk, T.rasa === "lama"), reg, kol);
 	const lain = T.tata[preset]?.desktop ?? T.tata[preset]?.tablet ?? T.tata[preset]?.hp; if (!lain) return []; const L = bersih(lain, reg, 12); return terap(L, alih(L.filter((b) => !b.umpet).map((b) => ({ ...kotakDari(b, kol) })), kol));
 }
 export function simpanTata(h: HubView, preset: string, bentuk: Bentuk, L: Butir[]) { const T = toko(h); (T.tata[preset] ??= {})[bentuk] = salinB(L); simpan(h); }

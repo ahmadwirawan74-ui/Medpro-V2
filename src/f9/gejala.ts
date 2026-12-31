@@ -1,14 +1,16 @@
 /** Fitur 02 — peta gejala: lokasi keluhan, penjalaran, kedalaman, dan OPQRST pada peta tubuh anatomis; keluarannya dari database penyakit MedPro. */
+import { isianObjek } from "../shell/state";
 import { DISEASES, type Disease } from "../med-dis";
 import { ddxRank, nrmK, symL } from "../f-ddx";
 import { sysColor } from "../med-ui";
 import { openDisease } from "../medis3";
-import { btn, chip, dsToast, empty, ib, icon, judul, pane, pngDariSvg, seg, simpan, status, svg, tag, tanyaYa, type HubView } from "./dasar";
+import { btn, chip, dsToast, empty, ib, icon, pane, pngDariSvg, seg, simpan, status, svg, tag, tanyaYa, type HubView } from "./dasar";
 import { REGIO, butir } from "./data/regio";
 import { semuaBahaya } from "./data/bahaya";
-import { kasus, setTemu, temuan, type Kasus } from "./kasus";
+import { setTemu, temuan, type Kasus } from "./kasus";
 import { PANDANG, dasarZona, garisJalar, namaZona, petaTubuh, sisiZona, type Lapis, type Pandang, type Peta } from "./tubuh";
 const U: { pv: Pandang; lp: Lapis; jalar: boolean; pilih: string } = { pv: "depan", lp: "kulit", jalar: false, pilih: "" };
+isianObjek("gejala", U, "pilih");
 /** Butir OPQRST yang dipakai bersama Studio nyeri. */
 export const OPQRST: [string, string, string[], boolean][] = [
 	["o", "Onset", ["Mendadak", "Perlahan", "Setelah cedera", "Setelah aktivitas", "Bangun tidur"], false], ["p", "Pemicu", ["Gerakan", "Bernapas dalam", "Makan", "Ditekan", "Aktivitas berat", "Berbaring", "Tidak ada"], true], ["pr", "Pereda", ["Istirahat", "Obat", "Kompres", "Ganti posisi", "Makan", "Tidak ada"], true],
@@ -45,9 +47,9 @@ export function renderGejala(hub: HubView, el: HTMLElement, k: Kasus) {
 		const p3 = pane(kanan, { title: "Penyakit pada lokasi ini", icon: "list", sub: "Dari materi MedPro yang menyebut lokasi atau gejalanya" }); const L = terkait(k, z); if (!L.length) p3.createDiv({ cls: "mp-9-kos", text: "Tidak ada materi yang menyebut lokasi ini." }); for (const x of L) { const b = p3.createEl("button", { cls: "mp-9-tk", attr: { type: "button" } }); b.style.setProperty("--c", sysColor(x.d.sys)); const t = b.createSpan("t"); t.createSpan({ cls: "n", text: x.d.name }); if (x.q) t.createSpan({ cls: "s", text: x.q }); if (x.d.lvl === "3B") tag(b, "gawat", { tone: "red" }); icon(b, "chevron-right", 16); b.onclick = () => openDisease(hub, x.d.id); }
 		const dua = kanan.createDiv("mp-9-dua"), a = pane(dua, { title: "Tanyakan", icon: "messages-square" }), b = pane(dua, { title: "Periksa", icon: "stethoscope" }); for (const t of butir(r.t)) a.createDiv({ cls: "mp-9-bl", text: t }); for (const t of butir(r.pf)) b.createDiv({ cls: "mp-9-bl", text: t }); btn(b.createDiv("mp-acts"), "Buka pemeriksaan fisik", "book-open", () => hub.navigate("medpf"), "ghost", { sm: true });
 		const bh = semuaBahaya().filter((x) => x.sym && r.s?.includes(x.sym)); if (bh.length) { const p = pane(kanan, { title: "Tanda bahaya terkait", icon: "siren", tone: "red" }); for (const x of bh.slice(0, 5)) { const d = p.createDiv("mp-9-bl"); d.setText(x.t); if (k.bh[x.id] === "ya") status(d, "red", "Terdeteksi"); } }
-		const f = kanan.createDiv("mp-acts"), baru = (r.s ?? []).filter((x) => !k.temu[x]); if (baru.length) btn(f, "Tambahkan ke papan diagnosis", "plus", () => { for (const x of baru) setTemu(hub, k, x, "belum"); dsToast(hub.contentEl, `${baru.map(symL).join(", ")} masuk lajur Belum diperiksa`, { kind: "success" }); panel(); }, "primary", { sm: true, title: "Gejala pada regio ini masuk lajur Belum diperiksa; statusnya Anda tentukan" }); void judul;
+		const f = kanan.createDiv("mp-acts"), baru = (r.s ?? []).filter((x) => !k.temu[x]); if (baru.length) btn(f, "Tambahkan ke papan diagnosis", "plus", () => { for (const x of baru) setTemu(hub, k, x, "belum"); dsToast(hub.contentEl, `${baru.map(symL).join(", ")} masuk lajur Belum diperiksa`, { kind: "success" }); panel(); }, "primary", { sm: true, title: "Gejala pada regio ini masuk lajur Belum diperiksa; statusnya Anda tentukan" }); 
 	};
-	gambar(); panel(); void kasus;
+	gambar(); panel(); 
 }
 /** Penyakit yang materinya menyebut regio ini. Diurutkan: gejala cocok dengan kasus dulu, lalu kegawatan dan kompetensi. */
 function terkait(k: Kasus, z: string): { d: Disease; q?: string }[] {

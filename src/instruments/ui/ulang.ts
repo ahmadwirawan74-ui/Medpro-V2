@@ -1,7 +1,8 @@
 /** Alat Pemeriksaan — putar ulang pemeriksaan dari kejadian asli: putar, jeda, geser waktu, kecepatan, penanda, peta panas, tumpang dua sesi, simpan gambar. */
-import { putar, type HubView } from "../../f9/dasar";
+import { isoDay } from "../../kit";
+import { icon, putar, type HubView } from "../../f9/dasar";
 import { type Alat, type Jejak, type Rekaman } from "../core/tipe";
-import { btn, chip, cssv, ib, kanvas, ket, lamaT, pngKanvas, segO, tgl } from "./umum";
+import { btn, chip, ib, kanvas, ket, lamaT, pngKanvas, segO, tgl } from "./umum";
 export const akhirJ = (J: Jejak) => Math.max(1, ...J.G.map((g) => g.p[g.p.length - 3] ?? 0), ...J.K.map((k) => k.t));
 export const awalJ = (J: Jejak) => Math.min(...J.G.map((g) => g.p[0] ?? Infinity), ...J.K.map((k) => k.t), akhirJ(J));
 /** Gambar jejak sampai waktu t. mode: garis satu warna, warna menurut urutan waktu, atau peta panas kepadatan. */
@@ -17,11 +18,11 @@ export function pemutar(h: HTMLElement, hub: HubView, a: Alat, L: Rekaman[], o: 
 	const k = kanvas(cw, (x) => Math.min(x * (H0 / W0), 560), (g, W, H) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); const s = Math.min(W / W0, H / H0); g.save(); g.translate((W - W0 * s) / 2, 0); g.save(); a.latar?.(g, r0, s); g.restore(); R.forEach((r, i) => { lukisJejak(g, r.J!, s, U.t + T0[i], { warna: R.length > 1 ? C[i] : "#1d4ed8", mode: R.length > 1 ? "garis" : U.mode, pudar: false }); if (!U.titik) return; for (const e of r.J!.K) { if (e.x === undefined || e.t - T0[i] > U.t) continue; g.strokeStyle = e.j === "salah" ? "#dc2626" : e.j === "ok" ? "#059669" : R.length > 1 ? C[i] : "#475569"; g.lineWidth = 2; g.beginPath(); const x = e.x * s, y = (e.y ?? 0) * s; if (e.j === "salah") { g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); } else g.arc(x, y, 6, 0, 7); g.stroke(); } const G = r.J!.G; let kp: [number, number] | null = null; for (const q of G) for (let j = 0; j + 2 < q.p.length && q.p[j] - T0[i] <= U.t; j += 3) kp = [q.p[j + 1], q.p[j + 2]]; if (kp && U.t < Z) { g.fillStyle = R.length > 1 ? C[i] : "#e11d48"; g.beginPath(); g.arc(kp[0] * s, kp[1] * s, 5, 0, 7); g.fill(); } }); g.restore(); }, { label: `Putar ulang ${a.t}`, dpr: 2 });
 	const br = w.createDiv("br"), bp = ib(br, "play", "Putar", () => main(!U.jalan)), tr = br.createDiv("tr"), rg = tr.createEl("input", { type: "range", attr: { min: "0", max: String(Math.ceil(Z)), step: "10", "aria-label": "Waktu putar ulang" } }), mk = tr.createDiv("mk"), jm = br.createSpan({ cls: "jm" });
 	const tulis = () => { rg.value = String(U.t); rg.style.setProperty("--p", `${(U.t / Z) * 100}%`); jm.setText(`${(U.t / 1000).toFixed(1).replace(".", ",")} / ${lamaT(Z)}`); }; const pt = putar(cw, (dt) => { U.t += dt * 1000 * U.v; if (U.t >= Z) { U.t = Z; main(false); } tulis(); k.gambar(); });
-	const main = (on: boolean) => { if (on && U.t >= Z) U.t = 0; U.jalan = on; bp.empty(); ib0(bp, on ? "pause" : "play"); bp.setAttr("aria-label", on ? "Jeda" : "Putar"); if (on) pt.mulai(); else pt.henti(); }; const ib0 = (b: HTMLElement, ic: string) => { const t = ib(b, ic, "", () => undefined); const s = t.querySelector("svg"); b.empty(); if (s) b.appendChild(s); };
+	const main = (on: boolean) => { if (on && U.t >= Z) U.t = 0; U.jalan = on; bp.empty(); ib0(bp, on ? "pause" : "play"); bp.setAttr("aria-label", on ? "Jeda" : "Putar"); if (on) pt.mulai(); else pt.henti(); }; const ib0 = (b: HTMLElement, ic: string) => { b.empty(); icon(b, ic, 18); };
 	R.forEach((r, i) => r.J!.K.slice(0, 160).forEach((e) => { const d = mk.createEl("i", { cls: e.j ? `is-${e.j}` : "", attr: { title: `${e.l}, ${((e.t - T0[i]) / 1000).toFixed(1)} dtk` } }); d.style.left = `${((e.t - T0[i]) / Z) * 100}%`; }));
 	rg.oninput = () => { main(false); U.t = +rg.value; tulis(); k.gambar(); }; tulis();
 	const b2 = w.createDiv("mp-9-baris"); segO(b2, "Kecepatan", [[".25", "0,25×"], [".5", "0,5×"], ["1", "1×"], ["2", "2×"], ["4", "4×"]], "1", (v) => (U.v = +v)); if (R.length < 2) segO(b2, "Tampilan", [["garis", "Lintasan"], ["waktu", "Warna urutan"], ["panas", "Peta panas"]], "garis", (v) => { U.mode = v as typeof U.mode; k.gambar(); });
-	const pn = chip(b2, "Penanda kejadian", true, () => { U.titik = !U.titik; pn.toggleClass("is-on", U.titik); pn.setAttr("aria-pressed", String(U.titik)); k.gambar(); }); if (!o.ringkas) btn(b2, "Simpan gambar", "image-down", () => void pngKanvas(hub, `${a.t} jejak ${new Date(r0.t).toISOString().slice(0, 10)}`, k.cv), "ghost", { sm: true });
+	const pn = chip(b2, "Penanda kejadian", true, () => { U.titik = !U.titik; pn.toggleClass("is-on", U.titik); pn.setAttr("aria-pressed", String(U.titik)); k.gambar(); }); if (!o.ringkas) btn(b2, "Simpan gambar", "image-down", () => void pngKanvas(hub, `${a.t} jejak ${isoDay(new Date(r0.t))}`, k.cv), "ghost", { sm: true });
 	if (R.length > 1) { const lg = w.createDiv("mp-ip-lg"); R.forEach((r, i) => { const s = lg.createSpan(); s.createEl("i").style.background = C[i]; s.createSpan({ text: tgl(r.t, true) }); }); }
-	void cssv;
+	
 }

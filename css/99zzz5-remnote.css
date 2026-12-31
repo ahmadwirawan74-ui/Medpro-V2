@@ -9,7 +9,7 @@
 .mp button.mp-rn-chip:hover { border-color: #7c3aed; color: #7c3aed; }
 .mp button.mp-rn-chip.is-on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
 .mp button.mp-rn-chip.is-dz { border-color: rgba(22, 163, 74, .45); color: #15803d; }
-.theme-dark .mp button.mp-rn-chip.is-dz { color: #4ade80; }
+.mp.is-dark button.mp-rn-chip.is-dz { color: #4ade80; }
 .mp button.mp-rn-chip:focus-visible, .mp .mp-rn-hit:focus-visible, .mp .mp-rn-tocb:focus-visible { outline: 2px solid var(--ds-focus, #7c3aed); outline-offset: 2px; }
 
 /* ---------- pencarian & daftar isi */

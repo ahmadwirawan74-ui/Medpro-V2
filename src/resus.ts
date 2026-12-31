@@ -7,7 +7,7 @@
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { tabHub, setHubTab } from "./tab-hub";
-import { copy, esc, pdfBuild, pdfSave, store, svgToPng } from "./kit";
+import { isoDay, copy, esc, pdfBuild, pdfSave, store, svgToPng } from "./kit";
 import { ring, setRing } from "./klinik-ui";
 import { play } from "./sound";
 import { apls } from "./med-engine";
@@ -359,7 +359,7 @@ async function savePng(hub: HubView, p: Proto) {
 		const folder = `${hub.plugin.data.settings.noteFolder || "MedPro"}/Resusitasi`;
 		const v = hub.app.vault;
 		if (!v.getAbstractFileByPath(folder)) await v.createFolder(folder).catch(() => undefined);
-		const path = `${folder}/${dg.title} ${new Date().toISOString().slice(0, 10)}.png`;
+		const path = `${folder}/${dg.title} ${isoDay()}.png`;
 		const ex = v.getAbstractFileByPath(path);
 		if (ex) await v.adapter.writeBinary(path, bin.buffer); else await v.createBinary(path, bin.buffer);
 		new Notice(`🖼️ Disimpan: ${path}`);

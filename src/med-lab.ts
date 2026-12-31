@@ -3,6 +3,7 @@
  * koreksi elektrolit (Na-glukosa, Ca-albumin, osmolalitas, defisit air bebas, Adrogué-Madias, kalium, bikarbonat),
  * dan tabel nilai rujukan yang bisa dicari. Rujukan: Harrison's, Marino ICU Book, Tietz, PMK & lab RS di Indonesia.
  */
+import { isianObjek } from "./shell/state";
 import type { HubView } from "./hub-view";
 import { num } from "./med-engine";
 import { copyText, disclaimer, field, med, seg, toNum } from "./medis";
@@ -11,7 +12,7 @@ import { ambilTab } from "./f9/galeri";
 import { asamBasa, bacaLab } from "./f9/lab9";
 
 const T = { tab: "agd" };
-const A: Record<string, number> = { ph: 0, pco2: 0, hco3: 0, po2: 0, fio2: 21, age: 40, na: 0, cl: 0, alb: 4, lac: 0 };
+const A: Record<string, number> = { ph: 0, pco2: 0, hco3: 0, po2: 0, fio2: 21, age: 0, na: 0, cl: 0, alb: 4, lac: 0 }; isianObjek("lab.agd", A);
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -51,7 +52,7 @@ function agd(hub: HubView, el: HTMLElement) {
 	for (const [n, v] of PRESETS) { const b = pr.createEl("button", { cls: "mp-md-rchip is-link mp-lab-preset", text: n }); b.onclick = () => { Object.assign(A, { lac: 0, ...v }); hub.renderPage(); }; }
 	const row = card.createDiv("mp-md-row mp-lab-form");
 	const f = (k: string, label: string, unit: string, ph = "") => field(row, label, A[k] || "", (v) => { A[k] = toNum(v); run(); }, { suffix: unit, ph });
-	f("ph", "pH", "", "7,40"); f("pco2", "pCO₂", "mmHg", "40"); f("hco3", "HCO₃⁻", "mEq/L", "24"); f("po2", "pO₂", "mmHg", "opsional"); f("fio2", "FiO₂", "%", "21"); f("age", "Usia", "th");
+	f("ph", "pH", "", "7,40"); f("pco2", "pCO₂", "mmHg", "40"); f("hco3", "HCO₃⁻", "mEq/L", "24"); f("po2", "pO₂", "mmHg", "opsional"); f("fio2", "FiO₂", "%", "21"); f("age", "Usia", "th", "untuk A-a");
 	const row2 = card.createDiv("mp-md-row mp-lab-form");
 	const f2 = (k: string, label: string, unit: string, ph = "") => field(row2, label, A[k] || "", (v) => { A[k] = toNum(v); run(); }, { suffix: unit, ph });
 	f2("na", "Na⁺", "mEq/L", "140"); f2("cl", "Cl⁻", "mEq/L", "104"); f2("alb", "Albumin", "g/dL", "4"); f2("lac", "Laktat", "mmol/L", "opsional");
@@ -146,10 +147,10 @@ export function interpretAbg(a: typeof A): { steps: [string, string, string?][];
 		const fi = (a.fio2 || 21) / 100;
 		const pf = a.po2 / fi;
 		const aa = fi * 713 - pco2 / 0.8 - a.po2;
-		const expAa = (a.age || 40) / 4 + 4;
+		const expAa = a.age ? a.age / 4 + 4 : 0;
 		steps.push(["Oksigenasi", `pO₂ ${num(a.po2)} mmHg${a.po2 < 60 ? " (hipoksemia — gagal napas tipe " + (pco2 > 45 ? "2" : "1") + ")" : a.po2 < 80 ? " (hipoksemia ringan)" : ""}`, a.po2 < 60 ? "is-red" : a.po2 < 80 ? "is-amber" : "is-ok"]);
 		steps.push(["Rasio P/F", `${num(Math.round(pf))}${pf <= 100 ? " — ARDS berat bila memenuhi kriteria Berlin" : pf <= 200 ? " — ARDS sedang (bila kriteria lain terpenuhi)" : pf <= 300 ? " — ARDS ringan / gangguan oksigenasi" : " — normal"}`, pf <= 200 ? "is-red" : pf <= 300 ? "is-amber" : "is-ok"]);
-		steps.push(["Gradien A-a", `${num(Math.round(aa))} mmHg (harapan ≤ ${num(Math.round(expAa))}) — ${aa > expAa + 5 ? "MENINGKAT: gangguan V/Q, shunt, atau difusi" : "normal: hipoksemia (bila ada) karena hipoventilasi / FiO₂ rendah"}`]);
+		steps.push(["Gradien A-a", expAa ? `${num(Math.round(aa))} mmHg (harapan ≤ ${num(Math.round(expAa))}) — ${aa > expAa + 5 ? "MENINGKAT: gangguan V/Q, shunt, atau difusi" : "normal: hipoksemia (bila ada) karena hipoventilasi / FiO₂ rendah"}` : `${num(Math.round(aa))} mmHg. Isi usia untuk membandingkannya dengan nilai yang diharapkan.`]);
 	}
 	if (mixed) extra.unshift(mixed);
 	const summary = primary ? `${primary[0].toUpperCase() + primary.slice(1)}${agTag}${extra.length ? " dengan " + extra.join(", ") : ""}` + (ph >= 7.35 && ph <= 7.45 && primary ? " (terkompensasi/ campuran — pH dalam batas normal)" : "") : "Tidak tampak gangguan asam-basa bermakna";
@@ -157,7 +158,7 @@ export function interpretAbg(a: typeof A): { steps: [string, string, string?][];
 }
 
 // ================================================================ Elektrolit & koreksi
-const E: Record<string, number | string> = { na: 0, glu: 0, ca: 0, alb: 0, ureum: 0, osmm: 0, w: 0, sex: "L", tua: "tidak", k: 0, hco3: 0, kronik: "ya" };
+const E: Record<string, number | string> = { na: 0, glu: 0, ca: 0, alb: 0, ureum: 0, osmm: 0, w: 0, sex: "L", tua: "tidak", k: 0, hco3: 0, kronik: "ya" }; isianObjek("lab.elektrolit", E);
 function elek(hub: HubView, el: HTMLElement) {
 	const m = med(hub.plugin);
 	if (!E.w && m.pt.w) E.w = m.pt.w;

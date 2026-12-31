@@ -4,9 +4,10 @@
  * Disusun ulang dengan bahasa sendiri dari: Australian Resuscitation Council (envenomation), DAN Diving Medicine,
  * Wilderness Medical Society Practice Guidelines (drowning 2019, hypothermia 2019), Auerbach's Wilderness Medicine.
  */
+import { isianObjek, penunjukPasien } from "./shell/state";
 import type { HubView } from "./hub-view";
 import { addCpptNote, patientSelect } from "./f-common";
-import { alertBox, btn, bullets, card, fmtN, grid, mmss, note, num, pageHead, result, seg, steps, store, tabs, ticker, Tone } from "./kit";
+import { lengkap, belumHasil, alertBox, btn, bullets, card, fmtN, grid, mmss, note, num, pageHead, result, seg, steps, store, tabs, ticker, Tone } from "./kit";
 import { play } from "./sound";
 
 interface Topic { id: string; icon: string; t: string; sub: string; tone?: Tone; first: { t: string; d?: string; tone?: Tone }[]; signs?: string[]; dont?: string[]; rujuk?: string[]; extra?: [string, string[]][] }
@@ -77,7 +78,9 @@ const SZ: [string, string, string, Tone][] = [
 	["Derajat 6", "Henti jantung", "RJP: MULAI 5 napas bantuan, lalu 30:2; AED (keringkan dada); lanjutkan lebih lama bila hipotermia", "red"],
 ];
 
-const ui = { tab: "sengat", open: "" as string, sz: -1, cyl: "1000", custL: 10, bar: 150, flow: 15, hotStart: 0, hotMin: 60, pid: "" };
+const ui = { tab: "sengat", open: "" as string, sz: -1, cyl: "1000", custL: NaN, bar: NaN, flow: 15, hotStart: 0, hotMin: 60, pid: "" };
+isianObjek("laut", ui, "cyl custL bar flow");
+penunjukPasien("laut", (_h, pid) => { ui.pid = pid; });
 const ls = (hub: HubView) => store<{ log: string[] }>(hub, "laut", () => ({ log: [] }));
 
 export function renderLaut(hub: HubView, el: HTMLElement) {
@@ -134,7 +137,7 @@ function drown(hub: HubView, el: HTMLElement) {
 		{ t: "Tahap 3 — tidak sadar, tanda vital ada (< 28 °C)", d: "Seperti tahap 2 + jalan napas; rujuk ke RS dengan ICU/ECMO", tone: "red" },
 		{ t: "Tahap 4 — tanpa tanda vital", d: "RJP; maksimal 3 kejut bila VF; epinefrin ditunda sampai > 30 °C; lanjutkan RJP selama evakuasi — 'tidak mati sampai hangat dan tetap mati'", tone: "red" },
 	]);
-	void hub;
+	
 }
 
 function tools(hub: HubView, el: HTMLElement) {
@@ -149,6 +152,7 @@ function tools(hub: HubView, el: HTMLElement) {
 	const out = o.createDiv();
 	const upd = () => {
 		out.empty();
+		if (!lengkap(ui.bar, ui.flow, ...(ui.cyl === "cust" ? [ui.custL] : []))) { belumHasil(out, "Cukup untuk", "Isi tekanan manometer dan aliran" + (ui.cyl === "cust" ? ", serta volume air tabung" : ""), true); return; }
 		const gas = ui.cyl === "cust" ? ui.custL * ui.bar : (+ui.cyl * ui.bar) / 150;
 		const usable = gas * 0.9; const min = usable / Math.max(0.5, ui.flow);
 		const g = grid(out, 170);

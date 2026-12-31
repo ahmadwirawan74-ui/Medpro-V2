@@ -2,7 +2,7 @@
 import type { Alat, Hasil } from "../core/tipe";
 import { LOGMAR, optoMmLog, snellen6, visus } from "../engines/mata";
 import { kocok } from "../engines/stat";
-import { besar, btn, grafik, ib, icon, ket, nil, saklar, segO, strip, WRN } from "../ui/umum";
+import { besar, grafik, ib, icon, ket, nil, saklar, segO, strip, WRN } from "../ui/umum";
 import { ARAH, HOTV, jarakM, opsiKoreksi, opsiMata, optSvg, pasangan, SLOANX, tombolArah } from "./dasar";
 interface T1 { lm: number; ok: number; n: number } interface D { T: T1[]; urut: { lm: number; b: string; ok: boolean }[] }
 export const sn = (lm: number) => `6/${snellen6(lm) < 10 ? String(Math.round(snellen6(lm) * 10) / 10).replace(".", ",") : Math.round(snellen6(lm))}`;
@@ -27,6 +27,6 @@ export const VISUS: Alat = {
 		function hadiah(el: HTMLElement) { siap = false; el.empty(); const b = el.createDiv("b"); for (let y = 0; y < 3; y++) icon(b, "star", 26); window.setTimeout(() => { el.empty(); siap = true; }, 900); }
 		return { akhiri: akhir, perintah: (c) => { if (c === "benar") jawab(true); else if (c === "salah") jawab(false); else if (c === "mudah" || c === "mundur") lompat(-1); else if (c === "sulit" || c === "lanjut") lompat(1); else return false; return true; } };
 	},
-	rinci: (h, r, hub) => { const d = r.d as D; grafik(h, [{ n: "Benar", c: WRN.utama, x: d.T.map((_, i) => i + 1), y: d.T.map((t) => (t.ok / t.n) * 100), j: "batang" }], { t: "Persen benar tiap baris", y: "%", y0: 0, y1: 105, bulatX: true, fx: (v) => (d.T[Math.round(v) - 1] ? sn(d.T[Math.round(v) - 1].lm) : ""), garisY: [{ v: 60, t: "batas lulus" }] }); const p = pasangan(hub, r, "mata"); if (p) { ket(h, `Mata ${p.opsi.mata === "od" ? "kanan (OD)" : "kiri (OS)"}, pemeriksaan terdekat`); strip(h, p.N.slice(0, 3)); } void btn; },
+	rinci: (h, r, hub) => { const d = r.d as D; grafik(h, [{ n: "Benar", c: WRN.utama, x: d.T.map((_, i) => i + 1), y: d.T.map((t) => (t.ok / t.n) * 100), j: "batang" }], { t: "Persen benar tiap baris", y: "%", y0: 0, y1: 105, bulatX: true, fx: (v) => (d.T[Math.round(v) - 1] ? sn(d.T[Math.round(v) - 1].lm) : ""), garisY: [{ v: 60, t: "batas lulus" }] }); const p = pasangan(hub, r, "mata"); if (p) { ket(h, `Mata ${p.opsi.mata === "od" ? "kanan (OD)" : "kiri (OS)"}, pemeriksaan terdekat`); strip(h, p.N.slice(0, 3)); } },
 	kalimat: (r) => `visus ${String(r.opsi.mata).toUpperCase()} ${r.N[0].v} (logMAR ${String(r.N[1].v ?? "-").replace(".", ",")}), ${r.opsi.koreksi === "tanpa" ? "tanpa koreksi" : `dengan ${r.opsi.koreksi}`}, jarak ${String(r.opsi.jarak).replace(".", ",")} m`,
 };

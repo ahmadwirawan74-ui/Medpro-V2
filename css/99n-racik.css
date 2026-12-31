@@ -71,7 +71,7 @@
 .mp-rk-u { font-size: 12px; color: var(--text-muted); }
 .mp-rk-out { display: flex; gap: 10px; align-items: baseline; margin-top: 6px; }
 .mp-rk-g { font-size: 18px; font-weight: 800; color: var(--ic); filter: saturate(1.2) brightness(.85); font-variant-numeric: tabular-nums; }
-.theme-dark .mp-rk-g { filter: none; }
+.mp.is-dark .mp-rk-g { filter: none; }
 .mp-rk-eff { font-size: 12px; color: var(--text-muted); }
 .mp-rk-note { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
 .mp-rk-add { margin-top: 10px; padding: 12px; border: 1.5px dashed color-mix(in srgb, var(--rk) 40%, var(--background-modifier-border)); border-radius: 14px; }

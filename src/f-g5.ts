@@ -8,7 +8,7 @@
  */
 import { tombolAlat } from "./ct/dwi";
 import type { HubView } from "./hub-view";
-import { card, fmtN, note, result, store } from "./kit";
+import { lengkap, belumHasil, card, fmtN, note, result, store } from "./kit";
 import { md, numIn, refPage, scoreCalc } from "./f-ref";
 import { play } from "./sound";
 
@@ -191,6 +191,7 @@ export function tbKontak(hub: HubView, el: HTMLElement) {
 	const band = (w: number, B: [number, number][]) => { for (const [lim, d] of B) if (w <= lim) return d; return B[B.length - 1][1]; };
 	const u = () => {
 		o.empty(); hub.plugin.requestSave();
+		if (!lengkap(s.w, s.age) || s.w <= 0) { belumHasil(o, "Dosis terapi pencegahan TB", "Isi berat badan dan usia. Dosis anak dan dewasa berbeda", true); return; }
 		const adult = s.age >= 14 && s.w >= 30;
 		if (s.age < 2) note(o, "3HP belum dianjurkan untuk anak < 2 tahun → pilih 3HR atau 6H.", "amber");
 		if (s.age >= 2) {
@@ -231,15 +232,15 @@ export function tdm(hub: HubView, el: HTMLElement) {
 	const s = store<{ w: number; crcl: number; dose: number; tau: number; trough: number; target: number; gw: number; gcr: number }>(hub, "tdm", () => ({ w: 70, crcl: 80, dose: 1000, tau: 12, trough: 9, target: 15, gw: 70, gcr: 70 }));
 	const c = card(el, { title: "Vankomisin", icon: "flask-conical" }); const r = c.createDiv("mp-ref-row"); const o = c.createDiv();
 	numIn(r, "Berat badan", s.w, (v) => { s.w = v; u(); }, "kg"); numIn(r, "CrCl", s.crcl, (v) => { s.crcl = v; u(); }, "mL/mnt"); numIn(r, "Dosis saat ini", s.dose, (v) => { s.dose = v; u(); }, "mg"); numIn(r, "Interval", s.tau, (v) => { s.tau = v; u(); }, "jam"); numIn(r, "Kadar lembah terukur", s.trough, (v) => { s.trough = v; u(); }, "mg/L", "150px"); numIn(r, "Target lembah", s.target, (v) => { s.target = v; u(); }, "mg/L", "130px");
-	const u = () => { o.empty(); hub.plugin.requestSave(); const ld = Math.min(3000, Math.round((25 * s.w) / 250) * 250); const tau0 = s.crcl > 90 ? 8 : s.crcl > 50 ? 12 : s.crcl > 20 ? 24 : 48; result(o, { label: "Dosis muatan (sakit berat)", value: fmtN(ld, 0), unit: "mg", sub: "20–35 mg/kg (maks 3 g), infus ≥ 1 jam per 1 g" }); result(o, { label: "Rumatan empiris", value: fmtN(Math.round((15 * s.w) / 250) * 250, 0), unit: `mg tiap ${tau0} jam`, sub: "15–20 mg/kg sesuai CrCl" }); const nd = s.trough > 0 ? Math.round(((s.dose * s.target) / s.trough) / 250) * 250 : NaN; result(o, { label: "Penyesuaian dari kadar lembah (proporsional)", value: fmtN(nd, 0), unit: `mg tiap ${s.tau} jam`, sub: s.trough > 20 ? "Lembah > 20: risiko nefrotoksik — tunda dosis berikut, periksa ulang" : "Asumsi farmakokinetik linier, kadar steady state (sebelum dosis ke-4)", tone: s.trough > 20 ? "red" : "green", big: true }); };
+	const u = () => { o.empty(); hub.plugin.requestSave(); const ld = Math.min(3000, Math.round((25 * s.w) / 250) * 250); const tau0 = s.crcl > 90 ? 8 : s.crcl > 50 ? 12 : s.crcl > 20 ? 24 : 48; result(o, { label: "Dosis muatan (sakit berat)", value: fmtN(ld, 0), unit: "mg", sub: "20–35 mg/kg (maks 3 g), infus ≥ 1 jam per 1 g" }); if (!lengkap(s.w, s.crcl)) belumHasil(o, "Rumatan empiris", "Isi berat badan dan CrCl"); else result(o, { label: "Rumatan empiris", value: fmtN(Math.round((15 * s.w) / 250) * 250, 0), unit: `mg tiap ${tau0} jam`, sub: "15–20 mg/kg sesuai CrCl" }); const nd = lengkap(s.dose, s.target, s.tau, s.trough) && s.trough > 0 ? Math.round(((s.dose * s.target) / s.trough) / 250) * 250 : NaN; result(o, { label: "Penyesuaian dari kadar lembah (proporsional)", value: fmtN(nd, 0), unit: `mg tiap ${s.tau} jam`, sub: s.trough > 20 ? "Lembah > 20: risiko nefrotoksik — tunda dosis berikut, periksa ulang" : "Asumsi farmakokinetik linier, kadar steady state (sebelum dosis ke-4)", tone: s.trough > 20 ? "red" : "green", big: true }); };
 	u();
 	const c2 = card(el, { title: "Gentamisin dosis sekali sehari (extended interval)", icon: "flask-conical" }); const r2 = c2.createDiv("mp-ref-row"); const o2 = c2.createDiv();
 	numIn(r2, "Berat badan", s.gw, (v) => { s.gw = v; u2(); }, "kg"); numIn(r2, "CrCl", s.gcr, (v) => { s.gcr = v; u2(); }, "mL/mnt");
-	const u2 = () => { o2.empty(); const iv = s.gcr >= 60 ? 24 : s.gcr >= 40 ? 36 : s.gcr >= 20 ? 48 : 0; result(o2, { label: "Dosis", value: fmtN(Math.round(s.gw * 7), 0), unit: "mg (7 mg/kg)", sub: iv ? `Interval tiap ${iv} jam (CrCl ${s.gcr})` : "CrCl < 20: dosis konvensional + pemantauan kadar, konsultasi", tone: iv ? "green" : "red", big: true }); o2.createDiv({ cls: "mp-k-muted", text: "Periksa kadar acak 6–14 jam setelah dosis pertama dan plot pada nomogram Hartford; target lembah < 1 mg/L. Obesitas: pakai BB koreksi = BBI + 0,4 × (BB aktual − BBI). Hindari > 7 hari bila mungkin; pantau kreatinin & pendengaran." }); };
+	const u2 = () => { o2.empty(); if (!lengkap(s.gw, s.gcr)) { belumHasil(o2, "Dosis", "Isi berat badan dan CrCl", true); return; } const iv = s.gcr >= 60 ? 24 : s.gcr >= 40 ? 36 : s.gcr >= 20 ? 48 : 0; result(o2, { label: "Dosis", value: fmtN(Math.round(s.gw * 7), 0), unit: "mg (7 mg/kg)", sub: iv ? `Interval tiap ${iv} jam (CrCl ${s.gcr})` : "CrCl < 20: dosis konvensional + pemantauan kadar, konsultasi", tone: iv ? "green" : "red", big: true }); o2.createDiv({ cls: "mp-k-muted", text: "Periksa kadar acak 6–14 jam setelah dosis pertama dan plot pada nomogram Hartford; target lembah < 1 mg/L. Obesitas: pakai BB koreksi = BBI + 0,4 × (BB aktual − BBI). Hindari > 7 hari bila mungkin; pantau kreatinin & pendengaran." }); };
 	u2();
 	const c3 = card(el, { title: "Amikasin dosis sekali sehari", icon: "flask-conical" }); const r3 = c3.createDiv("mp-ref-row"); const o3 = c3.createDiv();
 	numIn(r3, "Berat badan", s.gw, (v) => { s.gw = v; u3(); }, "kg"); numIn(r3, "CrCl", s.gcr, (v) => { s.gcr = v; u3(); }, "mL/mnt");
-	const u3 = () => { o3.empty(); hub.plugin.requestSave(); const iv = s.gcr >= 60 ? 24 : s.gcr >= 40 ? 36 : s.gcr >= 20 ? 48 : 0; result(o3, { label: "Dosis", value: fmtN(Math.min(1500, Math.round(s.gw * 15)), 0), unit: "mg (15 mg/kg, maks 1,5 g)", sub: iv ? `Interval tiap ${iv} jam` : "CrCl < 20: dosis tunggal lalu pantau kadar (konsul farmasi klinis)", tone: iv ? "" : "red" }); };
+	const u3 = () => { o3.empty(); hub.plugin.requestSave(); if (!lengkap(s.gw, s.gcr)) { belumHasil(o3, "Dosis", "Isi berat badan dan CrCl"); return; } const iv = s.gcr >= 60 ? 24 : s.gcr >= 40 ? 36 : s.gcr >= 20 ? 48 : 0; result(o3, { label: "Dosis", value: fmtN(Math.min(1500, Math.round(s.gw * 15)), 0), unit: "mg (15 mg/kg, maks 1,5 g)", sub: iv ? `Interval tiap ${iv} jam` : "CrCl < 20: dosis tunggal lalu pantau kadar (konsul farmasi klinis)", tone: iv ? "" : "red" }); };
 	u3();
 	md(el, `| Obat | Target puncak (30–60 mnt pasca-infus) | Target lembah (sebelum dosis berikut) |
 | Gentamisin (sekali sehari) | 15–20 mg/L (perlu MIC tinggi) | < 1 mg/L |

@@ -55,11 +55,21 @@ jobs:
       - name: "🧪 Validasi data materi & mesin soal"
         run: node scripts/validate-data.mjs
 
-      - name: "🧩 Uji Beranda 10, alur kasus, dan pembaruan"
+      - name: "🧩 Uji Beranda, alur kasus, penyatuan klinis, dan pembaruan data"
         run: |
           npm run -s test:widget
           npm run -s test:alur
+          npm run -s test:padu
+          npm run -s test:naik
           npm run -s uji:pembaruan
+
+      - name: "🎓 Uji Internsip dan Anatomy Lab"
+        run: |
+          npm run -s test:internsip
+          npm run -s test:anatomilab
+
+      - name: "🔍 Audit mutu (halaman, tautan, ikon, dan aset yang hilang)"
+        run: npm run -s audit:mutu
 
       - name: "🎨 Cek styles.css sesuai folder css/"
         run: |
@@ -88,7 +98,7 @@ jobs:
       - name: "📏 Laporan ukuran"
         run: |
           kb() { echo $(( $(stat -c%s "$1") / 1024 )); }
-          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); rh=$(kb assets/medpro-rehab.bin); ps=$(kb assets/medpro-pose.bin); an=$(kb assets/anat3d.bin); ds=$(kb assets/medpro-dasar.bin); hd=$(kb assets/anat3d-hd.bin); fl=$(kb assets/anat3d-female2.bin); fhd=$(kb assets/anat3d-female2-hd.bin)
+          main=$(kb main.js); css=$(kb styles.css); ocr=$(kb assets/medpro-ocr.bin); rh=$(kb assets/medpro-rehab.bin); ps=$(kb assets/medpro-pose.bin); ds=$(kb assets/medpro-dasar.bin); an=$(kb assets/anatomi.bin); hd=$(kb assets/anatomi-hd.bin); fl=$(kb assets/anatomi-perempuan.bin); fhd=$(kb assets/anatomi-perempuan-hd.bin)
           {
             echo "### 📦 MedPro ${VERSI} — hasil build"
             echo ""
@@ -97,11 +107,11 @@ jobs:
             echo "| \`main.js\` | ${main} KB | dipasang BRAT/Obsidian |"
             echo "| \`styles.css\` | ${css} KB | dipasang BRAT/Obsidian |"
             echo "| \`manifest.json\` | $(kb manifest.json) KB | dipasang BRAT/Obsidian |"
-            echo "| \`anat3d.bin\` | ${an} KB | model anatomi — diunduh plugin sekali sesudah dipasang |"
-            echo "| \`medpro-dasar.bin\` | ${ds} KB | gambar bawaan — diunduh plugin sekali sesudah dipasang |"
-            echo "| \`anat3d-hd.bin\` | ${hd} KB | diunduh plugin saat dibutuhkan |"
-            echo "| \`anat3d-female2.bin\` | ${fl} KB | model perempuan ringan — diunduh plugin |"
-            echo "| \`anat3d-female2-hd.bin\` | ${fhd} KB | model perempuan HD — diunduh plugin |"
+            echo "| \`medpro-dasar.bin\` | ${ds} KB | gambar bawaan, diunduh plugin sekali sesudah dipasang |"
+            echo "| \`anatomi.bin\` | ${an} KB | model anatomi, diunduh saat Anatomy Lab pertama dibuka |"
+            echo "| \`anatomi-hd.bin\` | ${hd} KB | model anatomi HD, pilihan |"
+            echo "| \`anatomi-perempuan.bin\` | ${fl} KB | model perempuan ringan, pilihan |"
+            echo "| \`anatomi-perempuan-hd.bin\` | ${fhd} KB | model perempuan HD, pilihan |"
             echo "| \`medpro-ocr.bin\` | ${ocr} KB | diunduh plugin saat dibutuhkan |"
             echo "| \`medpro-rehab.bin\` | ${rh} KB | pustaka latihan — diunduh plugin |"
             echo "| \`medpro-pose.bin\` | ${ps} KB | deteksi pose kamera (opsional) — diunduh plugin |"

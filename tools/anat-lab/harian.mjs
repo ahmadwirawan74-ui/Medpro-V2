@@ -1,0 +1,7 @@
+// Daftar "Anatomi hari ini": otot yang keterangannya sudah cocok dengan sumber kedua, dan struktur yang umum dipelajari yang punya penjelasan serta kaitan klinis.
+// Disimpan sebagai daftar nama supaya widget Beranda bisa memilihnya tanpa membaca model 5 MB. Pemakaian: node tools/anat-lab/harian.mjs [--cek]
+import "../../scripts/aset-uji.mjs"; import fs from "node:fs"; import path from "node:path"; import { muatWidget, root } from "../../scripts/uji/bundel-widget.mjs";
+const F = path.join(root, "src/anatomi/harian-data.ts"), S = await muatWidget('export * from "./anat3d-store"; export { aid } from "./aid/index"; export { butir } from "./anatomi/soal";');
+const L = S.butir().filter((b) => { const a = S.aid(b.base); return b.j === "obj" && a?.k && (a.d || a.a) && (b.t === 1 || Object.keys(S.ilmu(b.base)?.cek ?? {}).length); }).map((b) => b.base).sort();
+const teks = `/** Dibuat oleh tools/anat-lab/harian.mjs dari paket anatomi.bin. Jangan disunting dengan tangan. */\nexport const HARIAN: string[] = ${JSON.stringify(L.join("|"))}.split("|");\n/** Banyaknya struktur dan penanda yang bisa dilatihkan pada model ringan. */\nexport const JUMLAH = { obj: ${S.butir().filter((b) => b.j === "obj").length}, tanda: ${S.butir().filter((b) => b.j === "tanda").length} };\n`;
+if (process.argv.includes("--cek")) { const sama = fs.existsSync(F) && fs.readFileSync(F, "utf8") === teks; console.log(sama ? "sama" : "BEDA", L.length); process.exit(sama ? 0 : 1); } fs.writeFileSync(F, teks); console.log("ditulis", L.length, "struktur");

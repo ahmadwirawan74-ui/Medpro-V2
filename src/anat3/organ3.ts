@@ -142,10 +142,7 @@ export const STUDIO_GROUPS: { name: string; icon: string; ids: string[] }[] = [
 	{ name: "Anggota gerak & punggung", icon: "🦵", ids: ["bahu", "tangan", "lutut", "kaki", "tulbel"] },
 	{ name: "Imun", icon: "🟢", ids: ["kgb"] },
 ];
-export const organDef = (id: string) => ORGANS.find((d) => d.id === id);
 let PENDING = "";
-/** 5.7: buka Studio pada organ tertentu (dipakai halaman Regio). Bila mode sudah aktif, langsung pindah organ. */
-export function studioOpen(id: string, c?: Ctx) { PENDING = id; ST.organ = id; if (c) { PENDING = ""; openOrgan(c, id); } }
 const keyOf = (o: AObj) => o.base.replace(/ \d+$/, "") + "|" + o.side;
 const label = (o: AObj) => shortName(o).replace(/ \(bagian \d+\)$/, "").replace(/ \d+( (kiri|kanan))?$/, "$1");
 
@@ -337,7 +334,7 @@ function panel(c: Ctx, el: HTMLElement) {
 	strip.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 	window.requestAnimationFrame(() => { const on = strip.querySelector<HTMLElement>(".mp-os-sc.is-on"); if (on) strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2; });
 	const other = ORGANS.filter((d) => !av.includes(d) && (model() === "f" ? d.id === "repro-m" : !!d.f && !d.m));
-	if (other.length) el.createDiv({ cls: "mp-os-note", text: `${model() === "f" ? "♂ Hanya di model laki-laki" : "♀ Hanya di model perempuan"}: ${other.map((d) => d.name).join(", ")} — ganti model lewat tombol ♂/♀ di kepala halaman.` });
+	if (other.length) el.createDiv({ cls: "mp-os-note", text: `${model() === "f" ? "♂ Hanya di model laki-laki" : "♀ Hanya di model perempuan"}: ${other.map((d) => d.name).join(", ")} — ganti lewat tombol Model dan mutu di kepala Anatomy Lab.` });
 	const d = ORGANS.find((x) => x.id === ST.organ);
 	if (!d) return;
 	if (!ST.objs.length) { el.createDiv({ cls: "mp-x3-empty", text: "Organ ini tidak tersedia pada model yang aktif." }); return; }

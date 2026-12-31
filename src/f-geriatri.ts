@@ -3,8 +3,9 @@
  * + Timed Up and Go dengan pengukur waktu), dan daftar obat yang sebaiknya dihindari/dipakai hati-hati pada lansia
  * (disusun sendiri dari prinsip peresepan lansia; bukan salinan daftar berlisensi).
  */
+import { catatSkor, jawab2, terjawab } from "./ui/jawab";
 import type { HubView } from "./hub-view";
-import { addCpptNote, patientSelect } from "./f-common";
+import { patientSelect } from "./f-common";
 import { alertBox, btn, bullets, card, fmtN, note, pageHead, result, seg, store, table, tabs, ticker, Tone } from "./kit";
 
 export const BARTHEL: [string, [number, string][]][] = [
@@ -33,30 +34,31 @@ export function renderGeriatri(hub: HubView, el: HTMLElement) {
 	tabs(el, [{ id: "adl", label: "Barthel (ADL)", icon: "accessibility" }, { id: "amt", label: "Tes mental singkat", icon: "brain" }, { id: "jatuh", label: "Risiko jatuh", icon: "footprints" }, { id: "obat", label: "Obat pada lansia", icon: "pill" }], ui.tab, (id) => { ui.tab = id; hub.renderPage(); });
 	if (ui.tab === "adl") {
 		const out = el.createDiv();
-		const tot = () => BARTHEL.reduce((a, _, i) => a + (s.b[i] ?? 0), 0);
-		const draw = () => { out.empty(); const n = tot(); const [c, t] = barthelCat(n); result(out, { label: "Indeks Barthel", value: `${n}/100`, sub: c, tone: t, big: true }); };
-		BARTHEL.forEach(([k, opts], i) => { const c = card(el, { title: k }); seg(c, opts.map(([v, l]) => [String(v), `${l} (${v})`] as [string, string]), String(s.b[i] ?? opts[opts.length - 1][0]), (v) => { s.b[i] = +v; sv(); draw(); }, ""); if (s.b[i] === undefined) s.b[i] = opts[opts.length - 1][0]; });
+		const tot = () => BARTHEL.reduce((a, _, i) => a + (s.b[i] ?? 0), 0), K = BARTHEL.map((_, i) => i), jwb = () => terjawab(s.b, K);
+		const draw = () => { out.empty(); const n = tot(), j = jwb(), utuh = j === BARTHEL.length, [c, t] = barthelCat(n); result(out, { label: "Indeks Barthel", value: utuh ? `${n}/100` : "-", sub: utuh ? c : `${j} dari ${BARTHEL.length} kegiatan dinilai`, tone: utuh ? t : undefined, big: true }); };
+		BARTHEL.forEach(([k, opts], i) => { const c = card(el, { title: k }); seg(c, opts.map(([v, l]) => [String(v), `${l} (${v})`] as [string, string]), s.b[i] === undefined ? "" : String(s.b[i]), (v) => { s.b[i] = +v; sv(); draw(); }, ""); });
 		el.appendChild(out); draw();
-		btn(el, "Simpan ke CPPT", "clipboard-plus", () => { const n = tot(); addCpptNote(hub, s.pid, { o: `Indeks Barthel ${n}/100 (${barthelCat(n)[0]}). ${BARTHEL.map(([k], i) => `${k}: ${s.b[i]}`).join(", ")}.` }); }, "primary");
+		catatSkor(hub, el, { pid: () => s.pid, n: jwb, dari: BARTHEL.length, teks: () => { const n = tot(), ada = BARTHEL.map(([k], i) => (s.b[i] === undefined ? "" : `${k}: ${s.b[i]}`)).filter(Boolean).join(", "); return jwb() === BARTHEL.length ? `Indeks Barthel ${n}/100 (${barthelCat(n)[0]}). ${ada}.` : `Indeks Barthel. ${ada}.`; } });
 	} else if (ui.tab === "amt") {
 		const out = el.createDiv();
-		const draw = () => { out.empty(); const n = Object.values(s.amt).filter(Boolean).length; result(out, { label: "AMT (benar)", value: `${n}/10`, sub: n < 8 ? "< 8: curiga gangguan kognitif (delirium/demensia) — nilai lebih lanjut" : "≥ 8: normal", tone: n < 7 ? "red" : n < 8 ? "amber" : "green", big: true }); if (n < 8) bullets(out, ["Bedakan DELIRIUM (onset akut, fluktuatif, gangguan atensi — cari infeksi, obat, dehidrasi, retensi urin, hipoglikemia) dari demensia (progresif bulan–tahun).", "Periksa penglihatan/pendengaran & tingkat pendidikan sebelum menyimpulkan."]); };
-		const c = card(el, { title: "Ketuk bila jawaban BENAR", icon: "brain" });
-		AMT.forEach((q, i) => { const b = c.createEl("button", { cls: "mp-yn" + (s.amt[i] ? " is-on" : "") }); b.createSpan({ cls: "mp-yn-n", text: String(i + 1) }); b.createSpan({ cls: "mp-grow", text: q }); b.createSpan({ cls: "mp-yn-v", text: s.amt[i] ? "Benar" : "—" }); b.onclick = () => { s.amt[i] = !s.amt[i]; b.toggleClass("is-on", s.amt[i]); b.querySelector(".mp-yn-v")!.textContent = s.amt[i] ? "Benar" : "—"; sv(); draw(); }; });
+		const K = AMT.map((_, i) => i), bnr = () => K.filter((i) => s.amt[i] === true).length, jwb = () => terjawab(s.amt, K);
+		const draw = () => { out.empty(); const n = bnr(), utuh = jwb() === AMT.length; result(out, { label: "AMT (benar)", value: jwb() ? `${n}/10` : "-", sub: !utuh ? `${jwb()} dari 10 pertanyaan dinilai` : n < 8 ? "< 8: curiga gangguan kognitif (delirium/demensia) — nilai lebih lanjut" : "≥ 8: normal", tone: !utuh ? undefined : n < 7 ? "red" : n < 8 ? "amber" : "green", big: true }); if (utuh && n < 8) bullets(out, ["Bedakan DELIRIUM (onset akut, fluktuatif, gangguan atensi — cari infeksi, obat, dehidrasi, retensi urin, hipoglikemia) dari demensia (progresif bulan–tahun).", "Periksa penglihatan/pendengaran & tingkat pendidikan sebelum menyimpulkan."]); };
+		const c = card(el, { title: "Tandai jawaban pasien", icon: "brain" });
+		AMT.forEach((q, i) => jawab2(c, { no: i + 1, q, v: s.amt[i], ya: "Benar", tidak: "Salah", on: (v) => { if (v === undefined) delete s.amt[i]; else s.amt[i] = v; sv(); draw(); } }));
 		el.appendChild(out); draw();
-		btn(el, "Simpan ke CPPT", "clipboard-plus", () => addCpptNote(hub, s.pid, { o: `Abbreviated Mental Test ${Object.values(s.amt).filter(Boolean).length}/10.` }), "primary");
+		catatSkor(hub, el, { pid: () => s.pid, n: jwb, dari: AMT.length, teks: () => `Abbreviated Mental Test: benar ${bnr()} dari ${jwb()} pertanyaan yang dinilai.` });
 	} else if (ui.tab === "jatuh") {
 		const Q: [string, string][] = [["fell", "Pernah jatuh dalam 1 tahun terakhir?"], ["unsteady", "Merasa tidak stabil saat berdiri atau berjalan?"], ["worry", "Khawatir akan jatuh?"]];
 		const c = card(el, { title: "3 pertanyaan kunci", icon: "footprints" });
-		for (const [k, q] of Q) { const b = c.createEl("button", { cls: "mp-yn" + (s.fall[k] ? " is-on" : "") }); b.createSpan({ cls: "mp-grow", text: q }); b.createSpan({ cls: "mp-yn-v", text: s.fall[k] ? "Ya" : "Tidak" }); b.onclick = () => { s.fall[k] = !s.fall[k]; sv(); hub.renderPage(); }; }
+		for (const [k, q] of Q) jawab2(c, { q, v: s.fall[k], on: (v) => { if (v === undefined) delete s.fall[k]; else s.fall[k] = v; sv(); hub.renderPage(); } });
 		const t = card(el, { title: "Timed Up and Go (TUG)", icon: "timer", sub: "Berdiri dari kursi, jalan 3 m, berbalik, kembali, duduk" });
 		const disp = t.createDiv({ cls: "mp-laut-timer", text: isFinite(s.tug) ? `${fmtN(s.tug, 1)} detik` : "0,0" });
 		ticker(disp, 100, () => { if (ui.t0) disp.setText(`${fmtN((Date.now() - ui.t0) / 1000, 1)}`); });
 		const r = t.createDiv("mp-k-row");
 		btn(r, ui.t0 ? "Selesai" : "Mulai", ui.t0 ? "square" : "play", () => { if (ui.t0) { s.tug = (Date.now() - ui.t0) / 1000; ui.t0 = 0; sv(); } else ui.t0 = Date.now(); hub.renderPage(); }, "primary");
-		const any = Q.some(([k]) => s.fall[k]); const slow = isFinite(s.tug) && s.tug >= 12;
-		alertBox(el, any || slow ? (s.fall.fell && slow ? "red" : "amber") : "green", any || slow ? "Risiko jatuh meningkat" : "Risiko jatuh rendah", any || slow ? [slow ? `TUG ${fmtN(s.tug, 1)} detik (≥ 12 detik = risiko jatuh)` : "", "Tinjau obat (sedatif, antihipertensi, hipoglikemik), cek hipotensi ortostatik, visus, kaki & alas kaki.", "Latihan kekuatan & keseimbangan; vitamin D bila defisiensi; modifikasi rumah (pencahayaan, pegangan, lantai tidak licin).", s.fall.fell ? "Riwayat jatuh: tanyakan cedera, pingsan (sinkop), frekuensi; pertimbangkan osteoporosis." : ""].filter(Boolean) : ["Edukasi pencegahan, ulang skrining tiap tahun."]);
-		btn(el, "Simpan ke CPPT", "clipboard-plus", () => addCpptNote(hub, s.pid, { o: `Skrining jatuh: ${Q.map(([k, q]) => `${q} ${s.fall[k] ? "ya" : "tidak"}`).join("; ")}. TUG ${isFinite(s.tug) ? fmtN(s.tug, 1) + " detik" : "-"}.` }), "soft");
+		const any = Q.some(([k]) => s.fall[k]); const slow = isFinite(s.tug) && s.tug >= 12, jwb = () => terjawab(s.fall, Q.map(([k]) => k));
+		if (!any && !slow && (jwb() < Q.length || !isFinite(s.tug))) note(el, `Belum bisa disimpulkan: ${jwb()} dari ${Q.length} pertanyaan dijawab${isFinite(s.tug) ? "" : ", TUG belum diukur"}.`, "amber"); else alertBox(el, any || slow ? (s.fall.fell && slow ? "red" : "amber") : "green", any || slow ? "Risiko jatuh meningkat" : "Risiko jatuh rendah", any || slow ? [slow ? `TUG ${fmtN(s.tug, 1)} detik (≥ 12 detik = risiko jatuh)` : "", "Tinjau obat (sedatif, antihipertensi, hipoglikemik), cek hipotensi ortostatik, visus, kaki & alas kaki.", "Latihan kekuatan & keseimbangan; vitamin D bila defisiensi; modifikasi rumah (pencahayaan, pegangan, lantai tidak licin).", s.fall.fell ? "Riwayat jatuh: tanyakan cedera, pingsan (sinkop), frekuensi; pertimbangkan osteoporosis." : ""].filter(Boolean) : ["Edukasi pencegahan, ulang skrining tiap tahun."]);
+		catatSkor(hub, el, { pid: () => s.pid, n: () => jwb() + (isFinite(s.tug) ? 1 : 0), dari: Q.length + 1, gaya: "soft", teks: () => `Skrining jatuh: ${Q.map(([k, q]) => `${q} ${s.fall[k] === undefined ? "belum ditanyakan" : s.fall[k] ? "ya" : "tidak"}`).join("; ")}. TUG ${isFinite(s.tug) ? fmtN(s.tug, 1) + " detik" : "belum diukur"}.` });
 	} else {
 		note(el, "Prinsip: mulai dosis rendah, naikkan perlahan; hitung ulang CrCl; kurangi jumlah obat (deprescribing); perhatikan efek antikolinergik & sedatif kumulatif.", "blue");
 		table(card(el, { title: "Hindari atau pakai sangat hati-hati", icon: "triangle-alert" }), ["Obat/golongan", "Masalah pada lansia", "Alternatif"], [

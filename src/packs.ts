@@ -1,18 +1,20 @@
 /**
  * MedPro 3.2 — Paket data besar di luar main.js (agar instal lewat BRAT/Android tetap ringan):
- * - anat3d-hd.bin     : model anatomi HD (±22 MB)
- * - anat3d-female2.bin / anat3d-female2-hd.bin : 5.7 — model perempuan lengkap (ringan ±9 MB / HD ±24 MB)
+ * - anatomi-hd.bin    : model anatomi laki-laki HD (12,9 MB; sebelum 11.0: anat3d-hd.bin, 22,5 MB)
+ * - anatomi-perempuan.bin / anatomi-perempuan-hd.bin : model perempuan lengkap (5,8 MB / 13,9 MB)
  * - medpro-ocr.bin    : mesin OCR luring (±4,4 MB)
- * - anat3d.bin, medpro-dasar.bin : model anatomi ringan dan gambar bawaan (paket-dasar.ts)
- * Diunduh otomatis SEKALI dari GitHub Release versi yang sama, disimpan di folder plugin, lalu dipakai offline.
+ * - anatomi.bin, medpro-dasar.bin : model anatomi ringan dan gambar bawaan (paket-dasar.ts)
+ * Diunduh SEKALI dari GitHub Release versi yang sama, disimpan di folder plugin, lalu dipakai offline. Model anatomi hanya diunduh setelah pengguna menyetujui ukurannya.
  */
 import { Notice, normalizePath, requestUrl } from "obsidian";
 import type MedProPlugin from "./main";
 
-export const HD_FILE = "anat3d-hd.bin";
-/** 5.7: model perempuan LENGKAP (ringan ±1,8 juta segitiga & HD ±7,2 juta segitiga). */
-export const FEMALE_FILE = "anat3d-female2.bin";
-export const FEMALE_HD_FILE = "anat3d-female2-hd.bin";
+export const HD_FILE = "anatomi-hd.bin";
+/** Model perempuan lengkap: ringan 1,2 juta dan HD 3,3 juta segitiga. */
+export const FEMALE_FILE = "anatomi-perempuan.bin";
+export const FEMALE_HD_FILE = "anatomi-perempuan-hd.bin";
+/** Nama paket sebelum 11.0. Tetap dibaca bila paket barunya belum ada, dan dihapus hanya setelah penggantinya terpasang dan lolos pemeriksaan. */
+export const PAKET_LAMA: Record<string, string> = { "anatomi.bin": "anat3d.bin", "anatomi-hd.bin": "anat3d-hd.bin", "anatomi-perempuan.bin": "anat3d-female2.bin", "anatomi-perempuan-hd.bin": "anat3d-female2-hd.bin" };
 /** 5.6: model organ perempuan lama (HRA saja) — dihapus otomatis setelah model 5.7 terpasang. */
 export const OLD_FEMALE_FILE = "anat3d-female.bin";
 export const OCR_FILE = "medpro-ocr.bin";
@@ -20,11 +22,13 @@ const REPOS = ["ahmadwirawan74-ui/Medpro-V2", "ahmadwirawan74-ui/medpro-all-in-o
 export const packPath = (p: MedProPlugin, f: string) => normalizePath(`${p.manifest.dir ?? `${p.app.vault.configDir}/plugins/${p.manifest.id}`}/${f}`);
 export async function packExists(p: MedProPlugin, f: string) { try { return await p.app.vault.adapter.exists(packPath(p, f)); } catch { return false; } }
 export async function readPack(p: MedProPlugin, f: string): Promise<Uint8Array | null> {
-	try { if (!(await packExists(p, f))) return null; return new Uint8Array(await p.app.vault.adapter.readBinary(packPath(p, f))); } catch { return null; }
+	try { const g = (await packExists(p, f)) ? f : PAKET_LAMA[f] && (await packExists(p, PAKET_LAMA[f])) ? PAKET_LAMA[f] : ""; if (!g) return null; return new Uint8Array(await p.app.vault.adapter.readBinary(packPath(p, g))); } catch { return null; }
 }
+/** Ukuran berkas terpasang dalam bita; 0 bila belum ada. */
+export async function ukuranPaket(p: MedProPlugin, f: string): Promise<number> { try { return (await p.app.vault.adapter.stat(packPath(p, f)))?.size ?? 0; } catch { return 0; } }
 const busy = new Map<string, Promise<Uint8Array | null>>();
-/** Unduh paket dari GitHub Release (versi ini → terbaru). `check` memvalidasi isi sebelum disimpan. */
-export function downloadPack(p: MedProPlugin, f: string, label: string, check: (b: Uint8Array) => string | null, onStatus?: (t: string) => void): Promise<Uint8Array | null> {
+/** Unduh paket dari GitHub Release (versi ini → terbaru). `check` memvalidasi isi sebelum disimpan; alamatnya ikut diberikan supaya rilis versi yang sama bisa dicocokkan sidik jarinya. */
+export function downloadPack(p: MedProPlugin, f: string, label: string, check: (b: Uint8Array, url: string) => string | null | Promise<string | null>, onStatus?: (t: string) => void): Promise<Uint8Array | null> {
 	const cur = busy.get(f); if (cur) return cur;
 	const job = (async () => {
 		const urls: string[] = [];
@@ -37,9 +41,9 @@ export function downloadPack(p: MedProPlugin, f: string, label: string, check: (
 				const r = await requestUrl({ url, method: "GET", throw: false });
 				if (r.status < 200 || r.status >= 300) { lastErr = `HTTP ${r.status}`; continue; }
 				const b = new Uint8Array(r.arrayBuffer);
-				const bad = check(b); if (bad) { lastErr = bad; continue; }
-				await p.app.vault.adapter.writeBinary(packPath(p, f), r.arrayBuffer);
-				onStatus?.(`${label} terpasang ✓`);
+				const bad = await check(b, url); if (bad) { lastErr = bad; continue; }
+				await p.app.vault.adapter.writeBinary(packPath(p, f), r.arrayBuffer); const lama = PAKET_LAMA[f]; if (lama && (await packExists(p, lama))) try { await p.app.vault.adapter.remove(packPath(p, lama)); } catch { /* berkas lama dibiarkan */ }
+				onStatus?.(`${label} terpasang`);
 				return b;
 			} catch (e) { lastErr = (e as Error).message; }
 		}

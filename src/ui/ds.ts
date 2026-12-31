@@ -118,6 +118,11 @@ export function dsToast(root: HTMLElement, text: string, o: { kind?: "success" |
 	if (o.action) { const a = t.createEl("button", { cls: "mp-ds-toast-a", text: o.action.label }); a.onclick = () => { o.action!.on(); close(); }; }
 	window.setTimeout(close, o.ms ?? 3200);
 }
+/** Hapus satu butir dari daftar dan beri tombol Urungkan. Untuk daftar yang menghapus tanpa bertanya lebih dulu. */
+export function dsBuang<T>(root: HTMLElement, daftar: () => T[], tulis: (L: T[]) => void, x: T, nama: string, ubah: () => void) {
+	const L = daftar(), i = L.indexOf(x); if (i < 0) return; tulis(L.filter((y) => y !== x)); ubah();
+	dsToast(root, `${nama} dihapus`, { ms: 9000, action: { label: "Urungkan", on: () => { const K = [...daftar()]; if (!K.includes(x)) K.splice(Math.min(i, K.length), 0, x); tulis(K); ubah(); } } });
+}
 
 // ---------------------------------------------------------------- perilaku bersama dialog, drawer, dan lembar bawah
 /** Fokus berputar di dalam panel selama terbuka, lalu kembali ke tombol pemicunya. */
@@ -211,7 +216,7 @@ export function dsDrawer(root: HTMLElement, title: string, build: (body: HTMLEle
 	return close;
 }
 
-/** Popover yang menempel di bawah tombol pemicu (rata kanan), tertutup saat klik di luar atau Esc. */
+/** Popover yang menempel di bawah tombol pemicu (rata kanan), atau di atasnya bila ruang di bawah tidak cukup; tertutup saat klik di luar atau Esc. */
 export function dsPopover(root: HTMLElement, anchor: HTMLElement, build: (pop: HTMLElement, close: () => void) => void, cls = ""): () => void {
 	const prev = root.querySelector<HTMLElement>(":scope > .mp-ds-pop");
 	const same = prev?.dataset.anchor === anchor.dataset.popId && !!anchor.dataset.popId;
@@ -226,8 +231,10 @@ export function dsPopover(root: HTMLElement, anchor: HTMLElement, build: (pop: H
 		const right = Math.max(8, r.right - a.right);
 		pop.style.top = top + "px"; pop.style.right = right + "px"; pop.style.left = "";
 		// jangan sampai keluar dari sisi kiri layar bila tombolnya ada di kiri
+		/* tombol di paruh kiri: menunya rata kiri dengan tombolnya */ if (a.left - r.left < r.width * .45 && a.left - r.left + pop.offsetWidth + 8 < r.width) { pop.style.right = "auto"; pop.style.left = Math.max(8, a.left - r.left) + "px"; }
 		if (pop.offsetLeft < 8) { pop.style.right = "auto"; pop.style.left = Math.max(8, Math.min(a.left - r.left, r.width - pop.offsetWidth - 8)) + "px"; }
-		pop.style.maxHeight = Math.max(200, r.bottom - a.bottom - 24) + "px"; pop.style.overflowY = "auto";
+		/* tombol di bagian bawah layar: menunya dibuka ke atas */ const bawah = r.bottom - a.bottom - 24, atas = a.top - r.top - 16; pop.style.overflowY = "auto"; pop.style.maxHeight = ""; const H = pop.scrollHeight + 2, naik = H > bawah && atas > bawah;
+		pop.style.maxHeight = Math.max(200, naik ? atas : bawah) + "px"; if (naik) pop.style.top = Math.max(8, a.top - r.top - 8 - Math.min(H, Math.max(200, atas))) + "px";
 	};
 	const close = () => { BUKA.delete(close); pop.remove(); document.removeEventListener("pointerdown", off, true); root.removeEventListener("keydown", key, true); anchor.setAttr("aria-expanded", "false"); };
 	const off = (e: Event) => { if (!pop.contains(e.target as Node) && !anchor.contains(e.target as Node)) close(); };

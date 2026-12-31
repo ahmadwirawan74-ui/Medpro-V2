@@ -6,7 +6,8 @@
  */
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
-import { alatBab, babBerjalan, daftarIsi } from "./ui/bab";
+import { alatBab, babBerjalan, daftarIsi, tepatKe, tujuBab } from "./ui/bab";
+import { catatBaca, selesaiBaca } from "./padu/bacaan";
 import type { PfMat } from "./med-pf-skdi";
 import { PREP } from "./med-pf";
 import { PF_X } from "./pf-extra";
@@ -15,7 +16,7 @@ import { DISEASES } from "./med-dis";
 import { anatForPf, openAnat } from "./med-anat";
 import { copyText } from "./medis";
 import { mlist } from "./med-ui";
-import { store, save } from "./kit";
+import { isoDay, store, save } from "./kit";
 import { play } from "./sound";
 
 interface PS { done: Record<string, string[]>; /** penanda per bab */ mk?: Record<string, string[]>; order: Record<string, number>; exam: Record<string, { pct: number; at: string }> }
@@ -87,7 +88,7 @@ export function examiner(hub: HubView, el: HTMLElement, x: PfMat) {
 			const pct = Math.round(((tot / (sc.length * 2)) * 0.8 + (glob / 4) * 0.2) * 100);
 			const r = out.createSpan({ cls: "mp-pfx2-final " + (pct >= 75 ? "is-good" : pct >= 60 ? "is-mid" : "is-bad"), text: ` → nilai akhir ${pct}% (${pct >= 75 ? "LULUS" : pct >= 60 ? "BATAS" : "BELUM LULUS"})` });
 			r.setAttr("title", "80% rubrik langkah + 20% penilaian global");
-			const s = ps(hub); s.exam[x.id] = { pct, at: new Date().toISOString().slice(0, 10) }; save(hub);
+			const s = ps(hub); s.exam[x.id] = { pct, at: isoDay() }; save(hub);
 		}
 	};
 	steps.forEach(([t, how], i) => {
@@ -123,7 +124,7 @@ function quick(hub: HubView, host: HTMLElement, x: PfMat, kinds: PfKind[], onRig
 		});
 	};
 	draw();
-	void hub;
+	
 }
 
 // ------------------------------------------------------------------ bab
@@ -203,6 +204,9 @@ function chapters(hub: HubView, x: PfMat, nav: PfNav, color: string): Ch[] {
 	return out;
 }
 
+let JUMP = "";
+/** Minta materi pemeriksaan membuka bab tertentu saat digambar berikutnya. */
+export function pfJump(ch: string) { JUMP = ch; }
 export function pfBookTab(hub: HubView, body: HTMLElement, x: PfMat, nav: PfNav, color: string) {
 	const s = ps(hub);
 	const chs = chapters(hub, x, nav, color);
@@ -221,7 +225,7 @@ export function pfBookTab(hub: HubView, body: HTMLElement, x: PfMat, nav: PfNav,
 	const els: Record<string, HTMLElement> = {};
 	chs.forEach((c, i) => { const b = toc.createEl("button", { cls: "mp-ml-tc" }); b.style.setProperty("--i", String(i)); b.createSpan({ cls: "mp-ml-tcn", text: String(i + 1) }); b.createSpan({ cls: "mp-ml-tci", text: c.ic }); b.createSpan({ cls: "mp-ml-tct", text: c.t }); b.createSpan({ cls: "mp-ml-tcok", text: "✓" }); b.onclick = () => { els[c.id]?.scrollIntoView({ behavior: "smooth", block: "start" }); els[c.id]?.addClass("is-flash"); window.setTimeout(() => els[c.id]?.removeClass("is-flash"), 900); }; tb[c.id] = b; });
 	const paint = () => { const n = chs.filter((c) => done.has(c.id)).length; ring.empty(); ring.style.setProperty("--p", String(Math.round((n * 100) / chs.length))); ring.createDiv({ cls: "mp-ml-ringv", text: `${n}/${chs.length}` }); ring.createDiv({ cls: "mp-ml-ringl", text: "dipahami" }); for (const c of chs) tb[c.id].toggleClass("is-done", done.has(c.id)); };
-	const mark = (c: Ch, on: boolean) => { const before = done.size; if (on) done.add(c.id); else done.delete(c.id); s.done[x.id] = [...done]; save(hub); paint(); if (on && done.size === chs.length && before < chs.length) { play("victory"); nav.onAllDone?.(); } };
+	const mark = (c: Ch, on: boolean) => { const before = done.size; if (on) done.add(c.id); else done.delete(c.id); s.done[x.id] = [...done]; save(hub); paint(); if (on && done.size === chs.length && before < chs.length) { selesaiBaca(hub, "pf", x.id); play("victory"); nav.onAllDone?.(); } };
 	const area = wrap.createDiv("mp-ml-area");
 	chs.forEach((c, i) => {
 		const sec = area.createDiv("mp-ml-ch" + (done.has(c.id) ? " is-done" : "")); els[c.id] = sec; sec.setAttr("data-ch", c.id);
@@ -237,7 +241,8 @@ export function pfBookTab(hub: HubView, body: HTMLElement, x: PfMat, nav: PfNav,
 		pk.onclick = () => setOn(!done.has(c.id));
 	});
 	paint(); const lompat = (i: number) => tb[chs[i].id].click(), isi = daftarIsi(hub, wrap, () => chs.map((c) => ({ t: c.t, ic: c.ic, done: done.has(c.id), mark: !!s.mk?.[x.id]?.includes(c.id) })), lompat);
-	babBerjalan(area, () => chs.map((c) => els[c.id]), (i) => { chs.forEach((c, j) => tb[c.id].toggleClass("is-cur", i === j)); isi.paint(i); });
+	babBerjalan(area, () => chs.map((c) => els[c.id]), (i) => { chs.forEach((c, j) => tb[c.id].toggleClass("is-cur", i === j)); isi.paint(i); const c = chs[i]; if (c && done.size < chs.length) catatBaca(hub, { j: "pf", id: x.id, n: x.name, bab: c.id, bt: c.t, i, dari: chs.length }); });
+	if (JUMP) { const j = chs.findIndex((c) => c.id === JUMP); JUMP = ""; if (j >= 0) tujuBab(wrap); if (j >= 0) window.setTimeout(() => { const e = els[chs[j].id]; if (e?.isConnected) tepatKe(e); }, 160); }
 	if (!dp) body.createDiv({ cls: "mp-ml-auto", text: "🤖 Materi pendalaman (dasar teori, indikasi, alasan tiap langkah, kesalahan umum, kasus) untuk pemeriksaan ini sedang dilengkapi; bab lain tersusun dari materi dasar." });
 	body.createDiv({ cls: "mp-small mp-muted mp-ml-foot", text: "Ditulis ulang dengan bahasa sendiri merujuk Macleod's Clinical Examination 15th ed., Bates' Guide 13th ed., modul keterampilan klinis FK Indonesia & rubrik OSCE." });
 }

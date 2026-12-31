@@ -1,3 +1,10 @@
+<!-- v11 -->
+# Performa 11.0.0, 31 Desember 2026
+
+- [Seluruh aplikasi, dibandingkan dengan 10.0.1](docs/11.0.0-PERFORMANCE.md)
+- [Anatomy Lab](docs/anatomy-lab/PERFORMA.md)
+<!-- /v11 -->
+
 <!-- widget-studio -->
 # Performa 10.0.1, 25 Desember 2026
 

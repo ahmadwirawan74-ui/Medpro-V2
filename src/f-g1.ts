@@ -7,7 +7,7 @@
  * (CHEST 2022); ASRA 2018; CDC Clinical Practice Guideline for Prescribing Opioids (2022); WHO cancer pain (2018).
  */
 import type { HubView } from "./hub-view";
-import { alertBox, card, fmtN, result, seg, store } from "./kit";
+import { lengkap, belumHasil, alertBox, card, fmtN, result, seg, store } from "./kit";
 import { md, numIn, refPage, scoreCalc, Score } from "./f-ref";
 
 // ================================================================== GIGITAN ULAR & HEWAN
@@ -68,12 +68,12 @@ function pleura(hub: HubView, el: HTMLElement) {
 	const s = store<{ pp: number; sp: number; pl: number; sl: number; uln: number; alb: number; asc: number }>(hub, "cairan", () => ({ pp: 4, sp: 7, pl: 300, sl: 250, uln: 225, alb: 3.5, asc: 1.2 }));
 	const c = card(el, { title: "Kriteria Light — eksudat bila ≥ 1 terpenuhi", icon: "droplets" });
 	const r = c.createDiv("mp-ref-row"); const out = c.createDiv();
-	const upd = () => { out.empty(); const a = s.pp / s.sp, b = s.pl / s.sl, d = s.pl > (2 / 3) * s.uln; const ex = a > 0.5 || b > 0.6 || d; result(out, { label: ex ? "EKSUDAT" : "TRANSUDAT", value: ex ? "Eksudat" : "Transudat", sub: `Protein cairan/serum ${fmtN(a, 2)} (> 0,5) · LDH cairan/serum ${fmtN(b, 2)} (> 0,6) · LDH cairan ${d ? ">" : "≤"} ⅔ batas atas normal serum`, tone: ex ? "amber" : "blue", big: true }); alertBox(out, "slate", ex ? "Penyebab eksudat" : "Penyebab transudat", ex ? ["Pneumonia/empiema (pH < 7,2 atau glukosa < 60 → drainase)", "TB (limfosit > 50%, ADA > 40 U/L)", "Keganasan (sitologi)", "Emboli paru, pankreatitis, autoimun"] : ["Gagal jantung (tersering)", "Sirosis (hidrotoraks hepatik)", "Sindrom nefrotik, hipoalbuminemia, dialisis peritoneal"]); };
+	const upd = () => { out.empty(); /* satu kriteria positif sudah cukup untuk eksudat; "transudat" baru boleh disebut bila ketiganya bisa dinilai */ const a = s.pp / s.sp, b = s.pl / s.sl, d = s.pl > (2 / 3) * s.uln; const ex = (Number.isFinite(a) && a > 0.5) || (Number.isFinite(b) && b > 0.6) || (lengkap(s.pl, s.uln) && d); if (!ex && !lengkap(s.pp, s.sp, s.pl, s.sl, s.uln)) { belumHasil(out, "Kriteria Light", "Belum bisa disimpulkan. Isi protein dan LDH cairan serta serum, dan batas atas LDH", true); return; } result(out, { label: ex ? "EKSUDAT" : "TRANSUDAT", value: ex ? "Eksudat" : "Transudat", sub: `Protein cairan/serum ${fmtN(a, 2)} (> 0,5) · LDH cairan/serum ${fmtN(b, 2)} (> 0,6) · LDH cairan ${lengkap(s.pl, s.uln) ? (d ? ">" : "≤") : "–"} ⅔ batas atas normal serum`, tone: ex ? "amber" : "blue", big: true }); alertBox(out, "slate", ex ? "Penyebab eksudat" : "Penyebab transudat", ex ? ["Pneumonia/empiema (pH < 7,2 atau glukosa < 60 → drainase)", "TB (limfosit > 50%, ADA > 40 U/L)", "Keganasan (sitologi)", "Emboli paru, pankreatitis, autoimun"] : ["Gagal jantung (tersering)", "Sirosis (hidrotoraks hepatik)", "Sindrom nefrotik, hipoalbuminemia, dialisis peritoneal"]); };
 	numIn(r, "Protein cairan", s.pp, (v) => { s.pp = v; upd(); }, "g/dL"); numIn(r, "Protein serum", s.sp, (v) => { s.sp = v; upd(); }, "g/dL");
 	numIn(r, "LDH cairan", s.pl, (v) => { s.pl = v; upd(); }, "U/L"); numIn(r, "LDH serum", s.sl, (v) => { s.sl = v; upd(); }, "U/L"); numIn(r, "Batas atas LDH lab", s.uln, (v) => { s.uln = v; upd(); }, "U/L");
 	upd();
 	const c2 = card(el, { title: "Asites — SAAG", icon: "droplet" }); const r2 = c2.createDiv("mp-ref-row"); const o2 = c2.createDiv();
-	const u2 = () => { o2.empty(); const g = s.alb - s.asc; result(o2, { label: "Serum-ascites albumin gradient", value: fmtN(g, 1), unit: "g/dL", sub: g >= 1.1 ? "≥ 1,1 → hipertensi portal (sirosis, gagal jantung, Budd-Chiari)" : "< 1,1 → bukan portal (TB peritoneum, keganasan, nefrotik, pankreatitis)", tone: g >= 1.1 ? "blue" : "amber" }); };
+	const u2 = () => { o2.empty(); const g = s.alb - s.asc; if (!lengkap(s.alb, s.asc)) { belumHasil(o2, "Serum-ascites albumin gradient", "Isi albumin serum dan albumin asites dari hari yang sama"); return; } result(o2, { label: "Serum-ascites albumin gradient", value: fmtN(g, 1), unit: "g/dL", sub: g >= 1.1 ? "≥ 1,1 → hipertensi portal (sirosis, gagal jantung, Budd-Chiari)" : "< 1,1 → bukan portal (TB peritoneum, keganasan, nefrotik, pankreatitis)", tone: g >= 1.1 ? "blue" : "amber" }); };
 	numIn(r2, "Albumin serum", s.alb, (v) => { s.alb = v; u2(); }, "g/dL"); numIn(r2, "Albumin asites", s.asc, (v) => { s.asc = v; u2(); }, "g/dL"); u2();
 	md(el, `> Peritonitis bakterial spontan: PMN asites ≥ 250/mm³ → sefotaksim/seftriakson + albumin 1,5 g/kg hari 1 dan 1 g/kg hari 3.`);
 }

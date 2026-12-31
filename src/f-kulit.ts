@@ -2,10 +2,10 @@
  * MedPro 1.3 — Atlas kulit: efloresensi (lesi primer & sekunder) dengan ilustrasi penampang kulit buatan sendiri,
  * dan diagnosis banding berdasarkan bentuk lesi, susunan, warna, lokasi, dan gejala.
  */
+import { isianObjek } from "./shell/state";
 import type { HubView } from "./hub-view";
-import { DISEASES } from "./med-dis";
+import { diseaseById } from "./med-dis";
 import { openDisease } from "./medis3";
-import { nrm } from "./med-ui";
 import { ambilTab } from "./f9/galeri";
 import { renderRakitLesi } from "./f9/rakitlesi";
 import { btn, card, empty, esc, note, pageHead, tabs } from "./kit";
@@ -77,20 +77,20 @@ export function efloSvg(id: string): string {
 
 export interface SkinDx { n: string; lesi: string[]; conf?: string[]; warna?: string[]; lok: string[]; gejala?: string[]; key?: string }
 export const SKIN_DX: SkinDx[] = [
-	{ n: "Pitiriasis versikolor", lesi: ["makula", "skuama"], warna: ["hipopigmentasi", "hiperpigmentasi"], lok: ["badan", "leher", "lengan atas"], gejala: ["gatal saat berkeringat"], key: "versikolor" },
+	{ n: "Pitiriasis versikolor", lesi: ["makula", "skuama"], warna: ["hipopigmentasi", "hiperpigmentasi"], lok: ["badan", "leher", "lengan atas"], gejala: ["gatal saat berkeringat"], key: "tinea" },
 	{ n: "Tinea korporis/kruris", lesi: ["plak", "papul", "vesikel", "skuama"], conf: ["anular", "polisiklik"], warna: ["eritema"], lok: ["badan", "lipatan", "selangkangan", "bokong"], gejala: ["gatal", "tepi aktif, tengah menyembuh"], key: "tinea" },
-	{ n: "Kandidiasis kutis intertriginosa", lesi: ["plak", "erosi", "pustul"], conf: ["satelit"], warna: ["eritema"], lok: ["lipatan", "popok", "selangkangan"], gejala: ["gatal", "lesi satelit"], key: "kandidiasis" },
+	{ n: "Kandidiasis kutis intertriginosa", lesi: ["plak", "erosi", "pustul"], conf: ["satelit"], warna: ["eritema"], lok: ["lipatan", "popok", "selangkangan"], gejala: ["gatal", "lesi satelit"], key: "kandidosis-kutis" },
 	{ n: "Skabies", lesi: ["papul", "vesikel", "kanalikuli", "ekskoriasi", "pustul"], lok: ["sela jari", "pergelangan tangan", "siku", "aksila", "genitalia", "bokong", "pusar"], gejala: ["gatal malam hari", "keluarga/asrama ikut gatal"], key: "skabies" },
 	{ n: "Impetigo", lesi: ["vesikel", "bula", "krusta", "erosi"], warna: ["kuning madu"], lok: ["wajah", "sekitar hidung-mulut", "tungkai"], gejala: ["anak", "menular"], key: "impetigo" },
 	{ n: "Varisela", lesi: ["makula", "papul", "vesikel", "krusta"], lok: ["badan", "wajah", "kulit kepala", "menyeluruh"], gejala: ["demam", "gatal", "lesi berbagai tahap bersamaan"], key: "varisela" },
-	{ n: "Herpes zoster", lesi: ["vesikel", "erosi", "krusta"], conf: ["berkelompok", "dermatomal"], warna: ["eritema"], lok: ["dermatom satu sisi", "dada", "wajah"], gejala: ["nyeri/terbakar mendahului"], key: "herpes zoster" },
-	{ n: "Herpes simpleks", lesi: ["vesikel", "erosi", "krusta"], conf: ["berkelompok"], lok: ["bibir", "genitalia"], gejala: ["kambuh", "rasa terbakar"], key: "herpes simpleks" },
-	{ n: "Morbili (campak)", lesi: ["makula", "papul"], conf: ["konfluens"], warna: ["eritema"], lok: ["belakang telinga", "wajah", "badan", "menyeluruh"], gejala: ["demam tinggi", "batuk, pilek, mata merah", "bercak Koplik"], key: "morbili" },
+	{ n: "Herpes zoster", lesi: ["vesikel", "erosi", "krusta"], conf: ["berkelompok", "dermatomal"], warna: ["eritema"], lok: ["dermatom satu sisi", "dada", "wajah"], gejala: ["nyeri/terbakar mendahului"], key: "herpes-zoster" },
+	{ n: "Herpes simpleks", lesi: ["vesikel", "erosi", "krusta"], conf: ["berkelompok"], lok: ["bibir", "genitalia"], gejala: ["kambuh", "rasa terbakar"], key: "herpes-simpleks" },
+	{ n: "Morbili (campak)", lesi: ["makula", "papul"], conf: ["konfluens"], warna: ["eritema"], lok: ["belakang telinga", "wajah", "badan", "menyeluruh"], gejala: ["demam tinggi", "batuk, pilek, mata merah", "bercak Koplik"], key: "campak" },
 	{ n: "Demam berdarah dengue (petekie)", lesi: ["petekie"], lok: ["tungkai", "lengan", "menyeluruh"], gejala: ["demam", "trombosit turun", "uji tourniquet positif"], key: "dengue" },
 	{ n: "Urtikaria", lesi: ["urtika"], conf: ["polisiklik"], warna: ["eritema", "pucat"], lok: ["menyeluruh"], gejala: ["gatal", "hilang < 24 jam", "riwayat obat/makanan"], key: "urtikaria" },
-	{ n: "Dermatitis kontak", lesi: ["vesikel", "papul", "plak", "skuama", "likenifikasi"], conf: ["batas tegas sesuai pajanan"], warna: ["eritema"], lok: ["tangan", "wajah", "bawah jam/perhiasan"], gejala: ["gatal", "pajanan bahan"], key: "dermatitis kontak" },
-	{ n: "Dermatitis atopik", lesi: ["papul", "plak", "ekskoriasi", "likenifikasi", "skuama"], lok: ["lipatan siku-lutut", "wajah (bayi)", "leher"], gejala: ["gatal", "riwayat atopi", "kambuh-kambuhan"], key: "dermatitis atopik" },
-	{ n: "Dermatitis seboroik", lesi: ["plak", "skuama"], warna: ["eritema", "kuning berminyak"], lok: ["kulit kepala", "alis", "lipatan hidung", "dada"], gejala: ["ketombe"], key: "seboroik" },
+	{ n: "Dermatitis kontak", lesi: ["vesikel", "papul", "plak", "skuama", "likenifikasi"], conf: ["batas tegas sesuai pajanan"], warna: ["eritema"], lok: ["tangan", "wajah", "bawah jam/perhiasan"], gejala: ["gatal", "pajanan bahan"], key: "dermatitis-kontak" },
+	{ n: "Dermatitis atopik", lesi: ["papul", "plak", "ekskoriasi", "likenifikasi", "skuama"], lok: ["lipatan siku-lutut", "wajah (bayi)", "leher"], gejala: ["gatal", "riwayat atopi", "kambuh-kambuhan"], key: "dermatitis-atopik" },
+	{ n: "Dermatitis seboroik", lesi: ["plak", "skuama"], warna: ["eritema", "kuning berminyak"], lok: ["kulit kepala", "alis", "lipatan hidung", "dada"], gejala: ["ketombe"], key: "dermatitis-seboroik" },
 	{ n: "Psoriasis vulgaris", lesi: ["plak", "skuama"], warna: ["eritema", "putih perak"], lok: ["siku", "lutut", "kulit kepala", "punggung bawah", "kuku"], gejala: ["fenomena tetesan lilin & Auspitz", "Koebner"], key: "psoriasis" },
 	{ n: "Akne vulgaris", lesi: ["komedo", "papul", "pustul", "nodul", "kista", "sikatriks"], lok: ["wajah", "dada", "punggung"], gejala: ["remaja"], key: "akne" },
 	{ n: "Kusta (morbus Hansen)", lesi: ["makula", "plak", "nodul"], warna: ["hipopigmentasi", "eritema"], lok: ["wajah", "anggota gerak", "badan"], gejala: ["mati rasa pada lesi", "saraf tepi menebal", "tidak gatal"], key: "kusta" },
@@ -99,15 +99,15 @@ export const SKIN_DX: SkinDx[] = [
 	{ n: "Selulitis / erisipelas", lesi: ["plak"], warna: ["eritema"], lok: ["tungkai bawah", "wajah"], gejala: ["nyeri, hangat, bengkak", "demam"], key: "selulitis" },
 	{ n: "Furunkel / karbunkel", lesi: ["nodul", "pustul"], warna: ["eritema"], lok: ["leher", "bokong", "aksila", "paha"], gejala: ["nyeri", "mata bisul"], key: "furunkel" },
 	{ n: "Miliaria", lesi: ["papul", "vesikel"], lok: ["leher", "dada", "punggung", "lipatan"], gejala: ["panas & berkeringat", "bayi"], key: "miliaria" },
-	{ n: "Pitiriasis rosea", lesi: ["makula", "plak", "skuama"], conf: ["herald patch", "pola pohon cemara"], warna: ["eritema salem"], lok: ["badan"], gejala: ["herald patch mendahului"], key: "pitiriasis rosea" },
-	{ n: "Reaksi obat / SJS-NET", lesi: ["makula", "bula", "erosi", "target"], conf: ["target atipikal"], warna: ["eritema keunguan"], lok: ["badan", "wajah", "mukosa mulut-mata-genital"], gejala: ["obat baru 4–28 hari", "demam", "nyeri kulit"], key: "stevens" },
-	{ n: "Ulkus diabetik", lesi: ["ulkus"], lok: ["telapak kaki", "jari kaki"], gejala: ["diabetes", "neuropati, tidak nyeri"], key: "diabetes" },
+	{ n: "Pitiriasis rosea", lesi: ["makula", "plak", "skuama"], conf: ["herald patch", "pola pohon cemara"], warna: ["eritema salem"], lok: ["badan"], gejala: ["herald patch mendahului"], key: "pitiriasis-rosea" },
+	{ n: "Reaksi obat / SJS-NET", lesi: ["makula", "bula", "erosi", "target"], conf: ["target atipikal"], warna: ["eritema keunguan"], lok: ["badan", "wajah", "mukosa mulut-mata-genital"], gejala: ["obat baru 4–28 hari", "demam", "nyeri kulit"], key: "sjs-ten" },
+	{ n: "Ulkus diabetik", lesi: ["ulkus"], lok: ["telapak kaki", "jari kaki"], gejala: ["diabetes", "neuropati, tidak nyeri"], key: "kaki-diabetik" },
 	{ n: "Sifilis primer", lesi: ["ulkus"], lok: ["genitalia"], gejala: ["tidak nyeri", "dasar bersih, tepi keras", "KGB inguinal"], key: "sifilis" },
 	{ n: "Veruka vulgaris", lesi: ["papul"], conf: ["permukaan kasar"], lok: ["tangan", "jari", "kaki"], gejala: ["tidak nyeri"], key: "veruka" },
 	{ n: "Moluskum kontagiosum", lesi: ["papul"], conf: ["delle (cekungan tengah)"], warna: ["seperti mutiara"], lok: ["wajah", "badan", "genitalia"], gejala: ["anak"], key: "moluskum" },
 ];
 const DIM: { k: keyof SkinDx; l: string }[] = [{ k: "lesi", l: "Bentuk lesi" }, { k: "conf", l: "Susunan" }, { k: "warna", l: "Warna" }, { k: "lok", l: "Lokasi" }, { k: "gejala", l: "Gejala & riwayat" }];
-const ui = { tab: "eflo", kind: "primer" as Eflo["kind"], sel: {} as Record<string, string[]> };
+const ui = { tab: "eflo", kind: "primer" as Eflo["kind"], sel: {} as Record<string, string[]> }; isianObjek("kulit", ui, "sel");
 export function skinRank(sel: Record<string, string[]>) {
 	const tot = Object.values(sel).reduce((a, b) => a + b.length, 0);
 	return SKIN_DX.map((d) => { let s = 0; const hit: string[] = []; for (const { k } of DIM) for (const v of sel[k as string] ?? []) if (((d[k] as string[] | undefined) ?? []).includes(v)) { s += k === "lesi" ? 2 : k === "gejala" ? 1.5 : 1; hit.push(v); } return { d, s, hit, pct: tot ? s / (tot * 1.6) : 0 }; }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
@@ -137,7 +137,7 @@ export function renderKulit(hub: HubView, el: HTMLElement) {
 			const row = out.createDiv("mp-kl-dx");
 			const t = row.createDiv("mp-grow"); t.createDiv({ cls: "mp-strong", text: r.d.n }); t.createDiv({ cls: "mp-k-muted", text: "Cocok: " + r.hit.join(", ") });
 			const bar = row.createDiv("mp-kl-bar"); bar.createDiv().style.width = `${Math.min(100, r.pct * 100)}%`;
-			const dz = r.d.key ? DISEASES.find((d) => nrm(d.name).includes(nrm(r.d.key!))) : undefined;
+			const dz = r.d.key ? diseaseById(r.d.key) : undefined;
 			if (dz) btn(row, "Materi", "book-open", () => openDisease(hub, dz.id), "ghost");
 		}
 		btn(el, "Reset", "rotate-ccw", () => { ui.sel = {}; hub.renderPage(); }, "ghost");

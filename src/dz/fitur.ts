@@ -15,7 +15,7 @@ import { openGeoTopic } from "../geo/epi-card";
 import { topicsForDisease } from "../geo/kemenkes";
 import type { HubView } from "../hub-view";
 import { anatForDisease, openAnat } from "../med-anat";
-import { cpptPrefill } from "../med-cppt";
+import { cpptPrefill, dariMateri } from "../med-cppt";
 import { LEVELS, rowsOf, type Disease } from "../med-dis";
 import { PF } from "../med-pf";
 import { openPf } from "../med-pfui";
@@ -67,7 +67,7 @@ function alur(hub: HubView, b: HTMLElement, d: Disease, o: Nav) {
 	st("Kenali", "keluhan & tanda", "", (c) => { singkat(c, d.klinis, 5); if (x.anam.length) btn(links(c), { text: "Anamnesis terarah", icon: "message-circle", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { bookJump("klinis"); o.goTab("buku"); } }); });
 	st("Periksa & pastikan", "pemeriksaan fisik, kriteria, penunjang", "", (c) => { sub(c, "Kriteria & langkah"); singkat(c, d.dx, 5); if (d.pf.length) { sub(c, "Pemeriksaan fisik"); singkat(c, d.pf, 4); } if (x.pj.length) table(c, { t: "", h: ["Penunjang", "Hasil khas & maknanya"], r: x.pj.slice(0, 6).map(([p, q]) => [p, q]) }); btn(links(c), { text: "Skor, kode, dan PF lengkap", icon: "target", cls: "mp-btn-ghost mp-btn-sm", onClick: () => o.goTab("dx") }); });
 	if (x.bd.length) st("Singkirkan", "diagnosis banding", "", (c) => banding(hub, c, d));
-	st("Tangani", d.lvl[0] === "4" ? "tuntas di layanan primer" : "terapi awal, lalu rujuk", "go", (c) => { const s = c.createEl("ol", { cls: "mp-dza-s" }); for (const t of x.tl.length ? x.tl : d.farm) s.createEl("li", { text: t }); const a = links(c); if (d.rx.length) btn(a, { text: `Resep panduan (${d.rx.length})`, icon: "file-text", cls: "mp-btn-primary mp-btn-sm", onClick: () => o.goTab("rx") }); btn(a, { text: "Tata laksana lengkap", icon: "pill", cls: "mp-btn-sm", onClick: () => o.goTab("tx") }); btn(a, { text: "Pakai di CPPT", icon: "clipboard-plus", cls: "mp-btn-ghost mp-btn-sm", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: [...d.farm.slice(0, 3), ...d.edu.slice(0, 2)].join("\n") }) }); });
+	st("Tangani", d.lvl[0] === "4" ? "tuntas di layanan primer" : "terapi awal, lalu rujuk", "go", (c) => { const s = c.createEl("ol", { cls: "mp-dza-s" }); for (const t of x.tl.length ? x.tl : d.farm) s.createEl("li", { text: t }); const a = links(c); if (d.rx.length) btn(a, { text: `Resep panduan (${d.rx.length})`, icon: "file-text", cls: "mp-btn-primary mp-btn-sm", onClick: () => o.goTab("rx") }); btn(a, { text: "Tata laksana lengkap", icon: "pill", cls: "mp-btn-sm", onClick: () => o.goTab("tx") }); btn(a, { text: "Pakai di CPPT", icon: "clipboard-plus", cls: "mp-btn-ghost mp-btn-sm", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: dariMateri([...d.farm.slice(0, 3), ...d.edu.slice(0, 2)]) }) }); });
 	const ed = [...(pl?.ktrl ?? []), ...d.edu]; if (ed.length) st("Pantau & edukasi", "kontrol, target, pesan untuk pasien", "", (c) => { singkat(c, ed, 6); btn(links(c), { text: "Leaflet & kalimat edukasi", icon: "share-2", cls: "mp-btn-ghost mp-btn-sm", onClick: () => o.goTab("pasien") }); });
 	if (d.rujuk?.length || pl?.ke) st("Rujuk", pl?.ke ? `ke ${pl.ke}` : "bila ada salah satu", "red", (c) => singkat(c, d.rujuk, 8));
 	txLead(hub, b, d);

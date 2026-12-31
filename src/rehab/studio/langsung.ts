@@ -4,7 +4,7 @@
  */
 import { pasangIkon as setIcon } from "../../ui/ikon-aman";
 import type { HubView } from "../../hub-view";
-import { uid } from "../../kit";
+import { isoDay, uid } from "../../kit";
 import { arenaAddXp } from "../../arena";
 import { play } from "../../sound";
 import { confetti } from "../../util";
@@ -18,6 +18,7 @@ import { lat } from "./katalog";
 import { petunjuk } from "./petunjuk";
 import { gantiLatihan } from "./detail";
 import { catatLama } from "../ui";
+import { siar } from "../../padu/peristiwa";
 
 interface Langkah { i: number; set: number; rest: number; sisi: boolean }
 const desimal = (v: number) => String(Math.round(v * 100) / 100).replace(".", ",");
@@ -71,10 +72,10 @@ export function langsung(h: HubView, o0: OpsiSesi, lanjut?: Draf) {
 		m.addClass("is-akhir"); m.createEl("h2", { text: "Sesi selesai" }); const an = m.createDiv("mp-r9-an"); for (const [v, l] of [[String(mnt), "menit"], [String(nS), "set"], [vol ? `${Math.round(vol).toLocaleString("id-ID")} kg` : "–", "volume"]]) { const d = an.createDiv("i"); d.createEl("b", { text: v }); d.createSpan({ text: l }); } const R: string[] = []; if (!o.pid) for (const l of dn) { const e = Math.max(0, ...l.set.map((q) => (q.kg && q.rep ? e1rm(q.kg, q.rep) || 0 : 0))), k = Math.max(0, ...l.set.map((q) => q.kg ?? 0)), pr = s.p.pr[l.x]; if (pr && k > (pr.kg ?? 0) && k > 0) R.push(`${lat(l.x)?.n}: beban ${desimal(k)} kg (sebelumnya ${desimal(pr.kg ?? 0)} kg)`); else if (pr && e > (pr.e1 ?? 0) + .1) R.push(`${lat(l.x)?.n}: perkiraan 1RM ${desimal(e)} kg`); } if (R.length) peringatan(m, "hijau", "Rekor pribadi baru", R);
 		let rpe: number | undefined, p1 = p0, ct = ""; skala(m, "Seberapa berat sesi ini?", undefined, (v) => (rpe = v), { ujung: ["istirahat", "maksimal"] }); skala(m, "Nyeri sekarang", p1, (v) => { p1 = v; pg(); }, { ujung: ["tidak nyeri", "nyeri terberat"] }); const pw = m.createDiv(), pg = () => { pw.empty(); if (p1 - p0 >= 3 || p1 >= 7) peringatan(pw, "kuning", "Nyeri meningkat bermakna", ["Turunkan dosis atau rentang gerak pada sesi berikutnya.", "Bila tidak mereda dalam 24 jam atau disertai tanda bahaya, periksakan."]); }; const nt = m.createEl("textarea", { cls: "mp-ds-input mp-r9-in", attr: { rows: "2", placeholder: "Catatan (opsional)" } }); nt.onchange = () => (ct = nt.value.trim());
 		const f = ov.createDiv("kk"); tb(f, "Simpan sesi", () => {
-			ct = nt.value.trim(); const z = { id: uid(), t0, t1: Date.now(), judul: o.title, src: o.src, ref: o.ref, lat: dn, rpe, p0, p1, menit: mnt, cat: ct || undefined, pid: o.pid, hep: o.hep, rencana: o.rencana }; if (o.pid) { const p = pasienR(h, o.pid); if (!p) { kabar("Berkas pasien tidak ditemukan; sesi tetap menjadi draf"); return; } p.sesi.push(z); if (o.hep) { const e = p.hep.find((q) => q.id === o.hep); if (e) e.log.push({ tgl: new Date().toISOString().slice(0, 10), ok: dn.map((l) => l.x), nyeri: p1, cat: ct || undefined }); } } else {
+			ct = nt.value.trim(); const z = { id: uid(), t0, t1: Date.now(), judul: o.title, src: o.src, ref: o.ref, lat: dn, rpe, p0, p1, menit: mnt, cat: ct || undefined, pid: o.pid, hep: o.hep, rencana: o.rencana }; if (o.pid) { const p = pasienR(h, o.pid); if (!p) { kabar("Berkas pasien tidak ditemukan; sesi tetap menjadi draf"); return; } p.sesi.push(z); if (o.hep) { const e = p.hep.find((q) => q.id === o.hep); if (e) e.log.push({ tgl: isoDay(), ok: dn.map((l) => l.x), nyeri: p1, cat: ct || undefined }); } } else {
 				s.p.sesi.push(z); for (const l of dn) { const e = Math.max(0, ...l.set.map((q) => (q.kg && q.rep ? e1rm(q.kg, q.rep) || 0 : 0))), pr = s.p.pr[l.x] ?? { t: 0 }; s.p.pr[l.x] = { kg: Math.max(pr.kg ?? 0, ...l.set.map((q) => q.kg ?? 0)) || undefined, rep: Math.max(pr.rep ?? 0, ...l.set.map((q) => q.rep ?? 0)) || undefined, e1: Math.max(pr.e1 ?? 0, e) || undefined, vol: Math.max(pr.vol ?? 0, volume(l)) || undefined, t: Date.now() }; } if (o.rencana) { const r = s.p.rencana.find((q) => q.id === o.rencana); if (r) r.sesi = z.id; }
 				const aer = Math.round(dn.filter((l) => lat(l.x)?.kon === "aerobik").reduce((a, l) => a + l.set.reduce((b, q) => b + (q.dtk ?? 0), 0), 0) / 60); catatLama(h, { title: o.title, src: o.src, ref: o.ref, ph: o.ph, min: mnt, aer, str: dn.some((l) => ["dinamis", "statis"].includes(lat(l.x)?.kon ?? "")), rpe, p0, p1, note: ct || undefined, done: dn.length, total: items.length }); arenaAddXp(h, 10 + dn.length * 2); }
-			simpanDraf(h, null, o.pid); if (!o.pid) confetti(ov); kabar(o.pid ? "Sesi tersimpan di berkas pasien" : "Sesi tersimpan"); window.setTimeout(() => { bersih(); if (h.page === "mrehab" || h.page === "med") h.renderPage(); }, o.pid ? 200 : 800);
+			simpanDraf(h, null, o.pid); siar("workout:completed", { id: o.title }); if (!o.pid) confetti(ov); kabar(o.pid ? "Sesi tersimpan di berkas pasien" : "Sesi tersimpan"); window.setTimeout(() => { bersih(); if (h.page === "mrehab" || h.page === "med") h.renderPage(); }, o.pid ? 200 : 800);
 		}, { ic: "check", jn: "utama", cls: "is-besar" }); tb(f, "Buang", async () => { if (await dsConfirm(h.contentEl, { title: "Buang sesi ini?", message: "Semua set pada sesi ini tidak akan disimpan.", confirm: "Buang", danger: true })) { simpanDraf(h, null, o.pid); bersih(); } }, { jn: "polos" });
 	}
 	if (lanjut) awalIsian(); gambar();

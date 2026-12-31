@@ -4,22 +4,24 @@
  * lembar resusitasi (code blue), bundel kegawatan berdosis BB, catatan tindakan (ICD-9-CM), disposisi otomatis,
  * serah terima SBAR, dan rekap.
  */
-import { PT, setActiveFromCppt } from "./smart";
+import { dsToast } from "./ui/ds";
 import { Menu, Notice } from "obsidian";
 import type { HubView } from "./hub-view";
+import { ikutPasien, pakaiPasien } from "./padu/pasien";
+import { isianObjek, penunjukPasien } from "./shell/state";
 import { tabHub, setHubTab } from "./tab-hub";
-import { btn, copy, lineChart, mmss, ticker, uid } from "./kit";
+import { isoDay, btn, copy, lineChart, mmss, ticker, uid } from "./kit";
 import { play } from "./sound";
 import { cppt } from "./med-cppt";
 import { openSurat } from "./f-surat";
 import { rxFromVisit } from "./rx-pro";
 import { ddxFromVisit } from "./f-ddx";
 import { ABCDE, BUNDLES, ESI_Q, PROC_T, RES_OPTS, TIMERS, eduFor, f0, f1 } from "./igd-data";
-import { DISPO_NAME, Dispo, KVit, STATUS_NAME, TRI, Visit, activeIgd, ageText, ageYears, dur, ewsOf, hm, ks, logEv, losOf, newPatient, newVisit, ptOf, sbar, shareWa, sv, toCppt, visitSummary, vitLine, weightOf } from "./klinik";
+import { beratDosis, DISPO_NAME, Dispo, KVit, STATUS_NAME, TRI, Visit, activeIgd, ageText, ageYears, dur, ewsOf, hm, ks, logEv, losOf, newPatient, newVisit, ptOf, sbar, shareWa, sv, toCppt, visitSummary, vitLine, weightOf } from "./klinik";
 import { NewPt, chips, dxPicker, ewsChip, flash, inp, patientField, renderRekap, ring, sect, setRing, vitForm } from "./klinik-ui";
 
 const COLS: [string, string, string][] = [["baru", "🆕", "Baru / triase"], ["obs", "👀", "Observasi"], ["lab", "🧪", "Tunggu penunjang"], ["konsul", "📞", "Konsul / kamar"], ["siap", "✅", "Siap keluar"]];
-const U = { adding: false, f: { name: "", sex: "" as "L" | "P" | "", age: "", allergy: "", pid: "" } as NewPt, cc: "", bed: "", tri: 0, esi: [-1, -1] as number[], res: [] as string[], proc: "", pv: {} as Record<string, string>, bun: "sepsis", tmp: {} as Record<string, number>, dispo: "" as Dispo | "", dTo: "", dNote: "", dCtrl: "", note: "" };
+const U = { adding: false, f: { name: "", sex: "" as "L" | "P" | "", age: "", allergy: "", pid: "" } as NewPt, cc: "", bed: "", tri: 0, esi: [-1, -1] as number[], res: [] as string[], proc: "", pv: {} as Record<string, string>, bun: "sepsis", tmp: {} as Record<string, number>, dispo: "" as Dispo | "", dTo: "", dNote: "", dCtrl: "", note: "" }; isianObjek("igd", U, "proc pv bun tmp dispo dTo dNote dCtrl note");
 const CC = ["Nyeri dada", "Sesak napas", "Demam", "Nyeri perut", "Muntah/diare", "Penurunan kesadaran", "Kejang", "Lemah sebelah", "Luka/trauma", "KLL", "Perdarahan", "Gatal/bengkak (alergi)", "Nyeri kepala", "Hamil/perdarahan"];
 
 /** 3.11: buka IGD langsung ke tab/bundel/form tertentu (dari Pusat Gawat Darurat, beranda, dll.). */
@@ -57,6 +59,7 @@ function alarm(hub: HubView) {
 		new Notice(`⏰ ${ptOf(hub, v.pid)?.name ?? "Pasien"}: ${t.label} jatuh tempo`, 8000);
 	}
 }
+penunjukPasien("igd", (hub, pid) => { const s = ks(hub), v = s.visits.find((x) => x.id === s.sel); if (v?.pid === pid) return; s.sel = s.visits.find((x) => x.pid === pid && x.unit === "igd" && !x.dispo)?.id ?? ""; });
 const openPt = (hub: HubView, id: string, sub?: string) => { const s = ks(hub); s.sel = id; if (sub) s.sub = sub; setHubTab(hub, "igd", "pasien"); sv(hub); hub.scrollTopNext = true; hub.renderPage(); };
 export function startTimer(v: Visit, k: string, label?: string, min?: number) {
 	const p = TIMERS.find((x) => x.k === k);
@@ -240,7 +243,7 @@ function addForm(hub: HubView, el: HTMLElement) {
 const SUBS: [string, string, string][] = [["abcde", "🅰️", "ABCDE"], ["ttv", "📈", "TTV & EWS"], ["timer", "⏱️", "Timer"], ["tindakan", "🛠️", "Tindakan"], ["dx", "🏷️", "Diagnosis & terapi"], ["dispo", "🚪", "Disposisi"], ["log", "🕘", "Log"]];
 function patient(hub: HubView, el: HTMLElement) {
 	const s = ks(hub);
-	const v = s.visits.find((x) => x.id === s.sel && x.unit === "igd");
+	const v = s.visits.find((x) => x.id === s.sel && x.unit === "igd"); if (v && !v.dispo) ikutPasien(hub, v.pid, "v:" + v.id);
 	if (!v) {
 		const act = activeIgd(hub);
 		if (!act.length) { const e = el.createDiv("mp-kl-empty"); e.createDiv({ cls: "mp-kl-empty-e", text: "🩺" }); e.createDiv({ text: "Belum ada pasien aktif." }); btn(e, "Tambah pasien di Papan IGD", "plus", () => { U.adding = true; setHubTab(hub, "igd", "papan"); hub.renderPage(); }, "primary"); return; }
@@ -273,7 +276,7 @@ function patient(hub: HubView, el: HTMLElement) {
 	btn(qa, "Ringkasan", "copy", () => void copy(visitSummary(hub, v)), "soft");
 	btn(qa, "Resep", "pill", () => rxFromVisit(hub, { pid: v.pid, name: pt?.name ?? "", age: ageText(pt), sex: (pt?.sex || "L") as "L" | "P", w: weightOf(hub, v) ? String(weightOf(hub, v)) : "", allergy: pt?.allergy ?? "", dx: v.dx }), "soft");
 	btn(qa, "Kirim ke CPPT", "clipboard-list", () => { toCppt(hub, v); new Notice("✅ Catatan IGD masuk ke CPPT pasien"); }, "soft");
-	btn(qa, "Jadikan pasien aktif", "user-check", () => { setActiveFromCppt(hub, v.pid, true); const ww = weightOf(hub, v); if (ww) { PT(hub).w = ww; PT(hub).wAuto = false; } hub.plugin.requestSave(); new Notice(`👤 Pasien aktif: ${pt?.name ?? ""}`); hub.renderPage(); }, "soft");
+	btn(qa, "Jadikan pasien aktif", "user-check", () => { pakaiPasien(hub, v.pid, { vid: "v:" + v.id, diam: true }); new Notice(`👤 Pasien aktif: ${pt?.name ?? ""}`); hub.renderPage(); }, "soft");
 	const nav = el.createDiv("mp-igd-subnav");
 	for (const [k, ic, l] of SUBS) {
 		const b = nav.createEl("button", { cls: "mp-igd-sub" + (s.sub === k ? " is-on" : "") });
@@ -289,11 +292,11 @@ function patient(hub: HubView, el: HTMLElement) {
 
 function abcde(hub: HubView, el: HTMLElement, v: Visit) {
 	v.abcde ??= {};
-	const w = weightOf(hub, v) || ks(hub).bw;
+	const bd = beratDosis(hub, v), w = bd.w, asalB = bd.kira ? ` (BB ${bd.ket})` : "";
 	const done = ABCDE.filter((st) => st.checks.some((_, i) => v.abcde![`${st.k}:${i}`])).length;
 	const head = el.createDiv("mp-igd-abh");
 	ring(head, done / 5, "#dc2626", `${done}/5`, "dinilai", 58);
-	const ht = head.createDiv(); ht.createDiv({ cls: "mp-strong", text: "Primary survey" }); ht.createDiv({ cls: "mp-kl-muted", text: `Centang temuan yang sudah dinilai; tombol tindakan otomatis tercatat di log dengan jam. Dosis memakai BB ${f0(w)} kg.` });
+	const ht = head.createDiv(); ht.createDiv({ cls: "mp-strong", text: "Primary survey" }); ht.createDiv({ cls: "mp-kl-muted", text: `Centang temuan yang sudah dinilai; tombol tindakan otomatis tercatat di log dengan jam. Dosis memakai BB ${bd.ket}.` });
 	for (const st of ABCDE) {
 		const c = el.createDiv("mp-igd-step"); c.style.setProperty("--sc", st.c);
 		const any = st.checks.some((_, i) => v.abcde![`${st.k}:${i}`]);
@@ -312,7 +315,7 @@ function abcde(hub: HubView, el: HTMLElement, v: Visit) {
 			const b = ac.createEl("button", { cls: "mp-igd-act" });
 			b.createSpan({ cls: "mp-igd-act-t", text: "＋ " + a.t });
 			if (a.d) b.createSpan({ cls: "mp-igd-act-d", text: a.d(w) });
-			b.onclick = () => { logEv(v, `${st.k}: ${a.t}${a.d ? " — " + a.d(w) : ""}`, "act"); if (a.timer) startTimer(v, a.timer); sv(hub); flash(b); new Notice(`✓ ${a.t} (${hm(Date.now())})`, 2000); };
+			b.onclick = () => { logEv(v, `${st.k}: ${a.t}${a.d ? " — " + a.d(w) + asalB : ""}`, "act"); if (a.timer) startTimer(v, a.timer); sv(hub); flash(b); new Notice(`✓ ${a.t} (${hm(Date.now())})`, 2000); };
 		}
 	}
 	const r = el.createDiv("mp-kl-actions");
@@ -434,7 +437,7 @@ function tindakan(hub: HubView, el: HTMLElement, v: Visit) {
 			r.createDiv({ cls: "mp-igd-proc-t", text: x.text });
 			const a = r.createDiv("mp-kl-actions is-tight");
 			btn(a, "Salin", "copy", () => void copy(x.text), "ghost");
-			btn(a, "Hapus", "trash", () => { v.procs = v.procs.filter((y) => y.id !== x.id); sv(hub); hub.renderPage(); }, "ghost");
+			btn(a, "Hapus", "trash", () => { const i = v.procs.findIndex((y) => y.id === x.id); v.procs = v.procs.filter((y) => y.id !== x.id); sv(hub); hub.renderPage(); dsToast(hub.contentEl, `${x.name} dihapus`, { kind: "info", action: { label: "Urungkan", on: () => { v.procs.splice(Math.max(0, i), 0, x); sv(hub); hub.renderPage(); } } }); }, "ghost");
 		}
 	}
 }
@@ -450,7 +453,7 @@ function dxTab(hub: HubView, el: HTMLElement, v: Visit) {
 	ta("P — terapi di IGD", "p", "IVFD …, inj. …, nebul …");
 	const r = t.createDiv("mp-kl-actions");
 	const pt = ptOf(hub, v.pid);
-	btn(r, "Tulis resep (template dx)", "pill", () => rxFromVisit(hub, { pid: v.pid, name: pt?.name ?? "", age: ageText(pt), sex: (pt?.sex || "L") as "L" | "P", w: weightOf(hub, v) ? String(weightOf(hub, v)) : "", allergy: pt?.allergy ?? "", dx: v.dx }), "primary");
+	btn(r, "Tulis resep", "pill", () => rxFromVisit(hub, { pid: v.pid, name: pt?.name ?? "", age: ageText(pt), sex: (pt?.sex || "L") as "L" | "P", w: weightOf(hub, v) ? String(weightOf(hub, v)) : "", allergy: pt?.allergy ?? "", dx: v.dx }), "primary");
 	btn(r, "Lanjut: Disposisi →", null, () => { ks(hub).sub = "dispo"; sv(hub); hub.renderPage(); }, "soft");
 }
 
@@ -479,7 +482,7 @@ function dispo(hub: HubView, el: HTMLElement, v: Visit) {
 		const r = c.createDiv("mp-kl-ptf-r");
 		const d = r.createDiv("mp-kl-in"); d.createEl("label", { text: "Tanggal kontrol" });
 		const di = d.createEl("input", { type: "date" }); di.value = U.dCtrl; di.onchange = () => { U.dCtrl = di.value; };
-		chips(r, ["3 hari", "1 minggu", "Bila perlu"], [], (t) => { const n = t === "3 hari" ? 3 : t === "1 minggu" ? 7 : 0; if (!n) { U.dCtrl = ""; di.value = ""; return; } const x = new Date(Date.now() + n * 86400000); U.dCtrl = x.toISOString().slice(0, 10); di.value = U.dCtrl; });
+		chips(r, ["3 hari", "1 minggu", "Bila perlu"], [], (t) => { const n = t === "3 hari" ? 3 : t === "1 minggu" ? 7 : 0; if (!n) { U.dCtrl = ""; di.value = ""; return; } const x = new Date(Date.now() + n * 86400000); U.dCtrl = isoDay(x); di.value = U.dCtrl; });
 	}
 	inp(c, "Catatan", U.dNote, U.dispo === "aps" ? "Alasan & risiko sudah dijelaskan, pasien/keluarga tanda tangan" : U.dispo === "meninggal" ? "Jam kematian, sebab" : "Kondisi saat keluar", (x) => { U.dNote = x; }, "mp-kl-grow");
 	if (U.dispo === "pulang" || U.dispo === "aps") {
@@ -529,13 +532,13 @@ function bundles(hub: HubView, el: HTMLElement) {
 	const s = ks(hub);
 	const v = s.visits.find((x) => x.id === s.sel && x.unit === "igd" && !x.dispo);
 	const pt = v ? ptOf(hub, v.pid) : undefined;
-	const w = (v && weightOf(hub, v)) || s.bw;
+	const bd = beratDosis(hub, v), w = bd.w;
 	const kid = v ? ageYears(pt) < 12 : w < 35;
 	const ctx = el.createDiv("mp-igd-ctx");
 	if (v) { ctx.createSpan({ text: `👤 ${pt?.name} · ${ageText(pt)} · BB ` }); }
 	else ctx.createSpan({ text: "Tanpa pasien terpilih · BB " });
 	const wi = ctx.createEl("input", { type: "text", cls: "mp-igd-bw", attr: { inputmode: "decimal" } }); wi.value = String(w).replace(".", ",");
-	ctx.createSpan({ text: ` kg${kid ? " · dosis anak" : ""}` });
+	ctx.createSpan({ text: ` kg${kid ? " · dosis anak" : ""}${bd.kira ? (v ? `, ${bd.ket.split(", ")[1]}` : ", ubah sesuai pasien") : ""}` });
 	wi.onchange = () => { const n = parseFloat(wi.value.replace(",", ".")); if (n > 0) { if (v) v.vit.push({ t: Date.now(), bb: n }); else s.bw = n; sv(hub); hub.renderPage(); } };
 	const g = el.createDiv("mp-igd-bgrid");
 	for (const b of BUNDLES) {
@@ -571,7 +574,7 @@ function bundles(hub: HubView, el: HTMLElement) {
 	});
 	void rg;
 	const r = el.createDiv("mp-kl-actions");
-	btn(r, "Salin bundel", "copy", () => void copy([`${b.t} (BB ${f1(w)} kg)`, ...b.items.map((it, i) => `${st[`${b.id}:${i}`] ? "☑" : "☐"} ${it.t}${it.d ? ": " + it.d(w, kid) : ""}${st[`${b.id}:${i}`] ? ` (${hm(st[`${b.id}:${i}`])})` : ""}`)].join("\n")), "soft");
+	btn(r, "Salin bundel", "copy", () => void copy([`${b.t} (BB ${bd.ket})`, ...b.items.map((it, i) => `${st[`${b.id}:${i}`] ? "☑" : "☐"} ${it.t}${it.d ? ": " + it.d(w, kid) : ""}${st[`${b.id}:${i}`] ? ` (${hm(st[`${b.id}:${i}`])})` : ""}`)].join("\n")), "soft");
 	if (!v) el.createDiv({ cls: "mp-kl-muted", text: "Tip: buka pasien di Papan IGD dulu — centang bundel akan tercatat di log pasien beserta jamnya & timer terpasang otomatis." });
 }
 
@@ -586,10 +589,10 @@ function resus(hub: HubView, el: HTMLElement) {
 		st.createDiv({ cls: "mp-cb-start-e", text: "💓" });
 		st.createDiv({ cls: "mp-cb-start-t", text: "Lembar resusitasi (ACLS/PALS)" });
 		st.createDiv({ cls: "mp-kl-muted", text: v ? `Akan dicatat untuk: ${ptOf(hub, v.pid)?.name}` : "Pilih pasien di papan bila ingin terlampir otomatis" });
-		const bw = (v && weightOf(hub, v)) || s.bw;
+		const bd = beratDosis(hub, v), bw = bd.w;
 		const child = v ? ageYears(ptOf(hub, v.pid)) < 12 : false;
 		const b = st.createEl("button", { cls: "mp-cb-go", text: "▶ MULAI KOMPRESI" });
-		b.onclick = () => { s.resus = { on: true, t0: Date.now(), ev: [{ t: Date.now(), txt: "Henti jantung dikenali — RJP dimulai" }], shocks: 0, adr: 0, lastAdr: 0, cyc: Date.now(), rhythm: "", bw, child, hst: {} }; play("hit"); sv(hub); hub.renderPage(); };
+		b.onclick = () => { s.resus = { on: true, t0: Date.now(), ev: [{ t: Date.now(), txt: `Henti jantung dikenali — RJP dimulai${child && bd.kira ? `, dosis anak memakai BB ${bd.ket}` : ""}` }], shocks: 0, adr: 0, lastAdr: 0, cyc: Date.now(), rhythm: "", bw, child, hst: {} }; play("hit"); sv(hub); hub.renderPage(); };
 		if (R && !R.on && R.ev.length) { const c = sect(el, "📄", "Resusitasi terakhir"); c.createEl("pre", { cls: "mp-cb-sum", text: resusText(R) }); btn(c.createDiv("mp-kl-actions"), "Salin", "copy", () => void copy(resusText(R)), "soft"); }
 		return;
 	}

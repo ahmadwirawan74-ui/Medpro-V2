@@ -11,8 +11,8 @@ import { homeMode } from "../shell/mode";
 import { pageState } from "../shell/state";
 
 export type SkdiRow = { i: number; sys: { id: string; name: string; icon: string }; cat: string; no: number; name: string; lvl: string; d?: Disease };
-export const DZ = { q: "", sys: "", lvl: "", sk26: "", mode: "all", fopen: false, open: "" as string, tab: "buku", rx: 0, skdi: null as SkdiRow | null };
-pageState("medpenyakit", { get: () => ({ open: DZ.open, tab: DZ.tab, sys: DZ.sys }), set: (s) => Object.assign(DZ, { open: "", tab: DZ.tab, skdi: null }, (s as object) ?? {}), title: () => (DZ.open ? diseaseById(DZ.open)?.name : undefined) });
+export const DZ = { q: "", sys: "", lvl: "", sk26: "", mode: "all", fopen: false, open: "" as string, tab: "buku", rx: 0, skdi: null as SkdiRow | null, /** dibuka lewat tautan ke satu bagian: gulirkan ke sana */ ke: false, /** bagian yang terbuka, untuk tombol kembali */ buka: undefined as string[] | undefined };
+pageState("medpenyakit", { get: () => ({ open: DZ.open, tab: DZ.tab, sys: DZ.sys, buka: DZ.open ? DZ.buka : undefined }), set: (s) => Object.assign(DZ, { open: "", tab: DZ.tab, skdi: null, ke: false, buka: undefined }, (s as object) ?? {}), title: () => (DZ.open ? diseaseById(DZ.open)?.name : undefined) });
 
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 export const sysOf = (id: string) => SKDI_SYS.find((s) => s.id === id) ?? { id, name: id, icon: "🩺" };
@@ -27,7 +27,7 @@ export const lihat = (hub: HubView) => store<{ v: "list" | "kartu" | "tabel"; az
 /** Buka materi. Tanpa `tab`: tab yang terakhir dipakai (awal: Materi lengkap; Ruang klinis di mode Klinis). */
 export function openDisease(hub: HubView, id: string, tab?: string) {
 	if (hub.page === "medpenyakit") hub.pushHist();
-	DZ.skdi = null; DZ.open = id; DZ.tab = tab ?? (pref(hub).tab || (homeMode(hub) === "clinic" ? "alur" : "buku"));
+	DZ.skdi = null; DZ.open = id; DZ.ke = !!tab; DZ.buka = undefined; DZ.tab = tab ?? (pref(hub).tab || (homeMode(hub) === "clinic" ? "alur" : "buku"));
 	const m = med(hub.plugin); m.disRecent = [id, ...(m.disRecent ?? []).filter((x) => x !== id)].slice(0, 30);
 	const q = DZ.q.trim(); if (q.length >= 2 && hub.page === "medpenyakit") { const H = qHist(hub); H.list = [q, ...H.list.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 8); }
 	hub.plugin.requestSave(); hub.scrollTopNext = true;

@@ -6,7 +6,7 @@
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { tabHub } from "./tab-hub";
-import { btn, card, copy, isoDay, note, num, pdfBuild, pdfSave, seg, store, text, uid } from "./kit";
+import { lengkap, btn, card, copy, isoDay, note, num, pdfBuild, pdfSave, seg, store, text, uid } from "./kit";
 import { shareWa } from "./klinik";
 
 interface Sit { id: string; date: string; md: number; lb: number; lr: number; hil: number; peng: number; kunj: number; top: string; masalah: string; butuh: string; rencana: string }
@@ -71,12 +71,12 @@ function logistik(hub: HubView, el: HTMLElement) {
 	note(el, "Standar minimum Sphere (2018): air ≥ 15 L/orang/hari, pangan 2.100 kkal/orang/hari, 1 jamban per 20 orang, ruang hunian tertutup ≥ 3,5 m²/orang. Sesuaikan dengan kebijakan BNPB/dinas setempat.", "", "info");
 	const c = card(el, { title: "Pengungsi", icon: "users" });
 	const g = c.createDiv("mp-in-g3");
-	num(g, "Jumlah pengungsi", s.pop, (v) => { s.pop = isFinite(v) ? v : 0; sv(hub); draw(); }, { unit: "orang", step: 10, min: 0 });
-	num(g, "Lama perencanaan", s.days, (v) => { s.days = isFinite(v) ? v : 1; sv(hub); draw(); }, { unit: "hari", step: 1, min: 1 });
-	num(g, "Perkiraan sakit/hari", s.risk, (v) => { s.risk = isFinite(v) ? v : 0; sv(hub); draw(); }, { unit: "% pengungsi", step: 1, min: 0, max: 100 });
+	num(g, "Jumlah pengungsi", s.pop, (v) => { s.pop = v; sv(hub); draw(); }, { unit: "orang", step: 10, min: 0 });
+	num(g, "Lama perencanaan", s.days, (v) => { s.days = v; sv(hub); draw(); }, { unit: "hari", step: 1, min: 1 });
+	num(g, "Perkiraan sakit/hari", s.risk, (v) => { s.risk = v; sv(hub); draw(); }, { unit: "% pengungsi", step: 1, min: 0, max: 100 });
 	const out = el.createDiv("mp-bc-log");
 	const draw = () => {
-		out.empty(); const P = s.pop, D = s.days;
+		out.empty(); const P = s.pop, D = s.days; if (!lengkap(P, D, s.risk)) { note(out, "Isi jumlah pengungsi, lama perencanaan, dan perkiraan sakit per hari untuk menghitung kebutuhan.", "", "info"); return; }
 		const R = (e: string, t: string, v: string, sub: string) => { const d = out.createDiv("mp-bc-lr"); d.createDiv({ cls: "mp-bc-le", text: e }); const x = d.createDiv("mp-bc-lt"); x.createDiv({ cls: "mp-bc-lk", text: t }); x.createDiv({ cls: "mp-bc-lv", text: v }); x.createDiv({ cls: "mp-bc-ls", text: sub }); };
 		R("💧", "Air bersih", `${f0(P * 15)} L/hari`, `${f0(P * 15 * D)} L untuk ${D} hari · minum ±2,5–3 L/orang/hari = ${f0(P * 3)} L/hari`);
 		R("🍚", "Pangan", `${f0(P * 2100)} kkal/hari`, `≈ beras ${f0(P * 0.4)} kg/hari (±400 g/orang) · ${f0(P * 0.4 * D)} kg untuk ${D} hari`);

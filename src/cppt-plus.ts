@@ -8,7 +8,7 @@
 import { App, Modal, Notice, Platform, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import type { CpptNote, CpptPatient, CpptState } from "./med-cppt";
-import { jaga, JagaTask } from "./med-jaga";
+import { hapusTugas, jaga, JagaTask, selesaiTugas } from "./med-jaga";
 import { addLabEntry, flag, LABP } from "./f-labtren";
 import { DISEASES, LEVELS } from "./med-dis";
 import { SKDI_SYS } from "./med-skdi";
@@ -133,13 +133,13 @@ export function patientTodos(hub: HubView, el: HTMLElement, pt: CpptPatient, red
 	for (const t of open) {
 		const r = box.createDiv("mp-cpx-trow" + (t.due && t.due < now ? " is-late" : "") + (t.pri === "tinggi" ? " is-pri" : ""));
 		const cb = r.createEl("input", { type: "checkbox", cls: "mp-cpx-cb" });
-		cb.onchange = () => { t.done = true; t.doneAt = Date.now(); hub.plugin.requestSave(); play("correct"); r.addClass("is-done"); window.setTimeout(redraw, 220); };
+		cb.setAttr("aria-label", `Selesai: ${t.text}`); cb.onchange = () => { r.addClass("is-done"); selesaiTugas(hub, t, redraw); };
 		const tx = r.createDiv("mp-grow"); tx.createDiv({ cls: "mp-cpx-tt", text: t.text });
 		if (t.due) tx.createDiv({ cls: "mp-cpx-due", text: `🕑 ${hm(t.due)}${isoD(t.due) !== isoD() ? ` · ${dmy(t.due)}` : ""}${t.due < now ? " · terlambat" : ""}` });
 		const sn = r.createEl("button", { cls: "mp-cpx-ib", attr: { title: "Tunda 30 menit", "aria-label": "Tunda 30 menit" } }); setIcon(sn, "alarm-clock-plus");
 		sn.onclick = () => { t.due = Math.max(Date.now(), t.due ?? Date.now()) + 30 * 60e3; t.notified = false; hub.plugin.requestSave(); redraw(); };
 		const del = r.createEl("button", { cls: "mp-cpx-ib", attr: { title: "Hapus", "aria-label": "Hapus" } }); setIcon(del, "x");
-		del.onclick = () => { j.tasks = j.tasks.filter((x) => x.id !== t.id); hub.plugin.requestSave(); redraw(); };
+		del.onclick = () => hapusTugas(hub, [t.id], redraw);
 	}
 	const f = box.createDiv("mp-cpx-add");
 	const inp = f.createEl("input", { type: "text", cls: "mp-md-in", attr: { placeholder: "Tambah to-do… (cek lab sore, konsul jantung, foto ulang)" } });

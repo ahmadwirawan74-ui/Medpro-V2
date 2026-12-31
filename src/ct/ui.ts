@@ -8,12 +8,13 @@ import { pageHead, tgl } from "../kit";
 import type { CpptPatient } from "../med-cppt";
 import { copyText } from "../medis";
 import { modColor, modIcon, modName } from "../shell/modul";
+import { daftarPasien, pilihPasienPop, segarkan } from "../padu/bilah";
 import { ctxPop, PT } from "../smart";
 import { dsDrawer, dsMenuItem, dsPopover, dsToast } from "../ui/ds";
-import { btn, ib, icon, status, tag, type Tone } from "../ui/kit8";
+import { btn, empty, ib, icon, status, tag, type Tone } from "../ui/kit8";
 import { angka, bacaAngka } from "./angka";
 import { REFST_T, refSt, RUJUK, TINJAU } from "./rujukan";
-import { favAlat, identitas, keCatatan, keCppt, kePdf, namaP, pakai, pasien, pasienAktif, pasienDirawat, riwayat, umum } from "./simpan";
+import { favAlat, identitas, keCatatan, keCppt, kePdf, namaP, pakai, pasien, riwayat, umum } from "./simpan";
 import type { PdfBlock } from "../kit";
 
 // ---------------------------------------------------------------- kepala
@@ -26,11 +27,13 @@ export interface HeadO { /** judul bila berbeda dari nama halaman */ t?: string;
 export function ctHead(hub: HubView, el: HTMLElement, id: Page, o: HeadO = {}): HTMLElement {
 	pakai(hub, id); const a = pageHead(atas(el), { icon: modIcon(id), title: o.t ?? modName(id), sub: o.sub, color: modColor(id), badge: o.edu ? "Simulasi pendidikan" : undefined }); o.extra?.(a); const u = umum(hub), f = ib(a, "star", "Favorit", () => { const on = favAlat(hub, id); f.setAttr("aria-pressed", String(on)); }, { on: u.fav.includes(id), cls: "is-star" }), p = ib(a, "pin", "Sematkan di Beranda", () => { const on = !u.pin.includes(id); u.pin = on ? [...u.pin, id] : u.pin.filter((x) => x !== id); hub.plugin.requestSave(); p.setAttr("aria-pressed", String(on)); dsToast(hub.contentEl, on ? "Disematkan di widget Alat klinis di Beranda" : "Dilepas dari Beranda", { kind: "success" }); }, { on: u.pin.includes(id) }); return a;
 }
-/** Pilih pasien pemilik data. Berpindah pasien dengan draf terbuka meminta konfirmasi lewat `lepas`. */
+/** Pilih pasien pemilik data, lewat pemilih yang sama dengan bilah konteks. Berpindah pasien dengan draf terbuka meminta konfirmasi lewat `lepas`. */
 export function pilihPasien(hub: HubView, h: HTMLElement, cur: string, on: (pid: string) => void, o: { lepas?: () => Promise<boolean>; kosong?: string } = {}) {
 	const b = h.createEl("button", { cls: "mp-ak-pt", attr: { type: "button", "aria-haspopup": "listbox", "aria-label": "Pasien" } }), p = pasien(hub, cur); icon(b, "pasien", 18); const t = b.createSpan("t"); t.createSpan({ cls: "n mp-id", text: p ? namaP(hub, p) : o.kosong ?? "Pilih pasien" }); if (p) t.createSpan({ cls: "s", text: identitas(p) }); if (p?.allergy) tag(b, `Alergi ${p.allergy}`, { tone: "red" }); icon(b, "chevrons-up-down", 14);
-	b.onclick = () => dsPopover(hub.contentEl, b, (x, close) => { const L = pasienDirawat(hub), a = pasienAktif(hub), pick = async (id: string) => { close(); if (id === cur) return; if (o.lepas && !(await o.lepas())) return; on(id); }; if (!L.length) x.createDiv({ cls: "mp-k-hint", text: "Belum ada pasien dirawat. Tambahkan dari halaman Pasien." }); for (const y of L) dsMenuItem(x, { icon: y.id === a?.id ? "user-check" : "user", label: namaP(hub, y), sub: identitas(y), active: y.id === cur, on: () => void pick(y.id) }); dsMenuItem(x, { icon: "user-plus", label: "Kelola pasien", on: () => { close(); hub.navigate("mpasien"); } }); if (o.kosong) dsMenuItem(x, { icon: "x", label: o.kosong, active: !cur, on: () => void pick("") }); }); return b;
+	b.onclick = () => { const buka = () => pilihPasienPop(hub, b, { usai: (id) => { if (id !== cur) on(id); }, tanpa: !!o.kosong }); if (o.lepas) void o.lepas().then((y) => { if (y) buka(); }); else buka(); }; return b;
 }
+/** Halaman yang datanya milik satu pasien: tanpa pasien aktif, tampilkan daftarnya, bukan memilihkan pasien pertama. */
+export function pilihDulu(hub: HubView, m: HTMLElement, ic: string, t: string, s: string) { const w = m.createDiv("mp-pd-pd"); empty(w, ic, t, s); daftarPasien(hub, w.createDiv("mp-pd-dl"), () => undefined, { tanpa: false, usai: () => segarkan(hub) }); }
 /** Ringkasan pasien aktif untuk prefill: usia (tahun & bulan), BB (dengan sumber), TB, JK, kreatinin. */
 export interface PtData { pid?: string; usia?: number; bln?: number; bb?: number; bbTaksir?: boolean; tb?: number; sex?: "L" | "P"; scr?: number; nama?: string }
 export function dataPasien(hub: HubView, p?: CpptPatient): PtData { const c = PT(hub); if (p) { const a = patientAge(p), w = lastWeight(hub, p.id), same = c.pid === p.id; return { pid: p.id, nama: p.name, usia: a ? a.m / 12 : same ? c.ageY : undefined, bln: a?.m, bb: w ?? (same ? c.w : undefined), bbTaksir: !w && same ? !!c.wAuto : false, tb: same && c.h ? c.h : undefined, sex: p.sex || undefined, scr: same && c.scr ? c.scr : undefined }; } if (!c.setAt) return {}; const m = (c.ageY || 0) * 12 + (c.ageM || 0); return { pid: c.pid, nama: c.name, usia: m / 12, bln: m, bb: c.w || undefined, bbTaksir: !!c.wAuto, tb: c.h || undefined, sex: c.sex, scr: c.scr || undefined }; }

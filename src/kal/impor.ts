@@ -1,7 +1,7 @@
 /** Membaca tabel (CSV atau Excel) menjadi acara. Tidak menyimpan apa pun; hasilnya selalu dipratinjau dulu. */
 import { uid, type Ev } from "../agenda";
 import { KAT0, tebakUnit } from "./data";
-import { hariDlmBulan, jamS, lama, mnt, p2, sah, tambah, type Tgl } from "./waktu";
+import { hariDlmBulan, jamS, lama, mnt, p2, sah, type Tgl } from "./waktu";
 export type Medan = "judul" | "tgl" | "mulai" | "selesai" | "sampai" | "tempat" | "kat" | "catatan" | "";
 export const MEDAN: [Medan, string][] = [["", "Abaikan"], ["judul", "Judul"], ["tgl", "Tanggal"], ["mulai", "Jam mulai"], ["selesai", "Jam selesai"], ["sampai", "Tanggal selesai"], ["tempat", "Lokasi"], ["kat", "Kategori"], ["catatan", "Catatan"]];
 const POLA: [Medan, RegExp][] = [["sampai", /(tanggal|tgl|date).*(selesai|akhir|end)|end date|sampai/i], ["selesai", /selesai|akhir|end|finish/i], ["tgl", /tanggal|\btgl\b|date|hari/i], ["mulai", /mulai|start|jam|waktu|time/i], ["judul", /judul|kegiatan|acara|agenda|subject|title|nama/i], ["tempat", /lokasi|tempat|location|ruang/i], ["kat", /kategori|category|jenis|unit/i], ["catatan", /catatan|keterangan|description|note/i]];
@@ -16,4 +16,4 @@ export function barisKeEv(R: string[][], P: Medan[], zona: string): { L: Ev[]; l
 export interface TabelD { nama: string[]; kol: { i: number; t: number }[]; isi: string[][]; kode: string[]; y?: number; b?: number }
 export function tabelDinas(R: string[][]): TabelD | null { for (let r = 0; r < Math.min(R.length, 15); r++) { const K: { i: number; t: number }[] = []; R[r].forEach((v, i) => { const n = /^(?:\D{0,6}\s*)?(\d{1,2})$/.exec(v.trim())?.[1]; if (n && +n >= 1 && +n <= 31 && (!K.length || +n === K[K.length - 1].t + 1)) K.push({ i, t: +n }); }); if (K.length < 10) continue; const n0 = K[0].i; let nk = -1, bs = 0; for (let i = 0; i < n0; i++) { const c = R.slice(r + 1).filter((x) => /[a-z]{2,}/i.test(x[i] ?? "")).length; if (c > bs) { bs = c; nk = i; } } if (nk < 0) continue; const nama: string[] = [], isi: string[][] = []; for (const x of R.slice(r + 1)) { const n = (x[nk] ?? "").trim(), v = K.map((k) => (x[k.i] ?? "").trim()); if (!/[a-z]{2,}/i.test(n) || !v.some(Boolean) || v.filter((q) => /^\d+$/.test(q)).length > v.length / 2) continue; nama.push(n); isi.push(v); } if (!nama.length) continue; const t = R.slice(0, r + 1).flat().join(" "), b = BLN.findIndex((q) => t.split(/[^a-z]+/i).some((w) => w.length > 2 && q.test(w))), y = /\b(20\d{2})\b/.exec(t)?.[1]; return { nama, kol: K, isi, kode: [...new Set(isi.flat().filter(Boolean).flatMap((v) => v.split(/[\s,/+]+/)).filter(Boolean))], ...(b >= 0 ? { b: b + 1 } : {}), ...(y ? { y: +y } : {}) }; } return null; }
 export const tglTabel = (T: TabelD, k: number, y: number, b: number): Tgl | null => { const t = T.kol[k].t; return t <= hariDlmBulan(y, b) ? `${y}-${p2(b)}-${p2(t)}` : null; };
-void tambah;
+

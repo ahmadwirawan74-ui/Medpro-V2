@@ -9,7 +9,7 @@
 import { ambilTab } from "./f9/galeri";
 import { linimasaVaksin } from "./f9/vaksin9";
 import type { HubView } from "./hub-view";
-import { btn, card, fmtN, result, store, table, tgl } from "./kit";
+import { lengkap, belumHasil, btn, card, fmtN, result, store, table, tgl } from "./kit";
 import { md, numIn, refPage } from "./f-ref";
 import { copyText } from "./medis";
 
@@ -105,8 +105,8 @@ const KANKER = `## Kanker leher rahim (IVA/papsmear/HPV DNA)
 function epid(hub: HubView, el: HTMLElement) {
 	const s = store<{ cases: number; pop: number; deaths: number; dates: string }>(hub, "epid", () => ({ cases: 24, pop: 300, deaths: 1, dates: "" }));
 	const c = card(el, { title: "Ukuran frekuensi", icon: "percent" }); const r = c.createDiv("mp-ref-row"); const out = c.createDiv();
-	numIn(r, "Kasus", s.cases, (v) => { s.cases = v; u(); }); numIn(r, "Populasi berisiko", s.pop, (v) => { s.pop = v; u(); }); numIn(r, "Meninggal", s.deaths, (v) => { s.deaths = v; u(); });
-	const u = () => { out.empty(); hub.plugin.requestSave(); result(out, { label: "Attack rate", value: fmtN((s.cases / s.pop) * 100, 1), unit: "%", sub: `${s.cases} kasus dari ${s.pop} orang berisiko` }); result(out, { label: "Case fatality rate", value: fmtN((s.deaths / Math.max(1, s.cases)) * 100, 1), unit: "%" }); };
+	numIn(r, "Kasus", s.cases, (v) => { s.cases = v; u(); }, "orang"); numIn(r, "Populasi berisiko", s.pop, (v) => { s.pop = v; u(); }, "orang"); numIn(r, "Meninggal", s.deaths, (v) => { s.deaths = v; u(); }, "orang");
+	const u = () => { out.empty(); hub.plugin.requestSave(); if (!lengkap(s.cases, s.pop, s.deaths) || s.pop <= 0) { belumHasil(out, "Ukuran frekuensi", "Isi jumlah kasus, populasi berisiko, dan yang meninggal"); return; } result(out, { label: "Attack rate", value: fmtN((s.cases / s.pop) * 100, 1), unit: "%", sub: `${s.cases} kasus dari ${s.pop} orang berisiko` }); result(out, { label: "Case fatality rate", value: fmtN((s.deaths / Math.max(1, s.cases)) * 100, 1), unit: "%" }); };
 	u();
 	const k = card(el, { title: "Kurva epidemi dari tanggal mulai sakit", icon: "bar-chart-3", sub: "Satu tanggal per baris (YYYY-MM-DD) atau dipisah koma" });
 	const ta = k.createEl("textarea", { cls: "mp-k-in mp-k-ta", attr: { rows: "4", placeholder: "2026-11-02, 2026-11-03, 2026-11-03, …" } }); ta.value = s.dates;

@@ -5,7 +5,7 @@
  */
 import { Notice, setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
-import { isRunning, mmss, onPomo, pause, PHASE, pomo, remaining, resume } from "./pomo";
+import { mmss, onPomo, pause, PHASE, pomo, remaining, resume } from "./pomo";
 import { pasangPil } from "./ct/timer";
 import { play } from "./sound";
 
@@ -62,7 +62,7 @@ export function mountFloat(view: HubView): () => void {
 		const left = remaining(r);
 		const tm = mini.querySelector(".mp-mini-time"); if (tm) tm.textContent = mmss(left);
 		const ring = mini.querySelector<HTMLElement>(".mp-mini-ring"); ring?.style.setProperty("--f", String(Math.max(0, Math.min(1, 1 - left / r.total))));
-		void isRunning;
+		
 	});
 	drawMini();
 

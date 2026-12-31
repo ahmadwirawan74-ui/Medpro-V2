@@ -1,7 +1,7 @@
 /* 9.1 Kalender. Warna kategori (--c) selalu didampingi ikon, kode, atau teks. */
 .mp .mp-kik { display: inline-grid; place-items: center; width: var(--sz, 18px); height: var(--sz, 18px); flex: none; svg { width: 100%; height: 100%; display: block; } }
 .mp .mp-page.mp-kal { max-width: none; > .mp-flow, > .mp-v3-jump { display: none; } }
-.mp { --kr: #c22a43; --ko: #b3510c; --kh: #0c7a48; --ky: #8a6100; --kj: #0b7a6d; --kn: #2456bb; --ku: #7a35b8; --ks: color-mix(in srgb, #4a66a8 10%, var(--ds-surface)); --kc-t: 13%; --kc-g: 30%; --kc-x: 72%; } .mp[data-mp-theme*="dark"], .theme-dark .mp { --kr: #ff8f9f; --ko: #ffb37d; --kh: #66d9a3; --ky: #f2c765; --kj: #5fd6c8; --kn: #93b8ff; --ku: #d0a6f5; --kc-t: 22%; --kc-g: 42%; --kc-x: 58%; }
+.mp { --kr: #c22a43; --ko: #b3510c; --kh: #0c7a48; --ky: #8a6100; --kj: #0b7a6d; --kn: #2456bb; --ku: #7a35b8; --ks: color-mix(in srgb, #4a66a8 10%, var(--ds-surface)); --kc-t: 13%; --kc-g: 30%; --kc-x: 72%; } .mp[data-mp-theme*="dark"], .mp.is-dark { --kr: #ff8f9f; --ko: #ffb37d; --kh: #66d9a3; --ky: #f2c765; --kj: #5fd6c8; --kn: #93b8ff; --ku: #d0a6f5; --kc-t: 22%; --kc-g: 42%; --kc-x: 58%; }
 .mp :is(.mp-kal, .mp-kal-menu, .mp-kal-w, .mp-kal-ed, .mp-ds-drawer, .mp-ds-pop) { --kx: color-mix(in srgb, var(--c, var(--ds-primary)) var(--kc-x), var(--ds-text)); --kb: color-mix(in srgb, var(--c, var(--ds-primary)) var(--kc-t), var(--ds-surface)); --kg: color-mix(in srgb, var(--c, var(--ds-primary)) var(--kc-g), transparent); }
 .mp .mp-kal :is(button, input, textarea, select), .mp .mp-kal-menu button, .mp .mp-ds-drawer :is(.mp-kal-ed, .mp-kal-cek, .mp-kal-ig, .mp-kal-fmt) button { font-family: inherit; }
 /* reset tombol buatan sendiri */

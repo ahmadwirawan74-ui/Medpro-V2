@@ -4,6 +4,9 @@
  */
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
+import { pilihDulu } from "./ct/ui";
+import { pakaiPasien, pidAktif } from "./padu/pasien";
+import { siar } from "./padu/peristiwa";
 import { cppt } from "./med-cppt";
 import { openLabOcr } from "./cppt-plus";
 import { patientById, patientSelect } from "./f-common";
@@ -49,7 +52,7 @@ const ls = (hub: HubView) => store<LS>(hub, "labs", () => ({ labs: {}, pid: "", 
 const range = (p: LabP, sex: string): [number | undefined, number | undefined] => (sex === "P" && p.loF !== undefined ? [p.loF, p.hiF] : [p.lo, p.hi]);
 export const flag = (p: LabP, v: number, sex = ""): "" | "H" | "L" => { const [lo, hi] = range(p, sex); return hi !== undefined && v > hi ? "H" : lo !== undefined && v < lo ? "L" : ""; };
 /** Tambah satu set hasil lab (dipakai OCR CPPT). */
-export function addLabEntry(hub: HubView, pid: string, t: number, v: Record<string, number>) { const L = ls(hub); (L.labs[pid] ??= []).push({ id: uid(), t, v }); save(hub); }
+export function addLabEntry(hub: HubView, pid: string, t: number, v: Record<string, number>) { const L = ls(hub); const id = uid(); (L.labs[pid] ??= []).push({ id, t, v }); save(hub); siar("laboratory:updated", { pid, vid: "", id }); }
 export const labsOf = (hub: HubView, pid: string) => (ls(hub).labs[pid] ?? []).slice().sort((a, b) => a.t - b.t);
 
 /** Ringkasan tren untuk SBAR/PDF (nilai terakhir + perubahan + tanda abnormal). */
@@ -68,7 +71,7 @@ export function labSummary(hub: HubView, pid: string, max = 10): string[] {
 }
 
 /** Buka grafik lab untuk pasien tertentu. */
-export function labTrenFor(hub: HubView, pid: string) { ls(hub).pid = pid; hub.navigate("mlabtren"); }
+export function labTrenFor(hub: HubView, pid: string) { pakaiPasien(hub, pid, { diam: true }); hub.navigate("mlabtren"); }
 export function renderLabTren(hub: HubView, el: HTMLElement) {
 	const s = ls(hub);
 	const act = pageHead(el, { icon: "chart-line", title: "Grafik lab serial", sub: "Hasil lab berulang per pasien CPPT: grafik tren, nilai abnormal ditandai, dan ringkasan otomatis masuk ke SBAR & PDF CPPT", color: "#f59e0b" });
@@ -77,9 +80,10 @@ export function renderLabTren(hub: HubView, el: HTMLElement) {
 	tabs(el, [{ id: "serial", label: "Lab serial", icon: "chart-line" }, { id: "dasbor", label: "Dasbor tren", icon: "layout-dashboard" }], TB.v, (v) => { TB.v = v; hub.renderPage(); });
 	if (TB.v === "dasbor") { dasborTren(hub, el.createDiv()); return; }
 	const top = el.createDiv("mp-k-row");
-	patientSelect(top, hub, s.pid, (v) => { s.pid = v; save(hub); hub.renderPage(); }, "Pasien", false);
+	s.pid = pidAktif(hub); // 10.1: selalu pasien yang sedang dikerjakan
+	if (s.pid) patientSelect(top, hub, s.pid, () => hub.renderPage(), "Pasien", false);
 	if (!cppt(hub).patients.length) { empty(el, "users", "Belum ada pasien CPPT", "Tambahkan pasien di menu CPPT terlebih dahulu."); btn(el, "Buka CPPT", "clipboard-list", () => hub.navigate("medcppt"), "primary"); return; }
-	if (!s.pid || !patientById(hub, s.pid)) { s.pid = cppt(hub).patients.find((p) => !p.done)?.id ?? cppt(hub).patients[0].id; }
+	if (!patientById(hub, s.pid)) { pilihDulu(hub, el, "flask-conical", "Pilih pasien dulu", "Hasil laboratorium dicatat dan dibandingkan per pasien. Nilai rujukan bisa dibuka tanpa pasien di Lab & AGD."); return; }
 	const pt = patientById(hub, s.pid)!;
 	const E = labsOf(hub, s.pid);
 	// form
@@ -93,7 +97,7 @@ export function renderLabTren(hub: HubView, el: HTMLElement) {
 		const r = d.createDiv("mp-k-row");
 		for (const p of LABP.filter((x) => x.g === g)) num(r, p.l, "", (v) => { if (isFinite(v)) entry.v[p.k] = v; else delete entry.v[p.k]; }, { unit: p.u, w: "130px" });
 	}
-	btn(f, "Simpan hasil", "save", () => { if (!Object.keys(entry.v).length) { new Notice("Isi minimal satu parameter."); return; } (s.labs[s.pid] ??= []).push(entry); save(hub); new Notice("Hasil lab disimpan"); hub.renderPage(); }, "primary");
+	btn(f, "Simpan hasil", "save", () => { if (!Object.keys(entry.v).length) { new Notice("Isi minimal satu parameter."); return; } addLabEntry(hub, s.pid, entry.t, entry.v); new Notice("Hasil lab disimpan"); hub.renderPage(); }, "primary");
 	if (!E.length) { note(el, "Belum ada hasil lab untuk pasien ini.", "blue"); return; }
 	// ringkasan
 	const sum = labSummary(hub, s.pid);

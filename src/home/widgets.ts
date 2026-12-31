@@ -42,7 +42,7 @@ import { drugForm } from "../ui/art";
 import { SYS_ICON, tile } from "../ui/ikon";
 import { setHomeMode } from "../shell/mode";
 import { dsDrawer } from "../ui/ds";
-import { bars, btn, empty, heat, ib, icon, line, pane, radar, ring, seg, spark, status, tag, type Tone } from "../ui/kit8";
+import { bars, btn, empty, heat, ib, icon, line, pane, radar, ring, seg, status, tag, type Tone } from "../ui/kit8";
 import { dayNumber, ofDay, PF_TIPS, PHARMA_TIPS, QUOTES } from "../ui/quotes";
 import { organ } from "../ui/art";
 import { ikonHalaman } from "../ui/art2";
@@ -260,4 +260,4 @@ export function wRehab(h: HTMLElement, { hub }: Ctx) {
 	const s = rehabState(hub), b = pane(h, { title: "Rehab & olahraga", icon: "rehab", right: (r) => more(r, "Buka Rehab & olahraga", go(hub, "mrehab")) }), w = b.createDiv("mp-hw-pomo"); ring(w, Math.min(1, rehabWeekMin(hub) / Math.max(1, s.target)), { size: 76, w: 7, big: String(rehabWeekMin(hub)), small: `/${s.target} mnt`, label: "Menit aktif minggu ini" }); const t = w.createDiv("mp-hw-pomo-t"); t.createDiv({ cls: "n", text: s.title }); t.createDiv({ cls: "s", text: s.sub }); btn(t.createDiv("mp-hw-pomo-c"), s.act, "play", () => openPlayerQuick(hub), "mod", { sm: true });
 }
 export function wSpaces(h: HTMLElement, { hub }: Ctx) { const g = h.createEl("nav", { cls: "mp-hw-spaces", attr: { "aria-label": "Pusat kerja" } }); for (const c of PUSAT) { const b = g.createEl("button", { attr: { type: "button" } }); b.style.setProperty("--c", c.c); b.appendChild(ikonHalaman(c.id)); b.createSpan({ cls: "n", text: c.short }); b.createSpan({ cls: "c", text: String(pagesOf(c).length) }); b.onclick = () => openPusat(hub, c.id); } }
-void spark; void dsDrawer;
+

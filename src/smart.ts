@@ -6,6 +6,7 @@
  *  • Perintah cepat bahasa sehari-hari di pencarian ("dosis amoksisilin 15 kg", "anak 4 th 16 kg").
  *  • Data contoh satu ketukan untuk halaman yang masih kosong (dan bisa dihapus lagi).
  */
+import { HAL_PASIEN } from "./padu/peta";
 import { hapusPasienIP } from "./instruments/core/pasien";
 import { hapusPasienA10 } from "./alur/pasien";
 import { Notice, setIcon } from "obsidian";
@@ -15,9 +16,12 @@ import { openPusat, pusatOf, terkaitOf } from "./pusat";
 import { allDrugs, calcDrug, med } from "./medis";
 import { Patient, ageMonths, ageText, ckdEpi, searchDrugs } from "./med-engine";
 import { cppt, cpptPrefillFor } from "./med-cppt";
+import { bilahKonteks, pilihPasienPop } from "./padu/bilah";
+import { ruangDari } from "./padu/gabung";
+import { hapusKonteks, lamaTeks, lepasPasien, nilaiP, pakaiPasien, tandaiHamil, teksNilai, type NilaiP } from "./padu/pasien";
 import type { CpptPatient } from "./med-cppt";
 import { labsOf } from "./f-labtren";
-import { store } from "./kit";
+import { isoDay, fmtN, store } from "./kit";
 import { ks } from "./klinik";
 import { rxs } from "./rx-pro";
 import { autoSev as sevOf } from "./rawat";
@@ -27,46 +31,32 @@ import type { Group, Hit } from "./nav-search";
 // ================================================================ pasien aktif
 export const PT = (hub: HubView) => med(hub.plugin).pt as Patient;
 const f1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString("id-ID");
-export const ptAge = (p: Patient) => (p.type === "anak" ? ageText(ageMonths(p)) : `${p.ageY} th`);
-export const ptShort = (p: Patient) => `${ptAge(p)} · ${f1(p.w)} kg`;
+export const ptAge = (p: Patient) => (p.usiaKosong ? "umur belum diisi" : p.type === "anak" ? ageText(ageMonths(p)) : `${p.ageY} th`);
+/** Berat yang tidak pernah dicatat tidak ditulis seolah-olah hasil timbang. */
+export const ptBerat = (p: Patient) => (p.pid && p.wAuto ? "BB belum diisi" : `${f1(p.w)} kg`);
+export const ptShort = (p: Patient) => `${ptAge(p)}, ${ptBerat(p)}`;
 /** Perkiraan BB anak (APLS): bayi 0,5×bulan+4; 1–5 th 2×usia+8; 6–12 th 3×usia+7. */
 export function estW(m: number) { const y = m / 12; return m < 12 ? 0.5 * m + 4 : y <= 5 ? 2 * y + 8 : y <= 12 ? 3 * y + 7 : 50; }
 const touch = (hub: HubView, patch: Partial<Patient>) => { const p = PT(hub); Object.assign(p, patch, { setAt: Date.now() }); p.type = ageMonths(p) < 216 ? "anak" : "dewasa"; hub.plugin.requestSave(); };
 
-function monthsOf(c: CpptPatient): number | null {
-	if (c.dob) { const b = new Date(c.dob), n = new Date(); if (!isNaN(b.getTime())) return Math.max(0, (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0)); }
-	const s = (c.age ?? "").toLowerCase(); const mo = s.match(/(\d+)\s*(bulan|bln|bl)/); const y = s.match(/(\d+(?:[.,]\d+)?)/);
-	if (mo && !/tahun|th/.test(s)) return +mo[1];
-	if (y) return Math.round(parseFloat(y[1].replace(",", ".")) * 12) + (mo ? +mo[1] : 0);
-	return null;
-}
-/** Jadikan pasien CPPT sebagai pasien aktif (usia, JK, BB terakhir, kreatinin terakhir, alergi). */
-export function setActiveFromCppt(hub: HubView, pid: string, quiet = false) {
-	const c = cppt(hub).patients.find((x) => x.id === pid); if (!c) return;
-	const m = monthsOf(c); const notes = cppt(hub).notes.filter((n) => n.pid === pid && n.vit?.bb).sort((a, b) => b.t - a.t);
-	const bb = notes[0] ? parseFloat(String(notes[0].vit.bb).replace(",", ".")) : NaN;
-	const E = labsOf(hub, pid).filter((e) => e.v.cr !== undefined); const cr = E.length ? E[E.length - 1].v.cr : 0;
-	const patch: Partial<Patient> = { name: c.name, pid, sex: c.sex === "P" ? "P" : "L", scr: cr || 0 };
-	if (m !== null) { patch.ageY = Math.floor(m / 12); patch.ageM = m < 216 ? m % 12 : 0; }
-	if (isFinite(bb) && bb > 0) { patch.w = bb; patch.wAuto = false; } else if (m !== null && m < 216) { patch.w = Math.round(estW(m) * 10) / 10; patch.wAuto = true; }
-	touch(hub, patch);
-	if (!quiet) new Notice(`👤 Pasien aktif: ${c.name} · ${ptShort(PT(hub))}`);
-}
-export function clearActive(hub: HubView) { const p = PT(hub); delete p.name; delete p.pid; delete p.setAt; hub.plugin.requestSave(); }
+/** Jadikan pasien CPPT sebagai pasien aktif. Sejak 10.1 semua perpindahan pasien lewat satu pintu di src/padu/pasien.ts. */
+export function setActiveFromCppt(hub: HubView, pid: string, quiet = false) { pakaiPasien(hub, pid, { diam: quiet }); }
+export function clearActive(hub: HubView) { lepasPasien(hub); }
 
 export function ctxChip(hub: HubView, top: HTMLElement, narrow: boolean) {
 	const p = PT(hub), set = !!p.setAt;
-	const b = top.createEl("button", { cls: "mp-ap-chip" + (set ? " is-set" : "") + (narrow ? " is-narrow" : ""), attr: { "aria-label": "Pasien aktif", title: set ? `Pasien aktif: ${p.name ?? ""} ${ptShort(p)} — ketuk untuk ubah` : "Atur pasien aktif — dipakai dosis, resep, kalkulator & skor" } });
+	const b = top.createEl("button", { cls: "mp-ap-chip" + (set ? " is-set" : "") + (narrow ? " is-narrow" : "") + (/* identitas lengkapnya sudah ada di bilah pasien halaman ini */ set && p.pid && HAL_PASIEN.has(hub.page) ? " is-ringkas" : ""), attr: { "aria-label": set ? "Pasien aktif, ketuk untuk mengganti" : "Pilih pasien", "aria-haspopup": "dialog", title: set ? `Pasien aktif: ${p.name ?? "tanpa rekam"} ${ptShort(p)}. Ketuk untuk mengganti` : "Pilih pasien yang akan dikerjakan" } });
 	b.createSpan({ cls: "mp-ap-av", text: p.type === "anak" ? "🧒" : p.sex === "P" ? "👩" : "👨" });
 	if (set) {
 		const t = b.createSpan("mp-ap-t");
 		if (!narrow) t.createSpan({ cls: "mp-ap-n", text: p.name || (p.type === "anak" ? "Pasien anak" : "Pasien dewasa") });
-		t.createSpan({ cls: "mp-ap-s", text: narrow ? `${f1(p.w)} kg` : ptShort(p) });
+		t.createSpan({ cls: "mp-ap-s", text: narrow ? (p.pid && p.wAuto ? ptAge(p) : `${f1(p.w)} kg`) : ptShort(p) });
 	} else if (!narrow) b.createSpan({ cls: "mp-ap-t mp-ap-n", text: "Pasien aktif" });
 	else b.addClass("is-empty");
-	b.onclick = (e) => { e.stopPropagation(); ctxPop(hub); };
+	b.onclick = (e) => { e.stopPropagation(); if (set && !p.pid) ctxPop(hub); else pilihPasienPop(hub, b); };
 }
 
+/** Umur, berat, dan kreatinin tanpa rekam pasien, untuk hitungan cepat. */
 export function ctxPop(hub: HubView) {
 	const root = hub.contentEl;
 	root.querySelector(".mp-ap-ov")?.remove();
@@ -83,7 +73,7 @@ export function ctxPop(hub: HubView) {
 		// dari pasien rawat
 		const act = cppt(hub).patients.filter((c) => !c.done).slice(0, 10);
 		if (act.length) {
-			panel.createDiv({ cls: "mp-ap-lab", text: "Ambil dari pasien rawat" });
+			panel.createDiv({ cls: "mp-ap-lab", text: "Atau pakai pasien yang dirawat" });
 			const row = panel.createDiv("mp-ap-pts");
 			for (const c of act) { const b = row.createEl("button", { cls: "mp-ap-pt" + (p.pid === c.id ? " is-on" : "") }); b.createSpan({ cls: "mp-ap-pti", text: c.sex === "P" ? "👩" : "👨" }); const t = b.createSpan(); t.createSpan({ cls: "mp-ap-ptn", text: c.name }); t.createSpan({ cls: "mp-ap-pts2", text: [c.room, c.bed && `bed ${c.bed}`].filter(Boolean).join(" · ") || c.age }); b.onclick = () => { setActiveFromCppt(hub, c.id, true); draw(); }; }
 		}
@@ -111,12 +101,12 @@ export function ctxPop(hub: HubView) {
 		numf("Tinggi / panjang", "cm", p.h, (v) => touch(hub, { h: v }));
 		numf("Kreatinin", "mg/dL", p.scr, (v) => touch(hub, { scr: v }), 0.1);
 		if (p.type === "anak") { const f = g.createDiv("mp-ap-f"); f.createDiv({ cls: "mp-ap-fl", text: "Belum ditimbang?" }); const b = f.createEl("button", { cls: "mp-ap-est", text: `⚖️ Perkiraan APLS: ${f1(estW(ageMonths(p)))} kg` }); b.onclick = () => { touch(hub, { w: Math.round(estW(ageMonths(PT(hub))) * 10) / 10, wAuto: true }); draw(); }; }
-		if (p.type === "dewasa" && p.sex === "P") seg("Kondisi", [["", "Tidak"], ["h", "🤰 Hamil"], ["l", "🤱 Menyusui"]], p.preg ? "h" : p.lact ? "l" : "", (v) => touch(hub, { preg: v === "h", lact: v === "l" }), true);
+		if (p.type === "dewasa" && p.sex === "P") seg("Kondisi", [["", "Tidak"], ["h", "🤰 Hamil"], ["l", "🤱 Menyusui"]], p.preg ? "h" : p.lact ? "l" : "", (v) => { touch(hub, { preg: v === "h", lact: v === "l" }); tandaiHamil(hub, { preg: v === "h", lact: v === "l" }); }, true);
 		const inf = panel.createDiv("mp-ap-info");
 		const info = () => {
 			inf.empty(); const q = PT(hub);
 			const it = (k: string, v: string, tone = "") => { const d = inf.createDiv("mp-ap-ii " + tone); d.createDiv({ cls: "mp-ap-ik", text: k }); d.createDiv({ cls: "mp-ap-iv", text: v }); };
-			it("Usia", ptAge(q)); it("BB", `${f1(q.w)} kg${q.wAuto ? " (perkiraan)" : ""}`);
+			it("Usia", ptAge(q)); it("BB", q.pid && q.wAuto ? "belum diisi" : `${f1(q.w)} kg${q.wAuto ? " (perkiraan)" : ""}`);
 			if (q.h > 0) { const bmi = q.w / Math.pow(q.h / 100, 2); it("IMT", f1(bmi), q.type === "dewasa" ? (bmi >= 25 ? "is-amber" : bmi < 18.5 ? "is-amber" : "is-ok") : ""); it("LPT", `${f1(Math.sqrt((q.h * q.w) / 3600))} m²`); }
 			if (q.scr > 0) { const g2 = q.type === "anak" ? (q.h > 0 ? (0.413 * q.h) / q.scr : NaN) : ckdEpi(q.scr, q.ageY, q.sex); if (isFinite(g2)) it(q.type === "anak" ? "eGFR Schwartz" : "eGFR CKD-EPI", `${Math.round(g2)}`, g2 < 30 ? "is-bad" : g2 < 60 ? "is-amber" : "is-ok"); }
 		};
@@ -124,7 +114,7 @@ export function ctxPop(hub: HubView) {
 		// aksi
 		const a = panel.createDiv("mp-ap-acts");
 		const page = hub.bodyEl.querySelector<HTMLElement>(".mp-page");
-		const fs = page ? pending(hub, scanFields(page)) : [];
+		const fs = page ? pending(hub, scanFields(page, hub)) : [];
 		if (fs.length) { const b = a.createEl("button", { cls: "mp-ap-btn is-pri", text: `✍️ Isi ${fs.length} kolom di halaman ini` }); b.onclick = async () => { ov.remove(); hub.renderPage(); await sleep(80); const n = await applyToPage(hub); new Notice(n ? `👤 ${n} kolom diisi dari pasien aktif` : "Semua kolom sudah sesuai"); }; }
 		if (p.pid) { const b = a.createEl("button", { cls: "mp-ap-btn", text: "📋 Buka profil" }); b.onclick = () => { ov.remove(); void import("./pasien").then((m) => m.openPasien(hub, p.pid ?? "")); }; }
 		const c = a.createEl("button", { cls: "mp-ap-btn is-ghost", text: "Kosongkan" }); c.onclick = () => { clearActive(hub); draw(); };
@@ -134,8 +124,14 @@ export function ctxPop(hub: HubView) {
 }
 
 // ---------------------------------------------------------------- isi kolom halaman
-type FK = "w" | "ageY" | "ageM" | "h" | "scr";
+type FK = "w" | "ageY" | "ageM" | "h" | "scr" | "sis" | "dia" | FakK;
+type FakK = "n" | "rr" | "s" | "spo2" | "gcs" | "gds" | "na" | "k" | "hb" | "alb" | "ur" | "lak";
 interface FF { el: HTMLInputElement; k: FK }
+/** Tanda vital dan lab dari rekam pasien. Hanya di halaman hitungan; di halaman pencatatan nilai lama tidak boleh ditawarkan sebagai pengukuran baru. */
+const HITUNG = new Set<string>("medtools mbagian mklinis medlab mcairan melektrolit mhemo mantikoag mventilator mcairan37 mdosis mencer mendo mnefro mgiziklinis mhemato mkardio mpaliatif mlukabakar mo2 mpolalab medinter mobataman mtransfusi mpedgawat medtox".split(" "));
+const FAK: [FakK, string[], RegExp, RegExp, RegExp?][] = [
+	["n", ["n"], /\bnadi\b|denyut jantung|\bhr\b/, /target|maks|janin|djj|istirahat|cadangan/], ["rr", ["rr"], /laju napas|frekuensi napas|\brr\b/, /set|target|ventilator|mesin|interval/], ["s", ["s"], /\bsuhu\b/, /ruang|target|alat|penyimpanan/], ["spo2", ["spo2"], /spo2|spo\u2082|saturasi o/, /target|vena|scvo/], ["gcs", ["gcs"], /\bgcs\b/, /motorik|verbal|mata/],
+	["gds", ["gds", "lab:gds"], /gula darah|glukosa|\bgds\b/, /puasa|target|2 jam|\bpp\b|cairan|infus|larutan|mmol/, /mg/], ["na", ["lab:na"], /natrium|\bna\b|na\+/, /urin|target|cairan|infus|larutan|nacl|bikarbonat|defisit|feses|hco/], ["k", ["lab:k"], /kalium|\bk\+/, /urin|target|kcl|infus|larutan|feses|vitamin/], ["hb", ["lab:hb"], /hemoglobin|\bhb\b/, /target|hba1c|donor|awal|diinginkan|ret/, /g\/dl/], ["alb", ["lab:alb"], /albumin/, /urin|kreatinin|uacr|rasio|target|infus|%/, /g\/dl/], ["ur", ["lab:ur"], /\bureum\b/, /urin|\bbun\b/, /mg/], ["lak", ["lab:lak"], /laktat/, /target|bersihan|awal|akhir|kedua|ulang/, /mmol/]];
 const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 function labelOf(inp: HTMLInputElement): string {
 	const f = inp.closest(".mp-k-field");
@@ -151,58 +147,86 @@ function labelOf(inp: HTMLInputElement): string {
 	}
 	return `${t} ${inp.placeholder ?? ""}`;
 }
-function classify(t: string): FK | null {
+function classify(t: string, vital = false): FK | null {
 	const s = ` ${t.toLowerCase()} `;
 	if (/kreatinin|creatinin|\bscr\b/.test(s) && !/µmol|umol|urin|klirens|clearance/.test(s)) return "scr";
 	if (/(berat( badan)?|\bbb\b|weight)/.test(s) && !/lahir|ideal|target|tujuan|sebelum|awal|donor|kering|sediaan|bahan|puyer|tablet|ditimbang obat|plasenta|janin/.test(s)) return "w";
 	if (/(tinggi( badan)?|\btb\b|panjang badan|\bpb\b|height)/.test(s) && !/fundus|lutut|duduk|tfu|ombak|gelombang/.test(s)) return "h";
+	if (vital && /sistolik|\btds\b|\bsbp\b/.test(s) && !/target|diastolik/.test(s)) return "sis"; if (vital && /diastolik|\btdd\b|\bdbp\b/.test(s) && !/target|sistolik/.test(s)) return "dia"; if (vital) for (const [k, , ya, bukan, u] of FAK) if (ya.test(s) && !bukan.test(s) && (!u || u.test(s))) return k;
 	if (/\b(usia|umur)\b/.test(s) && !/hamil|gestasi|kehamilan|minggu|mgg|hari|koreksi|tulang|jam|kandungan|ibu|janin|pma|kronologis/.test(s)) return /bulan|\bbl\b|bln/.test(s) ? "ageM" : "ageY";
 	return null;
 }
-export function scanFields(root: HTMLElement): FF[] {
-	const out: FF[] = [];
+export function scanFields(root: HTMLElement, hub?: HubView): FF[] {
+	const out: FF[] = [], vital = !!hub && HITUNG.has(hub.page) && !!PT(hub).pid;
 	root.querySelectorAll<HTMLInputElement>('input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"]').forEach((el) => {
 		if (!el.offsetParent || el.disabled || el.readOnly || el.closest(".mp-ap-ov, .mp-qs, .mp-flow")) return;
-		const k = classify(labelOf(el)); if (k) out.push({ el, k });
+		const k = classify(labelOf(el), vital); if (k) out.push({ el, k });
 	});
 	return out;
 }
-function targetOf(p: Patient, f: FF, all: FF[]): number | null {
-	const both = all.some((x) => x.k === "ageY") && all.some((x) => x.k === "ageM");
+function targetOf(p: Patient, f: FF, all: FF[], hub?: HubView): number | null {
+	const both = all.some((x) => x.k === "ageY") && all.some((x) => x.k === "ageM"); if (p.usiaKosong && (f.k === "ageY" || f.k === "ageM")) return null;
 	switch (f.k) {
-		case "w": return p.w > 0 ? p.w : null;
+		case "w": return p.w > 0 && !(p.pid && p.wAuto) ? p.w : null; // berat perkiraan tidak diisikan sebagai berat pasien
 		case "h": return p.h > 0 ? p.h : null;
 		case "scr": return p.scr > 0 ? p.scr : null;
 		case "ageY": return both ? p.ageY : p.type === "anak" ? Math.round((ageMonths(p) / 12) * 10) / 10 : p.ageY;
 		case "ageM": return both ? p.ageM : ageMonths(p);
+		default: return hub ? faktaKolom(hub, f.k)?.v ?? null : null;
 	}
 }
+/** Nilai rekam untuk satu kolom vital atau lab. Yang sudah lama tidak ditawarkan. */
+function faktaKolom(hub: HubView, k: FK): { v: number; n: NilaiP } | null { const pid = PT(hub).pid; if (!pid) return null; const K = k === "sis" || k === "dia" ? ["td"] : k === "scr" ? ["lab:cr"] : k === "w" ? ["bb"] : k === "h" ? ["tb"] : FAK.find((x) => x[0] === k)?.[1] ?? []; const L = K.map((x) => nilaiP(hub, pid, x)).filter((x): x is NilaiP => !!x && (!x.lama || x.dipilih)).sort((a, b) => b.f.at - a.f.at), n = L[0]; if (!n) return null; const m = /^(\d+)\s*\/\s*(\d+)/.exec(n.f.v), v = k === "sis" ? (m ? +m[1] : NaN) : k === "dia" ? (m ? +m[2] : NaN) : n.f.a ?? parseFloat(n.f.v.replace(",", ".")); return isFinite(v) ? { v, n } : null; }
+export interface Beda { t: string; isi: string; rekam: string; sumber: string }
+/** Isian halaman yang nilainya lain dari rekam pasien, dengan sumbernya. Dipakai sebelum hasil dimasukkan ke catatan. */
+export function bedaRekam(hub: HubView, page: HTMLElement): Beda[] { const p = PT(hub); if (!p.pid) return []; const fs = scanFields(page, hub); return pending(hub, fs).map((f) => { const q = faktaKolom(hub, f.k), t = targetOf(p, f, fs, hub)!; return { t: namaKolom(f.el).t, isi: f.el.value || "kosong", rekam: q ? teksNilai(q.n.f) : fmtN(t, 1), sumber: q ? `${q.n.f.src.t}, ${lamaTeks(q.n.f.at)}` : "identitas pasien" }; }); }
+/** Nama dan satuan sebuah kolom isian. */
+export function namaKolom(el: HTMLInputElement): { t: string; u: string } { const f = el.closest(".mp-k-field, .mp-bt-num, .mp-bt-slider, label"), x = (s: string) => f?.querySelector(s)?.textContent?.trim() ?? "", u = x(".mp-k-unit, .mp-bt-numu"), t = x(".mp-k-label, .mp-bt-numl, .mp-bt-sll") || el.getAttribute("aria-label")?.trim() || (f?.matches("label") ? (f.textContent ?? "").trim() : ""); return { t: t.replace(/\s+/g, " ").slice(0, 48), u }; }
+/** Isian angka yang sedang tampil, supaya hasil hitungan selalu dicatat bersama masukannya. */
+export function isianHalaman(page: HTMLElement): string[] { const out: string[] = []; page.querySelectorAll<HTMLInputElement>('input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"], input[type="range"]').forEach((el) => { if (!el.offsetParent || !el.value.trim() || el.closest(".mp-ap-ov, .mp-qs, .mp-flow, .mp-pd-kx")) return; const n = namaKolom(el); if (!n.t) return; const g = el.type === "range" ? el.closest(".mp-bt-slider")?.querySelector(".mp-bt-slv")?.textContent?.trim() : ""; out.push(`${n.t} ${g || `${el.value.trim().replace(".", ",")}${n.u ? " " + n.u : ""}`}${labelKolom(el)?.dataset.ag ? " (angka anggapan, belum diukur)" : ""}`); }); return [...new Set(out)].slice(0, 12); }
 const cur = (el: HTMLInputElement) => parseFloat(el.value.replace(",", "."));
-function pending(hub: HubView, fs: FF[]): FF[] { const p = PT(hub); return fs.filter((f) => { const t = targetOf(p, f, fs); return t !== null && !(Math.abs(cur(f.el) - t) < 0.01); }); }
+function pending(hub: HubView, fs: FF[]): FF[] { const p = PT(hub); return fs.filter((f) => { const t = targetOf(p, f, fs, hub); return t !== null && !(Math.abs(cur(f.el) - t) < 0.01); }); }
 /** Isi kolom satu per satu (halaman boleh menggambar ulang di antara pengisian). */
 export async function applyToPage(hub: HubView): Promise<number> {
 	let n = 0; const done = new Set<string>();
 	for (let i = 0; i < 16; i++) {
 		const page = hub.bodyEl.querySelector<HTMLElement>(".mp-page"); if (!page) break;
-		const fs = scanFields(page); const p = PT(hub);
+		const fs = scanFields(page, hub); const p = PT(hub);
 		const idx: Record<string, number> = {};
-		const cand = fs.map((f) => ({ f, key: `${f.k}:${(idx[f.k] = (idx[f.k] ?? -1) + 1)}` })).find(({ f, key }) => { if (done.has(key)) return false; const t = targetOf(p, f, fs); return t !== null && !(Math.abs(cur(f.el) - t) < 0.01); });
+		const cand = fs.map((f) => ({ f, key: `${f.k}:${(idx[f.k] = (idx[f.k] ?? -1) + 1)}` })).find(({ f, key }) => { if (done.has(key)) return false; const t = targetOf(p, f, fs, hub); return t !== null && !(Math.abs(cur(f.el) - t) < 0.01); });
 		if (!cand) break;
 		done.add(cand.key);
-		const t = targetOf(p, cand.f, fs)!; const el = cand.f.el;
+		const t = targetOf(p, cand.f, fs, hub)!; const el = cand.f.el;
 		el.value = el.type === "number" ? String(t) : String(t).replace(".", ",");
 		el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
-		el.closest(".mp-k-inbox, .mp-k-field")?.addClass("mp-ap-filled");
+		el.closest(".mp-k-inbox, .mp-k-field, .mp-bt-numb")?.addClass("mp-ap-filled"); { const q = faktaKolom(hub, cand.f.k); if (q) el.title = `Dari rekam pasien: ${teksNilai(q.n.f)}, ${q.n.f.src.t}, ${lamaTeks(q.n.f.at)}`; }
 		n++; await sleep(70);
 	}
 	return n;
+}
+/** Dipakai bilah konteks: isi kolom halaman, dan berapa kolom yang masih berbeda dari data pasien. */
+export const isiHalaman = applyToPage;
+export const kolomKurang = (hub: HubView, page: HTMLElement): number => (PT(hub).setAt ? pending(hub, scanFields(page, hub)).length : 0);
+/**
+ * Berat, tinggi, dan umur yang sudah terisi saat halaman dibuka hanyalah angka bawaan supaya bentuk hitungannya terlihat; bukan data siapa pun.
+ * Kolomnya diberi tanda sampai diubah, atau sampai nilainya memang diketahui dari rekam pasien. Tanda yang sama ikut bila hasilnya dimasukkan ke catatan.
+ */
+const BAWAAN: Partial<Record<FK, number[]>> = { w: [60, 50, 65, 70, 12, 6.5, 15], h: [165, 170, 160, 86], ageY: [30, 35, 40, 25, 45, 4], ageM: [24, 18, 12] };
+const HAL_ANGGAP = new Set<string>([...HITUNG, ..."manestesi mtropis mresus mrxcheck mrxpro mskor mpediatri mobstetri mracik mneonat mlaut migd mgadar".split(" ")]);
+const DISENTUH = new Set<string>();
+const labelKolom = (el: HTMLElement) => el.closest(".mp-k-field, .mp-bt-num, .mp-bt-slider, label")?.querySelector<HTMLElement>(".mp-k-label, .mp-bt-numl, .mp-bt-sll") ?? null;
+export function tandaAnggapan(hub: HubView) {
+	const page = hub.bodyEl?.querySelector<HTMLElement>(".mp-page"); if (!page || !HAL_ANGGAP.has(hub.page)) return; const p = PT(hub), pid = p.setAt ? p.pid ?? "" : "", kunci = (el: HTMLElement) => `${hub.page}|${pid}|${labelKolom(el)?.textContent ?? ""}`;
+	const cek = () => { const fs = scanFields(page), kata = pid ? "anggapan" : "contoh"; for (const f of fs) { const l = labelKolom(f.el); if (!l) continue; const q = BAWAAN[f.k], awal = !!q && q.includes(cur(f.el)) && !DISENTUH.has(kunci(f.el)), t = p.setAt ? targetOf(p, f, fs) : null, sama = t !== null && Math.abs(cur(f.el) - t) < 0.01, tanda = t !== null ? "belum dari pasien" : kata; if (awal && !sama) { if (l.dataset.ag !== tanda) l.dataset.ag = tanda; l.dataset.agp = "1"; } else if (l.dataset.ag && (sama || l.dataset.agp || DISENTUH.has(kunci(f.el)))) { delete l.dataset.ag; delete l.dataset.agp; } } };
+	cek(); if (page.dataset.agp) return; page.dataset.agp = "1"; const sentuh = (e: Event) => { const el = e.target; if (el instanceof HTMLInputElement && e.isTrusted) { const l = labelKolom(el); DISENTUH.add(kunci(el)); if (l?.dataset.ag) delete l.dataset.ag; } }; page.addEventListener("input", sentuh, true);
+	/* tombol kurang dan tambah pada kolom angka juga berarti nilainya dipilih pengguna */ page.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest?.(".mp-k-step, .mp-k-inbox button, .mp-bt-num button"); if (b && e.isTrusted) { const i = b.closest(".mp-k-field, .mp-bt-num")?.querySelector<HTMLInputElement>("input"); if (i) { DISENTUH.add(kunci(i)); const l = labelKolom(i); if (l?.dataset.ag) delete l.dataset.ag; } } }, true);
 }
 const dismissed = new Set<string>();
 function fillPill(hub: HubView) {
 	const root = hub.contentEl; const old = root.querySelector<HTMLElement>(".mp-ap-pill");
 	const p = PT(hub); if (!p.setAt || dismissed.has(hub.page)) { old?.remove(); return; }
-	const page = hub.bodyEl.querySelector<HTMLElement>(".mp-page"); if (!page) { old?.remove(); return; }
-	const fs = pending(hub, scanFields(page)); if (!fs.length) { old?.remove(); return; }
+	const page = hub.bodyEl.querySelector<HTMLElement>(".mp-page"); if (!page || page.querySelector(":scope > .mp-pd-kx")) { old?.remove(); return; } // 10.1: tombolnya ada di bilah konteks
+	const fs = pending(hub, scanFields(page, hub)); if (!fs.length) { old?.remove(); return; }
 	// 5.9.1: pil yang sama tetap di tempatnya (dulu dihapus & muncul lagi beranimasi setiap halaman digambar ulang)
 	const sig = `${hub.page}|${p.type}|${p.sex}|${p.name ?? ""}|${ptShort(p)}|${fs.length}`;
 	if (old && old.dataset.sig === sig) return;
@@ -258,12 +282,12 @@ const FLOW: Partial<Record<Page, [Page, string][]>> = {
 	micd: [["medcppt", "Masukkan ke CPPT"], ["msurat", "Surat"]],
 	mgiziklinis: [["mkronis", "Pasien kronis"], ["mleaflet", "Leaflet edukasi"]],
 };
-const NO_FLOW = new Set<string>(["med", "mpusat", "mronde", "medanat", "mlukabakar", "mdermatom", "mneuro", "melektroda", "mpomodoro", "mlayar", "mkios", "mbinder"]);
+const NO_FLOW = new Set<string>(["med", "mpusat", "mpasien", "mronde", "medanat", "mlukabakar", "mdermatom", "mneuro", "melektroda", "mpomodoro", "mlayar", "mkios", "mbinder", "minternsip", "mkonsul", "mrujuk"]);
 export function flowStrip(hub: HubView, host: HTMLElement) {
 	if (NO_FLOW.has(hub.page)) return;
 	const next = (FLOW[hub.page] ?? []).filter(([p]) => PAGES[p] && p !== hub.page);
 	const pz = pusatOf(hub.page);
-	const rel = terkaitOf(hub.page, (p) => !!PAGES[p] && !next.some(([n]) => n === p));
+	const rg = ruangDari(hub.page), rel = rg ? [...new Set(rg.isi.map((x) => x.b.p))].filter((p) => p !== hub.page && !!PAGES[p] && !next.some(([n]) => n === p)) : terkaitOf(hub.page, (p) => !!PAGES[p] && !next.some(([n]) => n === p));
 	const hasRes = !!host.querySelector(".mp-k-res");
 	if (!next.length && !rel.length && !hasRes) return;
 	const w = host.createDiv("mp-flow");
@@ -287,8 +311,8 @@ export function flowStrip(hub: HubView, host: HTMLElement) {
 		});
 	}
 	if (rel.length) {
-		const hh = w.createDiv({ cls: "mp-flow-h is-sub", text: `Terkait · ${pz!.e} Pusat ${pz!.t}` });
-		const all = hh.createEl("button", { cls: "mp-flow-all", text: "Lihat pusat →" }); all.onclick = () => openPusat(hub, pz!.id);
+		const hh = w.createDiv({ cls: "mp-flow-h is-sub", text: rg ? `Di ruang ${rg.n}` : pz ? `Lainnya di ${pz.t}` : "Halaman terkait" });
+		/* halaman di kelompok Beranda tidak punya halaman pusat sendiri */ if (pz) { const all = hh.createEl("button", { cls: "mp-flow-all", text: "Lihat semua" }); all.onclick = () => openPusat(hub, pz.id); }
 		const row = w.createDiv("mp-flow-rel");
 		for (const pg of rel) { const m = PAGES[pg]!; const b = row.createEl("button", { cls: "mp-flow-chip", attr: { "data-page": pg } }); b.style.setProperty("--c", m.color); setIcon(b.createSpan("mp-flow-cic"), m.icon); b.createSpan({ text: m.label }); b.onclick = () => hub.navigate(pg); }
 	}
@@ -304,8 +328,8 @@ export function harvest(hub: HubView): string {
 		if (l && v && v !== "–") lines.push(`- ${l}: ${v}${sub ? ` (${sub})` : ""}`);
 	});
 	if (!lines.length) return "";
-	const p = PT(hub);
-	return `${PAGES[hub.page]?.label ?? "Kalkulator"} — ${new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}${p.setAt ? ` (pasien ${ptShort(p)})` : ""}\n${[...new Set(lines)].slice(0, 14).join("\n")}`;
+	const p = PT(hub), isi = isianHalaman(page);
+	return `${PAGES[hub.page]?.label ?? "Kalkulator"} — ${new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}${p.setAt ? ` (pasien ${ptShort(p)})` : ""}\n${[...new Set(lines)].slice(0, 14).join("\n")}${isi.length ? `\nMasukan: ${isi.join("; ")}` : ""}`;
 }
 
 /** Kartu pasien aktif di beranda: akses cepat ke alat yang memakai data pasien. */
@@ -346,7 +370,7 @@ export function attention(hub: HubView): Att[] {
 			if (v.cr !== undefined && v.cr >= 2) crit.push(`Kreatinin ${v.cr}`); if (v.lak !== undefined && v.lak >= 4) crit.push(`Laktat ${v.lak}`); if (v.inr !== undefined && v.inr >= 3) crit.push(`INR ${v.inr}`);
 			if (crit.length) out.push({ lvl: crit.length > 1 ? 3 : 2, ic: "🧪", t: `${p.name} — lab perlu tindak lanjut`, s: crit.join(" · "), go: () => { void import("./f-labtren").then((m) => m.labTrenFor(hub, p.id)); } });
 		}
-		if (p.ctrl && p.ctrl === new Date().toISOString().slice(0, 10)) out.push({ lvl: 1, ic: "📅", t: `${p.name} — jadwal kontrol hari ini`, s: "Siapkan resep & evaluasi", go: goP(p.id) });
+		if (p.ctrl && p.ctrl === isoDay()) out.push({ lvl: 1, ic: "📅", t: `${p.name} — jadwal kontrol hari ini`, s: "Siapkan resep & evaluasi", go: goP(p.id) });
 	}
 	try {
 		for (const h of rxs(hub).hist.filter((h) => h.abx && act.some((p) => p.id === h.pid))) {
@@ -398,14 +422,14 @@ export function intents(hub: HubView, Q: string): Group | null {
 		const months = patch.ageY !== undefined ? patch.ageY * 12 + (patch.ageM ?? 0) : ageMonths(PT(hub));
 		const lab = [patch.ageY !== undefined ? ageText(months) : "", patch.w !== undefined ? `${f1(patch.w)} kg${patch.wAuto ? " (perkiraan)" : ""}` : "", patch.sex ? (patch.sex === "P" ? "♀" : "♂") : ""].filter(Boolean).join(" · ");
 		const pp = patch;
-		hits.push({ t: `Jadikan pasien aktif: ${lab}`, s: "Terbawa ke dosis, resep, kalkulator & skor — kolom BB/usia bisa diisi otomatis", ic: "👤", c: "#0d9488", go: () => { delete PT(hub).name; delete PT(hub).pid; touch(hub, pp); hub.renderPage(); new Notice(`👤 Pasien aktif: ${ptShort(PT(hub))}`); } });
+		hits.push({ t: `Jadikan pasien aktif: ${lab}`, s: "Dipakai dosis, resep, dan kalkulator tanpa rekam pasien", ic: "👤", c: "#0d9488", go: () => { lepasPasien(hub, true); touch(hub, pp); hub.syncTop(); hub.renderPage(); new Notice(`👤 Pasien aktif: ${ptShort(PT(hub))}`); } });
 	}
 	const rest = q.replace(/(\d+(?:\.\d+)?)\s*(kg|kilo|th|thn|tahun|yo|bl|bln|bulan)\b/g, " ").replace(/\b(dosis|berapa|untuk|anak|dewasa|pasien|laki|perempuan|pria|wanita|hitung|obat|tn|ny|hamil|bumil|bayi|balita|usia|umur|bb|kg)\b/g, " ").replace(/\s+/g, " ").trim();
 	if (rest.length >= 3 && (patch || /\bdosis\b/.test(q))) {
 		const ds = searchDrugs(rest, allDrugs(hub.plugin)).slice(0, 2);
 		for (const d of ds) {
 			const pp = patch;
-			hits.push({ t: `Hitung dosis ${d.name}${pp?.w ? ` · ${f1(pp.w)} kg` : ` · ${ptShort(PT(hub))}`}`, s: `${d.cls} — langsung ke kalkulator dosis${pp ? " dengan data pasien ini" : " (pasien aktif)"}`, ic: "💊", c: "#7c3aed", go: () => { if (pp) { delete PT(hub).name; delete PT(hub).pid; touch(hub, pp); } calcDrug(hub, d.id); } });
+			hits.push({ t: `Hitung dosis ${d.name}${pp?.w ? ` · ${f1(pp.w)} kg` : ` · ${ptShort(PT(hub))}`}`, s: `${d.cls} — langsung ke kalkulator dosis${pp ? " dengan data pasien ini" : " (pasien aktif)"}`, ic: "💊", c: "#7c3aed", go: () => { if (pp) { lepasPasien(hub, true); touch(hub, pp); hub.syncTop(); } calcDrug(hub, d.id); } });
 		}
 	}
 	const pm = Q.match(/^\s*(aktifkan|aktif|pilih)\s+(.+)/i);
@@ -429,7 +453,7 @@ export function seedDemo(hub: HubView) {
 	const ids: string[] = [];
 	P.forEach(([name, sex, age, room, bed, al, dx, vit, t, s], i) => {
 		const id = uid(); ids.push(id);
-		c.patients.push({ id, name, rm: `DM-00${i + 1}`, sex, dob: "", age, addr: "", allergy: al, room, bed, dpjp: "", created: N - (i + 2) * d, admit: new Date(N - (i + 2) * d).toISOString().slice(0, 10), demo: true } as CpptPatient);
+		c.patients.push({ id, name, rm: `DM-00${i + 1}`, sex, dob: "", age, addr: "", allergy: al, room, bed, dpjp: "", created: N - (i + 2) * d, admit: isoDay(new Date(N - (i + 2) * d)), demo: true } as CpptPatient);
 		const DX = dx.map(([n, icd]) => ({ name: n, icd }));
 		c.notes.push({ id: uid(), pid: id, t: t - d, s: "Masuk rawat. " + s, o: "KU sedang", a: dx[0][0], p: "Terapi awal sesuai PPK", instr: "", vit: {}, dx: DX, by: "" });
 		c.notes.push({ id: uid(), pid: id, t, s, o: "KU sedang, kesadaran CM", a: dx[0][0], p: "Lanjutkan terapi, evaluasi klinis & lab", instr: "", vit, dx: DX, by: "" });
@@ -459,7 +483,7 @@ export function clearDemo(hub: HubView) {
 	const L = store<{ labs: Record<string, unknown> }>(hub, "labs", () => ({ labs: {} })); for (const id of ids) delete L.labs[id];
 	const R = rxs(hub); R.hist = R.hist.filter((h) => !ids.has(h.pid));
 	const K = ks(hub); K.visits = K.visits.filter((v) => !ids.has(v.pid));
-	const p = PT(hub); if (p.pid && ids.has(p.pid)) clearActive(hub);
+	for (const id of ids) hapusKonteks(hub, id);
 	hub.plugin.requestSave(); new Notice("Data contoh dihapus.");
 }
 const DEMO_PAGES = new Set<string>(["mpasien", "medcppt", "mbed", "mdasbor", "mlabtren", "mkronis", "mrme", "mqr", "migd", "mpoli", "mantrean", "medjaga", "mlayar", "mgeriatri", "mjiwa"]);
@@ -482,7 +506,8 @@ function demoCta(hub: HubView, page: HTMLElement) {
 
 // ================================================================ kait setelah halaman digambar
 export function afterRender(hub: HubView, page: HTMLElement) {
+	try { bilahKonteks(hub, page); } catch (e) { console.error(e); }
 	try { demoCta(hub, page); } catch (e) { console.error(e); }
 	try { flowStrip(hub, page); } catch (e) { console.error(e); }
-	window.setTimeout(() => { try { fillPill(hub); } catch (e) { console.error(e); } }, 120);
+	window.setTimeout(() => { try { tandaAnggapan(hub); fillPill(hub); } catch (e) { console.error(e); } }, 120);
 }

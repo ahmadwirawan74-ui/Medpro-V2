@@ -3,7 +3,7 @@ import { setIcon } from "obsidian";
 import { lukisJantung } from "./jantung";
 import { NORMAL, susun } from "./ekg12";
 import { MDL, type Hsl, type Mdl, type Par } from "./data/fisio";
-import { blokRujukan, btn, chip, dsToast, geseran, gudang, ib, isi9, kanvas, kurangGerak, labelSim, pane, putar, saatLepas, seg, simpan, simpanTeks, status, tag, type HubView, type Tone } from "./dasar";
+import { blokRujukan, btn, chip, dsToast, geseran, gudang, ib, isi9, kanvas, kurangGerak, labelSim, pane, putar, saatLepas, simpan, simpanTeks, status, type HubView, type Tone } from "./dasar";
 import { copyText } from "../medis";
 
 interface FS { m: string; p: Record<string, Record<string, number>>; bd: boolean; dsr: Record<string, Record<string, number>> | null; anim: boolean; gr: string }
@@ -45,7 +45,7 @@ export function renderFisiologi(hub: HubView, el: HTMLElement) {
 	const pa = pane(kn, { title: "Yang perlu diingat", icon: "lightbulb" }); for (const a of m.aj) pa.createDiv({ cls: "mp-9-bl", text: a });
 	const teks = () => [`${m.t} — simulator fisiologi MedPro (model pendidikan)`, "", "Parameter:", ...m.p.map((q) => `- ${q.t}: ${koma(P[q.id], q.st < 1 ? 1 : 0)} ${q.u}`), "", "Hasil:", ...m.h.map((h) => `- ${h.t}: ${koma(H[h.id], h.des ?? 1)} ${h.u}`.trim()), "", "Rumus:", ...m.rum.map((r) => `- ${r}`), "", "Asumsi:", ...m.asumsi.map((r) => `- ${r}`)].join("\n");
 	const ae = pa.createDiv("mp-acts"); btn(ae, "Salin", "copy", () => void copyText(teks(), "Hasil disalin"), "", { sm: true }); btn(ae, "Simpan catatan", "file-plus", async () => { const p = await simpanTeks(hub, "Fisiologi", m.t, "md", `# ${m.t}\n\n${teks()}\n`); dsToast(hub.contentEl, `Tersimpan: ${p}`, { kind: "success" }); }, "ghost", { sm: true });
-	kartu(); saatLepas(el, () => pt.henti()); void seg; void tag;
+	kartu(); saatLepas(el, () => pt.henti()); 
 }
 const setIk = (b: HTMLElement, n: string) => setIcon(b, n);
 /** Siklus per detik: jantung dan paru mengikuti frekuensinya. */

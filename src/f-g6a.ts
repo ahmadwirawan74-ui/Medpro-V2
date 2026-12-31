@@ -7,7 +7,7 @@
  * Permenkes 27/2017 Pedoman PPI; WHO 5 Moments for Hand Hygiene; IHI bundles (VAP, CLABSI, CAUTI, SSI).
  */
 import type { HubView } from "./hub-view";
-import { alertBox, btn, card, fmtN, note, seg, store } from "./kit";
+import { alertBox, btn, card, seg, store } from "./kit";
 import { md, refPage } from "./f-ref";
 import { play } from "./sound";
 
@@ -220,4 +220,4 @@ export function renderPpi(hub: HubView, el: HTMLElement) {
 	refPage(hub, el, { key: "ppi", icon: "shield-check", title: "PPI & APD", sub: "Urutan memakai & melepas APD beranimasi, jenis isolasi berdasarkan transmisi, kebersihan tangan, dan bundel pencegahan infeksi", color: "#0284c7",
 		tabs: [["apd", "APD", "shirt", apdTab], ["iso", "Isolasi & tangan", "hand", ISO], ["bundle", "Bundel infeksi", "list-checks", BUNDLE]], foot: "Rujukan: CDC (urutan APD), HICPAC 2007, Permenkes 27/2017 Pedoman PPI, WHO hand hygiene." });
 }
-void fmtN; void note;
+

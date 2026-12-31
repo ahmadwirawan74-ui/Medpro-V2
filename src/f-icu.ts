@@ -3,10 +3,11 @@
  * Sumber: konsensus ADA 2024, nomogram Raschke (Ann Intern Med 1993) / ACCP, ARDSNet (NEJM 2000), Berlin ARDS 2012, Roca 2019 (ROX),
  * pedoman transfusi Kemenkes/PMI & AABB 2023, ACC 2020 (pembalikan antikoagulan). Selalu sesuaikan protokol RS.
  */
+import { isianObjek} from "./shell/state";
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { addTask, patientSelect } from "./f-common";
-import { alertBox, bullets, btn, card, clamp, fmtN, grid, kv, meter, note, num, pageHead, result, save, seg, select, store, table, tabs, toggle, Tone } from "./kit";
+import { lengkap, belumHasil, alertBox, bullets, btn, card, clamp, fmtN, grid, kv, meter, note, num, pageHead, result, save, seg, select, store, table, tabs, toggle, Tone } from "./kit";
 
 interface IS { w: number; h: number; sex: "L" | "P"; pid: string }
 const shared = (hub: HubView) => store<IS>(hub, "icu", () => ({ w: 60, h: 165, sex: "L", pid: "" }));
@@ -16,9 +17,9 @@ const uiT = { tab: "dosis" };
 
 function bbRow(hub: HubView, el: HTMLElement, s: IS, rerender: () => void, height = false) {
 	const r = el.createDiv("mp-k-row");
-	num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); rerender(); } }, { unit: "kg", w: "120px" });
+	num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); rerender(); } }, { tetap: () => s.w, unit: "kg", w: "120px" });
 	if (height) {
-		num(r, "Tinggi badan", s.h, (v) => { if (v > 0) { s.h = v; save(hub); rerender(); } }, { unit: "cm", w: "120px" });
+		num(r, "Tinggi badan", s.h, (v) => { if (v > 0) { s.h = v; save(hub); rerender(); } }, { tetap: () => s.h, unit: "cm", w: "120px" });
 		seg(r, [["L", "Laki-laki"], ["P", "Perempuan"]], s.sex, (v) => { s.sex = v; save(hub); rerender(); }, "Jenis kelamin");
 	}
 }
@@ -42,7 +43,8 @@ export function renderInfus(hub: HubView, el: HTMLElement) {
 /** Satu protokol infus tanpa kepala & tab (dipakai ruang kalkulator). */
 export function renderDrip(hub: HubView, el: HTMLElement, id: string) { const s = shared(hub), draw = () => { el.empty(); ({ insulin, heparin, kalium, mg: magnes, vaso } as Record<string, (h: HubView, e: HTMLElement, s: IS, d: () => void) => void>)[id]?.(hub, el, s, draw); }; draw(); }
 
-const IN = { gd: 400, prev: NaN, k: 4.5, type: "kad" as "kad" | "hhs", conc: 1, cur: NaN };
+/* 11.0: hasil pemeriksaan pasien selalu mulai kosong; hanya setelan (target, konsentrasi, jalur) yang punya nilai awal */
+const IN = { gd: NaN, prev: NaN, k: NaN, type: "kad" as "kad" | "hhs", conc: 1, cur: NaN }; isianObjek("icu.insulin", IN);
 function insulin(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const b = card(el, { title: "Insulin reguler intravena", icon: "droplets", sub: "Pengenceran standar 50 unit dalam 50 mL NaCl 0,9% (1 unit/mL)" });
 	bbRow(hub, b, s, draw);
@@ -56,7 +58,7 @@ function insulin(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const out = el.createDiv();
 	const upd = () => {
 		out.empty();
-		const w = s.w;
+		const w = s.w; if (!lengkap(IN.k, IN.gd)) { belumHasil(out, "Laju insulin", !lengkap(IN.k) ? "Isi kalium dulu. Insulin ditunda bila kalium < 3,5 mEq/L" : "Isi gula darah sekarang", true); return; }
 		if (IN.k < 3.5) { alertBox(out, "red", "TUNDA insulin — kalium < 3,5 mEq/L", ["Beri KCl 10–20 mEq/jam (jalur sentral bila >10 mEq/jam) sampai K ≥ 3,5, cek ulang tiap 1–2 jam.", "Insulin memindahkan K ke intrasel → risiko aritmia fatal."]); return; }
 		const start = IN.type === "kad" ? 0.1 * w : 0.05 * w;
 		let rate = isFinite(IN.cur) ? IN.cur : start;
@@ -92,7 +94,7 @@ function insulin(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	upd();
 }
 
-const HP = { ind: "vte" as "vte" | "acs", aptt: NaN, rate: NaN, conc: 100 };
+const HP = { ind: "vte" as "vte" | "acs", aptt: NaN, rate: NaN, conc: 100 }; isianObjek("icu.heparin", HP);
 function heparin(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const b = card(el, { title: "Nomogram heparin (UFH) berbasis berat badan", icon: "activity", sub: "Raschke: target aPTT 1,5–2,3× kontrol (≈ 46–70 detik; sesuaikan lab setempat)" });
 	bbRow(hub, b, s, draw);
@@ -139,7 +141,7 @@ function heparin(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	upd();
 }
 
-const KP = { k: 3.0, route: "perifer" as "perifer" | "sentral", renal: false };
+const KP = { k: NaN, route: "perifer" as "perifer" | "sentral", renal: false }; isianObjek("icu.kalium", KP);
 function kalium(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const b = card(el, { title: "Koreksi hipokalemia", icon: "zap", sub: "Perkiraan: tiap 10 mEq KCl menaikkan K serum ±0,1 mEq/L (bervariasi)" });
 	const r = b.createDiv("mp-k-row");
@@ -150,7 +152,7 @@ function kalium(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const upd = () => {
 		out.empty();
 		const k = KP.k;
-		if (!isFinite(k)) return;
+		if (!isFinite(k)) { belumHasil(out, "Tingkat hipokalemia", "Isi kalium serum", true); return; }
 		let tone: Tone = "green", sev = "Normal", need = "Tidak perlu koreksi", dose = 0;
 		if (k < 2.5) { tone = "red"; sev = "Hipokalemia berat"; dose = 100; need = "80–120 mEq dalam 24 jam, IV dengan monitor EKG"; }
 		else if (k < 3.0) { tone = "red"; sev = "Hipokalemia sedang"; dose = 70; need = "60–80 mEq; IV bila ada gejala/EKG abnormal/tidak bisa oral"; }
@@ -178,14 +180,14 @@ function kalium(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	upd();
 }
 
-const MG = { mg: 1.3, ctx: "hipo" as "hipo" | "pe" | "torsade" | "asma" };
+const MG = { mg: NaN, ctx: "hipo" as "hipo" | "pe" | "torsade" | "asma" }; isianObjek("icu.magnesium", MG);
 function magnes(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const b = card(el, { title: "Magnesium sulfat IV", icon: "atom", sub: "MgSO₄ 40%: 1 mL = 400 mg (ampul 25 mL = 10 g) · MgSO₄ 20%: 1 mL = 200 mg" });
 	seg(b, [["hipo", "Hipomagnesemia"], ["pe", "Preeklamsia/eklamsia"], ["torsade", "Torsade de pointes"], ["asma", "Asma berat"]], MG.ctx, (v) => { MG.ctx = v; draw(); }, "Indikasi");
 	if (MG.ctx === "hipo") num(b, "Mg serum", MG.mg, (v) => { MG.mg = v; draw(); }, { unit: "mg/dL", w: "130px", hint: "Normal 1,7–2,2 mg/dL" });
 	const out = el.createDiv();
 	if (MG.ctx === "hipo") {
-		const m = MG.mg;
+		const m = MG.mg; if (!lengkap(m)) { belumHasil(out, "Saran dosis", "Isi kadar magnesium serum", true); return; }
 		const rows = m < 1.0 ? ["4–8 g MgSO₄ IV dalam 12–24 jam (berat); bila kejang/aritmia: 1–2 g dalam 5–15 menit dulu", "red"] : m < 1.5 ? ["2–4 g MgSO₄ IV dalam 4–12 jam", "amber"] : m < 1.7 ? ["1–2 g MgSO₄ IV dalam 1–2 jam, atau oral", "amber"] : ["Tidak perlu koreksi", "green"];
 		result(grid(out, 200), { label: "Saran dosis", value: rows[0], tone: rows[1] as Tone, icon: "atom" });
 		note(out, "Gangguan ginjal: kurangi 50% dan pantau ketat. Cek ulang Mg 6–12 jam setelah selesai.", "amber");
@@ -204,7 +206,7 @@ const VZ: Record<string, { name: string; unit: "mcgkgmin" | "mcgmin" | "Umin"; r
 	vaso: { name: "Vasopresin", unit: "Umin", range: "0,03 (tetap; maks 0,04)", conc: [["20 U / 100 mL (0,2 U/mL)", 0.2], ["20 U / 50 mL (0,4 U/mL)", 0.4]], start: 0.03, step: "Dosis tetap, tidak dititrasi", note: "Ditambahkan bila NE ≥ 0,25 mcg/kg/menit untuk mengurangi dosis NE." },
 	ntg: { name: "Nitrogliserin", unit: "mcgmin", range: "5–200", conc: [["50 mg / 250 mL (200 mcg/mL)", 200], ["10 mg / 50 mL (200 mcg/mL)", 200]], start: 10, step: "Naikkan 5–10 mcg/menit tiap 3–5 menit", note: "Edema paru hipertensif, SKA dengan nyeri berlanjut. KI: sildenafil < 24–48 jam, infark ventrikel kanan, TD sistolik < 90." },
 };
-const VP = { d: "ne", ci: 0, dose: NaN };
+const VP = { d: "ne", ci: 0, dose: NaN }; isianObjek("icu.vaso", VP);
 function vaso(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const b = card(el, { title: "Titrasi vasopresor & inotropik", icon: "gauge" });
 	const v = VZ[VP.d];
@@ -233,7 +235,7 @@ function vaso(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 // ================================================================ VENTILATOR & OKSIGEN
 const OX: [string, string, string, string][] = [["Nasal kanul", "1–6 L/menit", "24–44%", "≈ 21% + 4% per L/menit"], ["Masker sederhana", "5–10 L/menit", "35–55%", "Minimal 5 L/menit agar CO₂ tidak terhirup ulang"], ["Masker rebreathing parsial", "6–10 L/menit", "35–60%", "Kantong harus tetap mengembang"], ["Masker non-rebreathing (NRM)", "10–15 L/menit", "60–90%", "Untuk hipoksemia berat jangka pendek"], ["Venturi", "Sesuai warna (2–15 L/menit)", "24–60% (tepat)", "Biru 24%, putih 28%, kuning 35%, merah 40%, hijau 60%"], ["HFNC", "30–60 L/menit", "21–100% (diatur)", "Pantau indeks ROX"], ["NIV (CPAP/BiPAP)", "—", "21–100%", "Edema paru, PPOK eksaserbasi dengan asidosis respiratorik"]];
 const ARDSNET: [number, string][] = [[0.3, "5"], [0.4, "5–8"], [0.5, "8–10"], [0.6, "10"], [0.7, "10–14"], [0.8, "14"], [0.9, "14–18"], [1.0, "18–24"]];
-const VS = { mlkg: 6, rr: 18, peep: 5, fio2: 0.5, pao2: NaN, paco2: NaN, ph: NaN, pplat: NaN, spo2: 95, rox_f: 0.5, rox_rr: 24, target: 40 };
+const VS = { mlkg: 6, rr: 18, peep: 5, fio2: 0.5, pao2: NaN, paco2: NaN, ph: NaN, pplat: NaN, spo2: NaN, rox_f: NaN, rox_rr: NaN, target: 40 }; isianObjek("icu.ventilator", VS);
 export function renderVent(hub: HubView, el: HTMLElement) {
 	const s = shared(hub);
 	pageHead(el, { icon: "wind", title: "Ventilator & terapi oksigen", sub: "Setelan awal ventilator berbasis berat badan ideal (ARDS), tabel FiO₂ alat oksigen, HFNC & indeks ROX, serta penyesuaian setelan dari hasil AGD", color: "#0284c7" });
@@ -319,7 +321,7 @@ function oxy(hub: HubView, el: HTMLElement) {
 	const out = b.createDiv();
 	const upd = () => {
 		out.empty();
-		if (!(VS.rox_f > 0 && VS.rox_rr > 0)) return;
+		if (!(VS.rox_f > 0 && VS.rox_rr > 0) || !lengkap(VS.spo2)) { belumHasil(out, "Indeks ROX", "Isi SpO₂, FiO₂, dan frekuensi napas", true); return; }
 		const rox = VS.spo2 / VS.rox_f / VS.rox_rr;
 		const tone: Tone = rox >= 4.88 ? "green" : rox < 3.85 ? "red" : "amber";
 		result(out, { label: "Indeks ROX", value: fmtN(rox, 2), tone, big: true, sub: rox >= 4.88 ? "≥ 4,88: risiko intubasi rendah — lanjutkan HFNC" : rox < 3.85 ? "< 3,85: risiko gagal HFNC tinggi — pertimbangkan intubasi" : "3,85–4,88: ulang penilaian 1–2 jam" });
@@ -332,7 +334,7 @@ function oxy(hub: HubView, el: HTMLElement) {
 }
 
 // ================================================================ TRANSFUSI & HEMATOLOGI
-const TR = { hb: 7, target: 10, plt: 15, fib: 100, child: false, kind: "prc" as "prc" | "wb" };
+const TR = { hb: NaN, target: 10, plt: NaN, fib: NaN, child: false, kind: "prc" as "prc" | "wb" }; isianObjek("icu.transfusi", TR);
 /** Bagian lanjutan transfusi (pembalikan antikoagulan & transfusi masif) dipakai halaman Transfusi 8. */
 export function renderTransfusiLanjut(hub: HubView, el: HTMLElement, which: "antikoag" | "masif") { const s = shared(hub); if (which === "antikoag") reversal(el, s); else massive(el, s); }
 export function renderTransfusi(hub: HubView, el: HTMLElement) {
@@ -353,7 +355,7 @@ export function renderTransfusi(hub: HubView, el: HTMLElement) {
 function trDose(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const b = card(el, { title: "Pasien", icon: "user" });
 	const r = b.createDiv("mp-k-row");
-	num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); draw(); } }, { unit: "kg", w: "120px" });
+	num(r, "Berat badan", s.w, (v) => { if (v > 0) { s.w = v; save(hub); draw(); } }, { tetap: () => s.w, unit: "kg", w: "120px" });
 	seg(r, [["d", "Dewasa"], ["a", "Anak"]], TR.child ? "a" : "d", (v) => { TR.child = v === "a"; draw(); }, "Pasien");
 	const w = s.w;
 	// PRC
@@ -377,14 +379,14 @@ function trDose(hub: HubView, el: HTMLElement, s: IS, draw: () => void) {
 	const tc = TR.child ? `${fmtN(10 * w, 0)}–${fmtN(15 * w, 0)} mL (10–15 mL/kg)` : `${Math.max(4, Math.round(w / 10))} unit TC donor tunggal (1 unit/10 kg) atau 1 unit apheresis`;
 	const gt = grid(t, 200);
 	result(gt, { label: "Dosis", value: tc, icon: "package", tone: "amber" });
-	result(gt, { label: "Indikasi?", value: TR.plt < 10 ? "Ya — profilaksis" : TR.plt < 20 ? "Bila demam/sepsis/perdarahan ringan" : TR.plt < 50 ? "Bila perdarahan aktif / prosedur invasif" : TR.plt < 100 ? "Bedah saraf/mata, perdarahan SSP" : "Umumnya tidak", tone: TR.plt < 10 ? "red" : TR.plt < 50 ? "amber" : "green", icon: "help-circle" });
+	if (!lengkap(TR.plt)) belumHasil(gt, "Indikasi?", "Isi jumlah trombosit"); else result(gt, { label: "Indikasi?", value: TR.plt < 10 ? "Ya — profilaksis" : TR.plt < 20 ? "Bila demam/sepsis/perdarahan ringan" : TR.plt < 50 ? "Bila perdarahan aktif / prosedur invasif" : TR.plt < 100 ? "Bedah saraf/mata, perdarahan SSP" : "Umumnya tidak", tone: TR.plt < 10 ? "red" : TR.plt < 50 ? "amber" : "green", icon: "help-circle" });
 	note(t, "Satu unit TC donor tunggal menaikkan trombosit ±5.000–10.000/µL pada dewasa. DBD: transfusi trombosit profilaksis TIDAK dianjurkan tanpa perdarahan bermakna.");
 	// FFP & cryo
 	const f = card(el, { title: "Plasma (FFP) & kriopresipitat", icon: "flask-round" });
 	num(f, "Fibrinogen", TR.fib, (v) => { TR.fib = v; draw(); }, { unit: "mg/dL", w: "150px" });
 	const gf = grid(f, 200);
 	result(gf, { label: "FFP", value: `${fmtN(10 * w, 0)}–${fmtN(15 * w, 0)}`, unit: "mL", sub: "10–15 mL/kg · indikasi: perdarahan + INR/aPTT > 1,5× normal, DIC, transfusi masif", icon: "flask-round" });
-	result(gf, { label: "Kriopresipitat", value: `${Math.max(1, Math.round(w / 10))}`, unit: "unit", sub: `1 unit/10 kg · ${TR.fib < 150 ? "Indikasi: fibrinogen < 150 mg/dL dengan perdarahan" : "Fibrinogen ≥ 150: umumnya tidak perlu"}`, tone: TR.fib < 150 ? "amber" : "green", icon: "snowflake" });
+	result(gf, { label: "Kriopresipitat", value: `${Math.max(1, Math.round(w / 10))}`, unit: "unit", sub: `1 unit/10 kg · ${!lengkap(TR.fib) ? "Isi fibrinogen untuk menilai indikasinya" : TR.fib < 150 ? "Indikasi: fibrinogen < 150 mg/dL dengan perdarahan" : "Fibrinogen ≥ 150: umumnya tidak perlu"}`, tone: !lengkap(TR.fib) ? "slate" : TR.fib < 150 ? "amber" : "green", icon: "snowflake" });
 }
 function abo(el: HTMLElement) {
 	const b = card(el, { title: "Kecocokan PRC (sel darah merah)", icon: "blend" });
@@ -406,7 +408,7 @@ function reaction(el: HTMLElement) {
 	];
 	table(card(el, { title: "Jenis reaksi & penanganan", icon: "siren" }), ["Jenis", "Tanda", "Tindakan"], rows);
 }
-const RV = { inr: 5, bleed: false, hep: 5000, hepH: 1, enox: 60, enoxH: 6 };
+const RV = { inr: NaN, bleed: false, hep: NaN, hepH: NaN, enox: NaN, enoxH: NaN }; isianObjek("icu.reversal", RV);
 function reversal(el: HTMLElement, s: IS) {
 	const w = card(el, { title: "Warfarin", icon: "pill" });
 	const r = w.createDiv("mp-k-row");
@@ -415,7 +417,7 @@ function reversal(el: HTMLElement, s: IS) {
 	const wo = w.createDiv();
 	const rerW = () => {
 		wo.empty();
-		const i = RV.inr;
+		const i = RV.inr; if (!lengkap(i)) { belumHasil(wo, "Pembalikan warfarin", RV.bleed ? "Isi INR untuk dosis PCC. Perdarahan mengancam nyawa: hentikan warfarin, vitamin K 10 mg IV pelan, dan jangan menunggu bila INR belum ada" : "Isi INR"); return; }
 		if (RV.bleed) {
 			const pcc = i < 4 ? 25 : i <= 6 ? 35 : 50;
 			alertBox(wo, "red", "Perdarahan mayor", [`Hentikan warfarin. Vitamin K 10 mg IV pelan (dalam 20–30 menit).`, `PCC 4-faktor ${pcc} U/kg = ${fmtN(pcc * s.w, 0)} unit (INR ${fmtN(i)}; maks berdasarkan 100 kg).`, `Bila PCC tidak tersedia: FFP 15 mL/kg = ${fmtN(15 * s.w, 0)} mL.`, "Cek INR 30 menit pasca PCC dan 6–12 jam kemudian."]);
@@ -430,14 +432,14 @@ function reversal(el: HTMLElement, s: IS) {
 	num(r2, "Heparin diberikan", RV.hep, (v) => { RV.hep = v; rerH(); }, { unit: "unit", w: "140px", hint: "Infus: hitung dosis 2–3 jam terakhir" });
 	num(r2, "Jam sejak dosis", RV.hepH, (v) => { RV.hepH = v; rerH(); }, { unit: "jam", w: "110px" });
 	const ho = h.createDiv();
-	const rerH = () => { ho.empty(); const f = RV.hepH <= 0.5 ? 1 : RV.hepH <= 2 ? 0.5 : 0.25; const p = Math.min(50, (RV.hep / 100) * f); result(ho, { label: "Protamin sulfat", value: fmtN(p, 0), unit: "mg IV", sub: `1 mg/100 U × faktor waktu ${f} (maks 50 mg), IV ≤ 5 mg/menit`, tone: "violet" }); };
+	const rerH = () => { ho.empty(); if (!lengkap(RV.hep, RV.hepH)) { belumHasil(ho, "Protamin sulfat", "Isi jumlah heparin dan jam sejak dosis"); return; } const f = RV.hepH <= 0.5 ? 1 : RV.hepH <= 2 ? 0.5 : 0.25; const p = Math.min(50, (RV.hep / 100) * f); result(ho, { label: "Protamin sulfat", value: fmtN(p, 0), unit: "mg IV", sub: `1 mg/100 U × faktor waktu ${f} (maks 50 mg), IV ≤ 5 mg/menit`, tone: "violet" }); };
 	rerH();
 	const e = card(el, { title: "Enoksaparin (LMWH)", icon: "syringe" });
 	const r3 = e.createDiv("mp-k-row");
 	num(r3, "Dosis enoksaparin terakhir", RV.enox, (v) => { RV.enox = v; rerE(); }, { unit: "mg", w: "160px" });
 	num(r3, "Jam sejak dosis", RV.enoxH, (v) => { RV.enoxH = v; rerE(); }, { unit: "jam", w: "110px" });
 	const eo = e.createDiv();
-	const rerE = () => { eo.empty(); const p = RV.enoxH <= 8 ? RV.enox : RV.enoxH <= 12 ? RV.enox * 0.5 : 0; result(eo, { label: "Protamin sulfat", value: p ? fmtN(Math.min(50, p), 0) : "Umumnya tidak perlu", unit: p ? "mg IV" : "", sub: RV.enoxH <= 8 ? "≤ 8 jam: 1 mg per 1 mg enoksaparin (maks 50 mg)" : RV.enoxH <= 12 ? "8–12 jam: 0,5 mg per 1 mg" : "> 12 jam: pertimbangkan bila perdarahan berlanjut", tone: "violet" }); note(eo, "Protamin hanya menetralkan ±60% aktivitas anti-Xa LMWH."); };
+	const rerE = () => { eo.empty(); if (!lengkap(RV.enox, RV.enoxH)) { belumHasil(eo, "Protamin sulfat", "Isi dosis enoksaparin terakhir dan jam sejak dosis"); return; } const p = RV.enoxH <= 8 ? RV.enox : RV.enoxH <= 12 ? RV.enox * 0.5 : 0; result(eo, { label: "Protamin sulfat", value: p ? fmtN(Math.min(50, p), 0) : "Umumnya tidak perlu", unit: p ? "mg IV" : "", sub: RV.enoxH <= 8 ? "≤ 8 jam: 1 mg per 1 mg enoksaparin (maks 50 mg)" : RV.enoxH <= 12 ? "8–12 jam: 0,5 mg per 1 mg" : "> 12 jam: pertimbangkan bila perdarahan berlanjut", tone: "violet" }); note(eo, "Protamin hanya menetralkan ±60% aktivitas anti-Xa LMWH."); };
 	rerE();
 	table(card(el, { title: "Antikoagulan oral langsung (DOAC)", icon: "pill" }), ["Obat", "Pembalikan spesifik", "Bila tidak tersedia"], [["Dabigatran", "Idarusizumab 5 g IV", "Hemodialisis; PCC 50 U/kg"], ["Rivaroksaban / apiksaban / edoksaban", "Andeksanet alfa", "PCC 4-faktor 50 U/kg; arang aktif bila < 2–4 jam"], ["Fibrinolitik (alteplase/streptokinase)", "Kriopresipitat 10 unit, asam traneksamat 1 g IV", "FFP, trombosit bila perlu"]]);
 }

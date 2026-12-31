@@ -208,11 +208,6 @@ export function planeBasis(n: V3, up: V3 = [0, 1, 0]): { u: V3; v: V3 } {
 
 // ================================================================ KELAS JARINGAN
 export enum T { NONE = 0, FAT, SKIN, MUSCLE, BONE, CART, DENSE, LUNG, AIR, HEART, BLOOD, LIVER, SPLEEN, KIDNEY, PANC, GLAND, GIW, GAS, FLUID, GM, WM, NERVE, DISC, LYMPH, LENS, BREAST, FETUS, MEMB, VEIN, MARROW }
-export const T_NAME: Record<number, string> = {
-	0: "udara", 1: "lemak/jaringan ikat", 2: "kulit", 3: "otot", 4: "tulang", 5: "tulang rawan", 6: "tendon/ligamen/fasia", 7: "paru", 8: "udara (saluran napas)", 9: "miokardium",
-	10: "darah (arteri)", 11: "hati", 12: "limpa", 13: "ginjal", 14: "pankreas", 15: "kelenjar", 16: "dinding saluran cerna", 17: "gas usus", 18: "cairan", 19: "substansia grisea",
-	20: "substansia alba", 21: "saraf", 22: "diskus", 23: "kelenjar getah bening", 24: "lensa", 25: "payudara", 26: "janin/plasenta", 27: "selaput", 28: "darah (vena)", 29: "sumsum tulang",
-};
 interface TInfo { t: T; lumen?: T }
 const TCACHE = new WeakMap<AObj, TInfo>();
 /** Kelas jaringan objek (dengan isi rongga untuk organ berongga). */
@@ -322,9 +317,7 @@ export interface SliceRaster {
 	objs: AObj[];
 }
 /** Proyeksi titik dunia → piksel raster. */
-export function toPx(r: SliceRaster, p: V3): [number, number] { const d = vsub(p, r.org); return [(vdot(d, r.u) - r.u0) / r.px, (r.v0 - vdot(d, r.v)) / r.px]; }
 /** Piksel → titik dunia. */
-export function fromPx(r: SliceRaster, x: number, y: number): V3 { const a = r.u0 + x * r.px, b = r.v0 - y * r.px; return vadd(r.org, vadd(vmul(r.u, a), vmul(r.v, b))); }
 
 /** Kurva terbuka yang celah ujungnya kecil dibanding panjangnya → boleh ditutup lurus (mis. lubang katup jantung). */
 function closable(L: Loop): boolean {
@@ -411,7 +404,7 @@ export function rasterize(sl: SliceObj[], org: V3, u: V3, v: V3, u0: number, v0:
 			for (let hd = 0; hd < qu.length; hd++) { const q = qu[hd]; const d = dist[q]; if (d >= kS) continue; const x = q % AW, y = (q / AW) | 0; for (const nb of [x > 0 ? q - 1 : -1, x < AW - 1 ? q + 1 : -1, y > 0 ? q - AW : -1, y < AH - 1 ? q + AW : -1]) if (nb >= 0 && !outer[nb] && dist[nb] > d + 1) { dist[nb] = d + 1; qu.push(nb); } }
 			let inside = 0;
 			for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = (y - oy) * AW + (x - ox); if (!outer[q]) { const p = y * w + x; body[p] = 1; cls[p] = dist[q] <= kS ? T.SKIN : T.FAT; inside++; } }
-			void inside;
+			
 		}
 	}
 	// --- objek non-kulit: luas terbesar dulu, objek bersarang tergambar di atasnya

@@ -5,7 +5,7 @@
 import { setIcon } from "obsidian";
 import type { MedHubView as HubView, Page } from "../hub-view";
 import { buildInd, defaultInd, dsAll, fmt, geoStore, regionName, searchRegions, yearsOf } from "./data";
-import { kmkNational, kmkTopic, srcShort } from "./kemenkes";
+import { kmkNational, kmkTopic} from "./kemenkes";
 
 /** Halaman GeoHealth yang paling cocok untuk satu topik. */
 export function geoPageFor(hub: HubView, topic: string): Page {
@@ -66,7 +66,7 @@ export function epiCard(hub: HubView, host: HTMLElement, topics: string[], o: Ep
 	const srcs: string[] = [];
 	for (const t of ts) { const s = nat.has(t) ? nat.get(t)!.src : kmkTopic(t)?.src; if (s && !srcs.includes(s)) srcs.push(s); }
 	card.createDiv({ cls: "mp-epi-src", text: `Sumber: ${srcs.map((s) => (/Survei Kesehatan Indonesia/.test(s) ? `${s} (grafik per provinsi)` : /Profil Kesehatan/.test(s) ? `${s} (tabel lampiran per provinsi)` : s)).join("; ")}.` });
-	void srcShort;
+	
 	return card;
 }
 

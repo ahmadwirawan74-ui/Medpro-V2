@@ -13,11 +13,32 @@
 <img src="docs/screenshots/klasik-beranda.webp" width="900" alt="Beranda MedPro dengan tampilan 5.13.0 dan ikon medis baru">
 </div>
 
+## 11.0.0 — Satu alur klinis, Internsip, dan Anatomy Lab
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Panduan](PANDUAN-PENGGUNAAN.md) · [Riwayat perubahan](CHANGELOG.md) · [Letak lama ke baru](docs/11.0.0-FEATURE-MAP.md) · [Hasil uji](docs/11.0.0-QUALITY-REPORT.md) · [Performa](docs/11.0.0-PERFORMANCE.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
+
+- **Menu menjadi tujuh kelompok.** Tidak ada halaman yang hilang. Letak lamanya tercantum di Semua fitur.
+- **Pilih pasien sekali.** Resep, kalkulator, lab, SBAR, dan CPPT mengikuti pasien yang sama, dan isian tiap pasien disimpan terpisah.
+- **Data dikoreksi, akibatnya terlihat.** Hitungan, draf, dan resep yang memakai angka lama ditunjukkan. Dokumen final tidak diubah.
+- **Internsip.** 75 fitur untuk stase rumah sakit dan puskesmas, dari logbook tanpa identitas pasien sampai portofolio. Ini alat bantu pribadi, bukan aplikasi resmi Kemenkes.
+- **Anatomy Lab.** Model yang lebih halus dan lebih kecil, dua belas cara berlatih, peta penguasaan, dan pilihan HD.
+- **Tetap ringan.** `main.js` 10,0 MB, lebih kecil daripada 10.0.1, dan paket besar baru diunduh saat dipakai setelah ukurannya ditampilkan.
+
+<img src="docs/screenshots/v11-klinis.webp" width="900" alt="Beranda, ruang pasien, panel cepat di samping CPPT, dan dampak koreksi data di MedPro 11">
+
+<img src="docs/screenshots/v11-anatomi.webp" width="900" alt="Anatomy Lab: jelajah otot, latihan menyebut nama, peta penguasaan, dan kasus klinis">
+
+<img src="docs/screenshots/v11-internsip.webp" width="900" alt="Internsip: ringkasan, denah rumah sakit, jadwal kelompok, dan mini project">
+
+<img src="docs/screenshots/v11-ponsel.webp" width="900" alt="MedPro 11 di layar HP, terang dan gelap">
+
+Gambar diambil dari plugin yang berjalan di Obsidian, dengan data DEMO. [Semua tangkapan layar](docs/screenshots/11.0.0/README.md). Belum diuji di HP asli, dan isi medisnya belum ditinjau klinisi.
+
 ## 10.0.1 — Lebih ringan dan aman dipasang di HP
 
 [Pemasangan](INSTALLATION-GUIDE.md) · [Riwayat perubahan](CHANGELOG.md) · [Hasil pengukuran](docs/widget-studio/LAPORAN-PERFORMA.md) · [Hasil uji](docs/widget-studio/LAPORAN-UJI.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
 
-- **Pemasangan lewat BRAT di HP.** `main.js` turun dari 35 MB menjadi 11 MB. Gambar dan model anatomi diunduh satu kali sesudah plugin terpasang.
+- **Pemasangan lewat BRAT di HP.** `main.js` turun dari 35 MB menjadi 10 MB. Gambar dan model anatomi diunduh satu kali sesudah plugin terpasang.
 - **Diam bila tidak dipakai.** Kartu Beranda bergerak saat disorot atau disentuh. Beban Beranda yang didiamkan turun dari 190% menjadi di bawah 10% satu inti prosesor.
 - **Lebih cepat.** Di komputer uji tanpa kartu grafis, Beranda terbuka hampir lima kali lebih cepat daripada 10.0.0, dan pindah halaman sekitar dua kali lebih cepat.
 - **Tidak ada data yang berubah.** Catatan, pasien, progres, game, akun, dan paket tetap sama.
@@ -230,7 +251,7 @@ Untuk membangun dari kode sumber, jalankan `npm ci`, `bash build-css.sh`, `npm r
 | 🔐 **Akun & langganan (2.2)** | Akun dibuat admin + bukti dokter/mahasiswa kedokteran, **login sekali per perangkat**, token paket sekali pakai (bulanan / 6 bulan / 1 tahun / seumur hidup), **token darurat 3 hari tanpa internet**, maks 2 perangkat per akun, ban/suspend dari admin — server gratis di Google Spreadsheet (lihat `PANDUAN-LISENSI.md`) |
 | 🧩 **37 modul klinis baru (2.2)** | Skor klinis (GRACE, TIMI, SOFA/qSOFA, MELD-Na, GBS, PESI, NIHSS…), gigitan ular & SABU, cairan tubuh, antikoagulan perioperatif, opioid & paliatif, ortopedi, neonatologi (AAP 2022), endokrin, nefrologi, HIV & IMS, gigi, radiologi, imunisasi kejar, skrining kanker, KLB, kesehatan kerja, keluhan utama, vertigo & Epley 3D, hematologi, TPT, HT & gagal jantung, asma/PPOK, luka & kaki diabetik, berhenti merokok, kegawatan obstetri, ginekologi, urologi, MTBS/MTBM, enteral & parenteral, TDM antibiotik, simulasi prosedur, PPI & APD, kedokteran keluarga (genogram), etika & medikolegal, kasus klinis harian |
 | 🏠 **Beranda** | Pencarian universal (penyakit, obat, anatomi, pemeriksaan, nilai lab, irama EKG, pasien), pasien CPPT aktif, tugas jaga, kartu hafalan harian |
-| 🦠 **Penyakit** | Materi lengkap **960 penyakit** (semua 913 penyakit SKDI 2019 + 29 penyakit THT + 18 penyakit muskuloskeletal layanan primer seperti LBP, kini berlabel SKD 2026 *tuntas* / *awal & rujuk*): definisi, gambaran klinis, diagnosis & pemeriksaan fisik, tata laksana, resep per penyakit, edukasi pasien — kini dengan **anatomi terkait** |
+| 🦠 **Penyakit** | **815 materi penyakit** (mencakup daftar SKDI 2019, penyakit THT, dan penyakit muskuloskeletal layanan primer seperti LBP; berlabel SKD 2026 *tuntas* / *awal & rujuk*): definisi, gambaran klinis, diagnosis & pemeriksaan fisik, tata laksana, resep per penyakit, edukasi pasien — kini dengan **anatomi terkait** |
 | 🫀 **Atlas anatomi 3D** | Model 3D **Z-Anatomy** (turunan BodyParts3D): **8 lapisan** (kulit, otot, tulang, sendi & ligamen, jantung & pembuluh, saraf & indra, organ dalam, limfoid), **±1.800 struktur / 3.169 objek 3D**, **model HD 6,9 juta segitiga (diunduh sekali)** + mode ringan 1,5 juta segitiga untuk HP lama. Putar, perbesar, ketuk, sembunyikan, isolasi, **tembus pandang (X-ray)**, **potongan koronal/sagital/aksial**, warna fungsi otot & lobus otak, hierarki Terminologia Anatomica. Nama Indonesia/Latin, nama Latin + **penjelasan Indonesia untuk 1.814 struktur**, pencarian istilah awam ("tulang kering" → tibia), **166 materi**, 5 jenis kuis (tunjuk, nama, spot test OSCE, klinis, OIIA), 18 mode klinis (injeksi, blok saraf, palpasi, nadi & torniket, NGT/kateter, nyeri alih, limfe, trauma, fraktur, ROM, jalur saraf), pencitraan (rontgen dari model, CT berdampingan, funduskopi/otoskopi), animasi (siklus jantung + EKG, napas, aliran, organ sakit, embriologi, kehamilan & Leopold), tur bersuara, edukasi pasien, AR, pin & sesi belajar, penggaris 3D, ekspor gambar beranotasi |
 | 🔍 **Pemeriksaan fisik** | 105 materi SKDI 2019 dengan materi lengkap 5.1 (dasar teori, alasan tiap langkah, kesalahan umum, kasus), 286 keterampilan, latihan ingat-langkah & urutkan langkah (gaya OSCE), mode penguji, kuis temuan, tautan ke anatomi |
 | 🏛️ **Standar Kompetensi Dokter 2026** | Kepkonsil KKI 2183/2026: 505 penyakit per sistem (tuntas / awal & rujuk) tertaut ke materi, 518 keterampilan klinis & 119 prosedur klinis berkode ICD dengan pelacak progres |
@@ -361,25 +382,28 @@ Navigasi yang sederhana: **pencarian di atas beranda**, menu samping per kategor
 3. Masukkan `ahmadwirawan74-ui/Medpro-V2`, lalu aktifkan **MedPro All In One**.
 
 ### Yang diunduh sesudah dipasang
-BRAT hanya memasang `main.js` (±11 MB), `manifest.json`, dan `styles.css`. Berkasnya sengaja kecil, karena BRAT di Android memuat `main.js` sebagai satu teks dan berkas puluhan MB menutup paksa Obsidian. Gambar dan model bawaan ada di dua paket yang **diunduh satu kali** beberapa detik sesudah MedPro aktif, lalu dipakai tanpa internet:
+BRAT hanya memasang `main.js` (10,0 MB), `manifest.json`, dan `styles.css`. Berkasnya sengaja kecil, karena BRAT di Android memuat `main.js` sebagai satu teks dan berkas puluhan MB menutup paksa Obsidian. Sisanya diunduh dari Release GitHub, satu kali, lalu dipakai tanpa internet:
 
-| Paket | Ukuran | Isi |
+| Paket | Ukuran | Kapan |
 |---|---:|---|
-| `anat3d.bin` | 6,5 MB | model anatomi ringan |
-| `medpro-dasar.bin` | 4,8 MB | atlas 2D, animasi latihan 3D, batas kabupaten, ruang kerja, dan potret organ |
+| `medpro-dasar.bin` | 4,8 MB | Beberapa detik sesudah MedPro aktif |
+| `anatomi.bin` | 5,2 MB | Saat halaman Anatomi pertama dibuka, setelah Anda setuju |
+| `anatomi-hd.bin` | 12,9 MB | Bila Anda memilih HD |
+| `anatomi-perempuan.bin`, `anatomi-perempuan-hd.bin` | 5,8 MB, 13,9 MB | Bila Anda memilih model perempuan |
+| `medpro-rehab.bin` | 8,4 MB | Saat pustaka latihan dibuka |
+| `medpro-ocr.bin` | 4,4 MB | Saat membaca foto hasil lab |
+| `medpro-pose.bin` | 12,9 MB | Saat analisis gerak dari kamera dipakai |
 
-Selama paketnya belum selesai diunduh, halaman yang memerlukannya menampilkan keterangan dan tombol **Coba unduh lagi** atau **Pilih berkas**. Bagian lain MedPro tetap bisa dipakai.
-
-Model HD (±22 MB), model perempuan tubuh lengkap (HD ±23 MB atau ringan ±7,4 MB, sejak 5.7), dan mesin OCR (±4,4 MB) **diunduh otomatis sekali** dari Release GitHub saat pertama dibutuhkan, lalu tersimpan di folder plugin dan bisa dipakai offline (di HP, model HD menunggu Anda menekan **Unduh HD** agar kuota tidak terpakai diam-diam). Tanpa internet? Unduh `anat3d-hd.bin`/`anat3d-female2.bin`/`anat3d-female2-hd.bin`/`medpro-ocr.bin` dari halaman Release lalu pakai tombol **Impor file**. Ganti ke **Ringan** dari tombol di halaman Anatomi 3D atau dari pengaturan bila HP terasa berat. Gambar medis asli (rontgen, CT, funduskopi) diambil dari Wikimedia Commons berlisensi bebas saat pertama kali dibuka lalu disimpan offline; tiap gambar mencantumkan sumber, penulis, lisensi, serta tombol **Buka di Radiopaedia**.
+Selama paketnya belum ada, halaman yang memerlukannya menampilkan keterangan dan tombol untuk mengunduh atau memilih berkas. Bagian lain MedPro tetap bisa dipakai.
 
 ### Manual
-1. Unduh `main.js`, `manifest.json`, `styles.css`, `anat3d.bin`, dan `medpro-dasar.bin` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest). Dua berkas `.bin` itu boleh dilewati bila perangkatnya tersambung internet.
+1. Unduh `main.js`, `manifest.json`, `styles.css`, `medpro-dasar.bin`, dan `anatomi.bin` dari [Release terbaru](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/latest). Dua berkas `.bin` itu boleh dilewati bila perangkatnya tersambung internet.
 2. Salin semuanya ke `<vault>/.obsidian/plugins/medpro-all-in-one/`.
 3. Muat ulang Obsidian, lalu aktifkan plugin di *Settings → Community plugins*.
 
-Buka MedPro lewat ikon 🩺 di ribbon atau perintah **"MedPro All In One: Buka MedPro"**. Setiap bagian juga punya perintah sendiri (mis. *MedPro All In One: Buka Anatomi 3D*).
+Buka MedPro lewat ikon 🩺 di ribbon atau perintah **"MedPro All In One: Buka MedPro"**. Setiap bagian juga punya perintah sendiri.
 
-**Pixel Clinic (5.0):** buka lewat ikon 🎮 di ribbon, bagian **🎮 Pixel Clinic** di menu samping MedPro, kartu paling akhir di Beranda, tombol **Latih di Pixel Clinic** di halaman penyakit, atau perintah **"Buka Pixel Clinic (game simulasi klinik)"**. Game berjalan di tab sendiri; progresnya tersimpan di data MedPro (kunci `game`) dan bisa dihapus di *Pengaturan MedPro → Pixel Clinic*.
+**Pixel Clinic (5.0):** buka lewat ikon 🎮 di ribbon, menu **Belajar**, bagian **Gim**, tombol **Latih di Pixel Clinic** di halaman penyakit, atau perintah **"Buka Pixel Clinic (game simulasi klinik)"**. Game berjalan di tab sendiri; progresnya tersimpan di data MedPro (kunci `game`) dan bisa dihapus di *Pengaturan MedPro → Pixel Clinic*.
 
 ## 🔄 Pindah dari Flashcard Hafalan
 
@@ -421,7 +445,7 @@ npm run dev     # build otomatis saat file berubah
 npm run build   # build produksi → main.js
 ```
 
-Aset atlas 3D (`assets/anat3d.bin`) dibuat dari model Z-Anatomy oleh pipeline di [`tools/anat3d-pipeline/`](tools/anat3d-pipeline/README.md) (Blender sebagai modul Python). Nama Indonesia dan materi dibuat ulang dengan:
+Model anatomi (`assets/anatomi*.bin`) dibuat dari Z-Anatomy dengan [`tools/anat3d-pipeline/`](tools/anat3d-pipeline/README.md), lalu [`tools/anat-lab/`](tools/anat-lab/README.md). Susunannya dijelaskan di [`docs/anatomy-lab/ARSITEKTUR.md`](docs/anatomy-lab/ARSITEKTUR.md). Nama Indonesia dan materi dibuat ulang dengan:
 
 ```bash
 python3 tools/anat3d_names.py -w     # nama Indonesia → src/anat3d-names.ts
@@ -434,4 +458,4 @@ python3 tools/anat3d_content.py -w   # materi Indonesia ↔ struktur 3D → src/
 
 ## 📄 Lisensi
 
-Kode plugin berlisensi [MIT](LICENSE). Aset model 3D (`assets/anat3d.bin`), gambar yang dibuat darinya (atlas 2D dan potret organ di `assets/medpro-dasar.bin`), dan daftar nama strukturnya berlisensi [CC BY-SA 4.0](licenses/CC-BY-SA-4.0-legalcode.txt).
+Kode plugin berlisensi [MIT](LICENSE). Aset model 3D (`assets/anatomi*.bin`), gambar yang dibuat darinya (atlas 2D dan potret organ di `assets/medpro-dasar.bin`), dan daftar nama strukturnya berlisensi [CC BY-SA 4.0](licenses/CC-BY-SA-4.0-legalcode.txt).

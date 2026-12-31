@@ -2,8 +2,11 @@
  * MedPro 1.2 — Pediatri: grafik pertumbuhan WHO (BB/U, PB-TB/U, BB/PB-TB, IMT/U) & CDC 2000 dengan z-score dan status gizi
  * (Permenkes RI No. 2/2020 tentang Standar Antropometri Anak), jadwal imunisasi IDAI 2027, milestone perkembangan (CDC 2022), skrining KPSP.
  */
+import { bulanP, nilaiP, pasienKini } from "./padu/pasien";
+import { isianObjek } from "./shell/state";
 import { ambilTab } from "./f9/galeri";
 import { bukuTumbuh } from "./f9/bukutumbuh";
+import { ikutAnak, tawarAnak } from "./f9/anak";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { coverChart, GChart, GCHARTS, gchart, GInd, gInterp, gTab, growthSvg, GMode, GW, GH } from "./f-growth";
@@ -11,7 +14,7 @@ import { renderGizi } from "./f-gizi";
 import { GROWTH, LMS } from "./f-ped-data";
 import { CDC_SHEETS, CdcSet, CdcSheet, cdcSheetFor, cdcSheetSvg, CH as CDC_H, CW as CDC_W } from "./f-cdc-sheet";
 import { imunBody } from "./f-imun27";
-import { askText, alertBox, backBar, badge, btn, bullets, card, checklist, docInfo, empty, fmtN, grid, iconBtn, isoDay, listItem, note, num, pageHead, PdfBlock, pdfBuild, pdfSave, result, save, seg, select, store, svgToPng, table, tabs, text, tgl, toggle, Tone, uid } from "./kit";
+import { isiN, lengkap, belumHasil, askText, alertBox, backBar, badge, btn, bullets, card, checklist, docInfo, empty, fmtN, grid, iconBtn, isoDay, listItem, note, num, pageHead, PdfBlock, pdfBuild, pdfSave, result, save, seg, select, store, svgToPng, table, tabs, text, tgl, toggle, Tone, uid } from "./kit";
 import { tanya } from "./ui/ds";
 
 // ------------------------------------------------------------------ LMS
@@ -98,7 +101,7 @@ const catPctW = (z: number): [string, Tone] => { const p = pctOf(z); return p < 
 interface Visit { id: string; date: string; w: number; h: number; lying: boolean; hc?: number; note?: string }
 interface Child { id: string; name: string; sex: "m" | "f"; dob: string; visits: Visit[]; vax: Record<string, string>; ms: Record<string, boolean> }
 interface PedS { children: Child[]; std: "who" | "cdc"; gmode?: GMode; cdcSet?: CdcSet }
-const ui = { tab: "tumbuh", child: "", ind: "wfa" as Ind | "hc", sheet: "", cdcSheet: "" as CdcSheet | "", q: { sex: "m" as "m" | "f", ageM: 24, w: 12, h: 86, hc: NaN, lying: false, dob: "", date: "" }, kpspAge: 12, kpspYes: 10, msAge: 12 };
+const ui = { tab: "tumbuh", child: "", ind: "wfa" as Ind | "hc", sheet: "", cdcSheet: "" as CdcSheet | "", q: { sex: "m" as "m" | "f", ageM: 24, w: 12, h: 86, hc: NaN, lying: false, dob: "", date: "" }, kpspAge: NaN, kpspYes: NaN, msAge: 12 }; isianObjek("ped", ui, "child q kpspAge kpspYes msAge");
 const ps = (hub: HubView) => store<PedS>(hub, "ped", () => ({ children: [], std: "who" }));
 export const ageMonths = (dob: string, at: string) => { const a = new Date(dob), b = new Date(at); if (isNaN(a.getTime()) || isNaN(b.getTime())) return NaN; return (b.getTime() - a.getTime()) / 864e5 / 30.4375; };
 const ageTxt = (m: number) => !isFinite(m) ? "–" : m < 1 ? `${Math.round(m * 30.4)} hari` : m < 24 ? `${fmtN(m, 1)} bulan` : `${Math.floor(m / 12)} th ${Math.floor(m % 12)} bln`;
@@ -149,20 +152,26 @@ function growthRow(el: HTMLElement, r: { ind: string; label: string; z: number; 
 }
 
 // ------------------------------------------------------------------ hitung cepat
+/** Anak yang sedang dikerjakan: kelamin, umur, berat, dan tinggi diambil dari rekamnya sekali. Yang belum dicatat dikosongkan, bukan diisi angka contoh. */
+const Q0 = JSON.stringify({ ...ui.q, date: "" }); let DARI = "";
+function dariRekam(hub: HubView) {
+	const p = pasienKini(hub), m = p ? bulanP(p) : null; if ((p?.id ?? "") === DARI) return; DARI = p?.id ?? ""; if (!p || m === null || m >= 240 || JSON.stringify({ ...ui.q, date: "" }) !== Q0) return; const a = (k: string) => nilaiP(hub, p.id, k)?.f.a ?? NaN;
+	ui.q = { ...ui.q, sex: p.sex === "P" ? "f" : "m", dob: p.dob || "", ageM: m, w: a("bb"), h: a("tb"), hc: NaN, lying: m < 24 };
+}
 function quick(hub: HubView, el: HTMLElement, s: PedS) {
-	const q = ui.q;
+	dariRekam(hub); const q = ui.q;
 	if (!q.date) q.date = isoDay();
 	const b = card(el, { title: "Hitung status gizi", icon: "calculator", sub: "Isi tanggal lahir ATAU usia" });
 	const r1 = b.createDiv("mp-k-row");
 	seg(r1, [["m", "Laki-laki"], ["f", "Perempuan"]], q.sex, (v) => { q.sex = v; upd(); }, "Jenis kelamin");
 	seg(r1, [["who", "WHO (Permenkes 2/2020)"], ["cdc", "CDC 2000 (0–20 th)"]], s.std, (v) => { s.std = v; save(hub); upd(); }, "Standar");
 	const r2 = b.createDiv("mp-k-row");
-	text(r2, "Tanggal lahir", q.dob, (v) => { q.dob = v; const m = ageMonths(v, q.date); if (isFinite(m)) { q.ageM = m; ageIn.value = fmtN(m, 1); } upd(); }, { type: "date", w: "150px" });
-	text(r2, "Tanggal ukur", q.date, (v) => { q.date = v; const m = ageMonths(q.dob, v); if (isFinite(m)) { q.ageM = m; ageIn.value = fmtN(m, 1); } upd(); }, { type: "date", w: "150px" });
-	const ageIn = num(r2, "Usia", fmtN(q.ageM, 1), (v) => { q.ageM = v; upd(); }, { unit: "bulan", w: "130px" });
+	text(r2, "Tanggal lahir", q.dob, (v) => { q.dob = v; const m = ageMonths(v, q.date); if (isFinite(m)) { q.ageM = m; ageIn.value = isiN(m, 1); } upd(); }, { type: "date", w: "150px" });
+	text(r2, "Tanggal ukur", q.date, (v) => { q.date = v; const m = ageMonths(q.dob, v); if (isFinite(m)) { q.ageM = m; ageIn.value = isiN(m, 1); } upd(); }, { type: "date", w: "150px" });
+	const ageIn = num(r2, "Usia", isiN(q.ageM, 1), (v) => { q.ageM = v; upd(); }, { unit: "bulan", w: "130px" });
 	const r3 = b.createDiv("mp-k-row");
-	num(r3, "Berat badan", q.w, (v) => { q.w = v; upd(); }, { unit: "kg", w: "120px" });
-	num(r3, "Panjang / tinggi", q.h, (v) => { q.h = v; upd(); }, { unit: "cm", w: "130px" });
+	num(r3, "Berat badan", isFinite(q.w) ? q.w : "", (v) => { q.w = v; upd(); }, { unit: "kg", w: "120px" });
+	num(r3, "Panjang / tinggi", isFinite(q.h) ? q.h : "", (v) => { q.h = v; upd(); }, { unit: "cm", w: "130px" });
 	num(r3, "Lingkar kepala", isFinite(q.hc) ? q.hc : "", (v) => { q.hc = v; upd(); }, { unit: "cm", w: "130px", ph: "opsional" });
 	toggle(b, "Diukur berbaring (panjang badan)", q.lying, (v) => { q.lying = v; upd(); }, "WHO: < 24 bulan diukur berbaring; koreksi ±0,7 cm bila cara ukur berbeda");
 	const out = el.createDiv();
@@ -173,7 +182,7 @@ function quick(hub: HubView, el: HTMLElement, s: PedS) {
 		if (!res.length) { note(out, s.std === "cdc" ? "Isi usia (0–20 tahun), berat, dan panjang/tinggi badan. CDC 2000: 0–36 bulan (lembar bayi) dan 2–20 tahun." : "Isi usia (0–19 tahun), berat, dan tinggi badan.", "amber"); return; }
 		if (s.std === "cdc" && q.ageM < 24) { const hb = out.createDiv("mp-gr-hint"); hb.createSpan({ text: "💡 Untuk anak < 2 tahun, WHO & CDC menganjurkan grafik WHO (dipakai Permenkes 2/2020). Hasil CDC bayi ditampilkan sebagai pembanding." }); const b2 = hb.createEl("button", { text: "Pakai WHO" }); b2.onclick = () => { s.std = "who"; save(hub); hub.renderPage(); }; }
 		else if (s.std === "who" && q.ageM > 60) { const hb = out.createDiv("mp-gr-hint"); hb.createSpan({ text: "💡 Usia > 5 tahun: Permenkes memakai IMT/U WHO 2007. CDC 2000 (2–20 th) dapat dipakai sebagai pembanding, termasuk kategori obesitas berat (% P95)." }); const b2 = hb.createEl("button", { text: "Bandingkan CDC" }); b2.onclick = () => { s.std = "cdc"; save(hub); hub.renderPage(); }; }
-		if (h !== q.h) note(out, `Tinggi dikoreksi menjadi ${fmtN(h)} cm (${q.lying ? "berbaring pada usia ≥ 24 bulan: −0,7 cm" : "berdiri pada usia < 24 bulan: +0,7 cm"}).`, "blue");
+		if (isFinite(h) && h !== q.h) note(out, `Tinggi dikoreksi menjadi ${fmtN(h)} cm (${q.lying ? "berbaring pada usia ≥ 24 bulan: −0,7 cm" : "berdiri pada usia < 24 bulan: +0,7 cm"}).`, "blue");
 		const g = out.createDiv("mp-gr-list");
 		const hz = hcZ(q.sex, q.ageM, q.hc, s.std);
 		const vals: Record<string, string> = { wfa: `${fmtN(q.w, 1)} kg`, hfa: `${fmtN(h, 1)} cm`, wfh: `${fmtN(q.w, 1)} kg / ${fmtN(h, 1)} cm`, bfa: h > 0 ? `${fmtN(q.w / Math.pow(h / 100, 2), 1)} kg/m²` : "" };
@@ -376,10 +385,12 @@ const visitPts = (c: Child, std: "who" | "cdc" = "who"): VisitPt[] => c.visits.m
 
 // ------------------------------------------------------------------ data anak
 function children(hub: HubView, el: HTMLElement, s: PedS) {
+	ikutAnak(hub, "ped", ui.child, (id) => { ui.child = id; });
 	const c = s.children.find((x) => x.id === ui.child);
 	if (!c) {
 		const top = el.createDiv("mp-k-row");
 		btn(top, "Tambah anak", "user-plus", async () => { const name = await askText("Nama/inisial anak?"); if (!name) return; const x: Child = { id: uid(), name, sex: "m", dob: "", visits: [], vax: {}, ms: {} }; s.children.unshift(x); ui.child = x.id; save(hub); hub.renderPage(); }, "primary");
+		tawarAnak(hub, el, (id) => { ui.child = id; hub.renderPage(); });
 		if (!s.children.length) { empty(el, "baby", "Belum ada data anak", "Simpan pengukuran berulang untuk melihat kurva pertumbuhan & jadwal imunisasi."); return; }
 		for (const x of s.children) {
 			const last = x.visits[x.visits.length - 1];
@@ -503,7 +514,7 @@ function develop(hub: HubView, el: HTMLElement, s: PedS) {
 	const ko = k.createDiv();
 	const upd = () => {
 		ko.empty();
-		const a = ui.kpspAge;
+		const a = ui.kpspAge; if (!lengkap(a, ui.kpspYes)) { belumHasil(ko, "Hasil", !lengkap(a) ? "Isi usia anak untuk memilih formulirnya" : "Isi jumlah jawaban Ya", true); return; } if (a < 2.5) { belumHasil(ko, "Hasil", "Formulir KPSP pertama untuk usia 3 bulan, jadi belum bisa dinilai", true); return; }
 		const form = [...KPSP_AGES].reverse().find((x) => x <= a + 0.5) ?? 3;
 		const y = Math.round(ui.kpspYes);
 		const [cat, tone, act]: [string, Tone, string[]] = y >= 9 ? ["Sesuai (S)", "green", ["Puji orang tua, lanjutkan stimulasi sesuai usia.", "Ikutkan kegiatan penimbangan & pelayanan kesehatan rutin.", `KPSP berikutnya pada usia ${KPSP_AGES.find((x) => x > form) ?? form + 6} bulan.`]] : y >= 7 ? ["Meragukan (M)", "amber", ["Ajari orang tua stimulasi lebih sering pada aspek yang tertinggal.", "Cari penyakit yang menghambat perkembangan.", "Evaluasi ulang KPSP 2 minggu lagi dengan formulir yang sama; bila tetap M → rujuk."]] : ["Penyimpangan (P)", "red", ["Rujuk ke fasilitas rujukan tumbuh kembang (dokter spesialis anak/klinik tumbuh kembang).", "Catat aspek yang tertinggal (gerak kasar, gerak halus, bicara-bahasa, sosialisasi-kemandirian)."]];

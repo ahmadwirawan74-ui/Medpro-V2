@@ -7,9 +7,11 @@
  *  • riwayat halaman untuk kartu "Lanjutkan pekerjaan" di Beranda
  */
 import { setIcon } from "obsidian";
+import { sudahDisimpan } from "./rx/sidik";
 import { applyBanner } from "./ui/banner";
 import type { HubView } from "./hub-view";
 import { med } from "./medis";
+import { angkaBaru } from "./ui/angka-baru";
 import { PAGES } from "./hub-view";
 import { isoDay } from "./kit";
 import { cpptDraftInfo, cpptResumeDraft } from "./med-cppt";
@@ -20,14 +22,14 @@ type X = Record<string, unknown>;
 const xs = (hub: HubView): X => (((med(hub.plugin) as unknown as X).x ??= {}) as X);
 interface V45 { hide: string[]; seen?: string }
 const vs = (hub: HubView): V45 => { const x = xs(hub); const v = (x.v45 ??= { hide: [] }) as V45; v.hide ??= []; return v; };
-const NO_JUMP = new Set(["med", "medresep", "mronde", "mpusat", "mbinder", "mlayar", "mkios", "mantrean", "mrehab"]);
+const NO_JUMP = new Set(["med", "medresep", "mronde", "mpusat", "mbinder", "mlayar", "mkios", "mantrean", "mrehab", "minternsip", "mkonsul", "mrujuk"]);
 
 // ------------------------------------------------------------------ draf aktif (dibaca langsung dari penyimpanan modul)
 export interface Draft { k: string; ic: string; t: string; s: string; page: string; go?: () => void; hide?: boolean }
 export function activeDrafts(hub: HubView): Draft[] {
 	const x = xs(hub); const out: Draft[] = [];
 	const rx = x.rxpro as { draft?: { lines?: { name?: string }[]; pt?: { name?: string } } } | undefined;
-	const n = rx?.draft?.lines?.length ?? 0;
+	const n = sudahDisimpan(rx?.draft) ? 0 : rx?.draft?.lines?.length ?? 0;
 	if (n) out.push({ k: "rx", ic: "📝", t: `Resep · ${n} obat`, s: rx?.draft?.pt?.name || (rx?.draft?.lines ?? []).slice(0, 2).map((l) => l.name ?? "").join(", "), page: "medresep" });
 	const cd = cpptDraftInfo(hub);
 	if (cd) { const m = Math.max(1, Math.round((Date.now() - cd.t) / 60000)); out.push({ k: "cppt", ic: "🗒️", t: `SOAP · ${cd.name}`, s: `draf otomatis · ${m < 60 ? m + " mnt" : Math.round(m / 60) + " jam"} lalu`, page: "medcppt", go: () => cpptResumeDraft(hub), hide: cd.editing }); }
@@ -55,7 +57,6 @@ function valueNode(el: HTMLElement): Text | undefined {
 function countUp(page: HTMLElement, pid: string) {
 	const els = page.querySelectorAll<HTMLElement>(".mp-k-res-v");
 	els.forEach((el, i) => {
-		if (el.hasClass("is-counting")) return;
 		const lab = (el.parentElement?.querySelector(".mp-k-res-l")?.textContent ?? "").trim();
 		const key = `${pid}|${lab}|${i}`;
 		const tn = valueNode(el);
@@ -66,18 +67,8 @@ function countUp(page: HTMLElement, pid: string) {
 		const to = parseId(now); if (!isFinite(to)) return;
 		const from = prev && NUM.test(prev) ? parseId(prev) : 0;
 		if (Math.abs(to - from) < 1e-9) return;
-		const dec = (now.split(",")[1] ?? "").length;
-		const grp = now.includes(".");
-		const fmt = (v: number) => v.toLocaleString("id-ID", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: grp });
-		const t0 = performance.now(), dur = prev === undefined ? 520 : 320;
-		el.addClass("is-counting");
-		const step = (t: number) => {
-			if (!el.isConnected) return;
-			const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3);
-			tn.textContent = k < 1 ? fmt(from + (to - from) * e) : now;
-			if (k < 1) window.requestAnimationFrame(step); else window.setTimeout(() => el.removeClass("is-counting"), 0);
-		};
-		window.requestAnimationFrame(step);
+		/* 11.0: angkanya langsung benar sejak awal; yang bergerak hanya tampilannya. Hitungan dan dosis tidak pernah lewat angka lain yang bisa terbaca keliru */
+		angkaBaru(el, to > from);
 	});
 }
 // ------------------------------------------------------------------ 5.9.1: gambar ulang tanpa berkedip
@@ -107,7 +98,7 @@ function watchResults(hub: HubView, main: HTMLElement) {
 		let gone: Set<string> | null = null;
 		for (const m of ms) m.removedNodes.forEach((n) => { if (n.nodeType === 1) (gone ??= new Set()).add(shapeOf(n as Element)); });
 		if (gone) for (const m of ms) m.addedNodes.forEach((n) => { if (n.nodeType === 1 && (n as Element).isConnected && gone!.has(shapeOf(n as Element))) settleAnimations(n as Element); });
-		const own = ms.every((m) => { const t = (m.target.nodeType === 3 ? m.target.parentElement : m.target) as HTMLElement | null; return !!t?.closest?.(".is-counting, .mp-v3-prog"); });
+		const own = ms.every((m) => { const t = (m.target.nodeType === 3 ? m.target.parentElement : m.target) as HTMLElement | null; return !!t?.closest?.(".mp-v3-prog"); });
 		if (own || raf) return;
 		raf = window.requestAnimationFrame(() => { raf = 0; const pg = main.querySelector<HTMLElement>(":scope > .mp-page"); if (pg) try { countUp(pg, hub.page as string); } catch (e) { console.error(e); } });
 	});
@@ -136,7 +127,7 @@ function aidsOf(hub: HubView): Aids | null {
 	}
 	// 5.9.1: setelah halaman digambar ulang & posisi gulir dipulihkan, progres/sorotan langsung disetel (tanpa
 	// bilah progres "tumbuh" dari 0 setiap kali halaman digambar ulang)
-	if (!RENDER_HOOKED.has(hub)) { RENDER_HOOKED.add(hub); hub.onRender(() => { const x = AIDS.get(hub); if (!x || x.main !== hub.mainEl) return; onScroll(hub, x); const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (jb) settleAnimations(jb, true); tampakkanPilihan(hub.mainEl); }); }
+	if (!RENDER_HOOKED.has(hub)) { RENDER_HOOKED.add(hub); let rf = 0; /* semuanya membaca tata letak, jadi menunggu bingkai berikutnya: tetap sebelum gambar tampil, tetapi tata letaknya cukup dihitung sekali */ hub.onRender(() => { window.cancelAnimationFrame(rf); rf = window.requestAnimationFrame(() => { const x = AIDS.get(hub); if (!x || x.main !== hub.mainEl) return; onScroll(hub, x); const jb = hub.mainEl.querySelector(".mp-v3-jump"); if (jb) settleAnimations(jb, true); tampakkanPilihan(hub.mainEl); }); }); }
 	// bilah progres hidup di topbar, yang dibuat ulang setiap render
 	const top = main.querySelector<HTMLElement>(":scope > .mp-topbar");
 	if (top && !top.querySelector(".mp-v3-prog")) top.createDiv("mp-v3-prog").createDiv("is-init");
@@ -168,7 +159,7 @@ function onScroll(hub: HubView, a: Aids) {
 }
 function goTo(hub: HubView, h: HTMLElement) {
 	const main = hub.mainEl;
-	const off = [...main.querySelectorAll<HTMLElement>(".mp-topbar, .mp-k-tabs, .mp-mx-study, .mp-dz-dtop")].filter((e) => getComputedStyle(e).position === "sticky").reduce((s, e) => s + e.offsetHeight, 0);
+	const off = [...main.querySelectorAll<HTMLElement>(".mp-topbar, .mp-k-tabs, .mp-mx-study, .mp-dz-dtop, .mp-jz-nav, .mp-pd-rt")].filter((e) => getComputedStyle(e).position === "sticky").reduce((s, e) => s + e.offsetHeight, 0);
 	const y = h.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - off - 10;
 	main.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
 	const card = h.closest<HTMLElement>(".mp-k-card, .mp-md-card, section");
@@ -184,7 +175,7 @@ function headsOf(page: HTMLElement): HTMLElement[] {
 }
 function jumpNav(hub: HubView, page: HTMLElement, pid: string, a: Aids) {
 	a.heads = [];
-	if (NO_JUMP.has(pid) || page.hasClass("mp-9") || page.querySelector(".mp-9")) return; // halaman interaktif MedPro 9 punya navigasinya sendiri
+	if (NO_JUMP.has(pid) || page.hasClass("mp-9") || page.querySelector(".mp-9, .mp-jz-nav")) return; // halaman interaktif MedPro 9 punya navigasinya sendiri
 	// 5.9.1: bilah "Lompat ke" dipasang SEKETIKA saat halaman digambar. Dulu dipasang 60 ms kemudian, sehingga
 	// setiap kali halaman digambar ulang (mengubah isian, memilih tab, sinkron) isinya meloncat ±45 px naik lalu
 	// turun lagi — terlihat seperti berkedip. Percobaan kedua tetap ada untuk isi yang dimuat menyusul.
@@ -234,27 +225,20 @@ function draftDock(hub: HubView, pid: string, nav: boolean) {
 	const main = hub.mainEl; if (!main) return;
 	const root = (main.closest(".mp") as HTMLElement | null) ?? main.parentElement!;
 	const old = root.querySelector<HTMLElement>(".mp-v3-drafts");
-	if (pid === "med") { old?.remove(); return; } // Beranda punya kartu Lanjutkan
+	if (pid === "med" || pid === "mpasien") { old?.remove(); return; } // Beranda punya kartu Lanjutkan, ruang pasien punya daftar Perlu ditindak
 	const v = vs(hub);
 	const ds = activeDrafts(hub).filter((d) => !(d.hide ?? d.page === pid) && !v.hide.includes(`${d.k}:${isoDay()}`));
 	if (!ds.length) { old?.remove(); return; }
 	// sejajarkan dengan kolom isi (bukan menutupi sidebar di layar lebar)
 	const off = main.getBoundingClientRect().left - root.getBoundingClientRect().left;
 	// 5.9.1: isi sama → biarkan apa adanya (dulu dibuat ulang & meluncur masuk lagi setiap kali halaman digambar)
-	const sig = JSON.stringify([ds.slice(0, 3).map((d) => [d.k, d.ic, d.t, d.s]), Math.round(off)]);
+	const sig = JSON.stringify([ds.map((d) => [d.k, d.t, d.s]), Math.round(off)]);
 	if (old && old.dataset.sig === sig) return;
 	old?.remove();
-	const w = root.createDiv("mp-v3-drafts" + (old && !nav ? " is-still" : ""));
-	w.dataset.sig = sig;
-	if (off > 0) w.style.left = `${Math.round(off) + 14}px`;
-	for (const d of ds.slice(0, 3)) {
-		const b = w.createDiv("mp-v3-dp");
-		const go = b.createEl("button", { cls: "mp-v3-dpg" });
-		go.createSpan({ cls: "mp-v3-dpi", text: d.ic }); const t = go.createDiv(); t.createDiv({ cls: "mp-v3-dpt", text: d.t }); if (d.s) t.createDiv({ cls: "mp-v3-dps", text: d.s });
-		go.onclick = () => (d.go ? d.go() : hub.navigate(d.page as Parameters<HubView["navigate"]>[0]));
-		const x = b.createEl("button", { cls: "mp-v3-dpx", text: "✕", attr: { "aria-label": `Sembunyikan ${d.t} hari ini` } });
-		x.onclick = () => { v.hide = [...v.hide.filter((y) => y.endsWith(isoDay())), `${d.k}:${isoDay()}`]; hub.plugin.requestSave(); b.remove(); };
-	}
+	// 10.1: satu pil yang tenang; lebih dari satu pekerjaan dibuka sebagai daftar
+	const w = root.createDiv("mp-v3-drafts is-satu" + (old && !nav ? " is-still" : "")); w.dataset.sig = sig; if (off > 0) w.style.left = `${Math.round(off) + 14}px`; const d = ds[0], satu = ds.length === 1, b = w.createDiv("mp-v3-dp"), go = b.createEl("button", { cls: "mp-v3-dpg", attr: { type: "button" } });
+	setIcon(go.createSpan({ cls: "mp-v3-dpi", attr: { "aria-hidden": "true" } }), satu ? "file-pen-line" : "list-checks"); const t = go.createDiv(); t.createDiv({ cls: "mp-v3-dpt", text: satu ? `Lanjutkan ${d.t.replace(" \u00b7 ", ", ")}` : `${ds.length} pekerjaan belum selesai` }); t.createDiv({ cls: "mp-v3-dps", text: satu ? d.s : ds.map((x) => x.t.split(" \u00b7 ")[0].toLowerCase()).join(", ") }); go.onclick = () => { if (satu) (d.go ?? (() => hub.navigate(d.page as Parameters<HubView["navigate"]>[0])))(); else void import("./padu/kerja").then((m) => m.bukaKerja(hub, "draf")); };
+	const x = b.createEl("button", { cls: "mp-v3-dpx", attr: { type: "button", "aria-label": "Sembunyikan sampai besok", title: "Sembunyikan sampai besok" } }); setIcon(x, "x"); x.onclick = () => { v.hide = [...v.hide.filter((y) => y.endsWith(isoDay())), ...ds.map((y) => `${y.k}:${isoDay()}`)]; hub.plugin.requestSave(); w.remove(); };
 }
 
 // ------------------------------------------------------------------ titik masuk
@@ -281,7 +265,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 }
 
 /** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
-const NEWS = "10.0.1";
+const NEWS = "11.0.0";
 /** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
@@ -291,24 +275,23 @@ export function whatsNewSeen(hub: HubView, set = false): boolean {
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
-	const c = el.createDiv("mp-v3-new"), kenal10 = vs(hub).seen === "10.0.0"; // sudah membaca pengumuman 10.0.0: cukup yang berubah di 10.0.1
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 10.0.1: lebih ringan dan cepat" });
+	const c = el.createDiv("mp-v3-new"), kenal10 = /^10\./.test(vs(hub).seen ?? ""); // sudah membaca pengumuman 10.x: Beranda yang baru tidak perlu diterangkan lagi
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 11: satu alur klinis, Internsip, dan Anatomy Lab" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("feather", "Beranda diam bila tidak disentuh", "Kartu bergerak saat kursor atau jari ada di atasnya. Model organ dan peta interaktif dimuat setelah ditekan. Gerak terus-menerus bisa dinyalakan lagi di Pengaturan Beranda, Mode performa.");
-	it("smartphone-charging", "Pemasangan yang ringan", "Berkas utamanya sekitar sepertiga dari 10.0.0, supaya BRAT di HP tidak kehabisan memori. Gambar dan model anatomi diunduh satu kali sesudah plugin terpasang.");
-	if (!kenal10) {
-	it("layout-dashboard", "Beranda yang Anda susun sendiri", "56 widget: cuaca di atas Losari, anatomi 3D yang bergerak, peta kesehatan, jaga, agenda, kebun belajar, dan ruang kerja. Seret, ubah ukuran, tumpuk, dan simpan sebagai preset.");
-	it("git-compare-arrows", "Satu kasus, satu alur", "Lihat apa yang berubah sejak terakhir dibuka, telusuri asal setiap angka, dan periksa dampak bila berat badan dikoreksi.");
-	it("files", "Satu temuan, empat dokumen", "CPPT, SBAR, surat rujukan, dan edukasi pasien disusun dari angka yang sama. Semuanya tetap draf sampai Anda meninjau.");
-	it("test-tube", "Hasil susulan sampai tuntas", "Kultur, radiologi, dan konsul dipantau dari diminta sampai ditindaklanjuti. Tugas jaga berpindah hanya sesudah penerima menyetujui.");
-	it("smartphone", "HP dan PC tidak saling menimpa", "Catatan yang diubah di dua perangkat disimpan dua versi sampai Anda memilih.");
-	it("info", "Status isi", "Prakiraan cuaca dan kualitas udara adalah model, bukan pengukuran stasiun. Penghitung langkah masih percobaan. Isi susunan MedPro belum ditinjau klinisi.");
-	}
+	it("panel-left", "Menu menjadi tujuh kelompok", "Tidak ada halaman yang hilang. Cari apa saja dengan Ctrl K, atau buka Semua fitur untuk melihat letak barunya.");
+	it("contact", "Pilih pasien sekali", "Resep, kalkulator, lab, SBAR, dan CPPT mengikuti pasien yang sama. Isian tiap pasien disimpan terpisah.");
+	it("panel-right", "Alat tanpa meninggalkan catatan", "Panel cepat membuka kalkulator, obat, atau materi di samping CPPT, dan hasilnya bisa disisipkan ke draf.");
+	it("git-compare-arrows", "Bila data dikoreksi", "Hitungan, draf, dan resep yang memakai angka lama ditunjukkan satu per satu. Dokumen final tidak pernah diubah.");
+	it("graduation-cap", "Internsip", "Stase, logbook tanpa identitas pasien, jadwal jaga, mini project, sampai portofolio. Ini alat bantu pribadi, bukan aplikasi resmi Kemenkes.");
+	it("person-standing", "Anatomy Lab", "Model 3D baru, dua belas cara berlatih, dan peta penguasaan. Model HD bisa dipilih di Pengaturan model.");
+	if (!kenal10) it("layout-dashboard", "Beranda yang Anda susun sendiri", "Seret, ubah ukuran, tumpuk, dan simpan widget sebagai preset. Susunan lama tetap ada sebagai Beranda klasik.");
+	it("archive-restore", "Data lama tetap utuh", "Salinannya dibuat otomatis sebelum pembaruan dan bisa dikembalikan dari halaman Sinkron.");
+	it("info", "Status isi", "Angka target internsip 2026 belum ditemukan di dokumen resmi. Isi susunan MedPro belum ditinjau klinisi.");
 	const row = c.createDiv("mp-v3-nrow");
-	const ph = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka galeri widget" });
+	const ph = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Semua fitur" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });
 	const done = () => { whatsNewSeen(hub, true); c.addClass("is-out"); window.setTimeout(() => c.remove(), 260); onDone?.(); };
-	ph.onclick = () => { done(); void import("./widgets/halaman").then((m) => m.bukaGaleriKini(hub)); };
+	ph.onclick = () => { done(); void import("./pusat").then((m) => m.openPusat(hub)); };
 	ok.onclick = done;
 }

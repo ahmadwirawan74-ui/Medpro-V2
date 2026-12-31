@@ -1,31 +1,19 @@
 /**
- * MedPro 3.0 — kuis atlas 3D: tunjuk (dengan pembersih penghalang otomatis), sebut nama (sorot tembus),
- * spot test ala OSCE anatomi (pin bernomor + timer + jawaban ketik), kuis klinis berbasis kasus, dan kuis OIIA otot.
+ * Dua kuis dari atlas sebelumnya yang tetap dipakai: menunjuk struktur dari kasus singkat, dan kuis origo, insersio,
+ * inervasi, aksi. Kuis tunjuk, nama, dan spot test digantikan dua belas mode di src/anatomi.
  */
-import { AObj, latinFull, nameOf, objects, sysGeo } from "../anat3d-store";
+import { AObj, nameOf, objects, sysGeo } from "../anat3d-store";
 import { record } from "./mastery58";
 import { aid } from "../aid/index";
 import { med } from "../medis";
 import { play } from "../sound";
 import { confetti } from "../util";
 import { Ctx, findAll, Mode, regMode } from "./ctx";
-import { canon, search3 } from "./search";
 
 interface QStore { anatBest?: Record<string, number> }
 const best = (c: Ctx) => ((med(c.hub.plugin) as ReturnType<typeof med> & QStore).anatBest ??= {});
 const shuffle = <T>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
-/** Kumpulan soal: struktur bernama yang cukup besar di lapisan yang tampil. */
-function pool(c: Ctx, minR = 0.012): AObj[] {
-	const lay = new Set(c.layers()); const seen = new Set<string>();
-	return objects().filter((o) => {
-		if (!lay.has(o.sys) || o.defHidden || o.r < minR || seen.has(o.base)) return false;
-		const id = aid(o.base)?.id; if (!id || seen.has("#" + id)) return false;
-		seen.add("#" + id);
-		if (o.sys === "9" && !/region|fossa|triangle/i.test(o.base)) return false;
-		seen.add(o.base); return true;
-	});
-}
 /** Titik permukaan target yang menghadap kamera (pusat kotak struktur melengkung seperti iga/arteri sering berada di luar mesh). */
 function anchor(q: AObj, toCam: number[]): [number, number, number] {
 	try {
@@ -78,125 +66,6 @@ function result(c: Ctx, el: HTMLElement, key: string, score: number, n: number, 
 	extra?.(card);
 	const r = card.createDiv("mp-x3-row"); const b = r.createEl("button", { cls: "mp-btn mp-btn-primary", text: "Ulangi" }); b.onclick = again;
 }
-
-// ================================================================ 1. KUIS TUNJUK
-const TJ = { qs: [] as AObj[], i: 0, score: 0, lock: false, hidden: [] as AObj[], fb: "" };
-const TUNJUK: Mode = {
-	id: "q:tunjuk", cat: "kuis", icon: "👆", label: "Kuis tunjuk", desc: "Nama struktur ditampilkan — ketuk letaknya di model. Kamera diarahkan dan struktur penghalang disingkirkan otomatis agar target bisa dijangkau.",
-	enter(c) { c.v.quiz = true; start(c); },
-	exit(c) { c.v.quiz = false; c.v.show(TJ.hidden); TJ.hidden = []; c.v.select(null); c.v.setGlow([]); },
-	pick(c, _o, ev) {
-		if (TJ.lock || TJ.i >= TJ.qs.length) return;
-		const q = TJ.qs[TJ.i]; const r = tapHits(c, ev, new Set([q.base]));
-		TJ.lock = true;
-		record(q.base, r.ok);
-		if (r.ok) { TJ.score++; play("correct"); c.v.select(q); c.v.setGlow([q], 0x22c55e); TJ.fb = "✓ Tepat!"; }
-		else { play("wrong"); c.v.select(q, r.first ? [r.first.i] : []); c.v.setGlow([q]); TJ.fb = r.first ? `✗ Itu ${nameOf(r.first)}. Yang benar bercahaya biru.` : "✗ Belum tepat."; }
-		c.redraw();
-		window.setTimeout(() => { TJ.i++; TJ.fb = ""; TJ.lock = false; next(c); }, r.ok ? 1100 : 2300);
-	},
-	panel(c, el) {
-		if (TJ.i >= TJ.qs.length) { result(c, el, "3d-tunjuk", TJ.score, TJ.qs.length, () => { start(c); c.redraw(); }); return; }
-		header(el, "👆 Kuis tunjuk", TJ.i, TJ.qs.length, TJ.score);
-		const q = TJ.qs[TJ.i];
-		const card = el.createDiv("mp-x3-qcard"); card.createDiv({ cls: "mp-x3-qlabel", text: "Ketuk struktur ini pada model:" });
-		card.createDiv({ cls: "mp-x3-qname", text: nameOf(q) }); const la = latinFull(q.base); if (la && la !== nameOf(q.base)) card.createDiv({ cls: "mp-small mp-muted", text: la });
-		if (TJ.fb) card.createDiv({ cls: "mp-x3-fb " + (TJ.fb.startsWith("✓") ? "is-ok" : "is-bad"), text: TJ.fb });
-		const r = el.createDiv("mp-x3-row");
-		const h = r.createEl("button", { cls: "mp-btn mp-btn-sm", text: "💡 Petunjuk lokasi" }); h.onclick = () => { c.v.focus([q]); c.toast(aid(q.base)?.d?.split(".")[0] ?? "Lihat bagian tengah layar"); };
-		const s = r.createEl("button", { cls: "mp-btn mp-btn-sm mp-btn-ghost", text: "🙈 Tunjukkan" }); s.onclick = () => { if (TJ.lock) return; TJ.lock = true; c.v.select(q); c.v.setGlow([q]); c.v.focus([q]); TJ.fb = "Ini dia — ingat letaknya."; c.redraw(); window.setTimeout(() => { TJ.i++; TJ.fb = ""; TJ.lock = false; next(c); }, 1800); };
-	},
-};
-function start(c: Ctx) { const p = pool(c); TJ.qs = shuffle(p).slice(0, Math.min(10, p.length)); TJ.i = 0; TJ.score = 0; TJ.fb = ""; TJ.lock = false; if (!TJ.qs.length) c.toast("Aktifkan lapisan lain agar soal cukup"); next(c); }
-function next(c: Ctx) { c.v.select(null); c.v.setGlow([]); const q = TJ.qs[TJ.i]; if (q) reveal(c, q, TJ.hidden); else { c.v.show(TJ.hidden); TJ.hidden = []; } c.redraw(); }
-
-// ================================================================ 2. KUIS NAMA
-const NM = { qs: [] as AObj[], i: 0, score: 0, lock: false, opts: [] as AObj[], pick: "" };
-const NAMA: Mode = {
-	id: "q:nama", cat: "kuis", icon: "🏷️", label: "Kuis nama", desc: "Struktur bercahaya tembus (selalu terlihat walau tertutup). Pilih nama yang benar.",
-	enter(c) { c.v.quiz = true; nmStart(c); },
-	exit(c) { c.v.quiz = false; c.v.setGlow([]); c.v.select(null); },
-	panel(c, el) {
-		if (NM.i >= NM.qs.length) { result(c, el, "3d-nama", NM.score, NM.qs.length, () => { nmStart(c); c.redraw(); }); return; }
-		header(el, "🏷️ Kuis nama", NM.i, NM.qs.length, NM.score);
-		const q = NM.qs[NM.i];
-		el.createDiv({ cls: "mp-x3-qlabel", text: "Struktur yang bercahaya biru adalah…" });
-		const box = el.createDiv("mp-x3-opts");
-		for (const o of NM.opts) {
-			const b = box.createEl("button", { cls: "mp-x3-opt", text: nameOf(o.base) });
-			if (NM.pick) { if (o.base === q.base) b.addClass("is-ok"); else if (o.base === NM.pick) b.addClass("is-bad"); b.disabled = true; }
-			b.onclick = () => { if (NM.lock) return; NM.lock = true; NM.pick = o.base; record(q.base, o.base === q.base); if (o.base === q.base) { NM.score++; play("correct"); } else play("wrong"); c.redraw(); window.setTimeout(() => { NM.i++; NM.pick = ""; NM.lock = false; nmNext(c); }, 1300); };
-		}
-	},
-};
-function nmStart(c: Ctx) { const p = pool(c); NM.qs = shuffle(p).slice(0, Math.min(10, p.length)); NM.i = 0; NM.score = 0; nmNext(c); }
-function nmNext(c: Ctx) {
-	const q = NM.qs[NM.i]; if (!q) { c.v.setGlow([]); c.redraw(); return; }
-	const p = pool(c).filter((x) => x.base !== q.base);
-	const near = p.filter((x) => x.sys === q.sys).sort((a, b) => Math.hypot(a.c[0] - q.c[0], a.c[1] - q.c[1], a.c[2] - q.c[2]) - Math.hypot(b.c[0] - q.c[0], b.c[1] - q.c[1], b.c[2] - q.c[2]));
-	NM.opts = shuffle([q, ...shuffle(near.slice(0, 8)).slice(0, 3)]);
-	c.v.select(q); c.v.setGlow([q]); c.v.focus([q]); c.redraw();
-}
-
-// ================================================================ 3. SPOT TEST OSCE
-const SP = { qs: [] as AObj[], i: 0, ans: [] as string[], ok: [] as boolean[], t: 45, left: 45, timer: 0, running: false };
-function judge(q: AObj, ans: string): boolean {
-	const a = canon(ans); if (a.length < 3) return false;
-	const names = [nameOf(q.base), latinFull(q.base), q.base, aid(q.base)?.aw ?? ""].map((x) => canon(x));
-	if (names.some((n) => n.includes(a) && a.length >= Math.min(6, n.length * 0.5))) return true;
-	return search3(ans, 3).some((h) => h.base === q.base || h.name === nameOf(q.base));
-}
-function spStop() { window.clearInterval(SP.timer); SP.timer = 0; }
-function spShow(c: Ctx) {
-	const q = SP.qs[SP.i]; c.v.pins = c.v.pins.filter((p) => !p.id?.startsWith("osce"));
-	if (!q) { spStop(); c.v.setGlow([]); c.redraw(); return; }
-	c.v.select(null); c.v.setGlow([q], 0xf59e0b); c.v.focus([q]);
-	c.v.pins.push({ c: q.c, text: String(SP.i + 1), color: "#f59e0b", big: true, id: "osce" });
-	SP.left = SP.t; spStop(); SP.running = true;
-	SP.timer = window.setInterval(() => { SP.left--; const tEl = c.stage.ownerDocument.querySelector(".mp-x3-timer"); if (tEl) tEl.textContent = `⏱ ${SP.left}s`; if (SP.left <= 0) spAnswer(c, ""); }, 1000);
-	c.redraw();
-}
-function spAnswer(c: Ctx, a: string) {
-	const q = SP.qs[SP.i]; if (!q) return; spStop();
-	SP.ans[SP.i] = a; SP.ok[SP.i] = judge(q, a); play(SP.ok[SP.i] ? "correct" : "wrong");
-	SP.i++; spShow(c);
-}
-const SPOT: Mode = {
-	id: "q:spot", cat: "kuis", icon: "⏱️", label: "Spot test (OSCE anatomi)", desc: "Seperti ujian praktikum: pin bernomor menunjuk struktur, tulis namanya (Latin/Indonesia/awam diterima) sebelum waktu habis.",
-	enter(c) { c.v.quiz = true; SP.running = false; SP.qs = []; c.redraw(); },
-	exit(c) { spStop(); c.v.quiz = false; c.v.setGlow([]); c.v.pins = c.v.pins.filter((p) => !p.id?.startsWith("osce")); },
-	panel(c, el) {
-		if (!SP.running && !SP.qs.length) {
-			el.createDiv({ cls: "mp-x3-ph", text: "⏱️ Spot test (OSCE anatomi)" });
-			el.createDiv({ cls: "mp-small mp-muted", text: "Pilih lapisan yang ingin diujikan (mis. Tulang atau Otot) di panel lapisan, lalu mulai. Struktur ditandai pin oranye; ketik namanya." });
-			const r = el.createDiv("mp-x3-row"); r.createSpan({ text: "Waktu per stase" });
-			const sel = r.createEl("select", { cls: "dropdown" }); for (const s of [20, 30, 45, 60, 90]) sel.createEl("option", { value: String(s), text: `${s} detik` }); sel.value = String(SP.t);
-			sel.onchange = () => (SP.t = Number(sel.value));
-			const r2 = el.createDiv("mp-x3-row"); r2.createSpan({ text: "Jumlah stase" });
-			const ns = r2.createEl("select", { cls: "dropdown" }); for (const n of [5, 10, 15, 20]) ns.createEl("option", { value: String(n), text: String(n) }); ns.value = "10";
-			const b = el.createEl("button", { cls: "mp-btn mp-btn-primary", text: "▶ Mulai spot test" });
-			b.onclick = () => { const p = pool(c, 0.015); SP.qs = shuffle(p).slice(0, Math.min(Number(ns.value), p.length)); SP.i = 0; SP.ans = []; SP.ok = []; if (!SP.qs.length) { c.toast("Soal belum cukup"); return; } spShow(c); };
-			return;
-		}
-		if (SP.i >= SP.qs.length) {
-			SP.running = false;
-			result(c, el, "3d-osce", SP.ok.filter(Boolean).length, SP.qs.length, () => { SP.qs = []; c.redraw(); }, (card) => {
-				const t = card.createEl("table", { cls: "mp-x3-table" }); const h = t.createEl("tr"); for (const x of ["#", "Jawaban Anda", "Kunci"]) h.createEl("th", { text: x });
-				SP.qs.forEach((q, i) => { const tr = t.createEl("tr", { cls: SP.ok[i] ? "is-ok" : "is-bad" }); tr.createEl("td", { text: String(i + 1) }); tr.createEl("td", { text: SP.ans[i] || "—" }); tr.createEl("td", { text: nameOf(q) }); tr.onclick = () => { c.v.setGlow([q]); c.v.focus([q]); }; });
-			});
-			return;
-		}
-		header(el, "⏱️ Spot test", SP.i, SP.qs.length, SP.ok.filter(Boolean).length);
-		el.createDiv({ cls: "mp-x3-timer", text: `⏱ ${SP.left}s` });
-		el.createDiv({ cls: "mp-x3-qlabel", text: `Stase ${SP.i + 1}: sebutkan struktur yang ditunjuk pin oranye.` });
-		const inp = el.createEl("input", { type: "text", cls: "mp-x3-in mp-x3-ans", attr: { placeholder: "Ketik nama (Latin/Indonesia)…", autocomplete: "off", spellcheck: "false" } });
-		inp.onkeydown = (e) => { if (e.key === "Enter") spAnswer(c, inp.value); };
-		window.setTimeout(() => inp.focus(), 50);
-		const r = el.createDiv("mp-x3-row");
-		const ok = r.createEl("button", { cls: "mp-btn mp-btn-primary", text: "Jawab" }); ok.onclick = () => spAnswer(c, inp.value);
-		const sk = r.createEl("button", { cls: "mp-btn mp-btn-ghost", text: "Lewati" }); sk.onclick = () => spAnswer(c, "");
-	},
-};
 
 // ================================================================ 4. KUIS KLINIS
 interface Vig { q: string; ans: string[]; layers: string[]; side?: "l" | "r"; why: string }
@@ -297,4 +166,4 @@ function oiShow(c: Ctx) {
 	c.v.show(same); c.v.setGlow(same, 0xef4444); c.v.focus(same); c.redraw();
 }
 
-export function registerQuiz3() { for (const m of [TUNJUK, NAMA, SPOT, KLINIS, OIIA]) regMode(m); }
+export function registerQuiz3() { for (const m of [KLINIS, OIIA]) regMode(m); }

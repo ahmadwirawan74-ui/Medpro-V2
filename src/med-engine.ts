@@ -2,7 +2,7 @@ import { DRUGS, DUPE, Drug, IX, IxRule, Prep, Reg, Sev } from "./med-data";
 import { BNF_EN, BNF_IX, BNF_TXT } from "./med-bnf";
 import { PCAT, lactCat, pregCat } from "./f-preg";
 
-export interface Patient { type: "anak" | "dewasa"; w: number; ageY: number; ageM: number; h: number; sex: "L" | "P"; scr: number; preg: boolean; lact: boolean; /** BB berasal dari perkiraan usia (bukan ditimbang). */ wAuto?: boolean; /** 4.1: pasien aktif lintas fitur */ name?: string; pid?: string; setAt?: number }
+export interface Patient { type: "anak" | "dewasa"; w: number; ageY: number; ageM: number; h: number; sex: "L" | "P"; scr: number; preg: boolean; lact: boolean; /** BB berasal dari perkiraan usia (bukan ditimbang). */ wAuto?: boolean; /** 4.1: pasien aktif lintas fitur */ name?: string; pid?: string; setAt?: number; /** 10.1: umur tidak tercatat, angka di ageY hanya anggapan */ usiaKosong?: boolean }
 export const DEFAULT_PT: Patient = { type: "anak", w: 16, ageY: 4, ageM: 0, h: 0, sex: "L", scr: 0, preg: false, lact: false, wAuto: true };
 export const ageMonths = (p: Patient) => Math.max(0, (p.ageY || 0) * 12 + (p.ageM || 0));
 
@@ -118,6 +118,9 @@ export function ageText(m: number) {
 	if (m < 24) return `${num(m)} bulan`;
 	return m % 12 === 0 ? `${m / 12} tahun` : `${Math.floor(m / 12)} th ${Math.round(m % 12)} bl`;
 }
+
+/** Usia pasien untuk ditampilkan. Dewasa dengan usia nol berarti usianya belum diisi, bukan bayi baru lahir. */
+export const usiaPt = (p: Patient) => (ageMonths(p) > 0 ? ageText(ageMonths(p)) : p.type === "dewasa" ? "belum diisi" : "0 bulan");
 
 /** Teks regimen, mis. "10–15 mg/kg/dosis tiap 4–6 jam (maks 1.000 mg/dosis; 60 mg/kg/hari)". */
 export function regText(r: Reg): string {

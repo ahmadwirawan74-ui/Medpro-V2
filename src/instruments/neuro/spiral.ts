@@ -1,5 +1,4 @@
 /** 07 — Gambar spiral dan garis: jejak pena atau jari dengan stempel waktu, simpangan dari pola, kecepatan, dan jeda. Tidak menilai jenis tremor. */
-import { ppm } from "../core/kalibrasi";
 import { jejakG, titikJ, type Alat, type Opsi, type Rekaman } from "../core/tipe";
 import { deviasi, gerak, halus, lingkar, spiral, spiralBebas, type Jj } from "../engines/motorik";
 import { bulat, persentil, rerata, type P2 } from "../engines/stat";
@@ -29,4 +28,4 @@ export const SPIRAL: Alat = {
 };
 /** Lintasan diwarnai bertingkat menurut simpangannya: biru dekat pola, merah jauh. */
 function petaDev(h: HTMLElement, r: Rekaman) { const J = r.J, d = r.d as D; if (!J || !d.dev.length) return; const G = J.G.filter((_, i) => !(J.H ?? []).some((x) => x.i === i)).map((q) => jejakG(q.p)), ac = pola(r.opsi, J.w, J.h), xy = G.flat().map((p) => [p[1], p[2]] as P2), dev = ac ? deviasi(xy, ac, r.opsi.mode === "spiral") : spiralBebas(xy)?.dev ?? [], m = Math.max(4, persentil(dev, .97)); kanvas(h.createDiv("mp-ip-dgw"), (w) => Math.min(Math.min(w, 460) * (J.h / J.w), 420), (g, W, H) => { g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); const s = Math.min(W / J.w, H / J.h); g.translate((W - J.w * s) / 2, 0); if (ac) garisP(g, ac, s, "#cbd5e1"); let i = 0; g.lineCap = "round"; g.lineWidth = 2.8; for (const q of G) for (let j = 0; j < q.length; j++, i++) { if (!j) continue; const u = Math.min(1, dev[i] / m); g.strokeStyle = `hsl(${215 - 215 * u}, 82%, 48%)`; g.beginPath(); g.moveTo(q[j - 1][1] * s, q[j - 1][2] * s); g.lineTo(q[j][1] * s, q[j][2] * s); g.stroke(); } }, { label: "Lintasan diwarnai menurut simpangan" }); }
-void ppm; void ({} as Jj);
+void ({} as Jj);

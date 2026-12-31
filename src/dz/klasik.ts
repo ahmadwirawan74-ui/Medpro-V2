@@ -33,7 +33,7 @@ import { bookJump, dzBook } from "../dz-book";
 import { deepCoverage } from "../dz51/index";
 import { organ } from "../ui/art";
 import { btn } from "../util";
-import { cpptPrefill } from "../med-cppt";
+import { cpptPrefill, dariMateri } from "../med-cppt";
 import { openPf } from "../med-pfui";
 import { anatForDisease, openAnat } from "../med-anat";
 import { rxPdfDoc, savePdf } from "../med-pdf";
@@ -420,7 +420,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			txExtra(hub, body, d);
 			const go = body.createDiv("mp-dz-links");
 			if (d.rx.length) btn(go, { text: "Lihat resep lengkap", icon: "file-text", cls: "mp-btn-primary", onClick: () => { DZ.tab = "rx"; hub.renderPage(); } });
-			btn(go, { text: "Pakai di CPPT", icon: "clipboard-plus", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: [...d.farm.slice(0, 3), ...d.edu.slice(0, 2)].join("\n") }) });
+			btn(go, { text: "Pakai di CPPT", icon: "clipboard-plus", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: dariMateri([...d.farm.slice(0, 3), ...d.edu.slice(0, 2)]) }) });
 		} else if (DZ.tab === "rn") {
 			tools.remove();
 			rnDiseaseTab(hub, body, d.id);
@@ -581,7 +581,7 @@ function rxPanel(hub: HubView, el: HTMLElement, d: Disease) {
 		btn(act, { text: "Salin resep", icon: "copy", onClick: () => copyText(txt, "Resep disalin") });
 		btn(act, { text: "Ekspor PDF", icon: "file-down", cls: "mp-dz-rxpdf", onClick: () => void savePdf(p, rxPdfDoc({ doc, pa, lines, title: rx.label, dx: d.name, note: rx.note, wText: pa.w ? `${pa.w} kg` : wAuto && hasKg ? `± ${num(w)} kg (perkiraan)` : "" }), "Medis/Resep", `Resep ${pa.name || d.name}`) });
 		btn(act, { text: "Simpan ke catatan", icon: "file-plus", onClick: () => void saveRx(hub, d, rx, txt) });
-		btn(act, { text: "Pakai di CPPT", icon: "clipboard-plus", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: [`${rx.label}:`, ...lines.map((l) => `- R/ ${l.r.replace(/\n/g, " ")} — ${l.s}`)].join("\n") }) });
+		btn(act, { text: "Pakai di CPPT", icon: "clipboard-plus", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: [`Resep panduan ${rx.label}, sesuaikan dengan pasien:`, ...lines.map((l) => `- R/ ${l.r.replace(/\n/g, " ")} — ${l.s}`)].join("\n") }) });
 		btn(act, { text: "Cek interaksi", icon: "zap", onClick: () => { m.inter = [...new Set(lines.map((l) => l.d?.id).filter((v): v is string => !!v))]; p.requestSave(); hub.navigate("medinter"); } });
 		const legend = out.createEl("details", { cls: "mp-md-det" });
 		legend.createEl("summary", { text: "📖 Singkatan resep" });

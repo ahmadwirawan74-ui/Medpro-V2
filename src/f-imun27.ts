@@ -9,6 +9,7 @@
 import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { addTask } from "./f-common";
+import { ikutAnak, tawarAnak } from "./f9/anak";
 import { waNum } from "./f-obat2";
 import { badge, btn, card, copy, empty, note, pageHead, pdfBuild, pdfSave, seg, select, store, tabs, text, tgl, toggle, uid, isoDay, fmtN } from "./kit";
 
@@ -159,7 +160,7 @@ function legend(hub: HubView, el: HTMLElement, onPick: (k: "" | Kind) => void) {
 	}
 }
 function tableTab(hub: HubView, el: HTMLElement) {
-	const u = ui(hub);
+	const u = ui(hub); ikutAnak(hub, "imun27", u.child, (id) => { u.child = id; });
 	const kids = ps(hub).children.filter((c) => c.dob);
 	const child = kids.find((c) => c.id === u.child);
 	const nowM = child ? ageM(child.dob) : u.age;
@@ -237,9 +238,10 @@ function tableTab(hub: HubView, el: HTMLElement) {
 
 // ------------------------------------------------------------------ status anak
 function childTab(hub: HubView, el: HTMLElement) {
-	const u = ui(hub); const P = ps(hub);
+	const u = ui(hub); const P = ps(hub); ikutAnak(hub, "imun27", u.child, (id) => { u.child = id; });
 	const kids = P.children;
 	const top = card(el, { title: "Anak", icon: "baby" });
+	tawarAnak(hub, top, (id) => { u.child = id; hub.plugin.requestSave(); hub.renderPage(); });
 	const r = top.createDiv("mp-k-row");
 	if (kids.length) select(r, "Pilih anak", [["", "— pilih —"], ...kids.map((c) => [c.id, `${c.name}${c.dob ? ` (${ageTxt(ageM(c.dob))})` : " (tgl lahir kosong)"}`] as [string, string])], u.child, (v) => { u.child = v; hub.plugin.requestSave(); hub.renderPage(); }, { w: "280px" });
 	const add = top.createEl("details", { cls: "mp-md-det" });

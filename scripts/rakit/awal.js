@@ -15,9 +15,12 @@ const keEsm = (m, simpul) => { const t = m != null ? Object.create(Object.getPro
 const ulang = (t, m, u) => { salin(t, m, "default"); if (u) salin(u, m, "default"); };
 const bidang = (o, k, v) => { k = typeof k !== "symbol" ? k + "" : k; if (k in o) P(o, k, { enumerable: true, configurable: true, writable: true, value: v }); else o[k] = v; return v; };
 const biner = (s) => { const b = atob(s), n = b.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u; };
+/** Kebalikan teks13 di rakit.mjs: dua huruf menjadi 13 bit. */
+const NILAI = new Uint8Array(127); for (let i = 33, v = 0; i < 127; i++) if (i !== 34 && i !== 47 && i !== 92) NILAI[i] = v++;
+const baca = (s) => { const n = s.length, u = new Uint8Array((n * 13) >> 4); let v = 0, k = 0, j = 0; for (let i = 0; i < n; i += 2) { v |= (NILAI[s.charCodeAt(i)] + NILAI[s.charCodeAt(i + 1)] * 91) << k; k += 13; u[j++] = v; v >>>= 8; k -= 8; if (k > 7) { u[j++] = v; v >>>= 8; k -= 8; } } return u; };
 function muat(g) {
 	const isi = KEPING[g]; if (!isi) throw new Error("MedPro: bagian " + g + " tidak ada di main.js. Pasang ulang plugin.");
-	const T = (0, eval)(new TextDecoder("latin1").decode(inflateSync(biner(isi))) + "\n//# sourceURL=medpro-" + g + ".js")(z, require, P, ekspor, keCjs, keEsm, ulang, bidang, biner);
+	const T = (0, eval)(new TextDecoder("latin1").decode(inflateSync(baca(isi))) + "\n//# sourceURL=medpro-" + g + ".js")(z, require, P, ekspor, keCjs, keEsm, ulang, bidang, biner);
 	KEPING[g] = ""; for (const k in T) F[k] = T[k];
 }
 function jalan(n) {

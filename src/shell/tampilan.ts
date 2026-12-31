@@ -7,6 +7,7 @@ import { applyHomePreset } from "../home/ruang";
 import type { HubView, Page } from "../hub-view";
 import { PAGES } from "../hub-view";
 import { card, note, pageHead, seg } from "../kit";
+import { KEL } from "../padu/peta";
 import { pagesOf, PUSAT } from "../pusat";
 import { normTheme, type MedProTheme } from "../theme";
 import { ikonHalaman } from "../ui/art2";
@@ -16,7 +17,7 @@ import { setHomeMode } from "./mode";
 import { modName } from "./modul";
 import { defPrefs, DEF_KEYS, KEY_LABEL, keyFrom, keyOf, keyText, ui, UI_PRESETS, type BnavId, type KeyId, type UiPrefs, type UiPreset } from "./prefs";
 
-const BN: Partial<Record<BnavId, string>> = { "@cari": "Cari", "@aksi": "Aksi cepat", "@menu": "Menu", med: "Beranda" };
+const BN: Partial<Record<BnavId, string>> = { "@cari": "Cari", "@aksi": "Aksi cepat", "@menu": "Lainnya", med: "Beranda", "@klinis": "Klinis", "@referensi": "Referensi", "@alat": "Alat Medis", "@belajar": "Belajar", "@sehat": "Kesehatan", "@kerja": "Workspace" };
 const bnavName = (id: BnavId) => BN[id] ?? modName(id as Page);
 
 export function renderTampilan(hub: HubView, el: HTMLElement) {
@@ -51,11 +52,12 @@ export function renderTampilan(hub: HubView, el: HTMLElement) {
 	const k = card(w, { title: "Navigasi", icon: "navigation" });
 	if (!narrow) { baris(k, "Lebar sidebar", "Bisa juga ditarik langsung dari tepinya", (h) => geser(h, "Lebar sidebar", u.navW, 200, 340, 4, (n) => n + " px", (n) => { u.navW = n; save(); })); baris(k, "Tab internal", "Otomatis: bilah tab muncul saat ada dua tab atau lebih", (h) => void seg(h, [["otomatis", "Otomatis"], ["selalu", "Selalu"], ["mati", "Mati"]], u.tabs, (v) => { u.tabs = v; save(); hub.syncTop(); })); }
 	baris(k, "Bilah atas ringkas", "Sembunyikan teks di kolom cari, profil, dan pasien aktif", (h) => saklar(h, "Bilah atas ringkas", u.toolbar === "ringkas", (v) => { u.toolbar = v ? "ringkas" : "lengkap"; save(); }));
-	const semua = PUSAT.flatMap((x) => pagesOf(x)).filter((x, i, a) => PAGES[x] && a.indexOf(x) === i), bn = k.createDiv("mp-atl-r is-kol"), bt = bn.createDiv("mp-atl-t"); bt.createDiv({ cls: "n", text: "Navigasi bawah HP" }); bt.createDiv({ cls: "s", text: u.bottom.length ? "Lima slot pilihan Anda. Ketuk slot untuk menggantinya." : "Memakai susunan bawaan: Beranda, Pasien, Cari, Obat, Menu." });
-	const slots = bn.createDiv("mp-atl-sl"), pilih: BnavId[] = ["med", "@cari", "@aksi", "@menu", ...semua];
+	baris(k, "Mode satu tangan di HP", "Kembali, pasien, panel cepat, dan tombol menurunkan halaman berada di dekat ibu jari", (h) => void seg(h, [["", "Mati"], ["kanan", "Kanan"], ["kiri", "Kiri"]], u.raih, (v) => { u.raih = v; save(); hub.refreshNav(); }));
+	const semua = PUSAT.flatMap((x) => pagesOf(x)).filter((x, i, a) => PAGES[x] && a.indexOf(x) === i), bn = k.createDiv("mp-atl-r is-kol"), bt = bn.createDiv("mp-atl-t"); bt.createDiv({ cls: "n", text: "Navigasi bawah HP" }); bt.createDiv({ cls: "s", text: u.bottom.length ? "Lima slot pilihan Anda. Ketuk slot untuk menggantinya." : "Memakai susunan bawaan: Beranda, Klinis, Cari, Referensi, Lainnya." });
+	const slots = bn.createDiv("mp-atl-sl"), pilih: BnavId[] = ["med", "@klinis", "@cari", "@referensi", "@alat", "@belajar", "@sehat", "@kerja", "@aksi", "@menu", ...semua];
 	const drawSlots = () => {
-		slots.empty(); if (!u.bottom.length) { dsBtn(slots, "Pilih sendiri", { icon: "pencil", size: "sm", on: () => { u.bottom = ["med", "mpasien", "@cari", "medobat", "@menu"]; hub.refreshNav(); redraw(); } }); return; }
-		for (let i = 0; i < 5; i++) { const id = u.bottom[i], s = slots.createEl("label", { cls: "mp-atl-s" }); if (!id || id[0] === "@") setIcon(s.createSpan("ic"), !id ? "plus" : id === "@cari" ? "search" : id === "@aksi" ? "plus" : "layout-grid"); else s.appendChild(ikonHalaman(id)); s.createSpan({ text: id ? bnavName(id) : "Kosong" }); const x = s.createEl("select", { attr: { "aria-label": `Slot ${i + 1}` } }); x.createEl("option", { text: "— kosong —", value: "" }); for (const q of pilih) { const o = x.createEl("option", { text: bnavName(q), value: q }); if (q === id) o.selected = true; } x.onchange = () => { const v = x.value as BnavId, b = [...u.bottom]; if (v) { const j = b.indexOf(v); if (j >= 0 && j !== i) b[j] = b[i]; b[i] = v; } else b.splice(i, 1); u.bottom = b.filter(Boolean).slice(0, 5); hub.refreshNav(); save(); drawSlots(); }; }
+		slots.empty(); if (!u.bottom.length) { dsBtn(slots, "Pilih sendiri", { icon: "pencil", size: "sm", on: () => { u.bottom = ["med", "@klinis", "@cari", "@referensi", "@menu"]; hub.refreshNav(); redraw(); } }); return; }
+		for (let i = 0; i < 5; i++) { const id = u.bottom[i], s = slots.createEl("label", { cls: "mp-atl-s" }); if (!id || id[0] === "@") setIcon(s.createSpan("ic"), !id ? "plus" : id === "@cari" ? "search" : id === "@aksi" ? "plus" : KEL.get(id.slice(1))?.ic ?? "layout-grid"); else s.appendChild(ikonHalaman(id)); s.createSpan({ text: id ? bnavName(id) : "Kosong" }); const x = s.createEl("select", { attr: { "aria-label": `Slot ${i + 1}` } }); x.createEl("option", { text: "— kosong —", value: "" }); for (const q of pilih) { const o = x.createEl("option", { text: bnavName(q), value: q }); if (q === id) o.selected = true; } x.onchange = () => { const v = x.value as BnavId, b = [...u.bottom]; if (v) { const j = b.indexOf(v); if (j >= 0 && j !== i) b[j] = b[i]; b[i] = v; } else b.splice(i, 1); u.bottom = b.filter(Boolean).slice(0, 5); hub.refreshNav(); save(); drawSlots(); }; }
 		dsBtn(slots, "Susunan bawaan", { icon: "rotate-ccw", variant: "ghost", size: "sm", on: () => { u.bottom = []; hub.refreshNav(); redraw(); } });
 	}; drawSlots();
 	const fv = k.createDiv("mp-atl-r is-kol"), ft = fv.createDiv("mp-atl-t"); ft.createDiv({ cls: "n", text: "Modul favorit" }); ft.createDiv({ cls: "s", text: "Muncul di sidebar, lembar menu, dan pencarian. Urutannya bisa diseret di sidebar." }); const fl = fv.createDiv("mp-atl-fv");

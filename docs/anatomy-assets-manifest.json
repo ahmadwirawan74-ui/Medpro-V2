@@ -1,0 +1,307 @@
+{
+  "format": "ZA3D v4",
+  "dibuat_oleh": "tools/anat-lab",
+  "paket": [
+    {
+      "berkas": "anatomi.bin",
+      "nama": "Laki-laki, ringan",
+      "bita": 5203346,
+      "sha256": "ef13a1d24e3d83dd918c13a61c082a05369be3826a00d250dd1565761f05f9c8",
+      "segitiga": 1096873,
+      "struktur": 3169,
+      "profil": "lite",
+      "sistem": [
+        {
+          "id": "1",
+          "nama": "Tulang",
+          "struktur": 277,
+          "segitiga": 143252,
+          "verteks": 84514
+        },
+        {
+          "id": "3",
+          "nama": "Sendi & ligamen",
+          "struktur": 413,
+          "segitiga": 63805,
+          "verteks": 33912
+        },
+        {
+          "id": "4",
+          "nama": "Otot",
+          "struktur": 683,
+          "segitiga": 315199,
+          "verteks": 160495
+        },
+        {
+          "id": "5",
+          "nama": "Jantung & pembuluh",
+          "struktur": 676,
+          "segitiga": 187743,
+          "verteks": 100815
+        },
+        {
+          "id": "6",
+          "nama": "Limfoid",
+          "struktur": 163,
+          "segitiga": 14320,
+          "verteks": 8484
+        },
+        {
+          "id": "7",
+          "nama": "Saraf & indra",
+          "struktur": 582,
+          "segitiga": 234182,
+          "verteks": 129948
+        },
+        {
+          "id": "8",
+          "nama": "Organ dalam",
+          "struktur": 119,
+          "segitiga": 68070,
+          "verteks": 35494
+        },
+        {
+          "id": "9",
+          "nama": "Kulit & regio",
+          "struktur": 256,
+          "segitiga": 70302,
+          "verteks": 44366
+        }
+      ],
+      "wajib": true
+    },
+    {
+      "berkas": "anatomi-hd.bin",
+      "nama": "Laki-laki, HD",
+      "bita": 12857111,
+      "sha256": "d17444ccaf55740e04d2f96168507ad45ee18038ccc83b120c6e7e325701d3a5",
+      "segitiga": 3097682,
+      "struktur": 3169,
+      "profil": "hd",
+      "sistem": [
+        {
+          "id": "1",
+          "nama": "Tulang",
+          "struktur": 277,
+          "segitiga": 305036,
+          "verteks": 170828
+        },
+        {
+          "id": "3",
+          "nama": "Sendi & ligamen",
+          "struktur": 413,
+          "segitiga": 160577,
+          "verteks": 82716
+        },
+        {
+          "id": "4",
+          "nama": "Otot",
+          "struktur": 683,
+          "segitiga": 1168429,
+          "verteks": 586960
+        },
+        {
+          "id": "5",
+          "nama": "Jantung & pembuluh",
+          "struktur": 676,
+          "segitiga": 555984,
+          "verteks": 289533
+        },
+        {
+          "id": "6",
+          "nama": "Limfoid",
+          "struktur": 163,
+          "segitiga": 71314,
+          "verteks": 36981
+        },
+        {
+          "id": "7",
+          "nama": "Saraf & indra",
+          "struktur": 582,
+          "segitiga": 539005,
+          "verteks": 284446
+        },
+        {
+          "id": "8",
+          "nama": "Organ dalam",
+          "struktur": 119,
+          "segitiga": 184971,
+          "verteks": 94768
+        },
+        {
+          "id": "9",
+          "nama": "Kulit & regio",
+          "struktur": 256,
+          "segitiga": 112366,
+          "verteks": 67488
+        }
+      ],
+      "wajib": false
+    },
+    {
+      "berkas": "anatomi-perempuan.bin",
+      "nama": "Perempuan, ringan",
+      "bita": 5778320,
+      "sha256": "ae6228fe7aede024869d28aae80e3b4a9dcd9e32695c2ac627b13ac9644f6f85",
+      "segitiga": 1211780,
+      "struktur": 3216,
+      "profil": "female",
+      "sistem": [
+        {
+          "id": "1",
+          "nama": "Tulang",
+          "struktur": 277,
+          "segitiga": 143948,
+          "verteks": 84916
+        },
+        {
+          "id": "3",
+          "nama": "Sendi & ligamen",
+          "struktur": 413,
+          "segitiga": 69058,
+          "verteks": 36559
+        },
+        {
+          "id": "4",
+          "nama": "Otot",
+          "struktur": 683,
+          "segitiga": 350710,
+          "verteks": 178351
+        },
+        {
+          "id": "5",
+          "nama": "Jantung & pembuluh",
+          "struktur": 674,
+          "segitiga": 195414,
+          "verteks": 104522
+        },
+        {
+          "id": "6",
+          "nama": "Limfoid",
+          "struktur": 163,
+          "segitiga": 14212,
+          "verteks": 8428
+        },
+        {
+          "id": "7",
+          "nama": "Saraf & indra",
+          "struktur": 582,
+          "segitiga": 235625,
+          "verteks": 130589
+        },
+        {
+          "id": "8",
+          "nama": "Organ dalam",
+          "struktur": 105,
+          "segitiga": 71327,
+          "verteks": 37142
+        },
+        {
+          "id": "9",
+          "nama": "Kulit & regio",
+          "struktur": 257,
+          "segitiga": 72773,
+          "verteks": 46595
+        },
+        {
+          "id": "10",
+          "nama": "Reproduksi & payudara",
+          "struktur": 54,
+          "segitiga": 49551,
+          "verteks": 25335
+        },
+        {
+          "id": "11",
+          "nama": "Kehamilan (plasenta)",
+          "struktur": 8,
+          "segitiga": 9162,
+          "verteks": 4625
+        }
+      ],
+      "wajib": false
+    },
+    {
+      "berkas": "anatomi-perempuan-hd.bin",
+      "nama": "Perempuan, HD",
+      "bita": 13919888,
+      "sha256": "bb4e806a4304d00ced0887800bfc50d08b294cfefbdb740a49d63e83e23c919d",
+      "segitiga": 3333040,
+      "struktur": 3216,
+      "profil": "female",
+      "sistem": [
+        {
+          "id": "1",
+          "nama": "Tulang",
+          "struktur": 277,
+          "segitiga": 307424,
+          "verteks": 172040
+        },
+        {
+          "id": "3",
+          "nama": "Sendi & ligamen",
+          "struktur": 413,
+          "segitiga": 169044,
+          "verteks": 86981
+        },
+        {
+          "id": "4",
+          "nama": "Otot",
+          "struktur": 683,
+          "segitiga": 1184515,
+          "verteks": 595294
+        },
+        {
+          "id": "5",
+          "nama": "Jantung & pembuluh",
+          "struktur": 674,
+          "segitiga": 575647,
+          "verteks": 299257
+        },
+        {
+          "id": "6",
+          "nama": "Limfoid",
+          "struktur": 163,
+          "segitiga": 62844,
+          "verteks": 32746
+        },
+        {
+          "id": "7",
+          "nama": "Saraf & indra",
+          "struktur": 582,
+          "segitiga": 559814,
+          "verteks": 294767
+        },
+        {
+          "id": "8",
+          "nama": "Organ dalam",
+          "struktur": 105,
+          "segitiga": 188833,
+          "verteks": 96737
+        },
+        {
+          "id": "9",
+          "nama": "Kulit & regio",
+          "struktur": 257,
+          "segitiga": 117459,
+          "verteks": 70758
+        },
+        {
+          "id": "10",
+          "nama": "Reproduksi & payudara",
+          "struktur": 54,
+          "segitiga": 138084,
+          "verteks": 70130
+        },
+        {
+          "id": "11",
+          "nama": "Kehamilan (plasenta)",
+          "struktur": 8,
+          "segitiga": 29376,
+          "verteks": 14757
+        }
+      ],
+      "wajib": false
+    }
+  ],
+  "lisensi": "CC BY-SA 4.0, dengan bagian nonkomersial. Rinciannya di ASSET_LICENSES.md."
+}

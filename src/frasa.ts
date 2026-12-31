@@ -5,6 +5,7 @@
  * Isian manual: {?Label} → muncul formulir kecil sebelum disisipkan.
  */
 import { Notice, setIcon } from "obsidian";
+import { dsBuang } from "./ui/ds";
 import type { HubView } from "./hub-view";
 import { btn, copy, note, store, uid } from "./kit";
 import { cppt } from "./med-cppt";
@@ -109,7 +110,7 @@ function drawPicker(q: string) {
 	A.items.slice(0, 40).forEach((x, i) => {
 		const r = A.list.createDiv("mp-fr-pi" + (i === A.sel ? " is-sel" : ""));
 		r.createSpan({ cls: "mp-fr-pk", text: ";;" + x.k }); const tx = r.createDiv("mp-fr-pt"); tx.createDiv({ cls: "mp-fr-ptt", text: x.t }); tx.createDiv({ cls: "mp-fr-pts", text: x.body.replace(/\n/g, " · ").slice(0, 90) });
-		r.onmousedown = (e) => { e.preventDefault(); choose(i); };
+		r.onmousedown = (e) => e.preventDefault(); r.onclick = () => { choose(i); };
 	});
 	A.list.querySelector(".is-sel")?.scrollIntoView({ block: "nearest" });
 }
@@ -209,7 +210,7 @@ export function renderFrasa(hub: HubView, el: HTMLElement) {
 			const ib = (ic: string, l: string, on: () => void) => { const b = a.createEl("button", { attr: { "aria-label": l, title: l } }); setIcon(b, ic); b.onclick = on; };
 			ib("copy", "Salin (terisi)", () => void copy(fill(hub, x.body)));
 			ib("pencil", "Edit", () => { s.draft = x.custom ? x : { ...x, id: uid(), custom: true }; s.edit = s.draft.id; sv(hub); hub.renderPage(); hub.mainEl?.scrollTo({ top: 0 }); });
-			if (x.custom) ib("trash-2", "Hapus", () => { s.custom = s.custom.filter((y) => y.id !== x.id); sv(hub); drawList(); new Notice("Frasa dihapus"); });
+			if (x.custom) ib("trash-2", "Hapus", () => { const c = s.custom.find((y) => y.id === x.id); if (c) dsBuang(hub.contentEl, () => s.custom, (L) => { s.custom = L; sv(hub); }, c, "Frasa", drawList); });
 			else ib(hid ? "eye" : "eye-off", hid ? "Tampilkan" : "Sembunyikan dari pemilih", () => { s.hide = hid ? s.hide.filter((y) => y !== x.id) : [...s.hide, x.id]; sv(hub); drawList(); });
 		}
 	};

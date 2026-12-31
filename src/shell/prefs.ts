@@ -6,20 +6,22 @@
  */
 import type MedProPlugin from "../main";
 import type { Page } from "../hub-view";
+import { siar } from "../padu/peristiwa";
 import { applyBodyTheme, clearBodyTheme, isDarkNow, normTheme, themeAttr } from "../theme";
 
 export type Dens = "compact" | "balanced" | "comfy";
-export type BnavId = Page | "@cari" | "@aksi" | "@menu";
-export type KeyId = "palet" | "cari" | "kembali" | "maju" | "tabBaru" | "tabTutup" | "tabPulih" | "tabKanan" | "tabKiri" | "beranda" | "pasien" | "fokus" | "sidebar" | "privasi";
+export type BnavId = Page | "@cari" | "@aksi" | "@menu" | "@klinis" | "@referensi" | "@alat" | "@belajar" | "@sehat" | "@kerja";
+export type KeyId = "palet" | "cari" | "kembali" | "maju" | "tabBaru" | "tabTutup" | "tabPulih" | "tabKanan" | "tabKiri" | "beranda" | "pasien" | "fokus" | "sidebar" | "privasi" | "panel";
 export interface UiPrefs {
 	v: number; fz: number; fzHp: number; font: "inter" | "sistem" | "obsidian"; dens: Dens; densHp: Dens; navW: number;
 	anim: "penuh" | "halus" | "mati"; toolbar: "lengkap" | "ringkas"; hc: boolean; privacy: boolean; hemat: boolean; tabs: "otomatis" | "selalu" | "mati";
-	/** Slot navigasi bawah HP pilihan pengguna; kosong = susunan bawaan 5.13. */ bottom: BnavId[]; keys: Partial<Record<KeyId, string>>; preset: string;
+	/** Slot navigasi bawah HP pilihan pengguna; kosong = susunan bawaan (Beranda, Klinis, Cari, Referensi, Lainnya). */ bottom: BnavId[]; keys: Partial<Record<KeyId, string>>; preset: string;
+	/** 11.0: tombol satu tangan di HP; kosong berarti mati. */ raih: "" | "kanan" | "kiri";
 	/** Setelan 7.x–8.x sebelum dipindahkan ke tampilan 5.13 (bisa dipulihkan). */ lama?: Record<string, unknown>;
 }
-export const DEF_KEYS: Record<KeyId, string> = { palet: "Mod+K", cari: "/", kembali: "Alt+ArrowLeft", maju: "Alt+ArrowRight", tabBaru: "Alt+T", tabTutup: "Alt+W", tabPulih: "Alt+Shift+T", tabKanan: "Alt+]", tabKiri: "Alt+[", beranda: "Alt+H", pasien: "Alt+P", fokus: "Alt+F", sidebar: "Alt+B", privasi: "Alt+Shift+P" };
-export const KEY_LABEL: Record<KeyId, string> = { palet: "Pencarian & perintah", cari: "Cari cepat", kembali: "Kembali", maju: "Maju", tabBaru: "Tab baru", tabTutup: "Tutup tab", tabPulih: "Pulihkan tab yang ditutup", tabKanan: "Tab berikutnya", tabKiri: "Tab sebelumnya", beranda: "Ke Beranda", pasien: "Pasien aktif", fokus: "Mulai / jeda fokus", sidebar: "Ciutkan sidebar", privasi: "Mode privasi" };
-const DEF: UiPrefs = { v: 2, fz: 1, fzHp: 1, font: "inter", dens: "balanced", densHp: "balanced", navW: 252, anim: "penuh", toolbar: "lengkap", hc: false, privacy: false, hemat: false, tabs: "otomatis", bottom: [], keys: {}, preset: "" };
+export const DEF_KEYS: Record<KeyId, string> = { palet: "Mod+K", cari: "/", kembali: "Alt+ArrowLeft", maju: "Alt+ArrowRight", tabBaru: "Alt+T", tabTutup: "Alt+W", tabPulih: "Alt+Shift+T", tabKanan: "Alt+]", tabKiri: "Alt+[", beranda: "Alt+H", pasien: "Alt+P", fokus: "Alt+F", sidebar: "Alt+B", privasi: "Alt+Shift+P", panel: "Alt+S" };
+export const KEY_LABEL: Record<KeyId, string> = { palet: "Pencarian & perintah", cari: "Cari cepat", kembali: "Kembali", maju: "Maju", tabBaru: "Tab baru", tabTutup: "Tutup tab", tabPulih: "Pulihkan tab yang ditutup", tabKanan: "Tab berikutnya", tabKiri: "Tab sebelumnya", beranda: "Ke Beranda", pasien: "Pasien aktif", fokus: "Mulai / jeda fokus", sidebar: "Ciutkan sidebar", privasi: "Mode privasi", panel: "Panel cepat" };
+const DEF: UiPrefs = { v: 2, fz: 1, fzHp: 1, font: "inter", dens: "balanced", densHp: "balanced", navW: 252, anim: "penuh", toolbar: "lengkap", hc: false, privacy: false, hemat: false, tabs: "otomatis", bottom: [], keys: {}, preset: "", raih: "" };
 export const defPrefs = (): UiPrefs => ({ ...DEF, bottom: [], keys: {} });
 
 /** Navigasi bawah bawaan 7.x (termasuk milik preset peran) — bukan pilihan pribadi, jadi kembali ke susunan 5.13. */
@@ -66,10 +68,11 @@ export function prefVars(u: UiPrefs, narrow: boolean): Record<string, string> {
 	return v;
 }
 export const zoomOf = (u: UiPrefs, narrow: boolean) => (narrow ? u.fzHp : u.fz);
+let SIDIK = "";
 /** Pasang preferensi ke semua tampilan MedPro yang terbuka, tanpa memuat ulang halaman. */
 export function applyPrefs(p: MedProPlugin, roots: HTMLElement[]) {
 	const u = ui(p), b = document.body, th = normTheme(p.data.settings.theme);
-	applyBodyTheme(th); b.addClass("mp-ui"); b.toggleClass("mp-hc", u.hc);
+	applyBodyTheme(th); b.addClass("mp-ui"); b.toggleClass("mp-hc", u.hc); const q = JSON.stringify([u, th]); if (SIDIK && q !== SIDIK) siar("preferences:changed", { k: "tampilan" }); SIDIK = q;
 	for (const r of roots) {
 		const narrow = r.hasClass("mp-narrow"), V = prefVars(u, narrow);
 		for (const k in V) { const l = r.style.getPropertyValue(k); if (V[k]) { if (l !== V[k]) r.style.setProperty(k, V[k]); } else if (l) r.style.removeProperty(k); }

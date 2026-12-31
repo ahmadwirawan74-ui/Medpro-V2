@@ -9,7 +9,7 @@ import { pageState } from "../shell/state";
 import { dsConfirm, dsToast } from "../ui/ds";
 import { btn, icon, split, status, svg, type Tone } from "../ui/kit8";
 import { teksSvg, waktuPendek } from "./grafik";
-import { ct, identitas, namaP, pasien, pasienAktif, pasienDirawat } from "./simpan";
+import { ct, identitas, namaP, pasien, pasienDirawat, pidKini } from "./simpan";
 import { PENYEDIA } from "./sumber";
 import { ctBar, blokRumus, ctHead, keluar, pilih, pilihPasien, teks, type KMeta } from "./ui";
 
@@ -37,7 +37,7 @@ pageState("mpfneuro", { get: () => ({ pid: J.pid, tab: J.tab }), set: (s) => Obj
 const META: KMeta = { pop: "Dewasa dan anak yang dapat mengikuti perintah; pada bayi dan pasien tidak sadar pemeriksaan berbeda", ind: "Mencatat pemeriksaan neurologis dan menyusun narasi status neurologis", ver: "1.0", ref: ["mrc"], bat: ["Skala MRC bersifat ordinal: jarak antarnilai tidak sama besar", "Nilai 4 mencakup rentang kekuatan yang lebar; sebagian pemeriksa memakai 4−, 4, 4+", "Butir yang tidak diperiksa tidak pernah ditulis sebagai normal", "Alat ini mencatat pemeriksaan, bukan menegakkan letak lesi"] };
 const kini = (hub: HubView): Hasil => { const s = S(hub); let h = s.L.find((x) => x.id === J.id); if (!h) { h = s.L.filter((x) => x.pid === J.pid).sort((a, b) => b.t - a.t)[0]; if (h) J.id = h.id; } if (!h) { h = { id: uid(), t: Date.now(), pid: J.pid || undefined, otot: {}, refleks: {}, sensorik: {}, kranial: {}, lain: {} }; s.L.unshift(h); J.id = h.id; hub.plugin.requestSave(); } return h; };
 export function renderNeuro(hub: HubView, el: HTMLElement) {
-	const L = pasienDirawat(hub); if (!pasien(hub, J.pid) && L.length) J.pid = pasienAktif(hub)?.id ?? L[0].id; const sp = split(hub, el, { key: "neuro", left: "Pemeriksaan", right: "Narasi", detail: true, cls: "is-neuro" }); const h = kini(hub);
+	const L = pasienDirawat(hub); J.pid = pidKini(hub); const sp = split(hub, el, { key: "neuro", left: "Pemeriksaan", right: "Narasi", detail: true, cls: "is-neuro" }); const h = kini(hub);
 	const hd = sp.left.createDiv("mp-ls-h"); hd.createEl("h2", { text: "Bagian" }); const box = sp.left.createDiv("mp-ls-l"); const B: [typeof J.tab, string, string, number][] = [["motorik", "Motorik (MRC)", "tubuh", Object.keys(h.otot).length], ["refleks", "Refleks", "refleks", Object.keys(h.refleks).length], ["sensorik", "Sensorik & dermatom", "kulit", Object.keys(h.sensorik).length], ["kranial", "Saraf kranial", "otak", Object.keys(h.kranial).length], ["lain", "Kesadaran & koordinasi", "jiwa", Object.keys(h.lain).length]];
 	for (const [id, t, ic, n] of B) { const r = box.createDiv("mp-ls-i" + (id === J.tab ? " is-on" : "")), b = r.createEl("button", { cls: "o", attr: { type: "button" } }); icon(b.createSpan("ic"), ic, 18); const q = b.createSpan("t"); q.createSpan({ cls: "n", text: t }); q.createSpan({ cls: "s", text: n ? `${n} butir terisi` : "belum diperiksa" }); b.onclick = () => { J.tab = id; hub.renderPage(); }; }
 	const m = sp.main.createDiv("mct is-neuro"); ctHead(hub, m, "mpfneuro", { sub: "Motorik, refleks, sensorik, saraf kranial, dan narasi" }); const bar = ctBar(m); if (L.length) pilihPasien(hub, bar, J.pid, (v) => { J.pid = v; J.id = ""; hub.renderPage(); }, { kosong: "Tanpa pasien" }); else status(bar, "slate", "Tanpa pasien: hasil tetap dapat disalin");

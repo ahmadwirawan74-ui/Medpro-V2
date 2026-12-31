@@ -80,8 +80,8 @@ export function renderRxCheck(hub: HubView, el: HTMLElement) {
 		save(hub); hub.renderPage();
 	}, "Ambil dari pasien CPPT");
 	const r1 = pc.createDiv("mp-k-row");
-	num(r1, "Usia", fmtN(s.pt.ageY, 1), (v) => { if (v >= 0) { s.pt.ageY = v; save(hub); upd(); } }, { unit: "tahun", w: "110px" });
-	num(r1, "BB", s.pt.w, (v) => { if (v > 0) { s.pt.w = v; save(hub); upd(); } }, { unit: "kg", w: "100px" });
+	num(r1, "Usia", fmtN(s.pt.ageY, 1), (v) => { if (v >= 0) { s.pt.ageY = v; save(hub); upd(); } }, { tetap: () => s.pt.ageY, unit: "tahun", w: "110px" });
+	num(r1, "BB", s.pt.w, (v) => { if (v > 0) { s.pt.w = v; save(hub); upd(); } }, { tetap: () => s.pt.w, unit: "kg", w: "100px" });
 	num(r1, "Kreatinin", s.pt.scr || "", (v) => { s.pt.scr = isFinite(v) ? v : 0; save(hub); upd(); }, { unit: "mg/dL", w: "120px" });
 	seg(r1, [["L", "L"], ["P", "P"]], s.pt.sex, (v) => { s.pt.sex = v; save(hub); upd(); }, "JK");
 	text(pc, "Alergi obat", s.pt.allergy, (v) => { s.pt.allergy = v; save(hub); upd(); }, { ph: "mis. amoksisilin, sulfa, OAINS — kosongkan bila tidak ada" });

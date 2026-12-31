@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { isFemale, nameOf, objects, sysGeo, type AObj } from "../anat3d-store";
 import { Ctx, Mode, regMode } from "./ctx";
-import { extents, extreme, meanWhere, O, planeAt, rayHits, skinPoint, slicePlane, tube, vadd, vcross, vdist, vdot, vlerp, vmul, vnorm, vsub, type V3 } from "./geo58";
+import { extents, extreme, O, planeAt, rayHits, skinPoint, slicePlane, tube, vadd, vcross, vdist, vdot, vlerp, vmul, vnorm, vsub, type V3 } from "./geo58";
 import { animate, btn, chips, kv, note, ph, row, sec, slider } from "./ui58";
 
 const OS = (re: RegExp, side?: "l" | "r") => objects().filter((o) => re.test(o.base) && (!side || !o.side || o.side === side));
@@ -130,7 +130,7 @@ const INSISI: Mode = {
 		sec(el, "Lapisan yang dilalui (luar → dalam)");
 		const ol = el.createEl("ol", { cls: "mp-58-steps" }); for (const l of s.lapis) ol.createEl("li", { text: l });
 		note(el, "⚠ Struktur berisiko (kuning): " + s.risikoT, "warn");
-		void sysGeo; void meanWhere;
+		
 	},
 };
 
@@ -283,6 +283,4 @@ const PELVI: Mode = {
 	},
 };
 
-/** (uji) data panggul. */
-export const _pel = () => pelvis();
 export function registerFisik58b() { for (const m of [INSISI, PELVI]) regMode(m); }

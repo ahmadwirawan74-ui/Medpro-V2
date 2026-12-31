@@ -6,7 +6,7 @@ import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { addTask } from "./f-common";
 import { badge, btn, card, empty, fmtN, grid, iconBtn, isoDay, note, num, pageHead, result, save, searchBox, select, store, table, tabs, text, uid } from "./kit";
-import { tanya } from "./ui/ds";
+import { tanya, dsBuang } from "./ui/ds";
 
 interface Contact { id: string; name: string; kind: string; spes: string; place: string; phone: string; wa: string; note: string; days: number[]; from: string; to: string; fav?: boolean }
 interface Shift { id: string; date: string; start: string; end: string; place: string; type: string; note: string }
@@ -102,9 +102,9 @@ function now(hub: HubView, el: HTMLElement, s: KS) {
 function cal(hub: HubView, el: HTMLElement, s: KS) {
 	const [y, m] = s.month.split("-").map(Number);
 	const head = el.createDiv("mp-cal-head");
-	btn(head, "", "chevron-left", () => { const d = new Date(y, m - 2, 1); s.month = isoDay(d).slice(0, 7); save(hub); hub.renderPage(); }, "ghost");
+	iconBtn(head, "chevron-left", "Bulan sebelumnya", () => { const d = new Date(y, m - 2, 1); s.month = isoDay(d).slice(0, 7); save(hub); hub.renderPage(); });
 	head.createDiv({ cls: "mp-cal-title", text: new Date(y, m - 1, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" }) });
-	btn(head, "", "chevron-right", () => { const d = new Date(y, m, 1); s.month = isoDay(d).slice(0, 7); save(hub); hub.renderPage(); }, "ghost");
+	iconBtn(head, "chevron-right", "Bulan berikutnya", () => { const d = new Date(y, m, 1); s.month = isoDay(d).slice(0, 7); save(hub); hub.renderPage(); });
 	btn(head, "Bulan ini", null, () => { s.month = isoDay().slice(0, 7); save(hub); hub.renderPage(); }, "ghost");
 	const mine = s.shifts.filter((x) => x.date.startsWith(s.month));
 	const g = grid(el, 140);
@@ -128,7 +128,7 @@ function cal(hub: HubView, el: HTMLElement, s: KS) {
 		form.empty();
 		const b = card(form, { title: `Shift ${new Date(pick).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}`, icon: "plus" });
 		const ex = s.shifts.filter((x) => x.date === pick);
-		for (const sh of ex) { const r = b.createDiv("mp-k-row"); r.createDiv({ cls: "mp-strong", text: `${sh.type} ${sh.start}–${sh.end}` }); r.createDiv({ cls: "mp-k-muted", text: sh.place }); iconBtn(r, "trash-2", "Hapus", () => { s.shifts = s.shifts.filter((x) => x.id !== sh.id); save(hub); hub.renderPage(); }); }
+		for (const sh of ex) { const r = b.createDiv("mp-k-row"); r.createDiv({ cls: "mp-strong", text: `${sh.type} ${sh.start}–${sh.end}` }); r.createDiv({ cls: "mp-k-muted", text: sh.place }); iconBtn(r, "trash-2", "Hapus", () => dsBuang(hub.contentEl, () => s.shifts, (L) => { s.shifts = L; save(hub); }, sh, `Jaga ${sh.type}`, () => hub.renderPage())); }
 		const sh: Shift = { id: uid(), date: pick, start: "07:00", end: "14:00", place: s.shifts[s.shifts.length - 1]?.place ?? "", type: "Pagi", note: "" };
 		const tp = b.createDiv("mp-k-chips");
 		for (const [t, a, z] of TPL) { const x = tp.createEl("button", { cls: "mp-k-chip", text: `${t} ${a}–${z}` }); x.onclick = () => { sh.type = t; sh.start = a; sh.end = z; st.value = a; en.value = z; tp.querySelectorAll(".mp-k-chip").forEach((y) => y.removeClass("is-on")); x.addClass("is-on"); }; }

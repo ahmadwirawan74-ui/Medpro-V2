@@ -6,7 +6,7 @@
  * fisiologis ± 5–7,5 mg prednison/hari) — sesuaikan dengan penyakit dasar & respons pasien.
  */
 import type { HubView } from "./hub-view";
-import { copy, pageHead, pdfBuild, pdfSave, store } from "./kit";
+import { isoDay, copy, pageHead, pdfBuild, pdfSave, store } from "./kit";
 
 interface St { id: string; name: string; eq: number; gc: number; mc: number; dur: string; t12: string; tabs: number[] }
 export const STEROIDS: St[] = [
@@ -20,7 +20,7 @@ export const STEROIDS: St[] = [
 	{ id: "beta", name: "Betametason", eq: 0.6, gc: 30, mc: 0, dur: "Panjang (36–72 jam)", t12: "36–72 jam", tabs: [0.5] },
 ];
 interface TS { from: string; dose: number; to: string; start: number; step: number; every: number; low: number; lowStep: number; tab: number; startDate: string; name: string }
-const ts = (hub: HubView) => store<TS>(hub, "steroid", () => ({ from: "mp", dose: 16, to: "pred", start: 40, step: 10, every: 5, low: 10, lowStep: 2.5, tab: 5, startDate: new Date().toISOString().slice(0, 10), name: "" }));
+const ts = (hub: HubView) => store<TS>(hub, "steroid", () => ({ from: "mp", dose: 16, to: "pred", start: 40, step: 10, every: 5, low: 10, lowStep: 2.5, tab: 5, startDate: isoDay(), name: "" }));
 const f = (n: number, d = 2) => n.toLocaleString("id-ID", { maximumFractionDigits: d });
 const frac = (x: number) => { const w = Math.floor(x + 1e-9); const r = Math.round((x - w) * 4); const fr = ["", "¼", "½", "¾"][r % 4]; const ww = r === 4 ? w + 1 : w; return `${ww || !fr ? ww : ""}${fr ? (ww ? " " : "") + fr : ""}` || "0"; };
 
@@ -66,7 +66,7 @@ export function renderSteroid(hub: HubView, el: HTMLElement) {
 	const c3 = el.createDiv("mp-st-card");
 	c3.createDiv({ cls: "mp-st-h", text: "📉 Jadwal turun dosis (tapering)" });
 	const g = c3.createDiv("mp-st-form");
-	const fld = (l: string, v: string | number, on: (x: string) => void, type = "number", w = "") => { const d = g.createDiv("mp-st-f" + (w ? " " + w : "")); d.createEl("label", { text: l }); const i = d.createEl("input", { type, attr: { step: "0.25", inputmode: type === "number" ? "decimal" : "text" } }); i.value = String(v); i.onchange = () => { on(i.value); sv(); drawT(); }; return i; };
+	const fld = (l: string, v: string | number, on: (x: string) => unknown, type = "number", w = "") => { const d = g.createDiv("mp-st-f" + (w ? " " + w : "")); d.createEl("label", { text: l }); const i = d.createEl("input", { type, attr: { step: "0.25", inputmode: type === "number" ? "decimal" : "text" } }); i.value = String(v); i.onchange = () => { const r = on(i.value); /* kolom yang dikosongkan menampilkan lagi angka yang masih dipakai jadwalnya */ if (type === "number" && !i.value.trim() && r) i.value = String(r); sv(); drawT(); }; return i; };
 	const ds = g.createDiv("mp-st-f"); ds.createEl("label", { text: "Obat" });
 	const sel2 = ds.createEl("select"); for (const x of STEROIDS.filter((x) => ["pred", "predl", "mp", "dex", "tri", "hc"].includes(x.id))) { const o = sel2.createEl("option", { text: x.name, value: x.id }); if (x.id === s.to) o.selected = true; }
 	sel2.onchange = () => { s.to = sel2.value; const x = STEROIDS.find((y) => y.id === s.to)!; s.tab = x.tabs[0]; s.start = Math.round((40 / 5) * x.eq * 100) / 100; s.step = Math.round((10 / 5) * x.eq * 100) / 100; s.low = Math.round((10 / 5) * x.eq * 100) / 100; s.lowStep = Math.round((2.5 / 5) * x.eq * 100) / 100; sv(); hub.renderPage(); };

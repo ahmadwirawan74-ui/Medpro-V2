@@ -1,4 +1,5 @@
 /** Studio dosis: penjelasan hasil kalkulator, konversi sediaan cair, dan latihan membaca spuit. Semua rumus dari hitung.ts yang diuji. */
+import { isianObjek } from "../shell/state";
 import type { HubView } from "../hub-view";
 import type { Drug, Reg } from "../med-data";
 import { calc, type Patient } from "../med-engine";
@@ -35,7 +36,7 @@ export function konversiSediaan(hub: HubView, el: HTMLElement) {
 }
 
 interface LS { ok: number; n: number; beruntun: number }
-const ST = { ml: 2.4, kap: 5, mode: "coba" as "coba" | "kuis" };
+const ST = { ml: 2.4, kap: 5, mode: "coba" as "coba" | "kuis" }; isianObjek("dosis.spuit", ST, "ml kap");
 /** Meja spuit: seret plunger, pilih ukuran, atau jawab kuis membaca skala. */
 export function bacaSpuit(hub: HubView, el: HTMLElement) {
 	el.addClass("mp-rs", "mp-rs-sp"); const L = store<LS>(hub, "latih_spuit", () => ({ ok: 0, n: 0, beruntun: 0 })), ulang = () => { el.empty(); bacaSpuit(hub, el); }, b = el.createDiv("br"); seg(b, [["coba", "Coba sendiri"], ["kuis", "Kuis baca skala"]], ST.mode, (v) => { ST.mode = v; ulang(); }, "Mode spuit"); const f = b.createDiv("mp-9-sim"); icon(f, "graduation-cap", 14); f.createSpan({ text: "SIMULASI PENDIDIKAN" });

@@ -6,6 +6,7 @@
  * - Kartu dosis darurat cepat sesuai BB (dewasa/anak) dan rak semua alat gawat darurat.
  * Rujukan: AHA BLS/ACLS/PALS 2020–2025, ATLS 10th ed., WAO 2020, SSC 2021, ESETT/NCS, PERKI 2024, ADA 2025.
  */
+import { isianObjek } from "./shell/state";
 import { setIcon } from "obsidian";
 import type { HubView, Page } from "./hub-view";
 import { PAGES } from "./hub-view";
@@ -91,7 +92,7 @@ export const SCEN: Scen[] = [
 		acts: [A("🏷️", "Triase bencana", "page:mtriase"), A("🧪", "Tabung O₂ transport", "page:mo2")] },
 ];
 const TOOLS: Page[] = ["migd", "mdarurat", "medtox", "mbisa", "mcairan37", "mventilator", "mpocus", "mlukabakar", "mtriase", "mo2", "mlaut"];
-const UI = { open: "", q: "", tick: {} as Record<string, boolean> };
+const UI = { open: "", q: "", tick: {} as Record<string, boolean> }; isianObjek("gadar", UI, "tick");
 
 function go(hub: HubView, g: string) {
 	const [k, v] = g.split(":");

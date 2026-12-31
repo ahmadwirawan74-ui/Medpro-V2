@@ -4,9 +4,12 @@
  * Format mengikuti kaidah penulisan VeR yang lazim di Indonesia (Pro Justitia, pendahuluan, hasil pemeriksaan, kesimpulan, penutup).
  */
 import { Notice } from "obsidian";
+import { dsBuang } from "./ui/ds";
 import type { HubView } from "./hub-view";
 import type { Atlas3D } from "./anat3d-viewer";
 import { objects, sysGeo } from "./anat3d-store";
+import { pasienKini, umurP } from "./padu/pasien";
+import { penunjukPasien } from "./shell/state";
 import { SEGS, skinMap } from "./f-skinmap";
 import { docName } from "./f-common";
 import { alertBox, btn, card, docInfo, empty, fmtN, iconBtn, isoDay, note, num, pageHead, pdfBuild, pdfSave, seg, select, store, tabs, text, tgl, uid } from "./kit";
@@ -18,15 +21,19 @@ export const WTYPES: [string, string, "tumpul" | "tajam" | "api" | "suhu" | "gig
 ];
 const KEK: Record<string, string> = { tumpul: "kekerasan tumpul", tajam: "kekerasan tajam", api: "senjata api", suhu: "persentuhan dengan benda bersuhu tinggi", gigitan: "gigitan" };
 export interface Wound { id: string; type: string; region: string; coord: string; shape: string; p: number; l: number; d: number; edge: string; angle: string; base: string; around: string; color: string; bridge: boolean; extra: string; pos?: [number, number, number] }
-interface VCase { id: string; no: string; date: string; time: string; req: { inst: string; no: string; date: string; officer: string }; vic: { name: string; age: string; sex: "L" | "P" | ""; job: string; addr: string }; hist: string; ku: string; ttv: string; wounds: Wound[]; other: string; tx: string; qual: "ringan" | "sedang" | "berat" | ""; created: number }
+interface VCase { id: string; no: string; date: string; time: string; req: { inst: string; no: string; date: string; officer: string }; vic: { name: string; age: string; sex: "L" | "P" | ""; job: string; addr: string }; hist: string; ku: string; ttv: string; wounds: Wound[]; other: string; tx: string; qual: "ringan" | "sedang" | "berat" | ""; created: number; /** 11.0: pasien yang sedang dikerjakan saat kasus dibuat */ pid?: string }
 interface VS { cases: VCase[]; cur: string }
 export const vs = (hub: HubView) => store<VS>(hub, "visum", () => ({ cases: [], cur: "" }));
 export const VUI = { tab: "form", sel: "", type: "memar" };
 
+/** Pasien berganti: yang terbuka adalah kasus milik pasien itu. Kasus pasien sebelumnya tetap tersimpan di daftar. */
+penunjukPasien("visum", (h, pid) => { const s = vs(h), c = s.cases.find((x) => x.id === s.cur); if ((c?.pid ?? "") === pid) return; s.cur = pid ? s.cases.find((x) => x.pid === pid)?.id ?? "" : s.cases.find((x) => !x.pid)?.id ?? ""; VUI.sel = ""; });
+/** Belum ada yang ditulis selain identitas yang terisi sendiri. */
+const hampa = (c: VCase) => !c.no && !c.hist && !c.wounds.length && !c.other && !c.tx && !c.ttv && !c.req.inst && !c.req.no && !c.req.officer && !c.vic.job && !c.qual;
 export function curCase(hub: HubView): VCase {
 	const s = vs(hub);
 	let c = s.cases.find((x) => x.id === s.cur);
-	if (!c) { c = { id: uid(), no: "", date: isoDay(), time: new Date().toTimeString().slice(0, 5), req: { inst: "", no: "", date: "", officer: "" }, vic: { name: "", age: "", sex: "", job: "", addr: "" }, hist: "", ku: "Kesadaran kompos mentis, tampak sakit ringan.", ttv: "", wounds: [], other: "", tx: "", qual: "", created: Date.now() }; s.cases.unshift(c); s.cur = c.id; hub.plugin.requestSave(); }
+	if (!c) { const p = pasienKini(hub); s.cases = s.cases.filter((x) => !hampa(x)); c = { id: uid(), no: "", date: isoDay(), time: new Date().toTimeString().slice(0, 5), req: { inst: "", no: "", date: "", officer: "" }, vic: { name: p?.name ?? "", age: p ? umurP(p).replace("umur belum diisi", "") : "", sex: p?.sex ?? "", job: "", addr: p?.addr ?? "" }, ...(p ? { pid: p.id } : {}), hist: "", ku: "Kesadaran kompos mentis, tampak sakit ringan.", ttv: "", wounds: [], other: "", tx: "", qual: "", created: Date.now() }; s.cases.unshift(c); s.cur = c.id; hub.plugin.requestSave(); }
 	return c;
 }
 const wname = (t: string) => WTYPES.find((x) => x[0] === t)?.[1] ?? t;
@@ -138,7 +145,7 @@ export function woundsUI(hub: HubView, el: HTMLElement, c: VCase, redraw: () => 
 		text(b, "Di sekitar luka", w.around, (v) => { w.around = v; sv(); }, { ph: "memar kemerahan, bengkak, kelim lecet…" });
 		text(b, "Keterangan lain", w.extra, (v) => { w.extra = v; sv(); });
 		b.createDiv({ cls: "mp-ver-sent", text: woundSentence(w) });
-		iconBtn(b, "trash-2", "Hapus luka", () => { c.wounds = c.wounds.filter((x) => x.id !== w.id); sv(); redraw(); });
+		iconBtn(b, "trash-2", "Hapus luka", () => dsBuang(hub.contentEl, () => c.wounds, (L) => { c.wounds = L; sv(); }, w, "Luka", redraw));
 	});
 	void docName;
 }

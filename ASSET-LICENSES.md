@@ -10,7 +10,12 @@
 |---|---|---|
 | Tulang, irisan, dan citra radiologi sintetis (`assets/atlas2d`) | Dihitung dari model Z-Anatomy dan BodyParts3D | CC BY-SA 4.0 |
 | Organ perempuan pada irisan dan atlas | Human Reference Atlas v1.5, HuBMAP | CC BY 4.0 |
-| Model anatomi 3D | Lihat `ANATOMY-ASSET-LICENSES.md` | CC BY-SA 4.0; telinga dalam dan ginjal memuat syarat nonkomersial |
+| Model anatomi 3D (`anatomi*.bin`) | Z-Anatomy, turunan BodyParts3D. Lihat `ANATOMY-ASSET-LICENSES.md` | CC BY-SA 4.0; telinga dalam dan ginjal memuat syarat nonkomersial |
+| Penanda tulang, daerah perlekatan otot, gambar kecil sistem dan regio | Dibuat dari model yang sama | CC BY-SA 4.0 |
+| Nomor padanan struktur | Uberon | CC BY 3.0 |
+| Peta wilayah kerja Internsip | Batas yang digambar pengguna di atas peta MedPro yang sudah ada | Milik pengguna |
+| Denah rumah sakit Internsip | Disusun pengguna dari kotak ruangan | Milik pengguna |
+| Leaflet dan poster Studio Promosi | Digambar dengan kode untuk MedPro | Milik proyek |
 | Pustaka latihan | RepDB (repdb.co), MoveKit | Atribusi; CC BY 4.0 |
 | Gambar ruang kerja (Beranda 10) | KayKit Furniture Bits dan benda medis buatan MedPro | CC0; milik proyek |
 | Bola dunia (Beranda 10) | Natural Earth, World Bank WDI | Domain publik; CC BY 4.0 |

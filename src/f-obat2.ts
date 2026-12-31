@@ -6,7 +6,6 @@
  *  • mpuasa    Jadwal obat saat puasa Ramadan (sahur/berbuka/malam) + pesan WA
  *  • mjadwalwa Jadwal minum obat & tanda bahaya → WhatsApp pasien
  */
-import { Notice } from "obsidian";
 import type { HubView } from "./hub-view";
 import { DRUGS, type Drug } from "./med-data";
 import { allDrugs, drugPicker, openDrug } from "./medis";
@@ -298,5 +297,5 @@ export function renderPuasa(hub: HubView, el: HTMLElement) {
 	note(el, "Menurut banyak fatwa ulama, suntikan non-nutrisi, tetes mata/telinga, dan inhaler umumnya tidak membatalkan puasa, tetapi pendapat dapat berbeda — hormati keyakinan pasien. Hentikan puasa bila GD < 70 atau > 300 mg/dL, pingsan, atau dehidrasi.", "blue");
 	const msg = [`Halo ${s.pname || "Bapak/Ibu"} 👋`, `Jadwal minum obat selama puasa Ramadan dari ${docName(hub)}:`, `(sahur ${fmt(sh)} · berbuka ${fmt(bk)})`, "", ...lines, "", "⚠️ *Batalkan puasa & segera periksa bila:*", "• Gemetar, keringat dingin, lemas berat, berdebar (tanda gula turun)", "• Pusing berat/pingsan, sangat haus, kencing sangat sedikit", "• Nyeri dada atau sesak napas", "", "Semoga ibadahnya lancar & sehat selalu 🙏"].join("\n");
 	sendBox(hub, el, s, msg);
-	void Notice;
+	
 }
