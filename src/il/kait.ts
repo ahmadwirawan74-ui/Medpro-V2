@@ -1,0 +1,14 @@
+/** Alat Medis — tautan ke laboratorium, obat, dan simulator MedPro yang sudah ada. Hanya relasi yang tujuannya benar-benar ada. */
+import { latihAlatSk } from "../sk/pintu";
+import { drugById, openDrug } from "../medis";
+import type { HubView, Page } from "../rl/dasar";
+import type { AlatM } from "./katalog";
+type T = [string, () => void];
+export const SIM_ALAT: Record<string, [string, Page][]> = { monitor: [["Monitor virtual", "mmonitor"]], infuspump: [["Simulator pompa infus", "mpompa"]], syringepump: [["Simulator pompa infus", "mpompa"]], infus: [["Simulator pompa infus", "mpompa"]], ekg: [["Studio EKG", "medekg"]], usg: [["USG titik layanan", "mpocus"]], stetoskop: [["Studio stetoskop", "mauskultasi"]], mikroskop: [["Mikroskop virtual", "mmikroskop"]], oftalmoskop: [["Funduskopi virtual", "mskopi"]], otoskop: [["Otoskopi virtual", "mskopi"]], needle: [["Surgical Skills Lab", "mbedahlab"]], benang: [["Surgical Skills Lab", "mbedahlab"]], jarum: [["Surgical Skills Lab", "mbedahlab"]], chir: [["Surgical Skills Lab", "mbedahlab"]], defib: [["Resusitasi interaktif", "mresus"]], aed: [["Resusitasi interaktif", "mresus"]], bvm: [["Ventilator virtual", "mventsim"], ["Resusitasi interaktif", "mresus"]], ett: [["Ventilator virtual", "mventsim"]], doppler: [["Obstetri", "mobstetri"]], ctg: [["Obstetri", "mobstetri"]], goniometer: [["Rehabilitasi", "mrehab"]], walker: [["Rehabilitasi", "mrehab"]], kruk: [["Rehabilitasi", "mrehab"]], dinamometer: [["Rehabilitasi", "mrehab"]] };
+const LAB: Record<string, [string, Page][]> = { gluko: [["Gula darah", "medlab"]], sentrifus: [["Nilai rujukan laboratorium", "medlab"]], mikroskop: [["Mikrobiologi dan sediaan", "mmikro"]], urinebag: [["Urinalisis dan kultur", "mmikro"]], foley: [["Urinalisis dan kultur", "mmikro"]], jarumlp: [["Cairan serebrospinal", "mcairan"]], oksimeter: [["Gas darah arteri", "medlab"]] };
+const OBAT: Record<string, string[]> = { nebulizer: ["salbutamol", "ipratropium"], infuspump: ["norepinefrin"], syringepump: ["norepinefrin", "dopamin"], defib: ["epinefrin", "amiodaron"], aed: ["epinefrin"], spuit: ["lidokain"], needle: ["lidokain"], laring: ["ketamin"] };
+/** Kebalikan tautan obat: alat pemberian untuk satu obat. */
+export const alatObat = (obat: string): string[] => Object.entries(OBAT).filter(([, L]) => L.includes(obat)).map(([id]) => id);
+export function KAIT_ALAT(h: HubView, x: AlatM): { lab: T[]; sim: T[] } {
+	return { lab: [...(LAB[x.id] ?? []).map(([n, p]): T => [n, () => h.navigate(p)]), ...(OBAT[x.id] ?? []).map((id) => drugById(h.plugin, id)).filter((d): d is NonNullable<typeof d> => !!d).map((d): T => [d.name, () => openDrug(h, d.id)])], sim: [...(L => (L ? [[L.t, () => L.on(h)] as T] : []))(latihAlatSk(x.id)), ...(SIM_ALAT[x.id] ?? (x.hal ? [["Buka modul terkait", x.hal as Page] as [string, Page]] : [])).map(([n, p]): T => [n, () => h.navigate(p)])] };
+}

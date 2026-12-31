@@ -9,6 +9,8 @@ import { addLogEntry } from "./f-logbook";
 import { alertBox, backBar, badge, btn, bullets, card, checklist, copy, note, pageHead, pdfBuild, pdfSave, save, steps, store, table, tabs } from "./kit";
 import { nrm } from "./med-ui";
 import { learnBest, moduleHero, quickRow, stepPlayer, tileRow } from "./learn-kit";
+import { sisipProc } from "./rl/sisip";
+import { sisipProcSk } from "./sk/pintu";
 const GIC: Record<string, string> = { "Kegawatdaruratan": "🚨", "Akses & cairan": "💧", "Injeksi & sampel": "💉", "Jalan napas & toraks": "🫁", "Luka & anestesi": "🩹", "Saluran cerna & kemih": "🧪", "Telinga, hidung & mata": "👂", "Neurologi": "🧠" };
 
 interface PS { open: string; tab: string; q: string; chk: Record<string, boolean>; done: Record<string, number> }
@@ -90,7 +92,7 @@ function renderDetail(hub: HubView, el: HTMLElement, p: Proc, s: PS) {
 		if (p.table) { const b = card(el, { title: p.table.title, icon: "table" }); table(b, p.table.head, p.table.rows); }
 	} else if (ui.tab === "alat") {
 		const b = card(el, { title: "Siapkan alat", icon: "package", sub: "Centang saat alat sudah siap", right: (h) => btn(h, "Reset", "rotate-ccw", () => { p.tools.forEach((_, i) => delete s.chk[key("t") + ":" + i]); save(hub); hub.renderPage(); }, "ghost") });
-		checklist(b, p.tools, s.chk, () => save(hub), { key: key("t"), title: "Alat & bahan" });
+		checklist(b, p.tools, s.chk, () => save(hub), { key: key("t"), title: "Alat & bahan" }); try { sisipProc(hub, el, p.id, p.name.replace(/\s*\(.*\)\s*$/, "")); } catch (e) { console.error(e); }
 		if (p.table) { const t = card(el, { title: p.table.title, icon: "table" }); table(t, p.table.head, p.table.rows); }
 	} else if (ui.tab === "langkah") {
 		const b = card(el, { title: "Langkah tindakan", icon: "list-ordered" });
@@ -98,6 +100,7 @@ function renderDetail(hub: HubView, el: HTMLElement, p: Proc, s: PS) {
 		const c = el.createDiv("mp-k-row");
 		btn(c, "Salin langkah", "copy", () => void copy(`${p.name}\n` + p.steps.map((x, i) => `${i + 1}. ${x.t}${x.d ? " — " + x.d.replace(/\n/g, " ") : ""}`).join("\n")));
 	} else if (ui.tab === "latih") {
+		try { sisipProcSk(hub, el, p.id); } catch (e) { console.error(e); }
 		stepPlayer(hub, el, { key: `proc:${p.id}`, title: p.name, color: p.color, steps: p.steps });
 		if (p.tips?.length) bullets(card(el, { title: "Tips", icon: "lightbulb", tone: "violet" }), p.tips);
 		bullets(card(el, { title: "Komplikasi yang harus diwaspadai", icon: "triangle-alert", tone: "amber" }), p.comp);

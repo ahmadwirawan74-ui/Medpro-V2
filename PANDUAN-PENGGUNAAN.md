@@ -1,6 +1,6 @@
-# Panduan MedPro 11
+# Panduan MedPro 12
 
-[Pemasangan](INSTALLATION-GUIDE.md) · [Letak lama ke baru](docs/11.0.0-FEATURE-MAP.md) · [Panduan widget](docs/widget-studio/PANDUAN-WIDGET.md) · [Panduan rehab](docs/rehab-studio/PANDUAN-PENGGUNA.md) · [Panduan alat pemeriksaan](docs/alat-pemeriksaan/PANDUAN-25-ALAT.md)
+[Pemasangan](INSTALLATION-GUIDE.md) · [Letak lama ke baru](docs/11.0.0-FEATURE-MAP.md) · [Radiologi dan alat medis](docs/12.0.0-INTEGRASI.md) · [Panduan widget](docs/widget-studio/PANDUAN-WIDGET.md) · [Panduan rehab](docs/rehab-studio/PANDUAN-PENGGUNA.md) · [Panduan alat pemeriksaan](docs/alat-pemeriksaan/PANDUAN-25-ALAT.md)
 
 ## Lima menit pertama
 
@@ -38,6 +38,25 @@ MedPro menampilkan hitungan, draf, dan resep yang masih memakai angka lama. Buka
 - **Anatomy Lab** ada di **Referensi**. Pilih **Latihan** untuk dua belas mode, atau **Kemajuan** untuk peta penguasaan. Panduan modelnya di [docs/anatomy-lab/PAKET-MODEL.md](docs/anatomy-lab/PAKET-MODEL.md).
 - Materi penyakit mengingat bab terakhir.
 - **Belajar** mengumpulkan kartu, kuis, simulasi, dan Pixel Clinic.
+
+## Radiologi dan alat medis
+
+**Dari penyakit.** Buka satu penyakit. Di bagian atasnya ada **Alur belajar** dengan ubin Citra, Alat medis, Anatomi, Diagnosis banding, dan Stasiun OSCE. **Mulai alur** menjalankannya berurutan. Tombol kembali di bawah layar membawa Anda ke posisi baca semula.
+
+**Radiologi** ada di **Referensi**.
+1. **Atlas**: pilih wilayah tubuh, lalu satu temuan. Contoh citra, pembeda, dan rujukannya ada di sana.
+2. **Latihan**: pilih kegiatan. Amati citranya, jawab, tentukan seberapa yakin, lalu tekan **Kunci jawaban**. Acuan baru dibuka sesudah itu.
+3. **Jaga**: kasus berurutan tanpa bocoran diagnosis, kasus harian, rekonstruksi, dan ujian.
+4. **Tinjauan**: yang salah saat yakin muncul lebih dulu.
+
+Label di pojok citra menyebut asalnya: citra asli, lesi simulasi, atau sintetis. Paket citra dipasang dari **Radiologi › Paket citra**.
+
+**Alat medis** ada di menu **Alat Medis**.
+1. **Atlas**: cari alat dengan nama Indonesia, Inggris, atau fungsinya.
+2. **Meja Kerja**: putar, urai, rakit, buka-tutup, lihat tembus, bandingkan, dan lihat cara memegangnya. Di HP, satu jari memutar model dan dua jari memperbesar.
+3. **Latihan** dan **Simulator**: 9 jenis latihan dan 19 simulator, dari menyusun baki sampai monitor pasien.
+
+Semua simulator bertanda **Simulasi pendidikan**. Modul ini untuk belajar, bukan untuk membaca citra atau memilih alat pada pasien.
 
 ## Internsip
 

@@ -10,6 +10,7 @@ import { copyText, disclaimer, field, med, seg, toNum } from "./medis";
 import { acc, chipRow, mlist, nrm } from "./med-ui";
 import { ambilTab } from "./f9/galeri";
 import { asamBasa, bacaLab } from "./f9/lab9";
+import { sisipLab } from "./rl/sisip";
 
 const T = { tab: "agd" };
 const A: Record<string, number> = { ph: 0, pco2: 0, hco3: 0, po2: 0, fio2: 21, age: 0, na: 0, cl: 0, alb: 4, lac: 0 }; isianObjek("lab.agd", A);
@@ -29,6 +30,7 @@ export function renderLab(hub: HubView, el: HTMLElement) {
 	else if (T.tab === "baca") bacaLab(hub, body);
 	else if (T.tab === "asam") asamBasa(hub, body);
 	else refTable(body);
+	try { sisipLab(hub, el); } catch (e) { console.error(e); }
 	disclaimer(el);
 }
 

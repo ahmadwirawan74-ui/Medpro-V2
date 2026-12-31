@@ -265,7 +265,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 }
 
 /** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
-const NEWS = "11.0.0";
+const NEWS = "12.1.0";
 /** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
@@ -275,19 +275,20 @@ export function whatsNewSeen(hub: HubView, set = false): boolean {
 }
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
-	const c = el.createDiv("mp-v3-new"), kenal10 = /^10\./.test(vs(hub).seen ?? ""); // sudah membaca pengumuman 10.x: Beranda yang baru tidak perlu diterangkan lagi
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 11: satu alur klinis, Internsip, dan Anatomy Lab" });
+	const c = el.createDiv("mp-v3-new"), kenal11 = vs(hub).seen === "11.0.0"; // sudah membaca pengumuman 11: menu dan ruang pasien tidak perlu diterangkan lagi
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 12.1: Simulator jahit 3D dan materi yang lebih lengkap" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("panel-left", "Menu menjadi tujuh kelompok", "Tidak ada halaman yang hilang. Cari apa saja dengan Ctrl K, atau buka Semua fitur untuk melihat letak barunya.");
-	it("contact", "Pilih pasien sekali", "Resep, kalkulator, lab, SBAR, dan CPPT mengikuti pasien yang sama. Isian tiap pasien disimpan terpisah.");
-	it("panel-right", "Alat tanpa meninggalkan catatan", "Panel cepat membuka kalkulator, obat, atau materi di samping CPPT, dan hasilnya bisa disisipkan ke draf.");
-	it("git-compare-arrows", "Bila data dikoreksi", "Hitungan, draf, dan resep yang memakai angka lama ditunjukkan satu per satu. Dokumen final tidak pernah diubah.");
-	it("graduation-cap", "Internsip", "Stase, logbook tanpa identitas pasien, jadwal jaga, mini project, sampai portofolio. Ini alat bantu pribadi, bukan aplikasi resmi Kemenkes.");
-	it("person-standing", "Anatomy Lab", "Model 3D baru, dua belas cara berlatih, dan peta penguasaan. Model HD bisa dipilih di Pengaturan model.");
-	if (!kenal10) it("layout-dashboard", "Beranda yang Anda susun sendiri", "Seret, ubah ukuran, tumpuk, dan simpan widget sebagai preset. Susunan lama tetap ada sebagai Beranda klasik.");
-	it("archive-restore", "Data lama tetap utuh", "Salinannya dibuat otomatis sebelum pembaruan dan bisa dikembalikan dari halaman Sinkron.");
-	it("info", "Status isi", "Angka target internsip 2026 belum ditemukan di dokumen resmi. Isi susunan MedPro belum ditinjau klinisi.");
+	it("hand", "Simulator jahit 3D", "Jarum, benang, dan jaringannya bergerak dan dimainkan sendiri, dari menusuk sampai memotong benang. Ada di Belajar, Simulasi klinis, Surgical Skills Lab.");
+	it("book-open", "Materi lebih lengkap dari buku", "Tambahan pada penyakit, obat, resep, dan pemeriksaan fisik, masing-masing dengan judul buku dan halamannya. Penyakit yang babnya sudah dibaca punya bagian Pendalaman.");
+	it("route", "Alur belajar di setiap penyakit", "Dari halaman penyakit langsung ke citra, alat medis, anatomi, diagnosis banding, dan stasiun OSCE, lalu kembali ke posisi baca semula.");
+	it("scan", "Radiologi interaktif", "Baca citranya dulu, kunci jawaban, baru lihat acuannya. Ada tandai lokasi, berburu irisan, gambar batas, duel dua diagnosis, dan jaga IGD.");
+	it("briefcase-medical", "Alat medis 3D", "124 alat yang bisa diputar, dipotong, dirakit, dan dibandingkan, ditambah simulator baki, monitor, defibrilator, dan suara jantung.");
+	it("repeat", "Kesalahan menjadi latihan", "Yang salah saat yakin diulang lebih dulu. Hasil dengan petunjuk dihitung terpisah dari hasil mandiri.");
+	it("package-open", "Paket citra dipilih sendiri", "28 kasus sudah ada di plugin. Dua paket tambahan 5,0 dan 5,7 MB hanya diunduh bila Anda memasangnya. Citra milik sendiri juga bisa diimpor.");
+	if (!kenal11) { it("panel-left", "Menu menjadi tujuh kelompok", "Tidak ada halaman yang hilang. Cari apa saja dengan Ctrl K, atau buka Semua fitur."); it("contact", "Pilih pasien sekali", "Resep, kalkulator, lab, SBAR, dan CPPT mengikuti pasien yang sama. Isian tiap pasien disimpan terpisah."); }
+	it("archive-restore", "Data lama tetap utuh", "Salinannya dibuat otomatis sebelum pembaruan dan bisa dikembalikan dari halaman Sinkron. Bintang instrumen dan skor radiologi lama ikut dipindah.");
+	it("info", "Status isi", "Semua untuk belajar, bukan untuk membaca citra pasien. Materi disusun dari rujukan yang tercantum dan belum ditinjau radiolog.");
 	const row = c.createDiv("mp-v3-nrow");
 	const ph = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Semua fitur" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });

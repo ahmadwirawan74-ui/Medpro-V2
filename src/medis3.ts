@@ -46,6 +46,7 @@ import { DZ, allRows, barisLuar, lihat, norm, openDisease, pref, qHist, rowKey, 
 import { fuzzyScore } from "./dz/cari";
 import { collPane, collPopover, kisi, tabel, todayStrip } from "./dz/koleksi";
 import { EXTRA_TABS, extraView, konteks, txExplorer } from "./dz/fitur";
+import { ISI_DZ } from "./isi/data"; import "./isi/ke-dz"; import "./isi/ke-dalam"; import "./isi/ke-plus"; import { daftarSumber, punyaDalaman, sumberBuku, tandaiSumber } from "./isi/sumber";
 import { GRUP, IKON_DZ, ikhtisar, terkait } from "./dz/jelajah";
 import { aksiCepat, jangkar, type Bag, type Jangkar } from "./ui/jangkar";
 import { highlights } from "./dz/sorot";
@@ -58,6 +59,8 @@ import { bertahap, pasangSaran, sorotKata } from "./ui/saran";
 import { fokusBaca } from "./ui/fokus";
 import { PLUS, cardsOf, dueCards, dxExtra, dzSettings, dzStats, fotoTab, klasTables, noteLearned, pasienTab, popTab, ringkasExtra, roleBox, txLead, srcExtra, srsPanel, txExtra } from "./dz-extra";
 import { tahapTx } from "./dz/tahap";
+import { alurBelajar, bagianAlat, bagianRadiologi } from "./rl/alur-dz";
+import { sisipDz } from "./sk/pintu";
 
 // ================================================================ util
 export { openDisease, openDiseaseSys } from "./dz/keadaan";
@@ -316,7 +319,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 	aksiCepat(hub, el, [
 		...(d.rx.length ? [["rx", "Tulis resep", "Untuk pasien aktif, dari resep panduan penyakit ini", () => rxForDisease(hub, d), true] as [string, string, string, () => void, boolean]] : []),
 		["petir", "Kartu jaga 60 detik", "Kenali, pastikan, tangani", () => openQuickCard(hub, d, d.rx.length ? () => rxForDisease(hub, d) : undefined, () => undefined)], ["timbangan", "Bandingkan", "Beda dengan diagnosis banding", () => openCompare(hub, d, (id) => openDisease(hub, id))], ["clipboard", "Pakai di CPPT", "Masukkan sebagai diagnosis di catatan", () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }] })]]);
-	ikhtisar(hub, el, d, goTab); terkait(hub, el, d);
+	ikhtisar(hub, el, d, goTab); try { alurBelajar(hub, el, d); } catch (e) { console.error(e); } terkait(hub, el, d);
 	const geoT = (() => { try { return topicsForDisease(d.id); } catch { return []; } })();
 
 	let st: Jangkar | undefined;
@@ -326,6 +329,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 		const tools = body.createDiv("mp-mx-tools");
 		if (EXTRA_TABS.some((t) => t[0] === tab)) { tools.remove(); extraView(hub, body, d, tab, { goTab: (t) => st?.go(t, true), cmp: () => openCompare(hub, d, (id) => openDisease(hub, id)), memo: () => { MEMO = !MEMO; hub.renderPage(); }, isMemo: MEMO }); return; }
 		const sec = (icon: string, title: string, items: string[] | undefined, open = true, tone = "") => { if (items?.length) mlist(acc(body, icon, `${title}`, open, tone), items); };
+		if (tab === "dalaman") { tools.remove(); const w = body.createDiv(); void import("./isi/dalaman").then((x) => { if (w.isConnected) x.tabDalaman(hub, w, d); }); return; }
 		if (tab === "buku") {
 			tools.remove();
 			dzBookTab(hub, body, d, {
@@ -387,7 +391,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 				const b = wrap.createEl(hit ? "button" : "span", { cls: "mp-md-rchip" + (hit ? " is-link" : ""), text: hit ? `${x} ↗` : x });
 				if (hit) b.onclick = () => openDisease(hub, hit.id, "ringkas");
 			}
-			dxExtra(hub, body, d, (id, tab) => openDisease(hub, id, tab));
+			dxExtra(hub, body, d, (id, tab) => openDisease(hub, id, tab)); try { bagianRadiologi(hub, body, d); bagianAlat(hub, body, d); } catch (e) { console.error(e); }
 		} else if (tab === "tx") {
 			tahapTx(hub, body, d);
 			txLead(hub, body, d);
@@ -407,6 +411,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			txExtra(hub, body, d);
 			txExplorer(hub, body, d);
 			calcChips(hub, body, d);
+			try { sisipDz(hub, body, d.id, `Kembali ke ${d.name.replace(/\s*\(.*\)\s*$/, "").toLowerCase()}`); } catch (e) { console.error(e); }
 			const go = body.createDiv("mp-dz-links");
 			if (d.rx.length) btn(go, { text: "Lihat resep lengkap", icon: "file-text", cls: "mp-btn-primary", onClick: () => st?.go("rx", true) });
 			btn(go, { text: "Pakai di CPPT", icon: "clipboard-plus", onClick: () => cpptPrefill(hub, { dx: [{ name: d.name, icd: d.icd ?? "", id: d.id }], p: dariMateri([...d.farm.slice(0, 3), ...d.edu.slice(0, 2)]) }) });
@@ -454,7 +459,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			for (const x of hits.slice(0, 8)) s.createDiv({ cls: "mp-md-p", text: `${x.a.name} + ${x.b.name}: ${x.rule.eff}` });
 		} else {
 			sec("📚", "Sumber", d.src);
-			srcExtra(body, d);
+			daftarSumber(body, sumberBuku(ISI_DZ, "dz", d.id)); srcExtra(body, d);
 			body.createDiv({ cls: "mp-small mp-muted", text: "Materi ditulis ulang dengan bahasa sendiri dari CURRENT Medical Diagnosis & Treatment 2026 dan Macleod's Clinical Examination 15th ed., disesuaikan dengan SKDI 2019 dan pedoman nasional. Selalu verifikasi dengan pedoman terbaru." });
 		}
 		const accs = body.querySelectorAll("details.mp-mx-acc");
@@ -467,9 +472,9 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 	const rnOn = rnHasDz(hub, d.id);
 	const tabs: [string, string, string][] = rnOn ? [...TABS.slice(0, 1), ["rn", "Catatan RemNote", "📒"], ...TABS.slice(1)] : TABS;
 	if (!rnOn && DZ.tab === "rn") DZ.tab = "buku";
-	if (![...tabs, ...EXTRA_TABS].some((t) => t[0] === DZ.tab) && !(DZ.tab === "epi" && geoT.length)) DZ.tab = "buku";
-	const nObat = cnt.obat, ket: Record<string, string> = { alur: "Kenali, periksa, singkirkan, tangani, pantau, rujuk", ws: "Checklist temuan dan draf SOAP", buku: "Semua bab, dari definisi sampai prognosis", ringkas: "Definisi, etiologi, klinis, klasifikasi, dan anatomi", dx: "Kriteria, pemeriksaan fisik, penunjang, dan pembeda", tx: "Farmakologi, nonfarmakologi, komplikasi, dan rujukan", rx: d.rx.length ? `${d.rx.length} resep panduan` : "Belum ada resep panduan", obat: nObat ? `${nObat} obat dan interaksinya` : "", pato: "Alur mekanisme sebagai peta pikiran", foto: "Gambar klinis dan anatomi", graf: "Hubungan dengan penyakit, obat, dan alat lain", pop: "Anak, hamil, lansia, dan gangguan organ", pasien: "Penjelasan untuk pasien dan bahan yang bisa dibagikan", quiz: "Kuis, kartu hafalan, dan latihan kasus", poin: "Mutiara klinis, mnemonik, dan pembeda ujian", rn: "Catatan RemNote yang tertaut", epi: "Angka resmi per provinsi", src: "Rujukan materi ini" };
-	const bag: Bag[] = [...tabs, ...EXTRA_TABS, ...(geoT.length ? [["epi", "Situasi di Indonesia", ""] as [string, string, string]] : [])].map(([id, t]) => ({ id, t, ic: IKON_DZ[id], s: ket[id], n: cnt[id] }));
+	if (![...tabs, ...EXTRA_TABS].some((t) => t[0] === DZ.tab) && !(DZ.tab === "epi" && geoT.length) && !(DZ.tab === "dalaman" && punyaDalaman(d.id))) DZ.tab = "buku";
+	const nObat = cnt.obat, ket: Record<string, string> = { alur: "Kenali, periksa, singkirkan, tangani, pantau, rujuk", ws: "Checklist temuan dan draf SOAP", buku: "Semua bab, dari definisi sampai prognosis", ringkas: "Definisi, etiologi, klinis, klasifikasi, dan anatomi", dx: "Kriteria, pemeriksaan fisik, penunjang, dan pembeda", tx: "Farmakologi, nonfarmakologi, komplikasi, dan rujukan", rx: d.rx.length ? `${d.rx.length} resep panduan` : "Belum ada resep panduan", obat: nObat ? `${nObat} obat dan interaksinya` : "", pato: "Alur mekanisme sebagai peta pikiran", foto: "Gambar klinis dan anatomi", graf: "Hubungan dengan penyakit, obat, dan alat lain", pop: "Anak, hamil, lansia, dan gangguan organ", pasien: "Penjelasan untuk pasien dan bahan yang bisa dibagikan", quiz: "Kuis, kartu hafalan, dan latihan kasus", poin: "Mutiara klinis, mnemonik, dan pembeda ujian", rn: "Catatan RemNote yang tertaut", epi: "Angka resmi per provinsi", src: "Rujukan materi ini", dalaman: "Langkah, mutiara, kesalahan yang sering, pembeda, dan soal" };
+	const bag: Bag[] = [...tabs, ...(punyaDalaman(d.id) ? [["dalaman", "Pendalaman", ""] as [string, string, string]] : []), ...EXTRA_TABS, ...(geoT.length ? [["epi", "Situasi di Indonesia", ""] as [string, string, string]] : [])].map(([id, t]) => ({ id, t, ic: IKON_DZ[id], s: ket[id], n: cnt[id] }));
 	st = jangkar(hub, el, { kunci: `dz:${d.id}`, warna: color, bag, grup: GRUP, hitung: TABS.map((t) => t[0]), K: DZ, bawaan: "buku", render: (b, id) => draw(b, id), maju: (n, t) => ring((n / t) * 100, lr ? "dipelajari \u2713" : `${n}/${t} bagian`) });
 	if (prev || next) {
 		const pn = el.createDiv("mp-mx-prevnext");
@@ -481,6 +486,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 			b.onclick = () => openDisease(hub, x.id, DZ.tab);
 		}
 	}
+	tandaiSumber(el, ISI_DZ, "dz", d.id);
 	disclaimer(el);
 }
 

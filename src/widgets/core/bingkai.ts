@@ -3,6 +3,7 @@ import { pasangWarna } from "../rupa/warna";
 import { ikon10 } from "../../ui/ikon10";
 import { dsPopover } from "../../ui/ds";
 import { ikon } from "../../ui/art2";
+import { ikon12 } from "../../ui/ikon12";
 import { chubby } from "../../ui/art";
 import { pasangIkon } from "../../ui/ikon-aman";
 import type { HubView } from "../../hub-view";
@@ -16,7 +17,7 @@ import { UK, ukNyata, KOLOM, type Bentuk, type Butir, type Konteks, type Opsi, t
 export interface Hal { hub: HubView; bentuk: Bentuk; akar: HTMLElement; gulir: HTMLElement; pratinjau: boolean; privat: () => boolean; hadir: () => boolean; set: () => Setelan; simpan: () => void; edit: () => boolean; menu: (p: Petak, dari: HTMLElement) => void }
 /** Warna aksen dari palet MedPro. */
 export const PALET: [string, string][] = [["#2f6fed", "Biru"], ["#0891b2", "Sian"], ["#0d9488", "Toska"], ["#16a34a", "Hijau"], ["#d97706", "Kuning tua"], ["#ea580c", "Jingga"], ["#e11d48", "Merah mawar"], ["#7c3aed", "Ungu"], ["#4f46e5", "Nila"], ["#64748b", "Abu"]];
-export const lambang = (h: HTMLElement, w: Pick<Widget10, "ik" | "ig">, px = 22) => { const e = ikon10(w.ik) ?? ikon(w.ik) ?? chubby(w.ik), s = h.createSpan({ cls: "mp-w10-ik", attr: { "aria-hidden": "true" } }); s.style.setProperty("--iz", px + "px"); if (e) s.appendChild(e); else pasangIkon(s, w.ig); return s; };
+export const lambang = (h: HTMLElement, w: Pick<Widget10, "ik" | "ig">, px = 22) => { const e = ikon10(w.ik) ?? ikon(w.ik) ?? ikon12(w.ik) ?? chubby(w.ik), s = h.createSpan({ cls: "mp-w10-ik", attr: { "aria-hidden": "true" } }); s.style.setProperty("--iz", px + "px"); if (e) s.appendChild(e); else pasangIkon(s, w.ig); return s; };
 export const tombol = (h: HTMLElement, ic: string, t: string, on: (e: MouseEvent) => void, cls = "") => { const b = h.createEl("button", { cls: `mp-w10-ib ${cls}`.trim(), attr: { type: "button", title: t } }); pasangIkon(b, ic); b.createSpan({ cls: "mp-w10-sr", text: t }); b.onclick = (e) => { e.stopPropagation(); on(e); }; return b; };
 const jamT = (t: number) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`; };
 const umur = (t: number) => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "baru saja" : m < 60 ? `${m} menit lalu` : m < 1440 ? `${Math.floor(m / 60)} jam lalu` : `${Math.floor(m / 1440)} hari lalu`; };

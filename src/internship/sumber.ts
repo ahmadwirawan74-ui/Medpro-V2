@@ -13,6 +13,7 @@ import { PROG } from "../f9/data/puskesmas";
 import { miripNama } from "../f9/logbook9";
 import { isoD } from "../agenda";
 import { selisih, type Tgl } from "../kal/waktu";
+import { gRL } from "../rl/inti";
 import { daftarX, jkOf, kini, perjalanan, semuaL, slOf, staseAktif, stU, tambahL, toko, ukm, UKM_J, usiaDari, wahanaDi, type EL, type JKeg, type Usia } from "./inti";
 /** Kegiatan dari Toolkit Puskesmas. Dibaca, tidak disalin, supaya satu kegiatan tidak dicatat dua kali. */
 export interface KegP { id: string; p: string; d: Tgl; jam: string; t: string; tempat: string; n: number; hasil: string; kendala: string; st: "rencana" | "selesai" }
@@ -40,6 +41,7 @@ export function semuaKand(h: HubView): Kand[] {
 	for (const r of daftarX<{ id: string; d: Tgl; t: string; peran?: string; st?: string; unit?: string }>(h, "operasi")) if (r.st === "selesai") O.push({ src: "operasi:" + r.id, d: r.d, t: Date.parse(r.d + "T08:00"), jk: "tindakan", title: r.t, unit: "Kamar operasi", asal: `Jadwal operasi${r.peran ? `, ${r.peran.toLowerCase()}` : ""}`, komp: ["klinis", "aman", "kolab"] });
 	for (const r of daftarX<{ id: string; d?: Tgl; judul: string; st?: string; saji?: Tgl }>(h, "kasus")) { if (r.st === "selesai" || r.saji) O.push({ src: "lapkas:" + r.id, d: r.d ?? r.saji ?? kini(h), t: Date.parse((r.d ?? r.saji ?? kini(h)) + "T12:00"), jk: "laporan", title: `Laporan kasus: ${r.judul}`, unit: "Laporan kasus", asal: "Studio kasus", komp: ["klinis", "komun"] }); if (r.saji) O.push({ src: "saji:" + r.id, d: r.saji, t: Date.parse(r.saji + "T13:00"), jk: "presentasi", title: `Presentasi kasus: ${r.judul}`, unit: "Presentasi", asal: "Studio kasus", komp: ["komun", "prof"] }); }
 	for (const r of daftarX<{ id: string; t: string; usai?: Tgl }>(h, "proyek")) if (r.usai) O.push({ src: "proyek:" + r.id, d: r.usai, t: Date.parse(r.usai + "T12:00"), jk: "proyek", title: `Mini project: ${r.t}`, unit: "Mini project", asal: "Studio proyek", komp: ["kelola", "komun", "prof"] });
+	/* latihan citra dan alat: catatan belajar, bukan tindakan klinis; jenis kegiatannya selalu "belajar" */ for (const r of gRL(h).R) if (r.n >= 3 || r.j === "osce") O.push({ src: "rl:" + r.id, d: isoD(r.t), t: r.t, jk: "belajar", title: r.j === "osce" ? r.judul : `${r.m === "rad" ? "Latihan citra" : "Latihan alat medis"}: ${r.judul}`, unit: r.m === "rad" ? "Radiologi" : "Alat medis", asal: "Latihan di MedPro", komp: ["klinis"], note: r.dinilai ? `${r.b} dari ${r.dinilai} tepat pada kasus latihan. Bukan kasus pasien.` : undefined });
 	return O.sort((a, b) => b.t - a.t);
 }
 /** Yang belum masuk logbook, dalam masa internsip (atau 60 hari terakhir bila stasenya belum diatur), dan belum pernah ditolak. */

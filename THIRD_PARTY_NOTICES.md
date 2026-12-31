@@ -11,6 +11,19 @@ Plugin ini membundel pustaka berikut. Masing-masing tetap berada di bawah lisens
 - **jsQR** 1.4.0 (pembaca kode QR dari kamera/foto) — Apache-2.0 — `licenses/LICENSE-jsqr-1.4.0.txt`.
 - **MapLibre GL JS** 5.24.0 (peta Indonesia Health Map / GeoHealth) — BSD-3-Clause (termasuk bagian turunan Mapbox GL JS, BSD-3-Clause) — `licenses/LICENSE-maplibre-gl-5.24.0.txt`. Berkas dist resmi disimpan apa adanya di `vendor/maplibre-gl-5.24.0/` (SHA-256 `maplibre-gl.js` = `45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb`, `maplibre-gl.css` = `ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732`, sama dengan paket npm `maplibre-gl@5.24.0` menurut indeks jsDelivr), dibundel terkompresi ke `main.js` dan baru dijalankan saat peta dibuka.
 
+## Citra radiologi dan aset alat medis (12.0.0)
+Paket `medpro-radiologi.bin`, `medpro-radiologi-lanjut.bin`, dan contoh awal di dalam `main.js` memuat turunan dari:
+- **NIH ChestX-ray14**, NIH Clinical Center — tanpa batasan pemakaian, wajib atribusi. Wang X, dkk. ChestX-ray8. CVPR 2017. https://nihcc.app.box.com/v/ChestXray-NIHCC
+- **3D Slicer Sample Data: CT-MR Brain** — disumbangkan tanpa batasan pemakaian. https://github.com/Slicer/SlicerTestingData. Jaringan lunak wajah dan irisan di bawah dasar tengkorak dibuang.
+- **Medical Segmentation Decathlon, Task03 Liver** — CC BY-SA 4.0. https://doi.org/10.1038/s41467-022-30695-9. Diiris ulang 4,2 mm; turunannya tetap CC BY-SA 4.0.
+- **MRI sklerosis multipel**, Lesjak dkk. — CC BY. https://doi.org/10.1007/s12021-017-9348-7 dan https://doi.org/10.1007/s12021-016-9301-1
+- **COVID-19 lung ultrasound collection**, Born dkk. — CC BY 4.0 dan CC BY 2.0 per berkas. Atribusi per berkas ada di `docs/radiologi/SUMBER-CITRA.md`.
+- **Heart and Lung Sounds from Clinical Manikin (HLS-CMDS)**, Torabi Y, Shirani S, Reilly JP — MIT — `licenses/LICENSE-hls-cmds-MIT.txt`. https://doi.org/10.1109/IEEEDATA.2025.3566012. Enam belas rekaman dipotong dan dikompresi.
+- **Model tangan** `@webxr-input-profiles/assets` — MIT, © Amazon — `licenses/LICENSE-webxr-input-profiles-MIT.md`. Dikompresi ulang; posenya disusun MedPro.
+- **MobileNetV2 1.0 224** terkuantisasi, Google, dari `google-coral/test_data` — Apache 2.0 — `licenses/LICENSE-mobilenet-v2-Apache-2.0.txt`. Hanya bobotnya yang disalin; penghitungnya ditulis sendiri.
+
+Model alat medis, ikon, gambar ruang, dan bunyi buatan dibuat sendiri. Rinciannya di `docs/alat-medis/ASET.md`.
+
 ## Model anatomi 3D — CC BY-SA 4.0
 Berkas `anatomi.bin` dan `anatomi-hd.bin` (dilampirkan di Release dan diunduh plugin setelah pengguna setuju; sampai 10.0.1 bernama `anat3d.bin` dan `anat3d-hd.bin`), serta atlas 2D dan dua belas potret organ yang dibuat darinya (`assets/atlas2d.bin` dan `assets/widgets/organ/`, keduanya di dalam `assets/medpro-dasar.bin`), adalah **karya turunan** dari:
 - **Z-Anatomy — The libre 3D atlas of anatomy** (Gauthier Kervyn: desain, 3D, anatomi; Marcin Zielinski: add-on Blender) — CC BY-SA 4.0 — https://github.com/Z-Anatomy/Models-of-human-anatomy — `licenses/LICENSE-z-anatomy-CC-BY-SA-4.0.md`.

@@ -103,7 +103,7 @@ export const PAGE_TILE: Record<string, string> = {
 	medlab: "lab", mlabtren: "lab", mpolalab: "lab", medekg: "ekg", mkaliper: "ekg", migd: "igd", mdarurat: "igd", mpedgawat: "bayi", medemerg: "bayi", medinter: "interaksi", mcekresep: "interaksi",
 	medtox: "antidot", mprosedur: "prosedur", mprosim: "prosedur", mflash: "flashcard", mpomodoro: "pomodoro", magenda: "kalender", mjadwal: "kalender", mgeo: "geo", mgeopenyakit: "geo",
 	mgame: "pixel", medcppt: "pasien", mpasien: "pasien", mlatihan: "kuis", medquiz: "kuis", mkasus: "osce", mlogbook: "osce", mrak: "catatan", mremnote: "catatan", mlevel: "favorit", mfavorit: "favorit",
-	mradio: "radiologi", mauskultasi: "stetoskop", mobstetri: "rahim", mgine: "rahim", mpediatri: "bayi", mneonat: "bayi", mdosis: "tablet", mracik: "salep", mtransfusi: "darah", mhemato: "darah",
+	mradio: "radiologi", malatmedis: "kotakalat", mauskultasi: "stetoskop", mobstetri: "rahim", mgine: "rahim", mpediatri: "bayi", mneonat: "bayi", mdosis: "tablet", mracik: "salep", mtransfusi: "darah", mhemato: "darah",
 	mkardio: "jantung", mparu: "paru", mneuro: "otak", mneurodx: "otak", mpfneuro: "otak", mnefro: "ginjal", muro: "ginjal", mendo: "endokrin", mhiv: "infeksi", mtropis: "infeksi", mantibiotik: "infeksi",
 	mmikro: "mikroskop", mdermo: "kulit", mdermatom: "kulit", mlukabakar: "kulit", mluka: "kulit", mbalans: "infus", mencer: "vial", mventilator: "paru", mventsim: "paru", mtimer: "pomodoro",
 	micd: "buku", msurat: "resep", mddx: "cari", mrehab: "tulang", molahraga: "tulang", mortho: "tulang", mskd: "osce", mpato: "dna", mtanda: "stetoskop", mkronis: "jantung", mgizi: "lambung",

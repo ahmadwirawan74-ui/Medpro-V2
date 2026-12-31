@@ -1,0 +1,33 @@
+/** Surgical Skills Lab — hubungan dengan materi lain. Disusun satu per satu dengan id, bukan dari kemiripan nama. */
+export interface KaitSk { /** teknik */ t: string[]; /** simpul */ s?: string[]; /** alasan singkat dan batasnya */ k: string }
+export const TEK_NAMA: Record<string, string> = { putus: "Terputus sederhana", duatahap: "Terputus dua tahap", jelujur: "Jelujur sederhana", kunci: "Jelujur terkunci", matrasv: "Matras vertikal", matrash: "Matras horizontal", sub: "Subkutikuler", terkubur: "Terputus terkubur", delapan: "Angka delapan", silang: "Matras silang", sudut: "Jahitan sudut", keliling: "Purse-string" };
+export const SIM_NAMA: Record<string, string> = { persegi: "Simpul persegi", ahli: "Simpul ahli bedah", instrumen: "Ikatan instrumen", satu: "Ikatan satu tangan", dua: "Ikatan dua tangan", nenek: "Simpul nenek" };
+/** id penyakit → latihan */
+export const DZ_SK: Record<string, KaitSk> = {
+	vulnus: { t: ["putus", "duatahap", "matrasv", "sudut"], s: ["instrumen"], k: "Untuk luka robek yang memang boleh ditutup primer. Keputusan menutup luka tetap mengikuti penilaian di halaman ini." },
+	lipoma: { t: ["terkubur", "putus", "sub"], k: "Menutup rongga dan kulit sesudah eksisi." }, "kista-epidermal": { t: ["terkubur", "putus", "sub"], k: "Menutup rongga dan kulit sesudah eksisi." }, nevus: { t: ["terkubur", "sub", "putus"], k: "Menutup luka elips sesudah eksisi." },
+	"kanker-kulit-nonmelanoma": { t: ["terkubur", "putus", "keliling"], k: "Menutup luka sesudah eksisi. Purse-string dipakai pada luka bulat (Raposio dkk., 2014)." }, melanoma: { t: ["terkubur", "putus"], k: "Menutup luka sesudah eksisi. Batas eksisi mengikuti pedoman, bukan simulator." },
+};
+/** id tindakan → latihan */
+export const PROC_SK: Record<string, KaitSk> = {
+	jahit: { t: ["putus", "duatahap", "matrasv", "jelujur"], s: ["instrumen", "ahli"], k: "Latih gerakannya di jaringan simulasi sebelum mengerjakan dengan supervisi." },
+	sirkumsisi: { t: ["matrash", "matrasv", "putus"], k: "Manual sirkumsisi WHO memakai ketiganya: matras horizontal di frenulum, matras vertikal, lalu terputus di antaranya." },
+};
+/** id instrumen → tulisan tombol dan latihannya; hanya alat yang memang dipegang di simulator */
+export const ALAT_SK: Record<string, [string, string]> = { needle: ["Latih mengambil jarum", "dasar:ambil"], chir: ["Latih memegang tepi luka", "dasar:pinset"], adson: ["Latih memegang tepi luka", "dasar:pinset"], anat: ["Latih memegang tepi luka", "dasar:pinset"], jarum: ["Latih sudut masuk", "dasar:gigit"], benang: ["Latih menyisakan ujung benang", "dasar:ekor"], mayo: ["Latih menyisakan ujung benang", "dasar:ekor"], iris: ["Latih menyisakan ujung benang", "dasar:ekor"], hecting: ["Latih membuka jahitan yang salah", "mode:koreksi"] };
+/** pemeriksaan fisik yang dikerjakan di bagian distal luka sebelum anestesi dan penjahitan (MSD Manual, 2026): id → alasan */
+export const PF_SK: Record<string, string> = { "arteri-perifer": "Denyut dan pengisian kapiler di distal luka", sensorik: "Rasa raba di distal luka, sebelum anestesi" };
+/** halaman lain → teknik yang relevan di kaki halamannya */
+export const HAL_SK: Record<string, string[]> = { mtrauma: ["putus", "matrasv"], mluka: ["putus", "matrasv", "terkubur"], mprosim: ["putus", "jelujur"], mbedahwho: ["putus", "sub"] };
+/** kelompok anatomi: nama struktur → teknik yang memakai lapisan itu */
+export const ANAT_SK: [RegExp, string[]][] = [[/\b(?:kulit|cutis|integumen|dermis|epidermis)\b/i, ["putus", "sub"]], [/\b(?:subkutis|hipodermis|jaringan subkutan)\b/i, ["terkubur"]]];
+/** Nama untuk pencarian: [id, nama, nama Inggris dan sebutan lain, keterangan]. Diperiksa terhadap katalog teknik, simpul, dan benang oleh scripts/test-jahit.mjs. */
+export const CARI_SK: [r: string, t: string, al: string, k: string][] = [
+	["t:putus", "Jahitan terputus sederhana", "simple interrupted suture", "Tiap lingkar diikat sendiri"], ["t:duatahap", "Jahitan terputus dua tahap", "two-step simple interrupted", "Jarum diambil di tengah luka"], ["t:jelujur", "Jahitan jelujur", "simple continuous running suture", "Satu benang dari ujung ke ujung"], ["t:kunci", "Jelujur terkunci", "continuous locking blanket feston", "Tiap gigitan lewat di bawah lingkar sebelumnya"],
+	["t:matrasv", "Matras vertikal", "vertical mattress donati", "Jauh-jauh, lalu dekat-dekat"], ["t:matrash", "Matras horizontal", "horizontal mattress", "Dua gigitan sejajar yang kembali ke sisi awal"], ["t:sub", "Jahitan subkutikuler", "running subcuticular intradermal", "Mendatar di dermis"], ["t:terkubur", "Jahitan terkubur", "buried interrupted deep dermal", "Simpul di bawah permukaan"],
+	["t:delapan", "Jahitan angka delapan", "figure of eight", "Dua gigitan searah diikat menjadi satu"], ["t:silang", "Matras silang", "cruciate cross mattress", "Benang membentuk X"], ["t:sudut", "Jahitan sudut", "corner stitch half-buried mattress", "Menahan ujung lipatan"], ["t:keliling", "Purse-string", "tabac sac cerclage kantong tembakau", "Mengelilingi luka bulat"],
+	["s:persegi", "Simpul persegi", "square knot reef", "Dua lilitan berlawanan arah"], ["s:ahli", "Simpul ahli bedah", "surgeon knot friction", "Lilitan pertama dua kali"], ["s:instrumen", "Ikatan instrumen", "instrument tie", "Mengikat dengan pemegang jarum"], ["s:satu", "Ikatan satu tangan", "one hand tie", "Satu tangan membentuk lilitan"], ["s:dua", "Ikatan dua tangan", "two hand tie", "Kedua tangan membentuk lilitan"], ["s:nenek", "Simpul nenek", "granny knot", "Dua lilitan searah, mudah tergelincir"],
+	["b:nilon", "Benang nilon", "Nylon (polyamide) Ethilon Dermalon", "Satu helai, tidak diserap"], ["b:polipropilen", "Benang polipropilen", "Polypropylene Prolene Surgipro", "Satu helai, tidak diserap"], ["b:sutra", "Benang sutra", "Silk Mersilk Perma-Hand zijde", "Dianyam, tidak diserap"], ["b:poliester", "Benang poliester", "Polyester Mersilene Ethibond", "Dianyam, tidak diserap"],
+	["b:poliglaktin", "Benang poliglaktin 910", "Polyglactin 910 Vicryl", "Dianyam, diserap"], ["b:poliglekapron", "Benang poliglekapron 25", "Poliglecaprone 25 Monocryl", "Satu helai, diserap"], ["b:polidioksanon", "Benang polidioksanon", "Polydioxanone PDS", "Satu helai, diserap"], ["b:poliglikonat", "Benang poliglikonat", "Polyglyconate Maxon", "Satu helai, diserap"], ["b:glikomer", "Benang glikomer 631", "Glycomer 631 Biosyn", "Satu helai, diserap"], ["b:poliglitona", "Benang poliglitona 6211", "Polyglytone 6211 Caprosyn", "Satu helai, diserap"],
+	["b:catgutkrom", "Benang catgut kromik", "Chromic gut", "Satu helai, diserap"], ["b:catgut", "Benang catgut polos", "Plain gut", "Satu helai, diserap"], ["b:baja", "Kawat baja", "Stainless steel wire", "Satu helai, tidak diserap"],
+];

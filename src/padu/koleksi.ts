@@ -8,23 +8,27 @@ import { PAGES } from "../hub-view";
 import { store, uid } from "../kit";
 import { med } from "../medis";
 import { gudang } from "../f9/dasar";
-export type JenisRef = "hal" | "dz" | "obat" | "kalk" | "alat" | "fitur" | "pf" | "kartu"; export type Ref = `${JenisRef}:${string}`;
+import { gRL, ubahFavRL } from "../rl/inti";
+/** "alat" = alat periksa HP (kamera, sensor); "medis" = alat pada Instrument Lab; "citra" = temuan radiologi. */
+export type JenisRef = "hal" | "dz" | "obat" | "kalk" | "alat" | "medis" | "citra" | "fitur" | "pf" | "kartu"; export type Ref = `${JenisRef}:${string}`;
 export interface Koleksi { id: string; t: string; c: string; isi: Ref[]; ub: number }
 interface Laci { fav: Ref[]; K: Koleksi[] }
+/** Bintang alat medis dan temuan radiologi disimpan di laci belajarnya sendiri, supaya bintang di Meja Kerja dan di Favorit selalu sama. */
+const AWAL_RL: Partial<Record<JenisRef, string>> = { medis: "alat:", citra: "rad:" };
 const laci = (hub: HubView): Laci => store<Laci>(hub, "koleksi", () => ({ fav: [], K: [] }));
 const kalk = (hub: HubView) => store<{ fav: string[]; rec: string[]; unit: Record<string, string> }>(hub, "kalk8", () => ({ fav: ["ginjal", "imt", "tetes", "gcs"], rec: [], unit: {} }));
 const alat = (hub: HubView) => gudang<{ fav?: string[] }>(hub, "klinis", "alatperiksa", () => ({ H: [], fav: [], akhir: [], prof: {}, opsi: {}, tampil: "kisi", paket: [], sesi: null, draf: null, his: {} }) as { fav: string[] });
 export const pecah = (r: Ref): [JenisRef, string] => { const i = r.indexOf(":"); return [r.slice(0, i) as JenisRef, r.slice(i + 1)]; };
-const sumber = (hub: HubView, j: JenisRef): string[] => { switch (j) { case "hal": return hub.navData.favPages; case "dz": return (med(hub.plugin).disFav ??= []); case "obat": return med(hub.plugin).fav; case "kalk": return kalk(hub).fav; case "alat": return (alat(hub).fav ??= []); default: return laci(hub).fav.filter((r) => pecah(r)[0] === j).map((r) => pecah(r)[1]); } };
+const sumber = (hub: HubView, j: JenisRef): string[] => { switch (j) { case "hal": return hub.navData.favPages; case "dz": return (med(hub.plugin).disFav ??= []); case "obat": return med(hub.plugin).fav; case "kalk": return kalk(hub).fav; case "alat": return (alat(hub).fav ??= []); case "medis": case "citra": { const a = AWAL_RL[j]!; return gRL(hub).fav.filter((r) => r.startsWith(a)).map((r) => r.slice(a.length)); } default: return laci(hub).fav.filter((r) => pecah(r)[0] === j).map((r) => pecah(r)[1]); } };
 export const adalahFav = (hub: HubView, r: Ref): boolean => { const [j, id] = pecah(r); return sumber(hub, j).includes(id); };
 /** Pasang atau lepas bintang di laci asalnya. Hasilnya keadaan yang baru. */
 export function ubahFav(hub: HubView, r: Ref): boolean {
 	const [j, id] = pecah(r), on = !adalahFav(hub, r), m = med(hub.plugin), ganti = (L: string[]) => (on ? [...L, id] : L.filter((x) => x !== id));
 	if (j === "hal") { hub.toggleFav(id as Page); return on; }
-	if (j === "dz") m.disFav = ganti(m.disFav ?? []); else if (j === "obat") m.fav = ganti(m.fav); else if (j === "kalk") kalk(hub).fav = ganti(kalk(hub).fav); else if (j === "alat") alat(hub).fav = ganti(alat(hub).fav ?? []); else laci(hub).fav = on ? [...laci(hub).fav, r] : laci(hub).fav.filter((x) => x !== r);
+	if (j === "dz") m.disFav = ganti(m.disFav ?? []); else if (j === "obat") m.fav = ganti(m.fav); else if (j === "kalk") kalk(hub).fav = ganti(kalk(hub).fav); else if (j === "alat") alat(hub).fav = ganti(alat(hub).fav ?? []); else if (AWAL_RL[j]) ubahFavRL(hub, AWAL_RL[j]! + id); else laci(hub).fav = on ? [...laci(hub).fav, r] : laci(hub).fav.filter((x) => x !== r);
 	hub.plugin.requestSave(); return on;
 }
-export const semuaFav = (hub: HubView): Ref[] => (["hal", "dz", "obat", "kalk", "alat", "fitur", "pf", "kartu"] as JenisRef[]).flatMap((j) => sumber(hub, j).filter((id) => j !== "hal" || PAGES[id as Page]).map((id): Ref => `${j}:${id}`));
+export const semuaFav = (hub: HubView): Ref[] => (["hal", "dz", "obat", "kalk", "alat", "medis", "citra", "fitur", "pf", "kartu"] as JenisRef[]).flatMap((j) => sumber(hub, j).filter((id) => j !== "hal" || PAGES[id as Page]).map((id): Ref => `${j}:${id}`));
 /* ---------- koleksi bernama ---------- */
 export const semuaKoleksi = (hub: HubView): Koleksi[] => laci(hub).K;
 export function koleksiBaru(hub: HubView, t: string, c = "#2563eb"): Koleksi { const k: Koleksi = { id: uid(), t: t.trim() || "Koleksi baru", c, isi: [], ub: Date.now() }; laci(hub).K.push(k); hub.plugin.requestSave(); return k; }

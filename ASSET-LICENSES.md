@@ -27,5 +27,7 @@
 | Bunyi auskultasi dan alarm | Disintesis di perangkat | Milik proyek |
 | Ikon garis | Lucide | ISC |
 | Huruf Inter dan Poppins | SIL | OFL 1.1 |
+| Citra radiologi asli dan simulasi (`assets/medpro-radiologi.bin`, `assets/medpro-radiologi-lanjut.bin`, `src/rad/data/mula.bin`) | Rincian tiap berkas di `docs/radiologi/SUMBER-CITRA.md` dan `scripts/radiologi/daftar-citra.json` | Berbeda per sumber, lihat `THIRD_PARTY_NOTICES.md` |
+| Model alat medis, suara, tangan, dan model pengenal alat (`src/il`, `assets/medpro-kamera.bin`) | Rincian di `docs/alat-medis/ASET.md` | Berbeda per sumber, lihat `docs/alat-medis/ASET.md` |
 
 Mesh ginjal dan telinga dalam yang bersyarat nonkomersial tidak dipakai pada aset baru 9.0. Teks lisensi ada di `licenses/` dan rinciannya di `THIRD_PARTY_NOTICES.md`.

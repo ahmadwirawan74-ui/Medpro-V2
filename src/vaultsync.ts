@@ -56,7 +56,14 @@ function collect(p: MedProPlugin): Map<string, unknown> {
 
 // ---------------------------------------------------------------- 3.7: semua data (generik)
 /** Jalur yang sudah ditangani butir lama, atau khusus perangkat ini (jangan direplikasi). */
-const SKIP = new Set(["med.x.vsync", "med.x.agenda.events", "med.x.agenda.habits", "med.jaga.tasks", "med.x.kontak.shifts", "med.x.pomo.log", "med.x.pomo.run", "med.x.team", "med.x.tabhub", "med.x.dosishub", "med.x.vv10", "med.x.dev"]);
+const SKIP = new Set(["med.x.vsync", "med.x.agenda.events", "med.x.agenda.habits", "med.jaga.tasks", "med.x.kontak.shifts", "med.x.pomo.log", "med.x.pomo.run", "med.x.team", "med.x.tabhub", "med.x.dosishub", "med.x.vv10", "med.x.dev", "med.pt"]);
+/**
+ * 12.0: penunjuk layar milik satu perangkat, dengan nilai bawaannya. Pasien aktif dan pasien yang sedang dibuka di satu perangkat tidak boleh berganti
+ * karena perangkat lain membuka pasien lain. Yang dikirim hanya nilai bawaannya, supaya versi lama tetap menerima bentuk data yang sama.
+ */
+export const LOKAL: Record<string, Record<string, unknown>> = { "med.x.konteks101": { vid: "", tunda: "", akhir: [] }, "med.x.klinik": { sel: "", selPoli: "", sub: "abcde", psub: "soap" }, "med.x.bed": { sel: "", view: "denah" }, "med.x.ronde": { idx: 0, view: "kartu" }, "med.x.pasien": { pid: "", q: "", tab: "ring" } };
+/** Butir dari perangkat lain dengan penunjuk layarnya dikembalikan ke bawaan, supaya sidiknya sama dengan milik perangkat ini. */
+export function tanpaPenunjuk(it: RepItem): RepItem { const [g, j, path] = it.k.split("|"), L = g === "g" && j === "b" ? LOKAL[path] : undefined, d = it.d as { v?: X; it?: string[] } | null; return L && d?.v ? { ...it, d: { ...d, v: { ...d.v, ...L } } } : it; }
 const isObj = (v: unknown): v is X => !!v && typeof v === "object" && !Array.isArray(v);
 const isIdList = (v: unknown): v is { id: string }[] => Array.isArray(v) && v.length > 0 && v.every((o) => isObj(o) && typeof (o as { id?: unknown }).id === "string" && (o as { id: string }).id !== "");
 function walk(path: string, v: unknown, depth: number, out: Map<string, unknown>, skip: Set<string> = SKIP): boolean {
@@ -69,6 +76,7 @@ function walk(path: string, v: unknown, depth: number, out: Map<string, unknown>
 	if (depth > 5) return false;
 	const blob: X = {}; const it: string[] = [];
 	for (const k of keys) { if (walk(`${path}.${k}`, v[k], depth + 1, out, skip)) it.push(k); else blob[k] = v[k]; }
+	if (LOKAL[path]) Object.assign(blob, LOKAL[path]);
 	out.set(`g|b|${path}`, { v: blob, it });
 	return true;
 }
@@ -94,6 +102,7 @@ export function applyAll(p: MedProPlugin, k: string, d: unknown | null) {
 		if (d === null) return;   // wadah tidak pernah dihapus utuh
 		const b = d as { v: X; it: string[] }; const nw: X = { ...b.v };
 		for (const c of b.it ?? []) if (old[c] !== undefined) nw[c] = old[c];
+		for (const c of Object.keys(LOKAL[path] ?? {})) nw[c] = old[c] ?? structuredClone(LOKAL[path][c]);
 		parent[key] = nw; return;
 	}
 	if (kind === "i") {
@@ -166,7 +175,7 @@ function publishable(p: MedProPlugin, it: RepItem, dev: string, all: boolean): b
 /** Butir dari perangkat lain yang boleh diterapkan di sini. */
 function acceptable(p: MedProPlugin, it: RepItem, dev: string, all: boolean): boolean {
 	if (isPd(it.k)) return pdOwner(it.k) !== dev;   // sesi Pomodoro kita sendiri: perangkat inilah sumbernya
-	if (it.k.startsWith("g|")) return all;
+	if (it.k.startsWith("g|")) return all && !SKIP.has(it.k.split("|")[2]);
 	if (it.k.startsWith("td:") && !all) { const d = it.d as { pid?: string } | null; if (d ? !!d.pid : !!taskOf(p, it.k.slice(3))?.pid) return false; }
 	return true;
 }
@@ -192,7 +201,7 @@ export function vaultSync(p: MedProPlugin): Promise<number> {
 			for (const f of files) {
 				const c = rcache.get(f.path);
 				let it: RepItem | null;
-				if (c && c.m === f.stat.mtime && c.s === f.stat.size) it = c.it; else { it = dec(await vault.cachedRead(f)); rcache.set(f.path, { m: f.stat.mtime, s: f.stat.size, it }); }
+				if (c && c.m === f.stat.mtime && c.s === f.stat.size) it = c.it; else { it = dec(await vault.cachedRead(f)); if (it) it = tanpaPenunjuk(it); rcache.set(f.path, { m: f.stat.mtime, s: f.stat.size, it }); }
 				if (it) remote.push(it); else rusak.add(f.path);
 			}
 			const meta = loadMeta(p); const dev = deviceId(p); const all = !!v.all;

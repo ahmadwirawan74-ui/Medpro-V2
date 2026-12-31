@@ -1,8 +1,9 @@
-# 🚀 Rilis MedPro — membuat ATAU memperbarui GitHub Release dengan 11 lampiran (+ SHA256SUMS.txt):
+# 🚀 Rilis MedPro — membuat ATAU memperbarui GitHub Release dengan 14 lampiran (+ SHA256SUMS.txt):
 #   main.js, manifest.json, styles.css (dipasang BRAT/Obsidian)
 #   + medpro-dasar.bin (gambar bawaan, WAJIB ada; diunduh plugin satu kali sesudah dipasang lewat BRAT)
 #   + anatomi.bin (model anatomi ringan) dan anatomi-hd.bin, anatomi-perempuan.bin, anatomi-perempuan-hd.bin (pilihan)
 #   + medpro-ocr.bin, medpro-rehab.bin, medpro-pose.bin
+#   + medpro-radiologi.bin, medpro-radiologi-lanjut.bin (paket citra), medpro-kamera.bin (pengenal alat)
 #   (diunduh plugin dari rilis ini saat dibutuhkan — NAMA BERKAS JANGAN DIUBAH, ukuran dan sidiknya tercatat di dalam main.js).
 # Pemicu: push tag versi (mis. 5.1.0), tombol "Run workflow" di tab Actions, atau dipanggil workflow "Siapkan versi baru".
 # 5.1: tidak gagal lagi bila Release sudah dibuat manual lebih dulu — lampiran diunggah ulang (--clobber).
@@ -94,7 +95,7 @@ jobs:
       - name: "🧳 Siapkan lampiran + checksum"
         run: |
           set -e
-          paket="medpro-dasar.bin anatomi.bin anatomi-hd.bin anatomi-perempuan.bin anatomi-perempuan-hd.bin medpro-ocr.bin medpro-rehab.bin medpro-pose.bin"
+          paket="medpro-dasar.bin anatomi.bin anatomi-hd.bin anatomi-perempuan.bin anatomi-perempuan-hd.bin medpro-ocr.bin medpro-rehab.bin medpro-pose.bin medpro-radiologi.bin medpro-radiologi-lanjut.bin medpro-kamera.bin"
           # semua paket harus ada dan utuh; berkas di bawah 1 MB hampir pasti penunjuk Git LFS, bukan isinya
           for f in $paket; do
             test -f "assets/$f" || { echo "::error::assets/$f tidak ada"; exit 1; }
@@ -102,6 +103,10 @@ jobs:
           done
           # ukuran dan sidik model anatomi harus sama dengan yang tercatat di main.js, kalau tidak unduhannya ditolak plugin
           node scripts/paket-anatomi.mjs --cek
+          # paket citra: ukuran, sidik, dan semua kasusnya harus ada
+          npm run -s test:modul12
+          npm run -s test:jahit
+          npm run -s test:isi
           mkdir -p rilis && cp main.js manifest.json styles.css rilis/ && for f in $paket; do cp "assets/$f" rilis/; done
           (cd rilis && sha256sum main.js manifest.json styles.css $paket > SHA256SUMS.txt)
           echo "PAKET=$paket" >> "$GITHUB_ENV"
@@ -126,6 +131,7 @@ jobs:
             echo "- \`medpro-dasar.bin\` (gambar bawaan) diunduh plugin satu kali sesudah dipasang. Untuk pemasangan manual tanpa internet, taruh berkas ini di folder plugin."
             echo "- \`anatomi.bin\` (model anatomi) diunduh saat Anatomy Lab pertama dibuka, setelah Anda setuju. Model HD (\`anatomi-hd.bin\`) dan model perempuan (\`anatomi-perempuan.bin\`, \`anatomi-perempuan-hd.bin\`) adalah pilihan."
             echo "- \`medpro-ocr.bin\` (OCR foto lab), \`medpro-rehab.bin\` (pustaka latihan), dan \`medpro-pose.bin\` (kamera) diunduh saat fiturnya pertama dipakai."
+            echo "- \`medpro-radiologi.bin\` (5,0 MB) dan \`medpro-radiologi-lanjut.bin\` (5,7 MB) adalah paket citra pilihan, dipasang dari Radiologi › Paket citra. \`medpro-kamera.bin\` (3,6 MB) untuk pengenal alat dari foto."
             echo "- Integritas berkas: lihat \`SHA256SUMS.txt\`."
           } >> catatan.md
           echo "----- catatan.md -----"; cat catatan.md

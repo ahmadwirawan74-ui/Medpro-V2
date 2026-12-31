@@ -22,10 +22,10 @@ export const ORGAN: Baris[] = [
 ];
 export const KEBUTUHAN: Baris[] = [
 	B("Pasien datang dengan keluhan", "messages-square", "mkeluhan|Pendekatan keluhan; mnalar|Anamnesis terarah|nalar:anamnesis|messages-square; mnalar|Tanda bahaya|nalar:bahaya|siren; mddx|Diagnosis banding; mtanda|Arti tanda klinis"),
-	B("Menafsirkan hasil", "flask-conical", "medlab|Laboratorium & AGD; mpolalab|Pola laboratorium; medekg|EKG & rontgen; mcairan|Cairan tubuh; mradio|Radiologi; mhemato|Anemia"),
+	B("Menafsirkan hasil", "flask-conical", "medlab|Laboratorium & AGD; mpolalab|Pola laboratorium; medekg|EKG & rontgen; mcairan|Cairan tubuh; mradio|Radiologi; malatmedis|Alat medis 3D; mhemato|Anemia"),
 	B("Memilih dan memeriksa obat", "pill", "medobat|Obat; mantibiotik|Antibiotik empiris; mdosis|Hitung dosis; medinter|Interaksi; mobataman|Ginjal, hati, hamil; mmerek|Nama dagang"),
 	B("Keadaan gawat", "siren", "mgadar|Pusat gawat darurat; malgo|Algoritme bergambar; mdarurat|Code Blue & ACLS; medtox|Antidot; medemerg|Dosis darurat anak; mpedgawat|Gawat darurat anak"),
-	B("Melakukan tindakan", "hand", "mprosedur|Prosedur klinis; mprosim|Simulasi prosedur; melektroda|Titik elektroda & suntik; mbedahlab|Jahit & instrumen; mppi|PPI & APD; mbedahwho|Keselamatan bedah"),
+	B("Melakukan tindakan", "hand", "mprosedur|Prosedur klinis; mprosim|Simulasi prosedur; melektroda|Titik elektroda & suntik; mbedahlab|Surgical Skills Lab; mppi|PPI & APD; mbedahwho|Keselamatan bedah"),
 	B("Merujuk atau tuntas", "route", "mrujuk|Rujuk atau tuntas?; mskd|Kompetensi dokter; micd|ICD & Fornas; mkonsul|Konsul DPJP"),
 	B("Mengedukasi pasien", "users", "mleaflet|Leaflet & kartu obat; mbahasa|Bahasa daerah; mjadwalwa|Jadwal minum obat; mgiziklinis|Gizi & diet; mimun|Imunisasi"),
 	B("Mencegah dan memantau wilayah", "map", "mskrining|Skrining kanker; mvaksin|Vaksin; mepid|KLB & epidemiologi; mgeo|Peta kesehatan; mendemis|Penyakit endemis"),

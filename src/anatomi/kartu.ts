@@ -4,6 +4,12 @@
  */
 import { DISEASES } from "../med-dis";
 import { materiStruktur } from "./kaitan";
+import { alatAnat, citraAnat } from "../rl/sisip";
+import { bukaTek } from "../sk/pintu"; import { ANAT_SK, TEK_NAMA } from "../sk/kait";
+import { bukaTemuanId } from "../rad/pintu";
+import { bukaAlatId } from "../il/pintu";
+import { gbrAlat } from "../il/gambar";
+import { pasangBalik } from "../rl/buka";
 import { PFM } from "../med-pf-skdi";
 import { openDisease } from "../medis3";
 import { openPfMat } from "../med-pfui";
@@ -57,6 +63,8 @@ export function kartu(k: KonLab, h: HTMLElement, o: AObj) {
 	const lain = materiStruktur(o.base), dz2 = lain.dz.filter((i) => !dz.some((d) => d.id === i)).map((i) => DISEASES.find((d) => d.id === i)).filter((x): x is (typeof DISEASES)[number] => !!x), pf2 = lain.pf.filter((i) => !pf.some((d) => d.id === i)).map((i) => PFM.find((d) => d.id === i)).filter((x): x is (typeof PFM)[number] => !!x);
 	const deret = <X extends { id: string; name: string }>(judul: string, A: X[], B: X[], ket: string, buka: (id: string) => void) => { if (A.length + B.length) lipat(c, judul, (b) => { const isi = (L: X[]) => { const g = b.createDiv("cp"); for (const d of L) g.createEl("button", { text: d.name, attr: { type: "button" } }).onclick = () => buka(d.id); }; if (A.length) isi(A); if (B.length) { b.createDiv({ cls: "kt", text: ket }); isi(B); } }, false, String(A.length + B.length)); };
 	deret("Penyakit terkait", dz, dz2, dz.length ? "Materi lain yang menyebut struktur ini" : "Materi penyakit yang menyebut struktur ini", (i) => openDisease(k.hub, i)); deret("Cara memeriksanya", pf, pf2, "Materi pemeriksaan yang menyebut struktur ini", (i) => openPfMat(k.hub, i));
+	{ const tn = tp.map((t) => t.name), A = alatAnat(namaS(o), tn), C = citraAnat(namaS(o), tn), pl = (ke: () => void) => { k.hub.pushHist(); ke(); pasangBalik(k.hub, "Kembali ke anatomi", "medanat", () => k.hub.back()); }; if (A.length + C.length) lipat(c, "Alat medis dan citra", (b) => { if (A.length) { const g = b.createDiv("cp is-alat"); for (const x of A.slice(0, 8)) { const q = g.createEl("button", { attr: { type: "button" } }); gbrAlat(q, x.id, "kp"); q.createSpan({ text: x.n.replace(/ \(.*\)/, "") }); q.onclick = () => pl(() => bukaAlatId(k.hub, x.id)); } } if (C.length) { b.createDiv({ cls: "kt", text: "Temuan pada citra. Model 3D ini ilustrasi rujukan, bukan hasil registrasi dengan citra pasien." }); const g = b.createDiv("cp"); for (const t of C.slice(0, 8)) g.createEl("button", { text: t.t, attr: { type: "button" } }).onclick = () => pl(() => bukaTemuanId(k.hub, t.id)); } }, false, String(A.length + C.length)); }
+	{ const T = [namaS(o), ...tp.map((t) => t.name)].join(" | "), J = ANAT_SK.filter(([r]) => r.test(T)).flatMap(([, L]) => L); if (J.length) lipat(c, "Latihan menjahit", (b) => { const g = b.createDiv("cp"); for (const id of new Set(J)) g.createEl("button", { text: TEK_NAMA[id], attr: { type: "button" } }).onclick = () => { k.hub.pushHist(); bukaTek(k.hub, id); window.setTimeout(() => pasangBalik(k.hub, "Kembali ke anatomi", "medanat", () => k.hub.back()), 60); }; }, false, String(new Set(J).size)); }
 	const mn = mnemFor(o); if (mn.length) lipat(c, "Jembatan keledai", (b) => { for (const m of mn.slice(0, 3)) { const q = b.createDiv("mn"); q.createEl("b", { text: m.t }); q.createDiv({ text: m.m }); } }); const df = definition(o.base); if (df) lipat(c, "Definisi asli (Inggris)", (b) => { b.createEl("p", { text: df, attr: { lang: "en" } }); b.createDiv({ cls: "kt", text: "Wikipedia, lewat Z-Anatomy, CC BY-SA." }); });
 	// ------------------------------------------------ kemajuan dan catatan
 	const q = T.k[o.base], tk = tingkat(q), it = infoT(tk), m = c.createDiv("mj"); m.style.setProperty("--t", it.c); icon(m, it.ic, 16); const mt = m.createDiv(); mt.createEl("b", { text: it.n }); mt.createDiv({ text: q?.n ? `${q.b} dari ${q.n} benar (${pct(q.b / q.n)}) pada ${q.s.length} hari berbeda` : "Belum pernah ditanyakan dalam latihan" });

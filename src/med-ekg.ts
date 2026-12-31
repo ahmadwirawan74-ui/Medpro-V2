@@ -1,6 +1,6 @@
 /**
  * EKG & radiologi MedPro: langkah baca EKG sistematis, galeri irama dengan gelombang EKG yang digambar secara
- * prosedural di atas kertas grid, kuis tebak irama, kalkulator (frekuensi, QTc, aksis), dan foto toraks skematis
+ * prosedural di atas kertas grid, kuis tebak irama, kalkulator (frekuensi, QTc, aksis), dan pintu ke foto toraks di Radiologi
  * interaktif dengan kalkulator CTR. Rujukan: Dubin, ECG Made Easy, AHA/ACC, Felson's Principles of Chest Roentgenology.
  */
 import { isianObjek } from "./shell/state";
@@ -14,9 +14,11 @@ import { play } from "./sound";
 import { btn } from "./util";
 import { ambilTab } from "./f9/galeri";
 import { renderSim12 } from "./f9/sim12";
+import { deretFoto } from "./rl/sisip";
+import { bukaTemuanId } from "./rad/pintu";
 
 const NS = "http://www.w3.org/2000/svg";
-const T = { tab: "baca", rhythm: "nsr", cxr: "normal" };
+const T = { tab: "baca", rhythm: "nsr" };
 
 // ---------------------------------------------------------------- generator gelombang
 interface Beat { t: number; pr?: number; p?: boolean; qrs?: number; amp?: number; st?: number; tAmp?: number; wide?: boolean; inv?: boolean }
@@ -71,9 +73,8 @@ export function ekgSamples(id: string, dur = 12, fs = 200): number[] {
 }
 /** Laju jantung kira-kira dari irama (untuk tampilan monitor). */
 export function ekgRate(id: string): number { const r = RHYTHMS.find((x) => x.id === id); if (!r || r.noBeats) return 0; const bs = r.beats(10); return bs.length > 1 ? Math.round((60 * (bs.length - 1)) / (bs[bs.length - 1].t - bs[0].t)) : 0; }
-/** Gambar foto toraks skematis ke host. */
-export function cxrInto(host: HTMLElement, id: string) { const tmp = document.createElement("div"); const old = T.cxr; T.cxr = id; cxr(tmp); T.cxr = old; const svg = tmp.querySelector("svg.mp-cxr-svg"); if (svg) host.appendChild(svg); }
-export const cxrCases = () => CXR.map((c) => ({ id: c.id, name: c.name, find: c.find }));
+/** Pola foto toraks beserta id temuannya di Atlas Radiologi. */
+export const cxrCases = () => CXR.map((c) => ({ id: c.id, name: c.name, find: c.find, tem: KE_CITRA[c.id] }));
 
 function strip(parent: HTMLElement, r: Rhythm, dur = 6, h = 150) {
 	const pxs = 100; // px per detik (1 kotak kecil = 0,04 s = 4 px)
@@ -115,7 +116,7 @@ export function renderEkg(hub: HubView, el: HTMLElement) {
 	const head = el.createDiv("mp-mx-pagehead");
 	const ht = head.createDiv("mp-grow");
 	ht.createEl("h2", { text: "📈 EKG & radiologi" });
-	ht.createDiv({ cls: "mp-small mp-muted", text: `Baca EKG sistematis · ${RHYTHMS.length} contoh irama · kuis · kalkulator QTc & aksis · foto toraks interaktif · anatomi konduksi, koroner & 12 sadapan` });
+	ht.createDiv({ cls: "mp-small mp-muted", text: `Baca EKG sistematis · ${RHYTHMS.length} contoh irama · kuis · kalkulator QTc & aksis · foto toraks dengan citra asli · anatomi konduksi, koroner & 12 sadapan` });
 	chipRow(el, [{ id: "baca", label: "Baca EKG", icon: "🧭" }, { id: "irama", label: "Galeri irama", icon: "💓" }, { id: "kuis", label: "Kuis irama", icon: "🎯" }, { id: "kalk", label: "Kalkulator", icon: "🧮" }, { id: "cxr", label: "Foto toraks", icon: "🩻" }, { id: "lead", label: "Anatomi & 12 sadapan", icon: "🫀" }, { id: "sim12", label: "Simulator 12 sadapan", icon: "⚡" }], T.tab, (v) => { T.tab = v; hub.renderPage(); }, T.tab === "sim12" ? "mp-ekg-tabs is-f9" : "mp-ekg-tabs");
 	const body = el.createDiv("mp-ekg-body");
 	if (T.tab === "sim12") renderSim12(hub, body);
@@ -124,7 +125,7 @@ export function renderEkg(hub: HubView, el: HTMLElement) {
 	else if (T.tab === "kuis") quiz(hub, body);
 	else if (T.tab === "kalk") calc(body);
 	else if (T.tab === "lead") { const b = body.createEl("button", { cls: "mp-k-btn is-primary", text: "⚡ Pasang elektroda di model anatomi 3D" }); b.onclick = () => hub.navigate("melektroda"); renderEkgLead(body); }
-	else cxr(body);
+	else cxr(hub, body);
 	disclaimer(el);
 }
 
@@ -276,52 +277,11 @@ const CXR: { id: string; name: string; find: string[]; ddx: string[] }[] = [
 	{ id: "edema", name: "Edema paru kardiogenik", find: ["Kardiomegali, sefalisasi (redistribusi vaskular ke apeks)", "Garis Kerley B, edema interstisial, pola bat-wing perihiler", "Efusi pleura bilateral"], ddx: ["Gagal jantung kiri akut, overload cairan, gagal ginjal"] },
 ];
 const CX = { th: 0, ht: 0 }; isianObjek("ekg.ctr", CX);
-function cxr(el: HTMLElement) {
-	chipRow(el, CXR.map((c) => ({ id: c.id, label: c.name })), T.cxr, (v) => { T.cxr = v; draw(); }, "mp-cxr-chips");
-	const wrap = el.createDiv("mp-cxr-wrap");
-	const pic = wrap.createDiv("mp-cxr-pic");
-	const info = wrap.createDiv("mp-cxr-info");
-	const draw = () => {
-		pic.empty(); info.empty();
-		const x = CXR.find((c) => c.id === T.cxr) ?? CXR[0];
-		const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 300 320"); svg.setAttribute("class", "mp-cxr-svg");
-		const add = (tag: string, a: Record<string, string | number>) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); svg.appendChild(e); return e; };
-		add("rect", { x: 0, y: 0, width: 300, height: 320, fill: "#0b0b0d" });
-		// rongga toraks & paru (lusen gelap), iga, mediastinum
-		const lungR = "M140 60 C110 50 70 70 52 130 C40 180 42 240 50 268 C80 262 120 258 140 262 Z";
-		const lungL = "M160 60 C190 50 230 70 248 130 C260 180 258 240 250 268 C220 262 180 258 160 262 Z";
-		add("path", { d: "M40 40 C60 20 240 20 260 40 L272 290 L28 290 Z", fill: "#3f3f46" });
-		const pneumo = T.cxr === "pneumotoraks";
-		add("path", { d: lungR, fill: "#18181b" });
-		add("path", { d: lungL, fill: pneumo ? "#050506" : "#18181b" });
-		if (pneumo) add("path", { d: "M164 66 C186 64 214 90 222 140 C228 190 222 236 214 258 L164 262 Z", fill: "#202024", stroke: "#e4e4e7", "stroke-width": 1.2 });
-		// corakan vaskular
-		if (!pneumo || true) for (const [x1, y1, x2, y2] of [[140, 130, 90, 110], [140, 150, 80, 170], [140, 160, 100, 220], [160, 130, 210, 110], [160, 150, 220, 170], [160, 160, 200, 220]]) { if (pneumo && x1 === 160) continue; add("path", { d: `M${x1} ${y1} L${x2} ${y2}`, stroke: T.cxr === "edema" ? "#a1a1aa" : "#52525b", "stroke-width": T.cxr === "edema" ? 2.4 : 1.3, fill: "none" }); }
-		for (let i = 0; i < 8; i++) { add("path", { d: `M150 ${58 + i * 25} C110 ${50 + i * 25} 66 ${70 + i * 25} 46 ${96 + i * 26}`, stroke: "#71717a", "stroke-width": 3, fill: "none", opacity: 0.55 }); add("path", { d: `M150 ${58 + i * 25} C190 ${50 + i * 25} 234 ${70 + i * 25} 254 ${96 + i * 26}`, stroke: "#71717a", "stroke-width": 3, fill: "none", opacity: 0.55 }); }
-		add("rect", { x: 143, y: 20, width: 14, height: 70, rx: 5, fill: "#111113" }); // trakea (lusen)
-		const big = T.cxr === "kardiomegali" || T.cxr === "edema";
-		const heart = big ? "M128 120 C110 130 96 170 92 214 C90 240 108 262 150 266 C200 268 232 250 236 220 C240 180 214 140 176 122 Z" : "M132 124 C120 134 112 170 112 206 C112 236 128 256 154 258 C186 260 206 244 208 218 C210 186 196 148 172 126 Z";
-		add("path", { d: "M136 60 L164 60 L170 126 L130 126 Z", fill: "#d4d4d8" }); // mediastinum atas
-		add("path", { d: heart, fill: "#d4d4d8" });
-		// diafragma
-		const dR = "M50 268 C70 238 120 240 150 262", dL = "M150 262 C180 244 230 244 250 268";
-		add("path", { d: `${dR} L150 300 L50 300 Z`, fill: "#e4e4e7" });
-		add("path", { d: `${dL} L250 300 L150 300 Z`, fill: "#e4e4e7" });
-		if (T.cxr === "efusi") add("path", { d: "M46 200 C70 210 110 214 140 222 L140 270 L46 280 Z", fill: "#d4d4d8", opacity: 0.95 });
-		if (T.cxr === "konsolidasi") { add("path", { d: "M58 196 C80 186 120 190 136 206 L138 258 C110 254 76 258 54 262 Z", fill: "#a1a1aa", opacity: 0.8 }); add("path", { d: "M120 214 L96 236 M110 206 L84 222", stroke: "#18181b", "stroke-width": 2, fill: "none" }); }
-		if (T.cxr === "edema") { for (const y of [230, 238, 246]) { add("path", { d: `M48 ${y} L60 ${y}`, stroke: "#d4d4d8", "stroke-width": 1, fill: "none" }); add("path", { d: `M240 ${y} L252 ${y}`, stroke: "#d4d4d8", "stroke-width": 1, fill: "none" }); } add("ellipse", { cx: 112, cy: 150, rx: 26, ry: 30, fill: "#a1a1aa", opacity: 0.45 }); add("ellipse", { cx: 190, cy: 150, rx: 26, ry: 30, fill: "#a1a1aa", opacity: 0.45 }); }
-		// garis CTR
-		const hw = big ? [92, 236] : [112, 208];
-		add("path", { d: `M${hw[0]} 284 L${hw[1]} 284`, stroke: "#f59e0b", "stroke-width": 2, "stroke-dasharray": "4 3", fill: "none" });
-		add("path", { d: "M40 300 L260 300", stroke: "#22d3ee", "stroke-width": 2, "stroke-dasharray": "4 3", fill: "none" });
-		const tx = add("text", { x: 150, y: 314, "text-anchor": "middle", fill: "#e4e4e7", "font-size": 10 }); tx.textContent = `CTR ≈ ${num(Math.round(((hw[1] - hw[0]) / 220) * 100) / 100)} (jingga ÷ biru)`;
-		const R = add("text", { x: 14, y: 30, fill: "#e4e4e7", "font-size": 13, "font-weight": 700 }); R.textContent = "R";
-		pic.appendChild(svg);
-		info.createDiv({ cls: "mp-strong", text: x.name });
-		mlist(acc(info, "🔍", "Temuan", true, "is-accent"), x.find);
-		mlist(acc(info, "🩺", "Pikirkan", true), x.ddx);
-	};
-	draw();
+/** Pola pada daftar ringkas → temuan di Atlas Radiologi. Gambar skematis lama diganti citra yang sesungguhnya di sana. */
+const KE_CITRA: Record<string, string> = { normal: "nx", kardiomegali: "kardio", efusi: "efusi", pneumotoraks: "pntx", konsolidasi: "konsol", edema: "edema" };
+function cxr(hub: HubView, el: HTMLElement) {
+	deretFoto(hub, el, Object.values(KE_CITRA));
+	const wrap = el.createDiv("mp-cxr-info"); for (const x of CXR) { const b = acc(wrap, "🩻", x.name, false); mlist(b, x.find); if (x.ddx[0] !== "—") { b.createDiv({ cls: "mp-strong", text: "Pikirkan" }); mlist(b, x.ddx); } const l = b.createEl("button", { cls: "mp-md-rchip is-link", text: "Lihat pada citra" }); l.onclick = () => { hub.pushHist(); bukaTemuanId(hub, KE_CITRA[x.id]); }; }
 	const sys = acc(el, "🧭", "Membaca foto toraks secara sistematis (ABCDE)", false);
 	mlist(sys, ["Identitas, proyeksi (PA/AP/lateral), inspirasi cukup (≥ 9–10 iga posterior), rotasi (prosesus spinosus di tengah antara ujung medial klavikula), penetrasi (vertebra torakal tampak samar di balik jantung)", "A — Airway: trakea di tengah, karina, bronkus utama", "B — Breathing: lapang paru kanan-kiri (zona atas-tengah-bawah), corakan, perselubungan, lusensi, garis pleura", "C — Cardiac: ukuran jantung (CTR), batas jantung kanan/kiri, mediastinum, hilus", "D — Diaphragm: bentuk, ketinggian, sudut kostofrenikus, udara bebas di bawah diafragma", "E — Everything else: tulang (iga, klavikula, vertebra), jaringan lunak, alat (ETT, CVC, WSD, NGT)"]);
 	const c = el.createDiv("mp-md-card mp-mt");

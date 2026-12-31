@@ -1,3 +1,11 @@
+<!-- v12 -->
+# Uji 12.0.0, 31 Desember 2026
+
+- [Uji penerimaan A1 sampai A8, kegiatan, simulator, ukuran layar, dan BRAT](docs/12.0.0-UJI.md)
+- [Status F01 sampai F40 dan sepuluh pengalaman](docs/alat-medis/STATUS-FITUR.md)
+- [Status R01 sampai R24](docs/radiologi/STATUS-FITUR.md)
+<!-- /v12 -->
+
 <!-- v11 -->
 # Uji 11.0.0, 31 Desember 2026
 

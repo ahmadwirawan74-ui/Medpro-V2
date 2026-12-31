@@ -11,6 +11,8 @@ import type MedProPlugin from "../main";
 import { PixelClinicGame, pclInstall, pclCaseIdFor, type PclSaveData } from "pcl-engine";
 import { buildBridge } from "./bridge";
 import { takeStudyCoins } from "../fc/review";
+import { koinMisi } from "../il/data/ruang";
+import type { HubView } from "../hub-view";
 import { renderLogin } from "../license-ui";
 import { themeAttr } from "../theme";
 
@@ -70,7 +72,7 @@ export class ClinicGameView extends ItemView {
             },
 		});
 		// 5.13: koin dari ulangan flashcard di MedPro (dicek berkala selama game terbuka)
-		this.rewardTimer = window.setInterval(() => { if (this.game) { const n = takeStudyCoins(); if(n) this.game.studyReward(n); } }, 4000);
+		this.rewardTimer = window.setInterval(() => { if (this.game) { const n = takeStudyCoins(); if(n) this.game.studyReward(n); /* misi Ruang praktik yang selesai: koin sekali per misi */ const m = koinMisi({ plugin: this.plugin } as unknown as HubView); if (m) this.game.koinMisi12?.(m); } }, 4000);
 		const pend = this.plugin.pclPending;
 		if (pend) { this.plugin.pclPending = null; window.setTimeout(() => this.practice(pend), 400); }
 		if (this.plugin.pclRsPending) { this.plugin.pclRsPending = false; const g = this.game; window.setTimeout(() => g?.menuRs?.(), 500); }

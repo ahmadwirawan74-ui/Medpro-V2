@@ -27,6 +27,8 @@ import { rxs } from "./rx-pro";
 import { autoSev as sevOf } from "./rawat";
 import { jaga } from "./med-jaga";
 import type { Group, Hit } from "./nav-search";
+import { deretHalaman } from "./rl/sisip";
+import { deretHalSk } from "./sk/pintu";
 
 // ================================================================ pasien aktif
 export const PT = (hub: HubView) => med(hub.plugin).pt as Patient;
@@ -284,6 +286,7 @@ const FLOW: Partial<Record<Page, [Page, string][]>> = {
 };
 const NO_FLOW = new Set<string>(["med", "mpusat", "mpasien", "mronde", "medanat", "mlukabakar", "mdermatom", "mneuro", "melektroda", "mpomodoro", "mlayar", "mkios", "mbinder", "minternsip", "mkonsul", "mrujuk"]);
 export function flowStrip(hub: HubView, host: HTMLElement) {
+	try { deretHalaman(hub, host); deretHalSk(hub, host); } catch (e) { console.error(e); }
 	if (NO_FLOW.has(hub.page)) return;
 	const next = (FLOW[hub.page] ?? []).filter(([p]) => PAGES[p] && p !== hub.page);
 	const pz = pusatOf(hub.page);

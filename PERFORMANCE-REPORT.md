@@ -1,3 +1,9 @@
+<!-- v12 -->
+# Performa 12.0.0, 31 Desember 2026
+
+Dibandingkan dengan 11.0.0: [docs/12.0.0-UJI.md](docs/12.0.0-UJI.md#performa)
+<!-- /v12 -->
+
 <!-- v11 -->
 # Performa 11.0.0, 31 Desember 2026
 

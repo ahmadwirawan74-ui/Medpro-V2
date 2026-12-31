@@ -22,8 +22,6 @@
 .mp .mp-ref-opt:hover { border-color: var(--interactive-accent); }
 .mp .mp-ref-crumb { display: flex; flex-wrap: wrap; gap: 4px; }
 .mp .mp-ref-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
-.mp .mp-rad-img { display: flex; justify-content: center; margin: 8px 0; }
-.mp .mp-rad-svg { width: 240px; height: auto; border-radius: 12px; }
 .mp .mp-neo-time { font: 800 48px var(--font-monospace); text-align: center; letter-spacing: .06em; }
 .mp .mp-neo-msg { font-size: 15px; font-weight: 600; padding: 12px; border-radius: 12px; background: var(--background-secondary); border-left: 4px solid #db2777; }
 .mp .mp-epi-svg { width: 100%; max-height: 220px; background: var(--background-secondary); border-radius: 10px; margin: 8px 0; }

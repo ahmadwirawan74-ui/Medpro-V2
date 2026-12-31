@@ -1,5 +1,71 @@
 # Riwayat perubahan
 
+## 12.1.0 — Surgical Skills Lab dan materi dari buku
+
+### Materi lebih lengkap
+- **Penyakit**: 180 tambahan pada diagnosis, tata laksana, komplikasi, rujukan, dan mutiara, terutama sindrom koroner akut, fibrilasi atrium, gagal jantung, emboli paru, TVD, PPOK, asma, pneumonia, sepsis, sirosis, varises esofagus, pankreatitis, perdarahan saluran cerna, gangguan ginjal akut, dan infeksi saluran kemih.
+- **Bagian Pendalaman** di halaman penyakit yang babnya sudah dibaca penuh: ringkasan langkah, mutiara, kesalahan yang sering, tabel, tanya jawab konsulen, daftar OSCE, dan soal.
+- **Resep**: sembilan templat baru, antara lain apiksaban untuk TVD dan emboli paru, diuretik asites, laktulosa untuk ensefalopati, dan pencegahan perdarahan varises.
+- **Obat**: catatan farmakologi, peringatan, dan regimen tambahan untuk 33 obat.
+- **Pemeriksaan fisik**: 21 butir pada neurologi, muskuloskeletal, abdomen, kardiovaskular, dan respirasi.
+- Setiap tambahan ditulis ulang dan menyebut judul buku serta halamannya. Daftarnya ada di `docs/materi/DARI-BUKU.md`.
+- Dosis laktulosa pada ensefalopati hepatik dan strategi cairan pada pankreatitis akut disamakan dengan bukunya; sebelumnya dua bagian MedPro saling berbeda.
+
+### Simulator jahit
+Simulator jahit lama diganti seluruhnya. Panduannya di `docs/jahit/PANDUAN.md`, laporan dan batasnya di `docs/jahit/LAPORAN.md`.
+
+### Baru
+- **Menjahit dalam 3D**: jaringan yang bergerak, jarum lengkung, benang dengan panjang nyata, dan alat yang sama dengan Alat Medis 3D. Semua langkahnya dikerjakan sendiri, dari memasukkan jarum sampai memotong benang.
+- **Dua belas teknik dan enam simpul**, masing-masing dengan rujukan halaman, peragaan, latihan, dan penilaian.
+- **Lima belas mode**, termasuk instruktur bayangan, koreksi kesalahan, stasiun OSCE, tantangan harian, dan main bergantian.
+- **Putar ulang** dengan garis waktu, lompat ke kesalahan, ulang dari satu titik, dan perbandingan dengan hasil terbaik.
+- **Lab benang dan jarum**: 13 bahan benang dan empat jenis ujung jarum, dengan struktur, kekuatan, dan kuis.
+- **Berhenti dan teruskan** latihan yang belum selesai.
+- **Tanpa GPU**: simulator tetap berjalan di perangkat yang tidak bisa menjalankan 3D.
+
+### Perbaikan
+- Kartu di Paspor tindakan (Internsip) membuka rincian tindakannya, bukan halaman Rumah Sakit. Catatan berjudul "Penjahitan luka" juga dikenali sebagai tindakan yang sama dengan "Penjahitan luka (hecting)".
+
+### Tidak berubah
+- Riwayat latihan jahit lama dipindahkan dan data asalnya tidak dihapus. Akun, paket, dan sistem lisensi tidak disentuh.
+
+## 12.0.0 — Radiologi interaktif dan Alat medis 3D
+
+Dua modul baru yang terhubung dengan penyakit, anatomi, pemeriksaan fisik, laboratorium, obat, prosedur, OSCE, Internsip, flashcard, Beranda, dan Pixel Hospital.
+
+### Baru
+- **Alur belajar di setiap halaman penyakit.** Citra, alat medis, anatomi, diagnosis banding, dan stasiun OSCE dalam satu urutan. Posisi baca pulih saat kembali.
+- **Radiologi interaktif** dengan empat menu: Atlas, Latihan, Jaga, dan Tinjauan. Citranya dibaca dulu, jawaban dikunci, baru acuannya dibuka. Ada 37 temuan dan 130 kasus: 88 citra asli, 24 CT kepala yang sebagian besar diberi lesi simulasi, dan 18 yang dihitung dari model anatomi. Asalnya selalu tertulis di citranya.
+- **24 kegiatan radiologi**, antara lain detektif lokasi, berburu irisan, gambar batas, duel diagnosis, laporan 60 detik, konsulen bertanya, jaga IGD, dan putar ulang kesalahan.
+- **Impor citra sendiri**: gambar biasa, ZIP, seri DICOM, NIfTI, dan MetaImage. Irisan disusun menurut posisi di metadata, bukan nama berkas, dan mask yang tidak selaras ditolak.
+- **Alat medis 3D**: 124 alat, 114 di antaranya bermodel 3D yang bisa diputar, diurai, dirakit, dilihat tembus, dan dibandingkan sampai empat sekaligus.
+- **Sembilan belas simulator**: susun baki, asisten operasi, hitung instrumen, lapangan steril, monitor pasien, tensimeter, defibrilator, oksimeter, alat bermasalah, 35 suara, alat pada tubuh, stasiun OSCE, tas darurat, rumah sakit virtual, kamera pengenal alat, alat di ruang nyata, dan lainnya.
+- **Tinjauan yang mendahulukan kesalahan.** Yang salah saat yakin diulang lebih dulu. Hasil dengan petunjuk dihitung terpisah.
+- **Ruang praktik di Pixel Hospital.** 24 misi membuka simulator yang sama, dan koinnya hanya diberikan sekali.
+- **Tiga widget Beranda**: Citra hari ini, Alat medis hari ini, dan Ulang citra dan alat.
+
+### Perbaikan penting
+- **Perubahan yang baru disimpan bisa kembali ke isi lama.** Obsidian kadang mengira simpanan MedPro sendiri sebagai perubahan dari luar. Bila pembacaannya bertepatan dengan simpanan berikutnya, isi terbaru tertimpa, termasuk pilihan pasien aktif. Ini ada sejak 10.0.0 dan lebih mungkin terjadi di perangkat yang lambat. Sekarang simpanan sendiri dikenali dan tidak digabungkan lagi.
+- **Pasien aktif tidak lagi mengikuti perangkat lain.** Membuka pasien di HP tidak mengganti pasien yang sedang dibuka di PC. Datanya tetap disinkronkan seperti biasa.
+
+### Digabung atau diganti
+- Halaman radiologi lama dengan sembilan kasus gambar skematis diganti. Panduan bacanya dipindah ke Atlas, dan skor lamanya tetap terbaca di Tinjauan.
+- Atlas instrumen di Studio prosedur memakai katalog yang sama dengan Alat medis. Bintang lama dipindah otomatis.
+- Mode tebak pada penampil foto menjadi tombol ke Latihan. Penampil, DICOM, dan alat ukurnya tetap ada.
+- Alasan dan penggantinya ada di `docs/12.0.0-INTEGRASI.md`.
+
+### Ukuran
+- `main.js` 11,8 MB. Pada 11.0.0 ukurannya 10,0 MB.
+- Dua paket citra (5,0 dan 5,7 MB) dan model pengenal alat (3,6 MB) hanya diunduh bila dipasang. 28 kasus sudah ada di plugin.
+
+### Batas
+- Modul ini untuk belajar, bukan untuk membaca citra pasien.
+- Latihan MRI lutut dan fraktur asli belum tersedia karena datasetnya memerlukan perjanjian atau tidak bisa diunduh dari lingkungan pembuatan. Bisa dipakai lewat impor.
+- Belum ditinjau radiolog. 88 dari 124 keterangan alat masih berstatus draf tanpa rujukan khusus.
+
+### Tidak berubah
+- Akun, paket, dan sistem lisensi. Pasien, resep, catatan, progres, dan save game.
+
 ## 11.0.0 — Satu alur klinis, Internsip, dan Anatomy Lab
 
 Versi ini berisi semua yang direncanakan untuk 10.1.0, ditambah modul Internsip dan Anatomy Lab.

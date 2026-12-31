@@ -10,6 +10,8 @@ import { bukaEntri, kaliPakai, katalog, NAMA_JE, terakhirPakai, type Entri, type
 import { modulDari } from "./modul";
 import { KELOMPOK } from "./peta";
 import { bintang, ik, pendek } from "./ubin";
+import { gbrAlat } from "../il/gambar";
+import { gbr } from "../ui/gbr";
 interface SS { j: JenisE | ""; kel: string; fav: boolean; urut: "letak" | "nama" | "sering" | "akhir" }
 let Q = "", BUKA = "";
 export function renderSemua(hub: HubView, el: HTMLElement) {
@@ -20,7 +22,7 @@ export function renderSemua(hub: HubView, el: HTMLElement) {
 	pilih("Kelompok", [["", "Semua kelompok"], ...KELOMPOK.map((k) => [k.id, k.t] as [string, string])], S.kel, (v) => (S.kel = v)); pilih("Urutan", [["letak", "Menurut letak"], ["nama", "Nama A–Z"], ["sering", "Paling sering dipakai"], ["akhir", "Terakhir dibuka"]], S.urut, (v) => (S.urut = v as SS["urut"]));
 	const ch = el.createDiv({ cls: "mp-pd-ch", attr: { role: "group", "aria-label": "Saring jenis" } }), info = el.createDiv({ cls: "mp-pd-nf", attr: { "aria-live": "polite" } }), box = el.createDiv({ cls: "mp-pd-sl", attr: { role: "list" } }); let ob: IntersectionObserver | null = null;
 	const baris = (e: Entri) => {
-		const w = box.createDiv({ cls: "mp-pd-sr" + (BUKA === e.r ? " is-buka" : ""), attr: { role: "listitem" } }); w.style.setProperty("--c", e.c); const b = w.createEl("button", { cls: "u", attr: { type: "button" } }), g = b.createSpan({ cls: "gb", attr: { "aria-hidden": "true" } }), x = e.gb ? ikon(e.gb) : null; if (x) g.appendChild(x); else if (e.hal) g.appendChild(ikonHalaman(e.hal)); else { g.addClass("is-ic"); pasangIkon(g, e.ic); }
+		const w = box.createDiv({ cls: "mp-pd-sr" + (BUKA === e.r ? " is-buka" : ""), attr: { role: "listitem" } }); w.style.setProperty("--c", e.c); const b = w.createEl("button", { cls: "u", attr: { type: "button" } }), g = b.createSpan({ cls: "gb", attr: { "aria-hidden": "true" } }), x = e.gb ? ikon(e.gb) : null; if (e.alat) { g.addClass("is-alat"); gbrAlat(g, e.alat, "kc"); } else if (x) g.appendChild(x); else if (e.gb) gbr(g, e.gb, 24); else if (e.hal) g.appendChild(ikonHalaman(e.hal)); else { g.addClass("is-ic"); pasangIkon(g, e.ic); }
 		const tt = b.createSpan("t"); tt.createSpan({ cls: "n", text: e.t }); tt.createSpan({ cls: "s", text: pendek(e.s, 96) }); tt.createSpan({ cls: "l", text: e.jejak }); if (e.j !== "halaman") b.createSpan({ cls: "j", text: NAMA_JE[e.j][0].split(" ")[0] }); b.onclick = (ev) => { if ((ev.ctrlKey || ev.metaKey) && e.hal) hub.newTab(e.hal); else bukaEntri(hub, e); };
 		bintang(hub, w, e.r, e.t, () => { if (S.fav) gambar(); }); const i = w.createEl("button", { cls: "mp-pd-bt", attr: { type: "button", "aria-expanded": String(BUKA === e.r), "aria-label": `Keterangan ${e.t}`, title: "Keterangan dan letak lama" } }); ik(i, "info"); i.onclick = () => { const lama = BUKA; BUKA = BUKA === e.r ? "" : e.r; w.toggleClass("is-buka", BUKA === e.r); i.setAttr("aria-expanded", String(BUKA === e.r)); w.querySelector(".r")?.remove(); if (BUKA === e.r) rinci(w, e); else if (lama) i.focus(); };
 		if (BUKA === e.r) rinci(w, e);

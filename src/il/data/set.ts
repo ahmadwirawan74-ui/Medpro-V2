@@ -1,0 +1,16 @@
+/** Alat Medis — set alat per tindakan. Disusun dari daftar alat pada langkah tindakan MedPro (f-proc-data.ts); isi set di tempat kerja bisa berbeda. */
+export interface SetA { id: string; t: string; /** id tindakan asal daftar */ proc?: string; it: [string, number][]; bahan: string[]; c: string }
+export const SETA: SetA[] = [
+	{ id: "jahit", t: "Penjahitan luka", proc: "jahit", c: "#ea7317", it: [["needle", 1], ["chir", 1], ["anat", 1], ["benang", 1], ["mosquito", 2], ["jarum", 2], ["spuit", 1], ["bengkok", 1]], bahan: ["Benang", "Lidokain", "NaCl 0,9%", "Antiseptik", "Kasa steril", "Duk lubang", "Sarung tangan steril"] },
+	{ id: "abses", t: "Insisi dan drainase abses", proc: "abses", c: "#e5484d", it: [["gagang3", 1], ["pisau11", 1], ["mosquito", 1], ["anat", 1], ["spuit", 2], ["bengkok", 1]], bahan: ["Lidokain", "NaCl 0,9%", "Kasa atau tampon", "Plester", "Wadah kultur"] },
+	{ id: "wsd", t: "Pemasangan selang dada", proc: "wsd", c: "#0891b2", it: [["gagang3", 1], ["pisau10", 1], ["kelly", 2], ["needle", 1], ["benang", 1], ["selangdada", 1], ["jarum", 1], ["spuit", 1]], bahan: ["Botol WSD dengan air steril", "Benang nonabsorbable", "Lidokain", "Antiseptik", "Duk steril", "Kasa"] },
+	{ id: "kateter", t: "Pemasangan kateter urine", proc: "kateter", c: "#2563eb", it: [["foley", 1], ["urinebag", 1], ["spuit", 1], ["anat", 1], ["bengkok", 1]], bahan: ["Duk lubang", "Jeli lidokain steril", "Aquades", "Antiseptik", "Sarung tangan steril", "Plester"] },
+	{ id: "infus", t: "Pemasangan infus", proc: "infus", c: "#0d9488", it: [["abocath", 2], ["infus", 1], ["torniket", 1], ["bengkok", 1]], bahan: ["Cairan infus", "Kapas alkohol", "Plester transparan", "Kasa steril", "Sarung tangan", "Wadah benda tajam"] },
+	{ id: "lp", t: "Pungsi lumbal", proc: "lp", c: "#7c3aed", it: [["jarumlp", 2], ["threeway", 1], ["spuit", 1]], bahan: ["Manometer", "Empat tabung steril berlabel", "Lidokain", "Antiseptik", "Duk lubang", "Masker"] },
+	{ id: "intubasi", t: "Intubasi endotrakeal", proc: "intubasi", c: "#e5484d", it: [["suction", 1], ["bvm", 1], ["laring", 1], ["ett", 2], ["lma", 1], ["spuit", 1], ["monitor", 1]], bahan: ["Stilet dan bougie", "Kapnograf", "Obat induksi dan pelumpuh otot", "Plester atau pengikat ETT"] },
+	{ id: "ngt", t: "Pemasangan selang nasogastrik", proc: "ngt", c: "#2f9e5b", it: [["ngt", 1], ["spuit", 1], ["stetoskop", 1], ["bengkok", 1]], bahan: ["Jeli pelumas", "Kertas pH", "Plester", "Air dan sedotan", "Kantong penampung"] },
+	{ id: "tampon", t: "Tampon anterior hidung", proc: "tampon", c: "#b45309", it: [["hidung", 1], ["bayonet", 1], ["suction", 1], ["bengkok", 1]], bahan: ["Lampu kepala", "Kapas dan vasokonstriktor", "Kasa pita berlapis salep", "Pelindung mata"] },
+	{ id: "partus", t: "Set partus", c: "#db2777", it: [["kelly", 1], ["kocher", 1], ["talipusat", 1], ["episio", 1], ["klemtali", 1], ["spuit", 1], ["bengkok", 1]], bahan: ["Kain bersih dan kering", "Sarung tangan steril", "Kasa steril", "Oksitosin sesuai protokol"] },
+];
+/** Urutan alat untuk asisten kamar operasi: baki kecil dulu, lalu bertambah sampai 20 alat. */
+export const URUT_OK = ["pisau10", "mayo", "chir", "needle", "kelly", "langenbeck", "metz", "anat", "kocher", "allis", "babcock", "mosquito", "pisau15", "cincin", "duk", "pean", "adson", "benang", "armynavy", "crile"];

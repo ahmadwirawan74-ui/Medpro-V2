@@ -35,7 +35,7 @@ import { ingatTick } from "./kal/ingat";
 import { jagaAset, siapkanDasar } from "./paket-dasar";
 import { periksaDraf } from "./alur/draf";
 import { kenali, lupakan, naikkanVersi, pulihkanJurnal } from "./alur/perangkat";
-import { terapkanLuar } from "./alur/luar";
+import { dariLuar, Simpanan } from "./alur/luar";
 import { catatNaik } from "./alur/salinan";
 import { naikkanSkema, siapSimpan } from "./alur/naik";
 import { diamkanSemua } from "./padu/peristiwa";
@@ -58,6 +58,8 @@ export default class MedProPlugin extends Plugin {
 	private saveTimer: number | null = null;
 	/** 10.0: isi data.json yang terakhir dibaca atau ditulis perangkat ini. */
 	private dasar: string | null = null;
+	/** 12.0: sidik simpanan terakhir. Obsidian kadang mengira simpanan MedPro sendiri sebagai perubahan dari luar; sidik ini mengenalinya. */
+	private simpanan = new Simpanan();
 	/** 10.0: yang ditemukan saat data dimuat, dikabarkan sesudah tampilan siap. */
 	private kabar = { pulih: 0, bentrok: 0 };
 
@@ -152,7 +154,7 @@ export default class MedProPlugin extends Plugin {
 	onSaved(f: () => void) { this.savedL.add(f); return () => { this.savedL.delete(f); }; }
 	/** Lebih dari nol selama pemeriksaan mandiri berjalan: halaman yang dibuka otomatis tidak boleh menulis data. */
 	tahanSimpan = 0; perluSimpan = false;
-	private async persist() { if (this.tahanSimpan > 0) { this.perluSimpan = true; return; } /* 11.0: data versi lama disalin dulu sebelum penyimpanan pertama */ const t = siapSimpan(); if (t) await t; naikkanVersi(this); const s = JSON.stringify(this.data); await this.saveData(this.data); this.dasar = s; for (const f of [...this.savedL]) { try { f(); } catch { /* */ } } }
+	private async persist() { if (this.tahanSimpan > 0) { this.perluSimpan = true; return; } /* 11.0: data versi lama disalin dulu sebelum penyimpanan pertama */ const t = siapSimpan(); if (t) await t; naikkanVersi(this); const s = JSON.stringify(this.data), n = this.simpanan.mulai(s); await this.saveData(this.data); if (this.simpanan.usai(n)) this.dasar = s; for (const f of [...this.savedL]) { try { f(); } catch { /* */ } } }
 	requestSave() {
 		this.rev++; if (this.saveTimer) window.clearTimeout(this.saveTimer);
 		this.saveTimer = window.setTimeout(() => { this.saveTimer = null; void this.persist(); }, 400);
@@ -160,8 +162,7 @@ export default class MedProPlugin extends Plugin {
 	}
 	/** 10.0: Obsidian memanggil ini saat data.json diganti layanan sinkronisasi selagi MedPro terbuka. */
 	async onExternalSettingsChange() {
-		const raw = (await this.loadData()) as Record<string, unknown> | null; if (!raw || typeof raw !== "object" || !raw.med) return;
-		naikkanVersi(this); const h = terapkanLuar(this, raw, this.dasar, this.app.workspace.getLeavesOfType(VIEW_TYPE_PCL).length > 0); this.dasar = JSON.stringify(raw); this.rev++;
+		const h = await dariLuar(this, this.simpanan, { baca: () => this.loadData() as Promise<Record<string, unknown> | null>, dasar: () => this.dasar, pasang: (s) => { this.dasar = s; }, game: () => this.app.workspace.getLeavesOfType(VIEW_TYPE_PCL).length > 0 }); if (!h) return; this.rev++;
 		if (h.simpan) this.requestSave(); if (h.bentrok + h.draf) this.kabariBentrok(h.bentrok + h.draf); if (h.ambil + h.umum + h.bentrok + h.draf) { this.applyTheme(); this.refreshViews(true); }
 	}
 	/** 10.0: beri tahu tanpa menyebut nama pasien. */

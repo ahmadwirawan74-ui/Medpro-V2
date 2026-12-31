@@ -16,6 +16,7 @@ import { openDisease } from "../medis3";
 import { segText, nodeTitle } from "../rn/convert";
 import { ioItems, ioLoad } from "../rn/io";
 import { istItems } from "../f9/istana";
+import { rlItems } from "../rl/kartu";
 import { subEnd } from "../rn/quiz";
 import { rnCardFace, rnCtx, RN_NAV } from "../rn/render";
 import { rnLoad } from "../rn/store";
@@ -166,6 +167,7 @@ export function selLabel(s: Sel): string {
 		case "io": return "🖼️ Image occlusion";
 		case "ioall": return "🖼️ Semua image occlusion buatanmu";
 		case "ist": return "🏛️ Istana memori";
+		case "rl": return s.id === "rad" ? "Kartu citra radiologi" : s.id === "alat" ? "Kartu alat medis" : "Kartu visual";
 		case "leech": return "🩹 Kartu sering lupa";
 		case "star": return "⭐ Kartu berbintang";
 	}
@@ -192,6 +194,7 @@ export async function resolveSel(hub: HubView, sels: Sel[], o: { ioOne?: boolean
 			case "io": { const m = await ioLoad(hub.plugin); const it = m.get(s.id); if (it) add(ioItems(hub, it, 0, o.ioOne || undefined)); break; }
 			case "ioall": { const m = await ioLoad(hub.plugin); [...m.values()].forEach((it, i) => add(ioItems(hub, it, i * 200, o.ioOne || undefined))); break; }
 			case "ist": add(istItems(hub, s.id)); break;
+			case "rl": add(rlItems(hub, s.id)); break;
 			case "leech": case "star": {
 				const ids = new Set<string>();
 				if (s.k === "leech") { const L = fcSet().leech || 4; for (const [id, r] of allCards()) if (r[5] >= L) ids.add(id); }
@@ -212,6 +215,7 @@ export async function itemsByIds(hub: HubView, ids: Set<string>): Promise<FcItem
 	for (const id of ob) { const d = DRUGS.find((x) => x.id === id); if (d) out.push(...drugItems(hub, d).filter((x) => ids.has(x.id))); }
 	const pf = new Set(want.filter((i) => i.startsWith("pf:")).map((i) => i.split(":")[1]));
 	for (const id of pf) { const m = PFM.find((x) => x.id === id); if (m) out.push(...pfItems(hub, m).filter((x) => ids.has(x.id))); }
+	if (want.some((i) => i.startsWith("rl:"))) out.push(...rlItems(hub).filter((x) => ids.has(x.id)));
 	if (want.some((i) => i.startsWith("io:"))) { const m = await ioLoad(hub.plugin); for (const it of m.values()) out.push(...ioItems(hub, it).filter((x) => ids.has(x.id))); }
 	if (want.some((i) => i.startsWith("ist:"))) out.push(...istItems(hub).filter((x) => ids.has(x.id)));
 	if (want.some((i) => i.startsWith("md:"))) { for (const f of await mdFiles(hub)) out.push(...mdItems(hub, f).filter((x) => ids.has(x.id))); }

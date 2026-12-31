@@ -57,7 +57,7 @@ export async function rakit({ esbuild, akar, plugins, mesinGame }) {
 		} else if (k.startsWith("b64:")) c = `module.exports = { default: ${JSON.stringify(fs.readFileSync(k.slice(4)).toString("base64"))} };`;
 		else if (k.startsWith("gzb64:")) c = `module.exports = { default: ${JSON.stringify(zlib.gzipSync(fs.readFileSync(k.slice(6)), { level: 9 }).toString("base64"))} };`;
 		else if (k.endsWith(".bin")) c = `module.exports = { default: __biner(${JSON.stringify(fs.readFileSync(path.join(akar, k)).toString("base64"))}) };`;
-		else if (k.endsWith(".json")) c = `module.exports = ${fs.readFileSync(path.join(akar, k), "utf8")};`; else throw new Error("Perakit: jenis modul belum dikenal: " + k);
+		else if (k.endsWith(".json")) c = `module.exports = { default: ${fs.readFileSync(path.join(akar, k), "utf8")} };`; else throw new Error("Perakit: jenis modul belum dikenal: " + k);
 		if (/\b(?:const|let|var|function)\s+__z\b/.test(c)) throw new Error(`Perakit: ${k} memakai nama __z milik pemuat`);
 		M.set(k, c); for (const p of sasar) if (!lihat.has(p) && new RegExp(`\\b__z\\(${id.get(p)}\\)`).test(c)) { lihat.add(p); antre.push(p); }
 		for (const p of SESUDAH[k] ?? []) { no(p); if (!lihat.has(p)) { lihat.add(p); antre.push(p); } }

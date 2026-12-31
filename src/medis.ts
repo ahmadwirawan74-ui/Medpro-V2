@@ -1,3 +1,4 @@
+import { ISI_OBAT } from "./isi/data-obat"; import "./isi/ke-obat"; import { daftarSumber, sumberBuku, tandaiSumber } from "./isi/sumber";
 import { drugEduTab, eduText, renderUseGuides } from "./drug-edu";
 import { arenaPanel, practiceStrip } from "./arena";
 import { doseStage, doseThumb, etiketCard } from "./dosevis";
@@ -386,7 +387,7 @@ function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 	// 5.4: tab Farmakologi (mekanisme + profil golongan) & Pemakaian klinis (penyakit + baris resep) — materi lebih lengkap & terhubung
 	const bag: Bag[] = ([["dosis", "Dosis", `${d.regs.length} regimen, termasuk ginjal dan hati`, d.regs.length], ["aman", "Keamanan", "Kontraindikasi, efek samping, hamil, menyusui, dan pemantauan", 0], ["ix", "Interaksi", "Dengan obat lain di database", nIx], ["ring", "Ringkasan monografi", "Indikasi, cara pakai, pemantauan, dan pertanyaan yang sering muncul", 0], ["farm", "Farmakologi", "Mekanisme dan profil golongan", 0], ["klinis", "Pemakaian klinis", "Penyakit dan baris resep yang memakai obat ini", usesOf(d).length], ["edu", "Edukasi dan waktu minum", "Pesan yang bisa dibagikan ke pasien", 0], ["latih", "Latihan", "Kuis dan kartu hafalan", 0], ["note", "Catatan saya", "Protokol setempat, merek, dan harga", 0]] as [string, string, string, number][]).map(([id, t, s, n]) => ({ id, t, s, n, ic: IKON_OBAT[id] }));
 	st = jangkar(hub, el, { kunci: `drug:${d.id}`, warna: c.color, bag, grup: GRUP_OBAT, hitung: ["ring", "farm", "klinis", "dosis", "aman", "ix", "edu", "note"], K: OB, bawaan: "ring", cls: "mp-md-tabbody", render: (body, id) => {
-		if (id === "ring") { tabRingkasan(body, d, hub, ke); drugFaq(hub, body, d); rnMentions(hub, body, "obat", d.id, d.name); }
+		if (id === "ring") { tabRingkasan(body, d, hub, ke); drugFaq(hub, body, d); rnMentions(hub, body, "obat", d.id, d.name); daftarSumber(body, sumberBuku(ISI_OBAT, "obat", d.id)); }
 		else if (id === "farm") tabFarmakologi(hub, body, d);
 		else if (id === "klinis") tabKlinis(hub, body, d);
 		else if (id === "edu") drugEduTab(hub, body, d, OB.big, () => { OB.big = !OB.big; st?.ulang("edu"); });
@@ -406,6 +407,7 @@ function renderDetail(hub: HubView, el: HTMLElement, d: Drug) {
 			b2.onclick = () => openDrug(hub, y.id);
 		}
 	}
+	if (!d.custom) tandaiSumber(el, ISI_OBAT, "obat", d.id);
 	disclaimer(el);
 }
 const prepIcon = (p: Prep) => ({ tab: "💊", kap: "💊", syr: "🥄", drop: "💧", inj: "💉", neb: "🌫️", inf: "🫗", supp: "🔻", lain: "📦" } as const)[p.form];

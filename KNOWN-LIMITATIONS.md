@@ -1,4 +1,23 @@
-# Batasan 11.0.0
+# Batasan 12.0.0
+
+## Radiologi
+
+1. **Untuk belajar, bukan untuk membaca citra pasien.** Materi temuan disusun dari rujukan yang tercantum dan belum ditinjau radiolog.
+2. Dari 70 sumber pada daftar, satu dipakai di paket (NIH ChestX-ray14). 28 berlisensi terbuka tetapi berkasnya disimpan di server yang tidak bisa dijangkau dari lingkungan pembuatan. 24 memerlukan akun atau perjanjian atas nama Anda (`docs/radiologi/SUMBER-CITRA.md`).
+3. Label foto toraks NIH dibuat dari teks laporan. Label itu hanya dipakai untuk interpretasi, tidak pernah untuk menilai letak. Kunci letak hanya ada pada 26 foto dengan kotak radiolog.
+4. 22 CT kepala memakai lesi simulasi pada satu CT asli, dan 18 kasus lain dihitung dari model anatomi. Keduanya tidak bisa dipakai untuk mengukur kemampuan membaca citra pasien.
+5. MRI lutut, fraktur asli, EDH asli, dan pencitraan payudara belum tersedia sebagai paket.
+6. Impor membaca NIfTI-1, MetaImage satu berkas, dan DICOM tanpa kompresi atau RLE. NIfTI-2, MAT, TIFF, dan DICOM JPEG 2000 belum didukung. Tulisan identitas yang tercetak di gambar hanya dikenali bila metadatanya menyebutkan, jadi periksa pratinjaunya.
+
+## Alat medis
+
+7. Semua model 3D adalah **model ilustratif** buatan sendiri, bukan replika merek tertentu. Ukuran milimeter hanya disediakan untuk enam alat yang definisinya punya sumber.
+8. Sepuluh alat belum punya model 3D. 88 dari 124 keterangan alat masih draf tanpa rujukan khusus.
+9. Rekaman jantung dan paru berasal dari manekin klinis, bukan pasien. Suara alat dan alarm dibuat sendiri.
+10. Pengenal alat dari foto hanya mengenali enam kelompok alat dan diuji pada satu foto per alat. Jangan dipakai untuk memilih alat pada pasien.
+11. Alat di ruang nyata memakai mode kamera tanpa pelacakan bidang bila perangkat tidak mendukung WebXR. Deteksi bidang belum pernah dicoba di perangkat asli.
+
+## Batasan yang sama dengan 11.0.0
 
 ## Yang belum diuji
 
@@ -19,7 +38,7 @@
 9. Pemeriksaan data yang terdampak hanya mengenali hitungan, draf, dan dokumen yang dibuat di MedPro. Salinan di aplikasi lain tidak ikut diperiksa.
 10. Pemeriksaan identitas pasien sebelum ekspor memakai pola nama dan nomor. Tetap baca sebelum membagikan.
 11. Kerja kelompok dan sinkron memakai sinkron vault. Tidak ada pembaruan langsung antarperangkat.
-12. `styles.css` masih sekitar 3,2 MB karena tampilan lama tetap dipertahankan.
+12. `styles.css` masih sekitar 3,4 MB karena tampilan lama tetap dipertahankan.
 13. Pembukaan pertama sebuah halaman setelah Obsidian dinyalakan lebih lambat daripada berikutnya.
 14. Cadangan sebelum pembaruan berisi data pasien dan tersimpan di folder plugin tanpa enkripsi, sama seperti `data.json`.
 

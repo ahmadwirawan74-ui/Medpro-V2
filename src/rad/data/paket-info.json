@@ -1,0 +1,17 @@
+{
+ "inti": {
+  "b": 5020456,
+  "sha": "411f8b71fd23154dbeed738b93d02d7561b74bbd0323b356d34f5688ced9ab04",
+  "n": 86
+ },
+ "lanjut": {
+  "b": 5679663,
+  "sha": "d28aacbf6c45eacc429e3ab037d52674fe41301f7ce35dd62846788d074a1805",
+  "n": 20
+ },
+ "mula": {
+  "b": 354025,
+  "sha": "c0807943f0620f0a9e73ef5ebf15c4a5cfbf1ad69345bac2d61e43014bb000c5",
+  "n": 36
+ }
+}

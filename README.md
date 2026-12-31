@@ -13,6 +13,31 @@
 <img src="docs/screenshots/klasik-beranda.webp" width="900" alt="Beranda MedPro dengan tampilan 5.13.0 dan ikon medis baru">
 </div>
 
+## 12.1.0 — Surgical Skills Lab dan materi dari buku
+
+[Panduan simulator jahit](docs/jahit/PANDUAN.md) · [Laporan dan batasnya](docs/jahit/LAPORAN.md) · [Isi yang ditambahkan dari buku](docs/materi/DARI-BUKU.md)
+
+- **Menjahit dalam 3D.** Dua belas teknik, enam simpul, dan lima belas mode, dimainkan sendiri dan dinilai per gerakan.
+- **Materi lebih lengkap.** Tambahan pada penyakit, obat, resep, dan pemeriksaan fisik dengan judul buku dan halamannya.
+
+## 12.0.0 — Radiologi interaktif dan Alat medis 3D
+
+[Pemasangan](INSTALLATION-GUIDE.md) · [Panduan](PANDUAN-PENGGUNAAN.md) · [Riwayat perubahan](CHANGELOG.md) · [Hubungan antarmodul](docs/12.0.0-INTEGRASI.md) · [Status radiologi](docs/radiologi/STATUS-FITUR.md) · [Status alat medis](docs/alat-medis/STATUS-FITUR.md) · [Hasil uji](docs/12.0.0-UJI.md) · [Sumber citra](docs/radiologi/SUMBER-CITRA.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)
+
+- **Alur belajar di setiap penyakit.** Citra, alat, anatomi, diagnosis banding, dan stasiun OSCE dalam satu urutan, lalu kembali ke tempat Anda membaca.
+- **Radiologi yang dilatih, bukan dibaca.** 24 kegiatan dan 130 kasus. Jawaban dikunci dulu, baru acuannya dibuka, dan asal setiap citra selalu tertulis.
+- **124 alat medis.** 114 bermodel 3D yang bisa diputar, diurai, dirakit, dan dibandingkan, ditambah 19 simulator.
+- **Impor citra sendiri.** Gambar, DICOM, NIfTI, dan MetaImage, tetap di perangkat Anda.
+- **Tetap ringan.** `main.js` 11,8 MB. Paket citra dan pengenal alat hanya diunduh bila dipasang.
+
+<img src="docs/screenshots/v12-alur.webp" width="900" alt="Alur belajar pada halaman penyakit, sesi membaca foto toraks, dan pembahasannya">
+
+<img src="docs/screenshots/v12-alat.webp" width="900" alt="Meja kerja alat medis, bongkar rakit stetoskop, monitor pasien, dan lapangan steril">
+
+<img src="docs/screenshots/v12-ponsel.webp" width="900" alt="Radiologi dan alat medis di layar HP, terang dan gelap">
+
+Gambar diambil dari plugin yang berjalan di Obsidian. Belum diuji di HP asli, belum ditinjau radiolog, dan bukan alat diagnosis.
+
 ## 11.0.0 — Satu alur klinis, Internsip, dan Anatomy Lab
 
 [Pemasangan](INSTALLATION-GUIDE.md) · [Panduan](PANDUAN-PENGGUNAAN.md) · [Riwayat perubahan](CHANGELOG.md) · [Letak lama ke baru](docs/11.0.0-FEATURE-MAP.md) · [Hasil uji](docs/11.0.0-QUALITY-REPORT.md) · [Performa](docs/11.0.0-PERFORMANCE.md) · [Keterbatasan](KNOWN-LIMITATIONS.md)

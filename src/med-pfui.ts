@@ -3,6 +3,8 @@
  * SKDI 2019 (Lampiran 3). Interaktif: checklist langkah, mode OSCE (ingat-ungkap + skor), kartu temuan
  * abnormal, kuis temuan, dokumentasi siap salin / kirim ke CPPT. Alur per sistem (Macleod) tetap tersedia.
  */
+import { ISI_PF } from "./isi/data-pf"; import "./isi/ke-pfm"; import { tandaiSumber } from "./isi/sumber";
+import { sisipPfSk } from "./sk/pintu";
 import type { HubView } from "./hub-view";
 import { rnMentions, rnOsceBox } from "./rn/ui";
 import { studySel } from "./fc/studio";
@@ -34,6 +36,7 @@ import { pageState } from "./shell/state";
 import { organ } from "./ui/art";
 import { fokusBaca } from "./ui/fokus";
 import { pasangSaran } from "./ui/saran";
+import { sisipPf } from "./rl/sisip";
 
 export const PF_GROUPS: { id: string; name: string; icon: string; flow?: string }[] = [
 	{ id: "umum", name: "Umum & tanda vital", icon: "🩺", flow: "umum" },
@@ -96,7 +99,7 @@ function checks(hub: HubView, x: PfMat): Set<string> { return new Set((med(hub.p
 export function renderMedPf(hub: HubView, el: HTMLElement) {
 	if (S.flow) { const mod = PF.find((m) => m.id === S.flow); if (mod) return pfFlowDetail(hub, el, mod, () => { S.flow = ""; hub.renderPage(); }); S.flow = ""; }
 	const cur = S.open ? PFM.find((x) => x.id === S.open) : undefined;
-	if (cur) return matDetail(hub, el, cur);
+	if (cur) { matDetail(hub, el, cur); tandaiSumber(el, ISI_PF, "pf", cur.id); return; }
 	const m = med(hub.plugin);
 	const done = m.pfDone ?? {};
 	const best = m.pfBest ?? {};
@@ -253,6 +256,7 @@ function matDetail(hub: HubView, el: HTMLElement, x: PfMat) {
 	aksiCepat(hub, el, [["stethoscope", "Mulai di samping pasien", "Langkah demi langkah dengan pengukur waktu", () => ke("samping"), true], ["clipboard", "Catat ke CPPT", contoh ? "Sesuaikan contoh dokumentasi, lalu masukkan ke draf" : "Masukkan templat Anda ke draf", () => dokumentasiKeCppt(hub, x.name, docText(hub, x), contoh)], ["osce", "Mode OSCE", "Simulasi ujian dengan waktu dan nilai", () => { S.osce = true; hub.renderPage(); }]]);
 	ikhtisarPf(hub, el, x, ke);
 	{ const an = anatForPf(x.id).slice(0, 5), dz = x.dz.map((id) => DISEASES.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d).slice(0, 5); if (an.length || dz.length) { const w = el.createDiv("mp-jz-tk mp-pd"), brs = (t: string, L: [string, string, () => void][]) => { if (!L.length) return; const r = w.createDiv({ cls: "mp-pd-pi", attr: { role: "group", "aria-label": t } }); r.createSpan({ cls: "l", text: t }); for (const [ic, n, fn] of L) { const b = r.createEl("button", { cls: "mp-pd-kp", attr: { type: "button" } }); gbr(b, ic, 20); b.createSpan({ text: n }); b.onclick = fn; } }; brs("Penyakit terkait", dz.map((d) => ["stethoscope", d.name, () => openDisease(hub, d.id, "dx")])); brs("Anatomi terkait", an.map(({ s: sy, p: pt }) => ["anatomi", pt.name, () => openAnat(hub, sy.id, pt.id)])); } }
+	try { sisipPf(hub, el, x.id, x.name.replace(/\s*\(.*\)\s*$/, "").split(":")[0]); sisipPfSk(hub, el, x.id); } catch (e) { console.error(e); }
 	const best = m.pfBest[x.id];
 	const bag: Bag[] = ([["alur", "Alur pemeriksaan", "Dari persiapan sampai interpretasi", 0], ["langkah", "Daftar langkah", "Centang yang sudah dilakukan", x.steps.length], ["buku", "Materi lengkap", "Dasar teori, teknik, kesalahan umum, dan kasus", 0], ["temuan", "Temuan normal dan abnormal", "Makna klinis tiap temuan", x.abn.length], ["samping", "Samping pasien", "Panduan langkah dengan pengukur waktu", 0], ["doc", "Dokumentasi", "Templat tulisan yang bisa Anda ubah", 0], ["latih", "Latihan", "Kuis, kartu hafalan, dan urutan langkah", 0], ["skdi", "SKDI dan terkait", "Kompetensi, penyakit, dan anatomi", x.sk.length]] as [string, string, string, number][]).map(([id, t, s, n]) => ({ id, t, s, n, ic: IKON_PF[id] }));
 	st = jangkar(hub, el, { kunci: `pf:${x.id}`, warna: color, bag, grup: GRUP_PF, hitung: TABS.map((t) => t[0]), K: S, bawaan: "alur", cls: "mp-pf-body", render: (body, id) => {

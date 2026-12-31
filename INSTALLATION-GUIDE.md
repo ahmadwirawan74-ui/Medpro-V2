@@ -1,4 +1,4 @@
-# Memasang MedPro 11.0.0
+# Memasang MedPro 12.1.0
 
 ## Lewat BRAT (komputer dan HP)
 
@@ -6,7 +6,7 @@
 2. Di BRAT, tambahkan `ahmadwirawan74-ui/Medpro-V2`.
 3. Nyalakan **MedPro All In One** di **Setelan › Plugin komunitas**, lalu masuk dengan akun dari admin.
 
-BRAT memasang tiga berkas berukuran 14 MB. Setelah itu MedPro mengunduh gambar dasar (4,8 MB) satu kali. Sebaiknya memakai Wi-Fi.
+BRAT memasang tiga berkas berukuran 15 MB. Setelah itu MedPro mengunduh gambar dasar (4,8 MB) satu kali. Sebaiknya memakai Wi-Fi.
 
 Yang lain diunduh saat pertama dipakai, dan ukurannya ditampilkan lebih dulu:
 
@@ -18,14 +18,17 @@ Yang lain diunduh saat pertama dipakai, dan ukurannya ditampilkan lebih dulu:
 | Gambar dan gerak latihan | 8,4 MB |
 | Pembaca foto hasil lab | 4,4 MB |
 | Pembaca gerak dari kamera | 12,9 MB |
+| Citra inti: foto toraks, CT kepala, USG paru | 5,0 MB |
+| CT dan MRI lanjutan | 5,7 MB |
+| Pengenal alat dari foto | 3,6 MB |
 
-Paket juga bisa dipasang dari berkas, tanpa internet.
+Paket juga bisa dipasang dari berkas, tanpa internet. Untuk paket citra: **Radiologi › Paket citra › Dari berkas**. Tanpa paket pun, 46 kasus sudah bisa dilatih.
 
 ## Dari ZIP
 
 1. Cadangkan vault, termasuk `.obsidian/plugins/medpro-all-in-one/data.json`.
 2. Tutup Obsidian, atau matikan MedPro di **Setelan › Plugin komunitas**.
-3. Ekstrak `medpro-plugin-siap-pasang-v11.0.0.zip`. Salin isi folder `medpro-all-in-one` ke `.obsidian/plugins/medpro-all-in-one/` dan ganti berkas lama. **Jangan menghapus `data.json`.**
+3. Ekstrak `medpro-plugin-siap-pasang-v12.1.0.zip`. Salin isi folder `medpro-all-in-one` ke `.obsidian/plugins/medpro-all-in-one/` dan ganti berkas lama. **Jangan menghapus `data.json`.**
 4. Nyalakan MedPro lagi.
 
 ZIP ini sudah memuat gambar dasar dan model anatomi ringan.
@@ -39,6 +42,14 @@ ZIP ini sudah memuat gambar dasar dan model anatomi ringan.
 
 **Obsidian di HP langsung tertutup sesudah memasang 10.0.0?** Berkas utama versi itu terlalu besar untuk HP. Data Anda tidak hilang. Hapus **hanya** `main.js` di `.obsidian/plugins/medpro-all-in-one/`, buka Obsidian, lalu perbarui lewat BRAT.
 
+## Mengimpor citra sendiri
+
+1. Buka **Radiologi › Paket citra › Impor citra sendiri**. Yang diterima: PNG, JPG, WebP, BMP, seri DICOM, NIfTI (`.nii`, `.nii.gz`), MetaImage (`.mha`), atau ZIP berisi berkas itu.
+2. Periksa pratinjaunya, lalu pilih label tiap folder atau volume. Untuk volume, mask yang kisinya sama ditawarkan otomatis.
+3. Tekan **Impor**. Berkas yang ditolak disebut satu per satu beserta sebabnya.
+
+Pastikan citranya bebas identitas dan Anda berhak memakainya. Semuanya tinggal di perangkat Anda. Menghapusnya tidak menghapus riwayat latihan.
+
 ## Kembali ke versi lama
 
-Pasang lagi berkas 10.0.1. Datanya tetap terbaca. Untuk mengembalikan isi data ke keadaan sebelum diperbarui, buka **Sinkron & cadangan**, lalu **Data sebelum pembaruan**. Di HP, jangan kembali ke 10.0.0.
+Pasang lagi berkas 11.0.0. Datanya tetap terbaca di sana, dan kemajuan Radiologi serta Alat Medis tetap tersimpan sampai Anda kembali ke 12.0.0. Untuk mengembalikan isi data ke keadaan sebelum diperbarui, buka **Sinkron & cadangan**, lalu **Data sebelum pembaruan**. Di HP, jangan kembali ke 10.0.0.

@@ -6,10 +6,11 @@
 import { setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
 import { cppt, cpptOpenPatient } from "./med-cppt";
-import { RHYTHMS, cxrCases, cxrInto, ekgRate, ekgSamples } from "./med-ekg";
+import { RHYTHMS, cxrCases, ekgRate, ekgSamples } from "./med-ekg";
 import { LABP, flag, labsOf } from "./f-labtren";
 import { fmtN, store, tgl } from "./kit";
 import { play } from "./sound";
+import { potretTemuan } from "./rad/pintu";
 
 export type App = "ekg" | "vs" | "lab" | "ro" | "px";
 const APPS: [App, string, string][] = [["ekg", "EKG", "activity"], ["vs", "VITAL", "heart-pulse"], ["lab", "LAB", "flask-conical"], ["ro", "RO", "scan"], ["px", "PASIEN", "users"]];
@@ -63,7 +64,7 @@ export function lcdMonitor(hub: HubView, host: HTMLElement, o: { big?: boolean; 
 		if (S.app === "ekg") appEkg(screen, S.rh);
 		else if (S.app === "vs") appVs(hub, screen, pts()[S.pt % Math.max(1, pts().length)], led);
 		else if (S.app === "lab") appLab(hub, screen, pts()[S.pt % Math.max(1, pts().length)]);
-		else if (S.app === "ro") appRo(screen, S.ro);
+		else if (S.app === "ro") appRo(hub, screen, S.ro);
 		else appPx(hub, screen, pts());
 		screen.createDiv("mp-scr-scan");
 	};
@@ -164,12 +165,12 @@ function appLab(hub: HubView, el: HTMLElement, pt: ReturnType<typeof cppt>["pati
 	}
 	const b = el.createEl("button", { cls: "mp-scr-link", text: "Grafik lengkap ›" }); b.onclick = () => hub.navigate("mlabtren");
 }
-function appRo(el: HTMLElement, i: number) {
+function appRo(hub: HubView, el: HTMLElement, i: number) {
 	const cs = cxrCases(); const c = cs[i % cs.length];
 	const top = el.createDiv("mp-scr-row");
-	const t = top.createDiv("mp-grow"); t.createDiv({ cls: "mp-scr-title", text: `Foto toraks PA · ${c.name}` }); t.createDiv({ cls: "mp-scr-sub", text: "Skematis · ◀ ▶ untuk kasus lain" });
+	const t = top.createDiv("mp-grow"); t.createDiv({ cls: "mp-scr-title", text: `Foto toraks PA · ${c.name}` }); t.createDiv({ cls: "mp-scr-sub", text: "Contoh dari Atlas Radiologi · ◀ ▶ untuk kasus lain" });
 	const box = el.createDiv("mp-scr-ro");
-	const pic = box.createDiv("mp-scr-ro-pic"); cxrInto(pic, c.id);
+	const pic = box.createDiv("mp-scr-ro-pic"); const cv = pic.createEl("canvas", { attr: { role: "img", "aria-label": `Contoh foto toraks, ${c.name}` } }); cv.width = cv.height = 220; void potretTemuan(hub, cv, c.tem, "XR", 220).then((ok) => { if (!ok) pic.empty(); });
 	const f = box.createDiv("mp-scr-ro-f"); for (const x of c.find.slice(0, 4)) f.createDiv({ text: "› " + x });
 }
 function appPx(hub: HubView, el: HTMLElement, pts: ReturnType<typeof cppt>["patients"]) {

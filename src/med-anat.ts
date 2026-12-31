@@ -3,6 +3,7 @@
  * Halamannya sendiri ada di src/anatomi (Anatomy Lab); berkas ini mendaftarkan mode dari atlas sebelumnya dan menyediakan
  * tautan yang dipakai halaman lain: buka struktur, kelompok, topik, atau mode tertentu, serta pencarian dan kaitan penyakit.
  */
+import { cariSemua as cariStruktur } from "./anatomi/cari-bantu";
 import type { HubView } from "./hub-view";
 import { groups, nameOf, objects } from "./anat3d-store";
 import { type AnatTopic, TOPICS } from "./anat3d-content";
@@ -81,3 +82,6 @@ export function anatSearch(q: string): Ref[] {
 	/* strukturnya baru ikut setelah model terbaca dari folder plugin; pencarian berikutnya sudah memuatnya */ if (!adaAset("anat3d")) { void bacaAnatomi(); return out; }
 	for (const h of search3(q, 40)) { if (out.length >= 40) break; if (h.group !== undefined) { out.push({ s: { id: "grp", name: "Kelompok struktur", icon: "🌳", color: "#64748b" }, p: { id: "grp:" + h.base.slice(2), name: h.name } }); continue; } const l = lay.get(h.o.sys)!; out.push({ s: { id: h.o.sys, name: `Struktur 3D, ${l.label.toLowerCase()}`, icon: l.icon, color: l.color }, p: { id: "obj:" + h.o.n, name: nameOf(h.o.base) } }); } return out;
 }
+
+/** Buka struktur dari nama yang ditulis modul lain (Indonesia atau Latin). Bila modelnya tidak punya struktur itu, pengguna diberi tahu dan tubuh utuh tetap terbuka. */
+export function openAnatCari(hub: HubView, nama: string) { setAnatMode("jelajah"); HL.tunda = (k) => { const r = cariStruktur(nama, 12), o = r.pas[0]?.o ?? r.lain[0]?.o; if (!o) { k.P.toast(`${nama} tidak ada pada model yang dipakai`); return; } segar(k); k.P.pilih(o, { fokus: true }); }; buka(hub); }

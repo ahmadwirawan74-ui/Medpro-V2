@@ -26,7 +26,7 @@ export interface ReviewOpt {
 	backLabel?: string;
 }
 export interface SessionResult { n: number; g: [number, number, number, number]; secs: number; fresh: number; againIds: string[]; ids: string[] }
-const SRC_IC: Record<FcItem["src"], [string, string]> = { rn: ["📒", "RemNote"], dz: ["🩺", "Penyakit"], obat: ["💊", "Obat"], pf: ["🩻", "Pemfis"], md: ["📝", "Obsidian"], io: ["🖼️", "Image occlusion"], ist: ["🏛️", "Istana memori"] };
+const SRC_IC: Record<FcItem["src"], [string, string]> = { rn: ["📒", "RemNote"], dz: ["🩺", "Penyakit"], obat: ["💊", "Obat"], pf: ["🩻", "Pemfis"], md: ["📝", "Obsidian"], io: ["🖼️", "Image occlusion"], ist: ["🏛️", "Istana memori"], rl: ["🩻", "Kartu visual"] };
 const G_L: Record<Rating, [string, string]> = { 1: ["Lagi", "↺"], 2: ["Sulit", "😬"], 3: ["Bisa", "✓"], 4: ["Mudah", "⚡"] };
 const SESSION_COINS = { n: 0 };
 /** Koin Pixel Clinic dari ulangan kartu (diambil game saat dibuka). */

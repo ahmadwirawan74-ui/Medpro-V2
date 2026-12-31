@@ -1,0 +1,1843 @@
+{
+"ket": "Citra nyata di paket Radiologi MedPro 12.0. src = nama berkas di sumber; id = nama buram di plugin.",
+"mula": [
+"x02",
+"x04",
+"x05",
+"x08",
+"x09",
+"x12",
+"x13",
+"x22",
+"x23",
+"x27",
+"x29",
+"x32",
+"x35",
+"x36",
+"x38",
+"x41",
+"x42",
+"x43",
+"x47",
+"x49",
+"x54",
+"x58",
+"x60",
+"x62",
+"x63",
+"x67",
+"x70",
+"x73"
+],
+"xr": [
+{
+"src": "00001543_001.png",
+"bukti": "adjudikasi",
+"view": "AP",
+"usia": 57,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/No_findings/00001543_001.png",
+"id": "x01",
+"sha256": "219d2a8480b6c2a8ec5231d602bc8382e0e7e7d8fe4ca6bb401586583b482521"
+},
+{
+"src": "00008755_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 57,
+"jk": "M",
+"label": [
+"Emphysema"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2830,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00008755_000.png",
+"id": "x02",
+"sha256": "398cb9cffdf44c4c4ac0a7bab07dd88e0349c4e1138fa8b5a63865673b96e482"
+},
+{
+"src": "00002711_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 14,
+"jk": "M",
+"label": [
+"Infiltration",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+187,
+376,
+274,
+375
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 1904,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00002711_000.png",
+"id": "x03",
+"sha256": "6d6fd5c1ba8fa3db9c003494aeba94c3717bc532fcbbc6665b508c1167c6a723"
+},
+{
+"src": "00005869_001.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 35,
+"jk": "F",
+"label": [
+"Pneumothorax",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+176,
+293,
+179,
+280
+],
+[
+"Pneumothorax",
+180,
+66,
+246,
+81
+]
+],
+"adj": null,
+"mm": 0.171,
+"W": 2048,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00005869_001.png",
+"id": "x04",
+"sha256": "1504ec1ea9b3d61aa50a002f9ba537e2e919954ae2bbff3038a0b25d24912359"
+},
+{
+"src": "00012167_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 26,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00012167_000.png",
+"id": "x05",
+"sha256": "bba58f37539c0c816df12775b64b0a66e7ad34a438835810a93c2a4adb990330"
+},
+{
+"src": "00008365_000.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 70,
+"jk": "F",
+"label": [
+"Cardiomegaly",
+"Pneumonia"
+],
+"kotak": [
+[
+"Cardiomegaly",
+338,
+510,
+418,
+404
+]
+],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "YES",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00008365_000.png",
+"id": "x06",
+"sha256": "fbba43a43c9f538910e4eae57b91ea7256086d368d094bf551284045e71798e7"
+},
+{
+"src": "00006072_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 44,
+"jk": "M",
+"label": [
+"Mass"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.171,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00006072_000.png",
+"id": "x07",
+"sha256": "c5f15485fba8026b1f9913f62bfa461a39f0157a151cf1293b6eca32b19dc1b9"
+},
+{
+"src": "00023048_000.png",
+"bukti": "laporan",
+"view": "AP",
+"usia": 50,
+"jk": "F",
+"label": [
+"Edema"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.139,
+"W": 3056,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00023048_000.png",
+"id": "x08",
+"sha256": "fd6b461bea6cf3f5db0264a314ff4c9d71d1de8989298966f27110458d0fa4a6"
+},
+{
+"src": "00016550_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 18,
+"jk": "M",
+"label": [
+"Pneumothorax"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00016550_000.png",
+"id": "x09",
+"sha256": "e7a4bc8ac32ef297db61c59851b46eafa29fb40d1775c1c5d178d3eccc72381a"
+},
+{
+"src": "00000353_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 63,
+"jk": "M",
+"label": [
+"Emphysema"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00000353_000.png",
+"id": "x10",
+"sha256": "1a65006356eae9e1a5d838341c8b083317eced155800941e275c5037d7bff7cb"
+},
+{
+"src": "00027327_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 59,
+"jk": "M",
+"label": [
+"Effusion"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00027327_000.png",
+"id": "x11",
+"sha256": "420937fb4f47b75443e08b3af67d14247482d8982d0e2d1f3397a8ef2322f199"
+},
+{
+"src": "00009316_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 57,
+"jk": "F",
+"label": [
+"Cardiomegaly"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00009316_000.png",
+"id": "x12",
+"sha256": "5d30df56e6976f75eada6b572befd090a2e417d460379421643903add8b95117"
+},
+{
+"src": "00010834_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 62,
+"jk": "F",
+"label": [
+"Effusion"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00010834_000.png",
+"id": "x13",
+"sha256": "5c2e92cfec7a2724100f5364da6da39490c26913c33ffcdfbb8d191bdee28768"
+},
+{
+"src": "00010277_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 60,
+"jk": "M",
+"label": [
+"Infiltration",
+"Mass",
+"Nodule",
+"Pleural_Thickening",
+"Effusion",
+"Pneumonia"
+],
+"kotak": [
+[
+"Effusion",
+863,
+693,
+73,
+113
+],
+[
+"Infiltrate",
+633,
+417,
+272,
+222
+],
+[
+"Mass",
+298,
+311,
+540,
+278
+],
+[
+"Pneumonia",
+642,
+424,
+265,
+223
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2438,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00010277_000.png",
+"id": "x14",
+"sha256": "21559931f0808de86f6476fb630eabb26f745226dba00735f2aa554e86789315"
+},
+{
+"src": "00007705_000.png",
+"bukti": "teknis",
+"view": "AP",
+"usia": 42,
+"jk": "F",
+"label": [
+"Pneumothorax"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00007705_000.png",
+"id": "x15",
+"sha256": "c0e7b231bf37778252c122da890e7eaafc60a0d43277668b8fef5ae0f28afbbf"
+},
+{
+"src": "00007290_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 54,
+"jk": "F",
+"label": [
+"Pneumothorax"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00007290_000.png",
+"id": "x16",
+"sha256": "782d2eea6a0a8aed79eb645605659a6de4f370bce751bd45501825a8533b3afa"
+},
+{
+"src": "00000377_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 54,
+"jk": "F",
+"label": [
+"Cardiomegaly"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2690,
+"repo": "rsummers11_CADLab",
+"path": "Classify-Rotation-CXR-Frontal-View/images-sample/00000377_000.png",
+"id": "x17",
+"sha256": "7c2f9be2be57fd7f557e3825607234b179f349b0e3e77da57a641c5a1f9221a7"
+},
+{
+"src": "00011688_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 26,
+"jk": "F",
+"label": [
+"Pneumothorax"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2758,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00011688_000.png",
+"id": "x18",
+"sha256": "458d4b7f061587dd9652746ac9336e574f5b5b98c99ae4276b4cabe179960883"
+},
+{
+"src": "00013125_000.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 37,
+"jk": "F",
+"label": [
+"Cardiomegaly",
+"Effusion"
+],
+"kotak": [
+[
+"Cardiomegaly",
+169,
+406,
+662,
+418
+]
+],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00013125_000.png",
+"id": "x19",
+"sha256": "2843607ee29af488cc98cac8136dc2262ea3db0775447bcf2ca8b6d31f7bb4df"
+},
+{
+"src": "00000468_002.png",
+"bukti": "diskusi",
+"view": "PA",
+"usia": 31,
+"jk": "M",
+"label": [
+"Atelectasis"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2330,
+"repo": "rsummers11_CADLab",
+"path": "Classify-Rotation-CXR-Frontal-View/images-sample/00000468_002.png",
+"id": "x20",
+"sha256": "07feea5dc247c07482466e43c07b65f8d0f1e21cc985538d8b2e50530fc2d2ca"
+},
+{
+"src": "00011583_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 67,
+"jk": "M",
+"label": [
+"Infiltration",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+618,
+583,
+256,
+205
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2850,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00011583_000.png",
+"id": "x21",
+"sha256": "10864d98f2ed0ad6bc962e7b01c1e3c697266fcd63d59f12a4807c67204b14fe"
+},
+{
+"src": "00011283_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 24,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00011283_000.png",
+"id": "x22",
+"sha256": "0b45c072c03ff5c6ad4672dc8563397cb27091c2ceec560d6201d71fd2a930d1"
+},
+{
+"src": "00005353_000.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 30,
+"jk": "M",
+"label": [
+"Consolidation",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+114,
+200,
+228,
+381
+]
+],
+"adj": null,
+"mm": 0.171,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00005353_000.png",
+"id": "x23",
+"sha256": "f44e21fc18981e19e3a817808ab5daf44537871a3d06da1af14a4fcaffe583c6"
+},
+{
+"src": "00009745_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 54,
+"jk": "F",
+"label": [
+"Cardiomegaly"
+],
+"kotak": [
+[
+"Cardiomegaly",
+329,
+400,
+456,
+383
+]
+],
+"adj": null,
+"mm": 0.19431099999999998,
+"W": 2021,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00009745_000.png",
+"id": "x24",
+"sha256": "0ab30c01e912c2bf6340d696cabe55dee98f2ace3fd347b3cb9cc3df841c9991"
+},
+{
+"src": "00003015_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 35,
+"jk": "F",
+"label": [
+"Cardiomegaly"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.171,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00003015_000.png",
+"id": "x25",
+"sha256": "0ed6c22f4f0a2252dcfd97b640a258e2a8a3df0b14cfa962213e9fdcd9f3f89e"
+},
+{
+"src": "00007728_013.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 34,
+"jk": "M",
+"label": [
+"Infiltration",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+129,
+450,
+233,
+311
+]
+],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "YES",
+"Nodule or mass": "NO"
+},
+"mm": 0.139,
+"W": 3056,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00007728_013.png",
+"id": "x26",
+"sha256": "d6ada395542d68c65255e7084d55bd8c2e9c6ce224a2ae56df2c87455a4c2146"
+},
+{
+"src": "00018145_000.png",
+"bukti": "adjudikasi",
+"view": "AP",
+"usia": 57,
+"jk": "M",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00018145_000.png",
+"id": "x27",
+"sha256": "4f73f25e50b0cb4c0d7e6035df9d966e2184864c6070a35801917f84a3b1ef14"
+},
+{
+"src": "00003391_001.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 55,
+"jk": "M",
+"label": [
+"Effusion",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+311,
+243,
+221,
+361
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00003391_001.png",
+"id": "x28",
+"sha256": "bcb1004a1b1d1897c2ecd17c66179898664c0819f4422daa46ce7a62f3814f16"
+},
+{
+"src": "00012708_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 51,
+"jk": "F",
+"label": [
+"Effusion"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2766,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00012708_000.png",
+"id": "x29",
+"sha256": "b674a61cf23df8ba8ef8941b6c90cab669d4f3f34cf522f5727a2120eb8bf41f"
+},
+{
+"src": "00001620_005.png",
+"bukti": "adjudikasi",
+"view": "AP",
+"usia": 42,
+"jk": "M",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/No_findings/00001620_005.png",
+"id": "x30",
+"sha256": "5ee64988575ce1ca65593312bb94b6dd9469ed5356d8777aa490b5a78f485273"
+},
+{
+"src": "00004094_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 21,
+"jk": "M",
+"label": [
+"Mass"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.171,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00004094_000.png",
+"id": "x31",
+"sha256": "abf0b8bc98d4937b6fcce10fb8716974b0dc0074ba871b1671388f16c6b94c08"
+},
+{
+"src": "00001933_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 40,
+"jk": "F",
+"label": [
+"Consolidation",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+555,
+579,
+176,
+194
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2570,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00001933_000.png",
+"id": "x32",
+"sha256": "0d84f4907203f34fa505eebf749a961c1cad308ce5f8439f7c5357e2b0c5131b"
+},
+{
+"src": "00004296_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 46,
+"jk": "M",
+"label": [
+"Atelectasis",
+"Fibrosis",
+"Nodule"
+],
+"kotak": [
+[
+"Atelectasis",
+731,
+753,
+119,
+93
+]
+],
+"adj": null,
+"mm": 0.171,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00004296_000.png",
+"id": "x33",
+"sha256": "7fc6383c7fe9e96d7a0de11cb480fcc012eb86539ab621594ec0f0288fce7c00"
+},
+{
+"src": "00001957_002.png",
+"bukti": "adjudikasi",
+"view": "AP",
+"usia": 25,
+"jk": "M",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/No_findings/00001957_002.png",
+"id": "x34",
+"sha256": "dd806a220e4b870efb59f62dad689599f912ab6298adbb5be89d129585c93467"
+},
+{
+"src": "00017936_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 54,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00017936_000.png",
+"id": "x35",
+"sha256": "a032a9e4fbbc9e9d5a63defb423bcd40469a64785d4b0d4da292f7d1417723b1"
+},
+{
+"src": "00007352_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 56,
+"jk": "M",
+"label": [
+"Hernia"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00007352_000.png",
+"id": "x36",
+"sha256": "7432cd806f2a83d7510a828d476a89504843bd9cf075cef068967eedfee8a65b"
+},
+{
+"src": "00001699_002.png",
+"bukti": "adjudikasi",
+"view": "AP",
+"usia": 32,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/No_findings/00001699_002.png",
+"id": "x37",
+"sha256": "50f4a3c99f8a68eb254b2bc3da1b9d611e6b6943dbe399f6204ef32ab2790b93"
+},
+{
+"src": "00020556_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 28,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.139,
+"W": 2544,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00020556_000.png",
+"id": "x38",
+"sha256": "f4a2e2c87903db9edd39f04aaf5ed388da17cf66d3f5995c49373b570f788231"
+},
+{
+"src": "00002536_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 52,
+"jk": "M",
+"label": [
+"Emphysema"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00002536_000.png",
+"id": "x39",
+"sha256": "6ef86297f58a21a9e6dd4ddb5aa043a764448b84e1a9a6eec85ebd5d0e52ebed"
+},
+{
+"src": "00022178_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 67,
+"jk": "M",
+"label": [
+"Atelectasis",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+233,
+660,
+148,
+154
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00022178_000.png",
+"id": "x40",
+"sha256": "a78fbd39f0fa6067b9f0b4e4d9fd5fb11e0cb3dbe259fdec7fb0f38bfb0849ff"
+},
+{
+"src": "00002578_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 35,
+"jk": "F",
+"label": [
+"Nodule"
+],
+"kotak": [
+[
+"Nodule",
+796,
+327,
+78,
+60
+]
+],
+"adj": null,
+"mm": 0.171,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00002578_000.png",
+"id": "x41",
+"sha256": "52c72dfce1ae8ebfecd1cd495b8f791416267ef7b337c8aee35badaf0e8de00a"
+},
+{
+"src": "00020440_000.png",
+"bukti": "teknis",
+"view": "PA",
+"usia": 42,
+"jk": "M",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00020440_000.png",
+"id": "x42",
+"sha256": "892b6ebfd9fc52cc9e104acca0c7ba891cd2c649c3f65465cf89b3668053c97b"
+},
+{
+"src": "00013122_000.png",
+"bukti": "adjudikasi",
+"view": "AP",
+"usia": 24,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00013122_000.png",
+"id": "x43",
+"sha256": "d2e898cbea07623b2465921b84e2e56f9009e77375136ec88f571cdc8791b70b"
+},
+{
+"src": "00012141_013.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 31,
+"jk": "M",
+"label": [
+"Edema",
+"Effusion",
+"Infiltration",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+580,
+209,
+243,
+379
+]
+],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00012141_013.png",
+"id": "x44",
+"sha256": "ab841d591ebdf0fa9e505fc1a177549249ba1955ecec21ca0b2e233fbfb77668"
+},
+{
+"src": "00000211_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 55,
+"jk": "F",
+"label": [
+"Cardiomegaly"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.171,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00000211_000.png",
+"id": "x45",
+"sha256": "01bc76380fd185cb4b33d4913293f2f621e602c6b7d10b81229c05aa6753e481"
+},
+{
+"src": "00008727_009.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 54,
+"jk": "M",
+"label": [
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+206,
+695,
+237,
+216
+]
+],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00008727_009.png",
+"id": "x46",
+"sha256": "e7900be83477f79a87557f77b3fc213816331a0d5593c6bd7d238dd5e2494e5b"
+},
+{
+"src": "00011136_002.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 31,
+"jk": "M",
+"label": [
+"Consolidation",
+"Effusion",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+574,
+575,
+230,
+166
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00011136_002.png",
+"id": "x47",
+"sha256": "5dcc787b58b1264967dca25d6c93583a5443d206ac16135e20f07275c19012c9"
+},
+{
+"src": "00026911_000.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 10,
+"jk": "M",
+"label": [
+"Effusion",
+"Infiltration",
+"Mass"
+],
+"kotak": [
+[
+"Infiltrate",
+556,
+235,
+207,
+313
+]
+],
+"adj": null,
+"mm": 0.139,
+"W": 3056,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00026911_000.png",
+"id": "x48",
+"sha256": "8d570cc6d162146579dc72aa9ffc55f4387b8962c806b495d7bc78d012aae0e0"
+},
+{
+"src": "00017999_000.png",
+"bukti": "teknis",
+"view": "AP",
+"usia": 31,
+"jk": "F",
+"label": [
+"Atelectasis",
+"Cardiomegaly",
+"Effusion",
+"Mass"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00017999_000.png",
+"id": "x49",
+"sha256": "59792216a1c06d66013913e1e18ea36c12f356bd1544cb5bbb002772097327f3"
+},
+{
+"src": "00010447_018.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 63,
+"jk": "F",
+"label": [
+"Infiltration",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+160,
+552,
+233,
+229
+]
+],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00010447_018.png",
+"id": "x50",
+"sha256": "63cbdd4773168c22863d056af62600aaec5032f733ef8b76c22281fc05751687"
+},
+{
+"src": "00019395_010.png",
+"bukti": "teknis",
+"view": "AP",
+"usia": 33,
+"jk": "F",
+"label": [
+"Effusion"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "YES",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "rsummers11_CADLab",
+"path": "Classify-Rotation-CXR-Frontal-View/images-sample/00019395_010.png",
+"id": "x51",
+"sha256": "53d0de233b76983b6a6ac43044cf4e8ce0aa920dcde4c98fa7be1c4b5fc1ab26"
+},
+{
+"src": "00003158_001.png",
+"bukti": "adjudikasi",
+"view": "PA",
+"usia": 8,
+"jk": "M",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.171,
+"W": 2048,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/No_findings/00003158_001.png",
+"id": "x52",
+"sha256": "a5a44ccd26250c9d1c8c30852b21a95dbadf9b141a48e17dd32cf697002af399"
+},
+{
+"src": "00020218_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 42,
+"jk": "F",
+"label": [
+"Effusion"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00020218_000.png",
+"id": "x53",
+"sha256": "c941a99d2a41d989a47a746d32c0400bad1757d67030ac16789e98c0df674e50"
+},
+{
+"src": "00000284_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 86,
+"jk": "F",
+"label": [
+"Hernia"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00000284_000.png",
+"id": "x54",
+"sha256": "88fabd5c87a9a48902094ce68aab933d91302b80cc6d17da3bb7a4673d288441"
+},
+{
+"src": "00017625_000.png",
+"bukti": "teknis",
+"view": "AP",
+"usia": 11,
+"jk": "F",
+"label": [
+"Edema"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00017625_000.png",
+"id": "x55",
+"sha256": "211daa1881a213ee9afcc5a8cb9b687580643e4ee9a8ff6bfc4c4b73e1f3686b"
+},
+{
+"src": "00010597_000.png",
+"bukti": "teknis",
+"view": "PA",
+"usia": 68,
+"jk": "M",
+"label": [
+"Nodule"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "rsummers11_CADLab",
+"path": "Classify-Rotation-CXR-Frontal-View/images-sample/00010597_000.png",
+"id": "x56",
+"sha256": "d84868193409fc7769b81bad7e14276c6d69accbcbdff80fe211e484d7b701ec"
+},
+{
+"src": "00013911_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 67,
+"jk": "M",
+"label": [
+"Effusion",
+"Mass",
+"Nodule",
+"Pleural_Thickening"
+],
+"kotak": [
+[
+"Nodule",
+118,
+483,
+86,
+102
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00013911_000.png",
+"id": "x57",
+"sha256": "d3a34433483cf99ad325e323a7dd88850126ae60ef31f5bc17b046dde09cce5f"
+},
+{
+"src": "00004840_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 66,
+"jk": "M",
+"label": [
+"Mass"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.171,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00004840_000.png",
+"id": "x58",
+"sha256": "988e1293c827c1d4fd2dd63356a945dcb6bae01ca2f14f237dac87595ee84661"
+},
+{
+"src": "00010828_023.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 44,
+"jk": "M",
+"label": [
+"Atelectasis",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+575,
+395,
+264,
+348
+]
+],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00010828_023.png",
+"id": "x59",
+"sha256": "b8f6147fcdee86843f799a858835a203751734e3502ccf2a0a6ab6b910672627"
+},
+{
+"src": "00015649_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 43,
+"jk": "M",
+"label": [
+"Effusion",
+"Mass",
+"Nodule",
+"Pleural_Thickening"
+],
+"kotak": [
+[
+"Mass",
+641,
+299,
+85,
+75
+]
+],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2886,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00015649_000.png",
+"id": "x60",
+"sha256": "27464631650f54b13bcb8d8969b014df75ba5ea22c789b5bb255a736245fda13"
+},
+{
+"src": "00008386_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 49,
+"jk": "M",
+"label": [
+"Infiltration",
+"Nodule"
+],
+"kotak": [
+[
+"Nodule",
+712,
+358,
+59,
+48
+]
+],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00008386_000.png",
+"id": "x61",
+"sha256": "14c55c3e6fce1c8827576d5da273dac09eabab6b4af14975b2b0f24450315895"
+},
+{
+"src": "00015044_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 41,
+"jk": "M",
+"label": [
+"Effusion"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2992,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00015044_000.png",
+"id": "x62",
+"sha256": "4e08a6a4e11a8d047f2c0bb1aaf5e3337af634eb05bc42b4546206e924beaa14"
+},
+{
+"src": "00001369_000.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 35,
+"jk": "F",
+"label": [
+"Cardiomegaly"
+],
+"kotak": [
+[
+"Cardiomegaly",
+337,
+276,
+554,
+387
+]
+],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.171,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00001369_000.png",
+"id": "x63",
+"sha256": "3bf3ffe3953bf0755a2e4c11f24188f1cd69103c056eed3a26834a972d8e6b42"
+},
+{
+"src": "00002645_002.png",
+"bukti": "adjudikasi",
+"view": "PA",
+"usia": 80,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2048,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/No_findings/00002645_002.png",
+"id": "x64",
+"sha256": "9e12c4de40a15152ce27a3e8640b31b0ae433dc78306dce304f5335366765cc8"
+},
+{
+"src": "00015915_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 64,
+"jk": "F",
+"label": [
+"Mass"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2350,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00015915_000.png",
+"id": "x65",
+"sha256": "5497e380e04bb4595d273078348098c328c37bd678b3ecdf2ecbd089348200c8"
+},
+{
+"src": "00001555_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 70,
+"jk": "F",
+"label": [
+"Emphysema"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2498,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00001555_000.png",
+"id": "x66",
+"sha256": "3f8fd129c3ce6af152437ea98cad444b934e809cd170e28c5fc26c004eb3820c"
+},
+{
+"src": "00012415_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 44,
+"jk": "F",
+"label": [
+"Mass"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.14300000000000002,
+"W": 2450,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00012415_000.png",
+"id": "x67",
+"sha256": "539b9a306a43e7dc5d18e2165576d3c2864c5fe6c9b9372088e872547485d982"
+},
+{
+"src": "00001820_003.png",
+"bukti": "adjudikasi",
+"view": "AP",
+"usia": 46,
+"jk": "M",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.171,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/No_findings/00001820_003.png",
+"id": "x68",
+"sha256": "c724d6c0bb8eaf6780793ba996dc310a0819b64f836285ee73aefcd78548defe"
+},
+{
+"src": "00005567_000.png",
+"bukti": "kotak",
+"view": "AP",
+"usia": 53,
+"jk": "M",
+"label": [
+"Effusion",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+567,
+578,
+244,
+252
+]
+],
+"adj": null,
+"mm": 0.139,
+"W": 3056,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00005567_000.png",
+"id": "x69",
+"sha256": "d06731a5caacb64359c59164895e6b14f24b99ebc7d7f32574d9fc0be4c310f2"
+},
+{
+"src": "00017556_005.png",
+"bukti": "teknis",
+"view": "AP",
+"usia": 20,
+"jk": "F",
+"label": [
+"No Finding"
+],
+"kotak": [],
+"adj": {
+"Fracture": "NO",
+"Pneumothorax": "NO",
+"Airspace opacity": "NO",
+"Nodule or mass": "NO"
+},
+"mm": 0.168,
+"W": 2500,
+"repo": "rsummers11_CADLab",
+"path": "Classify-Rotation-CXR-Frontal-View/images-sample/00017556_005.png",
+"id": "x70",
+"sha256": "b8a8a391b6fbf742aebb4f058a86343e6f515c0d2efdb279f5f609401e270ba2"
+},
+{
+"src": "00002437_033.png",
+"bukti": "laporan",
+"view": "AP",
+"usia": 58,
+"jk": "F",
+"label": [
+"Edema",
+"Pneumonia"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00002437_033.png",
+"id": "x71",
+"sha256": "08087361b229ff8f1f2710ccdbc540e2aa3652f0b6b63ee45811234c873fdff4"
+},
+{
+"src": "00004387_000.png",
+"bukti": "laporan",
+"view": "PA",
+"usia": 59,
+"jk": "M",
+"label": [
+"Effusion"
+],
+"kotak": [],
+"adj": null,
+"mm": 0.171,
+"W": 2048,
+"repo": "jrzech_reproduce-chexnet",
+"path": "starter_images/00004387_000.png",
+"id": "x72",
+"sha256": "06e97b74f9f6568277ace698f50d2dfba812f035a393ef49a96cd66cd81f58ac"
+},
+{
+"src": "00010610_003.png",
+"bukti": "kotak",
+"view": "PA",
+"usia": 27,
+"jk": "M",
+"label": [
+"Consolidation",
+"Pneumonia"
+],
+"kotak": [
+[
+"Pneumonia",
+200,
+440,
+185,
+290
+]
+],
+"adj": null,
+"mm": 0.168,
+"W": 2500,
+"repo": "muhammedtalo_COVID-19",
+"path": "X-Ray Image DataSet/Pneumonia/00010610_003.png",
+"id": "x73",
+"sha256": "b88b9eaf3e8165893779aa929154e50203464966d420319d9565fc5d6804fa68"
+}
+],
+"us": [
+{
+"id": "u01",
+"src": "Reg_recommendations_alines_mov1.mov",
+"bk": 16,
+"fps": 8,
+"ss": 1,
+"label": "regular",
+"lisensi": "CC BY 4.0",
+"url": "https://theultrasoundjournal.springeropen.com/articles/10.1186/s13089-020-00177-4#author-information",
+"judul": "Role of point-of-care ultrasound during the COVID-19 pandemic: our recommendations in the management of dialytic patients",
+"doi": "https://doi.org/10.1186/s13089-020-00177-4",
+"md1": "",
+"web": "A-lines. Longitudinal scan on the anterior chest of a patient with aerated lung. The video demonstrates the A-lines."
+},
+{
+"id": "u02",
+"src": "Cov_recommendations_lightbeam_mov6.mov",
+"bk": 16,
+"fps": 8,
+"ss": 1,
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "https://theultrasoundjournal.springeropen.com/articles/10.1186/s13089-020-00177-4#author-information",
+"judul": "Role of point-of-care ultrasound during the COVID-19 pandemic: our recommendations in the management of dialytic patients",
+"doi": "https://doi.org/10.1186/s13089-020-00177-4",
+"md1": "Pleural irregularities (left side), confluent B lines / igth beams",
+"web": "?�?Light Beam?�? sign. Oblique scan of a patient with COVID-19 with ?�?light beam?�? signs with on?�?off effect and separated by spared areas (A-lines)."
+},
+{
+"id": "u03",
+"src": "Cov_convex_volpecelli_sonographic_v1.mov",
+"bk": 16,
+"fps": 8,
+"ss": 1,
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "https://theultrasoundjournal.springeropen.com/articles/10.1186/s13089-020-00171-w",
+"judul": "Sonographic signs and patterns of COVID-19 pneumonia",
+"doi": "https://doi.org/10.1186/s13089-020-00171-w",
+"md1": "Mild pleural thickening, B-lines",
+"web": "Video S1. Lung ultrasound scan from a patient with confirmed COVID-19. The video clip was recorded on the right anterior chest. The clip shows the ?�?light beam?�? sign with on?�?off effect."
+},
+{
+"id": "u04",
+"src": "Cov_emdocs_vid1.gif",
+"bk": 14,
+"fps": 8,
+"ss": 0,
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "http://www.emdocs.net/wp-content/uploads/2020/04/R-apex-1.gif",
+"judul": "",
+"doi": "",
+"md1": "",
+"web": "Most severe: Diffuse confluent B-lines, progress to sonographic ?�?white lung?�?."
+},
+{
+"id": "u05",
+"src": "Vir_whitelung_h1n1.mp4",
+"bk": 14,
+"fps": 8,
+"ss": 0,
+"label": "Viral pneumonia",
+"lisensi": "CC BY 2.0",
+"url": "https://link.springer.com/article/10.1186/cc11201",
+"judul": "Early recognition of the 2009 pandemic influenza A (H1N1) pneumonia by chest ultrasound",
+"doi": "https://doi.org/10.1186/cc11201",
+"md1": "Sub-pleural consolidation, some B-lines, diffuse white lung",
+"web": "H1N1 infection - White lung. US pattern displaying confluent B-lines (\"white lung\") moving together to lung sliding on lateral middle chest wall scanned longitudinally, coexisting with superficial alveolar consolidation, pleural-line thickening and \"sentry\"thin pleural fluid collection"
+},
+{
+"id": "u06",
+"src": "Cov_Oliviera_2020_Fig14.jpg",
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "https://www.scielo.br/scielo.php?script=sci_arttext&pid=S0100-39842020000400241&tlng=en",
+"judul": "Lung ultrasound: an additional tool in COVID-19",
+"doi": "https://doi.org/10.1590/0100-3984.2020.0051",
+"md1": "Pleural thickening and irregularities, subpleural consolidation, no lines in my opinion",
+"web": "Chest ultrasound in a patient with COVID-19. The presence of pleural thickening, a hypoechogenic image with irregular contours, compatible with subpleural consolidation, less than 2.0 cm, and discrete C-lines are identified with the linear transducer in the intercostal space"
+},
+{
+"id": "u07",
+"src": "Cov_Oliviera_2020_Fig16.jpg",
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "https://www.scielo.br/img/revistas/rb/v53n4//0100-3984-rb-20200051-gf16.jpg",
+"judul": "Lung ultrasound: an additional tool in COVID-19",
+"doi": "https://doi.org/10.1590/0100-3984.2020.0051",
+"md1": "Quite zoomed indeed. Irregular pleura",
+"web": "Chest ultrasound in a patient with COVID-19. Thickening and pleural irregularity, denote initial findings of the disease, can be observed using a highfrequency linear transducer."
+},
+{
+"id": "u08",
+"src": "Cov_Oliviera_2020_Fig4A.jpg",
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "https://www.scielo.br/img/revistas/rb/v53n4//0100-3984-rb-20200051-gf04.jpg",
+"judul": "Lung ultrasound: an additional tool in COVID-19",
+"doi": "https://doi.org/10.1590/0100-3984.2020.0051",
+"md1": "Not so zoomed, good image in my opinion. A lines, 1 B line : normal image but maybe some pleural thickening",
+"web": "Image demonstrates B-mode chest ultrasound without indicative markings."
+},
+{
+"id": "u09",
+"src": "Cov_Oliviera_2020_Fig5A.jpg",
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "https://www.scielo.br/img/revistas/rb/v53n4//0100-3984-rb-20200051-gf05.jpg",
+"judul": "Lung ultrasound: an additional tool in COVID-19",
+"doi": "https://doi.org/10.1590/0100-3984.2020.0051",
+"md1": "B-lines",
+"web": "Ultrasound image shows coalescent B-lines (transducer in the left hemithorax, at the site of the arrow in B)."
+},
+{
+"id": "u10",
+"src": "Cov_recommendations_likebutterfly_mov5.mov",
+"bk": 16,
+"fps": 8,
+"ss": 0,
+"label": "COVID-19",
+"lisensi": "CC BY 4.0",
+"url": "https://theultrasoundjournal.springeropen.com/articles/10.1186/s13089-020-00177-4#author-information",
+"judul": "Role of point-of-care ultrasound during the COVID-19 pandemic: our recommendations in the management of dialytic patients",
+"doi": "https://doi.org/10.1186/s13089-020-00177-4",
+"md1": "Subpleura consolidation,and pleural irregularities",
+"web": "Pleural irregularity. Scan of a patient with COVID-19 performed by a hand-held device showing pleural irregularities."
+},
+{
+"id": "u11",
+"src": "Reg_Image_181739_trimmed_crop.mp4",
+"bk": 14,
+"fps": 8,
+"ss": 0,
+"label": "regular",
+"lisensi": "CC BY 4.0",
+"url": "charlotte",
+"judul": "",
+"doi": "",
+"md1": "normal lung",
+"web": "healthy"
+}
+]
+}

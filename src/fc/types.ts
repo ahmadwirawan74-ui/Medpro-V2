@@ -1,7 +1,7 @@
 /**
  * MedPro 5.13 — Studio Flashcard: jenis data bersama (kartu dari semua sumber, pilihan materi, dek).
  */
-export type FcSrc = "rn" | "dz" | "obat" | "pf" | "md" | "io" | "ist";
+export type FcSrc = "rn" | "dz" | "obat" | "pf" | "md" | "io" | "ist" | "rl";
 
 /** Satu kartu yang bisa diulang, dari sumber mana pun. */
 export interface FcItem {
@@ -44,6 +44,7 @@ export type Sel =
 	| { k: "io"; id: string }
 	| { k: "ioall" }
 	| { k: "ist"; id: string }
+	| { k: "rl"; id: "rad" | "alat" | "" }
 	| { k: "rnall" }
 	| { k: "leech" }
 	| { k: "star" };

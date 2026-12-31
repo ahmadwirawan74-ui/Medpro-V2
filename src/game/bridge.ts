@@ -34,6 +34,7 @@ import { isLearned, toggleLearned } from "../dz-learn";
 import { DAILY_BONUS, dailyCase, markDailyDone } from "./daily";
 import { enrichCase, KLINIS_BANK } from "./klinis/enrich";
 import { jembatanRs } from "./rs/jembatan";
+import { alat12 } from "./alat12";
 
 export interface CaseDoneInfo { mp: string; caseId: string; score: number; grade: string; unit: string; settings?: { mpXp?: boolean }; repeat?: boolean; improved?: boolean; drill?: boolean }
 
@@ -81,6 +82,8 @@ export function buildBridge(plugin: MedProPlugin) {
 	return {
 		source: "MedPro " + plugin.manifest.version,
 		/** Pixel Hospital (pratinjau): karakter, kasus berskenario, dan tampilan konsultasi. */
+		/** 12.0: benda di ruangan → Alat Medis dan Radiologi */
+		alat12: alat12(plugin, withHub as (f: (h: HubView) => void) => void),
 		rs: jembatanRs((jenis, id) => { if (jenis === "penyakit") { if (diseaseById(id)) withHub((h) => openDisease(h, id)); } else if (jenis === "obat") withHub((h) => openDrug(h, id)); else withHub((h) => openPf(h, id)); }),
         procedures61: PROCS,
         vault61: async (slot: number, value?: unknown) => {

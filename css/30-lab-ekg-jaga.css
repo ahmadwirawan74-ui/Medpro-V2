@@ -42,10 +42,7 @@
 .mp-ekg-s-norm { fill: color-mix(in srgb, #16a34a 30%, transparent); } .mp-ekg-s-right { fill: color-mix(in srgb, #0ea5e9 28%, transparent); } .mp-ekg-s-ext { fill: color-mix(in srgb, #ef4444 26%, transparent); } .mp-ekg-s-left { fill: color-mix(in srgb, #f59e0b 30%, transparent); }
 .mp-ekg-dialt { font-size: 6.5px; fill: var(--text-muted); font-weight: 700; }
 .mp-ekg-needle { stroke: #111827; stroke-width: 2.4; stroke-linecap: round; }
-.mp-cxr-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-.mp-cxr-svg { width: 100%; height: auto; border-radius: 14px; display: block; }
 .mp-cxr-info { display: flex; flex-direction: column; gap: 8px; }
-@container mp (max-width: 620px) { .mp-cxr-wrap { grid-template-columns: 1fr; } }
 /* ---------- Jaga & SBAR ---------- */
 .mp-jg-add { display: flex; flex-direction: column; gap: 8px; }
 .mp-jg-addrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }

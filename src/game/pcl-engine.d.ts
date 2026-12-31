@@ -30,6 +30,8 @@ declare module "pcl-engine" {
 		menuRs?(halaman?: "menu" | "lab"): void;
 		/** 5.13: koin dari belajar flashcard MedPro. */
 		studyReward(n: number): void;
+		/** 12.0: koin misi Ruang praktik, jumlahnya sudah dihitung sekali per misi */
+		koinMisi12?(n: number): void;
 		title: unknown;
 	}
 	/** Data mentah progres (lihat pclSummary di engine/99_exports.js). */
