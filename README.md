@@ -13,6 +13,14 @@
 <img src="docs/screenshots/klasik-beranda.webp" width="900" alt="Beranda MedPro dengan tampilan 5.13.0 dan ikon medis baru">
 </div>
 
+## 12.2.0 — Materi dari 38 buku
+
+[Riwayat perubahan](CHANGELOG.md) · [Isi yang ditambahkan dari buku](docs/materi/DARI-BUKU.md)
+
+- **Penyakit, obat, dan pemeriksaan fisik lebih lengkap.** 1.658 tambahan pada 731 penyakit, 274 obat, dan 98 panduan pemeriksaan fisik.
+- **Resep dan dosis tambahan.** 41 resep dan 41 regimen dosis, dengan angka yang dicocokkan ke halaman bukunya.
+- **Sumbernya terlihat.** Nama buku dan nomor halaman ada di ujung baris yang ditambahkan.
+
 ## 12.1.0 — Surgical Skills Lab dan materi dari buku
 
 [Panduan simulator jahit](docs/jahit/PANDUAN.md) · [Laporan dan batasnya](docs/jahit/LAPORAN.md) · [Isi yang ditambahkan dari buku](docs/materi/DARI-BUKU.md)

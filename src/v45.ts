@@ -265,7 +265,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 }
 
 /** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
-const NEWS = "12.1.0";
+const NEWS = "12.2.0";
 /** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
@@ -276,11 +276,12 @@ export function whatsNewSeen(hub: HubView, set = false): boolean {
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new"), kenal11 = vs(hub).seen === "11.0.0"; // sudah membaca pengumuman 11: menu dan ruang pasien tidak perlu diterangkan lagi
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 12.1: Simulator jahit 3D dan materi yang lebih lengkap" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 12.2: Materi dari 38 buku" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
+	it("book-open", "Materi lebih lengkap dari 38 buku", "Tambahan pada 731 penyakit, 274 obat, dan 98 panduan pemeriksaan fisik. Nama buku dan halamannya tertulis di ujung baris yang ditambahkan.");
+	it("pill", "Resep dan dosis tambahan", "41 resep pilihan lain, misalnya untuk alergi penisilin, malaria falsiparum, dan gout, ditambah 41 regimen dosis di halaman obat.");
 	it("hand", "Simulator jahit 3D", "Jarum, benang, dan jaringannya bergerak dan dimainkan sendiri, dari menusuk sampai memotong benang. Ada di Belajar, Simulasi klinis, Surgical Skills Lab.");
-	it("book-open", "Materi lebih lengkap dari buku", "Tambahan pada penyakit, obat, resep, dan pemeriksaan fisik, masing-masing dengan judul buku dan halamannya. Penyakit yang babnya sudah dibaca punya bagian Pendalaman.");
 	it("route", "Alur belajar di setiap penyakit", "Dari halaman penyakit langsung ke citra, alat medis, anatomi, diagnosis banding, dan stasiun OSCE, lalu kembali ke posisi baca semula.");
 	it("scan", "Radiologi interaktif", "Baca citranya dulu, kunci jawaban, baru lihat acuannya. Ada tandai lokasi, berburu irisan, gambar batas, duel dua diagnosis, dan jaga IGD.");
 	it("briefcase-medical", "Alat medis 3D", "124 alat yang bisa diputar, dipotong, dirakit, dan dibandingkan, ditambah simulator baki, monitor, defibrilator, dan suara jantung.");

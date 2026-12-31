@@ -1,12 +1,31 @@
 # Riwayat perubahan
 
+## 12.2.0 — Materi dari 38 buku
+
+Isi buku yang diunggah dimasukkan langsung ke halaman yang sudah ada. Tidak ada menu baru dan tidak ada antrean persetujuan. Jumlah di bawah ini sudah termasuk 242 tambahan dari 12.1.0.
+
+### Baru
+- **Penyakit**: 1.136 tambahan pada 731 dari 815 penyakit, termasuk gejala khas, diagnosis, tata laksana, tanda bahaya, pencegahan, dan mutiara.
+- **Resep**: 41 resep tambahan pada 26 penyakit, misalnya pilihan untuk alergi penisilin, sistitis dan pielonefritis pilihan kedua, malaria falsiparum, cacar air pada dewasa, gout, dan nyeri pascaherpes.
+- **Obat**: 367 tambahan pada 274 dari 356 obat: cara pakai, peringatan, pemantauan, dan 41 regimen dosis, antara lain untuk kolera, tifus scrub, leptospirosis, gonore, sifilis pada alergi penisilin, amubiasis, dan krisis tiroid.
+- **Pemeriksaan fisik**: 155 butir pada 98 dari 105 panduan.
+- **Sumber**: nama buku dan nomor halaman tertulis di ujung baris yang ditambahkan, dan daftar bukunya ada di tab Sumber. Daftar lengkapnya di `docs/materi/DARI-BUKU.md`.
+
+### Yang perlu diketahui
+- Tiap tambahan ditulis dengan bahasa sendiri, lalu dicocokkan dengan satu halaman buku yang membahasnya. Setiap angka pada tambahan itu harus ada di halaman yang sama. Pencocokannya memakai kata kunci dan angka, dan belum ditinjau dokter.
+- Ini bukan salinan buku. Bab yang dibaca penuh tetap 13, dan 84 penyakit serta 82 obat belum mendapat tambahan.
+- Dua dari 40 buku belum bisa dipakai: *Interventional Cardiology* (hasil pindai tanpa teks) dan *Wintrobe's Clinical Hematology* (teks di dalam berkasnya rusak). Keduanya perlu OCR lebih dulu.
+
+### Tidak berubah
+- Isi lama tidak dihapus. Data, akun, paket, dan sistem lisensi tidak disentuh.
+
 ## 12.1.0 — Surgical Skills Lab dan materi dari buku
 
 ### Materi lebih lengkap
 - **Penyakit**: 180 tambahan pada diagnosis, tata laksana, komplikasi, rujukan, dan mutiara, terutama sindrom koroner akut, fibrilasi atrium, gagal jantung, emboli paru, TVD, PPOK, asma, pneumonia, sepsis, sirosis, varises esofagus, pankreatitis, perdarahan saluran cerna, gangguan ginjal akut, dan infeksi saluran kemih.
 - **Bagian Pendalaman** di halaman penyakit yang babnya sudah dibaca penuh: ringkasan langkah, mutiara, kesalahan yang sering, tabel, tanya jawab konsulen, daftar OSCE, dan soal.
 - **Resep**: sembilan templat baru, antara lain apiksaban untuk TVD dan emboli paru, diuretik asites, laktulosa untuk ensefalopati, dan pencegahan perdarahan varises.
-- **Obat**: catatan farmakologi, peringatan, dan regimen tambahan untuk 33 obat.
+- **Obat**: catatan farmakologi, peringatan, dan regimen tambahan untuk 37 obat.
 - **Pemeriksaan fisik**: 21 butir pada neurologi, muskuloskeletal, abdomen, kardiovaskular, dan respirasi.
 - Setiap tambahan ditulis ulang dan menyebut judul buku serta halamannya. Daftarnya ada di `docs/materi/DARI-BUKU.md`.
 - Dosis laktulosa pada ensefalopati hepatik dan strategi cairan pada pankreatitis akut disamakan dengan bukunya; sebelumnya dua bagian MedPro saling berbeda.

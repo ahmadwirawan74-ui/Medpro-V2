@@ -1,6 +1,6 @@
 {
 	"name": "medpro-all-in-one",
-	"version": "12.1.0",
+	"version": "12.2.0",
 	"description": "Alat kerja dokter di Obsidian: pasien, CPPT, resep, kalkulator, dan dokumen dalam satu alur; materi SKDI, Anatomy Lab 3D, kuis dan flashcard, Internsip, Rehab & Olahraga, GeoHealth, dan Pixel Clinic.",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

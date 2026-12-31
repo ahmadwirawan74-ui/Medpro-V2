@@ -135,7 +135,7 @@ function whatsNewStrip(hub: HubView, host: HTMLElement) {
 	setIcon(s.createSpan({ cls: "mp-strip-ic", attr: { "aria-hidden": "true" } }), "sparkles");
 	const t = s.createDiv("mp-strip-t");
 	t.createSpan({ cls: "mp-strip-b", text: "Yang baru" });
-	t.createSpan({ text: "MedPro 11: menu tujuh kelompok, satu pasien di semua halaman, Internsip, dan Anatomy Lab. Data lama tetap utuh." });
+	t.createSpan({ text: "MedPro 12.2: materi dari 38 buku pada penyakit, obat, resep, dan pemeriksaan fisik. Data lama tetap utuh." });
 	const a = s.createDiv("mp-strip-a");
 	dsBtn(a, "Lihat", { size: "sm", variant: "primary", on: () => dsDrawer(hub.contentEl, "Apa yang baru", (body, close) => whatsNewCard(hub, body, () => { close(); s.remove(); })) });
 	const x = a.createEl("button", { cls: "mp-strip-x", attr: { type: "button", "aria-label": "Tutup pengumuman", title: "Tutup" } }); setIcon(x, "x");

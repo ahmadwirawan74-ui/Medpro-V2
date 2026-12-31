@@ -6,7 +6,7 @@ Repositori: [ahmadwirawan74-ui/Medpro-V2](https://github.com/ahmadwirawan74-ui/M
 
 Obsidian dan plugin sendiri membaca `version` di `manifest.json`. Paket model anatomi, OCR, dan rehab dicari dulu di rilis dengan angka itu, baru di rilis terbaru. Karena itu **tag rilis harus sama persis dengan angka di manifest, tanpa awalan v**.
 
-Kode ini bermanifest **12.1.0**, jadi tag rilisnya **`12.1.0`**. Perubahan 12.0.0 sudah termasuk di dalamnya, jadi cukup terbitkan 12.1.0. Bila rilis 10.0.0 terlanjur diterbitkan, hapus rilis itu atau tandai sebagai pra-rilis: `main.js`-nya 35 MB dan menutup paksa Obsidian di HP. Tag `8.0.0` yang sudah ada di GitHub menunjuk ke kode bermanifest 7.7.0. Biarkan tag itu, jangan dipakai untuk rilis ini.
+Kode ini bermanifest **12.2.0**, jadi tag rilisnya **`12.2.0`**. Perubahan 12.0.0 dan 12.1.0 sudah termasuk di dalamnya, jadi cukup terbitkan 12.2.0. Bila rilis 10.0.0 terlanjur diterbitkan, hapus rilis itu atau tandai sebagai pra-rilis: `main.js`-nya 35 MB dan menutup paksa Obsidian di HP. Tag `8.0.0` yang sudah ada di GitHub menunjuk ke kode bermanifest 7.7.0. Biarkan tag itu, jangan dipakai untuk rilis ini.
 
 ## 1. Perbarui kode sumber
 
@@ -20,7 +20,7 @@ Kode ini bermanifest **12.1.0**, jadi tag rilisnya **`12.1.0`**. Perubahan 12.0.
 
 **Lewat workflow bawaan.** Jalankan **Rilis plugin** di tab Actions pada cabang yang berisi commit tersebut. Biarkan isian tag kosong agar versi diambil dari manifest.
 
-**Secara manual.** Buka [halaman pembuatan rilis](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new), isi tag `12.1.0`, lalu unggah lima belas berkas berikut satu per satu. **Jangan lewatkan `medpro-dasar.bin` dan `anatomi.bin`.** Plugin yang dipasang lewat BRAT mengunduhnya dari rilis ini.
+**Secara manual.** Buka [halaman pembuatan rilis](https://github.com/ahmadwirawan74-ui/Medpro-V2/releases/new), isi tag `12.2.0`, lalu unggah lima belas berkas berikut satu per satu. **Jangan lewatkan `medpro-dasar.bin` dan `anatomi.bin`.** Plugin yang dipasang lewat BRAT mengunduhnya dari rilis ini.
 
 | Lampiran | Kegunaan |
 | --- | --- |
