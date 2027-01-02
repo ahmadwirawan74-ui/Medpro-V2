@@ -12,3 +12,9 @@
 	.so { display: grid; justify-items: start; gap: 8px; > small { font-size: 12.5px; color: var(--ds-text-3); } .q { margin: 0; font-size: 14.5px; line-height: 1.5; font-weight: 600; color: var(--ds-text); } .o { display: grid; gap: 7px; width: 100%; button { width: 100%; height: auto; min-height: 42px; padding: 8px 13px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); box-shadow: none; color: var(--ds-text); font-size: 13.5px; line-height: 1.4; font-weight: 400; text-align: start; justify-content: flex-start; white-space: normal; cursor: pointer; } button:disabled { opacity: 1; cursor: default; } .is-ok { border-color: #16a34a; background: color-mix(in srgb, #16a34a 12%, var(--ds-surface)); } .is-no { border-color: #dc2626; background: color-mix(in srgb, #dc2626 10%, var(--ds-surface)); } } .v { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ds-text-2); } }
 	@container dlm (max-width: 560px) { .sl { grid-template-columns: 1fr; gap: 4px; } }
 }
+
+/* Tabel temuan pada HP: kolomnya dibagi rata supaya tidak melebar, kata panjang boleh dipenggal. */
+@container mp (max-width: 560px) { .mp .mp-pff-tab { table-layout: fixed; } .mp .mp-pff-tab :is(th, td) { overflow-wrap: anywhere; hyphens: auto; } .mp .mp-pff-tab th:first-child { width: 27%; } .mp .mp-pff-tab .mp-bk-s { white-space: normal; } }
+
+/* kata bergaris miring yang panjang tidak melebarkan halaman HP */
+.mp-jz-ik li, .mp-mx-list li { overflow-wrap: anywhere; }

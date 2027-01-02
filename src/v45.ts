@@ -265,7 +265,7 @@ export function enhancePage(hub: HubView, page: HTMLElement) {
 }
 
 /** Penanda pengumuman yang sudah dibaca (ganti nilainya bila isi kartu di bawah diperbarui). */
-const NEWS = "12.2.0";
+const NEWS = "12.3.0";
 /** Kartu sekali-tampil di Beranda: apa yang baru dan cara memakainya. */
 /** 5.3: sudah melihat pengumuman versi ini? (`set` = tandai sudah dilihat) */
 export function whatsNewSeen(hub: HubView, set = false): boolean {
@@ -276,11 +276,14 @@ export function whatsNewSeen(hub: HubView, set = false): boolean {
 export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void) {
 	if (whatsNewSeen(hub) && !onDone) return;
 	const c = el.createDiv("mp-v3-new"), kenal11 = vs(hub).seen === "11.0.0"; // sudah membaca pengumuman 11: menu dan ruang pasien tidak perlu diterangkan lagi
-	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 12.2: Materi dari 38 buku" });
+	const h = c.createDiv("mp-v3-nh"); h.createSpan({ cls: "mp-v3-nb", text: "BARU" }); h.createSpan({ cls: "mp-v3-nt", text: "MedPro 12.3: Materi lebih lengkap" });
 	const g = c.createDiv("mp-v3-ng");
 	const it = (ic: string, t: string, d: string) => { const x = g.createDiv("mp-v3-ni"); setIcon(x.createSpan({ cls: "mp-v3-nic", attr: { "aria-hidden": "true" } }), ic); const tt = x.createDiv(); tt.createDiv({ cls: "mp-v3-nit", text: t }); tt.createDiv({ cls: "mp-v3-nid", text: d }); };
-	it("book-open", "Materi lebih lengkap dari 38 buku", "Tambahan pada 731 penyakit, 274 obat, dan 98 panduan pemeriksaan fisik. Nama buku dan halamannya tertulis di ujung baris yang ditambahkan.");
-	it("pill", "Resep dan dosis tambahan", "41 resep pilihan lain, misalnya untuk alergi penisilin, malaria falsiparum, dan gout, ditambah 41 regimen dosis di halaman obat.");
+	it("book-open", "55 penyakit dan 41 obat baru", "Antara lain sepsis neonatorum, gigitan ular, keracunan parasetamol, HELLP, klozapin, lamotrigin, dan dabigatran. Obat barunya ikut dalam pemeriksaan interaksi, ginjal, hati, dan kehamilan.");
+	it("message-circle-question", "Anamnesis beserta maknanya", "Semua 870 penyakit kini punya arti jawaban pasien, patofisiologi bertahap, dan arti hasil penunjang. Bila diambil dari buku, halamannya tertulis di ujung baris.");
+	it("stethoscope", "11 pemeriksaan baru dan kekuatan tanda", "Survei ABCDE, Dix-Hallpike dan HINTS, strok cepat, dan kaki diabetes. Tab Temuan kini memuat sensitivitas, spesifisitas, dan LR untuk 77 tanda.");
+	it("pill", "186 templat resep dan catatan obat", "Semua 397 obat punya catatan ginjal, hati, edukasi, dan tips. Cocokkan dosis dengan pasien dan pedoman setempat sebelum dipakai.");
+	it("library", "40 bab pendalaman", "Nyeri dada, sesak, sinkop, membaca EKG dan foto toraks, sampai koreksi elektrolit, lengkap dengan kartu, soal, dan kasus.");
 	it("hand", "Simulator jahit 3D", "Jarum, benang, dan jaringannya bergerak dan dimainkan sendiri, dari menusuk sampai memotong benang. Ada di Belajar, Simulasi klinis, Surgical Skills Lab.");
 	it("route", "Alur belajar di setiap penyakit", "Dari halaman penyakit langsung ke citra, alat medis, anatomi, diagnosis banding, dan stasiun OSCE, lalu kembali ke posisi baca semula.");
 	it("scan", "Radiologi interaktif", "Baca citranya dulu, kunci jawaban, baru lihat acuannya. Ada tandai lokasi, berburu irisan, gambar batas, duel dua diagnosis, dan jaga IGD.");
@@ -289,7 +292,7 @@ export function whatsNewCard(hub: HubView, el: HTMLElement, onDone?: () => void)
 	it("package-open", "Paket citra dipilih sendiri", "28 kasus sudah ada di plugin. Dua paket tambahan 5,0 dan 5,7 MB hanya diunduh bila Anda memasangnya. Citra milik sendiri juga bisa diimpor.");
 	if (!kenal11) { it("panel-left", "Menu menjadi tujuh kelompok", "Tidak ada halaman yang hilang. Cari apa saja dengan Ctrl K, atau buka Semua fitur."); it("contact", "Pilih pasien sekali", "Resep, kalkulator, lab, SBAR, dan CPPT mengikuti pasien yang sama. Isian tiap pasien disimpan terpisah."); }
 	it("archive-restore", "Data lama tetap utuh", "Salinannya dibuat otomatis sebelum pembaruan dan bisa dikembalikan dari halaman Sinkron. Bintang instrumen dan skor radiologi lama ikut dipindah.");
-	it("info", "Status isi", "Semua untuk belajar, bukan untuk membaca citra pasien. Materi disusun dari rujukan yang tercantum dan belum ditinjau radiolog.");
+	it("info", "Status isi", "Semua untuk belajar, bukan untuk membaca citra pasien. Materi disusun dari rujukan yang tercantum dan belum ditinjau dokter atau radiolog per butir.");
 	const row = c.createDiv("mp-v3-nrow");
 	const ph = row.createEl("button", { cls: "mp-v3-ngo", text: "Buka Semua fitur" });
 	const ok = row.createEl("button", { cls: "mp-v3-nok", text: "Mengerti" });

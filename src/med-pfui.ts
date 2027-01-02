@@ -1,9 +1,9 @@
 /**
- * Pemeriksaan Fisik v22: 105 materi pemeriksaan fisik yang mencakup seluruh keterampilan pemeriksaan fisik
+ * Pemeriksaan Fisik v22: 116 materi pemeriksaan fisik yang mencakup seluruh keterampilan pemeriksaan fisik
  * SKDI 2019 (Lampiran 3). Interaktif: checklist langkah, mode OSCE (ingat-ungkap + skor), kartu temuan
  * abnormal, kuis temuan, dokumentasi siap salin / kirim ke CPPT. Alur per sistem (Macleod) tetap tersedia.
  */
-import { ISI_PF } from "./isi/data-pf"; import "./isi/ke-pfm"; import { tandaiSumber } from "./isi/sumber";
+import { ISI_PF } from "./isi/data-pf"; import "./isi/ke-pfm"; import { daftarSumber, sumberBuku, tandaiSumber } from "./isi/sumber"; import { AKURASI, kuat } from "./isi/baru-pf";
 import { sisipPfSk } from "./sk/pintu";
 import type { HubView } from "./hub-view";
 import { rnMentions, rnOsceBox } from "./rn/ui";
@@ -354,6 +354,12 @@ function findingsTab(body: HTMLElement, x: PfMat) {
 	}
 	const rw = ab.createDiv("mp-dz-links");
 	btn(rw, { text: "Balik semua", icon: "repeat", cls: "mp-btn-sm", onClick: () => { const all = [...grid.querySelectorAll(".mp-pf-flip")]; const any = all.some((c) => !c.hasClass("is-flipped")); all.forEach((c) => c.toggleClass("is-flipped", any)); } });
+	const ak = AKURASI[x.id] ?? [];
+	if (ak.length) {
+		const k = acc(body, "📊", `Seberapa kuat tandanya (${ak.length})`, true); const w = k.createDiv("mp-dzx-tw").createDiv("mp-dzx-ts").createEl("table", { cls: "mp-dzx-t" }), r = w.createEl("thead").createEl("tr"); for (const t of ["Tanda", "Untuk menemukan", "Sens.", "Spes.", "LR+", "LR−"]) r.createEl("th", { text: t });
+		const b = w.createEl("tbody"); for (const [t, u, se, sp, lp, ln, h] of ak) { const q = b.createEl("tr", { attr: { title: `Mechanisms of Clinical Signs (2016), hlm. ${h}` } }); q.createEl("td").createEl("b", { text: t }); q.createEl("td", { text: u }); q.createEl("td", { text: se ? `${se}%` : "–" }); q.createEl("td", { text: sp ? `${sp}%` : "–" }); const c = q.createEl("td", { text: lp || "–" }), kk = kuat(lp); if (kk === "kuat" || kk === "cukup") c.createSpan({ cls: "mp-mx-pill" + (kk === "kuat" ? " is-ok" : ""), text: kk, attr: { style: "margin-left:6px" } }); q.createEl("td", { text: ln || "–" }); }
+		k.createDiv({ cls: "mp-small mp-muted", text: `Sens. = sensitivitas, Spes. = spesifisitas. LR+ ≥ 10 sangat mendukung, 5–10 cukup mendukung, di bawah 2 hampir tidak mengubah dugaan. LR− ≤ 0,1 kuat menyingkirkan. Angka berasal dari penelitian pada kelompok pasien tertentu, jadi bukan peluang untuk pasien Anda. Sumber: Mechanisms of Clinical Signs (2016), hlm. ${[...new Set(ak.map((q) => q[6]))].sort((m, n) => m - n).join(", ")}.` });
+	}
 	// kuis temuan
 	const qz = acc(body, "🎯", "Kuis temuan (5 soal)", false);
 	const start = () => quiz(qz, x);
@@ -443,6 +449,7 @@ function skdiTab(hub: HubView, body: HTMLElement, x: PfMat) {
 		if (mod) { const s = acc(body, "🧭", "Alur pemeriksaan sistem (head-to-toe)", true); btn(s, { text: `${mod.icon} ${mod.name}`, cls: "mp-btn-sm", onClick: () => openPf(hub, mod.id) }); }
 	}
 	body.createDiv({ cls: "mp-small mp-muted", text: "Materi ditulis ulang dengan bahasa sendiri merujuk Macleod's Clinical Examination 15th ed., Bates' Guide to Physical Examination, dan modul keterampilan klinis; tingkat keterampilan sesuai SKDI 2019 (KKI)." });
+	daftarSumber(body, sumberBuku(ISI_PF, "pf", x.id));
 }
 
 // ================================================================ mode OSCE

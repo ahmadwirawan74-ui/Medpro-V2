@@ -17,7 +17,7 @@ import { racikForDz, racikLoad } from "./racik";
 import { diseaseSpeech, ttsButton } from "./f-tts";
 import { openBinder } from "./f-binder";
 import { DRUGS } from "./med-data";
-import { DISEASES, Disease, LEVELS, Rx, diseaseById, rowsOf } from "./med-dis";
+import { acuanLvl, DISEASES, Disease, LEVELS, Rx, diseaseById, rowsOf } from "./med-dis";
 import { ageText, apls, checkIx, num } from "./med-engine";
 import { PF, PfModule } from "./med-pf";
 import { parseAgeMonths, rxLine, rxText } from "./med-rx";
@@ -64,9 +64,9 @@ import { sisipDz } from "./sk/pintu";
 
 // ================================================================ util
 export { openDisease, openDiseaseSys } from "./dz/keadaan";
-export function lvlBadge(parent: HTMLElement, lvl: string, long = false) {
+export function lvlBadge(parent: HTMLElement, lvl: string, long = false, d?: { id: string } | null) {
 	const L = LEVELS[lvl] ?? LEVELS["2"];
-	const b = parent.createSpan({ cls: "mp-dz-lvl", text: long ? `SKDI ${lvl} · ${L.short}` : `SKDI ${lvl}` });
+	const b = parent.createSpan({ cls: "mp-dz-lvl", text: long ? `${acuanLvl(d)} ${lvl} · ${L.short}` : `${acuanLvl(d)} ${lvl}` });
 	b.style.setProperty("--c", L.color);
 	b.setAttr("title", L.desc);
 	return b;
@@ -213,7 +213,7 @@ export function renderMedDisease(hub: HubView, el: HTMLElement) {
 			if (r.d && isLearned(hub, r.d.id)) row.addClass("is-learned");
 			t.createDiv({ cls: "mp-dz-row-s", text: [r.d?.icd, q || DZ.mode !== "all" || V.az ? r.cat : "", r.d?.rx.length ? "📝 resep" : "", r.d && r.d.name !== r.name ? `↳ ${r.d.name}` : ""].filter(Boolean).join(" · ") });
 			const bd = row.createDiv("mp-dz-row-b");
-			lvlBadge(bd, r.lvl);
+			lvlBadge(bd, r.lvl, false, r.d);
 			if (r.d) sk26Badge(bd, r.d.id);
 			if (r.d && PLUS[r.d.id]) bd.createSpan({ cls: "mp-dz-deep", text: "⭐", attr: { title: "Materi mendalam" } });
 			row.createSpan({ cls: "mp-dz-chev", text: "›" });
@@ -245,7 +245,7 @@ function skdiInfo(hub: HubView, el: HTMLElement, r: SkdiRow) {
 	btn(top, { icon: "arrow-left", text: "Daftar", cls: "mp-btn-ghost mp-btn-sm", onClick: () => { DZ.skdi = null; hub.renderPage(); } });
 	el.createEl("h2", { text: r.name });
 	const meta = el.createDiv("mp-dz-meta");
-	lvlBadge(meta, r.lvl, true);
+	lvlBadge(meta, r.lvl, true, r.d);
 	meta.createSpan({ cls: "mp-small mp-muted", text: `${r.sys.icon} ${r.sys.name} · ${r.cat} · No. ${r.no}` });
 	const L = LEVELS[r.lvl];
 	section(el, "🎯", "Kompetensi dokter (SKD 2026 · SKDI 2019)", "is-teal").createDiv({ cls: "mp-md-p", text: L?.desc ?? "" });
@@ -310,7 +310,7 @@ function diseaseDetail(hub: HubView, el: HTMLElement, d: Disease) {
 	]);
 
 	const { chips, ring } = heroCard(el, { color, emoji: sys.icon, kicker: `${sys.name}${d.icd ? ` \u00b7 ICD-10 ${d.icd}` : ""}`, title: d.name, titleCls: "mp-dz-title", sub: d.en });
-	lvlBadge(chips, d.lvl, true);
+	lvlBadge(chips, d.lvl, true, d);
 	sk26Badge(chips, d.id, true);
 	if (PLUS[d.id]) chips.createSpan({ cls: "mp-mx-pill", text: "Materi diperdalam" });
 	if (MEMO) el.createDiv({ cls: "mp-mx-memo-tip", text: "Mode hafalan: butir-butir disamarkan. Coba ingat dulu, lalu ketuk butir untuk membukanya." });
@@ -610,7 +610,7 @@ export async function diseaseCards(hub: HubView, d: Disease) {
 	if (p.app.vault.getAbstractFileByPath(path) instanceof TFile) { new Notice("Catatan sudah ada. Membukanya…"); void p.openAt(path, 0); return; }
 	const c = (s: string) => s.replace(/::/g, ":").replace(/\{\{|\}\}/g, "");
 	const blk = (q: string, items?: string[]) => (items?.length ? [`${q}`, "?", ...items.map((x) => `- ${c(x)}`), ""] : []);
-	const L = [`> Dibuat dari bagian Medis · SKDI ${d.lvl} · ${(d.src[0] ?? "").replace(/::/g, ":")}`, "", `# ${d.name}`, "", `Definisi ${d.name} :: ${c(d.def)}`, `Tingkat kemampuan SKDI ${d.name} :: ${d.lvl} — ${LEVELS[d.lvl]?.short ?? ""}`, ""];
+	const L = [`> Dibuat dari bagian Medis · ${acuanLvl(d)} ${d.lvl} · ${(d.src[0] ?? "").replace(/::/g, ":")}`, "", `# ${d.name}`, "", `Definisi ${d.name} :: ${c(d.def)}`, `Tingkat kemampuan (${acuanLvl(d)}) ${d.name} :: ${d.lvl} — ${LEVELS[d.lvl]?.short ?? ""}`, ""];
 	L.push(...blk(`Etiologi & faktor risiko ${d.name}`, d.etio), ...blk(`Klasifikasi ${d.name}`, d.klas), ...blk(`Patofisiologi ${d.name}`, patoMap(d).m), ...blk(`Gambaran klinis ${d.name}`, d.klinis));
 	L.push(...blk(`Kriteria diagnosis ${d.name}`, d.dx), ...blk(`Temuan pemeriksaan fisik ${d.name}`, d.pf), ...blk(`Diagnosis banding ${d.name}`, d.ddx));
 	L.push(...blk(`Terapi farmakologi ${d.name}`, d.farm), ...blk(`Terapi nonfarmakologi ${d.name}`, d.non), ...blk(`Edukasi ${d.name}`, d.edu), ...blk(`Komplikasi ${d.name}`, d.komp), ...blk(`Kriteria rujukan ${d.name}`, d.rujuk));
@@ -691,7 +691,7 @@ function rxDiseaseList(hub: HubView, el: HTMLElement) {
 			const t = row.createDiv("mp-grow");
 			t.createDiv({ cls: "mp-dz-row-t", text: d.name });
 			t.createDiv({ cls: "mp-dz-row-s", text: d.rx.map((r) => r.label).join(" · ") });
-			lvlBadge(row, d.lvl);
+			lvlBadge(row, d.lvl, false, d);
 			row.onclick = () => { DZ.rx = 0; openDisease(hub, d.id, "rx"); };
 		}
 	};

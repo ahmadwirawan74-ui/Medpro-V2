@@ -99,6 +99,8 @@ import { DRUGS3 } from "./med-data3";
 import { DRUGS5 } from "./med-data5";
 import { DRUGS4 } from "./med-data4";
 import { DRUGS6, PREP_EXTRA } from "./med-data6";
+import { OBAT_BARU } from "./isi/baru";
+import { IX_BARU } from "./isi/ix-baru";
 import { BNF_TAGS } from "./med-bnf";
 import { applyDoseFix } from "./med-dose-fix";
 
@@ -1740,7 +1742,7 @@ const EDU: Record<string, string[]> = {
 	sertralin: ["Efek penuh muncul 4–6 minggu; jangan berhenti mendadak.", "Laporkan bila muncul pikiran menyakiti diri."],
 };
 
-export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5, ...DRUGS6, ...DRUGS_DM26].map(applyDoseFix).map(isiDariLabel).map(isiPantau).map((d) => ({ ...d, preps: PREP_EXTRA[d.id]?.length ? [...d.preps, ...PREP_EXTRA[d.id].filter((x) => !d.preps.some((y) => y.label === x.label))] : d.preps, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
+export const DRUGS: Drug[] = [...BASE, ...DRUGS2, ...DRUGS3, ...DRUGS4, ...DRUGS5, ...DRUGS6, ...DRUGS_DM26, ...OBAT_BARU].map(applyDoseFix).map(isiDariLabel).map(isiPantau).map((d) => ({ ...d, preps: PREP_EXTRA[d.id]?.length ? [...d.preps, ...PREP_EXTRA[d.id].filter((x) => !d.preps.some((y) => y.label === x.label))] : d.preps, tags: [...new Set([...d.tags, ...(BNF_TAGS[d.id] ?? [])])], edu: d.edu ?? EDU[d.id] }));
 
 // ================================================================ INTERAKSI
 export type Sev = "kontra" | "mayor" | "moderat" | "minor";
@@ -1748,6 +1750,7 @@ export interface IxRule { a: string; b: string; sev: Sev; eff: string; mech?: st
 
 /** a/b: id obat, atau "@tag". Aturan spesifik ditulis lebih dulu daripada aturan umum per grup. */
 export const IX: IxRule[] = [
+	...IX_BARU,
 	// --- v19: aturan spesifik obat baru (ditaruh di depan agar menang atas aturan umum segrup)
 	{ a: "@ccbnd", b: "@bb", sev: "mayor", grp: "brady", eff: "Bradikardia berat, blok AV, hipotensi, dan perburukan gagal jantung (verapamil > diltiazem).", act: "Hindari, terutama pemberian IV berdekatan; bila oral perlu dikombinasi, pantau nadi, EKG, dan tanda gagal jantung." },
 	{ a: "simvastatin", b: "@ccbnd", sev: "mayor", grp: "3a4", eff: "Kadar simvastatin naik → miopati & rabdomiolisis.", act: "Batasi simvastatin maks 20 mg/hari bersama diltiazem/verapamil, atau ganti rosuvastatin." },

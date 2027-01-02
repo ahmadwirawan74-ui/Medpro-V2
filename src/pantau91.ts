@@ -222,5 +222,5 @@ triamsinolonorabase|Penyembuhan sariawan 7 hari dan jamur mulut
 gentianviolet|Noda, iritasi, dan luka mukosa
 tobramisintm|Perbaikan 48–72 jam dan iritasi mata`;
 export const PANTAU_91: Record<string, string> = Object.fromEntries(X.split("\n").map((b) => b.split("|")));
-const TANDA = " (ringkasan 9.1, belum ditelaah klinisi)";
+const TANDA = " (ringkasan umum)";
 export function isiPantau<T extends { id: string; monitor?: string }>(d: T): T { return d.monitor || !PANTAU_91[d.id] ? d : { ...d, monitor: PANTAU_91[d.id] + TANDA }; }

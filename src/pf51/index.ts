@@ -6,9 +6,10 @@ import { PFM, PfMat } from "../med-pf-skdi";
 import { PF_X } from "../pf-extra";
 import type { PfDeep } from "./types";
 import { PF_PARTS } from "./parts";
+import { PFD_BARU } from "../isi/baru-pf";
 
 export type { PfDeep, PfKasus } from "./types";
-export const PF_DEEP: Record<string, PfDeep> = Object.assign({}, ...PF_PARTS);
+export const PF_DEEP: Record<string, PfDeep> = Object.assign({}, ...PF_PARTS, PFD_BARU);
 export const pfDeep = (id: string): PfDeep | undefined => PF_DEEP[id];
 export function pfCoverage() { const n = PFM.filter((m) => PF_DEEP[m.id]).length; return { n, total: PFM.length, pct: Math.round((n * 100) / PFM.length) }; }
 

@@ -248,5 +248,6 @@ export const MEREK: Record<string, string[]> = {
 	terbutalin: ["Bricasma", "Nairet"],
 	atosiban: ["Tractocile"],
 	karboprost: ["Hemabate"],
+	fondaparinuks: ["Arixtra"], dabigatran: ["Pradaxa"], tikagrelor: ["Brilinta"], ezetimib: ["Ezetrol"], "sakubitril-valsartan": ["Entresto", "Uperio"], indapamid: ["Natrilix SR"], doksazosin: ["Cardura"], telmisartan: ["Micardis"], tiotropium: ["Spiriva"], sefepim: ["Maxipime"], linezolid: ["Zyvox"], fosfomisin: ["Monuril"], valgansiklovir: ["Valcyte"], dolutegravir: ["Tivicay"], aripiprazol: ["Abilify"], klozapin: ["Clozaril"], lamotrigin: ["Lamictal"], topiramat: ["Topamax"], venlafaksin: ["Efexor XR"], duloksetin: ["Cymbalta"], paroksetin: ["Seroxat"], pramipeksol: ["Sifrol"], zolpidem: ["Stilnox"], febuksostat: ["Feburic"], leflunomid: ["Arava"], azatioprin: ["Imuran"], zoledronat: ["Zometa", "Aclasta"], desmopresin: ["Minirin"], kabergolin: ["Dostinex"], letrozol: ["Femara"], oktreotid: ["Sandostatin"], latanoprost: ["Xalatan"],
 	progesteron: ["Cygest", "Prolutex", "Utrogestan"],
 };

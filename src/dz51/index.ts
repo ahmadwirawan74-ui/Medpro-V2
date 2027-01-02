@@ -10,11 +10,12 @@ import { patoMap } from "../dz-pato";
 import type { DzDeep, DzKasus } from "./types";
 import { SYS_FRAME } from "./sys";
 import { DEEP_PARTS } from "./parts";
+import { DALAM_BARU } from "../isi/baru";
 
 export type { DzDeep, DzKasus } from "./types";
 
 /** Semua materi pendalaman tertulis, per id penyakit. */
-export const DEEP: Record<string, DzDeep> = Object.assign({}, ...DEEP_PARTS);
+export const DEEP: Record<string, DzDeep> = Object.assign({}, ...DEEP_PARTS, DALAM_BARU);
 
 export const hasDeep = (id: string) => !!DEEP[id];
 /** Persentase penyakit yang sudah punya materi pendalaman tertulis. */

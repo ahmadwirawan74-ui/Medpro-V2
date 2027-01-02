@@ -1,4 +1,4 @@
-# Memasang MedPro 12.2.0
+# Memasang MedPro 12.3.0
 
 ## Lewat BRAT (komputer dan HP)
 
@@ -28,7 +28,7 @@ Paket juga bisa dipasang dari berkas, tanpa internet. Untuk paket citra: **Radio
 
 1. Cadangkan vault, termasuk `.obsidian/plugins/medpro-all-in-one/data.json`.
 2. Tutup Obsidian, atau matikan MedPro di **Setelan › Plugin komunitas**.
-3. Ekstrak `medpro-plugin-siap-pasang-v12.2.0.zip`. Salin isi folder `medpro-all-in-one` ke `.obsidian/plugins/medpro-all-in-one/` dan ganti berkas lama. **Jangan menghapus `data.json`.**
+3. Ekstrak `medpro-siap-pasang-materi-tahap-2.zip`. Salin isi folder `medpro-all-in-one` ke `.obsidian/plugins/medpro-all-in-one/` dan ganti berkas lama. **Jangan menghapus `data.json`.**
 4. Nyalakan MedPro lagi.
 
 ZIP ini sudah memuat gambar dasar dan model anatomi ringan.

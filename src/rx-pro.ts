@@ -18,7 +18,7 @@ import { Notice, normalizePath, setIcon } from "obsidian";
 import qrcode from "qrcode-generator";
 import type { HubView } from "./hub-view";
 import type { Drug, Prep } from "./med-data";
-import { DISEASES, Disease, RxItem } from "./med-dis";
+import { acuanLvl, DISEASES, Disease, RxItem } from "./med-dis";
 import { DOSIS_TETAP, DEFAULT_PT, Patient, ageMonths, apls, calc, crcl, num as nf, regText, searchDrugs } from "./med-engine";
 import { autoPrep, autoReg, parseAgeMonths, roman } from "./med-rx";
 import { allDrugs, catOf, med, openDrug } from "./medis";
@@ -1071,7 +1071,7 @@ function writeTab(hub: HubView, el: HTMLElement) {
 				b.createDiv({ cls: "mp-rx4-tplgo", text: "＋ Muat" });
 				b.onclick = () => loadTemplate(hub, dz, i);
 			});
-		} else if (dz && !dz.rx.length) dc.createDiv({ cls: "mp-rx4-mut", text: `${dz.name}: SKDI ${dz.lvl} — tidak ada resep mandiri di layanan primer (rujuk).` });
+		} else if (dz && !dz.rx.length) dc.createDiv({ cls: "mp-rx4-mut", text: `${dz.name}: ${acuanLvl(dz)} ${dz.lvl} — tidak ada resep mandiri di layanan primer (rujuk).` });
 		else if (!dz && x.name) dc.createDiv({ cls: "mp-rx4-mut", text: `${x.name}: diagnosis bebas — tambahkan obat secara manual.` });
 	}
 	const favs = s.fav.filter((x) => dxs.some((y) => (y.id && x.dxId === y.id) || (x.dx && nrm(x.dx).includes(nrm(y.name)))));

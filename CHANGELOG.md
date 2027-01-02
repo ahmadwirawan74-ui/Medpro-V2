@@ -1,5 +1,43 @@
 # Riwayat perubahan
 
+## 12.3.0 — Materi dari 58 buku
+
+Isi dari 58 berkas buku, dimasukkan ke halaman yang sudah ada. Tidak ada menu baru, perpustakaan, atau pembaca PDF.
+
+### Baru
+- **55 penyakit**, antara lain sepsis neonatorum, asfiksia neonatorum, gigitan ular berbisa, keracunan parasetamol, metanol, dan karbon monoksida, HELLP, tifus scrub, melioidosis, SIADH, dan neutropenia febril.
+- **41 obat**, antara lain klozapin, lamotrigin, topiramat, duloksetin, tiotropium, latanoprost, dabigatran, tikagrelor, dolutegravir, dan fosfomisin. Masing-masing dikenali oleh pemeriksaan interaksi, kehamilan, menyusui, ginjal, hati, dan lansia.
+- **35 interaksi obat** khusus untuk obat baru, dengan halaman BNF.
+- **186 templat resep** bersumber pada 180 penyakit. Penyakit yang punya templat naik dari 482 menjadi 640.
+- **11 panduan pemeriksaan**: survei primer ABCDE, perfusi dan syok, pasien tidak sadar, Dix-Hallpike dan HINTS, strok cepat, fungsi lansia, GALS, neurovaskular anggota gerak, kaki diabetes, ikterus dan sesak neonatus, serta risiko bunuh diri.
+- **Seberapa kuat tandanya**: tabel sensitivitas, spesifisitas, dan rasio kemungkinan untuk 77 tanda klinis di tab Temuan.
+- **27 bab pendalaman**, antara lain nyeri dada, nyeri perut, sesak napas, sinkop, takikardia, hipotensi, diabetes rawat inap, tes fungsi hati, membaca foto toraks, membaca EKG, dan mengoreksi elektrolit. Bersama 13 bab lama, semua 40 bab cetak Harrison's Guide to Inpatient Medicine kini ada.
+
+### Lebih lengkap
+- **Semua 870 penyakit** kini punya sedikitnya dua pertanyaan anamnesis beserta maknanya, patofisiologi empat langkah atau lebih, interpretasi penunjang, diagnosis banding, dan komplikasi.
+- **Semua 397 obat** kini punya catatan gangguan ginjal dan hati, edukasi pasien, tips, pemantauan, cara kerja, kontraindikasi, dan peringatan.
+- **12 aturan hati otomatis** baru, antara lain aspirin, apiksaban, rivaroksaban, fenofibrat, dan pil KB kombinasi.
+- **103 panduan pemeriksaan lama**: 229 temuan abnormal baru pada seluruh panduan, tips, dan hal yang perlu diwaspadai.
+
+### Perbaikan
+- Bronkiolitis, PPOK, krisis hipertensi, dan nyeri kepala tegang kini punya daftar komplikasi.
+- Sindrom HELLP pada daftar SKD 2026 kini membuka halamannya sendiri.
+- Tiga halaman rujukan yang salah pada empat butir diperbaiki.
+- Pertanyaan anamnesis yang ada maknanya tampil lebih dulu.
+- Tabel temuan di HP tidak lagi melebar.
+- Penyakit yang tidak tercantum sendiri di SKDI 2019 diberi label "Perkiraan", bukan "SKDI".
+- Tab "SKDI dan terkait" pada pemeriksaan fisik kini memuat daftar buku yang dipakai.
+
+### Yang perlu diketahui
+- 592 isian tidak diambil dari satu halaman buku, tetapi dari pengetahuan klinis umum. Sebanyak 389 di antaranya catatan ginjal dan hati, termasuk untuk obat minum dan suntik; sisanya edukasi, tips, dan peringatan. Isian ini sengaja tidak diberi nomor halaman.
+- 230 penyakit tidak punya templat resep, umumnya karena terapinya operasi, rujukan, atau tindakan.
+- Status tinjauan medis ada di `docs/materi/TINJAUAN-MEDIS.md`.
+- Tidak ada buku yang dibaca halaman demi halaman sampai habis. Cakupan per buku ada di `docs/materi/PROGRES.md`.
+- Dosis obat baru mengikuti BNF 85 (2023, Inggris) dan hanya untuk dewasa. Cocokkan dengan label BPOM dan Fornas.
+
+### Tidak berubah
+- Isi lama tidak dihapus. Data, akun, paket, dan sistem lisensi tidak disentuh.
+
 ## 12.2.0 — Materi dari 38 buku
 
 Isi buku yang diunggah dimasukkan langsung ke halaman yang sudah ada. Tidak ada menu baru dan tidak ada antrean persetujuan. Jumlah di bawah ini sudah termasuk 242 tambahan dari 12.1.0.

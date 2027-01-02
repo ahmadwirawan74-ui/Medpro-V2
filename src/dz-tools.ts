@@ -9,7 +9,7 @@
 import { PLUS } from "./dz-plus-all";
 import { Notice, setIcon } from "obsidian";
 import type { HubView } from "./hub-view";
-import { DISEASES, Disease, LEVELS } from "./med-dis";
+import { acuanLvl, DISEASES, Disease, LEVELS } from "./med-dis";
 import { redFlags } from "./dz-extra";
 import { play } from "./sound";
 import { store } from "./kit";
@@ -45,7 +45,7 @@ export function openQuickCard(hub: HubView, d: Disease, onRx?: () => void, onFul
 	const ht = hd.createDiv("mp-kj-ht");
 	ht.createDiv({ cls: "mp-kj-k", text: `KARTU JAGA 60 DETIK${d.icd ? ` · ${d.icd}` : ""}` });
 	ht.createDiv({ cls: "mp-kj-t", text: d.name });
-	if (lv) ht.createDiv({ cls: "mp-kj-lv", text: `SKDI ${d.lvl} · ${lv.short}` });
+	if (lv) ht.createDiv({ cls: "mp-kj-lv", text: `${acuanLvl(d)} ${d.lvl} · ${lv.short}` });
 	const qz = hd.createEl("button", { cls: "mp-kj-qz", text: "🧠 Uji diri" });
 	const x = hd.createEl("button", { cls: "mp-kj-x", attr: { "aria-label": "Tutup" } }); setIcon(x, "x");
 	const tabs = ov.createDiv("mp-kj-tabs");

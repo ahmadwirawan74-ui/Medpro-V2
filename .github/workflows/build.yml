@@ -70,6 +70,7 @@ jobs:
           npm run -s test:modul12
           npm run -s test:jahit
           npm run -s test:isi
+          npm run -s audit:materi
 
       - name: "🔍 Audit mutu (halaman, tautan, ikon, dan aset yang hilang)"
         run: npm run -s audit:mutu

@@ -8,7 +8,7 @@
  */
 import { TFile } from "obsidian";
 import type { HubView } from "./hub-view";
-import { DISEASES, LEVELS } from "./med-dis";
+import { acuanLvl, DISEASES, LEVELS } from "./med-dis";
 import { SKDI_SYS } from "./med-skdi";
 import { firstSentence, nrm, sysColor } from "./med-ui";
 import { PFM } from "./med-pf-skdi";
@@ -41,7 +41,7 @@ export function builtinBooks(hub: HubView): Book[] {
 		const dz = DISEASES.filter((d) => d.sys === s.id); if (!dz.length) continue;
 		const lv = (k: string) => dz.filter((d) => d.lvl.startsWith(k)).length;
 		const rec = recentDz.map((id) => dz.find((d) => d.id === id)).filter(Boolean).slice(0, 4) as typeof dz;
-		const item = (d: typeof dz[number]): ShItem => ({ id: d.id, title: d.name, sub: d.icd ? `ICD-10 ${d.icd}` : d.en, code: `SKDI ${d.lvl}`, summary: firstSentence(d.def, 140), color: LEVELS[d.lvl.startsWith("4") ? "4" : d.lvl]?.color, open: () => openBinder(hub, { kind: "dz", id: d.id }) });
+		const item = (d: typeof dz[number]): ShItem => ({ id: d.id, title: d.name, sub: d.icd ? `ICD-10 ${d.icd}` : d.en, code: `${acuanLvl(d)} ${d.lvl}`, summary: firstSentence(d.def, 140), color: LEVELS[d.lvl.startsWith("4") ? "4" : d.lvl]?.color, open: () => openBinder(hub, { kind: "dz", id: d.id }) });
 		books.push({ id: "sys-" + s.id, kind: "built", title: s.name.replace(/^Sistem /, ""), sub: "Penyakit SKDI 2019", count: dz.length, color: sysColor(s.id), font: FONTS[hash(s.id) % 3], icon: s.icon,
 			summary: `${dz.length} materi penyakit ${s.name.toLowerCase()}: definisi, klinis, diagnosis, tata laksana, resep, edukasi.`, stats: [["Materi", String(dz.length)], ["Tingkat 4", String(lv("4"))], ["3A/3B", String(lv("3"))], ["Resep", String(dz.reduce((a, d) => a + d.rx.length, 0))]],
 			recent: (rec.length ? rec : dz.slice(0, 4)).map(item), read: () => openBinder(hub, { kind: "dz", id: (rec[0] ?? dz[0]).id }),

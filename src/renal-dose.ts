@@ -28,6 +28,12 @@ export const HEPAR: Record<string, { B?: HepRule; C?: HepRule }> = {
 	fentanil: { B: { f: 0.75, t: "Titrasi hati-hati, mulai dosis lebih rendah" }, C: { f: 0.5, t: "Mulai 50% dosis, titrasi hati-hati" } },
 	diazepam: { B: { f: 0.5, t: "Kurangi 50%; waspada ensefalopati" }, C: { avoid: true, t: "Hindari — pilih lorazepam bila sangat perlu" } },
 	alprazolam: { B: { f: 0.5, t: "Mulai 0,25 mg 2–3× sehari" }, C: { f: 0.5, t: "Mulai 0,25 mg 2–3× sehari, hindari bila ensefalopati" } },
+	// obat tambahan: BNF 85 (2023) bagian "Hepatic impairment"
+	dabigatran: { C: { avoid: true, t: "Hindari" } }, tikagrelor: { B: { t: "Hati-hati" }, C: { avoid: true, t: "Hindari" } }, ezetimib: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Hindari" } }, "sakubitril-valsartan": { B: { f: 0.5, t: "Mulai 24/26 mg 2× sehari" }, C: { avoid: true, t: "Hindari" } },
+	telmisartan: { B: { maxDay: 40, t: "Maksimal 40 mg/hari" }, C: { avoid: true, t: "Hindari" } }, teofilin: { B: { f: 0.5, t: "Kurangi dosis, pantau kadar" }, C: { f: 0.5, t: "Kurangi dosis, pantau kadar" } }, valgansiklovir: { C: { avoid: true, t: "Hindari" } }, klozapin: { B: { t: "Pantau enzim hati" }, C: { avoid: true, t: "Hindari" } },
+	lamotrigin: { B: { f: 0.5, t: "Kurangi dosis" }, C: { f: 0.25, t: "Kurangi dosis lebih banyak; spesialis" } }, nortriptilin: { C: { avoid: true, t: "Hindari" } }, venlafaksin: { B: { f: 0.5, t: "Separuh dosis" }, C: { f: 0.5, t: "Kurang dari separuh dosis; hati-hati" } }, duloksetin: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Hindari" } },
+	paroksetin: { B: { maxDay: 20, t: "Dosis terendah" }, C: { maxDay: 20, t: "Dosis terendah" } }, memantin: { C: { avoid: true, t: "Hindari" } }, pramipeksol: { B: { t: "Hati-hati" }, C: { avoid: true, t: "Hindari" } }, zolpidem: { B: { f: 0.5, maxDay: 5, t: "5 mg menjelang tidur" }, C: { avoid: true, t: "Hindari (ensefalopati)" } }, melatonin: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Hindari" } },
+	leflunomid: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Kontraindikasi" } }, azatioprin: { B: { f: 0.5, t: "Dosis terendah, pantau darah dan enzim hati" }, C: { f: 0.5, t: "Dosis terendah; spesialis" } }, oktreotid: { C: { t: "Pertimbangkan dosis lebih rendah" } },
 	midazolam: { B: { f: 0.5, t: "Kurangi dosis; efek memanjang" }, C: { f: 0.5, t: "Kurangi dosis ≥ 50%; efek memanjang" } },
 	metronidazol: { C: { f: 0.5, t: "Child-Pugh C: kurangi 50% dosis" } },
 	klindamisin: { C: { t: "Gangguan hati berat: pantau fungsi hati (umumnya tanpa penyesuaian)" } },
@@ -71,6 +77,10 @@ export const HEPAR: Record<string, { B?: HepRule; C?: HepRule }> = {
 	fluoksetin: { B: { f: 0.5, t: "Kurangi dosis atau beri selang sehari" }, C: { f: 0.5, t: "Kurangi dosis atau selang sehari" } },
 	escitalopram: { B: { maxDay: 10, t: "Maks 10 mg/hari" }, C: { maxDay: 10, t: "Maks 10 mg/hari, titrasi hati-hati" } },
 	olanzapin: { B: { f: 0.5, t: "Mulai 5 mg" }, C: { f: 0.5, t: "Mulai 5 mg" } },
+	// obat lain yang perlu dihindari pada gangguan hati berat
+	aspirin: { B: { t: "Hati-hati, terutama bila ada varises" }, C: { avoid: true, t: "Hindari" } }, piroksikam: { B: { t: "Hindari bila ada asites atau varises" }, C: { avoid: true, t: "Hindari" } }, mefenamat: { B: { t: "Hindari bila ada asites atau varises" }, C: { avoid: true, t: "Hindari" } },
+	apixaban: { B: { t: "Hati-hati" }, C: { avoid: true, t: "Hindari" } }, rivaroxaban: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Hindari" } }, fenofibrat: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Kontraindikasi" } }, metilergometrin: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Hindari" } },
+	klomifen: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Hindari" } }, kok: { B: { avoid: true, t: "Hindari" }, C: { avoid: true, t: "Hindari" } }, indapamid: { C: { avoid: true, t: "Hindari" } }, tamsulosin: { C: { avoid: true, t: "Hindari" } }, tamoksifen: { B: { t: "Hati-hati; pantau enzim hati" }, C: { avoid: true, t: "Hindari" } },
 };
 export function hepRule(id: string | undefined, cp: CP): HepRule | null {
 	if (!id || (cp !== "B" && cp !== "C")) return null;

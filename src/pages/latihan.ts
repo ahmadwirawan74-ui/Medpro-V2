@@ -20,7 +20,7 @@ let DOMAIN: Dom = "penyakit";
 let SYS = "";
 
 export function renderLatihan(hub: HubView, el: HTMLElement) {
-	pageHead(el, { icon: "list-checks", title: "Kuis & latihan", sub: "Soal otomatis dari 815 penyakit, 347 obat, 105 pemeriksaan fisik & prosedur — dengan XP, rekor, hari beruntun, dan kartu ulang berjarak.", color: "#0f9488" });
+	pageHead(el, { icon: "list-checks", title: "Kuis & latihan", sub: "Soal otomatis dari 870 penyakit, 397 obat, 116 pemeriksaan fisik & prosedur — dengan XP, rekor, hari beruntun, dan kartu ulang berjarak.", color: "#0f9488" });
 	// ringkasan performa
 	const td = arenaToday(hub); const lv = levelOf(td.total); const sk = arenaStreak(hub);
 	const due = (["penyakit", "obat", "pf", "prosedur"] as Dom[]).reduce((a, d) => a + dueCount(hub, d), 0);

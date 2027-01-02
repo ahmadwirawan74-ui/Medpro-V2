@@ -186,7 +186,7 @@ function chapters(hub: HubView, d: Disease, nav: BookNav, color: string): Ch[] {
 		const b = el.createDiv("mp-ml-act"); const mm = b.createEl("button", { cls: "mp-ml-mini", text: "🧠 Buka mindmap patofisiologi" }); mm.onclick = () => nav.goTab("pato");
 	} });
 
-	const anam = x.anam.map(qa);
+	const anam = x.anam.map(qa).sort((a, b) => +!a[1] - +!b[1]); // yang ada jawabannya lebih dulu
 	add({ id: "klinis", ic: "🤒", t: "Manifestasi klinis & anamnesis terarah", kinds: ["Klinis", "Anamnesis", "Diagnosis"], size: size(d.klinis, x.klinis, x.anam, d.sub), draw: (el) => {
 		sub(el, "🤒", "Gejala & tanda");
 		mlist(el, [...d.klinis, ...x.klinis]);

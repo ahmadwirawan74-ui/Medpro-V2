@@ -3,7 +3,7 @@
  * kartu penyakit, insight belajar, daftar belajar hari ini, obat, kalkulator cepat, dan tips harian.
  * 5.3: tata letak ringkas satu layar (seperti rancangan), kutipan harian dari pustaka kutipan, pengumuman ringkas,
  * dan animasi masuk/angka berjalan (bisa dimatikan di menu profil → Animasi).
- * Semua isi berasal dari data MedPro yang nyata: materi 815 penyakit, Arena (XP, kartu ulang), Pomodoro,
+ * Semua isi berasal dari data MedPro yang nyata: materi 870 penyakit, Arena (XP, kartu ulang), Pomodoro,
  * progres belajar, favorit/riwayat, CPPT, agenda. Tidak ada angka atau daftar karangan.
  */
 import { fcInit, fcSet, streak, todayCounts } from "../fc/store";
@@ -216,7 +216,7 @@ function nextStep(hub: HubView): { label: string; why: string; go: () => void } 
 	const last = med(hub.plugin).disRecent?.[0];
 	const d = last ? DISEASES.find((x) => x.id === last) : undefined;
 	if (d) return { label: `Lanjutkan ${d.name}`, why: "Materi terakhir dibuka", go: () => openDisease(hub, d.id) };
-	return { label: "Jelajahi materi penyakit", why: "815 penyakit, 14 bab per penyakit", go: () => hub.navigate("medpenyakit") };
+	return { label: "Jelajahi materi penyakit", why: "870 penyakit, 14 bab per penyakit", go: () => hub.navigate("medpenyakit") };
 }
 
 // ---------------------------------------------------------------- Pomodoro bertomat

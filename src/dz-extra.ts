@@ -7,7 +7,7 @@
  */
 import { Notice, TFile, normalizePath } from "obsidian";
 import type { HubView } from "./hub-view";
-import { DISEASES, Disease, LEVELS, diseaseById } from "./med-dis";
+import { acuanLvl, DISEASES, Disease, LEVELS, diseaseById } from "./med-dis";
 import { DRUGS } from "./med-data";
 import { copyText, med } from "./medis";
 import { acc, mlist } from "./med-ui";
@@ -101,7 +101,7 @@ export function roleBox(body: HTMLElement, d: Disease) {
 	const p = PLUS[d.id];
 	if (d.lvl === "4" || !LEVELS[d.lvl]) return;
 	const L = LEVELS[d.lvl];
-	const k = acc(body, "🩺", `Peran dokter di layanan primer (SKDI ${d.lvl})`, true, "is-role");
+	const k = acc(body, "🩺", `Peran dokter di layanan primer (${acuanLvl(d)} ${d.lvl})`, true, "is-role");
 	k.createDiv({ cls: "mp-md-p", text: L.desc });
 	const steps = d.lvl === "3B" ? ["Kenali cepat dari anamnesis & PF", "Stabilkan: ABC, akses IV, obat penyelamat", "Rujuk segera dengan pendampingan"] : d.lvl === "3A" ? ["Tegakkan diagnosis klinis + penunjang sederhana", "Beri terapi pendahuluan", "Rujuk terencana, terima rujuk balik"] : d.lvl === "2" ? ["Tegakkan diagnosis klinis", "Tangani keluhan yang aman ditangani", "Rujuk ke spesialis yang tepat"] : ["Kenali gambaran klinis", "Jelaskan ke pasien/keluarga", "Rujuk & tindak lanjuti"];
 	const fl = k.createDiv("mp-dzx-flow");
@@ -408,7 +408,7 @@ export function pasienTab(hub: HubView, body: HTMLElement, d: Disease) {
 }
 export function summaryText(d: Disease): string {
 	const p = PLUS[d.id];
-	const L = [`*${d.name}*${d.icd ? ` (${d.icd})` : ""} — SKDI ${d.lvl}`, "", d.def, "", "*Klinis:*", ...d.klinis.slice(0, 4).map((x) => `• ${x}`), "", "*Diagnosis:*", ...d.dx.slice(0, 3).map((x) => `• ${x}`), "", "*Terapi:*", ...d.farm.slice(0, 4).map((x) => `• ${x}`)];
+	const L = [`*${d.name}*${d.icd ? ` (${d.icd})` : ""} — ${acuanLvl(d)} ${d.lvl}`, "", d.def, "", "*Klinis:*", ...d.klinis.slice(0, 4).map((x) => `• ${x}`), "", "*Diagnosis:*", ...d.dx.slice(0, 3).map((x) => `• ${x}`), "", "*Terapi:*", ...d.farm.slice(0, 4).map((x) => `• ${x}`)];
 	const rf = redFlags(d); if (rf.length) L.push("", "*Tanda bahaya:*", ...rf.slice(0, 4).map((x) => `• ${x}`));
 	if (p?.hy?.length) L.push("", "*Poin penting:*", ...p.hy.slice(0, 3).map((x) => `• ${x}`));
 	L.push("", "— dibagikan dari MedPro");
@@ -432,7 +432,7 @@ async function sharePng(hub: HubView, d: Disease) {
 	const g = cv.getContext("2d")!;
 	const gr = g.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, "#0b1f5c"); gr.addColorStop(1, "#071234"); g.fillStyle = gr; g.fillRect(0, 0, Wd, 1350);
 	const wrap = (t: string, x: number, y: number, mw: number, lh: number, max = 99) => { const words = t.split(" "); let line = "", n = 0; for (const w of words) { const tt = line ? line + " " + w : w; if (g.measureText(tt).width > mw && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= max) return y; } else line = tt; } if (line) { g.fillText(line, x, y); y += lh; } return y; };
-	g.fillStyle = "#9fd6ff"; g.font = "bold 30px sans-serif"; g.fillText(`MedPro · ${d.icd ?? ""} · SKDI ${d.lvl}`, 70, 100);
+	g.fillStyle = "#9fd6ff"; g.font = "bold 30px sans-serif"; g.fillText(`MedPro · ${d.icd ?? ""} · ${acuanLvl(d)} ${d.lvl}`, 70, 100);
 	g.fillStyle = "#fff"; g.font = "bold 64px sans-serif"; let y = wrap(d.name, 70, 180, Wd - 140, 72, 3);
 	g.font = "30px sans-serif"; g.fillStyle = "#cbd5e1"; y = wrap(d.def, 70, y + 20, Wd - 140, 40, 4);
 	const sec = (title: string, items: string[], color: string) => { if (!items.length) return; y += 30; g.fillStyle = color; g.font = "bold 34px sans-serif"; g.fillText(title, 70, y); y += 46; g.font = "28px sans-serif"; g.fillStyle = "#e2e8f0"; for (const it of items.slice(0, 3)) { y = wrap(`• ${it}`, 80, y, Wd - 160, 38, 2); if (y > 1250) return; } };

@@ -1,3 +1,7 @@
+# Materi dari buku, 2 Januari 2027
+
+**Status: belum ditinjau dokter.** Daftar yang perlu ditinjau, diurutkan menurut risikonya, ada di [docs/materi/TINJAUAN-MEDIS.md](docs/materi/TINJAUAN-MEDIS.md).
+
 <!-- pixel-hospital -->
 # Pixel Hospital, 24 Desember 2026
 

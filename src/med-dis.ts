@@ -11,6 +11,7 @@ import { DIS_A, DIS_B, DIS_C, DIS_D } from "./med-dis-base";
 import { DIS_SKDI, SKDI_LINK } from "./med-dis-skdi";
 import { DIS_26 } from "./med-dis-26";
 import { DIS_39 } from "./med-dis-39";
+import { DZ_BARU } from "./isi/baru";
 
 export interface RxItem {
 	/** id obat di database (untuk tautan & interaksi) */
@@ -61,6 +62,9 @@ export interface Disease {
 	src: string[];
 }
 
+/** Penyakit yang tidak tercantum sendiri di SKDI 2019: tingkatnya perkiraan MedPro, jadi labelnya tidak menyebut SKDI. */
+const KIRA = new Set(DZ_BARU.map((d) => d.id));
+export const acuanLvl = (d?: { id: string } | null): string => (d && KIRA.has(d.id) ? "Perkiraan" : "SKDI");
 export const LEVELS: Record<string, { label: string; short: string; color: string; desc: string }> = {
 	"1": { label: "Tingkat 1", short: "Mengenali & menjelaskan", color: "#64748b", desc: "Mengenali gambaran klinis, mencari informasi lanjutan, merujuk dengan tepat, dan menindaklanjuti setelah kembali dari rujukan." },
 	"2": { label: "Tingkat 2", short: "Mendiagnosis & merujuk", color: "#0ea5e9", desc: "Membuat diagnosis klinis berdasarkan anamnesis & pemeriksaan fisik, lalu merujuk ke fasilitas yang tepat." },
@@ -69,7 +73,7 @@ export const LEVELS: Record<string, { label: string; short: string; color: strin
 	"4": { label: "Tingkat 4", short: "Diagnosis & tata laksana tuntas", color: "#16a34a", desc: "Mendiagnosis dan menatalaksana secara mandiri dan tuntas (4A: kompetensi saat lulus dokter)." },
 };
 
-export const DISEASES: Disease[] = [...DIS_A, ...DIS_B, ...DIS_C, ...DIS_D, ...DIS_SKDI, ...DIS_26, ...DIS_39];
+export const DISEASES: Disease[] = [...DIS_A, ...DIS_B, ...DIS_C, ...DIS_D, ...DIS_SKDI, ...DIS_26, ...DIS_39, ...DZ_BARU];
 const BY_ID = new Map(DISEASES.map((d) => [d.id, d]));
 // 4.4: lengkapi resep panduan penyakit tingkat 4 yang belum punya resep
 for (const [id, rx] of Object.entries(RX_EXTRA)) { const d = BY_ID.get(id); if (d && !d.rx.length) { d.rx.push(...rx); for (const r of rx) for (const it of r.items) if (it.d && !d.drugs.includes(it.d)) d.drugs.push(it.d); } }

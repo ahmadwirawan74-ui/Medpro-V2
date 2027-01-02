@@ -1,6 +1,6 @@
 /** Isi tambahan dari buku: ditulis ulang, dan setiap butir menyebut buku serta halamannya. */
-/** dz = materi dasar penyakit, dalam = pendalaman, plus = tambahan penyakit, obat = database obat, pf = modul pemeriksaan fisik, pfm = panduan pemeriksaan fisik per keterampilan */
-export type JObj = "dz" | "dalam" | "plus" | "obat" | "pf" | "pfm";
+/** dz = materi dasar penyakit, dalam = pendalaman, plus = tambahan penyakit, obat = database obat, pf = modul pemeriksaan fisik, pfm = panduan pemeriksaan fisik per keterampilan, pfd = pendalaman panduan itu */
+export type JObj = "dz" | "dalam" | "plus" | "obat" | "pf" | "pfm" | "pfd";
 /** [id buku, halaman berkas] */
 export type Letak = [b: string, h: number];
 export type Op = { op: "tambah"; v: unknown[] } | { op: "ganti"; cari: unknown; v: unknown } | { op: "isi"; v: unknown };

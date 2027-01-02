@@ -32,8 +32,8 @@ const HEAD: Record<string, string> = {
 	mdosis: ":scope > .mp-th-head", medinter: ":scope > .mp-th-head",
 };
 const KICK: Record<string, [string, string]> = {
-	medpenyakit: ["badge-check", "Database medis lengkap · 815 penyakit"], medobat: ["badge-check", "Farmakologi & dosis"], medresep: ["badge-check", "Resep & terapi"],
-	medpf: ["badge-check", "Keterampilan klinis · 105 pemeriksaan"], mdosis: ["badge-check", "Dosis aman per berat badan"], medtools: ["badge-check", "Alat hitung klinis"],
+	medpenyakit: ["badge-check", "Database medis lengkap · 870 penyakit"], medobat: ["badge-check", "Farmakologi & dosis"], medresep: ["badge-check", "Resep & terapi"],
+	medpf: ["badge-check", "Keterampilan klinis · 116 pemeriksaan"], mdosis: ["badge-check", "Dosis aman per berat badan"], medtools: ["badge-check", "Alat hitung klinis"],
 	medinter: ["shield-check", "Keamanan obat"], mgadar: ["siren", "Gawat darurat"], medtox: ["shield-check", "Toksikologi klinis"], mlatihan: ["sparkles", "Belajar sambil bermain"],
 	mrak: ["badge-check", "Materi & catatan saya"], mfavorit: ["heart", "Koleksi pribadi"],
 };

@@ -1,3 +1,12 @@
+# Batasan materi 12.3.0
+
+1. Belum ada tinjauan per butir oleh dokter atau apoteker. Lihat `docs/materi/TINJAUAN-MEDIS.md`.
+2. Tidak ada buku yang dibaca halaman demi halaman sampai habis; butirnya dicari per topik lalu dicocokkan ke satu halaman oleh program.
+3. Tingkat kompetensi 55 penyakit baru adalah perkiraan MedPro.
+4. Dosis 41 obat baru mengikuti BNF 85 (2023) untuk dewasa. Dosis anak tidak dibuat.
+5. 592 isian berasal dari pengetahuan klinis umum tanpa halaman buku, 230 penyakit tidak punya templat resep, dan 790 penyakit belum punya bab pendalaman.
+6. Pedoman Indonesia dan internasional terbaru tidak dibuka saat penyusunan.
+
 # Batasan 12.0.0
 
 ## Radiologi

@@ -13,6 +13,8 @@ export const PREP_EXTRA: Record<string, Prep[]> = {
 	ambroksol: [{ label: "Drops 7,5 mg/mL", form: "drop", mgMl: 7.5 }],
 	nasalsalin: [{ label: "Tetes hidung NaCl 0,9% 15 mL (bayi)", form: "lain" }],
 	setirizin: [],
+	vitc: [{ label: "Tablet 100 mg", form: "tab", mg: 100 }],
+	eritromisin: [{ label: "Kapsul 250 mg", form: "tab", mg: 250 }],
 };
 
 export const DRUGS6: Drug[] = [
